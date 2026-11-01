@@ -1,0 +1,42 @@
+﻿# INBTList
+
+[← Master](../../wiki.md)
+
+Kaynak: `mappet-wiki-MAPPET/INBTList.txt`
+
+Interface that represents an NBT list tag
+
+- [giriş metni](_giris.md)
+- [`addBoolean`](addBoolean.md)
+- [`addByte`](addByte.md)
+- [`addCompound`](addCompound.md)
+- [`addDouble`](addDouble.md)
+- [`addFloat`](addFloat.md)
+- [`addInt`](addInt.md)
+- [`addList`](addList.md)
+- [`addLong`](addLong.md)
+- [`addShort`](addShort.md)
+- [`addString`](addString.md)
+- [`getBoolean`](getBoolean.md)
+- [`getByte`](getByte.md)
+- [`getDouble`](getDouble.md)
+- [`getFloat`](getFloat.md)
+- [`getInt`](getInt.md)
+- [`getList`](getList.md)
+- [`getLong`](getLong.md)
+- [`getNBTTagList`](getNBTTagList.md)
+- [`getShort`](getShort.md)
+- [`getString`](getString.md)
+- [`has`](has.md)
+- [`remove`](remove.md)
+- [`setBoolean`](setBoolean.md)
+- [`setByte`](setByte.md)
+- [`setCompound`](setCompound.md)
+- [`setDouble`](setDouble.md)
+- [`setFloat`](setFloat.md)
+- [`setInt`](setInt.md)
+- [`setList`](setList.md)
+- [`setLong`](setLong.md)
+- [`setShort`](setShort.md)
+- [`setString`](setString.md)
+- [`toArray`](toArray.md) (3 parça)

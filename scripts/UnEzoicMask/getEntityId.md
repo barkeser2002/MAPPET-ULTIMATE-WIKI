@@ -1,0 +1,7 @@
+﻿# UnEzoicMask.js — getEntityId() (satır 53)
+
+[← UnEzoicMask.js](index.md) · [← Master](../../wiki.md)
+
+```javascript
+function getEntityId(player) { return Number(callAny(getMcPlayer(player), ["getEntityId", "func_145782_y"], [])); }
+```

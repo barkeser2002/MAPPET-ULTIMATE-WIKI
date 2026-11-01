@@ -1,0 +1,22 @@
+﻿# IScriptEntity (2)
+
+[← Master](../../wiki.md)
+
+[← önceki](index.md)
+
+- [`setChestplate`](setChestplate.md)
+- [`setDimension`](setDimension.md)
+- [`setFallDistance`](setFallDistance.md)
+- [`setFullData`](setFullData.md)
+- [`setHelmet`](setHelmet.md)
+- [`setHp`](setHp.md)
+- [`setInvisible`](setInvisible.md)
+- [`setLeashHolder`](setLeashHolder.md)
+- [`setRotations`](setRotations.md)
+- [`setRotationsAI`](setRotationsAI.md)
+- [`setSpeed`](setSpeed.md)
+- [`setTarget`](setTarget.md)
+- [`shootBBGunProjectile`](shootBBGunProjectile.md)
+- [`swingArm`](swingArm.md)
+- [`unlockPosition`](unlockPosition.md)
+- [`unlockRotation`](unlockRotation.md) (17 parça)

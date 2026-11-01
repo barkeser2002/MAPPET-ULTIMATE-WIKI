@@ -1,0 +1,17 @@
+﻿# pirt2.js
+
+[← Master](../../wiki.md) · Ham kod: [pirt2.js](../../raw/SUNUCU-SKR%C4%B0PTLER/pirt2.js)
+
+Mappet 1.12.2 - Black Smoke Morph Shatter Spell (Gelişmiş Büyü Scripti) Dosya Yolu: c:/Users/jasb/Desktop/mappet-arsiv/white_particle_spell.js --- GENEL BÜYÜ YAPILANDIRMASI --- var SPELL_CONFIG = { Patlama Parametreleri CRATER_RADIUS: 15,  
+
+Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `vector`, `rayTrace`, `getBlock`, `removeBlock`, `spawnEntity`, `getEntities`
+
+## Parçalar
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (2 parça)
+- [main()](main.md)
+- [spawnSpellParticle()](spawnSpellParticle.md)
+- [runOrbit()](runOrbit.md) (2 parça)
+- [fireProjectile()](fireProjectile.md)
+- [runProjectile()](runProjectile.md) (4 parça)
+- [runShockwave()](runShockwave.md)
+- [runExplosionParticles()](runExplosionParticles.md) (2 parça)
