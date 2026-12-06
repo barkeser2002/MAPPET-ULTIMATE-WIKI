@@ -1,0 +1,47 @@
+﻿# doom.js — üst seviye kod
+
+[← doom.js](index.md) · [← Master](../../wiki.md)
+
+Parça 4/9 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
+
+```javascript
+    // --- TELEKINESIS ---
+    tkBedel:         2.5,        // saniyede Magic
+    tkEnCok:         8,          // ayni anda en cok kac varlik
+    tkAci:           20,         // bakis konisi (derece)
+    tkMenzil:        26,
+    tkAdim:          1.5,        // tekerlek basina mesafe
+    // --- DOOMBOT ---
+    botSablon:       "doombot",  // yoksa "illusion" denenir
+    botDurum:        "default",
+    botSayi:         3,
+    botSure:         1800,       // tick (90 sn)
+    botCan:          60,
+    botHasar:        6,
+    botHiz:          1.25,
+    // --- PORTAL ---
+    portalYaricap:   1.25,
+    portalUzak:      3.5,        // onune kac blok uzaga acilir
+    portalBagisik:   20,         // gecen varlik kac tick tekrar gecemez
+    // --- MYSTIC BOLT ---
+    boltHasar:       5,
+    boltAralik:      3,          // acikken kac tick'te bir atar
+    // --- DEATH RAY ---
+    isinBedel:       1.0,        // tick basina Tech VE Magic (100 enerji = 5 saniye)
+    isinHasar:       7,          // her 5 tick'te
+    isinBlokKir:     true,       // isin bloklari parcalar
+    isinOnarSn:      12,         // kirilan bloklar kac saniye sonra geri gelir (0 = kalici)
+    isinKirma:       ["minecraft:bedrock", "minecraft:obsidian", "minecraft:barrier",
+                      "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:portal",
+                      "minecraft:command_block", "minecraft:structure_block"],
+    // --- CURSE ---
+    lanetYaricap:    5,
+    lanetSure:       160,        // tick
+    lanetHasar:      2,          // her 10 tick'te
+    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
+    // --- JUDGMENT ---
+    ultiHasar:       80,
+    ultiAlan:        7,          // patlama yaricapi
+    ultiAlanHasar:   14
+};
+```

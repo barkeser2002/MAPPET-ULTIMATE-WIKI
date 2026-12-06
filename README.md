@@ -16,7 +16,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Sık sorulanlar ve sözlük | Belirtiden çözüme 7 konu ("butona basıyorum, bir şey olmuyor"), hata mesajlarının anlamı ve 48 terimlik sözlük. | [sss/index.md](sss/index.md) · [sozluk/index.md](sozluk/index.md) |
 | Teknikler ve kalıplar | Scriptlerden çıkarılmış 16 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare koreografisi, parçacık şekilleri ve diğerleri. | [teknikler/index.md](teknikler/index.md) |
 | Mappet API | 43 sınıf: olay nesnesi, oyuncu, dünya, sunucu, state, NBT, arayüz bileşenleri. Yöntemler imzası ve açıklamasıyla ayrı sayfalarda; hepsinin tek dosyalık özeti [ai/api.txt](ai/api.txt). | [wiki.md](wiki.md#mappet-api-sınıfları) |
-| Scriptler | 130 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
+| Scriptler | 131 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
 | Ham kaynaklar | Scriptlerin bölünmemiş tam dosyaları. | [raw/](raw/) |
 | Güvenlik | Nashorn sınıf süzgecinin engellediği Java sınıfları ve bundan etkilenen scriptler. | [guvenlik/index.md](guvenlik/index.md) |
 
