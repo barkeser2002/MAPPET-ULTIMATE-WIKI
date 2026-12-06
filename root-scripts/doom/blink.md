@@ -1,4 +1,4 @@
-﻿# doom.js — blink() (satır 1090)
+﻿# doom.js — blink() (satır 1107)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

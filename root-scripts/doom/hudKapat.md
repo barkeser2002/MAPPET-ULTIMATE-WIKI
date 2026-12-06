@@ -1,4 +1,4 @@
-﻿# doom.js — hudKapat() (satır 726)
+﻿# doom.js — hudKapat() (satır 730)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

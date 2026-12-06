@@ -1,4 +1,4 @@
-﻿# doom.js — sar() (satır 3382)
+﻿# doom.js — sar() (satır 3408)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

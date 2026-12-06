@@ -1,4 +1,4 @@
-﻿# doom.js — seriUret() (satır 2403)
+﻿# doom.js — seriUret() (satır 2429)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

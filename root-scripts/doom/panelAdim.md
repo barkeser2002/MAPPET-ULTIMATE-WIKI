@@ -1,4 +1,4 @@
-﻿# doom.js — panelAdim() (satır 3599)
+﻿# doom.js — panelAdim() (satır 3625)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

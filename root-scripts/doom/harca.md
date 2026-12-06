@@ -1,4 +1,4 @@
-﻿# doom.js — harca() (satır 514)
+﻿# doom.js — harca() (satır 518)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

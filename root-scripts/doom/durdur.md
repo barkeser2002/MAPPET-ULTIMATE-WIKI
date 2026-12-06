@@ -1,4 +1,4 @@
-﻿# doom.js — durdur() (satır 797)
+﻿# doom.js — durdur() (satır 802)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -15,6 +15,7 @@ function durdur(c, p, r)
 
     try { p.getStates().setNumber("doom_acik", 0); } catch (err) {}
 
+    tusBypass(p, false);
     hudKapat(p, r);
 }
 ```

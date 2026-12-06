@@ -1,4 +1,4 @@
-﻿# doom.js — hudMetin() (satır 658)
+﻿# doom.js — hudMetin() (satır 662)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

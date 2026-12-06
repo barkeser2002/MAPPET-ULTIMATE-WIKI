@@ -1,4 +1,4 @@
-﻿# doom.js — diskKesis() (satır 1409)
+﻿# doom.js — diskKesis() (satır 1435)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

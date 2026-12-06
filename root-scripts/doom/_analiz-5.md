@@ -2,11 +2,11 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/5 · [önceki](_analiz-4.md)
+Parça 5/6 · [önceki](_analiz-4.md) · [sonraki](_analiz-6.md)
 
 - Seri vuruş için [vur()](vur.md) varlığın hasar bağışıklığı sayacını (`field_70172_ad`) sıfırlar. Bu alan adı sunucu sürümüne bağlıdır; sorun çıkarsa `CFG.seriVurus = false` yapılır.
 - Fare tekerleği için tetikleyici yoktur. Telekinezi, hotbar yuvasının değişmesini okuyup yuvayı geri koyarak tekerleği yakalar.
-- Script, Minecraft'ın kendi tuşlarını bastıramaz. Bir yetenek E ya da Q gibi bir tuşa bağlanırsa o tuşun oyundaki işlevi de çalışır; çakışmayan tuşlar seçilmelidir.
+- Tuş bypass: [tusBypass()](tusBypass.md) mod açılınca `p.setHotkeyOverride(true)`, kapanınca `false` çağırır. Bu metot yalnızca yeni Mappet'te (PR 38) vardır; bugünkü Mappet'te çağrı sessizce atlanır ve E ya da Q gibi bir tuşa bağlanan yeteneğin yanında o tuşun oyundaki işlevi de çalışır. Ayrıntı: [Tuş bypass](../../teknikler/tus-bypass.md).
 - 1.12.2'de `block.beacon.*` sesleri yoktur; script yalnızca o sürümde bulunan sesleri kullanır.
 
 ## İlgili rehberler
@@ -23,5 +23,3 @@ Parça 5/5 · [önceki](_analiz-4.md)
 - [Parçacık çizgisi ve zincir](../../rehberler/efektler/parcacik-cizgisi.md)
 - [Kır ve onar: geçici yıkım](../../rehberler/bloklar/kir-ve-onar.md)
 - [NPC çağırma ve kaldırma](../../rehberler/npc/npc-cagirma.md)
-- [State temelleri](../../rehberler/veri-saklama/state-temelleri.md)
-- [Tetikleyiciler ve gönderdikleri değerler](../../rehberler/temeller/tetikleyiciler.md)

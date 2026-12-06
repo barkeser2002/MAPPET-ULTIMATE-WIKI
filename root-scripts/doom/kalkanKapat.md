@@ -1,4 +1,4 @@
-﻿# doom.js — kalkanKapat() (satır 2135)
+﻿# doom.js — kalkanKapat() (satır 2161)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

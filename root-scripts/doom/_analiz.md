@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 1/5 · [sonraki](_analiz-2.md)
+Parça 1/6 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
 Oyuncuya zırh (Tech) ve büyü (Magic) adlı iki enerji havuzuyla çalışan bir güç seti verir: 11 yetenek, üç kademeli uçuş, sol üstte sürekli duran bir HUD ve tıklanabilir bir ayar paneli. Scriptin içinde tuş kodu yoktur. Her yetenek ayrı bir fonksiyondur; hangi tuşa, eşyaya, NPC'ye ya da komuta bağlanacağını sunucu sahibi seçer.

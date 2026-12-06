@@ -1,4 +1,4 @@
-﻿# doom.js — yawAl() (satır 1677)
+﻿# doom.js — yawAl() (satır 1703)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

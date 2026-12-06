@@ -1,4 +1,4 @@
-﻿# doom.js — toz() (satır 327)
+﻿# doom.js — toz() (satır 331)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

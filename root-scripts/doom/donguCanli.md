@@ -1,4 +1,4 @@
-﻿# doom.js — donguCanli() (satır 490)
+﻿# doom.js — donguCanli() (satır 494)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

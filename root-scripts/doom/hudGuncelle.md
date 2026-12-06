@@ -1,4 +1,4 @@
-﻿# doom.js — hudGuncelle() (satır 737)
+﻿# doom.js — hudGuncelle() (satır 741)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

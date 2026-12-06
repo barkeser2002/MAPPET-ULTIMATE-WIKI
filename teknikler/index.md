@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Scriptlerden çıkarılmış kalıplar. Kaynak: [dovus.js](../root-scripts/dovus/index.md), [analizi](../root-scripts/dovus/_analiz.md).
+Scriptlerden çıkarılmış kalıplar. Kaynak: [dovus.js](../root-scripts/dovus/index.md).
 
 - [Kendini yeniden zamanlayan tick döngüsü](tick-dongusu.md): Birkaç saniye süren sahne ve efektler için tick döngüsü
 - [State ile kilit ve jetonla iptal](iptal-jetonu.md): Sahneyi dışarıdan durdurma, çifte başlatmayı engelleme
@@ -20,3 +20,4 @@ Scriptlerden çıkarılmış kalıplar. Kaynak: [dovus.js](../root-scripts/dovus
 - [Ekran sarsıntısı](ekran-sarsintisi.md): Konum ve bakışı titreterek kamera sarsıntısı
 - [Başlık, aksiyon çubuğu ve alan içi sohbet](komutla-mesaj.md): tellraw ve title ile replik, başlık, aksiyon çubuğu
 - [Savunmacı API çağrıları](savunmaci-cagri.md): try/catch sarmalayıcı, typeof denetimi, yedek zinciri
+- [Tuş bypass](tus-bypass.md): Tuşun Minecraft işlevini kapatma (yeni Mappet)

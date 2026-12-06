@@ -1,4 +1,4 @@
-﻿# doom.js — modDegistir() (satır 1008)
+﻿# doom.js — modDegistir() (satır 1025)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — gozKonum() (satır 229)
+﻿# doom.js — gozKonum() (satır 233)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

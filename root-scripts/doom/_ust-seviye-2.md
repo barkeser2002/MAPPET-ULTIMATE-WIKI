@@ -20,16 +20,12 @@ Parça 2/9 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
 //  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
 //
 //  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
+//  Not: Mappet'te setHotkeyOverride varsa (tus bypass), mod acikken sunucu ayarlarindaki tus tetikleyicilerinin
+//       tuslari yalnizca tetikleyiciye gider: E envanteri acmaz, Q esya atmaz. Listedeki BUTUN tuslar bastirilir.
+//       Eski Mappet'te bu adim sessizce atlanir. Istemiyorsan CFG.tusBypass = false yap.
 //  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
 //       istemiyorsan CFG.isinBlokKir = false yap.
 // ============================================================================
 var CFG = {
     baslik:          "DOOM",
-    onek:            "\u00a72[DOOM] \u00a77",
-    // --- YETKI ---
-    herkesKullansin: true,       // false: yalnizca "yetkililer" listesindekiler kullanir
-    yetkililer:      [],         // ornek: ["Ali", "Veli"]
-    // --- ENERJI ---
-    techMax:         100,
-    magicMax:        100,
 ```

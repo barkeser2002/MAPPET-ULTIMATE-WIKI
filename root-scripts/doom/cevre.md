@@ -1,4 +1,4 @@
-﻿# doom.js — cevre() (satır 1556)
+﻿# doom.js — cevre() (satır 1582)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

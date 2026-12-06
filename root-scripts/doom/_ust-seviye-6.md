@@ -5,6 +5,9 @@
 Parça 6/9 · [önceki](_ust-seviye-5.md) · [sonraki](_ust-seviye-7.md)
 
 ```javascript
+    { id: "tk",     fn: "telekinezi", harf: "", ad: "Telekinesis", kisa: "Telekin.", tur: "M",  bedel: 6,  bekleme: 10, acKapa: true,
+      bilgi: "Baktigin varliklari imlecine hapseder. Fare tekerlegi: yaklastir / uzaklastir. Firlatma: firlat." },
+    { id: "portal", fn: "portal",     harf: "", ad: "Portal",      kisa: "Portal",   tur: "M",  bedel: 10, bekleme: 6,
       bilgi: "1. cagri A, 2. cagri B, 3. cagri ikisini kapatir. Mermi ve isin de gecer." },
     { id: "bolt",   fn: "bolt",       harf: "", ad: "Mystic Bolt", kisa: "M. Bolt",  tur: "M",  bedel: 4,  bekleme: 3,  surekli: true,
       bilgi: "Acikken seri buyu mermisi atar. Cok Magic tuketir." },
@@ -30,12 +33,4 @@ var RT = {};
 var PT = {};
 // ============================================================================
 //  KUCUK YARDIMCILAR
-// ============================================================================
-// ============================================================================
-//  PARCACIK ve SES
-// ============================================================================
-// Yere yatik duzlem
-var YATAY_U = { x: 1, y: 0, z: 0 };
-var YATAY_V = { x: 0, y: 0, z: 1 };
-var YUKARI  = { x: 0, y: 1, z: 0 };
 ```

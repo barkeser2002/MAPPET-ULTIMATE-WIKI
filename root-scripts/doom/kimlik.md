@@ -1,4 +1,4 @@
-﻿# doom.js — kimlik() (satır 283)
+﻿# doom.js — kimlik() (satır 287)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

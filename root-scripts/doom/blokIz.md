@@ -1,4 +1,4 @@
-﻿# doom.js — blokIz() (satır 1355)
+﻿# doom.js — blokIz() (satır 1381)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

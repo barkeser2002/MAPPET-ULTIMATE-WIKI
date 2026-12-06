@@ -1,4 +1,4 @@
-﻿# doom.js — tek() (satır 1081)
+﻿# doom.js — tek() (satır 1098)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

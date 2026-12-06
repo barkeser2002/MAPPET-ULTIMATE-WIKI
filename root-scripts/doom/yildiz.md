@@ -1,4 +1,4 @@
-﻿# doom.js — yildiz() (satır 375)
+﻿# doom.js — yildiz() (satır 379)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

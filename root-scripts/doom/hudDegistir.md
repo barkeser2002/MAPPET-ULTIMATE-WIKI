@@ -1,4 +1,4 @@
-﻿# doom.js — hudDegistir() (satır 3533)
+﻿# doom.js — hudDegistir() (satır 3559)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,6 +1,6 @@
 # Mappet teknikleri ve kalıpları
 
-> MAPPET ULTIMATE WIKI içindeki 16 teknik notu tek dosyada: scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki 17 teknik notu tek dosyada: scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Bu paketteki notlar
 
@@ -20,6 +20,7 @@
 - Ekran sarsıntısı: Konum ve bakışı titreterek kamera sarsıntısı
 - Başlık, aksiyon çubuğu ve alan içi sohbet: tellraw ve title ile replik, başlık, aksiyon çubuğu
 - Savunmacı API çağrıları: try/catch sarmalayıcı, typeof denetimi, yedek zinciri
+- Tuş bypass: Tuşun Minecraft işlevini kapatma (yeni Mappet)
 
 ---
 
@@ -506,3 +507,45 @@ function gn(s, k) { try { var v = Number(s.getNumber(k)); return isNaN(v) ? 0 : 
 `typeof` denetimi ve boş `catch`, yanlış yazılmış yöntem adını da sessizce gizler. dovus.js'teki `setVelocity` ve `setRotation` wikideki Javadoc'ta yok; bu dallar hiçbir şey yapmaz. Yeni script yazarken adı önce [API listesinden](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md) doğrula.
 
 Örnek: dovus.js [pName()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pName.md), [gn()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/gn.md), [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [hata()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hata.md), [iksir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iksir.md). API: [`IScriptFactory.getLogger`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt), [`IMappetLogger.error`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt).
+
+---
+
+## Tuş bypass: tetikleyici tuşlarını Minecraft'tan almak
+
+Sayfa: teknikler/tus-bypass.md
+
+**Yeni Mappet ister.** `setHotkeyOverride` ve `isHotkeyOverride` bugünkü Mappet'te yoktur; Mappet deposundaki PR 38 ile gelir. O sürüm hem sunucuya hem oyunculara kurulmadan çalışmaz. Eski Mappet'te çağrıyı `try` içine al, script hata vermeden devam eder.
+
+#### Ne işe yarar
+Normalde bir tuş tetikleyicisi (Sunucu ayarları > Tuş tetikleyicileri) çalışırken o tuşun Minecraft'taki işi de çalışır: E envanteri açar, Q eşya atar. Bypass açıkken listedeki tuşlar yalnızca tetikleyiciye gider.
+
+#### API
+- `p.setHotkeyOverride(true / false)`: oyuncunun istemcisinde bypass'ı açar ya da kapatır.
+- `p.isHotkeyOverride()`: sunucunun o oyuncuya gönderdiği son değer.
+
+#### Kısa örnek
+```javascript
+var CFG = { tusBypass: true };
+
+function tusBypass(p, acik)
+{
+    if (!CFG.tusBypass && acik) return;
+
+    try { p.setHotkeyOverride(acik); } catch (e) {}
+}
+```
+Kapatma çağrısı `CFG.tusBypass` false olsa da gider: ayar sonradan kapatılırsa açık kalmış bypass temizlenir.
+
+#### Nereye konur
+- Mod açılınca (HUD açılmadan önce): `tusBypass(p, true)`.
+- Mod kapanınca: `tusBypass(p, false)`.
+- Giriş tetikleyicisinde (`player_login`): mod açıksa `true`, kapalıysa `false`. İstemci sunucudan çıkınca bypass'ı unutur; bu yüzden girişte yeniden açılır.
+
+Örnek: doom.js [tusBypass()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/doom/tusBypass.md), [baslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/doom/baslat.md), [durdur()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/doom/durdur.md), [giris()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/doom/giris.md).
+
+#### Dikkat
+- Yalnızca Tuş tetikleyicileri listesindeki tuşlar bastırılır. Doom'un tuşları (örneğin R, F, G, Q, E) o listede olmalıdır.
+- Listedeki BÜTÜN tuşlar bastırılır, başka scriptin tetikleyicisi olsa bile: istemci tetikleyicinin koşulunu bilmez.
+- Oyuncu Mappet ayarlarında "Sunucu tuşlarımı devralabilsin" seçeneğini kapatırsa bypass onda açılmaz. Tetikleyiciler yine çalışır, vanilla işlevler de çalışır.
+- ESC, F1, F3, ekran görüntüsü ve tam ekran tuşları hiçbir zaman bastırılmaz. Fare tuşları kapsam dışıdır.
+- `Keyboard.isKeyDown` ile klavyeyi doğrudan okuyan modlar etkilenmez.

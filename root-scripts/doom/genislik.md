@@ -1,4 +1,4 @@
-﻿# doom.js — genislik() (satır 574)
+﻿# doom.js — genislik() (satır 578)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
