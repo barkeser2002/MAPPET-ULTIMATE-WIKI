@@ -1,6 +1,6 @@
 ﻿# MAPPET ULTIMATE WIKI
 
-Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda script yazmayı anlatan Türkçe bilgi bankası. Mappet'in scripting API'sini, konu konu "nasıl yapılır" tariflerini ve bir sunucuda gerçekten kullanılan scriptlerin kaynak kodunu tek yerde toplar.
+Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda script yazmayı anlatan Türkçe bilgi bankası. Mappet'in scripting API'sini, konu konu "nasıl yapılır" tariflerini, çözümlü çalışmaları ve bir sunucuda gerçekten kullanılan scriptlerin kaynak kodunu tek yerde toplar.
 
 *English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). It holds the API reference, how-to recipes and real server scripts. AI assistants should start at [llms.txt](llms.txt).*
 
@@ -10,7 +10,10 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 | Bölüm | İçerik | Giriş |
 |---|---|---|
-| Nasıl yapılır rehberleri | 17 konuda 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler. | [rehberler/index.md](rehberler/index.md) |
+| Nasıl yapılır rehberleri | 18 konuda 112 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler. | [rehberler/index.md](rehberler/index.md) |
+| Çalışmalar | 44 çözümlü çalışma: başlangıç, orta ve ileri düzey alıştırmalar, adım adım 4 proje, 13 hata avı, gerçek scriptlerde 5 kod okuma. Her biri görev, ipuçları, çalışan çözüm ve gerekçesiyle. | [calismalar/index.md](calismalar/index.md) |
+| Kopya kâğıtları | 11 özet sayfa: çağrı tabloları, 1.12.2 parçacık, ses ve iksir adları, renk kodları, ES5 karşılıkları, komutlar, hazır küçük fonksiyonlar. | [kopya-kagidi/index.md](kopya-kagidi/index.md) |
+| Sık sorulanlar ve sözlük | Belirtiden çözüme 7 konu ("butona basıyorum, bir şey olmuyor"), hata mesajlarının anlamı ve 48 terimlik sözlük. | [sss/index.md](sss/index.md) · [sozluk/index.md](sozluk/index.md) |
 | Teknikler ve kalıplar | Scriptlerden çıkarılmış 16 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare koreografisi, parçacık şekilleri ve diğerleri. | [teknikler/index.md](teknikler/index.md) |
 | Mappet API | 43 sınıf: olay nesnesi, oyuncu, dünya, sunucu, state, NBT, arayüz bileşenleri. Yöntemler imzası ve açıklamasıyla ayrı sayfalarda; hepsinin tek dosyalık özeti [ai/api.txt](ai/api.txt). | [wiki.md](wiki.md#mappet-api-sınıfları) |
 | Scriptler | 130 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
@@ -22,6 +25,9 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 - İlk scriptini yazacaksan: [Temeller](rehberler/temeller/index.md), ardından [Zamanlama](rehberler/zamanlama/index.md) ve [Veri saklama](rehberler/veri-saklama/index.md).
 - Menü yapacaksan: [Arayüz](rehberler/arayuz/index.md); özel çizim ve tuş atama için [Grafik](rehberler/grafik/index.md).
 - Yetenek yazacaksan: [Hedef bulma](rehberler/hedefleme/index.md), [Hareket](rehberler/hareket/index.md), [Efektler](rehberler/efektler/index.md), [Hasar](rehberler/hasar/index.md).
+- Yeteneği bir eşyaya bağlayacaksan: [Scriptli eşyalar](rehberler/esya-tetikleyici/index.md).
+- Okuduğunu denemek istiyorsan: [Çalışmalar](calismalar/index.md), B1'den başlayarak. Yazarken [kopya kâğıtlarını](kopya-kagidi/index.md) açık tut.
+- Scriptin çalışmıyorsa: [Sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
 - Bir yöntemin imzasını arıyorsan: [wiki.md](wiki.md) içindeki API tablosu ya da tek dosyalık özet [ai/api.txt](ai/api.txt).
 
 ## Yapay zekâ ile kullanma
@@ -46,15 +52,18 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 104 tarif, 16 teknik, API özeti, güvenlik. Yaklaşık 440 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
-| `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (17 dosya). |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 112 tarif, 16 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar ve sözlük (çalışmalar hariç). Yaklaşık 530 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (18 dosya). |
+| `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (6 dosya). |
+| [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |
+| [ai/sss.txt](ai/sss.txt) | Sık sorulanlar ve sözlük. |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
 | `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin ve bölümlerin mutlak adresli dizini. |
 | [index.html](index.html) | GitHub Pages için giriş sayfası. |
 
-Bu dosyalar elle düzenlenmez. Rehberler ya da teknikler değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
+Bu dosyalar elle düzenlenmez. Rehberler, çalışmalar, kopya kâğıtları, sık sorulanlar, sözlük ya da teknikler değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
 
 ```
 python tools/ai-sayfa-uret.py
@@ -67,6 +76,10 @@ Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-
 ```
 wiki.md            tek giriş sayfası, her şeye buradan gidilir
 rehberler/         nasıl yapılır tarifleri: rehberler/<konu>/<tarif>.md
+calismalar/        çözümlü çalışmalar: calismalar/<bölüm>/<çalışma>.md
+kopya-kagidi/      özet sayfalar: çağrı tabloları, ad listeleri, hazır fonksiyonlar
+sss/               sık sorulanlar, belirtiden çözüme
+sozluk/            terimler
 teknikler/         yeniden kullanılabilir kalıplar
 api/               API sınıfları: api/<Sınıf>/<yöntem>.md
 scripts/           sunucu scriptleri, fonksiyon fonksiyon

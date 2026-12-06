@@ -11,3 +11,5 @@ Arayüz içinde oynanan mini oyunların ortak kalıpları. Çizim tarafı [grafi
 - [Gerçek zamanlı oyun döngüsü](gercek-zamanli-dongu.md) (3 parça): Tek döngü garantisi, menü kapanınca duraklatma, yalnızca değişince gönderme, seviyeyle hızlanma
 - [Fareyle tahta oyunu: seç ve oyna](fareyle-tahta.md) (3 parça): Tıklamayı hücreye çevirme, iki adımlı seçim, geçerli hamleleri gösterme, bilgisayar hamlesi
 - [Oyun salonu: tek menüden çok oyun](oyun-salonu.md) (3 parça): Oyun kayıt defteri, modül nesneleri, ortak işleyici ve döngü, salona dönüş
+
+Alıştırmalar: [P1 hafıza oyunu](../../calismalar/projeler/hafiza-oyunu.md).

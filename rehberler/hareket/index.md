@@ -12,3 +12,5 @@ Varlıkları itme, çekme, sabitleme ve taşıma. Yön hesaplarının temeli [y�
 - [Işınlanma](isinlanma.md) (2 parça): setPosition, hedefin arkasına geçme, güvenli nokta, boyut değiştirme
 - [Baktırma: bakışı çevirme ve kilitleme](baktirma.md) (2 parça): setRotations, hedefe döndürme, sürekli zorla bakış
 - [Hız, uçuş ve oyun modu](hiz-ve-ucus.md) (2 parça): Yürüme ve uçuş hızı, uçuş izni, düşme hasarını engelleme, oyun modu
+
+Alıştırmalar: [O1 atılma](../../calismalar/orta/atilma.md), [O2 süreli dondurma](../../calismalar/orta/sureli-dondurma.md), [O4 ev komutu](../../calismalar/orta/ev-komutu.md), [H9 çözülmeyen kilit](../../calismalar/hata-avi/bayat-oyuncu.md). Özet sayfaları: [oyuncu ve varlık](../../kopya-kagidi/oyuncu-ve-varlik.md), [hazır fonksiyonlar](../../kopya-kagidi/hazir-fonksiyonlar.md).
