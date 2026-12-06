@@ -18,6 +18,7 @@ This interface represent the event, the only argument that was passed into scrip
 - [`getSubject`](getSubject.md)
 - [`getValue`](getValue.md)
 - [`getValues`](getValues.md)
+- [`getWorld`](getWorld.md)
 - [`scheduleScript`](scheduleScript.md)
 - [`send`](send.md)
 - [`setValue`](setValue.md) (3 parça)

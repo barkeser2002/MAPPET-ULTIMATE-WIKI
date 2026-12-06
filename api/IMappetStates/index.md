@@ -17,4 +17,5 @@ This interface represents Mappet states. Server (IScriptServer), players (IScrip
 - [`keys`](keys.md)
 - [`reset`](reset.md)
 - [`resetMasked`](resetMasked.md)
+- [`setNumber`](setNumber.md)
 - [`setString`](setString.md) (2 parça)

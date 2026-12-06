@@ -1,0 +1,30 @@
+﻿# dovus.js — poseAyir() (satır 169)
+
+[← dovus.js](index.md) · [← Master](../../wiki.md)
+
+```javascript
+function poseAyir(snbt) {
+    var ci = snbt.indexOf("CustomPose:{");
+    if (ci < 0) return null;
+    var ac = ci + "CustomPose:".length, kp = eslestir(snbt, ac);
+    if (kp < 0) return null;
+    var ic = snbt.substring(ac + 1, kp), sm = /Size:\[[^\]]*\]/.exec(ic);
+    var sonuc = { once: snbt.substring(0, ci), sonra: snbt.substring(kp + 1), size: sm ? sm[0].substring(5) : "[0.6f,1.8f,0.6f]", limbler: [], virgul: false };
+    var pi = ic.indexOf("Poses:{");
+    if (pi < 0) return sonuc;
+    var pac = pi + "Poses:".length, pkp = eslestir(ic, pac);
+    if (pkp < 0) return sonuc;
+    var pic = ic.substring(pac + 1, pkp), i = 0;
+    while (i < pic.length) {
+        var kolon = pic.indexOf(":", i);
+        if (kolon < 0) break;
+        var ad = pic.substring(i, kolon).replace(/^[\s,]+|\s+$/g, ""), acik = pic.indexOf("{", kolon);
+        if (acik < 0) break;
+        var kapa = eslestir(pic, acik);
+        if (kapa < 0) break;
+        sonuc.limbler.push(uzuvAyristir(ad, pic.substring(acik + 1, kapa)));
+        i = kapa + 1;
+    }
+    return sonuc;
+}
+```
