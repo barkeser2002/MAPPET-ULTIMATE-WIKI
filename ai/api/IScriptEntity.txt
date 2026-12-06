@@ -1,0 +1,1580 @@
+# IScriptEntity
+
+> interface · mchorse.mappet.api.scripts.user.entities. Mappet scripting API sınıfı, 125 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Entity interface.
+
+This interface represents an entity, it could be a player, NPC, or any other entity. IMPORTANT: any method that marks an argument or return as of IScriptEntity type can return also IScriptPlayer if it's an actual player, or IScriptNpc if it's a Mappet NPC!
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isPlayer())
+    {
+        // Do something with the player...
+    }
+    if (c.getSubject().isNpc())
+    {
+        // Do something with the NPC...
+    }
+    else
+    {
+        // Do something with the entity...
+    }
+}
+```
+
+## Yöntemler
+
+### getMinecraftEntity
+
+`Entity getMinecraftEntity()`
+
+Get Minecraft entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+```javascript
+function main(c)
+{
+    //c.getSubject().getMinecraftEntity().abilities.disableDamage = true
+    c.getSubject().getMinecraftEntity().field_71075_bZ.field_75102_a = true // or false
+}
+```
+
+### getWorld
+
+`IScriptWorld getWorld()`
+
+Get entity's world.
+
+```javascript
+var s = c.getSubject();
+var world = s.getWorld();
+
+world.setRaining(true);
+```
+
+### getPosition
+
+`ScriptVector getPosition()`
+
+Get entity's position.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.send(c.getSubject().getName() + "'s position is (" + pos.x + ", " + pos.y + ", " + pos.z + ")");
+```
+
+### setPosition
+
+`void setPosition(double x, double y, double z)`
+
+Set entity's position (teleport).
+
+```javascript
+c.getSubject().setPosition(800, 8, -135);
+```
+
+### getDimension
+
+`int getDimension()`
+
+Returns the dimension of the entity.
+
+```javascript
+var dimension = c.getSubject().getDimension();
+switch (dimension)
+{
+    case 0: c.send("Overworld"); break;
+    case 1: c.send("The End"); break;
+    case -1: c.send("The Nether"); break;
+    default: c.send("Unknown dimension"); break;
+}
+```
+
+Returns: The dimension of the entity as an integer.
+
+### setDimension
+
+`void setDimension(int dimension)`
+
+Set the dimension of the entity.
+
+```javascript
+c.getSubject().setDimension(1); // Teleport to The End
+```
+
+Parameters:
+- dimension - The dimension to teleport the entity to.
+
+### getMotion
+
+`ScriptVector getMotion()`
+
+Get entity's motion.
+
+```javascript
+var motion = c.getSubject().getMotion();
+
+c.send(c.getSubject().getName() + "'s motion is (" + motion.x + ", " + motion.y + ", " + motion.z + ")");
+```
+
+### setMotion
+
+`void setMotion(double x, double y, double z)`
+
+Set entity's motion.
+
+```javascript
+var motion = c.getSubject().getMotion();
+
+if (motion.y < 0)
+{
+    // Reverse the falling motion into a jumping up motion
+    c.getSubject().setMotion(motion.x, -motion.y, motion.z);
+}
+```
+
+### addMotion
+
+`void addMotion(double x, double y, double z)`
+
+Set entity's server-sided motion. (.setMotion() causes rubber banding) Adds to the current velocity of the entity.
+
+```javascript
+// Throw all items in the air
+for each (var item in c.getServer().getEntities("@e[type=item]"))
+{
+    item.addVelocity(0, 0.3, 0);
+}
+```
+
+### getRotations
+
+`ScriptVector getRotations()`
+
+Get entity's rotation (x is pitch, y is yaw, and z is yaw head, if entity is living base).
+
+```javascript
+var rotations = c.getSubject().getRotations();
+var pitch = rotations.x;
+var yaw = rotations.y;
+var yaw_head = rotations.z;
+
+c.send(c.getSubject().getName() + "'s rotations are (" + pitch + ", " + yaw + ", " + yaw_head + ")");
+```
+
+### setRotations
+
+`void setRotations(float pitch, float yaw, float yawHead)`
+
+Set entity's rotation.
+
+```javascript
+// Make entity look at west
+c.getSubject().setRotations(0, 0, 0);
+```
+
+### getPitch
+
+`float getPitch()`
+
+Get entity's pitch (vertical rotation).
+
+### getYaw
+
+`float getYaw()`
+
+Get entity's yaw (horizontal rotation).
+
+### getYawHead
+
+`float getYawHead()`
+
+Get entity's head yaw.
+
+### getLook
+
+`ScriptVector getLook()`
+
+Get a vector in which direction entity looks.
+
+```javascript
+var look = c.getSubject().getLook();
+
+c.getSubject().setMotion(look.x * 0.5, look.y * 0.5, look.z * 0.5);
+```
+
+### getEyeHeight
+
+`float getEyeHeight()`
+
+Returns the eye height of the entity.
+
+```javascript
+var s = c.getSubject();
+
+c.send("This entity's eye height is: " + s.getEyeHeight());
+```
+
+### getWidth
+
+`float getWidth()`
+
+Get entity's current hitbox width (and depth, it's the same number).
+
+### getHeight
+
+`float getHeight()`
+
+Get entity's current hitbox height.
+
+### getHp
+
+`float getHp()`
+
+Get health points of this entity (20 is the max default for players).
+
+```javascript
+var subject = c.getSubject();
+
+if (subject.getHp() < 10)
+{
+    subject.send("Man, you need to replenish your health!");
+}
+```
+
+### setHp
+
+`void setHp(float hp)`
+
+Set entity's health points. Given value that is more than max HP will get limited to max HP.
+
+```javascript
+// If entity's health goes below 5 hearts, restore to max
+var subject = c.getSubject();
+
+if (subject.getHp() < 10)
+{
+    subject.setHp(subject.getMaxHp());
+}
+```
+
+### getMaxHp
+
+`float getMaxHp()`
+
+Get maximum health points this entity can have.
+
+```javascript
+var subject = c.getSubject();
+
+subject.send(subject.getName() + " can have up to " + subject.getMaxHp() + " HP!");
+```
+
+### setMaxHp
+
+`void setMaxHp(float hp)`
+
+Set entity's maximum health points.
+
+```javascript
+var subject = c.getSubject();
+subject.setMaxHp(100);
+subject.send(subject.getName() + " can have up to " + subject.getMaxHp() + " HP!");
+```
+
+### isInWater
+
+`boolean isInWater()`
+
+Check whether this entity is in water.
+
+```javascript
+var subject = c.getSubject();
+
+c.send("Is the entity in water? " + subject.isInWater());
+```
+
+### isInLava
+
+`boolean isInLava()`
+
+Check whether this entity is in lava.
+
+```javascript
+var subject = c.getSubject();
+
+c.send("Is the entity in lava? " + subject.isInLava());
+```
+
+### isBurning
+
+`boolean isBurning()`
+
+Check whether this entity is on fire.
+
+```javascript
+var subject = c.getSubject();
+
+// Extinguish the entity if it's on fire
+if (subject.isBurning())
+{
+    subject.setBurning(0);
+}
+```
+
+### setBurning
+
+`void setBurning(int seconds)`
+
+Set entity on fire for given amount of ticks. If 0 will be provided as the sole argument, then entity's fire will be extinguished.
+
+```javascript
+var subject = c.getSubject();
+var ray = subject.rayTrace(32);
+
+if (ray.isEntity())
+{
+    ray.getEntity().setBurning(2);
+}
+```
+
+### isSneaking
+
+`boolean isSneaking()`
+
+Is this entity is sneaking.
+
+```javascript
+var subject = c.getSubject();
+
+if (subject.isSneaking())
+{
+    subject.send("You completed Simon's task!");
+}
+```
+
+### isSprinting
+
+`boolean isSprinting()`
+
+Is this entity is sprinting.
+
+```javascript
+var subject = c.getSubject();
+
+if (subject.isSprinting())
+{
+    subject.send("This way, you'll run away way faster from zombies!");
+}
+```
+
+### isOnGround
+
+`boolean isOnGround()`
+
+Is this entity on the ground.
+
+### rayTrace
+
+`IScriptRayTrace rayTrace(double maxDistance)`
+
+Ray trace from entity's looking direction (including any entity intersection). Check IScriptRayTrace for an example.
+
+### rayTraceBlock
+
+`IScriptRayTrace rayTraceBlock(double maxDistance)`
+
+Ray trace from entity's looking direction (excluding entities). Check IScriptRayTrace for an example.
+
+### getMainItem
+
+`IScriptItemStack getMainItem()`
+
+Get item held in main hand.
+
+```javascript
+var subject = c.getSubject();
+var item = subject.getMainItem();
+
+// Lightning bolt admin stick idk I didn't play on servers
+if (item.getItem().getId() === "minecraft:stick")
+{
+    c.executeCommand("/summon lightning_bolt ~ ~ ~");
+}
+```
+
+### setMainItem
+
+`void setMainItem(IScriptItemStack stack)`
+
+Set item held in main hand.
+
+```javascript
+// We did a little bit of trolling
+c.getSubject().setMainItem(mappet.createItem("minecraft:diamond_hoe"));
+```
+
+### getOffItem
+
+`IScriptItemStack getOffItem()`
+
+Get item held in off hand.
+
+```javascript
+var subject = c.getSubject();
+var item = subject.getOffItem();
+
+// Lightning bolt admin stick (but in off hand) idk I didn't play on servers
+if (item.getItem().getId() === "minecraft:stick")
+{
+    c.executeCommand("/summon lightning_bolt ~ ~ ~");
+}
+```
+
+### setOffItem
+
+`void setOffItem(IScriptItemStack stack)`
+
+Set item held in off hand.
+
+```javascript
+c.getSubject().setOffItem(mappet.createItem("minecraft:shield"));
+```
+
+### giveItem
+
+`void giveItem(IScriptItemStack stack)`
+
+Give item to this entity. (like the /give command)
+
+```javascript
+c.getSubject().giveItem(mappet.createItem("minecraft:diamond", 64));
+```
+
+### giveItem
+
+`void giveItem(IScriptItemStack stack, boolean playSound, boolean dropIfInventoryFull)`
+
+Give item to this entity. (like the /give command)
+
+```javascript
+c.getSubject().giveItem(mappet.createItem("minecraft:diamond", 64), false, true);
+```
+
+### getHelmet
+
+`IScriptItemStack getHelmet()`
+
+Return the entity's helmet's item stack.
+
+```javascript
+c.send( c.getSubject().getHelmet().serialize() )
+```
+
+### getChestplate
+
+`IScriptItemStack getChestplate()`
+
+Return the entity's chestplate's item stack.
+
+```javascript
+c.send( c.getSubject().getChestplate().serialize() )
+```
+
+### getLeggings
+
+`IScriptItemStack getLeggings()`
+
+Return the entity's leggings' item stack.
+
+```javascript
+c.send( c.getSubject().getLeggings().serialize() )
+```
+
+### getBoots
+
+`IScriptItemStack getBoots()`
+
+Return the entity's boots' item stack.
+
+```javascript
+c.send( c.getSubject().getBoots().serialize() )
+```
+
+### setHelmet
+
+`void setHelmet(IScriptItemStack itemStack)`
+
+Set the entity's helemt.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_helmet\",Count:1b,tag:{ench:[{lvl:3s,id:0s}],RepairCost:1},Damage:0s}"));
+c.getSubject().setHelmet(item)
+```
+
+### setChestplate
+
+`void setChestplate(IScriptItemStack itemStack)`
+
+Set the entity's chestplate.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_chestplate\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setChestplate(item)
+```
+
+### setLeggings
+
+`void setLeggings(IScriptItemStack itemStack)`
+
+Set the entity's leggings.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_leggings\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setLeggings(item)
+```
+
+### setBoots
+
+`void setBoots(IScriptItemStack itemStack)`
+
+Set the entity's boots.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_boots\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setBoots(item)
+```
+
+### setArmor
+
+`void setArmor(IScriptItemStack helmet, IScriptItemStack chestplate, IScriptItemStack leggings, IScriptItemStack boots)`
+
+Set the entity's whole armor set.
+
+```javascript
+var players = c.getServer().getAllPlayers();
+
+for each (var player in players)
+{
+    var helmet = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_helmet\",Count:1b,tag:{ench:[{id:0s,lvl:3s}],RepairCost:1},Damage:0s}"));
+    var chestplate = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_chestplate\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+    var leggings = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_leggings\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+    var boots = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_boots\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+
+    player.setArmor(helmet, chestplate, leggings, boots)
+}
+```
+
+### clearArmor
+
+`void clearArmor()`
+
+Clear the entity's whole armor set.
+
+```javascript
+var players = c.getServer().getEntities("@e[type=player]");
+
+for each (var player in players){
+    player.clearArmor()
+}
+```
+
+### setSpeed
+
+`void setSpeed(float speed)`
+
+Set entity's speed.
+
+### getTarget
+
+`IScriptEntity getTarget()`
+
+Get this entity's attack target.
+
+### setTarget
+
+`void setTarget(IScriptEntity entity)`
+
+Set this entity's attack target to given entity.
+
+```javascript
+// Stop the entity that you're looking at from targeting you.
+function main(c)
+{
+    var s = c.getSubject();
+    var ray = s.rayTrace(64);
+
+    if (ray.isEntity())
+    {
+        ray.getEntity().setTarget(null)
+    }
+}
+```
+
+### isAIEnabled
+
+`boolean isAIEnabled()`
+
+Check whether entity's AI is enabled.
+
+### setAIEnabled
+
+`void setAIEnabled(boolean enabled)`
+
+Set entity's AI to be enabled or disabled (if it has it).
+
+### getUniqueId
+
+`String getUniqueId()`
+
+Get unique ID of this entity, which can be used, if needed, in commands as a target selector.
+
+```javascript
+function main(c)
+{
+    var uuid = c.getSubject().getUniqueId()
+    var entity = c.getServer().getEntity(uuid)
+
+    var motion = c.getSubject().getMotion();
+
+    entity.setMotion(motion.x, motion.y+3, motion.z)
+}
+```
+
+### getEntityId
+
+`String getEntityId()`
+
+Get entity's resource location ID, like minecraft:pig or minecraft:zombie.
+
+### getTicks
+
+`int getTicks()`
+
+Get how many ticks did this entity existed.
+
+### getCombinedLight
+
+`int getCombinedLight()`
+
+Get combined light value of where the entity is currently standing. In order to get torch and sky light values separately, see the example below to "unpack" the combined value.
+
+```javascript
+var light = c.getPlayer().getCombinedLight();
+var skyLight = light / 65536 / 15;
+var torchLight = light % 65536 / 15;
+
+// Do something with skyLight and torchLight
+```
+
+### getName
+
+`String getName()`
+
+Get entity name.
+
+### setName
+
+`void setName(String name)`
+
+Set entity name.
+
+### setInvisible
+
+`void setInvisible(boolean invisible)`
+
+Set entity to invisible.
+
+### getFullData
+
+`INBTCompound getFullData()`
+
+Get entity's full (copy of its) NBT data.
+
+### setFullData
+
+`void setFullData(INBTCompound data)`
+
+Overwrite NBT data of this entity. WARNING: use it only if you know what are you doing as this method can corrupt entities.
+
+### getEntityData
+
+`INBTCompound getEntityData()`
+
+Get Forge's custom tag compound in which you can story any data you want.
+
+There is no setter method as you can directly work with returned NBT compound. Any changes to returned compound will be reflected upon entity's data.
+
+### isPlayer
+
+`boolean isPlayer()`
+
+Check whether this entity is a player.
+
+isNpc
+
+@Deprecated boolean isNpc()
+
+Deprecated. Check whether this entity is an NPC.
+
+### isNPC
+
+`boolean isNPC()`
+
+Check whether this entity is an NPC.
+
+### isItem
+
+`boolean isItem()`
+
+Check whether this entity is an item.
+
+### isLivingBase
+
+`boolean isLivingBase()`
+
+Check whether this entity is living base.
+
+### isSame
+
+`boolean isSame(IScriptEntity entity)`
+
+Check whether this entity is same as given entity.
+
+### isEntityInRadius
+
+`boolean isEntityInRadius(IScriptEntity entity, double radius)`
+
+Check if an entity is in a radius of another specific entity
+
+```javascript
+// Kills all cows within 5 blocks of the player
+function main(c)
+{
+    var tracker = c.getSubject();
+    var trackedEntities = c.getServer().getEntities("@e[type=cow]");
+
+    for each (var trackedEntity in trackedEntities)
+    {
+        if (trackedEntity.isEntityInRadius(tracker, 5))
+        {
+            trackedEntity.kill();
+        }
+    }
+}
+```
+
+### isInBlock
+
+`boolean isInBlock(int x, int y, int z)`
+
+Check if this entity is standing in a given block.
+
+```javascript
+var s = c.getSubject();
+
+if (s.isInBlock(0, 0, 0))
+{
+    c.send(s.getName() + " is at (0, 0, 0)!");
+}
+```
+
+### isInArea
+
+`boolean isInArea(double x1, double y1, double z1, double x2, double y2, double z2)`
+
+Check if this entity is standing in a given area.
+
+```javascript
+var s = c.getSubject();
+
+if (s.isInArea(20, 3, 100, 30, 8, 110))
+{
+    c.send(s.getName() + " is within given area!");
+}
+```
+
+### damage
+
+`void damage(float health)`
+
+Inflict some damage on this entity (use kill() to kill the entity though).
+
+```javascript
+c.getSubject().damage(1); //dealt you 1 damage
+```
+
+### damageAs
+
+`void damageAs(IScriptEntity entity, float health)`
+
+Damage this entity as given entity was the source of attack.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var result = player.rayTrace(32);
+
+    if (result.isEntity())
+    {
+        result.getEntity().damageAs(player, 1);
+    }
+}
+```
+
+### damageWithItemsAs
+
+`void damageWithItemsAs(IScriptPlayer player)`
+
+Damage this entity as given player was the source of the attack with its equipment.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var result = player.rayTrace(32);
+
+    if (result.isEntity())
+    {
+        result.getEntity().damageWithItemsAs(player);
+    }
+}
+```
+
+### mount
+
+`void mount(IScriptEntity entity)`
+
+Mount this entity to given entity.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var ray = s.rayTrace(64);
+
+    if (ray.isEntity())
+    {
+         s.mount(ray.getEntity());
+    }
+}
+```
+
+### dismount
+
+`void dismount()`
+
+Dismount this entity from the entity it's riding.
+
+```javascript
+function main(c)
+{
+     c.getSubject().dismount()
+}
+```
+
+### getMount
+
+`IScriptEntity getMount()`
+
+Returns the entity that this entity rides on.
+
+```javascript
+var s = c.getSubject();
+
+s.getMount();
+```
+
+### getBoundingBox
+
+`ScriptBox getBoundingBox()`
+
+Returns the bounding box of this entity.
+
+```javascript
+var s = c.getSubject();
+var box = s.getBoundingBox();
+c.send("The bounding box of " + s.getName() + " is " + box.minX + ", " + box.minY + ", " + box.minZ + " to " + box.maxX + ", " + box.maxY + ", " + box.maxZ);
+```
+
+Returns: the bounding box of this entity
+
+### dropItem
+
+`ScriptEntityItem dropItem(int amount)`
+
+Drop the item an entity is holding.
+
+```javascript
+var s = c.getSubject();
+var entityItem = s.dropItem(10);
+entityItem.setNoDespawn();
+entityItem.setInfinitePickupDelay();
+```
+
+### dropItem
+
+`ScriptEntityItem dropItem()`
+
+Drop one item of what the entity is holding.
+
+```javascript
+var s = c.getSubject();
+var entityItem = s.dropItem();
+entityItem.setNoDespawn();
+entityItem.setInfinitePickupDelay();
+```
+
+### dropItem
+
+`ScriptEntityItem dropItem(IScriptItemStack itemStack)`
+
+Drop an item of the entity even if it is not holding it. Therefore, it doesn't remove the item from the entity's inventory.
+
+```javascript
+var item = mappet.createItemNBT("{id:\"minecraft:stone\",Count:64b,Damage:0s}");
+var entityItem = c.getSubject().dropItem(item);
+entityItem.setNoDespawn();
+entityItem.setInfinitePickupDelay();
+```
+
+### getFallDistance
+
+`float getFallDistance()`
+
+Get entity's fall distance.
+
+### setFallDistance
+
+`void setFallDistance(float distance)`
+
+Set entity's fall distance.
+
+You can use this method, by calling it with 0, to prevent fall damage when teleporting an entity which was already falling.
+
+### remove
+
+`void remove()`
+
+Remove this entity from the server without any dead effects (essentially despawn).
+
+### kill
+
+`void kill()`
+
+Kill this entity from the server by inflicting lots of damage (similar to /kill command).
+
+### swingArm
+
+`void swingArm()`
+
+Swing entity's main hand.
+
+### swingArm
+
+`void swingArm(int arm)`
+
+Swing entity's arm.
+
+Parameters:
+- arm - 0 is primary (main), 1 is secondary (off-hand).
+
+### getLeashedEntities
+
+`List<IScriptEntity> getLeashedEntities()`
+
+Returns leashed entities by this entity.
+
+```javascript
+var leashedEntities = c.getSubject().getLeashedEntities();
+leashedEntities.forEach(function(leashedEntity){
+    leashedEntity.kill();
+});
+```
+
+Returns: leashed entities list
+
+### setLeashHolder
+
+`boolean setLeashHolder(IScriptEntity leashHolder)`
+
+Sets the leash holder of this entity.
+
+```javascript
+// Leash all entities within 5 blocks of the subject
+function main(c){
+    var tracker = c.getSubject();
+    var trackedEntities = c.getServer().getEntities("@e[type=!player]");
+    trackedEntities.forEach(function(trackedEntity){
+        if (trackedEntity.isEntityInRadius(tracker, 5)){
+            trackedEntity.setLeashHolder(tracker);
+        }
+    });
+}
+```
+
+Parameters:
+- leashHolder - the entity to leash this entity to
+
+Returns: whether the leash holder was set successfully
+
+### getLeashHolder
+
+`IScriptEntity getLeashHolder()`
+
+Returns the leash holder of this entity.
+
+```javascript
+//in scripted item (player: on entity interaction)
+//this leashes the entity to the player if it is not already leashed
+function main(c)
+{
+    var player = c.getSubject();
+    var entity = c.getObject();
+    if (entity.getLeashHolder()!=null) return;
+    c.scheduleScript(0, function (c)
+    {
+        entity.setLeashHolder(player);
+    });
+}
+```
+
+Returns: the leash holder of this entity
+
+### clearLeashHolder
+
+`boolean clearLeashHolder(boolean dropLead)`
+
+Clears the leash holder of this entity.
+
+```javascript
+//free all leashed entities in the world
+function main(c)
+{
+    c.getServer().getEntities("@e[type=!player]").forEach(function(entity){
+        entity.clearLeashHolder(true); //true to drop the lead
+    });
+}
+```
+
+Parameters:
+- dropLead - whether to drop the lead item
+
+Returns: whether the leash holder was cleared successfully
+
+### setModifier
+
+`void setModifier(String modifierName, double value)`
+
+Set entity's modifier to a certain value.
+
+```javascript
+c.getSubject().setModifier("generic.movementSpeed", 0.5);
+```
+
+### getModifier
+
+`double getModifier(String modifierName)`
+
+Return an entity's modifier.
+
+```javascript
+c.send(c.getSubject().getModifier("generic.movementSpeed"));
+```
+
+### removeModifier
+
+`void removeModifier(String modifierName)`
+
+Remove entity's modifier.
+
+```javascript
+c.getSubject().removeModifier("generic.movementSpeed");
+```
+
+### removeAllModifiers
+
+`void removeAllModifiers()`
+
+Remove all the modifiers of the entity.
+
+```javascript
+c.getSubject().removeAllModifiers();
+```
+
+### applyPotion
+
+`void applyPotion(Potion potion, int duration, int amplifier, boolean particles)`
+
+Apply given potion effect on the entity for given duration, with given amplifier, and optionally with particles.
+
+Attention: potion effects work only with living base entities, so check for isLivingBase()! You can get the potion effect using IScriptFactory.getPotion(String).
+
+```javascript
+var slowness = mappet.getPotion("slowness");
+var subject = c.getSubject();
+
+subject.applyPotion(slowness, 200, 1, false);
+```
+
+Parameters:
+- potion - Potion that should be applied.
+- duration - Duration of the effect in ticks (20 ticks = 1 second).
+- amplifier - How strong is potion effect.
+- particles - Whether potion effect's particles should be emitted.
+
+### hasPotion
+
+`boolean hasPotion(Potion potion)`
+
+Check whether given potion effect is present on this entity.
+
+Attention: potion effects work only with living base entities, so check for isLivingBase()! You can get the potion effect using IScriptFactory.getPotion(String).
+
+```javascript
+var slowness = mappet.getPotion("slowness");
+var subject = c.getSubject();
+
+if (subject.hasPotion(slowness))
+{
+
+    subject.send("You're kind of slow, my dude...");
+}
+```
+
+### removePotion
+
+`boolean removePotion(Potion potion)`
+
+Remove given potion effect from this entity.
+
+Attention: potion effects work only with living base entities, so check for isLivingBase()! You can get the potion effect using IScriptFactory.getPotion(String).
+
+```javascript
+var slowness = mappet.getPotion("slowness");
+var subject = c.getSubject();
+
+if (subject.removePotion(slowness))
+{
+    subject.send("I made you faster, no need to thank me ;)");
+}
+```
+
+Returns: true if there was effect, and it was successfully removed, false if had no given effect present.
+
+### clearPotions
+
+`void clearPotions()`
+
+Remove all potion effects from this entity.
+
+Attention: potion effects work only with living base entities, so check for isLivingBase()! You can get the potion effect using IScriptFactory.getPotion(String).
+
+```javascript
+var subject = c.getSubject();
+
+subject.clearPotions();
+subject.send("You've been freed from all potion effects!");
+```
+
+### getStates
+
+`IMappetStates getStates()`
+
+Get entity's states (if it has some, only players and NPCs have states).
+
+```javascript
+function main(c)
+{
+    var states = c.getSubject().getStates()
+    states.add("run", 1)
+
+    c.send("state run: §6"+states.getNumber("run"))
+}
+```
+
+Returns: entity's states, or null if this entity doesn't have states.
+
+### getMorph
+
+`AbstractMorph getMorph()`
+
+Get entity's morph (works with player and NPCs).
+
+```javascript
+// Assuming s is a player
+var s = c.getSubject();
+var morph = mappet.createMorph("{Name:\"blockbuster.alex\"}");
+var entityMorph = s.getMorph();
+
+if (entityMorph != null && entityMorph.equals(morph))
+{
+    c.send(s.getName() + " is morphed into Alex morph!");
+}
+```
+
+### setMorph
+
+`boolean setMorph(AbstractMorph morph)`
+
+Set entity's morph (works with player and NPCs).
+
+```javascript
+var morph = mappet.createMorph("{Name:\"blockbuster.alex\"}");
+
+// Assuming c.getSubject() is a player or an NPC
+c.getSubject().setMorph(morph);
+```
+
+Returns: if entity's morph was changed successfully.
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)`
+
+Display a world morph to all players that see this entity (including themselves).
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var morph = mappet.createMorph('{Name:"item"}');
+
+    s.displayMorph(morph, 100, 0, s.getHeight() + 0.5, 0);
+}
+```
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)`
+
+Display a world morph to all players that see this entity (including themselves) with toggleable following rotation.
+
+```javascript
+var s = c.getSubject();
+var morph = mappet.createMorph('{Name:"item"}');
+
+s.displayMorph(morph, 100, 0, s.getHeight() + 0.5, 0, true);
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- rotate - Whether attached world morph should replicate entity's rotation (i.e. copy head rotation).
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)`
+
+Display a world morph to all players that see this entity (including themselves) toggleable following rotation and rotation offsets.
+
+```javascript
+var s = c.getSubject();
+var morph = mappet.createMorph('{Name:"item"}');
+
+s.displayMorph(morph, 100, 0, s.getHeight() + 0.5, 0, 180, 0, true);
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- yaw - Horizontal rotation in degrees.
+- pitch - Vertical rotation in degrees.
+- rotate - Whether attached world morph should replicate entity's rotation (i.e. copy head rotation).
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)`
+
+Display a world morph to given player that sees this entity toggleable following rotation and rotation offsets.
+
+```javascript
+// Show this morph only to Notch
+var s = c.getSubject();
+var morph = mappet.createMorph('{Name:"item"}');
+
+s.displayMorph(morph, 100, 0, s.getHeight() + 0.5, 0, 180, 0, true, c.getServer().getPlayer("Notch"));
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- yaw - Horizontal rotation in degrees.
+- pitch - Vertical rotation in degrees.
+- rotate - Whether attached world morph should replicate entity's rotation (i.e. copy head rotation).
+- player - The player that only should see the morph, or null for everyone.
+
+### shootBBGunProjectile
+
+`IScriptEntity shootBBGunProjectile(String gunPropsNBT)`
+
+Spawn a BB gun projectile. It works only if Blockbuster mod is present.
+
+ProTip: To get the gun props' NBT code, configure a desired BB gun, and grab it into you main hand. Execute /item_nbt false command in the chat, paste the NBT into the script, and remove {Gun: in the beginning and a } in the end.
+
+```javascript
+c.getSubject().shootBBGunProjectile('{Gun:{Damage:1.0f,Projectile:{Meta:0b,Block:"minecraft:stone",Name:"block"},Gravity:0.0f}}')
+```
+
+### executeCommand
+
+`void executeCommand(String command)`
+
+Executes a command as a entity.
+
+```javascript
+function main(c)
+{
+    c.getSubject().executeCommand("/kill");
+}
+```
+
+### executeScript
+
+`void executeScript(String scriptName)`
+
+Execute for the entity a script with a given script name and the default function "main".
+
+```javascript
+c.getSubject().executeScript("example_script.js");
+```
+
+Parameters:
+- scriptName - The name of the script to execute.
+
+### executeScript
+
+`void executeScript(String scriptName, String function)`
+
+Execute for the entity a script with a given script name.
+
+```javascript
+c.getSubject().executeScript("example_script.js", "custom_function");
+```
+
+Parameters:
+- function - The name of the function within the script to execute.
+
+### executeScript
+
+`void executeScript(String scriptName, String function, Object... args)`
+
+Execute for the entity a script with a given script name and arguments.
+
+```javascript
+c.getSubject().executeScript("example_script.js", "func_with_context", c, 1, 2, 3);
+c.getSubject().executeScript("example_script.js", "func_without_context", 1, 2, 3);
+
+// example_script.js
+function func_with_context(c, arg1, arg2, arg3)
+{
+    c.getSubject().send("arg1: " + arg1 + ", arg2: " + arg2 + ", arg3: " + arg3);
+}
+
+function func_without_context(arg1, arg2, arg3)
+{
+    print("arg1: " + arg1 + ", arg2: " + arg2 + ", arg3: " + arg3);
+}
+```
+
+Parameters:
+- scriptName - The name of the script to execute.
+- function - The name of the function within the script to execute.
+- args - The arguments to pass to the function.
+
+### lockPosition
+
+`void lockPosition(double x, double y, double z)`
+
+Lock the entity's position.
+
+```javascript
+var s = c.getSubject();
+var pos = s.getPosition();
+s.lockPosition(pos.x, pos.y, pos.z);
+```
+
+Parameters:
+- x - X position
+- y - Y position
+- z - Z position
+
+### unlockPosition
+
+`void unlockPosition()`
+
+Unlock the entity's position.
+
+```javascript
+c.getSubject().unlockPosition();
+```
+
+### isPositionLocked
+
+`boolean isPositionLocked()`
+
+Check if the entity's position is locked.
+
+```javascript
+if (c.getSubject().isPositionLocked())
+{
+    // Do something
+}
+```
+
+### lockRotation
+
+`void lockRotation(float yaw, float pitch, float yawHead)`
+
+Lock the entity's rotation.
+
+```javascript
+var s = c.getSubject();
+var rot = s.getRotations();
+s.lockRotation(rot.y, rot.x, rot.z);
+```
+
+Parameters:
+- yaw - Yaw rotation
+- pitch - Pitch rotation
+- yawHead - Yaw rotation of the head
+
+### unlockRotation
+
+`void unlockRotation()`
+
+Unlock the entity's rotation.
+
+```javascript
+c.getSubject().unlockRotation();
+```
+
+### isRotationLocked
+
+`boolean isRotationLocked()`
+
+Check if the entity's rotation is locked.
+
+```javascript
+if (c.getSubject().isRotationLocked())
+{
+    // Do something
+}
+```
+
+### moveTo
+
+`void moveTo(String interpolation, int durationTicks, double x, double y, double z, boolean disableAI)`
+
+Moves the entity to the specified position (x, y, z) with the given interpolation type and duration. The following interpolation types are supported:
+
+Â§7linearÂ§r Â§7quad_inÂ§r Â§7quad_outÂ§r Â§7quad_inoutÂ§r Â§7cubic_inÂ§r Â§7cubic_outÂ§r Â§7cubic_inoutÂ§r Â§7exp_inÂ§r Â§7exp_outÂ§r Â§7exp_inoutÂ§r Â§7back_inÂ§r Â§7back_outÂ§r Â§7back_inoutÂ§r Â§7elastic_inÂ§r Â§7elastic_outÂ§r Â§7elastic_inoutÂ§r Â§7bounce_inÂ§r Â§7bounce_outÂ§r Â§7bounce_inoutÂ§r Â§7sine_inÂ§r Â§7sine_outÂ§r Â§7sine_inoutÂ§r Â§7quart_inÂ§r Â§7quart_outÂ§r Â§7quart_inoutÂ§r Â§7quint_inÂ§r Â§7quint_outÂ§r
+
+```javascript
+var s = c.getSubject();
+var pos = s.getPosition();
+s.moveTo("quad_out", 30, pos.x, pos.y+2, pos.z, false);
+```
+
+Parameters:
+- interpolation - The interpolation type used for the movement.
+- durationTicks - The duration of the movement in ticks.
+- x - The target x-coordinate for the entity.
+- y - The target y-coordinate for the entity.
+- z - The target z-coordinate for the entity.
+
+### observe
+
+`void observe(IScriptEntity entity)`
+
+Makes the entity observe the given entity.
+
+```javascript
+c.getSubject().observe(null); //to stop observing
+```
+
+Parameters:
+- entity - The entity to observe
+
+### addEntityPatrol
+
+`void addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, String executeCommandOnArrival)`
+
+Adds a patrol point to the entity
+
+```javascript
+var s = c.getSubject();
+s.addEntityPatrol(440, 117, 640, 1, true, "particle heart ~ ~1 ~ 0.2 0.2 0.2 1")
+s.addEntityPatrol(444, 117, 640, 1, true, "particle angryVillager ~ ~1 ~ 0.2 0.2 0.2 1")
+```
+
+Parameters:
+- x - x coordinate
+- y - y coordinate
+- z - z coordinate
+- speed - speed of the entity
+- shouldCirculate - should the entity patrol the points in a loop
+- executeCommandOnArrival - command to execute when the entity arrives at the point
+
+### clearEntityPatrols
+
+`void clearEntityPatrols()`
+
+Clears all patrol points from the entity
+
+```javascript
+c.getSubject().clearEntityPatrols();
+```
+
+### setRotationsAI
+
+`void setRotationsAI(float yaw, float pitch, float yawHead)`
+
+Sets the entity's AI to look with specific rotations
+
+```javascript
+c.getSubject().setRotationsAI(0, 90, 0);
+```
+
+### clearRotationsAI
+
+`void clearRotationsAI()`
+
+Clears the entity's AI rotations
+
+```javascript
+c.getSubject().clearRotationsAI();
+```
+
+### executeRepeatingCommand
+
+`void executeRepeatingCommand(String command, int frequency)`
+
+Executes a command at a specific frequency on an entity. {@code
+
+```javascript
+c.getSubject().executeRepeatingCommand("/tp @s ~ ~2 ~", 20);
+```
+
+### removeRepeatingCommand
+
+`void removeRepeatingCommand(String command)`
+
+Removes a repeating command from an entity.
+
+```javascript
+c.getSubject().removeRepeatingCommand("/tp @s ~ ~2 ~");
+```
+
+### clearAllRepeatingCommands
+
+`void clearAllRepeatingCommands()`
+
+Clears all the repeating commands of an entity.
+
+```javascript
+c.getSubject().clearAllRepeatingCommands();
+```

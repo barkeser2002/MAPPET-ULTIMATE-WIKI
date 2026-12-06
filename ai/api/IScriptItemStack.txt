@@ -1,0 +1,223 @@
+# IScriptItemStack
+
+> interface · mchorse.mappet.api.scripts.user.items. Mappet scripting API sınıfı, 36 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents an item stack
+
+## Yöntemler
+
+### getMinecraftItemStack
+
+`ItemStack getMinecraftItemStack()`
+
+Get Minecraft item stack instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### isEmpty
+
+`boolean isEmpty()`
+
+Whether this item is empty.
+
+### getItem
+
+`IScriptItem getItem()`
+
+Get item stack's item.
+
+### copy
+
+`IScriptItemStack copy()`
+
+Get a copy of item stack.
+
+### getMaxCount
+
+`int getMaxCount()`
+
+Get item stack's maximum size.
+
+### getCount
+
+`int getCount()`
+
+Get item stack's count.
+
+### setCount
+
+`void setCount(int count)`
+
+Set item stack's count.
+
+### getMeta
+
+`int getMeta()`
+
+Get item stack's meta.
+
+### setMeta
+
+`void setMeta(int meta)`
+
+Set item stack's meta.
+
+### hasData
+
+`boolean hasData()`
+
+Check whether an item stack has an NBT compound tag.
+
+### getData
+
+`INBTCompound getData()`
+
+Get item stack's NBT compound tag.
+
+### setData
+
+`void setData(INBTCompound tag)`
+
+Replace item stack's NBT compound tag.
+
+### serialize
+
+`INBTCompound serialize()`
+
+Serialize item stack to an NBT compound.
+
+### getDisplayName
+
+`String getDisplayName()`
+
+Get display name of the item stack.
+
+### setDisplayName
+
+`void setDisplayName(String name)`
+
+Set display name of the item stack.
+
+### getLore
+
+`String getLore(int index)`
+
+Get lore of the item stack.
+
+### getLoreList
+
+`List<String> getLoreList()`
+
+Get all lore lines of the item stack as a list.
+
+### setLore
+
+`void setLore(int index, String lore)`
+
+Set lore of the item stack.
+
+### addLore
+
+`void addLore(String lore)`
+
+Add a lore line to the item stack.
+
+### clearAllLores
+
+`void clearAllLores()`
+
+Remove all lore lines from the item stack.
+
+### clearLore
+
+`void clearLore(int index)`
+
+Remove a lore line from the item stack.
+
+### clearAllEnchantments
+
+`void clearAllEnchantments()`
+
+Clear all enchantments from the item stack.
+
+### getCanDestroyBlocks
+
+`List<String> getCanDestroyBlocks()`
+
+Get a list of all blocks the item stack can destroy.
+
+### addCanDestroyBlock
+
+`void addCanDestroyBlock(String block)`
+
+Add a block that the item stack can destroy.
+
+### clearAllCanDestroyBlocks
+
+`void clearAllCanDestroyBlocks()`
+
+Clear all blocks that the item stack can destroy.
+
+### clearCanDestroyBlock
+
+`void clearCanDestroyBlock(String block)`
+
+Clear a block that the item stack can destroy.
+
+### getCanPlaceOnBlocks
+
+`List<String> getCanPlaceOnBlocks()`
+
+Get a list of all blocks the item stack can place on.
+
+### addCanPlaceOnBlock
+
+`void addCanPlaceOnBlock(String block)`
+
+Add a block that the item stack can place on.
+
+### clearAllCanPlaceOnBlocks
+
+`void clearAllCanPlaceOnBlocks()`
+
+Clear all blocks that the item stack can place on.
+
+### clearCanPlaceOnBlock
+
+`void clearCanPlaceOnBlock(String block)`
+
+Clear a block that the item stack can place on.
+
+### getRepairCost
+
+`int getRepairCost()`
+
+Get repair cost of the item stack.
+
+### setRepairCost
+
+`void setRepairCost(int cost)`
+
+Set repair cost of the item stack.
+
+### isUnbreakable
+
+`boolean isUnbreakable()`
+
+Check if an item stack is unbreakable.
+
+### setUnbreakable
+
+`void setUnbreakable(boolean unbreakable)`
+
+Set whether an item stack is unbreakable or not.
+
+### add
+
+`void add(int amount)`
+
+Add/remove more items to the stack.
+
+### equals
+
+`boolean equals(ScriptItemStack other)`
+
+Check if this item stack is equal to another item stack.

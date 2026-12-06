@@ -1,0 +1,132 @@
+# UILayoutComponent
+
+> class extends UIParentComponent · mchorse.mappet.api.ui.components. Mappet scripting API sınıfı, 5 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı UIParentComponent içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIParentComponent.txt
+
+Layout UI component.
+
+This UI component does nothing, beside managing placement of other components. Layout UI component have three different modes upon which child components can be placed: column, row, and grid.
+
+Additionally, column mode supports scrolling when there are too many components within its frame.
+
+This component can be created using IMappetUIBuilder.layout(), IMappetUIBuilder.column(int), IMappetUIBuilder.row(int), and IMappetUIBuilder.grid(int) methods.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var column = ui.column(4, 10);
+
+    column.getCurrent().scroll().rxy(0.5, 0.5).w(240).rh(0.8).anchor(0.5);
+
+    var row = column.row(5);
+    var name = row.column(4);
+
+    name.label("Name").h(8);
+    name.textbox().id("name").h(20);
+
+    var lastname = row.column(4);
+
+    lastname.label("Last name").h(8);
+    lastname.textbox().id("lastname").h(20);
+
+    column.toggle("I agree to ToS").id("toggle").h(14);
+    column.text("The terms of service are following: you agree that your data will be used by an AI to generate funny cat and dog videos based entirely on your name and lastname.\n\nYou also agree to give us your time to view those videos, because we said so.").color(0xaaaaaa, false).marginTop(8);
+    column.button("Oh... a button?").h(20).marginTop(12);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yöntemler
+
+### scroll
+
+`UILayoutComponent scroll()`
+
+Enables scrolling. This option works only with IMappetUIBuilder.column(int) layout component.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var column = ui.column(4, 10);
+
+    column.getCurrent().scroll().rxy(0.5, 0.5).wh(200, 200).anchor(0.5);
+
+    column.label("Name").h(8);
+    column.textbox().id("name").h(20);
+    column.label("Last name").h(8);
+    column.textbox().id("lastname").h(20);
+
+    column.toggle("I agree to ToS").id("toggle").h(14);
+    column.text("The terms of service are following: you agree that your data will be used by an AI to generate funny cat and dog videos based entirely on your name and lastname.\n\nYou also agree to give us your time to view those videos, because we said so.").color(0xaaaaaa, false).marginTop(8);
+
+    for (var i = 0; i < 10; i++)
+    {
+        column.button("Button " + (i + 1)).h(20);
+    }
+
+    column.text("These 10 buttons above demonstrate the ability of this layout element to scroll down.").marginTop(12);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+### scrollSize
+
+`UILayoutComponent scrollSize(int scrollSize)`
+
+Set manually scroll size of the layout element. This works only with basic IMappetUIBuilder.layout() component.
+
+If horizontal() was enabled earlier, then this value will change the max scrollable to width, rather than height.
+
+```javascript
+function main(c)
+{
+    var size = 400;
+
+    var ui = mappet.createUI().background();
+
+    // Demonstration of manual vertical scroll area
+    var vertical = ui.layout();
+
+    vertical.getCurrent().scroll().scrollSize(size).rxy(0.25, 0.5).wh(150, 200).anchor(0.5);
+    vertical.button("Top left").xy(10, 10).wh(100, 20);
+    vertical.button("Middle").rx(0.5, -50).y(size / 2 - 10).wh(100, 20);
+    vertical.button("Bottom right").rx(1, -110).y(size - 30).wh(100, 20);
+
+    ui.label("Vertical scroll").background(0x88000000).rx(0.25).ry(0.5, -120).wh(100, 20).anchorX(0.5).labelAnchor(0.5, 0);
+
+    // Demonstration of manual horizontal scroll area
+    var horizontal = ui.layout();
+
+    horizontal.getCurrent().scroll().horizontal().scrollSize(size).rxy(0.75, 0.5).wh(150, 200).anchor(0.5);
+    horizontal.button("Top left").xy(10, 10).wh(100, 20);
+    horizontal.button("Middle").x(size / 2 - 50).ry(0.5, -10).wh(100, 20);
+    horizontal.button("Bottom right").x(size - 110).ry(1, -30).wh(100, 20);
+
+    ui.label("Horizontal scroll").background(0x88000000).rx(0.75).ry(0.5, -120).wh(100, 20).anchorX(0.5).labelAnchor(0.5, 0);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+### horizontal
+
+`UILayoutComponent horizontal()`
+
+Enables horizontal mode. This usable when scroll() is enabled.
+
+### width
+
+`UILayoutComponent width(int width)`
+
+Per component width (in pixels) that should be sustained within IMappetUIBuilder.grid(int) layout type. This doesn't work with any other component than grid.
+
+### items
+
+`UILayoutComponent items(int items)`
+
+How many components per row that should be placed within IMappetUIBuilder.grid(int) layout type. This option doesn't work with any other component than grid.

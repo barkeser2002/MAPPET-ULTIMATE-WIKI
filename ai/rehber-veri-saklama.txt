@@ -1,0 +1,444 @@
+# Mappet rehberi: Veri saklama: state ve JSON
+
+> MAPPET ULTIMATE WIKI içindeki "Veri saklama: state ve JSON" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Scriptin hatırlaması gereken her şey buraya yazılır. API: [IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt).
+
+## Bu paketteki tarifler
+
+- State temelleri: Oyuncu, sunucu ve NPC state'i; sayı ve dizgi okuma yazma
+- JSON ile yapılı veri saklama: Nesneyi dizgiye çevirip state'e yazma, güvenli okuma, varsayılanla doldurma
+- Geçici bellek: mappet.set ve mappet.get: Yeniden başlatmada silinmesi istenen oturum verisi
+- Rekor, sayaç ve istatistik: En yüksek skoru saklama, olay sayma, tarihli kayıt
+- Liste ve geçmiş tutma: Sınırlı uzunlukta son kullanılanlar listesi, tekrarları ayıklama
+- Oyuncunun kalıcı NBT verisine yazma: PlayerPersisted etiketiyle ölümde silinmeyen kayıt
+- Dosyaya yazma ve şematik: Schematic ile bölge kaydetme, Java dosya sınıflarının durumu
+
+---
+
+## State temelleri
+
+Sayfa: rehberler/veri-saklama/state-temelleri.md
+
+State, Mappet'in kalıcı anahtar-değer deposudur. Üç sahibi olabilir:
+
+```javascript
+var oyuncuSt = p.getStates();              // o oyuncuya özel, oyuncuyla birlikte kaydedilir
+var sunucuSt = c.getServer().getStates();  // herkes için ortak
+var npcSt = npc.getStates();               // o NPC'ye özel
+```
+
+Değer ya sayıdır ya dizgi:
+
+```javascript
+st.setNumber("sayac", 5);
+st.setString("hedef", "Steve");
+
+var n = st.getNumber("sayac");     // kayıt yoksa 0
+var s = st.getString("hedef");     // kayıt yoksa boş
+
+st.add("sayac", 1);                // artır, yeni değeri döndürür
+st.has("sayac");                   // var mı
+st.reset("sayac");                 // sil
+st.resetMasked("glitch_*");        // önekle toplu sil
+st.clear();                        // hepsini sil
+st.keys();                         // bütün anahtarlar
+```
+
+Kullanım kalıpları:
+
+- Sayaç: `PolatKol.js` scriptin kaçıncı kez çalıştığını sayar ve sırayla iki farklı olay tetikler (`sayi % 2`).
+- Aç/kapa bayrağı: `st.getNumber("guc_acik") === 1`, bkz. [aç/kapa döngüsü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- İki adımlı işlem: `sentry_madde.js` ilk tıklamada bloğun kimliğini ve metasını yazar, ikincide okuyup yere koyar.
+- NPC ömrü: `lokiiluzyontick.js` NPC'nin tick scriptinde `s.add("t", 1)` ile sayar, 200 olunca NPC'yi siler.
+
+Dikkat edilecekler:
+
+- Boolean türü yok. Bayraklar 0 ve 1 olarak saklanır.
+- `getNumber` ondalık döndürür. Dizi indeksi ya da slot numarası olarak kullanmadan önce `Math.floor` uygula.
+- `getString` Java String döndürür; karşılaştırmadan önce `String(...)` ile çevir.
+- Anahtarları script adıyla önekle (`envcal_hedef`, `dodge_acik`). Bütün scriptler aynı depoyu paylaşır; `acik` gibi genel bir ad başka scriptle çakışır.
+
+- Önek, temizliği de kolaylaştırır: `resetMasked("envcal_*")` scriptin bütün kayıtlarını siler.
+
+Oyuncunun bütün state'ini silen bir bakım menüsü örneği `States-Polat.js` dosyasında var: bir buton kendi kayıtlarını, diğeri çevrimiçi herkesinkini `clear()` ile temizler. Bu, görev ve diğer scriptlerin kayıtlarını da sileceği için yalnızca test sunucusunda kullanılmalı.
+
+State değeri Mappet panelinden ve koşullardan da okunabilir; script ile görev ya da diyalog arasında veri taşımanın yolu budur.
+
+Kaynak scriptler: `States-Polat.js`, `PolatKol.js`, `lokiiluzyontick.js`, `sentry_madde.js`, `atraindash.js`
+
+---
+
+## JSON ile yapılı veri saklama
+
+Sayfa: rehberler/veri-saklama/json-kayit.md
+
+State yalnızca sayı ve dizgi tutar. Liste, nesne, ayar kümesi gibi yapılar JSON dizgisine çevrilip tek anahtara yazılır.
+
+```javascript
+var ANAHTAR = "market_v1";
+
+function veriOku(c)
+{
+    var veri = { slotlar: [] };              // varsayılan
+    var ham = "";
+
+    try
+    {
+        var st = c.getServer().getStates();
+
+        if (st.has(ANAHTAR)) ham = String(st.getString(ANAHTAR));
+    }
+    catch (e) {}
+
+    if (!ham) return veri;
+
+    try
+    {
+        var obj = JSON.parse(ham);
+
+        if (obj && obj.slotlar) veri.slotlar = obj.slotlar;
+    }
+    catch (eP) {}                            // bozuk kayıt: varsayılana dön
+
+    return veri;
+}
+
+function veriYaz(c, veri)
+{
+    try
+    {
+        c.getServer().getStates().setString(ANAHTAR, JSON.stringify(veri));
+
+        return true;
+    }
+    catch (e) { return false; }
+}
+```
+
+Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. `codemanmarket.js` her slotu `slotNormalize` fonksiyonundan geçirir:
+
+```javascript
+function bosSlot(i) { return { slot: i + 1, dolu: false, fiyat: 10, stok: 0, id: "" }; }
+
+function slotNormalize(s, i)
+{
+    var b = bosSlot(i);
+
+    if (!s || typeof s !== "object" || !s.id) return b;
+
+    b.dolu = !!s.dolu;
+    b.fiyat = Math.min(999999, Math.max(1, Math.floor(Number(s.fiyat) || 10)));
+    b.stok = Math.max(0, Math.floor(Number(s.stok) || 0));
+    b.id = String(s.id);
+
+    return b;
+}
+```
+
+Bu fonksiyon eksik alanı varsayılanla doldurur, sayıları sınırlar ve türleri düzeltir. Sonradan yeni alan eklediğinde eski kayıtlar kendiliğinden uyum sağlar.
+
+İpuçları:
+
+- Anahtara sürüm eki koy (`market_v1`). Yapıyı kökten değiştirirsen `v2` anahtarına geç; eski veri bozulmadan kalır.
+- İki script aynı anahtarı okuyup yazabilir. Market menüsü ve yönetim paneli ayrı dosyalardır ama aynı sunucu state'ini kullanır; biri stoğu düşürür, diğeri ürünü düzenler.
+- Oku, değiştir, yaz adımlarını aynı fonksiyon çağrısında bitir. Veriyi menü açılırken okuyup dakikalar sonra yazarsan arada başkasının yaptığı değişikliği ezersin.
+- Kayıt büyüdükçe her okuma ve yazma pahalanır. Oyuncuya özel veriyi oyuncunun state'ine, ortak veriyi sunucuya böl.
+- Kısa alan adları (`sc`, `hi`, `ph`) sık yazılan kayıtlarda boyutu küçültür; `2048.js` oyun durumunu böyle tutar.
+
+Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `athenastore.js`, `2048.js`, `kilik.js`
+
+---
+
+## Geçici bellek: mappet.set ve mappet.get
+
+Sayfa: rehberler/veri-saklama/gecici-bellek.md
+
+`mappet.set(anahtar, değer)` ve `mappet.get(anahtar)` bütün scriptlerin paylaştığı bellek içi bir tablodur. State'ten farkı: diske yazılmaz, sunucu kapanınca silinir, ve değer olarak herhangi bir nesne konabilir.
+
+```javascript
+function load(name)
+{
+    var raw = mappet.get("g48.s." + name);
+
+    if (raw === null || raw === undefined) return null;
+
+    try { return JSON.parse(String(raw)); }
+    catch (e) { return null; }
+}
+
+function save(name, s)
+{
+    mappet.set("g48.s." + name, JSON.stringify(s));
+}
+```
+
+Ne için uygun:
+
+- Oyun oturumu: `2048.js` ve `Tetris.js` tahtayı her hamlede buraya yazar. Sunucu kapanırsa oyun sıfırlanır ama rekor state'te kalır.
+- Menü adımları arasında seçim taşıma: `amasyalielleme.js` seçilen oyuncunun adını `mappet.set(onek + p.getName(), ad)` ile tutar.
+- Scriptler arası bayrak: `birak.js` sohbet komutuyla `mappet.set("koruma_aktif", false)` yazar; NPC'lerin tick scripti bu bayrağı okur.
+- Döngü nabzı: bkz. [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Ne için uygun değil: kalıcı olması gereken her şey (para, yetki, rekor, ayar). Bunlar state (bu dosyada)'e gider.
+
+Notlar:
+
+- Anahtarı oyuncu adıyla bitir (`"g48.s." + name`). Tablo ortaktır; adsız anahtar bütün oyuncular için tek değer demektir.
+- Nesneyi doğrudan koymak yerine JSON dizgisi koymak, okuyan tarafın elindeki kopyayı değiştirince kaydın da değişmesi sürprizini önler.
+- Üst seviye `var` değişkeni de bellek içidir ama yalnızca o scriptin içinden görünür ve ayar dosyasındaki Unique ayarına bağlıdır. `mappet.set` her koşulda ve her scriptten çalışır, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+İkisini birlikte kullanan yedekli okuma (`SuperDuyma.js`): yazarken hem state'e hem belleğe yaz, okurken önce state'e bak. State herhangi bir nedenle okunamazsa bellekteki değer devreye girer.
+
+Kaynak scriptler: `2048.js`, `Tetris.js`, `birak.js`, `amasyalielleme.js`, `SuperDuyma.js`
+
+---
+
+## Rekor, sayaç ve istatistik
+
+Sayfa: rehberler/veri-saklama/rekor-ve-sayac.md
+
+Rekor, oyuncunun state'inde tek bir sayıdır. Yalnızca daha yüksek skor geldiğinde yazılır:
+
+```javascript
+function commitHi(p, s)
+{
+    var st = p.getStates();
+
+    if (s.sc > st.getNumber("g48.hi")) st.setNumber("g48.hi", s.sc);
+
+    s.hi = Math.max(s.hi, s.sc);
+}
+
+// menü açılırken
+var hi = Math.floor(p.getStates().getNumber("g48.hi"));
+```
+
+`commitHi` şu anlarda çağrılır: oyun bittiğinde, oyuncu yeni oyun başlattığında, menüye döndüğünde ve ekran kapandığında. Yalnızca oyun sonunda yazarsan, oyuncu yarıda çıkınca skoru kaybolur.
+
+Oyun durumu geçici bellekte (bu dosyada), rekor state'te durur. Sunucu yeniden başlayınca yarım oyun silinir ama rekor kalır.
+
+Olay sayma:
+
+```javascript
+var olum = p.getStates().add("hapis_olum", 1);    // artır ve yeni değeri al
+var dakika = Math.min(10, olum);                  // her ölüm +1 dk, en çok 10
+```
+
+`codemandeath.js` her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
+
+Sunucu geneli sıralama için her oyuncunun rekorunu sunucu state'inde tek bir JSON nesnesinde tut:
+
+```javascript
+function siralamaYaz(c, ad, skor)
+{
+    var st = c.getServer().getStates();
+    var tablo = {};
+
+    try { tablo = JSON.parse(String(st.getString("arc_top"))) || {}; } catch (e) {}
+
+    if (!(tablo[ad] >= skor)) tablo[ad] = skor;
+
+    st.setString("arc_top", JSON.stringify(tablo));
+}
+
+function ilkBes(tablo)
+{
+    var liste = [];
+
+    for (var ad in tablo) liste.push({ ad: ad, skor: tablo[ad] });
+
+    liste.sort(function (a, b) { return b.skor - a.skor; });
+
+    return liste.slice(0, 5);
+}
+```
+
+Zaman damgalı kayıt (son giriş, son ödül) için `Date.now()` değerini `setNumber` ile yaz. Sayı çok büyük görünse de state ondalık sayı tuttuğu için sığar. Gösterirken `new Date(sayi)` ile tarihe çevir; `athenaarena.js` içindeki `fmtDate` ve `ago` ("3 dk önce") fonksiyonları buna örnektir.
+
+Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, `codemandeath.js`
+
+---
+
+## Liste ve geçmiş tutma
+
+Sayfa: rehberler/veri-saklama/liste-ve-gecmis.md
+
+Son ışınlanılan oyuncular, son morph'lar, son mesajlar gibi listeler sınırlı uzunlukta tutulur: yeni kayıt başa eklenir, tekrar varsa eskisi çıkarılır, sınırı aşan düşer.
+
+Basit isim listesi için virgülle ayrılmış dizgi yeter (`TP.js`):
+
+```javascript
+var HISTORY_KEY = "tp_gecmis", MAX_HISTORY = 8;
+
+function parseHistory(raw)
+{
+    if (!raw || raw.length === 0) return [];
+
+    var parts = ("" + raw).split(",");
+    var out = [];
+
+    for (var i = 0; i < parts.length; i++)
+    {
+        var s = ("" + parts[i]).trim();
+
+        if (s.length > 0) out.push(s);
+    }
+
+    return out;
+}
+
+function pushHistory(states, name)
+{
+    var hist = parseHistory(states.getString(HISTORY_KEY));
+    var yeni = [name];
+
+    for (var i = 0; i < hist.length; i++)
+    {
+        if (hist[i].toLowerCase() !== name.toLowerCase()) yeni.push(hist[i]);
+        if (yeni.length >= MAX_HISTORY) break;
+    }
+
+    states.setString(HISTORY_KEY, yeni.join(","));
+}
+```
+
+Virgül içerebilecek veride (mesaj metni, NBT) bu yöntem bozulur; orada JSON dizisi kullan:
+
+```javascript
+function gecmisEkle(st, anahtar, kayit, sinir)
+{
+    var liste = [];
+
+    try { liste = JSON.parse(String(st.getString(anahtar))) || []; } catch (e) {}
+
+    if (liste.length > 0 && liste[liste.length - 1] === kayit) return;   // değişmediyse ekleme
+
+    liste.push(kayit);
+
+    while (liste.length > sinir) liste.shift();
+
+    st.setString(anahtar, JSON.stringify(liste));
+}
+```
+
+`kilik.js` ve `ResettingEllemeyinBozulur.js` oyuncunun morph'unu belirli aralıklarla okur ve yalnızca değiştiyse geçmişe ekler. `ResettingSword1.js` bu geçmişi sondan başa doğru uygular: oyuncular adım adım önceki görünümlerine döner, bkz. [morph geçmişi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt).
+
+Sınır koymak şart: sınırsız büyüyen liste her kayıtta biraz daha yavaşlar ve oyuncu verisini şişirir. Morph NBT'si gibi büyük kayıtlarda sınır 10-20 arasında tutulmalı.
+
+Mesajlaşma gibi çok satırlı kayıtlarda `TelsizByPolat.js` her konuşmayı ayrı anahtarda saklar (anahtar iki numaranın birleşimidir) ve ekranda yalnızca son satırları gösterir; kaydırma çubuğu eski satırlara ulaşır.
+
+Kaynak scriptler: `TP.js`, `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`, `TelsizByPolat.js`
+
+---
+
+## Oyuncunun kalıcı NBT verisine yazma
+
+Sayfa: rehberler/veri-saklama/oyuncu-nbt.md
+
+State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. `yedekenvanterwhitegoku.js` ikinci envanteri (çanta) burada tutar.
+
+```javascript
+var KEY = "yedek_canta";
+
+function cantaOku(p)
+{
+    var root = p.getEntityData();
+    var var_mi = root.has("PlayerPersisted");
+    var persisted = var_mi ? root.getCompound("PlayerPersisted") : mappet.createCompound();
+    var slotlar = {};
+
+    if (persisted.has(KEY)) slotlar = JSON.parse(String(persisted.getString(KEY)));
+
+    return { root: root, persisted: persisted, slotlar: slotlar };
+}
+
+function cantaYaz(canta, slotlar)
+{
+    var kopya = mappet.createCompound(String(canta.persisted.getNBTTagCompound()));
+
+    kopya.setString(KEY, JSON.stringify(slotlar));
+    canta.root.setCompound("PlayerPersisted", kopya);
+}
+```
+
+Nasıl çalışır:
+
+- `p.getEntityData()` varlığın Forge veri etiketini verir ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)). Üzerinde yapılan değişiklik doğrudan varlığa yazılır.
+- Çantadaki her eşya NBT dizgisi olarak saklanır (`stack.serialize()`), geri alınırken `mappet.createItemNBT(dizgi)` ile eşyaya dönüştürülür, bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+- Yazmadan önce mevcut etiketin kopyası alınır; kopya değiştirilip tek hamlede geri konur.
+
+Eşya taşıyan kodda en önemli şey kopyalanma ve kaybolma hatalarını önlemektir. Script bu yüzden işlemi geri alınabilir yapar:
+
+```javascript
+var eski = inv.getStack(index);
+
+try
+{
+    inv.setStack(index, yeni);
+    cantaYaz(canta, yeniSlotlar);
+}
+catch (hata)
+{
+    inv.setStack(index, eski);                               // envanteri geri al
+    canta.root.setCompound("PlayerPersisted", canta.persisted);
+    throw hata;
+}
+```
+
+Ayrıca oyuncu bir slotu seçtiği an o eşyanın "parmak izi" (NBT dizgisi) saklanır; taşıma anında slot hâlâ aynı eşyayı tutmuyorsa işlem iptal edilir. İki tıklama arasında eşya değişmişse yanlış eşya taşınmaz.
+
+State mi, NBT mi: çoğu veri için state (bu dosyada) daha basit ve panelden görülebilir. Varlık NBT'si, verinin başka modlar ya da komutlarla (`/entitydata`) da okunması gerektiğinde ya da state temizlense bile kalması istendiğinde tercih edilir.
+
+Kaynak scriptler: `yedekenvanterwhitegoku.js`
+
+---
+
+## Dosyaya yazma ve şematik
+
+Sayfa: rehberler/veri-saklama/dosya-ve-sematik.md
+
+State'e sığmayacak kadar büyük veri (blok bölgesi) için iki yol var.
+
+Mappet şematiği: bir bölgeyi bellekte kopyalar, dosyaya kaydeder ve başka yere yapıştırır. `amasyalilokasyon.js` "bölge kopyala / yapıştır" menüsünü bununla yapar.
+
+```javascript
+// kopyala: oyuncunun çevresindeki küp
+function kopyala(world, p, n, ad)
+{
+    var pos = p.getPosition();
+    var x = Math.floor(pos.x), y = Math.floor(pos.y), z = Math.floor(pos.z);
+    var schem = world.createSchematic();
+
+    schem.loadFromWorld(x - n, y - n, z - n, x + n, y + n, z + n).saveToFile(ad);
+}
+
+// yapıştır: oyuncunun durduğu yere
+function yapistir(world, p, ad, havayiDaKoy)
+{
+    var pos = p.getPosition();
+    var schem = world.createSchematic();
+
+    schem.loadFromFile(ad).place(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z),
+        true, havayiDaKoy);   // üzerine yaz, hava bloklarını da koy
+}
+```
+
+- `createSchematic()` dünyadan alınır ([IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [IMappetSchematic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt)).
+- `loadFromWorld` iki köşe alır, `saveToFile(ad)` şematiği Mappet'in klasörüne yazar.
+- `place(x, y, z, üzerineYaz, havayıKoy)`: son iki argüman mevcut blokların değiştirilip değiştirilmeyeceğini ve şematikteki hava bloklarının da yerleştirilip yerleştirilmeyeceğini belirler.
+
+Büyük bölgeyi tek tick'te kopyalamak sunucuyu takar. Script menüde yarıçapı sorar ve en çok 50 blok kabul eder; daha büyük işler için işi tick'lere böl, bkz. [kır ve onar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
+
+Şematiğin yanında tutulan ek bilgiyi script hem geçici belleğe (bu dosyada) hem ayrı bir JSON dosyasına yazar; dosya için Java sınıflarını çağırır:
+
+```javascript
+var Files = Java.type("java.nio.file.Files");
+var Paths = Java.type("java.nio.file.Paths");
+```
+
+Bu kısım [güvenlik yaması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md) açıkken çalışmaz: `java.nio.file.*` engelli sınıflar arasındadır ve `Java.type` çağrısı `ClassNotFoundException` verir. Script hatayı yakalayıp `false` döndürdüğü için menü çökmeden devam eder, ama ek bilgi yalnızca bellekte kalır ve sunucu kapanınca silinir.
+
+Yamayla uyumlu yol: ek bilgiyi dosyaya değil sunucu state'ine JSON olarak yaz (anahtar: `"sematik_" + ad`). Şematiğin kendisi Mappet API'si üzerinden kaydedildiği için yamadan etkilenmez.
+
+Kaynak scriptler: `amasyalilokasyon.js`

@@ -1,0 +1,462 @@
+# Mappet rehberi: Hasar, can ve ölüm
+
+> MAPPET ULTIMATE WIKI içindeki "Hasar, can ve ölüm" konusunun bütün tarifleri tek dosyada (5 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Can değiştirme ve alınan hasara tepki verme. Saldıranı bulup karşılık vermenin başka bir anlatımı: [savunmacı çağrı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). Tetikleyici değerleri: [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+## Bu paketteki tarifler
+
+- Hasar verme ve iyileştirme: damage, damageAs, eldeki eşyayla vurma, canı doğrudan yazma
+- Hasarı yakalama ve engelleme: entity_damaged tetikleyicisi, hasar değerleri, iptal, dokunulmazlık
+- Darbe biriktirme: alınan hasarı güce çevirme: Hasarı enerji olarak saklama, zamanla sızma, boşaltma
+- Kaçınma: vurulunca yana sıçrama: Vurulmayı algılama, hasarı geri alma, yana ışınlanma
+- Ölüm ve yeniden doğma akışı: player_death ve player_respawn, ölünce hapis, süreyi çıkışta koruma
+
+---
+
+## Hasar verme ve iyileştirme
+
+Sayfa: rehberler/hasar/hasar-verme.md
+
+Hasar vermenin dört yolu var ve sonuçları farklıdır:
+
+```javascript
+hedef.damage(6);                    // 3 kalp, kaynağı belirsiz
+hedef.damageAs(p, 6);               // 3 kalp, p vurmuş sayılır
+hedef.damageWithItemsAs(p);         // p elindeki eşyayla vurmuş gibi
+hedef.setHp(hedef.getHp() - 6);     // canı doğrudan yaz
+```
+
+- `damage(miktar)`: boşluk hasarı olarak uygulanır. Zırh bunu azaltmaz, yaratıcı moddaki oyuncuya bile işler. Öldürürse ölüm mesajında saldıran görünmez.
+- `damageAs(saldiran, miktar)`: saldıranın vurduğu sayılır. Zırh hasarı azaltır, moblar saldırana düşman olur, ölüm mesajı ve skor ona yazılır. Güçlerin çoğunda doğru seçim budur.
+- `damageWithItemsAs(oyuncu)`: oyuncunun elindeki silahın hasarı, büyüleri ve bekleme süresiyle gerçek bir vuruş yapar.
+- `setHp`: hasar değil, can yazmadır. Hasar animasyonu, itme ve tetikleyiciler çalışmaz. Canı tam belirli bir değere getirmek ya da iyileştirmek için kullanılır.
+
+Miktar yarım kalp cinsindendir: 2 bir kalp, 20 tam can.
+
+İyileştirme ve can sınırı:
+
+```javascript
+p.setHp(Math.min(p.getMaxHp(), p.getHp() + 8));     // 4 kalp iyileştir
+p.setHp(p.getMaxHp());                              // tam can
+
+npc.setMaxHp(200);
+npc.setHp(200);
+```
+
+Önce en yüksek canı, sonra canı yaz; ters sırada can eski sınırda kesilir.
+
+Alan hasarı: çevredeki canlıları gez, kullananı atla.
+
+```javascript
+function alanHasari(c, p, yaricap, hasar)
+{
+    var pos = p.getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, yaricap);
+    var sayi = 0;
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var e = liste[i];
+
+        if (!e.isLivingBase() || e.isSame(p)) continue;
+
+        e.damageAs(p, hasar);
+        sayi++;
+    }
+
+    return sayi;
+}
+```
+
+Mesafeye göre azalan hasar için her varlığın uzaklığını hesapla: `hasar * (1 - uzaklik / yaricap)`.
+
+Anında öldürme `hedef.kill()` ile yapılır. Varlığı iz bırakmadan silmek (`remove()`) ayrı bir şeydir: ölüm animasyonu, ganimet ve tetikleyici olmaz.
+
+Dikkat edilecekler:
+
+- `damage` yaratıcı moddaki yöneticileri de öldürür. Alan etkili güçlerde oyun modunu sına (`e.isPlayer() && e.getGameMode() === 1` ise atla) ya da `damageAs` kullan.
+- Art arda verilen hasarların bir kısmı işlemez: canlılar hasar aldıktan sonra yarım saniye kadar yeni hasara karşı korunur. Saniyede 20 kez hasar veren döngü yerine 10 tick'te bir, daha yüksek hasar ver.
+- Ölü varlığa hasar verme; `e.getHp() <= 0` ise atla.
+- Hasar verirken vuruş hissi için itme ve ses ekle, bkz. [atılma ve fırlatma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt) ve [ses çalma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+
+Kaynak scriptler: `darbeemilimi.js`, `cekim_kuyusu.js`, `havalinis.js`, `dashh.js`
+
+---
+
+## Hasarı yakalama ve engelleme
+
+Sayfa: rehberler/hasar/hasari-yakalama.md
+
+Bir canlı hasar aldığında `entity_damaged` tetikleyicisi çalışır. Script bu tetikleyiciye bağlanır ve şunları okur:
+
+```javascript
+function main(c)
+{
+    var kurban = c.getSubject();              // hasarı alan
+    var saldiran = c.getValue("attacker");    // vuran canlı, yoksa null
+    var hasar = c.getValue("damage");         // zırh sonrası miktar
+    var tur = c.getValue("damageType");       // "player", "mob", "fall", "inFire", "magic", ...
+
+    if (!kurban || !kurban.isPlayer()) return;
+
+    // ...
+}
+```
+
+Tetikleyici sunucudaki her canlı için çalışır: moblar, NPC'ler, bütün oyuncular. İlk iş ilgilenmediğin durumları elemek olmalı. Güç yalnızca belirli oyuncularda açıksa state bayrağına bak:
+
+```javascript
+if (kurban.getStates().getNumber("kalkan_acik") !== 1) return;
+```
+
+Hasarı engelleme: `c.cancel()` hasarı tümüyle iptal eder.
+
+```javascript
+function main(c)
+{
+    var kurban = c.getSubject();
+
+    if (!kurban || !kurban.isPlayer()) return;
+    if (kurban.getStates().getNumber("kalkan_acik") !== 1) return;
+
+    if (c.getValue("damageType") === "fall") return;      // düşme hasarı geçsin
+
+    c.cancel();
+    kurban.sendActionBar("§bKalkan hasarı emdi");
+}
+```
+
+Hasar miktarı değiştirilemez, yalnızca iptal edilebilir. Yarıya indirmek için iptal et ve yarısını kendin uygula. Kendi verdiğin hasar tetikleyiciyi yeniden çalıştıracağı için bir bayrakla kendini tanı:
+
+```javascript
+function main(c)
+{
+    var kurban = c.getSubject();
+    var st = kurban.getStates();
+
+    if (st.getNumber("azalt_icinde") === 1) return;       // bu bizim hasarımız, dokunma
+    if (st.getNumber("zirh_acik") !== 1) return;
+
+    var hasar = c.getValue("damage");
+
+    c.cancel();
+
+    st.setNumber("azalt_icinde", 1);
+    kurban.setHp(Math.max(0.5, kurban.getHp() - hasar * 0.5));
+    st.setNumber("azalt_icinde", 0);
+}
+```
+
+Burada `setHp` kullanıldığı için tetikleyici zaten yeniden çalışmaz; bayrak, `damage` ya da `damageAs` kullanırsan gerekir.
+
+Saldırana tepki: saldıran varsa ona karşılık ver.
+
+```javascript
+if (saldiran && !saldiran.isSame(kurban))
+{
+    saldiran.damageAs(kurban, hasar * 0.3);        // yüzde 30 yansıt
+    saldiran.addMotion(0, 0.4, 0);
+}
+```
+
+Hasar türüne göre davranma: `damageType` değerleri oyunun hasar kaynağı adlarıdır. En sık görülenler: `player`, `mob`, `arrow`, `fall`, `inFire`, `onFire`, `lava`, `drown`, `magic`, `explosion`, `explosion.player`, `outOfWorld`, `indirectMagic`, `thrown`. Scriptten `damage()` ile verilen hasar `outOfWorld`, `damageAs` ile verilen `mob` türünde gelir.
+
+İkinci bir tetikleyici daha var: `entity_attacked` hasar hesaplanmadan önce, saldırı anında çalışır (değerler: `damage`, `damageType`). Vuruşu zırh hesabından önce durdurmak için bunu, alınan gerçek hasarı ölçmek için `entity_damaged` kullan.
+
+Dikkat edilecekler:
+
+- Bu tetikleyici çok sık çalışır. İçinde ağır iş yapma; erken çık.
+- İptal edilen hasarda vurulma animasyonu da olmaz. Oyuncuya bir işaret ver (ses, parçacık, aksiyon çubuğu).
+
+- Süresiz dokunulmazlık yerine süreli ver ve bitişini state'te tut, bkz. [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Blok kırılmasını engellemek aynı kalıptır: `block_break` tetikleyicisi ve `c.cancel()`, bkz. [geçici blok izi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
+
+Kaynak scriptler: `darbeemilimi.js`, `rekaell.js`
+
+---
+
+## Darbe biriktirme: alınan hasarı güce çevirme
+
+Sayfa: rehberler/hasar/darbe-biriktirme.md
+
+`darbeemilimi.js` iki işi tek scriptte toplar: hasar alındığında enerji biriktirir, elle çalıştırıldığında biriken enerjiyi baktığı hedefe boşaltır. Aynı `main` iki yerden çağrılır ve hangisi olduğunu hasar değerinden anlar:
+
+```javascript
+function main(c)
+{
+    var hasar = c.getValue("damage");
+
+    if (hasar && hasar > 0) biriktir(c);      // entity_damaged tetikleyicisinden geldi
+    else serbest(c);                          // oyuncu elle çalıştırdı
+}
+```
+
+Biriktirme: yalnızca ağır darbeler sayılır, bir kısmı enerjiye döner, üst sınır vardır.
+
+```javascript
+var ESIK = 4, ORAN = 0.6, MAKS_ENERJI = 60, HAZIR_SEVIYE = 20;
+
+function biriktir(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var hasar = c.getValue("damage");
+
+    if (!hasar || hasar < ESIK) return;
+
+    var st = p.getStates();
+    var eski = st.getNumber("darbe_enerji");
+    var yeni = Math.min(MAKS_ENERJI, eski + hasar * ORAN);
+
+    st.setNumber("darbe_enerji", yeni);
+    st.setNumber("darbe_zaman", Date.now());
+
+    if (eski < HAZIR_SEVIYE && yeni >= HAZIR_SEVIYE) p.send("§6Enerji hazır! Karşı saldırı yapabilirsin.");
+}
+```
+
+"Hazır" mesajı yalnızca eşik aşıldığı anda bir kez gönderilir (`eski < HAZIR_SEVIYE && yeni >= HAZIR_SEVIYE`); her darbede yinelenmez.
+
+Sızma: enerji sonsuza kadar saklanmaz. Döngü kurmak yerine, okuma anında geçen süreye bakılıp azaltılır:
+
+```javascript
+var SIZMA_SURE = 60000, SIZMA_ORAN = 0.1;
+
+function guncelEnerji(st)
+{
+    var enerji = st.getNumber("darbe_enerji");
+    var gecen = Date.now() - st.getNumber("darbe_zaman");
+    var adim = Math.floor(gecen / SIZMA_SURE);
+
+    for (var i = 0; i < adim && enerji > 0.5; i++) enerji *= (1 - SIZMA_ORAN);
+
+    return enerji;
+}
+```
+
+Bu "tembel hesap" kalıbı, zamanla azalan ya da dolan her değer için işe yarar (dayanıklılık, mana, öfke): son değeri ve zamanını sakla, gerektiğinde aradaki farkı hesapla. Arka planda dönen bir döngüye gerek kalmaz.
+
+Boşaltma: en az enerji şartı, hedef seçimi, hasar, sıfırlama.
+
+```javascript
+var MIN_ENERJI = 10, CARPAN = 1.0;
+
+function serbest(c)
+{
+    var p = c.getSubject();
+    var st = p.getStates();
+    var enerji = guncelEnerji(st);
+
+    if (enerji < MIN_ENERJI) { p.send("§7Yeterli enerji yok."); return; }
+
+    var hedef = hedefBul(c, p);
+
+    if (!hedef) { p.send("§7Hedef yok."); return; }
+
+    st.setNumber("darbe_enerji", 0);
+    hedef.damageAs(p, enerji * CARPAN);
+}
+```
+
+Hedef seçimi [bakış konisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) ile yapılır. Kaynak script hasarı `damage()` ile verir; yukarıda `damageAs` kullanıldı ki vuruş oyuncuya yazılsın ve zırh hesaba girsin.
+
+Enerji hedef bulunduktan sonra sıfırlanır, önce değil; hedef yoksa oyuncu birikimini kaybetmez.
+
+Dikkat edilecekler:
+
+- Oyuncuya enerjisini göster. Her darbede sohbete yazmak yerine aksiyon çubuğu ya da [HUD](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) kullan.
+- Kendi kendine hasar vererek (düşme, ateş) enerji kasılabilir. Saldıranı olmayan hasarları sayma: `if (!c.getValue("attacker")) return;`.
+- Üst sınır ve çarpan dengeyi belirler; en üste ayar olarak koy.
+
+Kaynak scriptler: `darbeemilimi.js`
+
+---
+
+## Kaçınma: vurulunca yana sıçrama
+
+Sayfa: rehberler/hasar/kacinma.md
+
+Kaçınma gücü vurulmayı fark eder, hasarı siler ve oyuncuyu yana atar. Vurulmayı algılamanın iki yolu var.
+
+Tetikleyiciyle (önerilen): `entity_damaged` tetikleyicisinde hasarı iptal et ve oyuncuyu taşı.
+
+```javascript
+var MESAFE = 3.0, BEKLEME_MS = 300;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (st.getNumber("kacinma_acik") !== 1) return;
+    if (!c.getValue("attacker")) return;                          // düşme, ateş: kaçınılmaz
+    if (Date.now() - st.getNumber("kacinma_son") < BEKLEME_MS) return;
+
+    st.setNumber("kacinma_son", Date.now());
+    c.cancel();
+    yanaAt(p);
+}
+
+function yanaAt(p)
+{
+    var pos = p.getPosition();
+    var yaw = p.getRotations().z * Math.PI / 180;
+    var yon = Math.random() < 0.5 ? -1 : 1;
+
+    // bakış yönüne dik: sağ ya da sol
+    var x = pos.x + Math.cos(yaw) * MESAFE * yon;
+    var z = pos.z + Math.sin(yaw) * MESAFE * yon;
+    var world = p.getWorld();
+
+    if (!world.getBlock(Math.floor(x), Math.floor(pos.y), Math.floor(z)).isAir()) return;
+    if (!world.getBlock(Math.floor(x), Math.floor(pos.y) + 1, Math.floor(z)).isAir()) return;
+
+    p.setPosition(x, pos.y, z);
+}
+```
+
+Döngüyle (`denemeke.js`): tetikleyici kullanmadan, her tick oyuncunun canına ve vurulma sayacına bakar. Can düştüyse ya da sayaç sıfırdan büyükse vurulmuştur; script canı doldurur, sayacı sıfırlar ve oyuncuyu yana ışınlar.
+
+```javascript
+function vurulduMu(p, oncekiCan)
+{
+    var sayac = 0;
+
+    try { sayac = p.getMinecraftEntity().field_70737_aN; } catch (e) {}     // vurulma sayacı
+
+    return p.getHp() < oncekiCan || sayac > 0;
+}
+```
+
+Döngü yolu hasarı engellemez, sonradan geri alır. Tek vuruşta öldüren hasara karşı işe yaramaz ve her tick çalıştığı için daha pahalıdır. Yeni yazılan güçlerde tetikleyici yolunu seç. Alan adlarıyla (`field_70737_aN`) çalışmanın ayrıntısı [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt) sayfasında.
+
+İki yolda da ortak noktalar:
+
+- Arka arkaya tetiklenmeyi önle. Script 6 tick bekleme koyar; yoksa tek saldırıda oyuncu birkaç kez sıçrar.
+- Sıçrama noktasının boş olduğuna bak, yoksa oyuncu duvarın içine girer, bkz. [ışınlanma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
+- Açma kapama döngüsünde eski döngünün kendini bitirmesi için rastgele bir kimlik sakla, bkz. [aç/kapa](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Dikkat edilecekler:
+
+- Sınırsız kaçınma oyuncuyu ölümsüz yapar. Bir kaynak tüket (dayanıklılık, şarj sayısı) ya da kaçınma olasılığı koy (`Math.random() < 0.5`).
+- Kaçınılan vuruşu saldırana belli et: kısa bir parçacık izi ya da ses, vuruşun neden işlemediğini anlatır.
+- Kaynak script yalnızca tek bir oyuncu adında çalışacak şekilde kilitli; genel kullanım için ad kontrolünü state bayrağıyla değiştir.
+
+Kaynak scriptler: `denemeke.js`
+
+---
+
+## Ölüm ve yeniden doğma akışı
+
+Sayfa: rehberler/hasar/olum-ve-dogma.md
+
+Ölümle ilgili üç tetikleyici var: `player_death` (öldüğü an), `player_respawn` (yeniden doğduğu an) ve `entity_death` (her canlı için). Ölüm cezası, eşya koruma ve özel doğma noktası bunlarla kurulur.
+
+Ölüm anında oyuncu henüz doğmamıştır. Işınlama, eşya verme ve etki uygulama gibi işleri ya `player_respawn` içinde yap ya da ölüm işlevinden kısa aralıklarla "canlandı mı" diye bakan bir bekleme kur:
+
+```javascript
+// player_death tetikleyicisi
+function oldu(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var st = p.getStates();
+
+    st.setString("olum_yer", pos.x + "," + pos.y + "," + pos.z + "," + p.getDimension());
+    st.add("olum_sayisi", 1);
+
+    c.scheduleScript("canlaninca", 10);
+}
+
+function canlaninca(c)
+{
+    var p = c.getSubject();
+
+    if (!p) return;                                         // çıktı
+    if (p.getHp() <= 0) { c.scheduleScript("canlaninca", 10); return; }
+
+    // artık hayatta: ışınla, eşya ver, etki uygula
+}
+```
+
+`codemandeath.js` ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
+
+- `main`, `player_death`: süreyi hesaplar, dönüş noktasını kaydeder, hapsi başlatır.
+- `cikis`, `player_logout`: kalan süreyi kaydeder.
+- `giris`, `player_login`: kalan süre varsa hapsi sürdürür.
+- `iptal`, `reset`, `resetall`: yöneticinin elle çalıştırdığı çıkarma ve sıfırlama işlevleri.
+
+Scriptin başındaki sürüm notları bu tür bir sistemde nelerin ters gittiğinin iyi bir listesidir:
+
+- Süre yalnızca oyuncu çevrimiçiyken akmalı. Bitiş zamanını saat olarak saklarsan oyuncu çıkıp bekleyerek cezayı atlatır; kalan süreyi saklayıp çevrimiçiyken azaltırsan atlatamaz. Script kalan süreyi 10 saniyede bir ve çıkışta kaydeder.
+- Dönüşte düşme mesafesini sıfırla. Yüksekte geçen dakikalar boyunca biriken düşme mesafesi, yere inen oyuncuyu yeniden öldürebilir.
+- Hapisteyken yeniden ölmek dönüş noktasını değiştirmemeli, yoksa oyuncu hapis konumuna "geri döner".
+- Lav, boşluk, boğulma gibi ölümlerde ölüm yerine değil doğma noktasına dön; yoksa oyuncu döndüğü anda yeniden ölür. Script bunu ölüm türüne bakarak ayırır.
+- Oyuncuyu her tick ışınlama. Konumu kontrol et, yalnızca kaydıysa geri koy.
+- Veriyi sunucu state'inde, oyuncu kimliğiyle tut; bazı sunucu yazılımlarında oyuncu state'i kaybolabiliyor.
+
+Sayaç, kalan süreyi azaltıp ekrana yazar:
+
+```javascript
+function sayac(c)
+{
+    var p = c.getSubject();
+
+    if (!p) return;                                   // çıktı: döngü biter, kalan süre kayıtlı
+
+    var st = c.getServer().getStates();
+    var k = "hapis_kalan." + p.getUniqueId();
+    var kalan = st.getNumber(k) - 1000;
+
+    if (kalan <= 0) { serbestBirak(c, p); return; }
+
+    st.setNumber(k, kalan);
+    p.sendSubtitle("§cKalan süre: " + sureYazi(Math.ceil(kalan / 1000)));
+    p.sendTitle("§4§lHapistesin");
+    c.scheduleScript("sayac", 20);
+}
+
+function sureYazi(sn)
+{
+    var d = Math.floor(sn / 60), s = sn % 60;
+
+    return (d < 10 ? "0" : "") + d + ":" + (s < 10 ? "0" : "") + s;
+}
+```
+
+Serbest bırakma: dönüş noktasına ışınla, kayıtları temizle, körlüğü ve başlığı kaldır.
+
+```javascript
+function serbestBirak(c, p)
+{
+    var st = c.getServer().getStates();
+    var id = p.getUniqueId();
+    var k = String(st.getString("hapis_don." + id)).split(",");
+
+    st.reset("hapis_kalan." + id);
+    st.reset("hapis_don." + id);
+
+    if (k.length >= 3) p.setPosition(Number(k[0]), Number(k[1]), Number(k[2]));
+
+    p.setMotion(0, 0, 0);
+    p.setFallDistance(0);
+    p.removePotion(mappet.getPotion("blindness"));
+    p.sendTitleDurations(0, 1, 0);
+    p.sendTitle(" ");
+}
+```
+
+Dikkat edilecekler:
+
+- Tetikleyicilerin hepsi bağlanmazsa akış kopar. Scriptin başına hangi işlevin hangi tetikleyiciye bağlanacağını yorum olarak yaz.
+- Yöneticiler için çıkarma komutu bulundur: `/mp script exec <oyuncu> <script> iptal`.
+- Hapis sırasında oyuncunun konumunu sabit tutmak için bkz. [dondurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt); körlük için [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+- Ölümde eşyaları korumak için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+
+Kaynak scriptler: `codemandeath.js`

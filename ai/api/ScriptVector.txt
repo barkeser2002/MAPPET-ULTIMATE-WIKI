@@ -1,0 +1,55 @@
+# ScriptVector
+
+> class · mchorse.mappet.api.scripts.user.data. Mappet scripting API sınıfı, 6 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Script vector (position) represents a position in the space
+
+## Alanlar
+
+- `double x` — X coordinate
+- `double y` — Y coordinate
+- `double z` — Z coordinate
+
+## Kurucular
+
+- `ScriptVector(double x, double y, double z)`
+- `ScriptVector(Vec3d vector)`
+- `ScriptVector(BlockPos pos)`
+
+## Yöntemler
+
+### toArrayString
+
+`String toArrayString()`
+
+Convert this vector to an array string
+
+```javascript
+function main(c)
+{
+    var subject = c.getSubject();
+    var subjectPosition = subject.getPosition();
+    c.send("The player is at " + subjectPosition.toArrayString() + "!");
+    // The player is at [x, y, z]!
+}
+```
+
+### add
+
+`ScriptVector add(ScriptVector other)`
+
+### subtract
+
+`ScriptVector subtract(ScriptVector other)`
+
+### multiply
+
+`ScriptVector multiply(double scalar)`
+
+### length
+
+`double length()`
+
+### normalize
+
+`ScriptVector normalize()`

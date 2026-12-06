@@ -1,0 +1,153 @@
+# UIMorphComponent
+
+> class extends UIComponent · mchorse.mappet.api.ui.components. Mappet scripting API sınıfı, 7 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı UIComponent içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
+
+Morph UI component.
+
+This component allows to display a morph. Users can inspect it, but it can also be edited, if configured. If you want disable users to turn around the morph by disabling user input using UIComponent.enabled(boolean).
+
+If this component is editable, then the value that gets written to UI context's data (if ID is present) is an NBT compound tag that represents a morph.
+
+This component can be created using IMappetUIBuilder.morph(AbstractMorph) method.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var layout = ui.layout();
+
+    layout.getCurrent().rx(0.5).ry(1).wh(300, 100).anchor(0.5, 1);
+
+    var steve = mappet.createMorph("{CustomPose:{Size:[0.6f,1.8f,0.6f],Poses:{right_arm:{P:[-6.0f,-2.0f,0.0f],R:[-83.0f,41.0f,0.0f]},left_leg:{P:[2.0f,-12.0f,0.0f]},right_armwear:{P:[0.0f,-4.0f,0.0f]},outer:{P:[0.0f,4.0f,0.0f]},left_legwear:{P:[0.0f,-6.0f,0.0f]},body:{P:[0.0f,8.0f,0.0f]},bodywear:{P:[0.0f,-6.0f,0.0f]},head:{P:[0.0f,8.0f,0.0f],R:[18.0f,0.0f,9.0f]},left_arm:{P:[6.0f,-2.0f,0.0f]},right_leg:{P:[-2.0f,-12.0f,0.0f]},right_legwear:{P:[0.0f,-6.0f,0.0f]},anchor:{P:[0.0f,16.0f,0.0f]},left_armwear:{P:[0.0f,-4.0f,0.0f]}}},Settings:{Hands:1b},Name:\"blockbuster.fred\"}");
+    var morph = layout.morph(steve);
+
+    morph.position(-0.019, 1.5, 0).rotation(-11, 24).distance(1.6).fov(40);
+    morph.enabled(false).wh(100, 100);
+
+    var label = layout.label("Steve").background(0xaa000000);
+
+    label.xy(0, 80).wh(100, 20).labelAnchor(0.5, 0.5);
+
+    var graphics = layout.graphics();
+    var h = 54;
+    var y = 30;
+
+    // Draw the background bubble
+    graphics.xy(100, y).wh(200, 100);
+    graphics.rect(4, 5, 192, h - 12, 0xff000000);
+    graphics.rect(5, 4, 190, h - 10, 0xff000000);
+    graphics.rect(5, 5, 190, h - 12, 0xffffffff);
+    graphics.rect(4, 11, 1, 4, 0xffffffff);
+    graphics.rect(3, 10, 1, 5, 0xff000000);
+    graphics.rect(3, 11, 1, 3, 0xffffffff);
+    graphics.rect(2, 10, 1, 4, 0xff000000);
+    graphics.rect(2, 11, 1, 2, 0xffffffff);
+    graphics.rect(1, 10, 1, 3, 0xff000000);
+    graphics.rect(1, 11, 1, 1, 0xffffffff);
+    graphics.rect(0, 10, 1, 2, 0xff000000);
+    graphics.rect(-1, 10, 1, 1, 0xff000000);
+
+    var text = layout.text("Well, hello there! I expected you...\n\nMy name is Steve, and yours?");
+
+    text.color(0x000000, false).xy(110, y + 10).wh(180, 80);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yöntemler
+
+### morph
+
+`UIMorphComponent morph(AbstractMorph morph)`
+
+Set display morph.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Set Alex morph
+uiContext.get("morph").morph(mappet.createMorph('{Name:"blockbuster.alex"}'));
+```
+
+### editing
+
+`UIMorphComponent editing()`
+
+Enable an ability for players to pick or edit the morph.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Enable morph editing
+uiContext.get("morph").editing();
+```
+
+### editing
+
+`UIMorphComponent editing(boolean editing)`
+
+Toggle an ability for players to pick or edit the morph.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Disable morph editing
+uiContext.get("morph").editing(false);
+```
+
+### position
+
+`UIMorphComponent position(float x, float y, float z)`
+
+Change camera's orbit position in the morph component. The default camera position (0, 1, 0).
+
+ProTip: you can enable UI debug option in Ctrl + 0 > Mappet, you can position the morph after running the script, right click somewhere within its frame, and click Copy camera information... context menu item. It will copy the configuration of camera, which you can paste into the code.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Set camera position
+uiContext.get("morph").position(0, 1, 0.5);
+```
+
+### rotation
+
+`UIMorphComponent rotation(float pitch, float yaw)`
+
+Change camera orbit rotation in the morph component. The default camera rotation (0, 0).
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Set camera rotation
+uiContext.get("morph").rotation(15, 0);
+```
+
+### distance
+
+`UIMorphComponent distance(float distance)`
+
+Change camera distance from camera orbit position in the morph component. The default camera distance is 2.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Set camera distance
+uiContext.get("morph").distance(4);
+```
+
+### fov
+
+`UIMorphComponent fov(float fov)`
+
+Change camera Field of View in the morph component. The default FOV is 70.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Set camera FOV
+uiContext.get("morph").fov(50);
+```

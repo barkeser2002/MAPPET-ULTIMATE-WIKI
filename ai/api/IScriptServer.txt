@@ -1,0 +1,196 @@
+# IScriptServer
+
+> interface · mchorse.mappet.api.scripts.user. Mappet scripting API sınıfı, 12 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represent the server passed in the event.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    // Do something with server...
+}
+```
+
+## Yöntemler
+
+### getMinecraftServer
+
+`MinecraftServer getMinecraftServer()`
+
+Get Minecraft server instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### getWorld
+
+`IScriptWorld getWorld(int dimension)`
+
+Get world at dimension ID.
+
+```javascript
+var overworld = c.getServer().getWorld(0);
+
+// Do something with the world...
+```
+
+### getEntities
+
+`List<IScriptEntity> getEntities(String targetSelector)`
+
+Get all entities matching giving target selector.
+
+```javascript
+var cows = c.getServer().getEntities("@e[type=minecraft:cow]");
+
+// Despawn all cows
+for (var i in cows)
+{
+    cows[i].remove();
+}
+```
+
+### getEntity
+
+`IScriptEntity getEntity(String uuid)`
+
+Get an entity by its UUID.
+
+```javascript
+var uuid = "29a91933-86f2-4683-8a87-218084d8c927";
+var entity = c.getServer().getEntity(uuid);
+
+print(entity.getUniqueId() === uuid); // true
+```
+
+### getAllPlayers
+
+`List<IScriptPlayer> getAllPlayers()`
+
+Get all players on the server.
+
+```javascript
+var players = c.getServer().getAllPlayers();
+
+for (var i in players)
+{
+    // Surprise :)
+    players[i].setMotion(0, 0.5, 0);
+}
+```
+
+### getPlayer
+
+`IScriptPlayer getPlayer(String username)`
+
+Get a player by their username.
+
+```javascript
+var player = c.getServer().getPlayer("Notch");
+
+if (player)
+{
+    // I'm about to pull a prank on Notch... >:)
+    //
+    // Or give a nice present... :)
+}
+```
+
+### isOnline
+
+`boolean isOnline(String username)`
+
+Check if a player is online.
+
+```javascript
+if (!c.getServer().isOnline("McHorse"))
+{
+    c.send("McHorse is not online. :(")
+}
+```
+
+### getStates
+
+`IMappetStates getStates()`
+
+Get global (server) states.
+
+```javascript
+var states = c.getServer().getStates();
+
+if (states.getNumber("total_money_earned") > 1000000000)
+{
+    // Give all players an achievement or something...
+}
+```
+
+### entityExists
+
+`boolean entityExists(String uuid)`
+
+Check if an entity with given UUID exists.
+
+```javascript
+if (c.getServer().entityExists("29a91933-86f2-4683-8a87-218084d8c927"))
+{
+    // Do something...
+}
+```
+
+Parameters:
+- uuid - The UUID of the entity to check for existence.
+
+Returns: true if an entity with the specified UUID exists, false otherwise.
+
+### executeScript
+
+`void executeScript(String scriptName)`
+
+Execute a script with a given script name and the default function "main".
+
+```javascript
+c.getServer().executeScript("example_script.js");
+```
+
+Parameters:
+- scriptName - The name of the script to execute.
+
+### executeScript
+
+`void executeScript(String scriptName, String function)`
+
+Execute a script with a given script name and a specified function.
+
+```javascript
+c.getServer().executeScript("example_script.js", "custom_function");
+```
+
+Parameters:
+- scriptName - The name of the script to execute.
+- function - The name of the function within the script to execute.
+
+### executeScript
+
+`void executeScript(String scriptName, String function, Object... args)`
+
+Execute a script with a given script name, a specified function and arguments.
+
+```javascript
+c.getServer().executeScript("example_script.js", "func_with_context", c, 1, 2, 3);
+c.getServer().executeScript("example_script.js", "func_without_context", 1, 2, 3);
+
+// example_script.js
+function func_with_context(c, arg1, arg2, arg3)
+{
+    c.send("arg1: " + arg1 + ", arg2: " + arg2 + ", arg3: " + arg3);
+}
+
+function func_without_context(arg1, arg2, arg3)
+{
+    print("arg1: " + arg1 + ", arg2: " + arg2 + ", arg3: " + arg3);
+}
+```
+
+Parameters:
+- scriptName - The name of the script to execute.
+- function - The name of the function within the script to execute.
+- args - The arguments to pass to the function.

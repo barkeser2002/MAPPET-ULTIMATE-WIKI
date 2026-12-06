@@ -1,0 +1,205 @@
+# MAPPET ULTIMATE WIKI: tam dizin
+
+> Wiki'deki her bölümün mutlak adresi. Göreli bağlantıları izleyemeyen asistanlar için. Giriş sayfası ve temel kurallar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+## Paketler
+
+- Giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+- Her şey tek dosyada: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt
+- Rehber, Temeller: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt
+- Rehber, Arayüz (UI): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt
+- Rehber, Grafik katmanları ve tuşlar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt
+- Rehber, Zamanlama ve döngüler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt
+- Rehber, Veri saklama: state ve JSON: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt
+- Rehber, Hedef bulma: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt
+- Rehber, Hareket ve konum: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt
+- Rehber, Morph ve görünüm: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt
+- Rehber, Efektler: parçacık, ses, iksir: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt
+- Rehber, Sohbet ve komutlar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt
+- Rehber, Bloklar ve dünya: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt
+- Rehber, Eşya ve envanter: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt
+- Rehber, Hasar, can ve ölüm: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt
+- Rehber, NPC yönetimi: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt
+- Rehber, Mini oyunlar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt
+- Rehber, Java sınıfları ve oyun içi nesneler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt
+- Rehber, Büyük sistemler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt
+- Teknikler ve kalıplar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt
+- API özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt
+
+## API sınıfları (örnekli tam belge)
+
+- IScriptEvent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt
+- IScriptFactory: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt
+- IScriptServer: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
+- IScriptWorld: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt
+- IScriptEntity: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt
+- IScriptPlayer: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt
+- IScriptNpc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptNpc.txt
+- IScriptEntityItem: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntityItem.txt
+- IMappetStates: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt
+- IMappetQuests: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetQuests.txt
+- IMappetLogger: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt
+- IMappetSchematic: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt
+- IScriptItemStack: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt
+- IScriptItem: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItem.txt
+- IScriptInventory: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptInventory.txt
+- IScriptBlockState: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt
+- IScriptTileEntity: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptTileEntity.txt
+- IScriptRayTrace: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt
+- ScriptVector: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt
+- ScriptBox: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptBox.txt
+- INBT: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt
+- INBTCompound: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTCompound.txt
+- INBTList: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTList.txt
+- IMappetUIBuilder: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt
+- IMappetUIContext: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIContext.txt
+- UIComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
+- UIParentComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIParentComponent.txt
+- UILabelBaseComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt
+- Graphic: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/Graphic.txt
+- UIButtonComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIButtonComponent.txt
+- UIClickComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIClickComponent.txt
+- UIGraphicsComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt
+- UIIconButtonComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIIconButtonComponent.txt
+- UILabelComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelComponent.txt
+- UILayoutComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILayoutComponent.txt
+- UIMorphComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIMorphComponent.txt
+- UIStackComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStackComponent.txt
+- UIStringListComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStringListComponent.txt
+- UITextComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextComponent.txt
+- UITextareaComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextareaComponent.txt
+- UITextboxComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextboxComponent.txt
+- UIToggleComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIToggleComponent.txt
+- UITrackpadComponent: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITrackpadComponent.txt
+
+## Sunucu scriptleri (98)
+
+Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.
+
+- 3NPC.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/3NPC.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/3NPC/index.md
+- AbstDmg.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/AbstDmg.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/AbstDmg/index.md
+- Ae.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Ae.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Ae/index.md
+- BakBana.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/BakBana.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/BakBana/index.md
+- CircuitNoWayOut.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/CircuitNoWayOut.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/CircuitNoWayOut/index.md
+- DeicideFreeze.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideFreeze.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md
+- DeicideLook.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideLook.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideLook/index.md
+- DeicideLookS.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideLookS.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideLookS/index.md
+- DeicideUnFreeze.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnFreeze.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideUnFreeze/index.md
+- DeicideUnLook.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnLook.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideUnLook/index.md
+- DeicideUnlookS.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnlookS.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideUnlookS/index.md
+- EBlackJack.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EBlackJack.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EBlackJack/index.md
+- EPaints.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EPaints.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EPaints/index.md
+- EmoteMenu.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EmoteMenu.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EmoteMenu/index.md
+- EyeHarvest.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EyeHarvest.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EyeHarvest/index.md
+- EzoicMask.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EzoicMask.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EzoicMask/index.md
+- EzoicMask2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/EzoicMask2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EzoicMask2/index.md
+- FarawayDusmanUI.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/FarawayDusmanUI.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/FarawayDusmanUI/index.md
+- FarawayKick.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/FarawayKick.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/FarawayKick/index.md
+- FarawayOrbAgg.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/FarawayOrbAgg.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/FarawayOrbAgg/index.md
+- Grim.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Grim.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Grim/index.md
+- Grim2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Grim2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Grim2/index.md
+- GrimSlash.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/GrimSlash.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/GrimSlash/index.md
+- Hector_Tudors.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Hector_Tudors.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Hector_Tudors/index.md
+- Hipnoz.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Hipnoz.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Hipnoz/index.md
+- Hologram.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Hologram.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Hologram/index.md
+- HologramMenu.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/HologramMenu.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/HologramMenu/index.md
+- Jade.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Jade.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Jade/index.md
+- KilikDegistirflex.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/KilikDegistirflex.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/KilikDegistirflex/index.md
+- KlonlanmaLal.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/KlonlanmaLal.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/KlonlanmaLal/index.md
+- Lal2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Lal2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Lal2/index.md
+- LeoEnv.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/LeoEnv.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/LeoEnv/index.md
+- Mayintarlasi.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Mayintarlasi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Mayintarlasi/index.md
+- MercanElArosSky.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanElArosSky.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanElArosSky/index.md
+- MercanElArosWorldFade.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanElArosWorldFade.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanElArosWorldFade/index.md
+- MercanMappetSkyChanger.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanMappetSkyChanger.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanMappetSkyChanger/index.md
+- MercanRey1.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey1.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey1/index.md
+- MercanRey2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey2/index.md
+- MercanRey3.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey3.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey3/index.md
+- MercanRey4.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey4.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey4/index.md
+- MercanRey5.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey5.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey5/index.md
+- MercanRey6.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/MercanRey6.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/MercanRey6/index.md
+- NPC.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/NPC.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/NPC/index.md
+- Noctir22.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Noctir22.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Noctir22/index.md
+- NullObey.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/NullObey.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/NullObey/index.md
+- Obey.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Obey.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Obey/index.md
+- Obeys.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Obeys.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Obeys/index.md
+- Power.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Power.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Power/index.md
+- RootKidHesabcal.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/RootKidHesabcal.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/RootKidHesabcal/index.md
+- RootkidHesabcaldur.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/RootkidHesabcaldur.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/RootkidHesabcaldur/index.md
+- Saydam.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Saydam.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Saydam/index.md
+- TP.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/TP.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md
+- TelekinesiLal.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/TelekinesiLal.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TelekinesiLal/index.md
+- Test (2).js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/Test%20%282%29.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Test__2_/index.md
+- UnEzoicMask.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/UnEzoicMask.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnEzoicMask/index.md
+- UnEzoicMask2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/UnEzoicMask2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnEzoicMask2/index.md
+- UnObey.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/UnObey.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnObey/index.md
+- UnObeys.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/UnObeys.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnObeys/index.md
+- UnPowerTraining.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/UnPowerTraining.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnPowerTraining/index.md
+- alan.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/alan.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/alan/index.md
+- alan2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/alan2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/alan2/index.md
+- commandhava.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/commandhava.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/commandhava/index.md
+- commandparaly.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/commandparaly.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/commandparaly/index.md
+- denem.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/denem.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/denem/index.md
+- divide.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/divide.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/divide/index.md
+- ezoic_fly.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ezoic_fly.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ezoic_fly/index.md
+- ezoic_radyasyon.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ezoic_radyasyon.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ezoic_radyasyon/index.md
+- ezoic_viltrumite.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ezoic_viltrumite.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ezoic_viltrumite/index.md
+- ezoickalkan.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ezoickalkan.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ezoickalkan/index.md
+- ezoicportal.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ezoicportal.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ezoicportal/index.md
+- farawayekran.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/farawayekran.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/farawayekran/index.md
+- gojo_blue.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/gojo_blue.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/gojo_blue/index.md
+- gojo_purple.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/gojo_purple.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/gojo_purple/index.md
+- gojo_skills.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/gojo_skills.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/gojo_skills/index.md
+- hollow_purple.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/hollow_purple.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/hollow_purple/index.md
+- infablevurunca.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/infablevurunca.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/infablevurunca/index.md
+- kalkan.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/kalkan.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/kalkan/index.md
+- keyroom.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/keyroom.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/keyroom/index.md
+- ladyitem.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/ladyitem.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/ladyitem/index.md
+- main.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/main.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/main/index.md
+- patlamaduzelt.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/patlamaduzelt.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/patlamaduzelt/index.md
+- pirt.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/pirt.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/pirt/index.md
+- pirt2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/pirt2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/pirt2/index.md
+- pirt3.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/pirt3.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/pirt3/index.md
+- poker.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/poker.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/poker/index.md
+- satranc.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/satranc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/satranc/index.md
+- spectator-auto20s.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/spectator-auto20s.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md
+- starr2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/starr2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/starr2/index.md
+- starrr.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/starrr.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/starrr/index.md
+- test.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/test.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/test/index.md
+- test2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/test2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/test2/index.md
+- testap.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/testap.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/testap/index.md
+- testo.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/testo.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/testo/index.md
+- tft.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/tft.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/tft/index.md
+- untest.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/untest.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/untest/index.md
+- untest2.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/untest2.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/untest2/index.md
+- voidlarparcalama.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarparcalama.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarparcalama/index.md
+- voidlarspine.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarspine.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarspine/index.md
+
+## Kök scriptler (16)
+
+Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.
+
+- Darklord.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/Darklord.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/Darklord/index.md
+- bariskeser_skills.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/bariskeser_skills.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/bariskeser_skills/index.md
+- chroma_trail.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/chroma_trail.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md
+- dovus.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/dovus.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/index.md
+- ezoic_radyasyon.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ezoic_radyasyon.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/ezoic_radyasyon/index.md
+- fix_morphs.py: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/fix_morphs.py · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/fix_morphs/index.md
+- gojo_skills.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/gojo_skills.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/gojo_skills/index.md
+- hollow_purple.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/hollow_purple.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/hollow_purple/index.md
+- impact_morph.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/impact_morph.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/impact_morph/index.md
+- impact_morph_block.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/impact_morph_block.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/impact_morph_block/index.md
+- kilikdegistirme.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/kilikdegistirme.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/kilikdegistirme/index.md
+- klon_siluet.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/klon_siluet.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/klon_siluet/index.md
+- npc.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/npc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npc/index.md
+- potion_rain.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/potion_rain.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md
+- radiation_explosion.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/radiation_explosion.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/radiation_explosion/index.md
+- spectator_timer.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/spectator_timer.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/spectator_timer/index.md
+
+## Diğer sayfalar
+
+- Wiki ana sayfası (bütün tablolar, göreli bağlantılı): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md
+- Güvenlik, çalışmayacak Java sınıfları: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md
+- Hangi script hangi tarifte: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/rehberler/kaynaklar/index.md
+- Modeller: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/modeller/index.md
+- GitHub deposu: https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI

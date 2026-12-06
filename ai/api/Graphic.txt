@@ -1,0 +1,157 @@
+# Graphic
+
+> class · mchorse.mappet.client.gui.utils.graphics. Mappet scripting API sınıfı, 21 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Graphic element.
+
+This is a base interface for all graphic elements that are being constructed by UIGraphicsComponent. Besides storing extra information per a type of graphic, every graphic has position and relative measurements (just like UIComponent has).
+
+## Yöntemler
+
+### x
+
+`Graphic x(int value)`
+
+Set X in pixels relative to parent component.
+
+### rx
+
+`Graphic rx(float value)`
+
+Set X relative in percents to parent component. Passed value should be 0..1, where 0 is fully left, and 1 is fully right.
+
+### rx
+
+`Graphic rx(float value, int offset)`
+
+Set X relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully left, and 1 is fully right.
+
+Parameters:
+- value - Percentage how far into X.
+- offset - Offset in pixels (can be negative).
+
+### y
+
+`Graphic y(int value)`
+
+Set Y in pixels relative to parent component.
+
+### ry
+
+`Graphic ry(float value)`
+
+Set Y relative in percents to parent component. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
+
+### ry
+
+`Graphic ry(float value, int offset)`
+
+Set Y relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
+
+Parameters:
+- value - Percentage how far into Y.
+- offset - Offset in pixels (can be negative).
+
+### w
+
+`Graphic w(int value)`
+
+Set width in pixels.
+
+### rw
+
+`Graphic rw(float value)`
+
+Set width relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
+
+### rw
+
+`Graphic rw(float value, int offset)`
+
+Set width relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
+
+Parameters:
+- value - Percentage of how wide relative to parent component.
+- offset - Offset in pixels (can be negative).
+
+### h
+
+`Graphic h(int value)`
+
+Set height in pixels.
+
+### rh
+
+`Graphic rh(float value)`
+
+Set height relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
+
+### rh
+
+`Graphic rh(float value, int offset)`
+
+Set height relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
+
+Parameters:
+- value - Percentage of how tall relative to parent component.
+- offset - Offset in pixels (can be negative).
+
+### xy
+
+`Graphic xy(int x, int y)`
+
+Set X and Y in pixels relative to parent component.
+
+### rxy
+
+`Graphic rxy(float x, float y)`
+
+Set X and Y in pixels in percentage relative to parent component.
+
+### wh
+
+`Graphic wh(int w, int h)`
+
+Set width and height in pixels.
+
+### rwh
+
+`Graphic rwh(float w, float h)`
+
+Set relative width and height in percentage relative to parent component.
+
+### anchor
+
+`Graphic anchor(float anchor)`
+
+Set both X and Y anchor point of this graphic object.
+
+### anchor
+
+`Graphic anchor(float x, float y)`
+
+Set X and Y anchor point of this graphic object individually.
+
+### anchorX
+
+`Graphic anchorX(float x)`
+
+Set X anchor point of this graphic object.
+
+Parameters:
+- x - A factor 0..1, where 0 is the left edge, 1 is the right edge.
+
+### anchorY
+
+`Graphic anchorY(float y)`
+
+Set Y anchor point of this graphic object.
+
+Parameters:
+- y - A factor 0..1, where 0 is the top edge, 1 is the bottom edge.
+
+### hoverOnly
+
+`Graphic hoverOnly()`
+
+Set this graphic to display only when when mouse is over it.

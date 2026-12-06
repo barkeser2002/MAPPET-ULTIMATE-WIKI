@@ -1,0 +1,99 @@
+# IScriptBlockState
+
+> interface · mchorse.mappet.api.scripts.user.blocks. Mappet scripting API sınıfı, 8 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Scripted block state.
+
+This interface represents a block state that can be used to compare or place into the world. You can use IScriptFactory.createBlockState(String, int) to query for comparison.
+
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
+
+function main(c)
+{
+    if (c.getWorld().getBlock(214, 3, 511).isSame(andesite))
+    {
+        c.getSubject().send("Block at (214, 3, 511) is indeed andesite!");
+    }
+}
+```
+
+## Yöntemler
+
+### getMinecraftBlockState
+
+`IBlockState getMinecraftBlockState()`
+
+Get Minecraft block state instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### getBlockId
+
+`String getBlockId()`
+
+Get block's ID like minecraft:stone.
+
+```javascript
+var block = c.getWorld().getBlock(214, 3, 511);
+
+c.getSubject().send("Block at (214, 3, 511) is " + block.getBlockId());
+```
+
+### getMeta
+
+`int getMeta()`
+
+Get meta value of this state (it will always be between 0 and 15).
+
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
+
+// This will print "Andesite's meta is 5"
+c.getSubject().send("Andesite's meta is " + andesite.getMeta());
+```
+
+### isSame
+
+`boolean isSame(IScriptBlockState state)`
+
+Check whether this block state is same as given block state.
+
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
+
+if (c.getWorld().getBlock(214, 3, 511).isSame(andesite))
+{
+    c.getSubject().send("Block at (214, 3, 511) is indeed andesite!");
+}
+```
+
+### isSameBlock
+
+`boolean isSameBlock(IScriptBlockState state)`
+
+Check whether given block state has the same block, but not necessarily the same meta value.
+
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
+var stone = mappet.createBlockState("minecraft:stone", 0);
+
+// This will print true
+c.getSubject().send(stone.isSameBlock(andesite));
+```
+
+### isOpaque
+
+`boolean isOpaque()`
+
+Check whether given block state is occupying a full block entirely, rather than being see through or not full (1, 1, 1) block space.
+
+### hasCollision
+
+`boolean hasCollision(IScriptWorld world, int x, int y, int z)`
+
+Check whether given block state has collision boxes. Minecraft's block state code requires a world instance and block coordinates to be passed, because collision box can be different depending on the place in the world.
+
+### isAir
+
+`boolean isAir()`
+
+Check whether given block state is air.

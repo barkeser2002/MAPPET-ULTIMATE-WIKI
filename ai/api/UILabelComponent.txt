@@ -1,0 +1,65 @@
+# UILabelComponent
+
+> class extends UILabelBaseComponent · mchorse.mappet.api.ui.components. Mappet scripting API sınıfı, 3 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı UILabelBaseComponent içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt
+
+Label UI component.
+
+This component allows you to input one line of text. You can use Minecraft's formatting using "[" symbol instead of section field.
+
+This component can be created using IMappetUIBuilder.label(String) method.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var label = ui.label("Welcome, [l" + c.getSubject().getName() + "[r!");
+
+    label.rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    label.color(0x00ee22).background(0x88000000).labelAnchor(0.5);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yöntemler
+
+### background
+
+`UILabelComponent background(int background)`
+
+Change background color of this label component by providing hex ARGB.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Add a half transparent black background
+uiContext.get("label").background(0x88000000);
+```
+
+### labelAnchor
+
+`UILabelComponent labelAnchor(float anchor)`
+
+Change text's anchor point which determines where text will be rendered relative to component's frame both vertically and horizontally.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Position the label's text in the middle of its frame
+uiContext.get("label").labelAnchor(0.5);
+```
+
+### labelAnchor
+
+`UILabelComponent labelAnchor(float anchorX, float anchorY)`
+
+Change text's anchor point which determines where text will be rendered relative to component's frame, with separate vertical and horizontal anchors.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+
+// Position the label's text in the middle only vertically
+uiContext.get("label").labelAnchor(0, 0.5);
+```

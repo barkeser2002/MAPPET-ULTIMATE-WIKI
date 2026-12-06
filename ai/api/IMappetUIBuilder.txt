@@ -1,0 +1,330 @@
+# IMappetUIBuilder
+
+> interface · mchorse.mappet.api.scripts.user.mappet. Mappet scripting API sınıfı, 34 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This is user interface builder interface. You can create GUIs with this thing.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI();
+
+    // Build a UI using ui...
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yöntemler
+
+### getCurrent
+
+`UIComponent getCurrent()`
+
+Get current UI component on to which it adds children components.
+
+It's useful only after using layout(), column(int), row(int), and grid(int) to being able to position layout element.
+
+### background
+
+`IMappetUIBuilder background()`
+
+Enable default background (subtle gradient of two half transparent dark colors).
+
+### notClosable
+
+`IMappetUIBuilder notClosable()`
+
+Disable an ability for players to manually close opened screens built with an API by pressing escape.
+
+BEWARE: players will get stuck if you won't provide a way to close your custom UI manually. ProTip: use IScriptPlayer.closeUI() to close player's screen.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").notClosable().background();
+    var close = ui.icon("close").id("exit");
+
+    ui.text("[oTo close this screen, gently click on the button in the top right corner...").rxy(0.5, 0.5).w(200).anchor(0.5);
+
+    close.rx(1, -25).y(5).wh(20, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+
+    var uiContext = c.getSubject().getUIContext();
+
+    if (uiContext.getLast() === "exit")
+    {
+        c.getSubject().closeUI();
+    }
+}
+```
+
+### closable
+
+`IMappetUIBuilder closable(boolean closable)`
+
+Toggle closability of this UI screen.
+
+Parameters:
+- closable - Whether this UI screen can be closed or not (by default it is closable).
+
+### paused
+
+`IMappetUIBuilder paused(boolean paused)`
+
+Toggle pausing of this UI screen.
+
+Parameters:
+- paused - Whether this UI screen is paused when opened.
+
+### create
+
+`UIComponent create(String id)`
+
+Create and insert a UI component based on its ID into UI being built by this builder.
+
+This method is future proof for in case other modders will be adding their own components, and the only way to create 3rd party UI components is using this method by providing the ID of 3rd party UI component.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var label = ui.create("label").label("Welcome, [l" + c.getSubject().getName() + "[r!");
+
+    label.rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    label.color(0x00ee22).background(0x88000000).labelAnchor(0.5);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+Parameters:
+- id - ID of desired component to be created.
+
+### graphics
+
+`UIGraphicsComponent graphics()`
+
+Create and insert a graphics UI component into UI being built by this builder.
+
+Check UIGraphicsComponent for description and examples.
+
+### button
+
+`UIButtonComponent button(String label)`
+
+Create and insert a button UI component into UI being built by this builder.
+
+Check UIButtonComponent for description and examples.
+
+### icon
+
+`UIIconButtonComponent icon(String icon)`
+
+Create and insert an icon button UI component into UI being built by this builder.
+
+Check UIIconButtonComponent for description and examples.
+
+### label
+
+`UILabelComponent label(String label)`
+
+Create and insert a label UI component into UI being built by this builder.
+
+Check UILabelComponent for description and examples.
+
+### text
+
+`UITextComponent text(String text)`
+
+Create and insert a text UI component into UI being built by this builder.
+
+Check UILabelComponent for description and examples.
+
+### textbox
+
+`UITextboxComponent textbox()`
+
+Create and insert a textbox UI component into UI being built by this builder.
+
+Check UITextboxComponent for description and examples.
+
+### textbox
+
+`UITextboxComponent textbox(String text)`
+
+Create and insert a textbox UI component into UI, with default value filled, being built by this builder.
+
+Check UITextboxComponent for description and examples.
+
+### textbox
+
+`UITextboxComponent textbox(String text, int maxLength)`
+
+Create and insert a textbox UI component into UI, with default value filled and maximum length, being built by this builder.
+
+Check UITextboxComponent for description and examples.
+
+### textarea
+
+`UITextareaComponent textarea()`
+
+Create and insert a textarea UI component into UI being built by this builder.
+
+Check UITextareaComponent for description and examples.
+
+### textarea
+
+`UITextareaComponent textarea(String text)`
+
+Create and insert a textarea UI component into UI, with default value filled, being built by this builder.
+
+Check UITextareaComponent for description and examples.
+
+### toggle
+
+`UIToggleComponent toggle(String label)`
+
+Create and insert a toggle UI component into UI being built by this builder.
+
+Check UIToggleComponent for description and examples.
+
+### toggle
+
+`UIToggleComponent toggle(String label, boolean state)`
+
+Create and insert a toggle UI component into UI, with default toggled state, being built by this builder.
+
+Check UIToggleComponent for description and examples.
+
+### trackpad
+
+`UITrackpadComponent trackpad()`
+
+Create and insert a trackpad UI component into UI being built by this builder.
+
+Check UITrackpadComponent for description and examples.
+
+### trackpad
+
+`UITrackpadComponent trackpad(double value)`
+
+Create and insert a trackpad UI component into UI, with default filled value, being built by this builder.
+
+Check UITrackpadComponent for description and examples.
+
+### stringList
+
+`UIStringListComponent stringList(List<String> values)`
+
+Create and insert a string list UI component into UI, with list of possible values in the list, being built by this builder.
+
+Check UIStringListComponent for description and examples.
+
+### stringList
+
+`UIStringListComponent stringList(List<String> values, int selected)`
+
+Create and insert a string list UI component into UI, with list of possible values in the list and selected index by default, being built by this builder.
+
+Check UIStringListComponent for description and examples.
+
+### item
+
+`UIStackComponent item()`
+
+Create and insert an item stack UI component into UI being built by this builder.
+
+Check UIStackComponent for description and examples.
+
+### item
+
+`UIStackComponent item(IScriptItemStack stack)`
+
+Create and insert an item stack UI component into UI, with default item stack picked, being built by this builder.
+
+Check UIStackComponent for description and examples.
+
+### morph
+
+`UIMorphComponent morph(AbstractMorph morph)`
+
+Create and insert a morph UI component into UI being built by this builder.
+
+Check UIMorphComponent for description and examples.
+
+### morph
+
+`UIMorphComponent morph(AbstractMorph morph, boolean editing)`
+
+Create and insert a morph UI component into UI, with a flag whether the player can pick or edit the morph, being built by this builder.
+
+Check UIMorphComponent for description and examples.
+
+### click
+
+`UIClickComponent click()`
+
+Create and insert a click area UI component into UI being built by this builder.
+
+Check UIClickComponent for description and examples.
+
+### layout
+
+`IMappetUIBuilder layout()`
+
+Create and insert a layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### column
+
+`IMappetUIBuilder column(int margin)`
+
+Create and insert a column layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### column
+
+`IMappetUIBuilder column(int margin, int padding)`
+
+Create and insert a column layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### row
+
+`IMappetUIBuilder row(int margin)`
+
+Create and insert a row layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### row
+
+`IMappetUIBuilder row(int margin, int padding)`
+
+Create and insert a row layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### grid
+
+`IMappetUIBuilder grid(int margin)`
+
+Create and insert a grid layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.
+
+### grid
+
+`IMappetUIBuilder grid(int margin, int padding)`
+
+Create and insert a grid layout UI component into UI being built by this builder.
+
+Check UILayoutComponent for description and examples.

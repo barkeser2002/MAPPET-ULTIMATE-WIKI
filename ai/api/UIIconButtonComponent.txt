@@ -1,0 +1,95 @@
+# UIIconButtonComponent
+
+> class extends UIComponent · mchorse.mappet.api.ui.components. Mappet scripting API sınıfı, 1 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı UIComponent içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
+
+Clickable icon button component.
+
+This component displays an icon, which allows users to trigger the handler script. The value that gets written to UI context's data (if ID is present) is how many times the icon button was pressed.
+
+This component can be created using IMappetUIBuilder.icon(String) method.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.icon("more").id("icon");
+
+    button.rxy(0.5, 0.5).wh(20, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    if (uiContext.getLast() === "icon")
+    {
+        // Get a set of all icons
+        var icons = Java.type("mchorse.mclib.client.gui.utils.IconRegistry").icons.keySet();
+
+        // Set a random icon
+        var index = Math.floor(Math.random() * icons.size());
+        var i = 0;
+
+        for each (var icon in icons)
+        {
+            if (i == index)
+            {
+                uiContext.get("icon").icon(icon);
+
+                break;
+
+            }
+
+            i += 1;
+        }
+    }
+}
+```
+
+## Yöntemler
+
+### icon
+
+`UIIconButtonComponent icon(String icon)`
+
+Change icon component's icon.
+
+You can find out all available icons by entering following line into Mappet's REPL (it returns a Java Set):
+
+```javascript
+Java.type("mchorse.mclib.client.gui.utils.IconRegistry").icons.keySet()
+```
+
+So using that piece of code, you can get create a GUI that shows every icon with a tooltip:
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var icons = Java.type("mchorse.mclib.client.gui.utils.IconRegistry").icons.keySet();
+
+    var grid = ui.grid(5);
+
+    grid.getCurrent().width(20).rxy(0.5, 0.5).w(245).anchor(0.5);
+
+    for each (var icon in icons)
+    {
+        grid.icon(icon).wh(20, 20).tooltip("Icon's ID: " + icon);
+    }
+
+    c.getSubject().openUI(ui);
+}
+```
+
+A basic example:
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+uiContext.get("icon").icon("gear");
+```
+
+Parameters:
+- icon - The icon's ID.

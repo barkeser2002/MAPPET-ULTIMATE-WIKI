@@ -1,0 +1,221 @@
+# INBTList
+
+> interface extends INBT · mchorse.mappet.api.scripts.user.nbt. Mappet scripting API sınıfı, 34 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı INBT içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt
+
+Interface that represents an NBT list tag
+
+## Yöntemler
+
+### getNBTTagList
+
+`NBTTagList getNBTTagList()`
+
+Get raw NBT tag list. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### has
+
+`boolean has(int index)`
+
+Check whether this list has an element at given index (instead of checking manually for index to be within 0..size-1 range)
+
+### remove
+
+`void remove(int index)`
+
+Remove an element at given index
+
+### getByte
+
+`byte getByte(int index)`
+
+Get byte (8-bit integer) value at given index
+
+### setByte
+
+`void setByte(int index, byte value)`
+
+Set byte (8-bit integer) value at given index
+
+### addByte
+
+`void addByte(byte value)`
+
+Add byte (8-bit integer) value at the end of the list
+
+### getShort
+
+`short getShort(int index)`
+
+Get short (16-bit integer) value at given index
+
+### setShort
+
+`void setShort(int index, short value)`
+
+Set short (16-bit integer) value at given index
+
+### addShort
+
+`void addShort(short value)`
+
+Add short (16-bit integer) value at the end of the list
+
+### getInt
+
+`int getInt(int index)`
+
+Get integer (32-bit integer) value at given index
+
+### setInt
+
+`void setInt(int index, int value)`
+
+Set integer (32-bit integer) value at given index
+
+### addInt
+
+`void addInt(int value)`
+
+Add integer (32-bit integer) value at the end of the list
+
+### getLong
+
+`long getLong(int index)`
+
+Get long (64-bit integer) value at given index
+
+### setLong
+
+`void setLong(int index, long value)`
+
+Set long (64-bit integer) value at given index
+
+### addLong
+
+`void addLong(long value)`
+
+Add long (64-bit integer) value at the end of the list
+
+### getFloat
+
+`float getFloat(int index)`
+
+Get float (32-bit floating point number) value at given index
+
+### setFloat
+
+`void setFloat(int index, float value)`
+
+Set float (32-bit floating point number) value at given index
+
+### addFloat
+
+`void addFloat(float value)`
+
+Add float (32-bit floating point number) value at the end of the list
+
+### getDouble
+
+`double getDouble(int index)`
+
+Get double (64-bit floating point number) value at given index
+
+### setDouble
+
+`void setDouble(int index, double value)`
+
+Set double (64-bit floating point number) value at given index
+
+### addDouble
+
+`void addDouble(double value)`
+
+Add double (64-bit floating point number) value at the end of the list
+
+### getString
+
+`String getString(int index)`
+
+Get string value at given index
+
+### setString
+
+`void setString(int index, String value)`
+
+Set string value at given index
+
+### addString
+
+`void addString(String value)`
+
+Add string value at the end of the list
+
+### getBoolean
+
+`boolean getBoolean(int index)`
+
+Get boolean (true or false) value at given index
+
+### setBoolean
+
+`void setBoolean(int index, boolean value)`
+
+Set boolean (true or false) value at given index
+
+### addBoolean
+
+`void addBoolean(boolean value)`
+
+Add boolean (true or false) value at the end of the list
+
+### getCompound
+
+`INBTCompound getCompound(int index)`
+
+Get NBT compound at given index
+
+### setCompound
+
+`void setCompound(int index, INBTCompound value)`
+
+Set NBT compound at given index
+
+### addCompound
+
+`void addCompound(INBTCompound value)`
+
+Add NBT compound at the end of the list
+
+### getList
+
+`INBTList getList(int index)`
+
+Get NBT list at given index
+
+### setList
+
+`void setList(int index, INBTList value)`
+
+Set NBT list at given index
+
+### addList
+
+`void addList(INBTList value)`
+
+Add NBT list at the end of the list
+
+### toArray
+
+`Object[] toArray()`
+
+Turns a NBT list into a Java array.
+
+```javascript
+var tag = mappet.createCompound("{id:[0,2,4]}");
+
+c.send(tag.get("id").toArray()[1]); // 2
+```
+
+Returns: an array of the list's elements

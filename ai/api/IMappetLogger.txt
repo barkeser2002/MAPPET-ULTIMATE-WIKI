@@ -1,0 +1,39 @@
+# IMappetLogger
+
+> interface · mchorse.mappet.api.scripts.user.logs. Mappet scripting API sınıfı, 4 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents Mappet logger.
+
+Use IScriptFactory.getLogger() to get Mappet logger instance.
+
+```javascript
+var logger = mappet.getLogger();
+
+logger.info("Hello world!");
+```
+
+## Yöntemler
+
+### error
+
+`void error(String message)`
+
+Logging a message with ERROR level.
+
+### warning
+
+`void warning(String message)`
+
+Logging a message with WARNING level.
+
+### info
+
+`void info(String message)`
+
+Logging a message with INFO level.
+
+### debug
+
+`void debug(String message)`
+
+Logging a message with DEBUG level.

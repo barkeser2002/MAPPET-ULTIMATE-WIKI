@@ -1,0 +1,19 @@
+## Nesnelere nasıl ulaşılır
+
+- `c` (IScriptEvent): script fonksiyonuna gelen tek argüman, `function main(c)`.
+- `mappet` (IScriptFactory): her scriptte hazır duran global nesne.
+- `c.getSubject()`, `c.getObject()` → IScriptEntity. Varlık oyuncuysa (`isPlayer()`) IScriptPlayer, Mappet NPC'siyse (`isNPC()`) IScriptNpc yöntemleri de çağrılır. `c.getPlayer()` ve `c.getNPC()` doğrudan bunları verir.
+- `c.getWorld()` → IScriptWorld; `c.getServer()` → IScriptServer.
+- `p.getStates()`, `c.getServer().getStates()` → IMappetStates; `p.getQuests()` → IMappetQuests.
+- `mappet.createUI(c, "handler")` → IMappetUIBuilder. Bileşen ekleyen her yöntem (`ui.button(...)`, `ui.label(...)`) bir UIComponent alt sınıfı döndürür. `p.getUIContext()` → IMappetUIContext.
+- `e.rayTrace(mesafe)`, `world.rayTrace(...)` → IScriptRayTrace.
+- `e.getPosition()`, `e.getLook()`, `mappet.vector(x, y, z)` → ScriptVector (`x`, `y`, `z` alanları); `mappet.box(...)` → ScriptBox.
+- `p.getInventory()`, `world.getInventory(x, y, z)` → IScriptInventory; `inv.getStack(i)`, `e.getMainItem()`, `mappet.createItem(...)` → IScriptItemStack.
+- `world.getBlock(x, y, z)`, `mappet.createBlockState(id, meta)` → IScriptBlockState; `world.getTileEntity(x, y, z)` → IScriptTileEntity.
+- `mappet.createCompound()`, `e.getFullData()`, `stack.getData()` → INBTCompound; `mappet.createList()` → INBTList.
+- `mappet.createMorph(nbt)` → morph nesnesi (AbstractMorph); `e.setMorph(morph)` ile uygulanır.
+- `mappet.getLogger()` → IMappetLogger.
+
+Alt sınıflar üst sınıfın yöntemlerini taşır: IScriptPlayer, IScriptNpc ve IScriptEntityItem birer IScriptEntity'dir; INBTCompound ve INBTList birer INBT'dir; bütün arayüz bileşenleri UIComponent'tir (`id`, `rxy`, `wh`, `anchor`, `tooltip`, `visible` gibi yerleşim yöntemleri oradadır).
+
+`MinecraftServer`, `Entity`, `EntityPlayerMP`, `AbstractMorph`, `EnumParticleTypes`, `Potion` gibi dönüş tipleri Mappet'in değil oyunun kendi sınıflarıdır; yöntemleri karışık (obfuscated) adlarla çağrılır.
