@@ -1,0 +1,3623 @@
+// ============================================================================
+//  DOOM - zirh (Tech) + buyu (Magic) guc seti  |  Mappet 1.12.2, Nashorn ES5
+// ----------------------------------------------------------------------------
+//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte HUD ve ayar paneli.
+//  Scriptin icinde tus kodu YOKTUR: her sey ayri bir fonksiyondur, hangi tetikleyiciye baglayacagini sen secersin.
+//
+//  KURULUM
+//   1) doom.js + doom.js.json        -> world/mappet/scripts/
+//   2) doom_hud.json                 -> world/mappet/huds/       (yoksa enerji aksiyon cubugunda gorunur)
+//   3) Asagidaki fonksiyonlari istedigin tetikleyiciye bagla (tus tetikleyicisi, esya, NPC, bolge, komut...):
+//      tetikleyiciye "Script" blogu koy, script = doom, fonksiyon = asagidaki adlardan biri.
+//
+//        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
+//        modAc       yalnizca ac               modKapat    yalnizca kapat
+//        panel       ayar paneli
+//        ucus        ucus ac / kapa            hiz         ucus hiz kademesi (1, 2, 3, sonra yine 1)
+//        blink       Blink                     shock       Shock
+//        blast       Blast        [surekli]    kalkan      Force Field  (ac / kapa)
+//        doombot     Doombot                   botGeri     botlari geri cagir
+//        telekinezi  Telekinesis  (ac / kapa)  firlat      tutulanlari baktigin yone firlat
+//        portal      Portal  (A, B, kapat)     bolt        Mystic Bolt  [surekli]
+//        lanet       Curse                     isin        Death Ray    [surekli]
+//        ulti        Judgment
+//
+//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (blast'ta ikinci cagri topu firlatir).
+//      Bunlari tus tetikleyicisine baglarsan kaydin "toggle" kutusunu isaretle: tusa basili tuttukca calisir,
+//      birakinca biter (tetikleyici "down" degerini 1 / 0 olarak yollar, script bunu kendisi okur).
+//
+//      HUD'da ve panelde tus harfi gormek istersen YET tablosundaki "harf" alanina bagladigin tusu yaz
+//      (ornek: harf: "V"). Bos birakirsan yalnizca yetenek adi gorunur.
+//   4) (Onerilir)      player_login + player_respawn -> doom / giris : mod aciksa dongu ve HUD geri gelir,
+//                      ucarken cikan oyuncuda kalan ucus izni giriste geri alinir
+//      (Istege bagli)  entity_damaged -> doom / hasar                : kalkan vurani geri iter
+//   5) Doombot icin panoda "doombot" adli bir NPC sablonu olmali ("default" durumu, yapay zeka acik).
+//      Yoksa "illusion" sablonu denenir; o sablonda kendini silen tick scripti varsa botlar erken kaybolur.
+//
+//  Telekinezide fare tekerlegi (hotbar yuvasi degisimi) tutulanlari yaklastirir / uzaklastirir.
+//  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
+//
+//  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
+//  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
+//       istemiyorsan CFG.isinBlokKir = false yap.
+// ============================================================================
+
+var CFG = {
+    baslik:          "DOOM",
+    onek:            "\u00a72[DOOM] \u00a77",
+
+    // --- YETKI ---
+    herkesKullansin: true,       // false: yalnizca "yetkililer" listesindekiler kullanir
+    yetkililer:      [],         // ornek: ["Ali", "Veli"]
+
+    // --- ENERJI ---
+    techMax:         100,
+    magicMax:        100,
+    techYenile:      3.0,        // saniyede
+    magicYenile:     3.0,        // saniyede
+    yenileBekleme:   30,         // harcadiktan kac tick sonra yenilenme baslar
+
+    // --- HUD ---
+    hudSahne:        "doom_hud", // world/mappet/huds/doom_hud.json ; "" = HUD sahnesi kullanma
+    hudIndex:        0,          // sahnedeki yazi morph'unun sirasi
+    hudGenislik:     160,        // panel genisligi (piksel)
+    hudAralik:       4,          // HUD kac tick'te bir yenilenir
+    hudZemin:        0xb0081c12, // panel zemini (ARGB)
+
+    // --- GENEL ---
+    partikul:        true,
+    ses:             true,
+    oyuncuyaHasar:   true,       // false: yetenekler oyunculara hasar vermez
+    seriVurus:       true,       // seri yeteneklerde (bolt, isin, lanet) vanilla'nin yarim saniyelik hasar bagisikligini sifirla
+    menzil:          40,         // isin, mermi ve bakis hedefi icin en uzak mesafe
+
+    // --- UCUS ---
+    ucusHiz:         [0.05, 0.11, 0.2],   // kademe 0, 1, 2 ucus hizi (0.05 = normal)
+    ucusBedel:       [0.6, 1.4, 2.6],     // saniyede Tech
+
+    // --- BLINK ---
+    blinkMenzil:     28,
+
+    // --- SHOCK ---
+    sokHasar:        14,
+    sokSekme:        4,          // kac hedefe seker
+    sokSekmeMenzil:  6,
+    sokAzalma:       0.75,       // her sekmede hasar carpani
+
+    // --- BLAST ---
+    blastSarj:       40,         // tam sarj icin tick
+    blastHasar:      [8, 26],    // en az, en cok (sarja gore)
+    blastYaricap:    [2.5, 5.0],
+    blastHiz:        1.5,        // blok / tick
+    blastBlokKir:    false,      // true: gercek patlama, bloklari kirar
+
+    // --- FORCE FIELD ---
+    kalkanBedel:     6.0,        // saniyede Tech
+    kalkanYaricap:   2.2,
+    kalkanItme:      0.9,
+    kalkanKirilma:   100,        // Tech bitince kac tick kullanilamaz
+
+    // --- TELEKINESIS ---
+    tkBedel:         2.5,        // saniyede Magic
+    tkEnCok:         8,          // ayni anda en cok kac varlik
+    tkAci:           20,         // bakis konisi (derece)
+    tkMenzil:        26,
+    tkAdim:          1.5,        // tekerlek basina mesafe
+
+    // --- DOOMBOT ---
+    botSablon:       "doombot",  // yoksa "illusion" denenir
+    botDurum:        "default",
+    botSayi:         3,
+    botSure:         1800,       // tick (90 sn)
+    botCan:          60,
+    botHasar:        6,
+    botHiz:          1.25,
+
+    // --- PORTAL ---
+    portalYaricap:   1.25,
+    portalUzak:      3.5,        // onune kac blok uzaga acilir
+    portalBagisik:   20,         // gecen varlik kac tick tekrar gecemez
+
+    // --- MYSTIC BOLT ---
+    boltHasar:       5,
+    boltAralik:      3,          // acikken kac tick'te bir atar
+
+    // --- DEATH RAY ---
+    isinBedel:       1.0,        // tick basina Tech VE Magic (100 enerji = 5 saniye)
+    isinHasar:       7,          // her 5 tick'te
+    isinBlokKir:     true,       // isin bloklari parcalar
+    isinOnarSn:      12,         // kirilan bloklar kac saniye sonra geri gelir (0 = kalici)
+    isinKirma:       ["minecraft:bedrock", "minecraft:obsidian", "minecraft:barrier",
+                      "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:portal",
+                      "minecraft:command_block", "minecraft:structure_block"],
+
+    // --- CURSE ---
+    lanetYaricap:    5,
+    lanetSure:       160,        // tick
+    lanetHasar:      2,          // her 10 tick'te
+    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
+
+    // --- JUDGMENT ---
+    ultiHasar:       80,
+    ultiAlan:        7,          // patlama yaricapi
+    ultiAlanHasar:   14
+};
+
+// fn: yetenegi calistiran fonksiyonun adi | harf: HUD'da gorunecek tus etiketi (bos = gosterme)
+// tur: "T" Tech, "M" Magic, "TM" ikisi | bedel: kullanirken dusen enerji | bekleme: tick
+// surekli: ilk cagri baslatir, ikinci cagri (ya da tusu birakmak) bitirir | acKapa: bir cagri acar, bir cagri kapatir
+var YET = [
+    { id: "blink",  fn: "blink",      harf: "", ad: "Blink",       kisa: "Blink",    tur: "M",  bedel: 10, bekleme: 8,
+      bilgi: "Baktigin yere aninda isinlanirsin. Portala bakarsan icinden gecersin." },
+    { id: "shock",  fn: "shock",      harf: "", ad: "Shock",       kisa: "Shock",    tur: "T",  bedel: 12, bekleme: 16,
+      bilgi: "Baktigin hedefe elektrik verir, yakindakilere seker." },
+    { id: "blast",  fn: "blast",      harf: "", ad: "Blast",       kisa: "Blast",    tur: "T",  bedel: 20, bekleme: 30, surekli: true,
+      bilgi: "Ilk cagri: elinde enerji birikir. Ikinci cagri ya da tusu birakmak: patlayan top firlar." },
+    { id: "kalkan", fn: "kalkan",     harf: "", ad: "Force Field", kisa: "F. Field", tur: "T",  bedel: 5,  bekleme: 10, acKapa: true,
+      bilgi: "Enerji kalkani: %80 az hasar, yaklasani iter. Tech bitince kirilir." },
+    { id: "bot",    fn: "doombot",    harf: "", ad: "Doombot",     kisa: "Doombot",  tur: "T",  bedel: 30, bekleme: 300,
+      bilgi: "Seri numarali kopyalarin 90 saniye boyunca senin icin savasir. Geri cagirma: botGeri." },
+    { id: "tk",     fn: "telekinezi", harf: "", ad: "Telekinesis", kisa: "Telekin.", tur: "M",  bedel: 6,  bekleme: 10, acKapa: true,
+      bilgi: "Baktigin varliklari imlecine hapseder. Fare tekerlegi: yaklastir / uzaklastir. Firlatma: firlat." },
+    { id: "portal", fn: "portal",     harf: "", ad: "Portal",      kisa: "Portal",   tur: "M",  bedel: 10, bekleme: 6,
+      bilgi: "1. cagri A, 2. cagri B, 3. cagri ikisini kapatir. Mermi ve isin de gecer." },
+    { id: "bolt",   fn: "bolt",       harf: "", ad: "Mystic Bolt", kisa: "M. Bolt",  tur: "M",  bedel: 4,  bekleme: 3,  surekli: true,
+      bilgi: "Acikken seri buyu mermisi atar. Cok Magic tuketir." },
+    { id: "lanet",  fn: "lanet",      harf: "", ad: "Curse",       kisa: "Curse",    tur: "M",  bedel: 20, bekleme: 240,
+      bilgi: "Baktigin zemine lanet cemberi cizer: icindekiler yavaslar, hasar alir." },
+    { id: "isin",   fn: "isin",       harf: "", ad: "Death Ray",   kisa: "D. Ray",   tur: "TM", bedel: 6,  bekleme: 20, surekli: true,
+      bilgi: "Acikken varliklarin icinden gecen, blok parcalayan isin atar." },
+    { id: "ulti",   fn: "ulti",       harf: "", ad: "Judgment",    kisa: "Judgment", tur: "TM", bedel: 80, bekleme: 1200,
+      bilgi: "Ulti: hedefi zincire vurur, botlar toplanir, hukum iner." }
+];
+
+// Renkler (reddust icin 0-1; kirmizi asla tam 0 olmaz)
+var RENK = {
+    yesil:   [0.05, 1.0, 0.45],
+    acik:    [0.55, 1.0, 0.8],
+    turkuaz: [0.01, 0.9, 0.85],
+    mavi:    [0.15, 0.6, 1.0],
+    beyaz:   [1.0, 1.0, 1.0],
+    koyu:    [0.02, 0.4, 0.2],
+    gri:     [0.55, 0.6, 0.6]
+};
+
+// Anlik durum: uuid -> nesne. Sunucu kapaninca silinir (enerji dolu baslar).
+var RT = {};
+var PT = {};
+
+// ============================================================================
+//  KUCUK YARDIMCILAR
+// ============================================================================
+function sayi(v, yedek)
+{
+    var n = Number(v);
+
+    return isNaN(n) ? (yedek === undefined ? 0 : yedek) : n;
+}
+
+function sinirla(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function uz(x, y, z) { return Math.sqrt(x * x + y * y + z * z); }
+function ara(a, b, f) { return a + (b - a) * f; }
+
+function nokta(x, y, z) { return { x: x, y: y, z: z }; }
+function mesafe(a, b) { return uz(a.x - b.x, a.y - b.y, a.z - b.z); }
+
+function konum(e)
+{
+    var q = e.getPosition();
+
+    return { x: Number(q.x), y: Number(q.y), z: Number(q.z) };
+}
+
+function boy(e)
+{
+    try { var h = Number(e.getHeight()); return h > 0 ? h : 1.8; } catch (err) { return 1.8; }
+}
+
+// Varligin govde ortasi
+function govde(e)
+{
+    var q = konum(e);
+
+    q.y += boy(e) * 0.5;
+
+    return q;
+}
+
+function gozKonum(p)
+{
+    var q = konum(p);
+    var h = 1.62;
+
+    try { h = Number(p.getEyeHeight()); } catch (err) {}
+
+    q.y += h;
+
+    return q;
+}
+
+function bakis(p)
+{
+    var l = p.getLook();
+    var x = Number(l.x), y = Number(l.y), z = Number(l.z);
+    var u = uz(x, y, z);
+
+    if (u < 0.0001) return { x: 0, y: 0, z: 1 };
+
+    return { x: x / u, y: y / u, z: z / u };
+}
+
+// Bakisa gore sag vektor (yatay)
+function sagVek(l)
+{
+    var d = Math.sqrt(l.x * l.x + l.z * l.z);
+
+    if (d < 0.001) return { x: 1, y: 0, z: 0 };
+
+    return { x: -l.z / d, y: 0, z: l.x / d };
+}
+
+// Sag x bakis = yukari
+function ustVek(l, s)
+{
+    return { x: s.y * l.z - s.z * l.y, y: s.z * l.x - s.x * l.z, z: s.x * l.y - s.y * l.x };
+}
+
+// Elin dunya konumu. yan: 1 sag el, -1 sol el, 0 orta
+function elKonum(p, yan)
+{
+    var g = gozKonum(p);
+    var l = bakis(p);
+    var s = sagVek(l);
+
+    return { x: g.x + l.x * 0.6 + s.x * 0.38 * yan, y: g.y + l.y * 0.6 - 0.3, z: g.z + l.z * 0.6 + s.z * 0.38 * yan };
+}
+
+function isimAl(e)
+{
+    try { return String(e.getName()); } catch (err) { return ""; }
+}
+
+function kimlik(e)
+{
+    try { return String(e.getUniqueId()); } catch (err) { return ""; }
+}
+
+function hataYaz(yer, err)
+{
+    try { mappet.getLogger().error("doom." + yer + ": " + err); } catch (e) {}
+}
+
+function bildir(p, metin)
+{
+    try { p.sendActionBar(metin); } catch (err) {}
+}
+
+// ============================================================================
+//  PARCACIK ve SES
+// ============================================================================
+function ptip(isim)
+{
+    if (PT[isim] === undefined)
+    {
+        var t = null;
+
+        try { t = mappet.getParticleType(isim); } catch (err) { t = null; }
+
+        PT[isim] = (t === undefined) ? null : t;
+    }
+
+    return PT[isim];
+}
+
+function par(w, isim, x, y, z, n, dx, dy, dz, hiz)
+{
+    if (!CFG.partikul) return;
+
+    var t = ptip(isim);
+
+    if (t === null) return;
+
+    try { w.spawnParticles(t, true, x, y, z, n, dx, dy, dz, hiz); } catch (err) {}
+}
+
+// Renkli toz: adet 0 iken (dx, dy, dz) renk olur
+function toz(w, k, x, y, z)
+{
+    par(w, "reddust", x, y, z, 0, k[0], k[1], k[2], 1);
+}
+
+function ses(w, isim, q, siddet, perde)
+{
+    if (!CFG.ses) return;
+
+    try { w.playSound(isim, q.x, q.y, q.z, siddet, perde); } catch (err) {}
+}
+
+// a ile b arasina "adet" parcali cizgi
+function cizgiN(w, k, a, b, adet)
+{
+    if (adet < 1) adet = 1;
+
+    for (var i = 0; i <= adet; i++)
+    {
+        var f = i / adet;
+
+        toz(w, k, ara(a.x, b.x, f), ara(a.y, b.y, f), ara(a.z, b.z, f));
+    }
+}
+
+// a ile b arasina "aralik" blokta bir nokta (en cok "maks" nokta)
+function cizgi(w, k, a, b, aralik, maks)
+{
+    var n = Math.ceil(mesafe(a, b) / aralik);
+
+    if (n > maks) n = maks;
+
+    cizgiN(w, k, a, b, n);
+}
+
+// u ve v birim vektorlerinin gerdigi duzlemde cember
+function cember(w, k, c0, u, v, yr, n, a0)
+{
+    for (var i = 0; i < n; i++)
+    {
+        var a = a0 + i * 6.2832 / n;
+        var ca = Math.cos(a) * yr, sa = Math.sin(a) * yr;
+
+        toz(w, k, c0.x + u.x * ca + v.x * sa, c0.y + u.y * ca + v.y * sa, c0.z + u.z * ca + v.z * sa);
+    }
+}
+
+// Yildiz cokgeni: kose i, kose i + atla ile birlesir (6/2 = heksagram, 5/2 = pentagram)
+function yildiz(w, k, c0, u, v, yr, kose, atla, a0, adet)
+{
+    for (var i = 0; i < kose; i++)
+    {
+        var a1 = a0 + i * 6.2832 / kose;
+        var a2 = a0 + (i + atla) * 6.2832 / kose;
+        var p1 = nokta(c0.x + (u.x * Math.cos(a1) + v.x * Math.sin(a1)) * yr,
+                       c0.y + (u.y * Math.cos(a1) + v.y * Math.sin(a1)) * yr,
+                       c0.z + (u.z * Math.cos(a1) + v.z * Math.sin(a1)) * yr);
+        var p2 = nokta(c0.x + (u.x * Math.cos(a2) + v.x * Math.sin(a2)) * yr,
+                       c0.y + (u.y * Math.cos(a2) + v.y * Math.sin(a2)) * yr,
+                       c0.z + (u.z * Math.cos(a2) + v.z * Math.sin(a2)) * yr);
+
+        cizgiN(w, k, p1, p2, adet);
+    }
+}
+
+// Buyu cemberi: dis halka + ic halka + heksagram
+function buyuCemberi(w, c0, u, v, yr, a0, yogun)
+{
+    var n = Math.round((10 + yr * 9) * yogun);
+
+    cember(w, RENK.yesil, c0, u, v, yr, n, a0);
+    cember(w, RENK.turkuaz, c0, u, v, yr * 0.74, Math.round(n * 0.7), -a0);
+    yildiz(w, RENK.acik, c0, u, v, yr * 0.74, 6, 2, a0, Math.max(2, Math.round(yr * 3 * yogun)));
+}
+
+// Yere yatik duzlem
+var YATAY_U = { x: 1, y: 0, z: 0 };
+var YATAY_V = { x: 0, y: 0, z: 1 };
+var YUKARI  = { x: 0, y: 1, z: 0 };
+
+// Kure yuzeyine rastgele noktalar
+function kure(w, k, c0, yr, n)
+{
+    for (var i = 0; i < n; i++)
+    {
+        var u = rnd(-1, 1), a = rnd(0, 6.2832), s = Math.sqrt(1 - u * u);
+
+        toz(w, k, c0.x + yr * s * Math.cos(a), c0.y + yr * u, c0.z + yr * s * Math.sin(a));
+    }
+}
+
+// Renkli patlama: disa sacilan toz + kivilcim
+function patlamaFx(w, q, yr, k)
+{
+    kure(w, k, q, yr * 0.5, 14);
+    kure(w, RENK.beyaz, q, yr, 18);
+    par(w, "fireworksSpark", q.x, q.y, q.z, 24, 0.2, 0.2, 0.2, 0.18);
+    par(w, "explode", q.x, q.y, q.z, 8, yr * 0.3, yr * 0.3, yr * 0.3, 0.02);
+}
+
+// ============================================================================
+//  YETKI, DURUM, ENERJI
+// ============================================================================
+function yetkili(p)
+{
+    if (CFG.herkesKullansin) return true;
+
+    var isim = isimAl(p).toLowerCase();
+
+    for (var i = 0; i < CFG.yetkililer.length; i++)
+    {
+        if (String(CFG.yetkililer[i]).toLowerCase() === isim) return true;
+    }
+
+    return false;
+}
+
+function yetBul(id)
+{
+    for (var i = 0; i < YET.length; i++) if (YET[i].id === id) return YET[i];
+
+    return null;
+}
+
+function rtAl(p)
+{
+    var id = kimlik(p);
+    var r = RT[id];
+
+    if (!r)
+    {
+        r = {
+            id: id, ad: isimAl(p), jeton: 0, t: 0, nabiz: 0, hata: 0,
+            tech: CFG.techMax, magic: CFG.magicMax, sonT: -999, sonM: -999,
+            cd: {},
+            hudAcik: false, hudSon: "", hudDeneme: false, cubukT: 0,
+            ucus: false, ucusKademe: 0, dusme: 0,
+            kalkan: false, kalkanT: 0,
+            tk: null,
+            blast: null,
+            bolt: false, boltT: 0, boltEl: 1,
+            isin: false, isinT: 0, kirik: [],
+            mermiler: [],
+            lanetler: [],
+            portalA: null, portalB: null, bagisik: {},
+            botlar: [],
+            ulti: null,
+            sonHedef: null,
+            secili: 0, panel: false, olu: false
+        };
+
+        RT[id] = r;
+    }
+
+    return r;
+}
+
+function modAcik(p)
+{
+    try { return Number(p.getStates().getNumber("doom_acik")) === 1; } catch (err) { return false; }
+}
+
+// Dongu yasiyor mu? (sunucu yeniden baslayinca state 1 kalir ama dongu olmustur)
+function donguCanli(r)
+{
+    return !!r && r.jeton !== 0 && (Date.now() - r.nabiz) < 3000;
+}
+
+function hudIstek(p)
+{
+    try
+    {
+        var s = p.getStates();
+
+        return !s.has("doom_hud") || Number(s.getNumber("doom_hud")) === 1;
+    }
+    catch (err) { return true; }
+}
+
+function yeter(r, tur, miktar)
+{
+    if (tur === "T") return r.tech >= miktar;
+    if (tur === "M") return r.magic >= miktar;
+
+    return r.tech >= miktar && r.magic >= miktar;
+}
+
+function harca(r, tur, miktar)
+{
+    if (tur === "T" || tur === "TM")
+    {
+        r.tech = Math.max(0, r.tech - miktar);
+        r.sonT = r.t;
+    }
+
+    if (tur === "M" || tur === "TM")
+    {
+        r.magic = Math.max(0, r.magic - miktar);
+        r.sonM = r.t;
+    }
+}
+
+function bekle(r, y, tick)
+{
+    r.cd[y.id] = r.t + (tick === undefined ? y.bekleme : tick);
+}
+
+function kalanBekleme(r, y)
+{
+    var k = sayi(r.cd[y.id], 0) - r.t;
+
+    return k > 0 ? k : 0;
+}
+
+function turAdi(tur)
+{
+    return tur === "T" ? "Tech" : (tur === "M" ? "Magic" : "Tech + Magic");
+}
+
+function turRenk(tur)
+{
+    return tur === "T" ? "\u00a7b" : (tur === "M" ? "\u00a7a" : "\u00a76");
+}
+
+// Yetenek su an "acik" mi (HUD'da parlar)
+function yetAktif(r, id)
+{
+    if (id === "kalkan") return r.kalkan;
+    if (id === "tk") return r.tk !== null;
+    if (id === "blast") return r.blast !== null;
+    if (id === "bolt") return r.bolt;
+    if (id === "isin") return r.isin;
+    if (id === "ulti") return r.ulti !== null;
+    if (id === "bot") return r.botlar.length > 0;
+    if (id === "portal") return r.portalA !== null;
+
+    return false;
+}
+
+// ============================================================================
+//  HUD
+// ============================================================================
+// Minecraft varsayilan yazi tipinde dar harfler (digerleri 6 piksel ilerler)
+var DAR = { "i": 2, "l": 3, "t": 4, "I": 4, "f": 5, "k": 5, " ": 4, ".": 2, ",": 2, ":": 2, "!": 2, "|": 2,
+            "'": 3, "(": 5, ")": 5, "<": 5, ">": 5, "*": 5 };
+
+// Renk kodlarini saymadan metnin piksel genisligi
+function genislik(metin)
+{
+    var g = 0, kalin = false;
+
+    for (var i = 0; i < metin.length; i++)
+    {
+        var h = metin.charAt(i);
+
+        if (h === "\u00a7")
+        {
+            var kod = metin.charAt(i + 1);
+
+            kalin = (kod === "l") ? true : ((kod === "n" || kod === "o" || kod === "m" || kod === "k") ? kalin : false);
+            i++;
+
+            continue;
+        }
+
+        g += (DAR[h] === undefined ? 6 : DAR[h]) + (kalin ? 1 : 0);
+    }
+
+    return g;
+}
+
+function tekrar(h, n)
+{
+    var s = "";
+
+    for (var i = 0; i < n; i++) s += h;
+
+    return s;
+}
+
+// Tam "px" piksellik bosluk: normal bosluk 4, kalin bosluk 5 piksel
+function bosluk(px)
+{
+    if (px < 4) return "";
+
+    var b = px % 4;
+    var a = (px - 5 * b) / 4;
+
+    if (a < 0) { a = Math.floor(px / 4); b = 0; }
+
+    return (b > 0 ? "\u00a7l" + tekrar(" ", b) + "\u00a7r" : "") + tekrar(" ", a);
+}
+
+function cubuk(oran, renk, w)
+{
+    var n = Math.floor(w / 2);
+    var dolu = Math.round(n * sinirla(oran, 0, 1));
+
+    return renk + tekrar("|", dolu) + "\u00a78" + tekrar("|", n - dolu);
+}
+
+function sureYaz(tick)
+{
+    var sn = tick / 20;
+
+    return sn >= 10 ? String(Math.ceil(sn)) + "s" : sn.toFixed(1) + "s";
+}
+
+// HUD'da tek yetenek hucresi. Tus etiketi (harf) bossa hazir yetenek enerji renginde, alti cizili yazilir.
+function hucre(r, y)
+{
+    var kalan = kalanBekleme(r, y);
+    var on = y.harf ? y.harf + " " : "";
+
+    if (yetAktif(r, y.id))
+    {
+        var ek = " \u00a7e<";
+
+        if (y.id === "portal") ek = r.portalB ? " \u00a772/2" : " \u00a771/2";
+        else if (y.id === "bot") ek = " \u00a77x" + r.botlar.length;
+
+        return "\u00a7e" + on + y.kisa + ek;
+    }
+
+    if (kalan > 0) return "\u00a78" + on + y.kisa + " \u00a77" + sureYaz(kalan);
+    if (!yeter(r, y.tur, y.bedel)) return "\u00a78" + on + y.ad;
+    if (y.harf) return turRenk(y.tur) + y.harf + " \u00a7f" + y.ad;
+
+    return turRenk(y.tur) + "\u00a7n" + y.ad + "\u00a7r";
+}
+
+function hudMetin(r)
+{
+    var W = CFG.hudGenislik;
+    var yari = Math.floor(W / 2);
+    var s = [];
+    var bas = "\u00a72\u00a7l" + CFG.baslik + "\u00a7r";
+
+    if (r.ucus) bas += "  \u00a77Ucus \u00a7b" + (r.ucusKademe + 1) + "/3";
+
+    s.push(bas);
+
+    var t1 = "\u00a7bTech", t2 = "\u00a7f" + Math.floor(r.tech) + " \u00a77/ " + CFG.techMax;
+    var m1 = "\u00a7aMagic", m2 = "\u00a7f" + Math.floor(r.magic) + " \u00a77/ " + CFG.magicMax;
+
+    s.push(t1 + bosluk(W - genislik(t1) - genislik(t2)) + t2);
+    s.push(cubuk(r.tech / CFG.techMax, "\u00a7b", W));
+    s.push(m1 + bosluk(W - genislik(m1) - genislik(m2)) + m2);
+    s.push(cubuk(r.magic / CFG.magicMax, "\u00a7a", W));
+
+    for (var i = 0; i < YET.length; i += 2)
+    {
+        var sol = hucre(r, YET[i]);
+
+        if (i + 1 < YET.length) sol += bosluk(yari - genislik(sol)) + hucre(r, YET[i + 1]);
+
+        s.push(sol);
+    }
+
+    return s.join("\n");
+}
+
+function hudNbt(metin)
+{
+    var t = mappet.createCompound();
+
+    t.setString("Name", "label");
+    t.setString("Label", metin);
+    t.setInt("Max", CFG.hudGenislik);
+    t.setFloat("AnchorX", 0);
+    t.setFloat("AnchorY", 0);
+    t.setInt("Color", 0xffffff);
+    t.setBoolean("Shadow", true);
+    t.setFloat("ShadowX", 1);
+    t.setFloat("ShadowY", 1);
+    t.setInt("ShadowColor", 0);
+    t.setBoolean("Lighting", false);
+    t.setInt("Background", CFG.hudZemin | 0);
+    t.setFloat("Offset", 4);
+
+    return t;
+}
+
+function hudAc(p, r)
+{
+    r.hudAcik = false;
+    r.hudSon = "";
+
+    if (!CFG.hudSahne || !hudIstek(p)) return;
+
+    try { r.hudAcik = p.setupHUD(CFG.hudSahne) !== false; } catch (err) { r.hudAcik = false; }
+
+    if (!r.hudAcik && !r.hudDeneme)
+    {
+        r.hudDeneme = true;
+        p.send(CFG.onek + "HUD sahnesi '" + CFG.hudSahne + "' bulunamadi; enerji aksiyon cubugunda gosterilecek.");
+    }
+}
+
+function hudKapat(p, r)
+{
+    if (r.hudAcik)
+    {
+        try { p.closeHUD(CFG.hudSahne); } catch (err) {}
+    }
+
+    r.hudAcik = false;
+    r.hudSon = "";
+}
+
+function hudGuncelle(p, r)
+{
+    if (r.hudAcik)
+    {
+        var metin = hudMetin(r);
+
+        if (metin === r.hudSon) return;
+
+        r.hudSon = metin;
+
+        try { p.changeHUDMorph(CFG.hudSahne, CFG.hudIndex, hudNbt(metin)); }
+        catch (err) { hataYaz("hud", err); r.hudAcik = false; }
+
+        return;
+    }
+
+    // Yedek: aksiyon cubugu (3 saniyede soner, saniyede bir yenilenir)
+    if (r.t < r.cubukT) return;
+
+    r.cubukT = r.t + 20;
+
+    var acik = [];
+
+    for (var i = 0; i < YET.length; i++) if (yetAktif(r, YET[i].id)) acik.push(YET[i].kisa);
+
+    bildir(p, "\u00a7bTech \u00a7f" + Math.floor(r.tech) + " \u00a78| \u00a7aMagic \u00a7f" + Math.floor(r.magic)
+        + (acik.length ? " \u00a78| \u00a7e" + acik.join(", ") : ""));
+}
+
+// ============================================================================
+//  CEKIRDEK DONGU
+// ============================================================================
+function baslat(c, p)
+{
+    var r = rtAl(p);
+
+    r.ad = isimAl(p);
+    r.jeton = Math.floor(Math.random() * 1000000000) + 1;
+    r.nabiz = Date.now();
+    r.hata = 0;
+    r.olu = false;
+
+    try
+    {
+        var st = p.getStates();
+
+        st.setNumber("doom_acik", 1);
+        st.setNumber("doom_jeton", r.jeton);
+    }
+    catch (err) {}
+
+    try { ucusArtigi(c, p); } catch (e2) {}
+
+    botSupur(p, r);
+    hudAc(p, r);
+    cekirdek(c, p, r.id, r.jeton);
+
+    return r;
+}
+
+function durdur(c, p, r)
+{
+    var ucuyordu = r.ucus;
+
+    herSeyiBirak(p, r, true);
+    r.jeton = 0;
+
+    // Havadayken kapandiysa dongu artik korumaz: yere inene kadar dusme hasarini ayri izle
+    if (ucuyordu) dusmeKoru(c, p, 100);
+
+    try { p.getStates().setNumber("doom_acik", 0); } catch (err) {}
+
+    hudKapat(p, r);
+}
+
+// Surmekte olan her seyi keser. tam = true ise portal, lanet ve botlar da gider.
+function herSeyiBirak(p, r, tam)
+{
+    var w = null;
+
+    try { w = p.getWorld(); } catch (err) {}
+
+    try { if (r.tk) tkBirak(p, r, w, false); } catch (e1) { r.tk = null; }
+    try { if (r.kalkan) kalkanKapat(p, r); } catch (e2) { r.kalkan = false; }
+    try { if (r.ucus) ucusKapat(p, r); } catch (e3) { r.ucus = false; }
+    try { if (r.ulti) ultiBitir(r); } catch (e4) { r.ulti = null; }
+
+    r.blast = null;
+    r.bolt = false;
+    r.isin = false;
+    r.mermiler = [];
+
+    if (!tam) return;
+
+    try { onarHepsi(r); } catch (e5) { r.kirik = []; }
+
+    r.lanetler = [];
+    r.portalA = null;
+    r.portalB = null;
+    r.bagisik = {};
+
+    for (var i = 0; i < r.botlar.length; i++) botSil(w, r.botlar[i], true);
+
+    r.botlar = [];
+}
+
+function cekirdek(c, p, id, jeton)
+{
+    var r = RT[id];
+
+    if (!r || r.jeton !== jeton) return;
+
+    // Oyuncu nesnesini tazele: olup dogunca ya da cikinca eski nesne gecersizdir
+    if (r.t % 10 === 0)
+    {
+        var yeni = null;
+
+        try { yeni = c.getServer().getPlayer(r.ad); } catch (err) { yeni = null; }
+
+        if (!yeni)
+        {
+            herSeyiBirak(p, r, true);
+            r.jeton = 0;        // state 1 kalir: "giris" baglanmissa girince surer
+
+            return;
+        }
+
+        p = yeni;
+
+        if (!modAcik(p))
+        {
+            herSeyiBirak(p, r, true);
+            r.jeton = 0;
+            hudKapat(p, r);
+
+            return;
+        }
+
+        // Baska bir kopya yeni dongu baslattiysa (ornegin Unique kapaliysa) bu dongu cekilir
+        var sj = jeton;
+
+        try { sj = Number(p.getStates().getNumber("doom_jeton")); } catch (e0) { sj = jeton; }
+
+        if (sj !== jeton)
+        {
+            herSeyiBirak(p, r, true);
+            r.jeton = 0;
+
+            return;
+        }
+    }
+
+    try
+    {
+        adim(c, p, r);
+        r.hata = 0;
+    }
+    catch (err2)
+    {
+        r.hata++;
+        hataYaz("dongu", err2);
+
+        if (r.hata > 40)
+        {
+            try { p.send(CFG.onek + "\u00a7cDongu hata verdi ve durduruldu. Log'a bak."); } catch (e3) {}
+
+            try { durdur(c, p, r); } catch (e4) { r.jeton = 0; }
+
+            return;
+        }
+    }
+
+    c.scheduleScript(1, function (ctx) { cekirdek(ctx, p, id, jeton); });
+}
+
+function calis(yer, f, c, p, r, w)
+{
+    try { f(c, p, r, w); } catch (err) { hataYaz(yer, err); }
+}
+
+function adim(c, p, r)
+{
+    r.t++;
+    r.nabiz = Date.now();
+
+    var w = p.getWorld();
+
+    // Kirilan bloklarin onarimi oyuncu oluyken de surer
+    calis("onar", onarAdim, c, p, r, w);
+
+    // Olu oyuncu: her seyi birak, dogunca kaldigin yerden devam
+    if (Number(p.getHp()) <= 0)
+    {
+        if (!r.olu)
+        {
+            r.olu = true;
+            herSeyiBirak(p, r, false);
+        }
+
+        return;
+    }
+
+    if (r.olu)
+    {
+        r.olu = false;
+        hudAc(p, r);
+    }
+
+    // Enerji yenilenmesi
+    if (r.t - r.sonT > CFG.yenileBekleme && r.tech < CFG.techMax) r.tech = Math.min(CFG.techMax, r.tech + CFG.techYenile / 20);
+    if (r.t - r.sonM > CFG.yenileBekleme && r.magic < CFG.magicMax) r.magic = Math.min(CFG.magicMax, r.magic + CFG.magicYenile / 20);
+
+    calis("ucus", ucusAdim, c, p, r, w);
+    calis("kalkan", kalkanAdim, c, p, r, w);
+    calis("tk", tkAdim, c, p, r, w);
+    calis("blast", blastAdim, c, p, r, w);
+    calis("mermi", mermiAdim, c, p, r, w);
+    calis("bolt", boltAdim, c, p, r, w);
+    calis("isin", isinAdim, c, p, r, w);
+    calis("portal", portalAdim, c, p, r, w);
+    calis("lanet", lanetAdim, c, p, r, w);
+    calis("ulti", ultiAdim, c, p, r, w);
+
+    if (r.t % 10 === 0) calis("bot", botAdim, c, p, r, w);
+    if (r.panel && r.t % 10 === 5) calis("panel", panelAdim, c, p, r, w);
+    if (r.t % CFG.hudAralik === 0) hudGuncelle(p, r);
+}
+
+// ============================================================================
+//  GIRIS NOKTALARI
+// ============================================================================
+function shiftBasili(p)
+{
+    try { return !!p.isSneaking(); } catch (err) { return false; }
+}
+
+// Tus tetikleyicisi "down" degerini yollar (1 basildi, 0 birakildi); baska tetikleyicilerde hep basildi sayilir
+function basildi(c)
+{
+    var ham = null;
+
+    try { ham = c.getValue("down"); } catch (err) { ham = null; }
+
+    return (ham === null || ham === undefined) ? true : sayi(ham, 1) !== 0;
+}
+
+// Mod ac / kapa. SHIFT basiliyken cagrilirsa ayar panelini acar.
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c)) return;
+
+    if (!yetkili(p))
+    {
+        p.send(CFG.onek + "\u00a7cBu gucu kullanma yetkin yok.");
+
+        return;
+    }
+
+    try
+    {
+        if (shiftBasili(p)) panelAc(c, p);
+        else modDegistir(c, p);
+    }
+    catch (err)
+    {
+        hataYaz("main", err);
+    }
+}
+
+function modDegistir(c, p)
+{
+    var r = rtAl(p);
+    var w = p.getWorld();
+    var q = govde(p);
+
+    if (modAcik(p) && donguCanli(r))
+    {
+        durdur(c, p, r);
+        ses(w, "block.piston.contract", q, 0.8, 0.6);
+        ses(w, "block.fire.extinguish", q, 0.5, 0.7);
+        p.send(CFG.onek + "Mod \u00a7ckapandi\u00a77.");
+
+        return false;
+    }
+
+    baslat(c, p);
+    cember(w, RENK.yesil, nokta(q.x, q.y - 0.8, q.z), YATAY_U, YATAY_V, 1.4, 24, 0);
+    kure(w, RENK.turkuaz, q, 1.2, 20);
+    ses(w, "block.enchantment_table.use", q, 1.0, 0.7);
+    ses(w, "entity.illusion_illager.prepare_mirror", q, 0.7, 1.3);
+    p.send(CFG.onek + "Mod \u00a7aacildi\u00a77.");
+
+    return true;
+}
+
+// Mod acik mi, dongu yasiyor mu, oyuncu canli mi: yetenek oncesi ortak denetim
+function hazirla(c, p, bildirim)
+{
+    if (!yetkili(p)) return null;
+
+    if (!modAcik(p))
+    {
+        if (bildirim) bildir(p, "\u00a77Once modu ac");
+
+        return null;
+    }
+
+    var r = rtAl(p);
+
+    if (!donguCanli(r)) r = baslat(c, p);
+    if (r.olu) return null;
+
+    return r;
+}
+
+function kullan(c, p, y, asagi)
+{
+    var r = hazirla(c, p, asagi);
+
+    if (!r) return;
+
+    try { YF[y.id](c, p, r, y, asagi); }
+    catch (err) { hataYaz(y.id, err); }
+}
+
+function ozel(c, p, ne)
+{
+    var r = hazirla(c, p, true);
+
+    if (!r) return;
+
+    try
+    {
+        if (ne === "ucus") ucusTus(p, r);
+        else hizTus(p, r);
+    }
+    catch (err) { hataYaz(ne, err); }
+}
+
+// ---------------------------------------------------------------------------
+//  TETIKLEYICILERE BAGLANAN FONKSIYONLAR  (script = doom, fonksiyon = asagidaki adlar)
+// ---------------------------------------------------------------------------
+function tek(c, id)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    kullan(c, p, yetBul(id), basildi(c));
+}
+
+function blink(c)      { tek(c, "blink"); }
+function shock(c)      { tek(c, "shock"); }
+function blast(c)      { tek(c, "blast"); }
+function kalkan(c)     { tek(c, "kalkan"); }
+function doombot(c)    { tek(c, "bot"); }
+function telekinezi(c) { tek(c, "tk"); }
+function portal(c)     { tek(c, "portal"); }
+function bolt(c)       { tek(c, "bolt"); }
+function lanet(c)      { tek(c, "lanet"); }
+function isin(c)       { tek(c, "isin"); }
+function ulti(c)       { tek(c, "ulti"); }
+
+function ucus(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer() && basildi(c)) ozel(c, p, "ucus");
+}
+
+function hiz(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer() && basildi(c)) ozel(c, p, "hiz");
+}
+
+// Ayar panelini dogrudan acar
+function panel(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c) || !yetkili(p)) return;
+
+    try { panelAc(c, p); } catch (err) { hataYaz("panel", err); }
+}
+
+// Modu yalnizca acar (zaten aciksa dokunmaz)
+function modAc(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c) || !yetkili(p)) return;
+
+    try
+    {
+        if (!(modAcik(p) && donguCanli(rtAl(p)))) modDegistir(c, p);
+    }
+    catch (err) { hataYaz("modAc", err); }
+}
+
+// Modu yalnizca kapatir (zaten kapaliysa dokunmaz)
+function modKapat(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c) || !modAcik(p)) return;
+
+    try
+    {
+        var r = rtAl(p);
+
+        if (donguCanli(r)) modDegistir(c, p);
+        else durdur(c, p, r);
+    }
+    catch (err) { hataYaz("modKapat", err); }
+}
+
+// Telekineziyle tutulanlari baktigin yone firlatir
+function firlat(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c)) return;
+
+    var r = hazirla(c, p, true);
+
+    if (!r) return;
+
+    try
+    {
+        if (!r.tk)
+        {
+            bildir(p, "\u00a77Tutulan bir sey yok");
+
+            return;
+        }
+
+        tkBirak(p, r, p.getWorld(), true);
+        bekle(r, yetBul("tk"));
+    }
+    catch (err) { hataYaz("firlat", err); }
+}
+
+// Sahadaki Doombot'lari geri cagirir
+function botGeri(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !basildi(c)) return;
+
+    var r = hazirla(c, p, true);
+
+    if (!r) return;
+
+    try { botGeriCagir(p, r); } catch (err) { hataYaz("botGeri", err); }
+}
+
+// player_login / player_respawn: kalan ucus iznini geri alir; mod aciksa donguyu ve HUD'i geri getirir
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    try
+    {
+        ucusArtigi(c, p);
+
+        if (!modAcik(p) || !yetkili(p)) return;
+
+        var r = rtAl(p);
+
+        if (!donguCanli(r)) baslat(c, p);
+        else hudAc(p, r);
+    }
+    catch (err) { hataYaz("giris", err); }
+}
+
+// entity_damaged: kalkan acikken vurani geri iter (hasar azaltma direnc iksiriyle yapilir)
+function hasar(c)
+{
+    var k = c.getSubject();
+
+    if (!k || !k.isPlayer()) return;
+
+    var r = RT[kimlik(k)];
+
+    if (!r || !r.kalkan) return;
+
+    try
+    {
+        var s = c.getValue("attacker");
+
+        if (!s || s.isSame(k)) return;
+
+        var a = govde(k), b = govde(s);
+        var dx = b.x - a.x, dz = b.z - a.z;
+        var u = Math.sqrt(dx * dx + dz * dz);
+
+        if (u < 0.01 || u > 8) return;
+
+        s.addMotion(dx / u * CFG.kalkanItme, 0.3, dz / u * CFG.kalkanItme);
+
+        var w = k.getWorld();
+        var yr = CFG.kalkanYaricap;
+
+        kure(w, RENK.beyaz, nokta(a.x + dx / u * yr, a.y, a.z + dz / u * yr), 0.5, 10);
+        ses(w, "block.glass.hit", a, 0.7, 1.6);
+    }
+    catch (err) { hataYaz("hasar", err); }
+}
+
+// Bekleme suresi ve enerji denetimi; olmazsa oyuncuya soyler
+function hazir(p, r, y, bedel)
+{
+    var k = kalanBekleme(r, y);
+
+    if (k > 0)
+    {
+        bildir(p, "\u00a77" + y.ad + ": \u00a7f" + sureYaz(k));
+
+        return false;
+    }
+
+    if (!yeter(r, y.tur, bedel === undefined ? y.bedel : bedel))
+    {
+        bildir(p, "\u00a7c" + turAdi(y.tur) + " yetersiz \u00a77(" + y.ad + ")");
+
+        try { p.playStaticSound("block.note.bass", 0.6, 0.6); } catch (err) {}
+
+        return false;
+    }
+
+    return true;
+}
+
+// ============================================================================
+//  HEDEF BULMA ve YOL IZLEME
+// ============================================================================
+function botMu(r, e)
+{
+    var k = kimlik(e);
+
+    for (var i = 0; i < r.botlar.length; i++) if (r.botlar[i].id === k) return true;
+
+    return false;
+}
+
+// Bu varliga hasar verilebilir mi
+function hedefMi(p, r, e)
+{
+    try
+    {
+        if (!e || !e.isLivingBase() || e.isSame(p)) return false;
+        if (Number(e.getHp()) <= 0) return false;
+        if (botMu(r, e)) return false;
+
+        if (e.isPlayer())
+        {
+            if (!CFG.oyuncuyaHasar) return false;
+
+            var gm = Number(e.getGameMode());
+
+            if (gm === 1 || gm === 3) return false;
+        }
+
+        return true;
+    }
+    catch (err) { return false; }
+}
+
+// hizli = true: seri vuruslar icin hedefin hasar bagisikligi (hurtResistantTime) once sifirlanir
+function vur(p, r, e, miktar, hizli)
+{
+    try
+    {
+        if (hizli && CFG.seriVurus)
+        {
+            try { e.getMinecraftEntity().field_70172_ad = 0; } catch (e1) {}
+        }
+
+        e.damageAs(p, miktar);
+        r.sonHedef = e;
+    }
+    catch (err) {}
+}
+
+function dolu(w, x, y, z)
+{
+    try
+    {
+        var bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
+        var b = w.getBlock(bx, by, bz);
+
+        if (b.isAir()) return false;
+
+        return !!b.hasCollision(w, bx, by, bz);
+    }
+    catch (err) { return false; }
+}
+
+// Ayak konumunu, ayak ve bas hizasi bos olana kadar yukari iter
+function yerAyarla(w, q)
+{
+    for (var i = 0; i < 4; i++)
+    {
+        if (!dolu(w, q.x, q.y, q.z) && !dolu(w, q.x, q.y + 1, q.z)) return q;
+
+        q.y = Math.floor(q.y) + 1;
+    }
+
+    return q;
+}
+
+// s noktasindan d yonunde "uzun" blok icinde ilk blok: { t, nokta, blok } ya da null
+function blokIz(w, s, d, uzun)
+{
+    try
+    {
+        var rt = w.rayTraceBlock(s.x, s.y, s.z, s.x + d.x * uzun, s.y + d.y * uzun, s.z + d.z * uzun);
+
+        if (!rt || !rt.isBlock()) return null;
+
+        var h = rt.getHitPosition();
+        var b = rt.getBlock();
+        var q = nokta(Number(h.x), Number(h.y), Number(h.z));
+
+        return { t: mesafe(s, q), nokta: q, blok: nokta(Math.floor(Number(b.x)), Math.floor(Number(b.y)), Math.floor(Number(b.z))) };
+    }
+    catch (err) { return null; }
+}
+
+// Dogru boyunca vurulabilir varliklar, yakindan uzaga
+function varlikIz(p, r, w, s, d, uzun, kalin)
+{
+    var sonuc = [];
+    var L = null;
+
+    try { L = w.getEntities(s.x + d.x * uzun / 2, s.y + d.y * uzun / 2, s.z + d.z * uzun / 2, Math.min(48, uzun / 2 + 3)); }
+    catch (err) { return sonuc; }
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var e = L.get(i);
+
+        if (!hedefMi(p, r, e)) continue;
+
+        var q = govde(e);
+        var vx = q.x - s.x, vy = q.y - s.y, vz = q.z - s.z;
+        var t = vx * d.x + vy * d.y + vz * d.z;
+
+        if (t < 0 || t > uzun) continue;
+
+        var sapma = uz(vx - d.x * t, vy - d.y * t, vz - d.z * t);
+        var en = 0.3;
+
+        try { en = Math.max(Number(e.getWidth()) * 0.5, boy(e) * 0.4); } catch (e2) {}
+
+        if (sapma > kalin + en) continue;
+
+        sonuc.push({ e: e, t: t });
+    }
+
+    sonuc.sort(function (a, b) { return a.t - b.t; });
+
+    return sonuc;
+}
+
+// Isin s'den d yonunde portal diskini keser mi: mesafe ya da -1
+function diskKesis(pt, s, d, maks)
+{
+    var payda = d.x * pt.nx + d.z * pt.nz;
+
+    if (Math.abs(payda) < 0.0001) return -1;
+
+    var t = ((pt.x - s.x) * pt.nx + (pt.z - s.z) * pt.nz) / payda;
+
+    if (t < 0.25 || t > maks) return -1;
+
+    var qx = s.x + d.x * t - pt.x, qy = s.y + d.y * t - pt.y, qz = s.z + d.z * t - pt.z;
+
+    if (qx * qx + qy * qy + qz * qz > CFG.portalYaricap * CFG.portalYaricap) return -1;
+
+    return t;
+}
+
+// Isin acik portal ciftinden gecer mi: { t, giris, cikis, cikisNokta, cikisYon } ya da null
+function portalGecis(r, s, d, maks)
+{
+    if (!r.portalA || !r.portalB) return null;
+
+    var a = diskKesis(r.portalA, s, d, maks);
+    var b = diskKesis(r.portalB, s, d, maks);
+    var g, c, t;
+
+    if (a >= 0 && (b < 0 || a <= b)) { g = r.portalA; c = r.portalB; t = a; }
+    else if (b >= 0) { g = r.portalB; c = r.portalA; t = b; }
+    else return null;
+
+    var px = s.x + d.x * t - g.x, py = s.y + d.y * t - g.y, pz = s.z + d.z * t - g.z;
+    var yan = px * g.rx + pz * g.rz;
+    var dn = d.x * g.nx + d.z * g.nz, dr = d.x * g.rx + d.z * g.rz;
+    var cy = { x: -dn * c.nx - dr * c.rx, y: d.y, z: -dn * c.nz - dr * c.rz };
+    var cn = { x: c.x - yan * c.rx + cy.x * 0.35, y: c.y + py + cy.y * 0.35, z: c.z - yan * c.rz + cy.z * 0.35 };
+
+    return { t: t, giris: g, cikis: c, cikisNokta: cn, cikisYon: cy };
+}
+
+// Isin ya da mermi yolu: blok, varlik ve portallari hesaba katar.
+// delici = true ise varliklarin icinden gecer. neden: "menzil" | "blok" | "varlik"
+function izSur(p, r, w, bas, yon, menzil, delici, kalin)
+{
+    var sonuc = { parcalar: [], vurulan: [], son: bas, blok: null, neden: "menzil", yon: yon };
+    var s = bas, d = yon, kalan = menzil;
+
+    for (var tur = 0; tur < 4 && kalan > 0.05; tur++)
+    {
+        var uzun = kalan, neden = "menzil", blok = null;
+        var pg = portalGecis(r, s, d, kalan);
+
+        if (pg) { uzun = pg.t; neden = "portal"; }
+
+        var bt = blokIz(w, s, d, uzun);
+
+        if (bt) { uzun = bt.t; neden = "blok"; blok = bt.blok; }
+
+        var isabet = varlikIz(p, r, w, s, d, uzun, kalin);
+
+        if (isabet.length > 0 && !delici)
+        {
+            uzun = isabet[0].t;
+            neden = "varlik";
+            blok = null;
+            sonuc.vurulan.push(isabet[0].e);
+        }
+        else
+        {
+            for (var i = 0; i < isabet.length; i++) sonuc.vurulan.push(isabet[i].e);
+        }
+
+        var bitis = nokta(s.x + d.x * uzun, s.y + d.y * uzun, s.z + d.z * uzun);
+
+        sonuc.parcalar.push([s, bitis]);
+        sonuc.son = bitis;
+        sonuc.yon = d;
+        sonuc.blok = blok;
+
+        if (neden !== "portal")
+        {
+            sonuc.neden = neden;
+
+            break;
+        }
+
+        kalan -= uzun;
+        s = pg.cikisNokta;
+        d = pg.cikisYon;
+        sonuc.son = s;
+        sonuc.yon = d;
+    }
+
+    return sonuc;
+}
+
+// Bakilan vurulabilir varlik: once tam isabet, sonra bakis dogrusuna en yakin olan
+function bakilan(p, r, menzil)
+{
+    try
+    {
+        var rt = p.rayTrace(menzil);
+
+        if (rt && rt.isEntity())
+        {
+            var tam = rt.getEntity();
+
+            if (tam && hedefMi(p, r, tam)) return tam;
+        }
+    }
+    catch (err) {}
+
+    var g = gozKonum(p), l = bakis(p), w = p.getWorld();
+    var bt = blokIz(w, g, l, menzil);
+    var liste = varlikIz(p, r, w, g, l, bt ? bt.t : menzil, 0.9);
+
+    return liste.length > 0 ? liste[0].e : null;
+}
+
+// ============================================================================
+//  YETENEKLERIN ORTAK YARDIMCILARI
+// ============================================================================
+var IKSIR = {};
+
+function iksir(isim)
+{
+    if (IKSIR[isim] === undefined)
+    {
+        var t = null;
+
+        try { t = mappet.getPotion(isim); } catch (err) { t = null; }
+
+        IKSIR[isim] = (t === undefined) ? null : t;
+    }
+
+    return IKSIR[isim];
+}
+
+function iksirVer(e, isim, tick, seviye)
+{
+    var t = iksir(isim);
+
+    if (t === null) return;
+
+    try { e.applyPotion(t, tick, seviye, false); } catch (err) {}
+}
+
+// q noktasinin "yaricap" cevresindeki vurulabilir varliklar: [{ e, u (uzaklik) }]
+function cevre(p, r, w, q, yaricap)
+{
+    var sonuc = [];
+    var L = null;
+
+    try { L = w.getEntities(q.x, q.y, q.z, yaricap); } catch (err) { return sonuc; }
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var e = L.get(i);
+
+        if (!hedefMi(p, r, e)) continue;
+
+        var u = mesafe(q, govde(e));
+
+        if (u <= yaricap) sonuc.push({ e: e, u: u });
+    }
+
+    return sonuc;
+}
+
+function listede(liste, e)
+{
+    for (var i = 0; i < liste.length; i++)
+    {
+        try { if (liste[i].isSame(e)) return true; } catch (err) {}
+    }
+
+    return false;
+}
+
+function enYakin(p, r, w, q, yaricap, haric)
+{
+    var L = cevre(p, r, w, q, yaricap);
+    var en = null, enU = yaricap + 1;
+
+    for (var i = 0; i < L.length; i++)
+    {
+        if (L[i].u >= enU || listede(haric, L[i].e)) continue;
+
+        en = L[i].e;
+        enU = L[i].u;
+    }
+
+    return en;
+}
+
+// Varligi m noktasindan disari iter
+function it(e, m, guc, yukari)
+{
+    try
+    {
+        var q = govde(e);
+        var dx = q.x - m.x, dz = q.z - m.z;
+        var u = Math.sqrt(dx * dx + dz * dz);
+
+        if (u < 0.05)
+        {
+            var a = rnd(0, 6.2832);
+
+            dx = Math.cos(a); dz = Math.sin(a); u = 1;
+        }
+
+        e.addMotion(dx / u * guc, yukari, dz / u * guc);
+    }
+    catch (err) {}
+}
+
+// a ile b arasinda blok var mi
+function gorusVar(w, a, b)
+{
+    var u = mesafe(a, b);
+
+    if (u < 0.2) return true;
+
+    return blokIz(w, a, { x: (b.x - a.x) / u, y: (b.y - a.y) / u, z: (b.z - a.z) / u }, u) === null;
+}
+
+// Elden cikan seyin yonu: imlecin gosterdigi noktaya dogru (portala bakiyorsan portala dogru)
+function nisanYon(p, r, w, bas)
+{
+    var g = gozKonum(p), l = bakis(p);
+    var iz = izSur(p, r, w, g, l, CFG.menzil, false, 0.3);
+
+    if (iz.parcalar.length === 0) return l;
+
+    var h = iz.parcalar[0][1];
+    var dx = h.x - bas.x, dy = h.y - bas.y, dz = h.z - bas.z;
+    var u = uz(dx, dy, dz);
+
+    if (u < 1.5) return l;
+
+    return { x: dx / u, y: dy / u, z: dz / u };
+}
+
+// Kirik cizgili simsek
+function simsek(w, a, b, k)
+{
+    var n = Math.max(2, Math.min(9, Math.round(mesafe(a, b) / 1.6)));
+    var once = a;
+
+    for (var i = 1; i <= n; i++)
+    {
+        var f = i / n;
+        var q = nokta(ara(a.x, b.x, f), ara(a.y, b.y, f), ara(a.z, b.z, f));
+
+        if (i < n)
+        {
+            q.x += rnd(-0.35, 0.35);
+            q.y += rnd(-0.35, 0.35);
+            q.z += rnd(-0.35, 0.35);
+        }
+
+        cizgi(w, k, once, q, 0.3, 8);
+        once = q;
+    }
+
+    par(w, "fireworksSpark", b.x, b.y, b.z, 6, 0.1, 0.1, 0.1, 0.08);
+}
+
+// Yatay yon vektorunden Minecraft yaw acisi (derece)
+function yawAl(x, z)
+{
+    return Math.atan2(-x, z) * 180 / Math.PI;
+}
+
+// ============================================================================
+//  UCUS  (fonksiyonlar: ucus, hiz)
+// ============================================================================
+// Vanilla "ucuyor" bayragi. Sunucuda alan adlari karistirilmis (SRG) oldugundan once onlar denenir.
+function ucusBayrak(p, deger)
+{
+    try
+    {
+        var mp = p.getMinecraftPlayer();
+        var oldu = false;
+
+        try
+        {
+            mp.field_71075_bZ.field_75100_b = deger;    // capabilities.isFlying
+            mp.func_71016_p();                          // sendPlayerAbilities()
+            oldu = true;
+        }
+        catch (e1) { oldu = false; }
+
+        if (!oldu)
+        {
+            mp.capabilities.isFlying = deger;
+            mp.sendPlayerAbilities();
+        }
+    }
+    catch (err) {}
+}
+
+// Dongu disinda dusme korumasi: yere inene kadar (en cok "kalan" tick) dusme mesafesini sifirlar
+function dusmeKoru(c, p, kalan)
+{
+    try
+    {
+        p.setFallDistance(0);
+
+        if (kalan <= 0 || p.isOnGround() || Number(p.getHp()) <= 0) return;
+    }
+    catch (err) { return; }
+
+    c.scheduleScript(1, function (ctx) { dusmeKoru(ctx, p, kalan - 1); });
+}
+
+// Ucus acikken cikan oyuncuda kayitli kalan vanilla ucus iznini geri alir (giriste ve mod acilirken)
+function ucusArtigi(c, p)
+{
+    var s = p.getStates();
+
+    if (Number(s.getNumber("doom_ucus")) !== 1) return;
+
+    s.setNumber("doom_ucus", 0);
+
+    var gm = Number(p.getGameMode());
+
+    if (gm === 1 || gm === 3) return;
+
+    ucusBayrak(p, false);
+    p.setFlyingEnabled(false);
+    p.resetFlySpeed();
+    dusmeKoru(c, p, 100);
+}
+
+function ucusTus(p, r)
+{
+    var w = p.getWorld();
+    var q = konum(p);
+
+    if (r.ucus)
+    {
+        ucusKapat(p, r);
+        ses(w, "block.piston.contract", q, 0.6, 1.5);
+        bildir(p, "\u00a77Ucus \u00a7ckapandi");
+
+        return;
+    }
+
+    if (r.tech < 3)
+    {
+        bildir(p, "\u00a7cTech yetersiz \u00a77(Ucus)");
+
+        return;
+    }
+
+    r.ucus = true;
+    r.ucusKademe = 0;
+    r.dusme = 0;
+
+    p.setFlyingEnabled(true);
+    p.setFlySpeed(CFG.ucusHiz[0]);
+    ucusBayrak(p, true);
+
+    // Ucus izni oyuncu verisine kaydolur: ucarken cikarsa giriste geri alinabilsin diye isaret birak
+    try { p.getStates().setNumber("doom_ucus", 1); } catch (e0) {}
+
+    try { if (p.isOnGround()) p.addMotion(0, 0.45, 0); } catch (err) {}
+
+    par(w, "cloud", q.x, q.y, q.z, 12, 0.3, 0.05, 0.3, 0.03);
+    par(w, "flame", q.x, q.y, q.z, 10, 0.15, 0.05, 0.15, 0.02);
+    ses(w, "entity.firework.launch", q, 0.8, 0.7);
+    bildir(p, "\u00a77Ucus \u00a7aacildi");
+}
+
+function hizTus(p, r)
+{
+    if (!r.ucus)
+    {
+        bildir(p, "\u00a77Once ucusu ac");
+
+        return;
+    }
+
+    r.ucusKademe = (r.ucusKademe + 1) % CFG.ucusHiz.length;
+    p.setFlySpeed(CFG.ucusHiz[r.ucusKademe]);
+
+    ses(p.getWorld(), "entity.firework.launch", konum(p), 0.5, 0.9 + r.ucusKademe * 0.35);
+    bildir(p, "\u00a77Ucus hizi \u00a7b" + (r.ucusKademe + 1) + "\u00a77/" + CFG.ucusHiz.length);
+}
+
+function ucusKapat(p, r)
+{
+    var gm = 0;
+
+    r.ucus = false;
+    r.ucusKademe = 0;
+
+    try { gm = Number(p.getGameMode()); } catch (err) {}
+    try { p.resetFlySpeed(); } catch (e2) {}
+    try { p.getStates().setNumber("doom_ucus", 0); } catch (e4) {}
+
+    // Yaratici ve izleyici modda vanilla ucusa dokunma
+    if (gm === 1 || gm === 3) return;
+
+    ucusBayrak(p, false);
+
+    try { p.setFlyingEnabled(false); } catch (e3) {}
+
+    r.dusme = 100;      // 5 saniye dusme hasari yok
+}
+
+function ucusAdim(c, p, r, w)
+{
+    // Ucus ya da blink sonrasi dusme korumasi
+    if (r.dusme > 0)
+    {
+        r.dusme--;
+        p.setFallDistance(0);
+
+        if (!r.ucus && r.dusme < 90 && p.isOnGround()) r.dusme = 0;
+    }
+
+    if (!r.ucus || !p.isFlying()) return;
+
+    var k = r.ucusKademe;
+
+    r.tech = Math.max(0, r.tech - CFG.ucusBedel[k] / 20);
+    r.sonT = r.t;
+
+    if (r.tech <= 0)
+    {
+        ucusKapat(p, r);
+        ses(w, "block.fire.extinguish", konum(p), 0.7, 0.8);
+        bildir(p, "\u00a7cTech bitti: ucus kapandi");
+
+        return;
+    }
+
+    if (r.t % 2 !== 0) return;
+
+    // Ayak iticileri
+    var q = konum(p);
+    var yaw = Number(p.getYaw()) * Math.PI / 180;
+    var sx = Math.cos(yaw) * 0.16, sz = Math.sin(yaw) * 0.16;
+
+    for (var i = -1; i <= 1; i += 2)
+    {
+        var x = q.x + sx * i, z = q.z + sz * i;
+
+        toz(w, RENK.turkuaz, x, q.y - 0.05, z);
+        par(w, "flame", x, q.y - 0.1, z, 1 + k, 0.03, 0.08, 0.03, 0.01);
+
+        if (k > 0) par(w, "fireworksSpark", x, q.y - 0.2, z, k, 0.03, 0.1, 0.03, 0.02);
+    }
+}
+
+// ============================================================================
+//  BLINK  (fonksiyon: blink)
+// ============================================================================
+function yBlink(c, p, r, y, asagi)
+{
+    if (!asagi || !hazir(p, r, y)) return;
+
+    var w = p.getWorld();
+    var g = gozKonum(p), l = bakis(p);
+    var eski = govde(p);
+    var menzil = CFG.blinkMenzil;
+    var pg = portalGecis(r, g, l, menzil);
+    var bt = blokIz(w, g, l, pg ? pg.t : menzil);
+    var hedef = null;
+    var portaldan = false;
+
+    if (pg && !bt)
+    {
+        // Portala bakiyor: diger portalin onune cik
+        var ck = pg.cikis;
+
+        hedef = nokta(ck.x + ck.nx * 1.2, ck.y - 0.9, ck.z + ck.nz * 1.2);
+        portaldan = true;
+    }
+    else
+    {
+        var t = bt ? Math.max(0, bt.t - 0.7) : menzil;
+
+        hedef = nokta(g.x + l.x * t, g.y + l.y * t, g.z + l.z * t);
+
+        // Nisan noktasi goz hizasi sayilir: altinda yer yoksa ayaklari 1.5 blok asagi al
+        for (var i = 0; i < 3; i++)
+        {
+            if (dolu(w, hedef.x, hedef.y - 0.5, hedef.z)) break;
+
+            hedef.y -= 0.5;
+        }
+    }
+
+    hedef = yerAyarla(w, hedef);
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+
+    par(w, "portal", eski.x, eski.y, eski.z, 30, 0.3, 0.6, 0.3, 0.4);
+    kure(w, RENK.yesil, eski, 0.7, 12);
+    ses(w, "entity.endermen.teleport", eski, 0.9, 1.3);
+
+    p.setPosition(hedef.x, hedef.y, hedef.z);
+    p.setFallDistance(0);
+    r.dusme = Math.max(r.dusme, 60);
+
+    if (portaldan)
+    {
+        r.bagisik[r.id] = r.t + CFG.portalBagisik;
+
+        try { var yw = yawAl(pg.cikis.nx, pg.cikis.nz); p.setRotations(Number(p.getPitch()), yw, yw); } catch (err) {}
+    }
+    else
+    {
+        cizgi(w, RENK.turkuaz, eski, nokta(hedef.x, hedef.y + 0.9, hedef.z), 1.2, 24);
+    }
+
+    var yeni = nokta(hedef.x, hedef.y + 0.9, hedef.z);
+
+    kure(w, RENK.acik, yeni, 0.8, 14);
+    par(w, "portal", yeni.x, yeni.y, yeni.z, 30, 0.3, 0.6, 0.3, 0.4);
+    ses(w, "entity.endermen.teleport", yeni, 0.9, 1.6);
+}
+
+// ============================================================================
+//  SHOCK  (fonksiyon: shock)
+// ============================================================================
+function yShock(c, p, r, y, asagi)
+{
+    if (!asagi || !hazir(p, r, y)) return;
+
+    var w = p.getWorld();
+    var el = elKonum(p, 1);
+    var ilk = bakilan(p, r, 24);
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+    ses(w, "entity.lightning.impact", el, 0.7, 1.7);
+
+    try { p.swingArm(0); } catch (err) {}
+
+    if (!ilk)
+    {
+        // Hedef yok: baktigin noktaya bosa carpar
+        var g = gozKonum(p), l = bakis(p);
+        var bt = blokIz(w, g, l, 24);
+
+        simsek(w, el, bt ? bt.nokta : nokta(g.x + l.x * 24, g.y + l.y * 24, g.z + l.z * 24), RENK.mavi);
+
+        return;
+    }
+
+    var vurulan = [ilk];
+    var kaynak = el, hedef = ilk, hasar = CFG.sokHasar;
+
+    for (var i = 0; i <= CFG.sokSekme && hedef; i++)
+    {
+        var q = govde(hedef);
+
+        simsek(w, kaynak, q, i === 0 ? RENK.mavi : RENK.turkuaz);
+        vur(p, r, hedef, hasar);
+        iksirVer(hedef, "slowness", 30, 2);
+
+        if (i < 3) ses(w, "entity.lightning.impact", q, 0.5, 1.9);
+
+        kaynak = q;
+        hasar *= CFG.sokAzalma;
+        hedef = enYakin(p, r, w, q, CFG.sokSekmeMenzil, vurulan);
+
+        if (hedef) vurulan.push(hedef);
+    }
+
+    r.sonHedef = ilk;
+}
+
+// ============================================================================
+//  BLAST  (fonksiyon: blast; ilk cagri sarj, ikinci cagri ya da tusu birakmak firlatir)
+// ============================================================================
+function yBlast(c, p, r, y, asagi)
+{
+    if (!asagi)
+    {
+        blastBirak(p, r);
+
+        return;
+    }
+
+    // Tus birakma bilgisi gelmeyen tetikleyicilerde ikinci cagri firlatir
+    if (r.blast)
+    {
+        blastBirak(p, r);
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    harca(r, y.tur, y.bedel);
+    r.blast = { t0: r.t };
+    ses(p.getWorld(), "block.portal.trigger", elKonum(p, 1), 0.25, 2.0);
+}
+
+function blastAdim(c, p, r, w)
+{
+    if (!r.blast) return;
+
+    var gecen = r.t - r.blast.t0;
+    var guc = sinirla(gecen / CFG.blastSarj, 0, 1);
+    var el = elKonum(p, 1);
+
+    if (r.t % 2 === 0)
+    {
+        kure(w, guc >= 1 ? RENK.beyaz : RENK.turkuaz, el, 0.1 + guc * 0.28, 4 + Math.round(guc * 8));
+        par(w, "endRod", el.x, el.y, el.z, 1, 0.2, 0.2, 0.2, 0.01);
+    }
+
+    if (gecen === CFG.blastSarj)
+    {
+        try { p.playStaticSound("block.note.pling", 0.6, 1.8); } catch (err) {}
+    }
+
+    // Cok uzun tutulursa kendiliginden cikar
+    if (gecen > CFG.blastSarj + 80) blastBirak(p, r);
+}
+
+function blastBirak(p, r)
+{
+    var b = r.blast;
+
+    if (!b) return;
+
+    r.blast = null;
+
+    var w = p.getWorld();
+    var guc = sinirla((r.t - b.t0) / CFG.blastSarj, 0, 1);
+    var bas = elKonum(p, 1);
+
+    r.mermiler.push({ q: bas, d: nisanYon(p, r, w, bas), hiz: CFG.blastHiz, omur: 80, guc: guc });
+    bekle(r, yetBul("blast"));
+
+    ses(w, "entity.blaze.shoot", bas, 0.9, 0.7 + guc * 0.5);
+    par(w, "fireworksSpark", bas.x, bas.y, bas.z, 8, 0.1, 0.1, 0.1, 0.1);
+
+    try { p.swingArm(0); } catch (err) {}
+}
+
+// Ucan enerji toplari
+function mermiAdim(c, p, r, w)
+{
+    for (var i = r.mermiler.length - 1; i >= 0; i--)
+    {
+        var m = r.mermiler[i];
+        var iz = izSur(p, r, w, m.q, m.d, m.hiz, false, 0.35 + m.guc * 0.3);
+
+        m.q = iz.son;
+        m.d = iz.yon;
+        m.omur--;
+
+        for (var j = 0; j < iz.parcalar.length; j++) cizgi(w, RENK.turkuaz, iz.parcalar[j][0], iz.parcalar[j][1], 0.5, 4);
+
+        kure(w, RENK.yesil, m.q, 0.2 + m.guc * 0.3, 5 + Math.round(m.guc * 6));
+        par(w, "endRod", m.q.x, m.q.y, m.q.z, 1, 0.05, 0.05, 0.05, 0.01);
+
+        if (iz.neden !== "menzil" || m.omur <= 0)
+        {
+            r.mermiler.splice(i, 1);
+            patlat(p, r, w, m.q, m.guc);
+        }
+    }
+}
+
+function patlat(p, r, w, q, guc)
+{
+    var yr = ara(CFG.blastYaricap[0], CFG.blastYaricap[1], guc);
+    var hasar = ara(CFG.blastHasar[0], CFG.blastHasar[1], guc);
+    var L = cevre(p, r, w, q, yr);
+
+    for (var i = 0; i < L.length; i++)
+    {
+        vur(p, r, L[i].e, hasar * (1 - 0.6 * L[i].u / yr));
+        it(L[i].e, q, 0.5 + guc * 0.7, 0.35);
+    }
+
+    if (CFG.blastBlokKir)
+    {
+        try { w.explode(p, q.x, q.y, q.z, 1.5 + guc * 2, false, true); } catch (err) {}
+    }
+
+    patlamaFx(w, q, yr, RENK.turkuaz);
+    par(w, guc > 0.6 ? "hugeexplosion" : "largeexplode", q.x, q.y, q.z, 1, 0, 0, 0, 0);
+    ses(w, "entity.generic.explode", q, 1.2, 1.3 - guc * 0.5);
+}
+
+// ============================================================================
+//  FORCE FIELD  (fonksiyon: kalkan)
+// ============================================================================
+function yKalkan(c, p, r, y, asagi)
+{
+    if (!asagi) return;
+
+    var w = p.getWorld();
+    var m = govde(p);
+
+    if (r.kalkan)
+    {
+        kalkanKapat(p, r);
+        bekle(r, y);
+        ses(w, "block.glass.hit", m, 0.6, 0.7);
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    harca(r, y.tur, y.bedel);
+    r.kalkan = true;
+    r.kalkanT = r.t;
+    iksirVer(p, "resistance", 40, 3);       // Direnc IV = %80 az hasar
+
+    kure(w, RENK.yesil, m, CFG.kalkanYaricap, 36);
+    ses(w, "block.end_portal_frame.fill", m, 0.9, 0.6);
+    ses(w, "item.shield.block", m, 0.5, 0.6);
+}
+
+function kalkanKapat(p, r)
+{
+    r.kalkan = false;
+
+    var t = iksir("resistance");
+
+    if (t === null) return;
+
+    try { p.removePotion(t); } catch (err) {}
+}
+
+function kalkanAdim(c, p, r, w)
+{
+    if (!r.kalkan) return;
+
+    r.tech = Math.max(0, r.tech - CFG.kalkanBedel / 20);
+    r.sonT = r.t;
+
+    var m = govde(p);
+    var yr = CFG.kalkanYaricap;
+
+    if (r.tech <= 0)
+    {
+        // Enerji bitti: kalkan parcalanir
+        kalkanKapat(p, r);
+        bekle(r, yetBul("kalkan"), CFG.kalkanKirilma);
+        kure(w, RENK.beyaz, m, yr, 40);
+        par(w, "fireworksSpark", m.x, m.y, m.z, 40, 0.8, 0.8, 0.8, 0.25);
+        ses(w, "block.glass.break", m, 1.2, 0.7);
+        bildir(p, "\u00a7cKalkan kirildi");
+
+        return;
+    }
+
+    var gecen = r.t - r.kalkanT;
+
+    if (gecen % 20 === 0) iksirVer(p, "resistance", 40, 3);
+
+    // Gorunum: kure + sirayla cizilen uc altigen kusak
+    if (gecen % 4 === 0)
+    {
+        var sira = Math.floor(gecen / 4) % 3;
+        var yuk = (sira - 1) * yr * 0.6;
+        var cap = sira === 1 ? yr : yr * 0.8;
+
+        kure(w, RENK.yesil, m, yr, 8);
+        yildiz(w, RENK.acik, nokta(m.x, m.y + yuk, m.z), YATAY_U, YATAY_V, cap, 6, 1, r.t * 0.02 + sira * 0.5, 3);
+    }
+
+    // Yaklasani geri it
+    if (gecen % 4 === 2)
+    {
+        var L = cevre(p, r, w, m, yr + 0.6);
+
+        for (var i = 0; i < L.length; i++)
+        {
+            var q = govde(L[i].e);
+
+            it(L[i].e, m, CFG.kalkanItme, 0.25);
+            kure(w, RENK.beyaz, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)), 0.3, 5);
+        }
+
+        if (L.length > 0) ses(w, "block.glass.hit", m, 0.6, 1.5);
+    }
+}
+
+// ============================================================================
+//  TELEKINESIS  (fonksiyonlar: telekinezi, firlat; fare tekerlegi: yaklastir / uzaklastir)
+// ============================================================================
+function yTk(c, p, r, y, asagi)
+{
+    if (!asagi) return;
+
+    var w = p.getWorld();
+
+    if (r.tk)
+    {
+        tkBirak(p, r, w, shiftBasili(p));
+        bekle(r, y);
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    var liste = tkTopla(p, r, w);
+
+    if (liste.length === 0)
+    {
+        bildir(p, "\u00a77Tutulacak bir sey yok");
+
+        return;
+    }
+
+    var slot = 4, top = 0;
+
+    try { slot = Number(p.getHotbarIndex()); } catch (err) {}
+
+    for (var i = 0; i < liste.length; i++) top += liste[i].u;
+
+    harca(r, y.tur, y.bedel);
+    r.tk = { liste: liste, mesafe: sinirla(top / liste.length, 3, CFG.tkMenzil), slot: slot };
+
+    ses(w, "entity.illusion_illager.cast_spell", elKonum(p, 0), 0.9, 1.2);
+    bildir(p, "\u00a7a" + liste.length + " \u00a77varlik tutuldu \u00a78| \u00a77Tekerlek: mesafe");
+}
+
+// Bakis konisindeki canlilar ve yerdeki esyalar, imlece en yakin olanlar once
+function tkTopla(p, r, w)
+{
+    var g = gozKonum(p), l = bakis(p);
+    var yari = CFG.tkMenzil / 2;
+    var cosMin = Math.cos(CFG.tkAci * Math.PI / 180);
+    var aday = [], sonuc = [];
+    var L = null;
+
+    try { L = w.getEntities(g.x + l.x * yari, g.y + l.y * yari, g.z + l.z * yari, yari + 2); } catch (err) { return sonuc; }
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var e = L.get(i);
+        var canli = false, esya = false;
+
+        try { canli = !!e.isLivingBase(); esya = !!e.isItem(); } catch (e1) {}
+
+        if (canli) { if (!hedefMi(p, r, e)) continue; }
+        else if (!esya) continue;
+
+        var q = govde(e);
+        var vx = q.x - g.x, vy = q.y - g.y, vz = q.z - g.z;
+        var u = uz(vx, vy, vz);
+
+        if (u < 1 || u > CFG.tkMenzil) continue;
+
+        var cs = (vx * l.x + vy * l.y + vz * l.z) / u;
+
+        if (cs < cosMin) continue;
+
+        aday.push({ e: e, u: u, cs: cs, canli: canli });
+    }
+
+    aday.sort(function (a, b) { return b.cs - a.cs; });
+
+    for (var j = 0; j < aday.length && j < CFG.tkEnCok; j++) sonuc.push(aday[j]);
+
+    return sonuc;
+}
+
+function tkAdim(c, p, r, w)
+{
+    var tk = r.tk;
+
+    if (!tk) return;
+
+    r.magic = Math.max(0, r.magic - CFG.tkBedel / 20);
+    r.sonM = r.t;
+
+    if (r.magic <= 0)
+    {
+        tkBirak(p, r, w, false);
+        bekle(r, yetBul("tk"));
+        bildir(p, "\u00a7cMagic bitti: telekinezi birakti");
+
+        return;
+    }
+
+    // Fare tekerlegi: tetikleyicisi olmadigi icin hotbar yuvasi degisiminden okunur
+    var cur = tk.slot;
+
+    try { cur = Number(p.getHotbarIndex()); } catch (err) {}
+
+    if (cur !== tk.slot)
+    {
+        var fark = ((cur - tk.slot + 13) % 9) - 4;
+
+        tk.mesafe = sinirla(tk.mesafe - fark * CFG.tkAdim, 2.5, CFG.tkMenzil);
+
+        try { p.setHotbarIndex(tk.slot); } catch (e2) {}
+    }
+
+    // Olenleri listeden dus
+    for (var i = tk.liste.length - 1; i >= 0; i--)
+    {
+        var k = tk.liste[i];
+        var yasiyor = true;
+
+        try { if (k.canli) yasiyor = Number(k.e.getHp()) > 0; } catch (e3) { yasiyor = false; }
+
+        if (!yasiyor) tk.liste.splice(i, 1);
+    }
+
+    var n = tk.liste.length;
+
+    if (n === 0)
+    {
+        tkBirak(p, r, w, false);
+        bekle(r, yetBul("tk"));
+
+        return;
+    }
+
+    var g = gozKonum(p), l = bakis(p);
+    var uzak = tk.mesafe;
+    var bt = blokIz(w, g, l, uzak + 0.8);
+
+    if (bt) uzak = Math.max(1.5, bt.t - 0.8);
+
+    var m = nokta(g.x + l.x * uzak, g.y + l.y * uzak, g.z + l.z * uzak);
+    var s = sagVek(l), u = ustVek(l, s);
+    var halka = n === 1 ? 0 : Math.min(2.2, 0.6 + 0.25 * n);
+
+    for (var j = 0; j < n; j++)
+    {
+        var e = tk.liste[j].e;
+        var a = j * 6.2832 / n + r.t * 0.03;
+        var ca = Math.cos(a) * halka, sa = Math.sin(a) * halka;
+
+        try
+        {
+            e.setPosition(m.x + s.x * ca + u.x * sa, m.y + s.y * ca + u.y * sa - boy(e) * 0.5, m.z + s.z * ca + u.z * sa);
+            e.setMotion(0, 0, 0);
+            e.setFallDistance(0);
+        }
+        catch (e4) {}
+    }
+
+    if (r.t % 3 === 0)
+    {
+        buyuCemberi(w, m, s, u, halka + 0.9, r.t * 0.06, 0.6);
+        cizgi(w, RENK.acik, elKonum(p, 0), m, 0.9, 12);
+    }
+
+    if (r.t % 30 === 0) ses(w, "block.portal.ambient", m, 0.35, 1.8);
+}
+
+function tkBirak(p, r, w, firlat)
+{
+    var tk = r.tk;
+
+    if (!tk) return;
+
+    r.tk = null;
+
+    var l = null;
+
+    try { l = bakis(p); } catch (err) { l = null; }
+
+    for (var i = 0; i < tk.liste.length; i++)
+    {
+        var e = tk.liste[i].e;
+
+        try
+        {
+            e.setFallDistance(0);
+
+            if (firlat && l) e.addMotion(l.x * 1.8, l.y * 1.8 + 0.25, l.z * 1.8);
+        }
+        catch (e1) {}
+    }
+
+    if (!w) return;
+
+    try { ses(w, firlat ? "entity.wither.shoot" : "entity.illusion_illager.mirror_move", elKonum(p, 0), 0.7, firlat ? 1.4 : 1.0); } catch (e2) {}
+}
+
+// ============================================================================
+//  DOOMBOT  (fonksiyonlar: doombot, botGeri)
+// ============================================================================
+function seriUret()
+{
+    var H = "ABCDEFGHJKLMNPRSTVXZ";
+
+    return H.charAt(Math.floor(Math.random() * H.length)) + H.charAt(Math.floor(Math.random() * H.length))
+        + "-" + Math.floor(rnd(1, 10)) + Math.floor(rnd(0, 10));
+}
+
+function yBot(c, p, r, y, asagi)
+{
+    if (!asagi) return;
+
+    var w = p.getWorld();
+
+    if (r.botlar.length > 0)
+    {
+        if (shiftBasili(p)) botGeriCagir(p, r);
+        else bildir(p, "\u00a77Botlar zaten sahada (x" + r.botlar.length + ")");
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    var q = konum(p);
+    var yaw = Number(p.getYaw()) * Math.PI / 180;
+
+    for (var j = 0; j < CFG.botSayi; j++)
+    {
+        // Oyuncunun onunde yarim cember
+        var a = yaw + Math.PI / 2 + (CFG.botSayi === 1 ? 0 : (j / (CFG.botSayi - 1) - 0.5) * 2.2);
+        var yer = yerAyarla(w, nokta(q.x + Math.cos(a) * 2.2, q.y, q.z + Math.sin(a) * 2.2));
+        var b = botUret(p, r, w, yer);
+
+        if (!b) break;
+
+        r.botlar.push(b);
+
+        var m = nokta(yer.x, yer.y + 0.9, yer.z);
+
+        kure(w, RENK.turkuaz, m, 0.9, 16);
+        par(w, "fireworksSpark", m.x, m.y, m.z, 10, 0.3, 0.6, 0.3, 0.05);
+    }
+
+    if (r.botlar.length === 0)
+    {
+        p.send(CFG.onek + "\u00a7cDoombot cagrilamadi: '" + CFG.botSablon + "' adli NPC sablonu yok.");
+
+        return;
+    }
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+    ses(w, "block.anvil.place", q, 0.7, 0.6);
+    ses(w, "entity.zombie_villager.converted", q, 0.6, 1.4);
+}
+
+function botGeriCagir(p, r)
+{
+    if (r.botlar.length === 0)
+    {
+        bildir(p, "\u00a77Sahada bot yok");
+
+        return;
+    }
+
+    var w = p.getWorld();
+
+    for (var i = 0; i < r.botlar.length; i++) botSil(w, r.botlar[i], true);
+
+    r.botlar = [];
+    bildir(p, "\u00a77Botlar geri cagrildi");
+}
+
+function botUret(p, r, w, yer)
+{
+    var npc = null;
+
+    try { npc = w.spawnNpc(CFG.botSablon, CFG.botDurum, yer.x, yer.y, yer.z); } catch (err) { npc = null; }
+
+    if (!npc)
+    {
+        try { npc = w.spawnNpc("illusion", "default", yer.x, yer.y, yer.z); } catch (e2) { npc = null; }
+    }
+
+    if (!npc) return null;
+
+    var seri = seriUret();
+
+    // Sira onemli: durum ayarlari morph'u ve cani sablona dondurebilir, o yuzden once onlar
+    try { npc.follow(r.ad); } catch (e3) {}
+
+    try
+    {
+        npc.setWander(false);
+        npc.setNpcSpeed(CFG.botHiz);
+        npc.setDamage(CFG.botHasar);
+        npc.setPathDistance(32);
+        npc.setKillable(true);
+        npc.setInvincible(false);
+        npc.canPickUpLoot(false);
+    }
+    catch (e4) {}
+
+    try
+    {
+        var morph = p.getMorph();
+
+        if (morph) npc.setMorph(morph);
+    }
+    catch (e5) {}
+
+    try { npc.setName("Doombot " + seri); } catch (e6) {}
+    try { npc.setMaxHp(CFG.botCan); npc.setHp(CFG.botCan); } catch (e7) {}
+    try { npc.setRotations(0, Number(p.getYaw()), Number(p.getYaw())); } catch (e8) {}
+    try { npc.getStates().setString("doom_sahip", r.id); } catch (e9) {}
+
+    return { e: npc, id: kimlik(npc), bitis: r.t + CFG.botSure, seri: seri, atis: r.t + 20 };
+}
+
+function botSil(w, b, efekt)
+{
+    try
+    {
+        if (efekt && w)
+        {
+            var q = govde(b.e);
+
+            kure(w, RENK.gri, q, 0.7, 10);
+            par(w, "largesmoke", q.x, q.y, q.z, 8, 0.25, 0.5, 0.25, 0.02);
+            ses(w, "entity.item.break", q, 0.6, 0.6);
+        }
+    }
+    catch (err) {}
+
+    try { b.e.remove(); } catch (e2) {}
+}
+
+// Mod acilirken: listedeki ve (sunucu yeniden baslamissa) sahipsiz kalmis botlari temizler
+function botSupur(p, r)
+{
+    var w = null;
+
+    try { w = p.getWorld(); } catch (err) { return; }
+
+    for (var i = 0; i < r.botlar.length; i++) botSil(w, r.botlar[i], false);
+
+    r.botlar = [];
+
+    try
+    {
+        var q = konum(p);
+        var L = w.getEntities(q.x, q.y, q.z, 48);
+
+        for (var j = 0; j < L.size(); j++)
+        {
+            var e = L.get(j);
+
+            if (!e.isNpc()) continue;
+
+            var s = e.getStates();
+
+            if (s && s.has("doom_sahip") && String(s.getString("doom_sahip")) === r.id) e.remove();
+        }
+    }
+    catch (e2) {}
+}
+
+// Botlarin hedefi: once senin son vurdugun, yoksa sana ya da botlara saldiran en yakin varlik
+function botHedef(p, r, w, sahip)
+{
+    var h = r.sonHedef;
+
+    if (h)
+    {
+        var gecerli = false;
+
+        try { gecerli = hedefMi(p, r, h) && mesafe(sahip, govde(h)) <= 26; } catch (err) { gecerli = false; }
+
+        if (gecerli) return h;
+
+        r.sonHedef = null;
+    }
+
+    var L = cevre(p, r, w, sahip, 16);
+    var en = null, enU = 999;
+
+    for (var i = 0; i < L.length; i++)
+    {
+        var bize = false;
+
+        try
+        {
+            var t = L[i].e.getTarget();
+
+            bize = !!t && (t.isSame(p) || botMu(r, t));
+        }
+        catch (e2) { bize = false; }
+
+        if (bize && L[i].u < enU)
+        {
+            en = L[i].e;
+            enU = L[i].u;
+        }
+    }
+
+    return en;
+}
+
+// 10 tick'te bir calisir
+function botAdim(c, p, r, w)
+{
+    if (r.botlar.length === 0) return;
+
+    var sahip = govde(p), ayak = konum(p);
+    var hedef = botHedef(p, r, w, sahip);
+
+    for (var i = r.botlar.length - 1; i >= 0; i--)
+    {
+        var b = r.botlar[i];
+        var hp = 0;
+
+        try { hp = Number(b.e.getHp()); } catch (err) { hp = 0; }
+
+        if (hp <= 0 || r.t >= b.bitis)
+        {
+            botSil(w, b, true);
+            r.botlar.splice(i, 1);
+
+            continue;
+        }
+
+        var q = govde(b.e);
+
+        // Cok geride kaldi: sahibinin yanina isinla
+        if (mesafe(q, sahip) > 28)
+        {
+            var yer = yerAyarla(w, nokta(ayak.x + rnd(-2, 2), ayak.y, ayak.z + rnd(-2, 2)));
+
+            try { b.e.setPosition(yer.x, yer.y, yer.z); } catch (e2) {}
+
+            q = nokta(yer.x, yer.y + 0.9, yer.z);
+            par(w, "portal", q.x, q.y, q.z, 16, 0.3, 0.6, 0.3, 0.3);
+        }
+
+        var mevcut = null;
+
+        try { mevcut = b.e.getTarget(); } catch (e3) { mevcut = null; }
+
+        if (!hedef)
+        {
+            // Sahibine ya da baska bir bota donmesin
+            try { if (mevcut && (mevcut.isSame(p) || botMu(r, mevcut))) b.e.setTarget(null); } catch (e4) {}
+
+            continue;
+        }
+
+        try { if (!mevcut || !mevcut.isSame(hedef)) b.e.setTarget(hedef); } catch (e5) {}
+
+        // Enerji atisi: yaklasik saniyede bir, 18 blok icinde ve gorus hattinda
+        if (r.t < b.atis) continue;
+
+        var hq = govde(hedef);
+        var el = nokta(q.x, q.y + 0.4, q.z);
+
+        if (mesafe(el, hq) > 18 || !gorusVar(w, el, hq)) continue;
+
+        b.atis = r.t + 20 + Math.floor(rnd(0, 10));
+        cizgi(w, RENK.yesil, el, hq, 0.5, 24);
+        kure(w, RENK.acik, hq, 0.3, 5);
+        ses(w, "entity.shulker.shoot", el, 0.5, 1.7);
+
+        try { hedef.damageAs(b.e, CFG.botHasar); } catch (e6) {}
+    }
+}
+
+// ============================================================================
+//  PORTAL  (fonksiyon: portal; 1. cagri A, 2. cagri B, 3. cagri ikisini kapatir)
+// ============================================================================
+function yPortal(c, p, r, y, asagi)
+{
+    if (!asagi) return;
+
+    var w = p.getWorld();
+
+    if (r.portalA && r.portalB)
+    {
+        portalKapat(r, w);
+        bekle(r, y);
+        bildir(p, "\u00a77Portallar kapandi");
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    var g = gozKonum(p), l = bakis(p);
+    var yaw = Number(p.getYaw()) * Math.PI / 180;
+    var fx = -Math.sin(yaw), fz = Math.cos(yaw);
+    var yr = CFG.portalYaricap;
+    var uzak = CFG.portalUzak;
+    var bt = blokIz(w, g, l, uzak + 0.6);
+
+    if (bt) uzak = Math.max(1.2, bt.t - 0.6);
+
+    var m = nokta(g.x + l.x * uzak, g.y + l.y * uzak, g.z + l.z * uzak);
+
+    // Disk yere gomulmesin
+    for (var i = 0; i < 4; i++)
+    {
+        if (!dolu(w, m.x, m.y - yr, m.z)) break;
+
+        m.y += 0.5;
+    }
+
+    // Normal oyuncuya bakar; sag = (-nz, 0, nx)
+    var pt = { x: m.x, y: m.y, z: m.z, nx: -fx, nz: -fz, rx: fz, rz: -fx, dim: Number(p.getDimension()) };
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+
+    if (!r.portalA)
+    {
+        r.portalA = pt;
+        bildir(p, "\u00a7aPortal A \u00a77acildi \u00a78| \u00a77Ikincisi icin tekrar kullan");
+    }
+    else
+    {
+        r.portalB = pt;
+        r.bagisik = {};
+        bildir(p, "\u00a7bPortal B \u00a77acildi: gecis hazir \u00a78| \u00a77Kapatmak icin tekrar kullan");
+    }
+
+    buyuCemberi(w, m, { x: pt.rx, y: 0, z: pt.rz }, YUKARI, yr, 0, 1);
+    ses(w, "block.end_portal.spawn", m, 0.35, 1.6);
+    ses(w, "block.portal.trigger", m, 0.4, 1.8);
+}
+
+function portalKapat(r, w)
+{
+    var L = [r.portalA, r.portalB];
+
+    for (var i = 0; i < L.length; i++)
+    {
+        if (!L[i] || !w) continue;
+
+        kure(w, RENK.acik, L[i], CFG.portalYaricap, 20);
+        ses(w, "block.fire.extinguish", L[i], 0.6, 1.4);
+    }
+
+    r.portalA = null;
+    r.portalB = null;
+    r.bagisik = {};
+}
+
+function portalCiz(w, pt, t, cift, k)
+{
+    var u = { x: pt.rx, y: 0, z: pt.rz };
+    var yr = CFG.portalYaricap;
+
+    cember(w, k, pt, u, YUKARI, yr, 14, t * 0.1);
+
+    if (!cift)
+    {
+        // Tek portal: sonuk, eslesmeyi bekliyor
+        toz(w, RENK.gri, pt.x + rnd(-0.5, 0.5) * u.x, pt.y + rnd(-0.6, 0.6), pt.z + rnd(-0.5, 0.5) * u.z);
+
+        return;
+    }
+
+    // Ice dogru donen sarmal
+    for (var i = 0; i < 3; i++)
+    {
+        var f = 1 - ((t * 0.04 + i / 3) % 1);
+        var a = t * 0.25 + i * 2.094;
+        var ca = Math.cos(a) * yr * f, sa = Math.sin(a) * yr * f;
+
+        toz(w, RENK.acik, pt.x + u.x * ca, pt.y + sa, pt.z + u.z * ca);
+    }
+
+    par(w, "portal", pt.x, pt.y, pt.z, 2, 0.3, 0.5, 0.3, 0.3);
+}
+
+// "giris" diskine degen varliklari "cikis" portalinin onune tasir
+function portalGecir(p, r, w, giris, cikis)
+{
+    var yr = CFG.portalYaricap;
+    var L = null;
+
+    try { L = w.getEntities(giris.x, giris.y, giris.z, yr + 1.5); } catch (err) { return; }
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var e = L.get(i);
+        var uygun = false;
+
+        try { uygun = !!e.isLivingBase() || !!e.isItem(); } catch (e1) { uygun = false; }
+
+        if (!uygun) continue;
+
+        var id = kimlik(e);
+
+        if (sayi(r.bagisik[id], 0) > r.t) continue;
+
+        var q = govde(e);
+        var vx = q.x - giris.x, vy = q.y - giris.y, vz = q.z - giris.z;
+
+        if (Math.abs(vx * giris.nx + vz * giris.nz) > 0.55) continue;      // disk duzlemine uzaklik
+
+        var yan = vx * giris.rx + vz * giris.rz;
+
+        if (yan * yan + vy * vy > yr * yr) continue;
+
+        // Ayni goreli konum (aynalanmis), cikis portalinin 0.9 blok onunde
+        var yer = yerAyarla(w, nokta(cikis.x - yan * cikis.rx + cikis.nx * 0.9,
+                                     cikis.y + vy - boy(e) * 0.5,
+                                     cikis.z - yan * cikis.rz + cikis.nz * 0.9));
+
+        try
+        {
+            // Bakis ve hiz yonu de portala gore doner
+            var ya = Number(e.getYaw()) * Math.PI / 180;
+            var bx = -Math.sin(ya), bz = Math.cos(ya);
+            var dn = bx * giris.nx + bz * giris.nz, dr = bx * giris.rx + bz * giris.rz;
+            var yeniYaw = yawAl(-dn * cikis.nx - dr * cikis.rx, -dn * cikis.nz - dr * cikis.rz);
+
+            e.setPosition(yer.x, yer.y, yer.z);
+            e.setRotations(Number(e.getPitch()), yeniYaw, yeniYaw);
+            e.setFallDistance(0);
+
+            if (!e.isPlayer())
+            {
+                var mv = e.getMotion();
+                var mx = Number(mv.x), mz = Number(mv.z);
+                var mn = mx * giris.nx + mz * giris.nz, mr = mx * giris.rx + mz * giris.rz;
+
+                e.setMotion(-mn * cikis.nx - mr * cikis.rx, Number(mv.y), -mn * cikis.nz - mr * cikis.rz);
+            }
+        }
+        catch (e2) { continue; }
+
+        r.bagisik[id] = r.t + CFG.portalBagisik;
+
+        par(w, "portal", q.x, q.y, q.z, 14, 0.3, 0.5, 0.3, 0.3);
+        par(w, "portal", yer.x, yer.y + 0.9, yer.z, 14, 0.3, 0.5, 0.3, 0.3);
+        ses(w, "entity.endermen.teleport", giris, 0.5, 1.5);
+        ses(w, "entity.endermen.teleport", cikis, 0.5, 1.7);
+    }
+}
+
+function portalAdim(c, p, r, w)
+{
+    if (!r.portalA) return;
+
+    // Sahibi baska boyuta gectiyse portallar kapanir
+    if (Number(p.getDimension()) !== r.portalA.dim)
+    {
+        portalKapat(r, null);
+
+        return;
+    }
+
+    var cift = r.portalB !== null;
+
+    if (r.t % 2 === 0)
+    {
+        portalCiz(w, r.portalA, r.t, cift, RENK.yesil);
+
+        if (cift) portalCiz(w, r.portalB, r.t, true, RENK.turkuaz);
+    }
+
+    if (!cift) return;
+
+    if (r.t % 40 === 0)
+    {
+        for (var k in r.bagisik)
+        {
+            if (r.bagisik[k] <= r.t) delete r.bagisik[k];
+        }
+    }
+
+    portalGecir(p, r, w, r.portalA, r.portalB);
+    portalGecir(p, r, w, r.portalB, r.portalA);
+}
+
+// ============================================================================
+//  MYSTIC BOLT  (fonksiyon: bolt; acikken seri atis)
+// ============================================================================
+function yBolt(c, p, r, y, asagi)
+{
+    // Tus birakildi ya da ("toggle" yoksa) ikinci kez basildi: dur
+    if (!asagi || r.bolt)
+    {
+        if (r.bolt) bekle(r, y, 6);
+
+        r.bolt = false;
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    r.bolt = true;
+    r.boltT = 0;
+}
+
+function boltAdim(c, p, r, w)
+{
+    if (!r.bolt || r.t < r.boltT) return;
+
+    var y = yetBul("bolt");
+
+    if (!yeter(r, y.tur, y.bedel))
+    {
+        r.bolt = false;
+        bekle(r, y, 20);
+        bildir(p, "\u00a7cMagic bitti");
+
+        return;
+    }
+
+    r.boltT = r.t + CFG.boltAralik;
+    r.boltEl = -r.boltEl;
+    harca(r, y.tur, y.bedel);
+
+    var bas = elKonum(p, r.boltEl);
+    var l = bakis(p), s = sagVek(l);
+    var iz = izSur(p, r, w, bas, nisanYon(p, r, w, bas), CFG.menzil, false, 0.35);
+
+    // Elin onunde buyu halkasi + mermi izi
+    cember(w, RENK.acik, bas, s, ustVek(l, s), 0.28, 8, r.t * 0.3);
+
+    for (var i = 0; i < iz.parcalar.length; i++) cizgi(w, RENK.yesil, iz.parcalar[i][0], iz.parcalar[i][1], 0.8, 24);
+
+    if (iz.vurulan.length > 0) vur(p, r, iz.vurulan[0], CFG.boltHasar, true);
+
+    if (iz.neden !== "menzil")
+    {
+        kure(w, RENK.acik, iz.son, 0.35, 6);
+        par(w, "magicCrit", iz.son.x, iz.son.y, iz.son.z, 5, 0.15, 0.15, 0.15, 0.1);
+    }
+
+    ses(w, "entity.shulker.shoot", bas, 0.45, 1.5 + rnd(0, 0.4));
+}
+
+// ============================================================================
+//  CURSE  (fonksiyon: lanet)
+// ============================================================================
+function yLanet(c, p, r, y, asagi)
+{
+    if (!asagi || !hazir(p, r, y)) return;
+
+    var w = p.getWorld();
+    var h = bakilan(p, r, CFG.menzil);
+    var m = null;
+
+    if (h) m = konum(h);
+    else
+    {
+        var bt = blokIz(w, gozKonum(p), bakis(p), CFG.menzil);
+
+        if (bt) m = nokta(bt.nokta.x, bt.nokta.y + 0.05, bt.nokta.z);
+    }
+
+    if (!m)
+    {
+        bildir(p, "\u00a77Lanet icin bir hedefe ya da zemine bak");
+
+        return;
+    }
+
+    // Zemine indir
+    for (var i = 0; i < 16; i++)
+    {
+        if (dolu(w, m.x, m.y - 0.3, m.z)) break;
+
+        m.y -= 0.5;
+    }
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+    r.lanetler.push({ x: m.x, y: m.y + 0.15, z: m.z, t0: r.t, bitis: r.t + CFG.lanetSure });
+
+    ses(w, "entity.evocation_illager.prepare_attack", m, 1.0, 0.7);
+    ses(w, "entity.elder_guardian.curse", m, 0.5, 1.2);
+}
+
+function lanetAdim(c, p, r, w)
+{
+    for (var i = r.lanetler.length - 1; i >= 0; i--)
+    {
+        var L = r.lanetler[i];
+
+        if (r.t >= L.bitis)
+        {
+            r.lanetler.splice(i, 1);
+
+            continue;
+        }
+
+        var gecen = r.t - L.t0;
+        var yr = CFG.lanetYaricap * Math.min(1, (gecen + 2) / 10);
+
+        if (gecen % 4 === 0)
+        {
+            var a = gecen * 0.02;
+
+            cember(w, RENK.koyu, L, YATAY_U, YATAY_V, yr, Math.round(8 + yr * 5), a);
+            cember(w, RENK.yesil, L, YATAY_U, YATAY_V, yr * 0.85, Math.round(6 + yr * 4), -a);
+            yildiz(w, RENK.yesil, L, YATAY_U, YATAY_V, yr * 0.85, 5, 2, a, Math.max(2, Math.round(yr * 1.6)));
+            par(w, "witchMagic", L.x, L.y + 0.3, L.z, 3, yr * 0.4, 0.2, yr * 0.4, 0);
+        }
+
+        if (gecen % 10 !== 5) continue;
+
+        var H = cevre(p, r, w, nokta(L.x, L.y + 1, L.z), CFG.lanetYaricap);
+
+        for (var j = 0; j < H.length; j++)
+        {
+            var q = govde(H[j].e);
+
+            iksirVer(H[j].e, "slowness", 30, CFG.lanetYavas);
+            iksirVer(H[j].e, "weakness", 30, 0);
+            vur(p, r, H[j].e, CFG.lanetHasar, true);
+            par(w, "witchMagic", q.x, q.y, q.z, 4, 0.2, 0.4, 0.2, 0);
+        }
+    }
+}
+
+// ============================================================================
+//  DEATH RAY  (fonksiyon: isin)
+// ============================================================================
+function yIsin(c, p, r, y, asagi)
+{
+    if (!asagi || r.isin)
+    {
+        isinBitir(p, r);
+
+        return;
+    }
+
+    if (!hazir(p, r, y)) return;
+
+    harca(r, y.tur, y.bedel);
+    r.isin = true;
+    r.isinT = r.t;
+
+    var el = elKonum(p, 0);
+
+    ses(p.getWorld(), "entity.enderdragon.growl", el, 0.5, 1.7);
+    ses(p.getWorld(), "entity.guardian.attack", el, 1.0, 0.6);
+}
+
+function isinBitir(p, r)
+{
+    if (!r.isin) return;
+
+    r.isin = false;
+    bekle(r, yetBul("isin"));
+}
+
+// Isinin carptigi blogu parcalar; geri gelmesi icin siraya yazar
+function blokKir(r, w, b)
+{
+    if (!CFG.isinBlokKir) return false;
+
+    try
+    {
+        var st = w.getBlock(b.x, b.y, b.z);
+
+        if (st.isAir()) return false;
+
+        var id = String(st.getBlockId());
+
+        for (var i = 0; i < CFG.isinKirma.length; i++)
+        {
+            if (CFG.isinKirma[i] === id) return false;
+        }
+
+        // Sandik, firin gibi icinde veri tutan bloklara dokunma
+        if (w.hasTileEntity(b.x, b.y, b.z)) return false;
+
+        w.removeBlock(b.x, b.y, b.z);
+
+        if (CFG.isinOnarSn > 0) r.kirik.push({ w: w, x: b.x, y: b.y, z: b.z, st: st, t: r.t + CFG.isinOnarSn * 20 });
+
+        par(w, "largesmoke", b.x + 0.5, b.y + 0.5, b.z + 0.5, 3, 0.25, 0.25, 0.25, 0.02);
+        par(w, "lava", b.x + 0.5, b.y + 0.5, b.z + 0.5, 1, 0.2, 0.2, 0.2, 0);
+
+        return true;
+    }
+    catch (err) { return false; }
+}
+
+function onarBir(k)
+{
+    try
+    {
+        if (k.w.getBlock(k.x, k.y, k.z).isAir()) k.w.setBlock(k.st, k.x, k.y, k.z);
+    }
+    catch (err) {}
+}
+
+// Suresi dolan kirik bloklari geri koyar (isin kapaliyken ve oyuncu oluyken de calisir)
+function onarAdim(c, p, r, w)
+{
+    var n = 0;
+
+    while (r.kirik.length > 0 && r.kirik[0].t <= r.t && n < 12)
+    {
+        onarBir(r.kirik.shift());
+        n++;
+    }
+}
+
+function onarHepsi(r)
+{
+    for (var i = 0; i < r.kirik.length; i++) onarBir(r.kirik[i]);
+
+    r.kirik = [];
+}
+
+function isinAdim(c, p, r, w)
+{
+    if (!r.isin) return;
+
+    if (!yeter(r, "TM", CFG.isinBedel))
+    {
+        isinBitir(p, r);
+        bildir(p, "\u00a7cEnerji bitti: isin kesildi");
+
+        return;
+    }
+
+    harca(r, "TM", CFG.isinBedel);
+
+    var gecen = r.t - r.isinT;
+    var bas = elKonum(p, 0);
+    var yon = nisanYon(p, r, w, bas);
+    var iz = izSur(p, r, w, bas, yon, CFG.menzil, true, 0.6);
+
+    for (var i = 0; i < iz.parcalar.length; i++)
+    {
+        var a = iz.parcalar[i][0], b = iz.parcalar[i][1];
+
+        cizgi(w, RENK.yesil, a, b, 0.9, 48);
+
+        if (gecen % 2 === 0) cizgi(w, RENK.beyaz, a, b, 1.8, 24);
+    }
+
+    // Cikis noktasinda buyu cemberi
+    if (gecen % 3 === 0)
+    {
+        var s = sagVek(yon);
+
+        buyuCemberi(w, nokta(bas.x + yon.x * 0.5, bas.y + yon.y * 0.5, bas.z + yon.z * 0.5), s, ustVek(yon, s), 0.7, gecen * 0.12, 0.5);
+    }
+
+    if (gecen % 5 === 0)
+    {
+        for (var j = 0; j < iz.vurulan.length; j++)
+        {
+            var q = govde(iz.vurulan[j]);
+
+            vur(p, r, iz.vurulan[j], CFG.isinHasar, true);
+            par(w, "magicCrit", q.x, q.y, q.z, 6, 0.2, 0.4, 0.2, 0.2);
+        }
+    }
+
+    if (iz.neden === "blok")
+    {
+        var kirildi = iz.blok ? blokKir(r, w, iz.blok) : false;
+
+        if (!kirildi) par(w, "fireworksSpark", iz.son.x, iz.son.y, iz.son.z, 2, 0.1, 0.1, 0.1, 0.08);
+        if (kirildi && gecen % 4 === 0) ses(w, "block.lava.extinguish", iz.son, 0.5, 1.3);
+    }
+
+    if (gecen > 0 && gecen % 40 === 0) ses(w, "entity.guardian.attack", bas, 1.0, 0.6);
+}
+
+// ============================================================================
+//  JUDGMENT  (fonksiyon: ulti)
+// ============================================================================
+function yUlti(c, p, r, y, asagi)
+{
+    if (!asagi || r.ulti) return;
+    if (!hazir(p, r, y)) return;
+
+    var w = p.getWorld();
+    var h = bakilan(p, r, 28);
+
+    if (!h)
+    {
+        bildir(p, "\u00a77Hukum icin bir hedefe bak");
+
+        return;
+    }
+
+    harca(r, y.tur, y.bedel);
+    bekle(r, y);
+
+    var k = konum(h);
+
+    r.ulti = { e: h, t0: r.t, k: k, boy: boy(h) };
+    r.sonHedef = h;
+
+    iksirVer(h, "slowness", 100, 6);
+    iksirVer(h, "blindness", 100, 0);
+
+    // Botlar hedefin cevresine toplanir
+    for (var i = 0; i < r.botlar.length; i++)
+    {
+        var a = i * 6.2832 / r.botlar.length + 0.5;
+        var yer = yerAyarla(w, nokta(k.x + Math.cos(a) * 4.5, k.y, k.z + Math.sin(a) * 4.5));
+
+        try
+        {
+            r.botlar[i].e.setPosition(yer.x, yer.y, yer.z);
+            r.botlar[i].e.setTarget(h);
+            par(w, "portal", yer.x, yer.y + 0.9, yer.z, 16, 0.3, 0.6, 0.3, 0.3);
+        }
+        catch (err) {}
+    }
+
+    ses(w, "entity.wither.spawn", k, 0.5, 0.6);
+    ses(w, "entity.evocation_illager.prepare_wololo", govde(p), 0.9, 0.6);
+    bildir(p, "\u00a72\u00a7lJUDGMENT");
+}
+
+function ultiBitir(r)
+{
+    r.ulti = null;
+}
+
+// Kesik kesik, iki renkli zincir
+function zincir(w, a, b)
+{
+    var n = Math.min(16, Math.ceil(mesafe(a, b) / 0.35));
+
+    for (var i = 0; i <= n; i++)
+    {
+        var f = n === 0 ? 0 : i / n;
+
+        toz(w, i % 2 === 0 ? RENK.gri : RENK.beyaz, ara(a.x, b.x, f), ara(a.y, b.y, f), ara(a.z, b.z, f));
+    }
+}
+
+function ultiAdim(c, p, r, w)
+{
+    var U = r.ulti;
+
+    if (!U) return;
+
+    var gecen = r.t - U.t0;
+    var canli = false;
+
+    try { canli = Number(U.e.getHp()) > 0; } catch (err) { canli = false; }
+
+    if (!canli)
+    {
+        ultiBitir(r);
+
+        return;
+    }
+
+    var k = U.k;
+    var m = nokta(k.x, k.y + U.boy * 0.5, k.z);
+
+    // Hedef zincirlerle yerinde tutulur
+    try
+    {
+        U.e.setPosition(k.x, k.y, k.z);
+        U.e.setMotion(0, 0, 0);
+    }
+    catch (e1) {}
+
+    if (gecen < 85)
+    {
+        // 1) Dort buyu cemberinden zincirler uzanir
+        if (gecen % 3 === 0)
+        {
+            var acik = Math.min(1, gecen / 20);
+
+            for (var i = 0; i < 4; i++)
+            {
+                var a = i * 1.5708 + 0.7854;
+                var c0 = nokta(k.x + Math.cos(a) * 4, k.y + 3.2, k.z + Math.sin(a) * 4);
+                var nu = mesafe(c0, m);
+                var n = { x: (m.x - c0.x) / nu, y: (m.y - c0.y) / nu, z: (m.z - c0.z) / nu };
+                var s = sagVek(n);
+
+                if (gecen % 6 === 0) buyuCemberi(w, c0, s, ustVek(n, s), 1.0, gecen * 0.05, 0.6);
+
+                zincir(w, c0, nokta(ara(c0.x, m.x, acik), ara(c0.y, m.y, acik), ara(c0.z, m.z, acik)));
+            }
+        }
+
+        // 2) Yerde buyuyen hukum cemberi ve cokuk karanlik
+        if (gecen >= 40 && gecen % 4 === 0)
+        {
+            var yr = CFG.ultiAlan * Math.min(1, (gecen - 40) / 40);
+            var yerde = nokta(k.x, k.y + 0.15, k.z);
+
+            cember(w, RENK.yesil, yerde, YATAY_U, YATAY_V, yr, Math.round(10 + yr * 5), gecen * 0.03);
+            yildiz(w, RENK.acik, yerde, YATAY_U, YATAY_V, yr, 6, 2, -gecen * 0.03, Math.max(2, Math.round(yr * 1.5)));
+            par(w, "largesmoke", m.x, m.y + 1, m.z, 6, yr * 0.4, 1.2, yr * 0.4, 0.01);
+        }
+
+        if (gecen === 20) ses(w, "block.anvil.land", m, 0.7, 1.6);
+        if (gecen === 40) ses(w, "entity.elder_guardian.curse", m, 0.8, 0.8);
+        if (gecen === 64) ses(w, "entity.enderdragon.growl", m, 0.8, 0.7);
+
+        return;
+    }
+
+    // 3) Hukum iner
+    var tepe = nokta(k.x, k.y + 16, k.z);
+
+    cizgi(w, RENK.beyaz, tepe, k, 0.35, 48);
+    cizgi(w, RENK.yesil, nokta(tepe.x + 0.3, tepe.y, tepe.z), nokta(k.x + 0.3, k.y, k.z), 0.7, 24);
+    cizgi(w, RENK.yesil, nokta(tepe.x - 0.3, tepe.y, tepe.z), nokta(k.x - 0.3, k.y, k.z), 0.7, 24);
+
+    for (var h = 0; h < 4; h++) cember(w, RENK.acik, nokta(k.x, k.y + 1 + h * 3, k.z), YATAY_U, YATAY_V, 1.2 + h * 0.4, 12, h);
+
+    for (var j = 0; j < r.botlar.length; j++)
+    {
+        try { cizgi(w, RENK.turkuaz, govde(r.botlar[j].e), m, 0.5, 24); } catch (e2) {}
+    }
+
+    patlamaFx(w, m, CFG.ultiAlan, RENK.yesil);
+    par(w, "hugeexplosion", m.x, m.y, m.z, 3, 1, 1, 1, 0);
+    ses(w, "entity.lightning.thunder", m, 2.0, 0.7);
+    ses(w, "entity.generic.explode", m, 1.5, 0.6);
+
+    var ana = U.e;
+    var L = cevre(p, r, w, m, CFG.ultiAlan);
+
+    ultiBitir(r);
+    vur(p, r, ana, CFG.ultiHasar, true);
+
+    for (var d = 0; d < L.length; d++)
+    {
+        var e = L[d].e;
+        var ayni = false;
+
+        try { ayni = e.isSame(ana); } catch (e3) { ayni = false; }
+
+        if (!ayni) vur(p, r, e, CFG.ultiAlanHasar * (1 - 0.5 * L[d].u / CFG.ultiAlan), true);
+
+        it(e, m, 1.0, 0.5);
+    }
+}
+
+// Yetenek kimligi -> islev. Imza: (c, oyuncu, durum, yetenek, tusAsagiMi)
+var YF = {
+    blink: yBlink,
+    shock: yShock,
+    blast: yBlast,
+    kalkan: yKalkan,
+    bot: yBot,
+    tk: yTk,
+    portal: yPortal,
+    bolt: yBolt,
+    lanet: yLanet,
+    isin: yIsin,
+    ulti: yUlti
+};
+
+// ============================================================================
+//  AYAR PANELI  (fonksiyon: panel)
+// ============================================================================
+var PANEL = { W: 320, H: 248, kartX: 10, kartY: 50, kartW: 148, kartH: 18, kartAra: 20, dugmeY: 224 };
+
+function panelKatman(ui, id)
+{
+    return ui.graphics().id(id).rxy(0.5, 0.5).wh(PANEL.W, PANEL.H).anchor(0.5);
+}
+
+// Metni "px" piksele sigacak satirlara boler
+function sar(metin, px)
+{
+    var kelime = String(metin).split(" ");
+    var satir = [], s = "";
+
+    for (var i = 0; i < kelime.length; i++)
+    {
+        var dene = s.length > 0 ? s + " " + kelime[i] : kelime[i];
+
+        if (s.length > 0 && genislik(dene) > px)
+        {
+            satir.push(s);
+            s = kelime[i];
+        }
+        else s = dene;
+    }
+
+    if (s.length > 0) satir.push(s);
+
+    return satir;
+}
+
+function panelZemin(g)
+{
+    var W = PANEL.W, H = PANEL.H;
+
+    g.shadow(0, 0, W, H, 0x88000000, 0x00000000, 8);
+    g.rect(0, 0, W, H, 0xee06120c);
+    g.gradient(0, 0, W, 22, 0xff0f5a30, 0xff083a20);
+    g.rect(0, 22, W, 1, 0xff2bff88);
+    g.text("\u00a7l" + CFG.baslik, 10, 7, 0xffffff);
+    g.text("\u00a78Karta tikla", 250, PANEL.dugmeY + 6, 0xffffff);
+}
+
+function panelCubuk(g, x, y, w, ad, deger, enCok, renk)
+{
+    g.text(ad, x, y, 0xffffff);
+    g.text("\u00a7f" + Math.floor(deger) + " \u00a77/ " + enCok, x + w, y, 0xffffff, 1, 0);
+    g.rect(x, y + 11, w, 6, 0xff10241a);
+
+    var dolu = Math.round(w * sinirla(deger / enCok, 0, 1));
+
+    if (dolu > 0) g.rect(x, y + 11, dolu, 6, renk);
+}
+
+function panelDurum(g, p, r)
+{
+    if (!g) return;
+
+    var W = PANEL.W;
+    var acik = modAcik(p) && donguCanli(r);
+
+    g.removeAll();
+    g.text(acik ? "\u00a7aMOD ACIK" : "\u00a7cMOD KAPALI", W - 10, 7, 0xffffff, 1, 0);
+    panelCubuk(g, 10, 27, 145, "\u00a7bTech", r.tech, CFG.techMax, 0xff35b6ff);
+    panelCubuk(g, 165, 27, 145, "\u00a7aMagic", r.magic, CFG.magicMax, 0xff3dff8a);
+}
+
+function panelKartlar(g, r)
+{
+    if (!g) return;
+
+    g.removeAll();
+
+    for (var i = 0; i < YET.length; i++)
+    {
+        var y = YET[i];
+        var x = PANEL.kartX + (i % 2) * (PANEL.kartW + 4);
+        var yy = PANEL.kartY + Math.floor(i / 2) * PANEL.kartAra;
+        var w = PANEL.kartW, h = PANEL.kartH;
+        var secili = r.secili === i;
+        var kutu = y.tur === "T" ? 0xff14506e : (y.tur === "M" ? 0xff14693a : 0xff6e5a14);
+
+        g.rect(x, yy, w, h, secili ? 0xff1a5a38 : 0xff0c2418);
+
+        if (secili)
+        {
+            g.rect(x, yy, w, 1, 0xff2bff88);
+            g.rect(x, yy + h - 1, w, 1, 0xff2bff88);
+            g.rect(x, yy, 1, h, 0xff2bff88);
+            g.rect(x + w - 1, yy, 1, h, 0xff2bff88);
+        }
+
+        // Tus etiketi yazilmissa harf kutusu, yazilmamissa enerji renginde ince serit
+        if (y.harf)
+        {
+            g.rect(x + 2, yy + 2, 14, 14, kutu);
+            g.text("\u00a7l" + y.harf, x + 9, yy + 5, 0xffffff, 0.5, 0);
+            g.text(y.ad, x + 21, yy + 5, 0xffffff);
+        }
+        else
+        {
+            g.rect(x + 2, yy + 2, 3, 14, kutu);
+            g.text(y.ad, x + 10, yy + 5, 0xffffff);
+        }
+
+        g.text(turRenk(y.tur) + y.bedel, x + w - 5, yy + 5, 0xffffff, 1, 0);
+    }
+}
+
+function panelDetay(g, r)
+{
+    if (!g) return;
+
+    var W = PANEL.W;
+    var y = YET[sinirla(r.secili, 0, YET.length - 1)];
+    var tip = y.surekli ? " \u00a78| \u00a7esurekli" : (y.acKapa ? " \u00a78| \u00a7eac / kapa" : "");
+    var kisaTur = y.tur === "T" ? "Tech" : (y.tur === "M" ? "Magic" : "Tech + Magic");
+    var satir = sar(y.bilgi, W - 32);
+
+    g.removeAll();
+    g.rect(10, 174, W - 20, 46, 0xff0a1c13);
+    g.rect(10, 174, 2, 46, 0xff2bff88);
+    g.text(turRenk(y.tur) + "\u00a7l" + y.ad, 17, 178, 0xffffff);
+    g.text("\u00a78fonksiyon: \u00a7f" + y.fn, W - 15, 178, 0xffffff, 1, 0);
+    g.text(turRenk(y.tur) + y.bedel + " " + kisaTur + " \u00a78| \u00a77bekleme " + sureYaz(y.bekleme) + tip, 17, 189, 0xffffff);
+
+    for (var i = 0; i < satir.length && i < 2; i++) g.text("\u00a77" + satir[i], 17, 200 + i * 10, 0xffffff);
+}
+
+function panelAc(c, p)
+{
+    var r = rtAl(p);
+    var W = PANEL.W, H = PANEL.H;
+    var ui = mappet.createUI(c, "panelHandler").background();
+
+    ui.paused(false);
+
+    panelZemin(panelKatman(ui, "zemin"));
+    panelDurum(panelKatman(ui, "durum"), p, r);
+    panelKartlar(panelKatman(ui, "kartlar"), r);
+    panelDetay(panelKatman(ui, "detay"), r);
+
+    for (var i = 0; i < YET.length; i++)
+    {
+        ui.click().id("k" + i)
+            .rx(0.5, -W / 2 + PANEL.kartX + (i % 2) * (PANEL.kartW + 4))
+            .ry(0.5, -H / 2 + PANEL.kartY + Math.floor(i / 2) * PANEL.kartAra)
+            .wh(PANEL.kartW, PANEL.kartH);
+    }
+
+    var dy = -H / 2 + PANEL.dugmeY;
+
+    ui.button(modAcik(p) && donguCanli(r) ? "Modu kapat" : "Modu ac").id("mod").rx(0.5, -W / 2 + 10).ry(0.5, dy).wh(82, 20);
+    ui.button(hudIstek(p) ? "HUD: acik" : "HUD: kapali").id("hud").rx(0.5, -W / 2 + 96).ry(0.5, dy).wh(82, 20);
+    ui.button("Kapat").id("kapat").rx(0.5, -W / 2 + 182).ry(0.5, dy).wh(60, 20);
+
+    r.panel = true;
+    p.openUI(ui, true);
+}
+
+function hudDegistir(p, r)
+{
+    var yeni = hudIstek(p) ? 0 : 1;
+
+    try { p.getStates().setNumber("doom_hud", yeni); } catch (err) {}
+
+    if (yeni === 0) hudKapat(p, r);
+    else if (modAcik(p) && donguCanli(r)) hudAc(p, r);
+}
+
+function panelHandler(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var r = rtAl(p);
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed())
+    {
+        r.panel = false;
+
+        return;
+    }
+
+    try
+    {
+        var son = String(ctx.getLast());
+
+        if (son === "kapat")
+        {
+            r.panel = false;
+            p.closeUI();
+
+            return;
+        }
+
+        if (son === "mod")
+        {
+            modDegistir(c, p);
+            ctx.get("mod").label(modAcik(p) && donguCanli(r) ? "Modu kapat" : "Modu ac");
+        }
+        else if (son === "hud")
+        {
+            hudDegistir(p, r);
+            ctx.get("hud").label(hudIstek(p) ? "HUD: acik" : "HUD: kapali");
+        }
+        else if (son.charAt(0) === "k")
+        {
+            var i = parseInt(son.substring(1), 10);
+
+            if (!isNaN(i) && i >= 0 && i < YET.length)
+            {
+                r.secili = i;
+                panelKartlar(ctx.get("kartlar"), r);
+                panelDetay(ctx.get("detay"), r);
+            }
+        }
+
+        panelDurum(ctx.get("durum"), p, r);
+    }
+    catch (err) { hataYaz("panel", err); }
+}
+
+// Panel acikken enerji cubuklarini canli tutar (10 tick'te bir)
+function panelAdim(c, p, r, w)
+{
+    var ctx = null;
+
+    try { ctx = p.getUIContext(); } catch (err) { ctx = null; }
+
+    if (!ctx || ctx.isClosed())
+    {
+        r.panel = false;
+
+        return;
+    }
+
+    var g = ctx.get("durum");
+
+    if (!g)
+    {
+        r.panel = false;
+
+        return;
+    }
+
+    panelDurum(g, p, r);
+    ctx.sendToPlayer();
+}

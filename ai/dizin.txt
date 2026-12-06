@@ -184,7 +184,7 @@ Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki 
 - voidlarparcalama.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarparcalama.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarparcalama/index.md
 - voidlarspine.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarspine.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarspine/index.md
 
-## Kök scriptler (32)
+## Kök scriptler (33)
 
 Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.
 
@@ -199,6 +199,7 @@ Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki 
 - codemanmarketyonetimpaneli.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanmarketyonetimpaneli.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md
 - codemanmorph.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanmorph.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md
 - codemanskilltree.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanskilltree.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md
+- doom.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/doom.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/doom/index.md
 - dovus.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/dovus.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/index.md
 - ezoic_radyasyon.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ezoic_radyasyon.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/ezoic_radyasyon/index.md
 - fix_morphs.py: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/fix_morphs.py · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/fix_morphs/index.md
