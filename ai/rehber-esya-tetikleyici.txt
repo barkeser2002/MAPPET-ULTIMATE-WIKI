@@ -1,0 +1,482 @@
+# Mappet rehberi: Scriptli eşyalar
+
+> MAPPET ULTIMATE WIKI içindeki "Scriptli eşyalar" konusunun bütün tarifleri tek dosyada (8 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Bir scripti oyuncunun eline vermenin yolu scriptli eşyadır: eşyanın üstündeki tetikleyiciler sağ tık, vuruş, ele alma gibi anlarda komut, morph ya da script çalıştırır. Bu konudaki rakamlar sunucunun efsane setleri arşivinden sayıldı: 110 set, 9.750 scriptli eşya, 20.278 tetikleyici bloğu. Tetikleyicilerin scripte ne gönderdiği Mappet kaynak kodundan çıkarıldı.
+
+Scripti yazmayı [temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) anlatır; bu konu yazılmış scripti eşyaya bağlamayı anlatır. Uygulaması: [çalışma O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt) ve [yetenek seti projesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt).
+
+## Bu paketteki tarifler
+
+- Scriptli eşya nedir, nasıl kurulur: ScriptedItem etiketi, yirmi tetikleyici, düzenleyiciyi açma, arşivdeki dağılım
+- Eşya tetikleyicilerinin scripte gönderdikleri: Her tetikleyicide subject, object ve c.getValue anahtarları; iptal edilebilenler
+- Tetikleyici blokları: komut, morph, olay, script: Sekiz blok türü, arşivdeki kullanım sayıları, hedef seçimi ve sıklık ayarı
+- Scripti eşyaya bağlama: Script bloğunun alanları, fonksiyon seçimi, CustomData ile ayar gönderme, komutla çağırma
+- Sağ tıkın üç tetikleyicisi: Havaya, bloğa ve varlığa tıklama neden ayrıdır; üçüne aynı bloğu koyma; tek scriptle ayırma
+- Vuruş tetikleyicisi: AttackEntity: Subject vurulandır, object vuran; hasarı okuma ve iptal; vuruş sayarak yetenek açma
+- Elde tutma tetikleyicileri: StartedHolding ve StoppedHolding çifti, OnHolderTick, eşya değiştirirken çalışmayan durum
+- Scriptli eşyalarda sık hatalar: Arşivdeki 9.750 eşyada görülen kurulum hataları ve nasıl önlenecekleri
+
+---
+
+## Scriptli eşya nedir, nasıl kurulur
+
+Sayfa: rehberler/esya-tetikleyici/scriptli-esya.md
+
+Scriptli eşya, NBT etiketinde `ScriptedItem` bloğu taşıyan herhangi bir eşyadır. Blok, her biri bir ana bağlı tetikleyicilerden oluşur; tetikleyicinin içine sırayla çalışacak bloklar (komut, morph, script ve diğerleri) eklenir. Eşyanın türü önemli değildir: arşivde en çok `blockbuster:gun` (3.975) ve `mappet:custom_item` (2.997) kullanılmış, kalanı başka modların kılıç, asa ve yaylarıdır.
+
+Kurmak için eşyayı eline al ve Mappet'in tuş ayarlarındaki "scriptli eşya düzenleyicisini aç" tuşuna bas. Düzenleyicide görünen ad, açıklama satırları ve tetikleyiciler ayarlanır.
+
+Eşyanın etiketi kabaca şöyledir (kısaltıldı):
+
+```
+{
+  display: { Name: "§b§lIşınlanma§r" },
+  ScriptedItem: {
+    InteractWithAir: { Blocks: [
+      { Type: "script", Script: "TP.js", Function: "", Frequency: 1 }
+    ] },
+    AttackEntity: { Blocks: [] },
+    ...
+  }
+}
+```
+
+Tetikleyiciler ve arşivde kaç eşyada dolu oldukları:
+
+- Sağ tık: `InteractWithAir` (3.871), `InteractWithBlock` (3.152), `InteractWithEntity` (2.833). Üçü ayrı tetikleyicidir, bkz. sağ tıkın üç tetikleyicisi (bu dosyada).
+- Vuruş: `AttackEntity` (2.653), `HitBlock` (96).
+- Elde tutma: `StartedHolding` (744), `StoppedHolding` (799), `OnHolderTick` (95), bkz. tutma tetikleyicileri (bu dosyada).
+- Kullanma (yeme, içme, yay germe): `UseStart` (26), `UseStop` (20), `OnUseTick`, `FinishedUsing` (152).
+- Yerden alma ve atma: `Pickup`, `FirstPickup`, `Toss` (birer eşyada).
+- Blok: `BreakBlock`, `PlaceBlock` (arşivde hiç kullanılmamış).
+- Kalkan: `ShieldBlock`, `ShieldReflect`.
+
+2.823 eşyada `ScriptedItem` etiketi var ama bütün tetikleyiciler boş. Çoğu (2.232) kendi işini zaten yapan Blockbuster silahıdır; etiket düzenleyici bir kez açıldığı için oluşmuştur ve zararsızdır.
+
+Bir sette ortanca 47, en kalabalık sette 415 scriptli eşya bulunuyor. Bu kadar eşyayı elle kurarken yapılan hatalar sık hatalar (bu dosyada) sayfasında.
+
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), [`voidlarspine.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarspine/index.md), [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md), [`Hologram.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Hologram/index.md)
+
+---
+
+## Eşya tetikleyicilerinin scripte gönderdikleri
+
+Sayfa: rehberler/esya-tetikleyici/tetikleyici-degerleri.md
+
+Eşyadaki bir script bloğu çalışınca script, sunucu tetikleyicilerindekiyle aynı olay nesnesini alır ([tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)). Kimin subject olduğu ve hangi değerlerin geldiği tetikleyiciye göre değişir. Liste Mappet kaynağındaki eşya olay işleyicisinden çıkarıldı.
+
+| Tetikleyici | Subject | Object | `c.getValue` anahtarları |
+|---|---|---|---|
+| `InteractWithAir` | tıklayan | yok | `x`, `y`, `z`, `hand` |
+| `InteractWithBlock` | tıklayan | yok | `block`, `meta`, `x`, `y`, `z`, `hand` |
+| `InteractWithEntity` | tıklayan | tıklanan varlık | `hand` |
+| `AttackEntity` | **vurulan** | **vuran** | `damage` |
+| `HitBlock` | vuran | yok | `x`, `y`, `z`, `hand` |
+| `BreakBlock` | kıran | yok | `block`, `meta`, `x`, `y`, `z` |
+| `PlaceBlock` | koyan | yok | `block`, `meta`, `x`, `y`, `z`, `hand` |
+| `OnHolderTick` | tutan | yok | `hand` |
+| `StartedHolding`, `StoppedHolding` | tutan | yok | `item` |
+| `Pickup`, `FirstPickup`, `Toss` | oyuncu | yok | `item`, `entityItem` |
+| `UseStart`, `UseStop`, `OnUseTick`, `FinishedUsing` | kullanan | yok | `item`, `duration` |
+
+Okurken dikkat edilecekler:
+
+- `hand` değeri `"main"` ya da `"off"` dizgisidir.
+- `item` bir eşya nesnesidir ([IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt)), `entityItem` yerdeki eşya varlığıdır.
+- `x`, `y`, `z` blok tetikleyicilerinde bloğun, havaya tıklamada oyuncunun durduğu bloğun konumudur. Sayılar Java'dan gelir; hesaba sokmadan önce `Number(...)` ile çevir.
+- `AttackEntity` diğerlerinin tersidir: subject eşyayı tutan değil, vurulan varlıktır. Ayrıntısı vuruş tetikleyicisi (bu dosyada) sayfasında.
+
+Aynı scripti birden çok tetikleyiciye bağlayacaksan hangisinden geldiğini değerlerden anlayabilirsin:
+
+```javascript
+function main(c)
+{
+    var hasar = c.getValue("damage");
+
+    if (hasar !== null && c.getObject() && c.getObject().isPlayer())
+    {
+        vurusla(c, c.getObject(), c.getSubject());   // AttackEntity: vuran, vurulan
+        return;
+    }
+
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (c.getObject()) varligaTikla(c, p, c.getObject());   // InteractWithEntity
+    else if (c.getValue("block") !== null) blogaTikla(c, p);   // InteractWithBlock
+    else havayaTikla(c, p);                                   // InteractWithAir
+}
+```
+
+`c.cancel()` asıl olayı iptal eder: `InteractWithBlock` içinde çağrılırsa sandık açılmaz ya da blok konmaz, `AttackEntity` içinde çağrılırsa vuruşun hasarı işlemez, `BreakBlock` içinde blok kırılmaz. Elde tutma ve tick tetikleyicilerinde iptal edilecek bir olay yoktur.
+
+Kaynak scriptler: [`DeicideFreeze.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md), `Telekinezi.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
+
+---
+
+## Tetikleyici blokları: komut, morph, olay, script
+
+Sayfa: rehberler/esya-tetikleyici/blok-turleri.md
+
+Bir tetikleyicinin içine birden çok blok eklenir; bloklar yukarıdan aşağı sırayla çalışır. Arşivdeki 20.278 bloğun türlere dağılımı:
+
+| Tür | Sayı | Ne yapar |
+|---|---|---|
+| `command` | 12.304 | Sunucu komutu çalıştırır |
+| `morph` | 5.014 | Hedefin morph'unu değiştirir |
+| `event` | 1.786 | Mappet'in düğümlü olaylarından birini başlatır |
+| `script` | 500 | Bir script dosyasını çalıştırır |
+| `save_morph` | 472 | Morph'u değiştirirken eskisini saklar |
+| `item` | 123 | Eşya verir ya da alır |
+| `dialogue` | 63 | Diyalog açar |
+| `sound` | 16 | Ses çalar |
+
+Dolu tetikleyicilerin onda yedisinde tek blok var. İki bloklu 3.089 tetikleyicinin 2.167'si bir morph ve bir komuttan oluşur: kılık değiştir, sonra güç ver.
+
+#### Komut bloğu
+
+Komut, tetikleyen varlığın yerinde ve sunucu yetkisiyle çalışır. Arşivde en çok geçen komutlar: `effect` (4.409), `mp` (3.829), `cast` (1.924), `playsound` (588), `tp` (438), `execute` (384).
+
+- `@s` tetikleyen varlıktır (6.940 kez kullanılmış), `@p` en yakın oyuncudur (3.983). Sağ tık tetikleyicilerinde ikisi aynı kişiye çıkar; `AttackEntity` içinde ise `@s` vurulandır.
+- Komut metninde `${subject_name}`, `${object_name}`, `${player_name}` ve tetikleyicinin gönderdiği değerler (`${x}`, `${y}`, `${z}`) yerine konur.
+- Mappet'in kendi komutları da buradan çağrılır: `mp crafting open` (2.354), `mp hud close` (501), `mp npc summon` (302), `mp script exec` (230), `mp event trigger` (182), `mp hud setup` (140).
+
+#### Morph blokları
+
+`morph` ve `save_morph` bloklarında hedef seçilir: subject (arşivde 5.413 blok), object (49), oyuncu (22), NPC (2). Subject neredeyse her zaman eşyayı kullanan kişidir; `AttackEntity` içinde ise vurulandır, yani "vurduğumu dönüştür" eşyası hiçbir ek ayar gerektirmez.
+
+#### Sıklık
+
+Her blokta `Frequency` ayarı vardır: blok, tetikleyicinin her kaçıncı çalışmasında devreye gireceğini söyler. 1 her seferinde demektir. `OnHolderTick` gibi her tick çalışan tetikleyicide 20 yazarsan blok saniyede bir çalışır. Arşivde bir tanesi dışında bütün bloklarda değer 1'dir.
+
+#### Hangisini seçmeli
+
+- Tek satırlık iş (iksir etkisi, ses, ışınlanma): komut bloğu.
+- Sabit bir görünüme geçiş: morph bloğu. Geri dönüş gerekiyorsa `save_morph`.
+- Koşul, bekleme süresi, hedef seçimi, döngü: script bloğu, bkz. scripti eşyaya bağlama (bu dosyada).
+
+Kaynak scriptler: [`KilikDegistirflex.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/KilikDegistirflex/index.md), [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), `ban_ac.js`
+
+---
+
+## Scripti eşyaya bağlama
+
+Sayfa: rehberler/esya-tetikleyici/scripti-baglama.md
+
+Script bloğunun dört alanı vardır:
+
+- `Script`: dosya adı, uzantısıyla (`TP.js`).
+- `Function`: çağrılacak fonksiyon. Boş bırakılırsa `main` çalışır. Arşivdeki 500 script bloğunun 499'unda boştur.
+- `CustomData`: scripte gönderilecek ek değerler, NBT biçiminde.
+- `Inline` ve `Code`: dosya yerine bloğun içine yazılmış kısa kod. Arşivde hiç kullanılmamış.
+
+Script, tetikleyicinin olay nesnesini alır; yani subject, object ve değerler tetikleyici tablosundaki (bu dosyada) gibidir.
+
+#### Bir dosya, birden çok eşya
+
+`Function` alanı sayesinde bir setin bütün yetenekleri tek dosyada durabilir:
+
+```javascript
+function atil(c)   { var p = oyuncu(c); if (p) atilmaYap(c, p); }
+function kalkan(c) { var p = oyuncu(c); if (p) kalkanAc(c, p); }
+function sifa(c)   { var p = oyuncu(c); if (p) iyilestir(c, p); }
+
+function oyuncu(c)
+{
+    var p = c.getSubject();
+
+    return (p && p.isPlayer()) ? p : null;
+}
+```
+
+Birinci eşyanın bloğuna `Function: atil`, ikincisine `kalkan` yazılır. Ortak yardımcılar ve ortak bekleme süresi tek yerde kalır. Tam örnek: [yetenek seti projesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt).
+
+#### CustomData ile ayar gönderme
+
+Aynı script farklı eşyalarda farklı güçte çalışacaksa değerleri blokta ver. `CustomData` alanına `{guc:8,renk:"kirmizi"}` yazılırsa script bunları `c.getValue` ile okur:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var guc = Number(c.getValue("guc")) || 4;        // verilmediyse 4
+    var renk = String(c.getValue("renk") || "beyaz");
+
+    p.send("§7Güç: §f" + guc + " §7renk: §f" + renk);
+}
+```
+
+Sayılar ondalık olarak gelir (`8` yazsan da `8.0`); tam sayı gerekiyorsa `Math.floor` uygula. Yalnızca sayı ve dizgi taşınır, iç içe yapı taşınmaz. Arşivde bu alan hiç doldurulmamış; aynı scriptin `voidlarhasar.js`, `Voidlarhasar.js`, `sarphasar.js` gibi kopyaları bunun yerine çoğaltılmış.
+
+#### Komutla çağırma
+
+Script, komut bloğundan da çalıştırılabilir:
+
+```
+/mp script exec @s ad.js
+/mp script exec @s ad.js fonksiyon
+```
+
+Arşivde 230 blok böyle yazılmış; 131'inde dosya adı `.js` uzantısıyla, 99'unda uzantısız. Script bloğundan farkı: komut yeni bir olay başlatır. Subject komuttaki hedeftir, object yoktur ve tetikleyicinin değerleri (`hand`, `damage`, `x`) taşınmaz. Vuruş ya da varlığa tıklama gibi karşı tarafın önemli olduğu yerde script bloğu kullan.
+
+230 komutun 36'sında `@s` yerine bir oyuncunun adı elle yazılmış. O eşya başka birinin elinde de adı yazılı oyuncu için çalışır; eşya el değiştirecekse `@s` kullan.
+
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), [`KilikDegistirflex.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/KilikDegistirflex/index.md), `voidlarhasar.js`, `voidlarbayilt.js`, `Telekinezi.js`
+
+---
+
+## Sağ tıkın üç tetikleyicisi
+
+Sayfa: rehberler/esya-tetikleyici/sag-tik.md
+
+Oyuncu sağ tıkladığında üç tetikleyiciden yalnızca biri çalışır:
+
+- `InteractWithAir`: erişim mesafesinde ne blok ne varlık varken.
+- `InteractWithBlock`: bir bloğa bakarken.
+- `InteractWithEntity`: bir varlığa bakarken.
+
+Mappet kaynağında havaya tıklama için açık bir denetim vardır: bakış doğrusu erişim mesafesi içinde bir bloğa değiyorsa ya da o doğru üzerinde bir varlık varsa `InteractWithAir` çalışmaz. Yani yalnızca bu tetikleyiciyi dolduran eşya, oyuncu yere ya da duvara bakarken tepki vermez.
+
+Arşivdeki dağılım bunu gösteriyor:
+
+- 2.455 eşyada üç tetikleyici birlikte dolu ve içlerinde aynı bloklar var. Script bloklarının hemen hepsi (500 bloğun 486'sı) üç tetikleyiciye üçer kopya olarak konmuş.
+- 702 eşyada yalnızca `InteractWithAir` dolu. Bunlar bloğa bakarken çalışmaz; bazen bilerek (yanlışlıkla sandık açarken tetiklenmesin diye), çoğu zaman unutulduğu için.
+- 172 eşyada hava ve blok dolu, varlık boş: oyuncuya ya da NPC'ye bakarken çalışmaz.
+
+#### Her yerde çalışan eşya
+
+Yetenek "tıkla ve çalışsın" türündeyse aynı script bloğunu üç tetikleyiciye de ekle. Script tarafında fark gözetmen gerekmez; subject üçünde de tıklayan oyuncudur.
+
+Bloğa tıklamanın asıl etkisini (kapı açma, blok koyma) engellemek istersen scriptte iptal et:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (c.getValue("block") !== null) c.cancel();   // sandık açılmasın, blok konmasın
+
+    yetenek(c, p);
+}
+```
+
+#### Tıklanan şeye göre davranma
+
+Üç tetikleyiciyi tek scriptte ayırmak mümkündür: varlığa tıklamada object doludur, bloğa tıklamada `block` değeri gelir. `YaninaIsinlama.js` yalnızca bloğa tıklamaya, `Isinlan.js` yalnızca havaya tıklamaya bağlanmıştır; biri tıklanan bloğun yanına, öteki bakılan yöne ışınlar.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var hedef = c.getObject();
+
+    if (hedef) { p.send("§eHedef: §f" + hedef.getName()); return; }
+
+    var blok = c.getValue("block");
+
+    if (blok !== null)
+    {
+        p.send("§eBlok: §f" + blok + " §7(" + c.getValue("x") + ", "
+            + c.getValue("y") + ", " + c.getValue("z") + ")");
+        return;
+    }
+
+    p.send("§7Boşluğa tıkladın.");
+}
+```
+
+Uzaktaki hedefi seçmek için tetikleyicinin object değerine güvenme; o yalnızca erişim mesafesindeki (birkaç blok) varlığı verir. Uzak hedef [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) tarifindeki ışın izlemeyle bulunur.
+
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), [`KilikDegistirflex.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/KilikDegistirflex/index.md), `Isinlan.js`, `YaninaIsinlama.js`
+
+---
+
+## Vuruş tetikleyicisi: AttackEntity
+
+Sayfa: rehberler/esya-tetikleyici/vurus.md
+
+`AttackEntity` eşyayı ana elinde tutan oyuncu bir canlıya hasar verdiğinde çalışır. Arşivde 2.653 eşyada dolu ve en çok tek bir olay bloğuyla (1.181 eşya) ya da tek komutla (465) kullanılmış.
+
+Bu tetikleyicide roller diğerlerinin tersidir:
+
+- `c.getSubject()`: **vurulan** varlık. Oyuncu, NPC ya da herhangi bir mob olabilir.
+- `c.getObject()`: **vuran** oyuncu, yani eşyanın sahibi.
+- `c.getValue("damage")`: vuruşun hasarı.
+
+Sonuçları:
+
+- Komut bloğunda `@s` vurulandır. `effect @s minecraft:slowness 5 2` vurduğun kişiyi yavaşlatır; kendine etki vermek için `@p` yerine `${object_name}` yaz, çünkü kalabalıkta `@p` başkası çıkabilir.
+- Morph bloğunda hedef "subject" seçiliyse vurulan dönüşür.
+- Script bloğunda `c.getSubject().send(...)` vurulana yazar; vurulan bir mob ise hata verir.
+
+```javascript
+function main(c)
+{
+    var kurban = c.getSubject();
+    var vuran = c.getObject();
+
+    if (!vuran || !vuran.isPlayer()) return;
+    if (!kurban || !kurban.isLivingBase()) return;
+
+    var hasar = Number(c.getValue("damage")) || 0;
+
+    vuran.sendActionBar("§c" + kurban.getName() + " §7-" + hasar.toFixed(1));
+}
+```
+
+Tetikleyici hasar uygulanmadan önce çalışır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+
+#### Vuruş sayarak açılan yetenek
+
+Sunucu kuralı sersemletme türü yeteneklerin ilk vuruşta değil, birkaç vuruştan sonra kullanılmasını ister. Bunu eşyanın kendisi uygulayabilir: vuruşları hedef başına say, eşik dolunca etkiyi ver.
+
+```javascript
+var ESIK = 3, PENCERE_MS = 8000;
+
+function main(c)
+{
+    var kurban = c.getSubject(), vuran = c.getObject();
+
+    if (!vuran || !vuran.isPlayer() || !kurban || !kurban.isLivingBase()) return;
+
+    var st = vuran.getStates();
+    var simdi = Date.now();
+    var ayni = String(st.getString("sers_hedef")) === String(kurban.getUniqueId());
+    var taze = simdi - st.getNumber("sers_zaman") < PENCERE_MS;
+    var sayi = (ayni && taze) ? st.getNumber("sers_sayi") + 1 : 1;
+
+    st.setString("sers_hedef", String(kurban.getUniqueId()));
+    st.setNumber("sers_zaman", simdi);
+    st.setNumber("sers_sayi", sayi);
+
+    if (sayi < ESIK)
+    {
+        vuran.sendActionBar("§7Vuruş " + sayi + "/" + ESIK);
+        return;
+    }
+
+    st.setNumber("sers_sayi", 0);
+    kurban.applyPotion(mappet.getPotion("slowness"), 60, 6, false);
+    vuran.sendActionBar("§eSersemletildi: §f" + kurban.getName());
+}
+```
+
+Sayaç vuranın state'inde durur ve hedef değişince ya da 8 saniye vuruş gelmeyince sıfırlanır. Hasarı biriktirme ve gelen hasarı yakalama [hasar rehberinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt).
+
+Kaynak scriptler: [`DeicideFreeze.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md), `darbeemilimi.js`
+
+---
+
+## Elde tutma tetikleyicileri
+
+Sayfa: rehberler/esya-tetikleyici/tutma.md
+
+Üç tetikleyici eşyanın elde durmasına bağlıdır:
+
+- `StartedHolding`: eşya ele geldiğinde bir kez.
+- `StoppedHolding`: eşya elden çıktığında bir kez.
+- `OnHolderTick`: eşya ana elde ya da öbür elde durduğu sürece her tick, yani saniyede 20 kez.
+
+Arşivde `StartedHolding` ve `StoppedHolding` 566 eşyada çift olarak kullanılmış: ele alınca etki ver, bırakınca geri al. En sık iki kullanım güç etkisi (ele alınca `effect @s minecraft:strength 9999 4 true`, bırakınca `effect @s minecraft:strength 0`) ve HUD göstergesidir (ele alınca `mp hud setup`, bırakınca `mp hud close`).
+
+#### Çiftin çalışmadığı durum
+
+Mappet kaynağında iki tetikleyicinin koşulu dardır:
+
+- `StartedHolding` yalnızca **boş** bir yuvadan eşyalı yuvaya geçilince çalışır.
+- `StoppedHolding` yalnızca eşyalı yuvadan **boş** yuvaya geçilince çalışır.
+
+Oyuncu güç kılıcından doğrudan başka bir eşyaya geçerse (yan yana iki dolu yuva) `StoppedHolding` çalışmaz ve etki üzerinde kalır. Aynı şekilde dolu bir yuvadan kılıca geçince `StartedHolding` çalışmaz.
+
+Buna güvenen eşyalar için iki çıkış yolu var:
+
+- Etkiyi kısa süreli ver ve tick ile tazele: `OnHolderTick` içine sıklığı 20 olan `effect @s minecraft:strength 2 4 true`. Eşya elden çıkınca etki iki saniyede kendiliğinden biter, geri alma bloğu gerekmez.
+- Denetimi scripte taşı: aşağıdaki gibi, eldeki eşyaya her saniye bakan bir döngü.
+
+#### OnHolderTick ile script
+
+Her tick script çalıştırmak pahalıdır; sıklığı 10 ya da 20 yap ve scripti kısa tut. Arşivde bu tetikleyici 95 eşyada, hemen hepsinde iki komutla kullanılmış.
+
+```javascript
+// OnHolderTick, sıklık 20: elde tutulurken saniyede bir
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.applyPotion(mappet.getPotion("strength"), 40, 4, false);   // 2 sn, her saniye tazelenir
+
+    var can = Math.ceil(p.getHp());
+
+    p.sendActionBar("§c❤ " + can + " §7| §eGüç kılıcı elde");
+}
+```
+
+Süre (40 tick) sıklıktan (20 tick) uzun tutulur ki arada boşluk kalmasın. `c.getValue("hand")` eşyanın hangi elde olduğunu söyler; yalnızca ana elde çalışsın istiyorsan `"main"` değilse çık.
+
+#### Kullanma tetikleyicileri
+
+`UseStart`, `OnUseTick`, `UseStop` ve `FinishedUsing` yalnızca basılı tutularak kullanılan eşyalarda (yiyecek, iksir, yay, kalkan) çalışır. Arşivde `FinishedUsing` 152 eşyada dolu; 129'u içilince kılık değiştirip beş komut çalıştıran bir şişedir. `duration` değeri kullanımın bitmesine kalan tick sayısıdır; yay gibi eşyalarda basılı tutma süresine göre güç ayarlamak için okunur.
+
+Kaynak scriptler: `BasEgdir.js`, `ZorlaBakis.js`
+
+---
+
+## Scriptli eşyalarda sık hatalar
+
+Sayfa: rehberler/esya-tetikleyici/sik-hatalar.md
+
+Aşağıdaki hataların hepsi arşivdeki gerçek eşyalarda sayıldı. Çoğu sessizdir: eşya hata mesajı vermez, yalnızca beklenen şeyi yapmaz.
+
+#### Komutta yazım hatası
+
+`effect` komutlarının 65'inde etki adı `strenght` ya da `strentgh` diye yazılmış. Minecraft bu adı tanımaz, komut başarısız olur ve oyuncu hiçbir şey görmez.
+
+Önlem: komutu önce sohbete yazıp dene, çalıştığını görünce bloğa yapıştır. Doğru adlar [parçacık, ses ve iksir adları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) sayfasında.
+
+#### Yalnızca havaya tıklama
+
+702 eşyada yalnızca `InteractWithAir` dolu. Oyuncu yere, duvara ya da birine bakarken eşya çalışmaz. Çözüm ve ayrıntı: sağ tıkın üç tetikleyicisi (bu dosyada).
+
+#### Geri alınmayan etki
+
+`StoppedHolding` yalnızca eşyadan boş yuvaya geçince çalışır. Etkiyi 9999 saniye verip bırakınca silmeye güvenen eşyada oyuncu başka eşyaya geçerek etkiyi üzerinde tutabilir. Arşivde `strength` etkisi 2.264 komutta veriliyor, `effect ... clear` ise 691 komutta. Çözüm: tutma tetikleyicileri (bu dosyada) sayfasındaki tazeleme yöntemi.
+
+#### Vuruşta yanlış kişi
+
+`AttackEntity` içinde `@s` ve subject vurulandır. "Vurunca kendime hız ver" diye `effect @s speed` yazan eşya hızı rakibe verir. Ayrıntı: vuruş tetikleyicisi (bu dosyada).
+
+#### Elle yazılmış oyuncu adı
+
+`mp script exec` komutlarının 36'sında hedef olarak bir oyuncu adı yazılmış. Eşya başkasına geçtiğinde script yine o oyuncu için çalışır. `@s` kullan.
+
+#### Çoğaltılmış script
+
+Aynı işi yapan script, yalnızca bir sayı değişsin diye başka adla kopyalanmış: arşivdeki eşyalar `voidlarhasar.js`, `Voidlarhasar.js` ve `sarphasar.js` dosyalarını ayrı ayrı çağırıyor. Bir hata düzeltildiğinde kopyalar eski kalır. Tek dosya ve `CustomData` ile ayar göndermek bunu çözer, bkz. scripti eşyaya bağlama (bu dosyada).
+
+Yalnızca harf büyüklüğüyle ayrılan iki dosya adı (`voidlarhasar.js` ve `Voidlarhasar.js`) ayrıca risklidir: Windows'ta aynı klasörde ikisi birlikte duramaz, sunucu Linux'a taşınırsa da hangisinin çağrıldığı karışır.
+
+#### Bekleme süresi olmayan yetenek
+
+Komut ve morph bloklarının bekleme süresi yoktur; oyuncu tuşa bastıkça çalışır. Sunucu kuralları çoğu yetenek için süre ve tekrar sınırı koyuyor. Sınırı oyuncunun insafına bırakmak yerine yeteneği script bloğuna taşı ve [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) kalıbını kullan. Uygulaması: [çalışma B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+
+#### Kurmadan önce kontrol listesi
+
+- Sağ tık yeteneği üç tetikleyicide de var mı?
+- Komutlar sohbette denendi mi?
+- Verilen her kalıcı etkinin geri alınma yolu var mı?
+- Vuruş tetikleyicisinde hedef doğru kişi mi?
+- Eşya başka oyuncunun elinde de doğru çalışıyor mu?
+
+Kaynak scriptler: `voidlarhasar.js`, `Voidlarhasar.js`, `sarphasar.js`

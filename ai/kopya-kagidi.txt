@@ -1,0 +1,773 @@
+# Mappet kopya kâğıtları
+
+> MAPPET ULTIMATE WIKI içindeki 11 kopya kâğıdı tek dosyada: çağrı tabloları, ad listeleri, çevirme tabloları ve hazır küçük fonksiyonlar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Script yazarken açık tutulacak özet sayfalar: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Burada anlatım yoktur; bir işin nasıl ve neden yapıldığı [rehberlerde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt), alıştırması [çalışmalarda](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt) durur.
+
+Tablolardaki çağrılar Mappet API belgesiyle, davranış notları Mappet kaynak koduyla karşılaştırıldı. Sayılar yüklenen 198 scriptten ve 110 efsane setinden sayıldı.
+
+## Olay nesnesi (c)
+
+Sayfa: kopya-kagidi/olay-nesnesi.md
+
+Mappet seçilen fonksiyonu tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt)). Anlatımı: [script iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+#### Çağrılar
+
+| Çağrı | Verdiği |
+| --- | --- |
+| `c.getSubject()` | Olayı tetikleyen varlık. Boş gelebilir, oyuncu olmayabilir. |
+| `c.getObject()` | Karşı taraf: hasarda saldıran, tıklamada tıklanan. Çoğu olayda `null`. |
+| `c.getPlayer()` | Subject ya da object oyuncuysa o oyuncu, değilse `null`. |
+| `c.getNPC()` | Subject ya da object Mappet NPC'siyse o, değilse `null`. |
+| `c.getWorld()` | Olayın geçtiği dünya. |
+| `c.getServer()` | Sunucu: bütün oyuncular, sunucu state'i, öteki dünyalar. |
+| `c.getValue("ad")` | Tetikleyicinin gönderdiği değer; yoksa `null`. |
+| `c.setValue("ad", deger)` | Değer koyar. Zamanlanan çağrı, zamanlandığı andaki değerleri görür. |
+| `c.getValues()` | Bütün değerler (Java `Map`). |
+| `c.cancel()` | Olayı iptal eder: mesaj gizlenir, hasar silinir, blok kırılmaz. |
+| `c.send("...")` | Sohbete, çevrimiçi herkese yazar. |
+| `c.executeCommand("...")` | Komutu sunucu yetkisiyle çalıştırır; 0 dönerse başarısız. |
+| `c.scheduleScript(...)` | Gecikmeli çağrı, bkz. zamanlama (bu dosyada). |
+| `c.getScript()`, `c.getFunction()` | Çalışan scriptin ve fonksiyonun adı. |
+
+#### Kim subject, kim object
+
+| Nereden çalıştı | Subject | Object |
+| --- | --- | --- |
+| Scriptli eşya (sağ tık, tutma), tuş | Kullanan oyuncu | Yok; varlığa tıklamada tıklanan |
+| Scriptli eşyayla vuruş | Vurulan | Vuran |
+| `/mp script exec @s ad` | Komutun hedefi | Yok |
+| `player_chat` | Yazan oyuncu | Yok |
+| `entity_damaged` | Hasar alan | Saldıran (varsa) |
+| `entity_death` | Ölen | Öldüren (varsa) |
+| `player_entity_interact` | Tıklayan oyuncu | Tıklanan varlık |
+| NPC'ye tıklama (NPC tetikleyicisi) | NPC | Oyuncu |
+| `server_tick`, `server_load` | Yok | Yok |
+| Zamanlanan çağrı | Zamanlandığı andaki subject | Zamanlandığı andaki object |
+
+Tetikleyicilerin gönderdiği değerler: [sunucu tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [eşya tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+#### Her fonksiyonun ilk satırları
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var dunya = c.getWorld();
+
+    // ... asıl iş
+}
+```
+
+Subject denetimi atlanırsa ne olduğu: [hata avı H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt). Subject'in kurban olduğu durum: [hata avı H13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+## Oyuncu ve varlık
+
+Sayfa: kopya-kagidi/oyuncu-ve-varlik.md
+
+Her varlıkta çalışanlar [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), yalnızca oyuncuda çalışanlar [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) sayfasındadır. Oyuncu olmayan varlıkta oyuncu çağrısı hata verir; önce `isPlayer()` ile sına.
+
+#### Her varlıkta
+
+| Çağrı | Not |
+| --- | --- |
+| `e.getName()` | Ad. Karşılaştırmadan önce `String(...)` ile çevir. |
+| `e.getUniqueId()` | Değişmeyen kimlik; komutta seçici yerine yazılabilir. |
+| `e.isPlayer()`, `e.isNPC()`, `e.isLivingBase()` | Tür sınaması. Yerdeki eşya ve ok canlı değildir. |
+| `e.isSame(baska)` | İki nesne aynı varlık mı. `===` ile karşılaştırma. |
+| `e.getPosition()` | Ayak konumu: `.x`, `.y`, `.z`. |
+| `e.setPosition(x, y, z)` | Işınlar. |
+| `e.getLook()` | Bakış yönü, uzunluğu 1 olan vektör. |
+| `e.getYaw()`, `e.getPitch()` | Yatay ve dikey bakış açısı (derece). |
+| `e.getEyeHeight()` | Göz yüksekliği; ışın başlangıcı `pos.y + getEyeHeight()`. |
+| `e.setMotion(x, y, z)`, `e.addMotion(x, y, z)` | Hız verir, hıza ekler. Blok/tick. |
+| `e.getHp()`, `e.setHp(n)`, `e.getMaxHp()` | Can. 2 can bir kalptir. |
+| `e.damage(n)`, `e.damageAs(kim, n)` | Hasar; ikincisi saldıranı da bildirir. |
+| `e.kill()`, `e.remove()` | Öldürür (ölüm efektli), iz bırakmadan siler. |
+| `e.isSneaking()`, `e.isSprinting()`, `e.isOnGround()` | Anlık durum. |
+| `e.rayTrace(mesafe)`, `e.rayTraceBlock(mesafe)` | Bakılan varlık ya da blok. |
+| `e.getMainItem()`, `e.giveItem(esya)` | Eldeki eşya, eşya verme. |
+| `e.applyPotion(tur, tick, seviye, parcacik)` | İksir etkisi; tür `mappet.getPotion("speed")`. |
+| `e.hasPotion(tur)`, `e.removePotion(tur)` | Etki var mı, kaldır. |
+| `e.getStates()` | State'ler. Yalnızca oyuncu ve NPC'de vardır. |
+| `e.lockPosition(x, y, z)`, `e.unlockPosition()` | Yerinde tutar, bırakır. |
+| `e.getMorph()`, `e.setMorph(morph)` | Görünüm. Oyuncu ve NPC'de çalışır. |
+| `e.executeCommand("...")` | Komutu o varlık adına çalıştırır. |
+
+#### Yalnızca oyuncuda
+
+| Çağrı | Not |
+| --- | --- |
+| `p.send("...")` | Sohbete, yalnızca ona. |
+| `p.sendActionBar("...")` | Envanter çubuğunun üstüne, kısa süreli. |
+| `p.sendTitle("...")`, `p.sendSubtitle("...")` | Ekran ortasına. |
+| `p.sendTitleDurations(giris, bekleme, cikis)` | Başlık süreleri (tick); başlıktan önce çağrılır. |
+| `p.playSound(ad, x, y, z, ses, perde)` | Sesi yalnızca o duyar. |
+| `p.playStaticSound(ad, ses, perde)` | Konumsuz ses; oyuncu yürüse de aynı duyulur. |
+| `p.openUI(ui, true)`, `p.closeUI()` | Menü açar, kapatır. |
+| `p.getUIContext()` | Açık menünün verisi; menü yoksa `null`. |
+| `p.getInventory()` | Envanter: `size()`, `getStack(i)`, `setStack(i, esya)`. |
+| `p.getGameMode()`, `p.setGameMode(n)` | 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici. |
+| `p.getXpLevel()`, `p.addXp(puan)` | Deneyim. |
+| `p.getHunger()`, `p.setHunger(n)` | Açlık, 0 ile 20 arası. |
+| `p.setupHUD("ad")`, `p.closeHUD("ad")` | HUD sahnesini açar, kapatır. |
+| `p.getHotbarIndex()` | Seçili hızlı erişim yuvası, 0 ile 8 arası. |
+
+Oyuncuyu bulma: `c.getServer().getPlayer("ad")` çevrimiçi değilse `null` verir; `c.getServer().getAllPlayers()` Java listesidir.
+
+## State
+
+Sayfa: kopya-kagidi/state.md
+
+State, Mappet'in kalıcı anahtar ve değer deposudur ([IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt)). Anlatımı: [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+#### Kimin state'i
+
+| Nereden alınır | Kime ait | Ne zaman silinir |
+| --- | --- | --- |
+| `p.getStates()` | O oyuncuya | Silinene kadar kalır; oyuncu çıkıp girse de durur |
+| `c.getServer().getStates()` | Bütün sunucuya | Silinene kadar kalır |
+| `npc.getStates()` | O NPC'ye | NPC yok olunca |
+
+#### Çağrılar
+
+| Çağrı | Davranış |
+| --- | --- |
+| `st.setNumber("ad", 5)` | Sayı yazar. |
+| `st.getNumber("ad")` | Sayıyı okur. Anahtar yoksa ya da değer dizgiyse 0 verir. |
+| `st.add("ad", 1)` | Üstüne ekler, yeni değeri döndürür. Anahtar yoksa 0'dan başlar. |
+| `st.setString("ad", "metin")` | Dizgi yazar. |
+| `st.getString("ad")` | Dizgiyi okur. Anahtar yoksa ya da değer sayıysa boş dizgi verir. |
+| `st.has("ad")` | Anahtar var mı. "Hiç yazılmadı" ile "0 yazıldı" ayrımı için. |
+| `st.isNumber("ad")`, `st.isString("ad")` | Değerin türü. |
+| `st.reset("ad")` | Anahtarı siler. |
+| `st.resetMasked("ornek_*")` | Kalıba uyan bütün anahtarları siler. |
+| `st.keys()` | Bütün anahtarlar (Java `Set`). |
+| `st.clear()` | Hepsini siler. Başka scriptlerin kayıtları da gider; kullanma. |
+
+#### Bilinmesi gerekenler
+
+- Sayılar ondalıklıdır: `add` ve `getNumber` 3 yerine 3.0 verir. Göstermeden önce `Math.floor(...)` kullan.
+- Boolean yoktur. Bayrak 0 ve 1 yazılır: `st.getNumber("ucus_acik") === 1`.
+- Anahtarı script adıyla önekle (`market_bakiye`); `can`, `seviye` gibi adlar başka scriptle çakışır.
+- Nesne ve dizi JSON dizgisi olarak saklanır:
+
+```javascript
+function oku(st, anahtar, varsayilan)
+{
+    var ham = st.getString(anahtar);
+
+    if (!ham) return varsayilan;
+
+    try { return JSON.parse(ham); }
+    catch (err) { return varsayilan; }
+}
+
+function yaz(st, anahtar, deger)
+{
+    st.setString(anahtar, JSON.stringify(deger));
+}
+```
+
+Boş ve bozuk kaydın neden ayrı ele alındığı: [hata avı H10](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt). Kayıt biçimini sonradan değiştirme: [çalışma İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+Oyun içinden bakmak ve düzeltmek için `/mp state` komutları: komutlar (bu dosyada).
+
+## Zamanlama
+
+Sayfa: kopya-kagidi/zamanlama.md
+
+Anlatımı: [zamanlama rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+#### Tick çevirme
+
+| Süre | Tick | Süre | Tick |
+| --- | --- | --- | --- |
+| 1 tick | 50 ms | 30 saniye | 600 |
+| Yarım saniye | 10 | 1 dakika | 1200 |
+| 1 saniye | 20 | 5 dakika | 6000 |
+| 5 saniye | 100 | 1 saat | 72000 |
+| 10 saniye | 200 | Bir oyun günü | 24000 |
+
+Sunucu yavaşlarsa tick uzar: 20 tick gerçekte bir saniyeden uzun sürebilir.
+
+#### scheduleScript biçimleri
+
+| Yazım | Ne çağrılır |
+| --- | --- |
+| `c.scheduleScript(20, function (ctx) { ... })` | Verilen fonksiyon. Yerel değişkenleri görür; `ctx` yeni olay nesnesidir. |
+| `c.scheduleScript("adim", 20)` | Aynı scriptteki `adim(c)`. Veri `c.setValue` ile taşınır. |
+| `c.scheduleScript("script", "adim", 20)` | Başka scriptin fonksiyonu. |
+| `c.scheduleScript(20)` | Şu an çalışan fonksiyon, yeniden. |
+
+`c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır; sonra yazılan değer zamanlanan çağrıya ulaşmaz ([hata avı H4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Hangi saat
+
+| İhtiyaç | Kullanılacak | Neden |
+| --- | --- | --- |
+| "3 saniye sonra şunu yap" | `c.scheduleScript` | İşi sunucu zamanlar, kod beklemez. |
+| "Son kullanımdan beri 30 saniye geçti mi" | `Date.now()` değerini state'e yaz | Sunucu kapanıp açılsa da doğru kalır. |
+| "Bu dünya kaç tick'tir açık" | `c.getWorld().getTotalTime()` | Sunucu kapalıyken ilerlemez. |
+| "Oyunda saat kaç" | `c.getWorld().getTime()` | `/time set` ile değişir; süre ölçmek için kullanma. |
+
+#### Döngü iskeleti
+
+```javascript
+function dongu(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+    if (p.getStates().getNumber("ornek_acik") !== 1) return;   // bitiş koşulu en başta
+
+    // ... her turda yapılacak iş
+
+    c.scheduleScript("dongu", 10);
+}
+```
+
+Bekleyen `while` yazılmaz, sunucuyu dondurur ([hata avı H3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Aynı döngünün iki kez başlaması: [hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Bekleme süresi
+
+```javascript
+function hazirMi(p, anahtar, ms)
+{
+    var st = p.getStates();
+    var simdi = Date.now();
+
+    if (simdi < st.getNumber(anahtar)) return false;
+
+    st.setNumber(anahtar, simdi + ms);
+
+    return true;
+}
+```
+
+`if (!hazirMi(p, "atilma_bitis", 5000)) return;` satırı beş saniyelik bekleme koyar. Kalan süreyi gösteren hali: [çalışma B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+
+## Arayüz
+
+Sayfa: kopya-kagidi/arayuz.md
+
+Anlatımı: [arayüz rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt). Kurucu `mappet.createUI(c, "handler")`, açan `p.openUI(ui, true)`.
+
+#### Bileşenler
+
+`data`, handler'daki `ctx.getData()` değeridir. Bileşenin değer yazması için `.id("ad")` verilmiş olmalıdır.
+
+| Kurucu | Handler'da okunuşu |
+| --- | --- |
+| `ui.button("Yazı")` | Değer yazmaz. Basılınca `ctx.getLast()` id'sini verir. |
+| `ui.icon("ad")` | Simge buton; buton gibi davranır. |
+| `ui.label("Yazı")`, `ui.text("Yazı")` | Değer yazmaz. Tek satır yazı, satır kaydıran yazı. |
+| `ui.textbox("ilk", 32)` | `data.getString(id)` |
+| `ui.textarea("ilk")` | `data.getString(id)`, çok satırlı |
+| `ui.toggle("Yazı", true)` | `data.getBoolean(id)` |
+| `ui.trackpad(5)` | `data.getDouble(id)`; `.integer()` verildiyse `data.getInt(id)` |
+| `ui.stringList(liste, 0)` | `data.getString(id)` seçilen yazı, `data.getInt(id + ".index")` sırası |
+| `ui.item(esya)` | `data.getCompound(id)`: yuvadaki eşyanın NBT'si |
+| `ui.morph(morph, true)` | `data.getCompound(id)`: morph NBT'si |
+| `ui.click()` | Tıklama alanı, bkz. [tıklama alanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt) |
+| `ui.graphics()` | Değer yazmaz. Dikdörtgen, renk geçişi, resim, yazı çizer. |
+
+İstemci yalnızca son gönderimden beri değişen değerleri yollar; sunucu bunları eldeki veriyle birleştirir. Bu yüzden `openUI` ikinci argümanı `true` verilir: ilk değerler baştan veride bulunur.
+
+#### Yerleşim
+
+| Çağrı | Anlamı |
+| --- | --- |
+| `.xy(10, 20)`, `.wh(120, 20)` | Piksel olarak konum ve boyut. |
+| `.rxy(0.5, 0.5)`, `.rwh(1, 1)` | Üst bileşene oranla, 0 ile 1 arası. |
+| `.rx(0.5, -60)`, `.ry(1, -30)` | Oran ve piksel kaydırma birlikte. |
+| `.anchor(0.5, 0.5)` | Bileşenin hangi noktası konuma otursun: 0.5 ortası. |
+| `.tooltip("...")` | Üstüne gelince çıkan açıklama. |
+| `.visible(false)`, `.enabled(false)` | Gizler; görünür ama tıklanmaz yapar. |
+| `ui.column(4, 10)`, `ui.row(4)`, `ui.grid(4)` | İçindekileri dizen kutu; yeni kurucu döndürür. |
+| `ui.getCurrent()` | Kutunun kendisi; konumu ve boyutu ona verilir. |
+
+Renkler: renk kodları (bu dosyada). Tuş kodları: [tuş atama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+#### Handler iskeleti
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var son = String(ctx.getLast() || "");
+    var data = ctx.getData();
+
+    if (son === "kaydet") p.send("§aYazdığın: " + data.getString("ad"));
+}
+```
+
+Handler her etkileşimde çağrılır, yalnızca butonda değil: yazı kutusuna her harf yazıldığında da ([hata avı H8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Açık menüyü değiştirme
+
+| Çağrı | İş |
+| --- | --- |
+| `ctx.get("id")` | Bileşeni verir; yoksa `null`. |
+| `ctx.get("id").label("Yeni yazı")` | Yazısını değiştirir (etiket, buton, toggle). |
+| `ctx.sendToPlayer()` | Değişiklikleri yollar. Handler dışında, örneğin döngüde değiştirdiysen çağır. |
+| `ctx.getHotkey()` | `keybind` ile atanan tuşun eylem adı. |
+| `ctx.getContext()` | Sağ tık menüsünden seçilen eylem. |
+
+Kendini yenileyen menü: [çalışma İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+## Renk kodları
+
+Sayfa: kopya-kagidi/renk-kodlari.md
+
+#### Yazıda: § kodları
+
+`p.send`, `sendTitle`, `sendActionBar`, buton ve etiket yazıları `§` kodlarını tanır. Sağ sütun, aynı rengin arayüz çağrılarındaki sayı karşılığıdır.
+
+| Kod | Renk | Sayı |
+| --- | --- | --- |
+| `§0` | Siyah | `0x000000` |
+| `§1` | Koyu mavi | `0x0000aa` |
+| `§2` | Koyu yeşil | `0x00aa00` |
+| `§3` | Koyu turkuaz | `0x00aaaa` |
+| `§4` | Koyu kırmızı | `0xaa0000` |
+| `§5` | Mor | `0xaa00aa` |
+| `§6` | Altın | `0xffaa00` |
+| `§7` | Gri | `0xaaaaaa` |
+| `§8` | Koyu gri | `0x555555` |
+| `§9` | Mavi | `0x5555ff` |
+| `§a` | Yeşil | `0x55ff55` |
+| `§b` | Turkuaz | `0x55ffff` |
+| `§c` | Kırmızı | `0xff5555` |
+| `§d` | Pembe | `0xff55ff` |
+| `§e` | Sarı | `0xffff55` |
+| `§f` | Beyaz | `0xffffff` |
+
+#### Biçim kodları
+
+| Kod | Etki |
+| --- | --- |
+| `§l` | Kalın |
+| `§o` | Eğik |
+| `§n` | Altı çizili |
+| `§m` | Üstü çizili |
+| `§k` | Sürekli değişen karışık harfler |
+| `§r` | Rengi ve biçimi sıfırlar |
+
+- Renk kodu biçimi de sıfırlar. Önce renk, sonra biçim yazılır: `§c§lDİKKAT`. Tersi (`§l§c`) kalın yazmaz.
+- Alışılmış düzen: etiket gri (`§7`), değer beyaz ya da sarı, hata kırmızı (`§c`), başarı yeşil (`§a`).
+- Dosya kodlaması bozulursa `§` soru işaretine döner. Kodlamadan bağımsız yazım: `"§aMerhaba"`.
+
+#### Arayüzde: sayı renkleri
+
+| Nerede | Biçim | Örnek |
+| --- | --- | --- |
+| `etiket.color(...)`, `buton.background(...)` | `0xRRGGBB` | `0xffaa00` altın |
+| `g.rect`, `g.gradient`, `g.text` (grafik katmanı) | `0xAARRGGBB` | `0xff000000` opak siyah |
+| `liste.background(...)`, `etiket.background(...)` | `0xAARRGGBB` | `0x88000000` yarı saydam siyah |
+
+İlk bayt saydamlıktır: `ff` opak, `80` yarı saydam, `00` görünmez. Grafik katmanında saydamlık baytını unutursan çizim görünmez olur, çünkü `0x112233` değerinin saydamlık baytı sıfırdır. Renk karıştırma ve saydamlık ekleme yardımcıları: [renk yardımcıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+#### Komutta: renk adları
+
+`/title` ve `/tellraw` JSON'unda renk adla yazılır: `black`, `dark_blue`, `dark_green`, `dark_aqua`, `dark_red`, `dark_purple`, `gold`, `gray`, `dark_gray`, `blue`, `green`, `aqua`, `red`, `light_purple`, `yellow`, `white`. Sıra yukarıdaki tabloyla aynıdır.
+
+## Efekt adları (1.12.2)
+
+Sayfa: kopya-kagidi/efekt-adlari.md
+
+Adlar Minecraft 1.12.2'ye aittir. Yeni sürümlerin adları (ve internetteki çoğu liste) farklıdır; yanlış ad hata vermez, yalnızca efekt çıkmaz. Sayılar yüklenen scriptlerden ve efsane setlerinden alındı.
+
+#### Parçacıklar
+
+`mappet.getParticleType("ad")` ile alınır. Büyük ve küçük harf önemlidir; yanlış ad `null` verir.
+
+| Ad | Görüntü | Not |
+| --- | --- | --- |
+| `reddust` | Renkli toz | En çok kullanılan (15 script). Renk verme: [renkli toz](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) |
+| `portal` | Mor, içe akan noktalar | 8 script |
+| `cloud` | Beyaz bulut | 7 script |
+| `smoke`, `largesmoke` | Küçük ve büyük duman | 6 ve 5 script |
+| `crit`, `magicCrit` | Kritik vuruş yıldızları | `magicCrit` içinde büyük C |
+| `explode`, `largeexplode`, `hugeexplosion` | Patlama, küçükten büyüğe | Ses çıkarmaz |
+| `flame` | Küçük alev | |
+| `endRod` | Yavaş süzülen beyaz ışık | Büyük R |
+| `witchMagic`, `mobSpell` | Büyü kıvılcımı, iksir girdabı | |
+| `enchantmenttable` | Uçuşan büyü harfleri | Hepsi küçük harf |
+| `happyVillager`, `angryVillager` | Yeşil pırıltı, kızgın bulut | |
+| `heart`, `note` | Kalp, nota | |
+| `sweepAttack` | Kılıç savurma izi | |
+| `fireworksSpark`, `totem`, `dragonbreath` | Havai fişek kıvılcımı, totem, ejderha nefesi | |
+
+Çizme kalıpları: [parçacık temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt), [parçacık şekilleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+#### Sesler
+
+Ad `minecraft:` önekiyle yazılır. 1.12.2'de çoğul ve eski adlar geçerlidir: `endermen`, `note`, `enderdragon`.
+
+| Ad | Ne zaman |
+| --- | --- |
+| `entity.generic.explode` | Patlama. Arşivde en çok kullanılan ses (14 script). |
+| `entity.player.levelup` | Başarı, ödül, seviye atlama |
+| `entity.experience_orb.pickup` | Küçük onay, sayaç artışı |
+| `block.note.pling`, `block.note.bass` | Menü onayı, hata uyarısı |
+| `entity.villager.no`, `entity.villager.yes` | Reddetme, kabul |
+| `ui.button.click` | Menü tıklaması |
+| `entity.endermen.teleport` | Işınlanma, atılma |
+| `block.portal.ambient`, `block.portal.travel` | Uğultu, geçiş |
+| `entity.lightning.thunder` | Gök gürültüsü |
+| `entity.wither.spawn`, `entity.enderdragon.growl` | Büyük olay, tehdit |
+| `item.shield.block` | Darbeyi engelleme |
+| `block.anvil.land`, `block.glass.break` | Ağır çarpma, kırılma |
+| `entity.firework.launch`, `entity.firework.blast` | Fırlatma, patlama |
+
+Çalma yolları: [ses çalma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+
+#### İksir etkileri
+
+`mappet.getPotion("ad")` ile alınır; yanlış ad `null` verir.
+
+| Ad | Etki | Ad | Etki |
+| --- | --- | --- | --- |
+| `speed` | Hız | `slowness` | Yavaşlık |
+| `strength` | Güç | `weakness` | Zayıflık |
+| `jump_boost` | Zıplama | `levitation` | Havaya yükselme |
+| `regeneration` | Can yenileme | `poison` | Zehir |
+| `resistance` | Hasar direnci | `wither` | Soldurma |
+| `fire_resistance` | Ateş direnci | `blindness` | Körlük |
+| `night_vision` | Gece görüşü | `nausea` | Bulantı |
+| `invisibility` | Görünmezlik | `glowing` | Parlama |
+| `haste` | Kazma hızı | `mining_fatigue` | Kazma yorgunluğu |
+| `absorption` | Ek kalp | `hunger` | Açlık |
+| `water_breathing` | Suda nefes | `instant_health`, `instant_damage` | Anlık can, anlık hasar |
+
+- Efsane setlerinde en sık yazım hatası `strength` adındadır: `strenght` 42, `strentgh` 23 eşyada geçiyor ve o eşyalar güç vermiyor ([eşyalarda sık hatalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt)).
+- Komutta süre saniyedir, `applyPotion` çağrısında tick: `effect @s minecraft:speed 10 1` ile `p.applyPotion(mappet.getPotion("speed"), 200, 1, false)` aynı süreyi verir.
+- Seviye sıfırdan başlar: 0 birinci seviyedir.
+
+Ayrıntı: [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+
+## ES5 karşılıkları
+
+Sayfa: kopya-kagidi/es5-karsiliklari.md
+
+Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Sözdizimi
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
+| `(a) => a * 2` | `function (a) { return a * 2; }` |
+| `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
+| `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |
+| `var { x, y } = pos;` | `var x = pos.x, y = pos.y;` |
+| `for (var e of dizi)` | `for (var i = 0; i < dizi.length; i++)` |
+| `[...a, ...b]` | `a.concat(b)` |
+| `Math.max(...dizi)` | `Math.max.apply(null, dizi)` |
+| `{ ad, yas }` | `{ ad: ad, yas: yas }` |
+| `class Sayac { ... }` | Fonksiyon ve düz nesne |
+| `async`, `await`, `Promise`, `setTimeout` | `c.scheduleScript` |
+
+#### Dizgi
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `s.includes("a")` | `s.indexOf("a") !== -1` |
+| `s.startsWith("a")` | `s.indexOf("a") === 0` |
+| `s.endsWith(".js")` | `s.slice(-3) === ".js"` |
+| `s.repeat(3)` | `new Array(3 + 1).join(s)` |
+| `s.padStart(2, "0")` | `("0" + s).slice(-2)` |
+| `s.replaceAll("a", "b")` | `s.split("a").join("b")` |
+
+#### Dizi ve nesne
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `dizi.includes(x)` | `dizi.indexOf(x) !== -1` |
+| `dizi.find(f)` | `dizi.filter(f)[0]` |
+| `dizi.findIndex(f)` | `for` döngüsü |
+| `Array.from(javaListesi)` | `Java.from(javaListesi)` |
+| `Object.assign(a, b)` | `for (var k in b) a[k] = b[k];` |
+| `Object.values(o)` | `Object.keys(o).map(function (k) { return o[k]; })` |
+| `Object.entries(o)` | `Object.keys(o)` ile gezip `o[k]` okuma |
+| `new Map()`, `new Set()` | Düz nesne: `var m = {}; m[anahtar] = deger;` |
+
+#### Sayı
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `Math.sign(x)` | `x > 0 ? 1 : (x < 0 ? -1 : 0)` |
+| `Math.trunc(x)` | `x < 0 ? Math.ceil(x) : Math.floor(x)` |
+| `Math.hypot(a, b)` | `Math.sqrt(a * a + b * b)` |
+| `Number.isInteger(x)` | `Math.floor(x) === x` |
+| `Number.parseInt(s)` | `parseInt(s, 10)` |
+| `2 ** 3` | `Math.pow(2, 3)` |
+
+#### Var olanlar
+
+Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
+
+`console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
+
+Java listesi dizi değildir: uzunluğu ve sırayla okuma çalışır ama `filter`, `map`, `push` yoktur ([hata avı H7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Öteki kurallar: [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+## Komutlar
+
+Sayfa: kopya-kagidi/komutlar.md
+
+Scriptten `c.executeCommand("...")` ile, oyunda sohbetten yazılır. Köşeli parantez isteğe bağlı kısmı gösterir. Anlatımı: [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+
+#### Mappet komutları
+
+| Komut | İş |
+| --- | --- |
+| `/mp script exec <hedef> <script> [fonksiyon]` | Scripti hedef subject olacak biçimde çalıştırır. Deneme yaparken: `/mp script exec @s ad`. |
+| `/mp script eval <kod>` | Tek satır kodu hemen çalıştırır. |
+| `/mp state print <hedef>` | Hedefin bütün state'lerini listeler. |
+| `/mp state set <hedef> <ad> <değer>` | State yazar. |
+| `/mp state add <hedef> <ad> <sayı>`, `state sub ...` | Sayıya ekler, sayıdan çıkarır. |
+| `/mp state clear <hedef> [ad]` | State siler; `ad` içinde `*` kalıp olarak geçebilir. |
+| `/mp event trigger <hedef> <olay>` | Mappet olayını (event) başlatır. |
+| `/mp event stop <olay>` | Süren olayı durdurur. |
+| `/mp hud setup <hedef> <sahne>`, `/mp hud close <hedef> [sahne]` | HUD sahnesini açar, kapatır. |
+| `/mp npc summon <npc> [durum] [x] [y] [z]` | NPC çağırır. |
+| `/mp npc state <hedef> <durum>`, `/mp npc despawn <hedef>` | NPC'nin durumunu değiştirir, NPC'yi kaldırır. |
+| `/mp crafting open <oyuncu> <tablo>` | Üretim tablosunu açar. |
+| `/mp dialogue open <oyuncu> <diyalog>` | Diyalog açar. |
+| `/mp quest accept <oyuncu> <görev>`, `quest complete ...` | Görev verir, tamamlatır. |
+
+State komutlarında hedef olarak `~` yazılırsa sunucu state'i kastedilir. State'e bakmak hata ayıklamanın en kısa yoludur: script "kaydetmedi" sanılan değeri çoğu zaman başka adla yazmıştır.
+
+#### Oyun komutları (1.12.2 yazımı)
+
+| Komut | Not |
+| --- | --- |
+| `/effect <oyuncu> <etki> [saniye] [seviye] [true]` | Son `true` parçacıkları gizler. Kaldırma: `/effect <oyuncu> clear`. |
+| `/title <oyuncu> title <json>` | `subtitle` ve `actionbar` aynı biçimdedir. Süreler: `/title <oyuncu> times <giriş> <bekleme> <çıkış>`. |
+| `/particle <ad> <x> <y> <z> <dx> <dy> <dz> <hız> [adet] [force]` | `force` uzaktan da gösterir. |
+| `/playsound <ses> <kaynak> <oyuncu> [x] [y] [z] [ses] [perde]` | Kaynak zorunludur: `master`, `player`, `hostile`, `ambient`. |
+| `/tp <hedef> <x> <y> <z> [yaw] [pitch]` | `~` göreli konumdur. |
+| `/gamemode <mod> [oyuncu]` | 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici. |
+| `/execute <varlık> <x> <y> <z> <komut>` | Komutu o varlığın yerinden çalıştırır. Yeni sürümlerin `execute as ... run` yazımı 1.12.2'de yoktur. |
+| `/summon <varlık> [x] [y] [z] [nbt]` | Varlık çağırır. |
+| `/give <oyuncu> <eşya> [adet] [meta] [nbt]` | Eşya verir. |
+
+#### Seçiciler
+
+| Yazım | Kimi seçer |
+| --- | --- |
+| `@s` | Komutu çalıştıranı. `c.executeCommand` içinde olayın subject'i. |
+| `@p` | En yakın oyuncuyu. Kalabalıkta yanlış kişiyi seçebilir. |
+| `@a`, `@e` | Bütün oyuncuları, bütün varlıkları. |
+| `@a[r=10]` | 10 blok içindeki oyuncuları. |
+| `@e[type=zombie,r=8,c=1]` | 8 blok içindeki en yakın bir zombiyi. |
+| `@a[m=0]`, `@e[tag=hedef]`, `@a[name=Ali]` | Oyun moduna, etikete, ada göre. |
+
+Efsane setlerinin eşyalarında `@s` 6.940, `@p` 3.983 kez geçiyor. Eşyayı kullananı hedeflemek için doğrusu `@s` yazmaktır; `@p` iki oyuncu yan yanayken ötekini seçebilir ([eşyalarda sık hatalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt)).
+
+Bu wiki'nin anlattığı Mappet sürümünde yetki ve sunucu yönetimi komutları (`op`, `ban`, `stop` gibi) scriptten çalışmaz: [güvenlik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md).
+
+## Hazır küçük fonksiyonlar
+
+Sayfa: kopya-kagidi/hazir-fonksiyonlar.md
+
+Hemen her scriptte yeniden yazılan küçük işler. Hepsi ES5'tir ve birbirinden bağımsızdır (yalnızca `cubuk`, `sinirla` fonksiyonunu kullanır); gerekeni scriptinin başına kopyala. Birçok scriptte lazımsa ortak kütüphaneye koy: [çalışma İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+#### Sayı
+
+```javascript
+// Sayıyı alt ve üst sınırın arasına sıkıştırır
+function sinirla(n, alt, ust)
+{
+    return Math.max(alt, Math.min(ust, n));
+}
+
+// alt ve ust dahil rastgele tam sayı
+function rastgele(alt, ust)
+{
+    return alt + Math.floor(Math.random() * (ust - alt + 1));
+}
+
+// Diziden rastgele bir eleman
+function sec(dizi)
+{
+    return dizi[Math.floor(Math.random() * dizi.length)];
+}
+```
+
+#### Yazı
+
+```javascript
+// 125000 milisaniye -> "2:05"
+function sureYaz(ms)
+{
+    var sn = Math.max(0, Math.ceil(ms / 1000));
+    var dk = Math.floor(sn / 60);
+
+    sn = sn % 60;
+
+    return dk + ":" + (sn < 10 ? "0" : "") + sn;
+}
+
+// 1234567.8 -> "1.234.567"
+function binlik(n)
+{
+    return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// cubuk(0.6, 10) -> altısı yeşil, dördü gri on çizgi
+function cubuk(oran, uzunluk)
+{
+    var dolu = Math.round(sinirla(oran, 0, 1) * uzunluk);
+
+    return "§a" + new Array(dolu + 1).join("|") + "§8" + new Array(uzunluk - dolu + 1).join("|");
+}
+```
+
+#### Konum
+
+```javascript
+// İki konum arasındaki uzaklık (blok)
+function mesafe(a, b)
+{
+    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// Oyuncunun göz hizasından, baktığı yönde d blok ilerideki nokta
+function onundeki(p, d)
+{
+    var pos = p.getPosition(), yon = p.getLook();
+
+    return { x: pos.x + yon.x * d, y: pos.y + p.getEyeHeight() + yon.y * d, z: pos.z + yon.z * d };
+}
+
+// Konumun içinde durduğu blok; eksi koordinatta da doğru
+function blokKonumu(pos)
+{
+    return { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) };
+}
+```
+
+`Math.floor` yerine `Math.round` ya da `parseInt` kullanılınca eksi koordinatlarda bir blok kayar: [hata avı H11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Liste ve oyuncu
+
+```javascript
+// Java listesini de JavaScript dizisini de gezer
+function herBiri(liste, f)
+{
+    var java = (typeof liste.size === "function");
+    var n = java ? liste.size() : liste.length;
+
+    for (var i = 0; i < n; i++) f(java ? liste.get(i) : liste[i], i);
+}
+
+// Çevrimiçi oyuncuyu adıyla bulur; yoksa null
+function oyuncuBul(c, ad)
+{
+    var o = c.getServer().getPlayer(ad);
+
+    return (o && o.isPlayer()) ? o : null;
+}
+```
+
+Zamanlanan çağrıda oyuncuyu nesnesiyle değil adıyla taşımanın nedeni: [hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Hata
+
+```javascript
+// f'yi çalıştırır; hata çıkarsa günlüğe yazar ve null döndürür
+function guvenli(ad, f)
+{
+    try
+    {
+        return f();
+    }
+    catch (err)
+    {
+        mappet.getLogger().error(ad + ": " + err);
+
+        return null;
+    }
+}
+```
+
+Kullanımı: `guvenli("market", function () { satinAl(c, p); });`. Döngü fonksiyonunun gövdesini böyle sararsan tek hata döngüyü öldürmez. Ayrıntı: [hata yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [savunmacı çağrı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+## En çok kullanılan çağrılar
+
+Sayfa: kopya-kagidi/en-cok-kullanilanlar.md
+
+Yüklenen 198 scriptte hangi API çağrısının kaç scriptte geçtiği sayıldı. Liste "önce neyi öğrenmeliyim" sorusunun cevabıdır: üstteki dokuz çağrıyı bilen, scriptlerin çoğunu okuyabilir.
+
+#### Hemen her scriptte
+
+| Çağrı | Script | Ne verir |
+| --- | --- | --- |
+| `c.getSubject()` | 173 | Olayı tetikleyen varlık |
+| `getPosition()` | 159 | Konum: `.x`, `.y`, `.z` |
+| `getName()` | 144 | Ad |
+| `isPlayer()` | 138 | Varlık oyuncu mu |
+| `p.send(...)` | 136 | Sohbete mesaj |
+| `c.scheduleScript(...)` | 136 | Gecikmeli çağrı, döngü |
+| `c.getWorld()` | 132 | Dünya: blok, parçacık, ses, varlık arama |
+| `getStates()` | 127 | Kalıcı kayıt |
+| `c.getServer()` | 126 | Bütün oyuncular, sunucu state'i |
+
+#### Scriptlerin yarısında
+
+| Çağrı | Script | Konu |
+| --- | --- | --- |
+| `getPlayer(...)` | 105 | Oyuncuyu bulma |
+| `setNumber`, `getNumber` | 104, 102 | State (bu dosyada) |
+| `playSound(...)` | 97 | [Ses](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt) |
+| `getString`, `setString` | 86, 74 | State ve arayüz verisi |
+| `mappet.createUI`, `openUI` | 86, 85 | Arayüz (bu dosyada) |
+| `getUIContext()`, `getLast()` | 84, 82 | Handler |
+| `.id(...)`, `.wh(...)` | 84, 85 | Bileşen adı ve boyutu |
+
+#### Üçte birinde
+
+| Çağrı | Script | Konu |
+| --- | --- | --- |
+| `getEntities(...)` | 77 | [Yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) |
+| `spawnParticles`, `getParticleType` | 76, 75 | [Parçacık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt) |
+| `c.executeCommand(...)` | 73 | Komut (bu dosyada) |
+| `closeUI()`, `isClosed()` | 69, 65 | Menüyü kapatma, kapandığını anlama |
+| `rect(...)` | 65 | [Grafik katmanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt) |
+| `c.getValue(...)` | 60 | [Tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) |
+| `getBlock(...)` | 56 | [Blok okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt) |
+| `sendActionBar(...)` | 45 | Aksiyon çubuğu |
+
+En çok yazılan çağrı `rect`: 65 scriptte 1.168 kez geçiyor, yani özel çizimli bir panelin kodunda ortalama 18 `rect` satırı var. Çizimi sarmalayan kısa yardımcılar yazmak bu yüzden karşılığını verir ([renk yardımcıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)).
+
+#### Komutla yapılan, API'de karşılığı olan işler
+
+Scriptlerde 297 `executeCommand` çağrısı var. En sık çalıştırılan komutların çoğu doğrudan API ile yapılabilir. Yanlış yazılmış komut sessizce başarısız olur; API çağrısında yanlış ad çoğu zaman hata verir ve fark edilir.
+
+| Komut | Kaç kez | API karşılığı |
+| --- | --- | --- |
+| `effect` | 92 | `e.applyPotion(mappet.getPotion("ad"), tick, seviye, false)` |
+| `title` | 35 | `p.sendTitle`, `p.sendSubtitle`, `p.sendActionBar` |
+| `particle` | 22 | `dunya.spawnParticles(...)` |
+| `gamemode` | 19 | `p.setGameMode(n)` |
+| `playsound` | 14 | `dunya.playSound(...)`, `p.playSound(...)` |
+| `tp` | 11 | `e.setPosition(x, y, z)` |
+
+Komut yine de yerindedir: seçiciyle birçok oyuncuya tek satırda etki vermek (`@a[r=10]`) ve Mappet'in kendi `/mp` komutları için.
+
+#### Efsane setlerinin eşyalarında
+
+110 setteki 9.750 scriptli eşyada en çok çalıştırılan komutlar: `effect` 4.409, `mp` 3.829 (çoğu `crafting open` 2.354 ve `hud close` 501), `playsound` 588, `tp` 438, `execute` 384. Eşyaların nasıl kurulduğu: [scriptli eşyalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).

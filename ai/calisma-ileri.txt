@@ -1,0 +1,794 @@
+# Mappet çalışmaları: İleri
+
+> MAPPET ULTIMATE WIKI içindeki "İleri" çalışmalarının hepsi tek dosyada (6 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Tek bir yetenek değil, bir sistemin parçası olan çalışmalar: ortak kütüphane, veriyle yönetilen kurallar, canlı arayüz, çok nesneyi yöneten tek döngü, NPC yaşam döngüsü ve kayıt biçimini değiştirme. Her biri 45 ile 55 dakika sürer.
+
+Buradaki çözümlerde asıl öğrenilecek şey kodun kendisi değil, verilen kararlardır; "Neden böyle" bölümlerini atlama. [Orta düzey çalışmaları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt) bitirmiş olman beklenir.
+
+## Bu paketteki sayfalar
+
+- İ1. Enerji sistemi ve kütüphane scripti: Döngüsüz dolan kaynak, harcama fonksiyonu, yardımcıları kütüphane olarak paylaşma
+- İ2. Bağışıklık ve süre tablosu: Kuralları koda değil veriye yazma, yetenek ve gruba göre süre, eşyadan ayar gönderme
+- İ3. Canlı güncellenen menü: kronometre: Menü açıkken dönen döngü, handler dışında gönderme, çift döngüyü jetonla önleme
+- İ4. Tek döngü, çok bölge: Bütün etkin bölgeleri yöneten tek döngü, nabız damgasıyla yeniden başlatma, hataya dayanma
+- İ5. Nöbetçi NPC: NPC çağırma ve kimliğini saklama, sahibini izletme, saldırana yöneltme, ömür döngüsü ve temizlik
+- İ6. Kayıt biçimini değiştirme: veri göçü: Eski anahtarlardan yeni JSON profile geçiş, eksik alanı tamamlama, bozuk kaydı yedekleme
+
+---
+
+## Çalışma İ1: Enerji sistemi ve kütüphane scripti
+
+Sayfa: calismalar/ileri/enerji-sistemi.md
+
+**Düzey:** ileri · **Süre:** 45 dk · **Önce oku:** [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [scriptten script çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt)
+
+#### Görev
+
+Bütün yeteneklerin ortak kullanacağı bir enerji sistemi yaz:
+
+- Enerji en çok 100, saniyede 5 dolar. Hiç harcamamış oyuncu dolu başlar.
+- Dolum için döngü çalışmasın: sunucuda 50 oyuncu varken 50 döngü dönmemeli.
+- `enerjiHarca(p, miktar)`: yetiyorsa düşer ve `true` döner; yetmiyorsa uyarır ve `false` döner.
+- `enerjiGoster(p)`: aksiyon çubuğuna 20 çizgilik bir çubuk çizer.
+- Fonksiyonlar ayrı bir scriptte dursun ve başka scriptler onları doğrudan çağırabilsin.
+
+#### İpuçları
+
+- Enerjiyi sürekli güncelleme. İki şey sakla: son yazılan değer ve yazıldığı an. Şimdiki enerji bu ikisinden hesaplanır.
+- [B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)'teki bekleme süresi bu fikrin en yalın halidir: orada da sayaç yok, yalnızca zaman damgası var.
+
+#### Çözüm
+
+Kütüphane scripti, `enerji.js`:
+
+```javascript
+var ENERJI_MAX = 100, ENERJI_DOLUM = 5;      // saniyede 5
+
+function enerjiOku(p)
+{
+    var st = p.getStates();
+
+    if (!st.has("enerji_an")) return ENERJI_MAX;          // hiç harcamamış: dolu
+
+    var saniye = Math.max(0, (Date.now() - st.getNumber("enerji_an")) / 1000);
+
+    return Math.min(ENERJI_MAX, st.getNumber("enerji_deger") + saniye * ENERJI_DOLUM);
+}
+
+function enerjiYaz(p, deger)
+{
+    var st = p.getStates();
+
+    st.setNumber("enerji_deger", Math.max(0, Math.min(ENERJI_MAX, deger)));
+    st.setNumber("enerji_an", Date.now());
+}
+
+function enerjiHarca(p, miktar)
+{
+    var eldeki = enerjiOku(p);
+
+    if (eldeki < miktar)
+    {
+        p.sendActionBar("§cEnerji yetmiyor: §f" + Math.floor(eldeki) + " / " + miktar);
+
+        return false;
+    }
+
+    enerjiYaz(p, eldeki - miktar);
+    enerjiGoster(p);
+
+    return true;
+}
+
+function enerjiGoster(p)
+{
+    var e = Math.floor(enerjiOku(p)), dolu = Math.round(e / ENERJI_MAX * 20), cubuk = "";
+
+    for (var i = 0; i < 20; i++) cubuk += (i < dolu ? "§b" : "§8") + "|";
+
+    p.sendActionBar("§7Enerji " + cubuk + " §f" + e);
+}
+```
+
+Kullanan script, `atilma.js`:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+    if (!enerjiHarca(p, 30)) return;
+
+    var bakis = p.getLook();
+
+    p.setMotion(bakis.x * 1.8, 0.25, bakis.z * 1.8);
+}
+```
+
+`atilma.js.json` içinde kütüphane adı yazılır (panelde: scriptin ayarlarındaki kütüphane listesi):
+
+```
+{
+    "GlobalLibrary": 0b,
+    "Unique": 1b,
+    "Libraries": [
+        "enerji.js"
+    ]
+}
+```
+
+#### Neden böyle
+
+- Dolum bir hesap, bir süreç değil. Oyuncu bir saat hiçbir şey yapmasa da tek satır çalışmaz; baktığı an `değer + geçen saniye × 5` hesaplanır ve 100'de kesilir. Çevrimdışıyken de "dolmuş" olur.
+- Yazma her zaman iki anahtarı birlikte günceller. Değeri yazıp anı yazmayı unutursan, eski andan bugüne geçen süre yeni değerin üstüne eklenir ve enerji bir anda dolar.
+- `Math.max(0, ...)` sunucu saati geri alınırsa negatif süreyle enerjinin eksilmesini önler.
+- Kütüphanenin kodu, kullanan scriptin başına eklenir. İki sonucu var: fonksiyonlar doğrudan çağrılır, ve adlar ortak bir alana düşer. Bu yüzden sabitler `ENERJI_` önekiyle başlıyor ve kütüphanede `main` yok.
+- Her yetenek kendi maliyetini bilir, enerjiyi nasıl hesaplayacağını bilmez. Dolum hızını değiştirmek tek dosyada tek sayıdır.
+
+#### Kendini sına
+
+1. Dolum hızını oyuncuya göre değiştir: state'te `enerji_hiz` varsa onu kullan. Hız değiştiği an ne yapmak gerekir? İpucu: önce eski hızla hesapla ve yaz.
+2. Enerji 20'nin altına düşünce dolum iki katına çıksın. Bu artık tek bir çarpma değildir; iki parçalı hesap yaz.
+3. Çubuğu sürekli görünür yap. Döngü kurmadan olur mu? Eşyanın `OnHolderTick` tetikleyicisine bak: [tutma tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+4. Kütüphaneyi `GlobalLibrary` yaparsan ne kazanır, ne kaybedersin? Cevabı [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) tarifinden çıkar.
+
+Kaynak scriptler: `sdaw.js`, `KafaEyByPolat.js`, [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
+
+---
+
+## Çalışma İ2: Bağışıklık ve süre tablosu
+
+Sayfa: calismalar/ileri/bagisiklik-tablosu.md
+
+**Düzey:** ileri · **Süre:** 45 dk · **Önce oku:** [scripti eşyaya bağlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt), [bölge tablosu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt) · **Önceki:** [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Görev
+
+Sunucu kuralları şuna benzer satırlarla doludur: "dondurma şu gruba işlemez", "körlük bu gruba yarı süre işler". Bunları `if` zinciriyle yazmak yerine tabloya dök:
+
+- Üç yetenek olsun: `dondur`, `kor`, `yavaslat`. Her birinin herkes için geçerli bir süresi ve gruba özel istisnaları olsun. Süre 0 ise hedef bağışıktır.
+- Hedefin grubu state'teki `grup` dizgisidir.
+- Tek script üç eşyaya da bağlansın; hangi yeteneğin çalışacağını eşya söylesin.
+- Yeni grup ya da yeni süre eklemek kod değiştirmeyi gerektirmesin, yalnızca tabloya satır eklensin.
+
+#### İpuçları
+
+- Script bloğunun "özel veri" alanına `{yetenek:"dondur"}` yazarsan script bunu `c.getValue("yetenek")` ile okur.
+- İki tablo kur: biri süreler (veri), biri etkiler (fonksiyon). İkisinin anahtarı yetenek adı olsun.
+- Tabloda "herkes" için `"*"` anahtarını kullan; grup satırı yoksa ona düş.
+
+#### Çözüm
+
+```javascript
+var SURELER = {
+    dondur:   { "*": 100, muhafiz: 40, usta: 0 },
+    kor:      { "*": 200, golge: 0 },
+    yavaslat: { "*": 300 }
+};
+
+var ETKILER = {
+    dondur: function (c, hedef, sure)
+    {
+        var hp = hedef.getPosition(), ad = String(hedef.getName()), bitis = Date.now() + sure * 50;
+
+        hedef.lockPosition(hp.x, hp.y, hp.z);
+        hedef.getStates().setNumber("don_bitis", bitis);
+        c.scheduleScript(sure, function (e) { coz(e, ad, bitis); });
+    },
+    kor: function (c, hedef, sure) { hedef.applyPotion(mappet.getPotion("blindness"), sure, 0, false); },
+    yavaslat: function (c, hedef, sure) { hedef.applyPotion(mappet.getPotion("slowness"), sure, 2, false); }
+};
+
+function etkiSuresi(yetenek, hedef)
+{
+    var satir = SURELER[yetenek];
+
+    if (!satir) return 0;
+
+    var grup = String(hedef.getStates().getString("grup"));
+
+    return satir.hasOwnProperty(grup) ? satir[grup] : satir["*"];
+}
+```
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var yetenek = String(c.getValue("yetenek") || "");
+
+    if (!SURELER[yetenek] || !ETKILER[yetenek])
+    {
+        p.send("§cEşya ayarı eksik ya da yanlış: yetenek = \"" + yetenek + "\"");
+
+        return;
+    }
+
+    var hedef = bakilanOyuncu(p);
+
+    if (!hedef) { p.sendActionBar("§7Bir oyuncuya bakmıyorsun."); return; }
+
+    var sure = etkiSuresi(yetenek, hedef);
+
+    if (sure <= 0) { p.sendActionBar("§7" + hedef.getName() + " bundan etkilenmiyor."); return; }
+
+    ETKILER[yetenek](c, hedef, sure);
+    p.sendActionBar("§a" + yetenek + ": " + hedef.getName() + " §7(" + (sure / 20) + " sn)");
+}
+```
+
+İki yardımcı [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'den aynen gelir:
+
+```javascript
+function bakilanOyuncu(p)
+{
+    var isin = p.rayTrace(20);
+
+    if (!isin || !isin.isEntity()) return null;
+
+    var e = isin.getEntity();
+
+    return (e && e.isPlayer() && !e.isSame(p)) ? e : null;
+}
+
+function coz(c, ad, bitis)
+{
+    var hedef = c.getServer().getPlayer(ad);
+
+    if (!hedef || hedef.getStates().getNumber("don_bitis") !== bitis) return;
+
+    hedef.getStates().reset("don_bitis");
+    hedef.unlockPosition();
+}
+```
+
+#### Neden böyle
+
+- Kural değişikliği artık veri değişikliği: "muhafızlar 2 saniye donar" tek bir sayıdır. Kuralları yazan kişi ile kodu yazan kişi aynı olmak zorunda değildir.
+- `hasOwnProperty` kullanılıyor, `satir[grup] || satir["*"]` değil. İkincisi 0'ı "yok" sayar ve bağışık grubu varsayılan süreyle cezalandırır. Bu, tabloyla çalışırken en sık yapılan hatadır.
+- `main` hiçbir yeteneği adıyla anmıyor. Dördüncü yeteneği eklemek iki tabloya birer satırdır; `main` değişmez.
+- Bilinmeyen yetenek adı sessizce geçilmiyor, oyuncuya yazılıyor. Eşyada özel veriyi yazmayı unutmak ya da yanlış yazmak kolaydır; hata kendini göstermeli.
+- Özel veri sayesinde üç eşya tek scripti paylaşır. Arşivdeki 500 script bloğunun hiçbirinde bu alan kullanılmamış; benzer yetenekler ayrı dosyalara yazılmış (`voidlarhasar.js`, `voidlarbayilt.js`).
+
+#### Bağlama
+
+Her eşyanın üç sağ tık tetikleyicisine aynı script bloğu, özel veri alanı farklı: `{yetenek:"dondur"}`, `{yetenek:"kor"}`, `{yetenek:"yavaslat"}`.
+
+#### Kendini sına
+
+1. Tabloya menzil ekle: süre yerine `{ sure: 100, menzil: 12 }`. `etkiSuresi` yerine satırın tamamını döndüren `etkiAyari` yaz.
+2. Kullananın grubu da hesaba girsin: aynı gruptakiler birbirini etkilemesin.
+3. Tabloyu koddan çıkar: sunucu state'inde JSON olarak dursun ve yönetici bir menüden değiştirsin. Okurken bozuk veriye karşı ne yaparsın? Bkz. [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt).
+4. Bir oyuncunun grubunu değiştiren yönetici komutu yaz. Kimin kullanabileceğini nasıl sınarsın? Bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Kaynak scriptler: [`DeicideFreeze.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md), `voidlarbayilt.js`, `SwapGoz.js`
+
+---
+
+## Çalışma İ3: Canlı güncellenen menü: kronometre
+
+Sayfa: calismalar/ileri/canli-menu.md
+
+**Düzey:** ileri · **Süre:** 50 dk · **Önce oku:** [canlı güncelleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt), [gerçek zamanlı döngü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt), [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)
+
+#### Görev
+
+Ekranda kendi kendine ilerleyen bir kronometre menüsü yap:
+
+- "Başlat/Durdur" ve "Sıfırla" butonları, onda bir saniye duyarlıkla süre yazısı, 10 saniyede bir dolan çubuk.
+- Süre, oyuncu hiçbir şeye basmadan da ekranda aksın.
+- Menü kapanınca döngü dursun. Menü kapalıyken kronometre saymaya devam etsin; yeniden açıldığında doğru süre görünsün.
+- Menü art arda iki kez açılırsa iki döngü dönmesin.
+
+#### İpuçları
+
+- Süreyi tick sayarak ölçme. Başlangıç anını sakla; geçen süre `Date.now() - başlangıç`.
+- Durdurunca o ana kadarki süreyi "birikmiş" olarak yaz; yeniden başlatınca yeni bir başlangıç anı al.
+- `handler` içinde yapılan değişiklik kendiliğinden gönderilir. Döngüden yapılan değişiklik için `ctx.sendToPlayer()` gerekir.
+
+#### Çözüm
+
+```javascript
+var ARALIK = 2;
+
+function oku(ad)
+{
+    var ham = mappet.get("kron." + ad);
+
+    if (ham) { try { return JSON.parse(String(ham)); } catch (e) {} }
+
+    return { calisiyor: false, baslangic: 0, birikmis: 0, jeton: 0 };
+}
+
+function yaz(ad, d) { mappet.set("kron." + ad, JSON.stringify(d)); }
+
+function gecen(d) { return d.birikmis + (d.calisiyor ? Date.now() - d.baslangic : 0); }
+
+function ciz(yazi, cubuk, d)
+{
+    var ms = gecen(d);
+
+    yazi.label((Math.floor(ms / 100) / 10).toFixed(1) + " sn");
+    cubuk.removeAll();
+    cubuk.rect(0, 0, 120, 6, 0xff222222);
+    cubuk.rect(0, 0, Math.floor(ms % 10000 / 10000 * 120), 6, 0xff55ccff);
+}
+```
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var ad = String(p.getName()), d = oku(ad);
+    var ui = mappet.createUI(c, "handler").background().paused(false);
+    var yazi = ui.label("").id("sure").rx(0.5, -60).ry(0.5, -40).wh(120, 20).labelAnchor(0.5, 0.5);
+    var cubuk = ui.graphics().id("cubuk").rx(0.5, -60).ry(0.5, -16).wh(120, 6);
+
+    ciz(yazi, cubuk, d);
+    ui.button(d.calisiyor ? "Durdur" : "Başlat").id("basdur").rx(0.5, -60).ry(0.5, 0).wh(58, 20);
+    ui.button("Sıfırla").id("sifir").rx(0.5, 2).ry(0.5, 0).wh(58, 20);
+    p.openUI(ui, true);
+
+    d.jeton += 1;                          // önceki açılışın döngüsünü geçersiz kıl
+    yaz(ad, d);
+    dongu(c, ad, d.jeton);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var ad = String(p.getName()), d = oku(ad), son = String(ctx.getLast());
+
+    if (son === "basdur")
+    {
+        if (d.calisiyor) { d.birikmis = gecen(d); d.calisiyor = false; }
+        else { d.baslangic = Date.now(); d.calisiyor = true; }
+
+        ctx.get("basdur").label(d.calisiyor ? "Durdur" : "Başlat");
+    }
+    else if (son === "sifir") { d.birikmis = 0; d.baslangic = Date.now(); }
+    else return;
+
+    yaz(ad, d);
+    ciz(ctx.get("sure"), ctx.get("cubuk"), d);       // handler bitince kendiliğinden gider
+}
+```
+
+```javascript
+function dongu(c, ad, jeton)
+{
+    var p = c.getServer().getPlayer(ad);
+    var ctx = p ? p.getUIContext() : null;
+
+    if (!ctx || ctx.isClosed()) return;              // menü kapandı: döngü biter
+
+    var d = oku(ad);
+    var yazi = ctx.get("sure");
+
+    if (d.jeton !== jeton || !yazi) return;          // yeniden açılmış ya da başka bir menü açık
+
+    if (d.calisiyor)
+    {
+        ciz(yazi, ctx.get("cubuk"), d);
+        ctx.sendToPlayer();
+    }
+
+    c.scheduleScript(ARALIK, function (e) { dongu(e, ad, jeton); });
+}
+```
+
+#### Neden böyle
+
+- Kronometrenin durumu ile ekranı ayrı. Durum üç sayıdır ve [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) durur; döngü yalnızca ekranı tazeler. Menü kapalıyken döngü yoktur ama `Date.now() - baslangic` büyümeye devam eder.
+- `ciz` hem kurulurken hem güncellenirken kullanılıyor: kurucudan dönen bileşen ile `ctx.get` ile alınan bileşen aynı yöntemleri taşır. Menü ilk karede doğru süreyle açılır.
+- Jeton çift döngüyü önler. Her açılış sayıyı artırır; eski döngü bir sonraki turunda sayının değiştiğini görür ve çıkar. Jeton olmasaydı her yeniden açılış bir döngü daha eklerdi.
+- `!yazi` denetimi, oyuncunun bu menüyü kapatıp iki tick içinde başka bir menü açtığı durumu yakalar: bağlam açıktır ama `sure` kimlikli bileşen yoktur.
+- `paused(false)` tek oyunculu dünyada gerekir: onsuz menü açıkken oyun durur ve zamanlanan döngü çalışmaz.
+- Kronometre dururken döngü dönmeye devam eder ama paket göndermez. Değişmeyen ekranı yeniden göndermek boşa ağ yüküdür.
+
+#### Kendini sına
+
+1. "Tur" butonu ekle: basıldığı andaki süre bir listeye yazılsın ve son beş tur ekranda görünsün.
+2. Kronometreyi geri sayıma çevir: 60 saniyeden başlasın, sıfıra varınca ses çalsın ve dursun. Menü kapalıyken sıfıra varırsa ses ne zaman çalar?
+3. Durumu geçici bellekten state'e taşı. Ne değişir, sunucu yeniden başlayınca hangisi nasıl davranır?
+4. Döngü dururken hiç dönmesin: "Durdur"a basınca bitsin, "Başlat"a basınca yeniden kurulsun. Jetonu nerede artırman gerekir?
+
+Kaynak scriptler: `Tetris.js`, `2048.js`, `sdaw.js`
+
+---
+
+## Çalışma İ4: Tek döngü, çok bölge
+
+Sayfa: calismalar/ileri/tek-dongu.md
+
+**Düzey:** ileri · **Süre:** 50 dk · **Önce oku:** [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)
+
+#### Görev
+
+Oyuncuların yere bıraktığı şifa bölgeleri yaz:
+
+- Her bölge 4 blok yarıçaplıdır ve 15 saniye yaşar; içindeki oyunculara yarım saniyede 1 can verir ve kenarında parçacık halkası gösterir.
+- Aynı anda en çok 20 bölge olabilir.
+- Kaç bölge olursa olsun sunucuda tek bir döngü dönsün.
+- Son bölge bitince döngü dursun; yeni bölge kurulunca yeniden başlasın.
+- Bir bölgede hata çıkarsa diğerleri çalışmaya devam etsin; döngü ölürse bir sonraki kullanımda dirilsin.
+
+#### İpuçları
+
+- Bölge listesi kimsenin malı değil, sunucunundur: [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) tek anahtarda dursun.
+- "Döngü çalışıyor mu" sorusunu bayrakla değil nabızla cevapla: döngü her turda zaman damgası bıraksın.
+- Zaman damgası için `getTotalTime()` kullan; bölgenin bitişi için `Date.now()` yeterlidir.
+
+#### Çözüm
+
+```javascript
+var LISTE = "sifa.bolgeler", NABIZ = "sifa.nabiz", ARALIK = 10, EN_COK = 20;
+
+function bolgeler()
+{
+    var ham = mappet.get(LISTE);
+
+    if (!ham) return [];
+
+    try { return JSON.parse(String(ham)); }
+    catch (e) { return []; }
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var liste = bolgeler(), pos = p.getPosition();
+
+    if (liste.length >= EN_COK) { p.sendActionBar("§cÇok fazla bölge var, biraz bekle."); return; }
+
+    liste.push({ x: pos.x, y: pos.y, z: pos.z, r: 4, bitis: Date.now() + 15000 });
+    mappet.set(LISTE, JSON.stringify(liste));
+
+    donguyuSagla(c);
+}
+
+function donguyuSagla(c)
+{
+    var simdi = Number(c.getWorld().getTotalTime());
+    var nabiz = Number(mappet.get(NABIZ) || 0);
+
+    if (nabiz > 0 && simdi - nabiz <= ARALIK * 2) return;      // döngü yaşıyor
+
+    mappet.set(NABIZ, simdi);
+    c.scheduleScript(1, function (e) { tur(e); });
+}
+```
+
+```javascript
+function tur(c)
+{
+    var w = c.getWorld(), liste = bolgeler(), kalan = [], simdi = Date.now();
+
+    mappet.set(NABIZ, Number(w.getTotalTime()));
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        if (liste[i].bitis <= simdi) continue;
+
+        kalan.push(liste[i]);
+
+        try { bolgeIsle(w, liste[i]); }
+        catch (e) { mappet.getLogger().error("sifa bolgesi: " + e); }
+    }
+
+    mappet.set(LISTE, JSON.stringify(kalan));
+
+    if (kalan.length === 0) { mappet.set(NABIZ, 0); return; }
+
+    c.scheduleScript(ARALIK, function (e) { tur(e); });
+}
+
+function bolgeIsle(w, b)
+{
+    var tip = mappet.getParticleType("happyVillager");
+
+    for (var i = 0; i < 16; i++)
+    {
+        var aci = i / 16 * Math.PI * 2;
+
+        w.spawnParticles(tip, false, b.x + Math.cos(aci) * b.r, b.y + 0.1, b.z + Math.sin(aci) * b.r, 1, 0, 0, 0, 0);
+    }
+
+    var icindekiler = w.getEntities(b.x, b.y, b.z, b.r);
+
+    for (var k = 0; k < icindekiler.size(); k++)
+    {
+        var e = icindekiler.get(k);
+
+        if (e.isPlayer() && e.getHp() > 0 && e.getHp() < e.getMaxHp()) e.setHp(Math.min(e.getMaxHp(), e.getHp() + 1));
+    }
+}
+```
+
+#### Neden böyle
+
+- Bölge bir kayıttır, bir süreç değil. Kurmak listeye satır eklemektir; bitirmek satırı listeden düşmektir. İşi yapan tek döngü, o an listede ne varsa onu gezer.
+- Döngü hiçbir oyuncuya bağlı değil: `tur` özneye hiç bakmaz. Bölgeyi kuran oyuncu çıksa da döngü döner. Zamanlanan fonksiyonlar özne çıkınca iptal olmaz; yalnızca `getSubject()` geçersizleşir.
+- `donguyuSagla` her kurulumda çağrılır ve çoğu zaman hiçbir şey yapmaz. Nabız iki turdan eskiyse döngü ölmüştür ve yenisi kurulur; tazeyse dokunulmaz. Sonuç: en çok bir döngü, en az bir döngü.
+
+- Her bölge kendi `try` bloğunda. Bir bölgede hata çıkarsa kaydı düşülür, diğerleri ve yeniden zamanlama etkilenmez. `try` döngünün tamamını sarsaydı tek hata bütün bölgeleri o tur için atlatırdı.
+- Liste boşalınca nabız 0 yazılır ve yeniden zamanlanmaz. Boşta dönen döngü yoktur.
+- Süresi dolan bölge için ayrı bir temizlik yok: `kalan` listesine alınmaması yeter.
+
+#### Kendini sına
+
+1. Bölgeye sahip ekle: `sahip` alanına kuranın adını yaz ve oyuncu başına en çok 2 bölgeye izin ver.
+2. Sunucu yeniden başlatılırsa bölgelere ne olur? Liste state'te dursaydı ne olurdu, nabız neden yine de geçici bellekte kalmalıydı?
+3. Bölgeye boyut ekle. `tur` içindeki `c.getWorld()` hangi dünyadır? Başka boyuttaki bölge için ne yapmak gerekir?
+4. 20 bölge ve 50 oyuncu varken her turda kaç `getEntities` çağrısı yapılıyor? Tersini dene: oyuncuları bir kez gez, her oyuncu için bölgelere uzaklık hesapla. Hangisi ne zaman daha ucuzdur?
+
+Kaynak scriptler: `knullarmy.js`, `zamantasi.js`, `cekim_kuyusu.js`
+
+---
+
+## Çalışma İ5: Nöbetçi NPC
+
+Sayfa: calismalar/ileri/npc-nobetci.md
+
+**Düzey:** ileri · **Süre:** 55 dk · **Önce oku:** [NPC çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt), [NPC davranışı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt), [hasarı yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt)
+
+#### Görev
+
+Oyuncuyu koruyan tek bir nöbetçi yaz. Önce Mappet panosunda `nobetci` adında, saldırı hasarı olan bir NPC şablonu hazırla.
+
+- Eşya kullanılınca nöbetçi oyuncunun arkasında doğsun ve onu izlesin. Nöbetçi varken eşya yeniden kullanılırsa geri gönderilsin.
+- Sahibine bir canlı vurursa nöbetçi ona saldırsın.
+- Nöbetçi 2 dakika sonra, öldüğünde ya da sahibi oyundan çıktığında ortadan kalksın ve kayıt temizlensin.
+
+#### İpuçları
+
+- NPC nesnesini saklayamazsın; kimliğini sakla: `npc.getUniqueId()`. Sonra `c.getServer().getEntity(kimlik)` ile bul.
+- `follow` ad alır, varlık nesnesi almaz.
+- Üç giriş noktası gerekir: eşya (`main`), `entity_damaged` tetikleyicisi (`hasar`) ve kendini zamanlayan ömür döngüsü.
+
+#### Çözüm
+
+```javascript
+var SABLON = "nobetci", OMUR_MS = 120000, ARALIK = 20;
+
+function nobetciBul(c, p)
+{
+    var kimlik = String(p.getStates().getString("nobetci_id"));
+
+    if (!kimlik) return null;
+
+    var npc = c.getServer().getEntity(kimlik);
+
+    return (npc && npc.getHp() > 0) ? npc : null;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var eski = nobetciBul(c, p);
+
+    if (eski) { gonder(p, eski); return; }
+
+    var pos = p.getPosition(), bakis = p.getLook();
+    var npc = c.getWorld().spawnNpc(SABLON, pos.x - bakis.x * 2, pos.y, pos.z - bakis.z * 2);
+
+    if (!npc) { p.send("§cNPC şablonu bulunamadı: " + SABLON); return; }
+
+    var ad = String(p.getName()), kimlik = String(npc.getUniqueId());
+
+    npc.setName(ad + " nöbetçisi");
+    npc.follow(ad);
+    p.getStates().setString("nobetci_id", kimlik);
+    p.getStates().setNumber("nobetci_bitis", Date.now() + OMUR_MS);
+    p.sendActionBar("§aNöbetçi geldi.");
+
+    c.scheduleScript(ARALIK, function (e) { omur(e, ad, kimlik); });
+}
+
+function gonder(p, npc)
+{
+    if (npc) npc.remove();
+
+    p.getStates().reset("nobetci_id");
+    p.getStates().reset("nobetci_bitis");
+    p.sendActionBar("§7Nöbetçi gitti.");
+}
+```
+
+```javascript
+function omur(c, ad, kimlik)
+{
+    var npc = c.getServer().getEntity(kimlik);
+    var p = c.getServer().getPlayer(ad);
+    var kayitli = p ? String(p.getStates().getString("nobetci_id")) === kimlik : false;
+
+    if (!npc || npc.getHp() <= 0) { if (kayitli) gonder(p, null); return; }    // öldü ya da kayboldu
+    if (!kayitli) { npc.remove(); return; }                                     // sahibi çıktı ya da geri gönderdi
+    if (Date.now() > p.getStates().getNumber("nobetci_bitis")) { gonder(p, npc); return; }
+
+    var hedef = npc.getTarget();
+
+    if (hedef && (hedef.getHp() <= 0 || hedef.isSame(p))) npc.setTarget(null);
+
+    c.scheduleScript(ARALIK, function (e) { omur(e, ad, kimlik); });
+}
+
+// entity_damaged tetikleyicisine bağlanır
+function hasar(c)
+{
+    var kurban = c.getSubject();
+    var saldiran = c.getValue("attacker");
+
+    if (!kurban || !kurban.isPlayer() || !saldiran) return;
+    if (!kurban.getStates().has("nobetci_id")) return;
+
+    var npc = nobetciBul(c, kurban);
+
+    if (!npc || saldiran.isSame(npc) || saldiran.isSame(kurban)) return;
+
+    npc.setTarget(saldiran);
+}
+```
+
+#### Neden böyle
+
+- Doğruluğun kaynağı state'teki `nobetci_id`. Eşya, döngü ve hasar tetikleyicisi birbirini tanımaz; üçü de bu kayda bakar. Kayıt silinince döngü bir sonraki turunda NPC'yi kaldırır, ayrıca haber vermek gerekmez.
+- Döngü kimliği kapanışta taşır ve her turda kayıtla karşılaştırır. Oyuncu nöbetçiyi gönderip hemen yenisini çağırırsa eski döngü kendi kimliğinin artık kayıtlı olmadığını görür, eski NPC'yi kaldırır ve biter; yeni nöbetçiye dokunmaz.
+- `omur` dört durumu ayırır: NPC yok, kayıt yok, süre doldu, her şey yolunda. İlk üçünde yeniden zamanlamadan çıkar. Sıra önemlidir: NPC yoksa üzerinde yöntem çağrılmaz.
+- `hasar` çok sık çalışan bir tetikleyicidedir. Nöbetçisi olmayan oyuncu tek bir `has` sorgusuyla elenir; `getEntity` araması yalnızca nöbetçisi olanlar için yapılır.
+- Hedef öldüğünde ya da hedef yanlışlıkla sahibi olduğunda döngü hedefi siler. `setTarget` kalıcıdır; kendiliğinden bırakmaz.
+
+#### Bağlama
+
+- `main`: eşyanın sağ tık tetikleyicilerine.
+- `hasar`: sunucu ayarlarında `entity_damaged` tetikleyicisine, fonksiyon adı `hasar`.
+
+#### Kendini sına
+
+1. Doğma noktası duvarın içine düşebilir. [NPC çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt) tarifindeki `zemin` fonksiyonunu ekle; yer yoksa çağırma.
+2. Sunucu yeniden başlarsa döngü ölür ama NPC dünyada kalır. `player_login` tetikleyicisine bağlanan bir `giris` fonksiyonu yaz: kayıtlı nöbetçi varsa kaldırsın.
+3. Sahibi bir canlıya vurduğunda da nöbetçi o canlıya saldırsın. Hangi değerler yer değiştirir? Bkz. [vuruş tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+4. Tek nöbetçiyi dört kişilik ekibe çevir: [muhafız ekibi projesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt).
+
+Kaynak scriptler: `knullarmy.js`, `birak.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)
+
+---
+
+## Çalışma İ6: Kayıt biçimini değiştirme: veri göçü
+
+Sayfa: calismalar/ileri/veri-gocu.md
+
+**Düzey:** ileri · **Süre:** 45 dk · **Önce oku:** [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [büyük veri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt), [hata yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+#### Görev
+
+Sunucu bir süredir açık ve oyuncuların parası ile seviyesi iki ayrı state anahtarında duruyor: `para`, `seviye`. Sistemi tek bir JSON profile taşıyacaksın:
+
+- Yeni biçim: `profil` anahtarında `{ surum, para, seviye, rozetler }`.
+- Eski kaydı olan oyuncu hiçbir şey kaybetmesin. Göç, oyuncu ilk işlem yaptığında kendiliğinden olsun; bütün oyuncuları gezen bir "dönüştürme scripti" olmasın.
+- İleride profile yeni alan eklendiğinde eski profiller çökmesin; eksik alan varsayılanla dolsun.
+- JSON bozuksa oyuncunun verisi sessizce sıfırlanmasın: bozuk metin başka bir anahtara yedeklensin ve kayda geçsin.
+
+#### İpuçları
+
+- Bütün okumalar tek fonksiyondan geçsin: `profilOku(p)` her zaman eksiksiz ve güncel biçimde bir nesne döndürsün.
+- Göçü okuma yapar, yazma tamamlar: eski anahtarlar ancak yeni profil yazıldıktan sonra silinir.
+- "Alan var mı" yetmez; türü de doğru mu diye bak.
+
+#### Çözüm
+
+```javascript
+var SURUM = 2;
+
+function varsayilan()
+{
+    return { surum: SURUM, para: 0, seviye: 1, rozetler: [] };
+}
+
+function profilOku(p)
+{
+    var st = p.getStates(), ham = String(st.getString("profil")), pr = null;
+
+    if (ham)
+    {
+        try { pr = JSON.parse(ham); }
+        catch (e)
+        {
+            st.setString("profil_bozuk", ham);
+            mappet.getLogger().error("profil bozuk, yedeklendi: " + p.getName());
+        }
+    }
+
+    if (!pr || typeof pr !== "object" || Array.isArray(pr)) pr = eskidenAl(st);
+
+    return tamamla(pr);
+}
+
+// sürüm 1: para ve seviye ayrı anahtarlardaydı
+function eskidenAl(st)
+{
+    var pr = varsayilan();
+
+    if (st.has("para")) pr.para = st.getNumber("para");
+    if (st.has("seviye")) pr.seviye = Math.max(1, st.getNumber("seviye"));
+
+    return pr;
+}
+```
+
+```javascript
+function tamamla(pr)
+{
+    var v = varsayilan();
+
+    for (var k in v)
+    {
+        if (!pr.hasOwnProperty(k) || typeof pr[k] !== typeof v[k]) pr[k] = v[k];
+    }
+
+    if (!Array.isArray(pr.rozetler)) pr.rozetler = [];
+
+    pr.surum = SURUM;
+
+    return pr;
+}
+
+function profilYaz(p, pr)
+{
+    var st = p.getStates();
+
+    st.setString("profil", JSON.stringify(pr));
+    st.reset("para");                       // göç tamam: eski anahtarlar gider
+    st.reset("seviye");
+}
+
+// örnek kullanım: oyuncuya 10 para ver
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pr = profilOku(p);
+
+    pr.para += 10;
+    profilYaz(p, pr);
+    p.sendActionBar("§6Para: §f" + pr.para + " §7(seviye " + pr.seviye + ")");
+}
+```
+
+#### Neden böyle
+
+- Göç tembeldir. Hiç giriş yapmayan oyuncunun verisi eski biçimde kalır ve ona kimse dokunmaz; giren oyuncu ilk okuma ve yazmada taşınır. Çevrimdışı oyuncuların state'ine erişmeye gerek kalmaz.
+- `profilOku` üç kaynağı sırayla dener: yeni profil, eski anahtarlar, varsayılan. Çağıran hangisinden geldiğini bilmez; eline her zaman dört alanı dolu bir nesne geçer.
+- Eski anahtarlar okuma sırasında silinmez. Okuyup yazmadan çıkan bir kod yolu (yalnızca gösteren bir menü) veriyi yok etmez; silme, yeni profil diske yazıldıktan sonra olur.
+- `tamamla` alan eklemeyi ucuzlatır: `varsayilan()` içine `unvan: ""` yazdığın gün bütün eski profiller o alanı kazanır. Tür denetimi, `para` alanına dizgi yazılmış kaydı da onarır.
+- Bozuk JSON yutulmaz. `catch` bloğu boş kalsaydı oyuncu sıfır parayla devam eder ve kimse fark etmezdi; yedek sayesinde yönetici veriyi elle kurtarabilir.
+- `typeof null` ve dizi de `"object"` verir; bu yüzden üç denetim birlikte yapılır.
+
+#### Kendini sına
+
+1. Sürüm 3'ü tasarla: `rozetler` dizisi `{ ad, tarih }` nesnelerine dönüşsün. `tamamla` yetmez; `surum` alanına bakıp dönüştüren bir adım ekle.
+2. Yedek anahtarı üst üste yazılıyor. İkinci kez bozulursa ilk yedek kaybolur; bunu nasıl önlersin?
+3. Aynı tur içinde iki fonksiyon `profilOku` çağırıp ikisi de yazarsa ne olur? Kaybolan güncellemeyi gösteren bir örnek yaz ve çözüm öner.
+4. Profil büyüdükçe her işlemde tamamını okuyup yazmak pahalılaşır. Hangi alanları ayrı anahtarda tutmak mantıklıdır? Bkz. [büyük veri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt).
+
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `athenaarena.js`

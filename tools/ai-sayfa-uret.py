@@ -9,6 +9,9 @@ okuyabileceği dosyalara toplar:
     llms.txt            giriş sayfası: kurallar + bütün paketlerin bağlantıları
     llms-full.txt       her şey tek dosyada
     ai/rehber-<konu>.txt  bir konunun bütün tarifleri
+    ai/calisma-<bölüm>.txt  bir bölümün bütün çözümlü çalışmaları
+    ai/kopya-kagidi.txt bütün kopya kâğıtları
+    ai/sss.txt          sık sorulanlar ve sözlük
     ai/teknikler.txt    bütün teknik notları
     ai/api.txt          bütün API sınıflarının imza özeti
     ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
@@ -20,7 +23,8 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
-İlk biçim rehberler/, teknikler/ ve wiki.md içeriğinden her şeyi yeniden kurar;
+İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/ ve
+wiki.md içeriğinden her şeyi yeniden kurar;
 API dosyalarına dokunmaz. İkinci biçim API dosyalarını da Javadoc metin
 dökümlerinden (her sınıf için bir .txt) baştan üretir.
 
@@ -109,6 +113,18 @@ def govde(metin):
     return baslik, '\n'.join(kalan).strip('\n')
 
 
+def tablo_devami(onceki, sonraki):
+    """Parça sınırı bir tablonun ortasında mı: sonraki parça aynı başlık satırlarıyla mı başlıyor?"""
+    yeni = sonraki.split('\n')
+    if len(yeni) < 3 or not all(x.startswith('|') for x in yeni[:3]) or not re.match(r'^\|[\s:|-]+\|$', yeni[1]):
+        return False
+    eski = onceki.split('\n')
+    i = len(eski)
+    while i > 0 and eski[i - 1].startswith('|'):
+        i -= 1
+    return len(eski) - i >= 3 and eski[i:i + 2] == yeni[:2]
+
+
 def birlestir(yol):
     """Bir sayfanın bütün parçalarını tek gövdede toplar -> (başlık, gövde)"""
     baslik = ''
@@ -120,6 +136,8 @@ def birlestir(yol):
             toplam = g
         elif toplam.count('```') % 2 == 1:
             toplam += '\n' + g          # parça sınırı kod bloğunun içinde
+        elif tablo_devami(toplam, g):
+            toplam += '\n' + g.split('\n', 2)[2]    # bölünmüş tablo: yinelenen başlığı at
         else:
             toplam += '\n\n' + g
     return baslik, toplam
@@ -134,6 +152,7 @@ def parca_koku(yol):
     return yol
 
 
+OZET_PAKETLERI = {'kopya-kagidi': 'ai/kopya-kagidi.txt', 'sss': 'ai/sss.txt', 'sozluk': 'ai/sss.txt'}
 BAGLANTI = re.compile(r'\[([^\]\n]+)\]\(([^)\s]+)\)')
 KOD_PARCASI = re.compile(r'`[^`\n]*`')
 
@@ -156,6 +175,17 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
         return (None, 'bu dosyada') if paket == bu else (url(paket), '')
     if p[0] == 'rehberler' and len(p) == 2:
         return (None, '') if kip == 'tam' else (url('llms.txt'), '')
+    if p[0] == 'calismalar':
+        if len(p) == 3:
+            paket = 'ai/calisma-%s.txt' % p[1]
+            if var_mi('calismalar/%s/index.md' % p[1]):
+                return (None, 'bu dosyada') if paket == bu else (url(paket), '')
+        return url('llms.txt'), ''
+    if p[0] in OZET_PAKETLERI and len(p) == 2:
+        paket = OZET_PAKETLERI[p[0]]
+        if kip == 'tam':
+            return None, '' if p[1].startswith('index') else parca_koku(yol)
+        return (None, 'bu dosyada') if paket == bu else (url(paket), '')
     if p[0] == 'teknikler':
         if kip == 'tam':
             return None, '' if p[-1].startswith('index') else parca_koku(yol)
@@ -205,7 +235,7 @@ def basliklari_indir(metin, kac):
     return '\n'.join(cikti)
 
 
-MADDE = re.compile(r'^- \[([^\]]+)\]\(([^)]+)\)(?: \((\d+) (?:tarif|parça)\))?(?::\s*(.*))?$')
+MADDE = re.compile(r'^- \[([^\]]+)\]\(([^)]+)\)(?: \((\d+) [^)\s]+\))?(?::\s*(.*))?$')
 
 
 def maddeler(metin):
@@ -287,6 +317,79 @@ def teknik_paketi():
     for _, dosya, _ in liste:
         b += ['', '---', '', teknik_metni(dosya, 'paket', 2)]
     return '\n'.join(b), len(liste)
+
+
+# --------------------------------------------------------------------------
+# Çalışmalar, kopya kâğıtları, sık sorulanlar ve sözlük
+# --------------------------------------------------------------------------
+
+def dizin_icerigi(dizin):
+    """<dizin>/index.md -> (giriş metni, [(başlık, dosya, açıklama)])"""
+    _, g = birlestir(dizin + '/index.md')
+    liste = [(b, d, a) for b, d, a in maddeler(g) if '/' not in d and var_mi('%s/%s' % (dizin, d))]
+    return g.split('\n## ')[0].strip(), liste
+
+
+def sayfa_metni(yol, kip, seviye, bu, onek=''):
+    baslik, g = birlestir(yol)
+    if onek and baslik.startswith(onek):
+        baslik = baslik[len(onek):]
+    g = baglantilari_cevir(g, posixpath.dirname(yol), kip, bu)
+    g = basliklari_indir(g, seviye)
+    return '%s %s\n\nSayfa: %s\n\n%s' % ('#' * seviye, baslik, yol, g)
+
+
+def calisma_bolumleri():
+    """calismalar/index.md -> [(kısa_ad, başlık, açıklama)]"""
+    if not var_mi('calismalar/index.md'):
+        return []
+    _, g = birlestir('calismalar/index.md')
+    liste = []
+    for baslik, dosya, aciklama in maddeler(g):
+        p = dosya.split('/')
+        if len(p) == 2 and p[1] == 'index.md' and var_mi('calismalar/' + dosya):
+            liste.append((p[0], baslik, aciklama))
+    return liste
+
+
+def calisma_paketi(kisa, baslik):
+    dizin = 'calismalar/' + kisa
+    bu = 'ai/calisma-%s.txt' % kisa
+    giris, sayfalar = dizin_icerigi(dizin)
+    b = ['# Mappet çalışmaları: %s' % baslik, '']
+    b.append('> MAPPET ULTIMATE WIKI içindeki "%s" çalışmalarının hepsi tek dosyada (%d sayfa): görev, ipuçları, '
+             'çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: %s'
+             % (baslik, len(sayfalar), url('llms.txt')))
+    b += ['', baglantilari_cevir(giris, dizin, 'paket', bu), '', '## Bu paketteki sayfalar', '']
+    for s_baslik, _, s_aciklama in sayfalar:
+        b.append('- %s%s' % (s_baslik, ': ' + s_aciklama if s_aciklama else ''))
+    for _, dosya, _ in sayfalar:
+        b += ['', '---', '', sayfa_metni('%s/%s' % (dizin, dosya), 'paket', 2, bu)]
+    return '\n'.join(b), len(sayfalar)
+
+
+def kopya_bolumu(kip, seviye):
+    """-> (metin, sayfa sayısı); kopya kâğıtları yoksa ('', 0)"""
+    if not var_mi('kopya-kagidi/index.md'):
+        return '', 0
+    giris, sayfalar = dizin_icerigi('kopya-kagidi')
+    bu = 'ai/kopya-kagidi.txt'
+    b = [baglantilari_cevir(giris, 'kopya-kagidi', kip, bu)]
+    b += [sayfa_metni('kopya-kagidi/' + dosya, kip, seviye, bu, 'Kopya kâğıdı: ') for _, dosya, _ in sayfalar]
+    return '\n\n'.join(b), len(sayfalar)
+
+
+def sss_bolumu(kip, seviye):
+    """Sık sorulanlar, ardından sözlük -> (metin, konu sayısı)"""
+    if not var_mi('sss/index.md'):
+        return '', 0
+    giris, sayfalar = dizin_icerigi('sss')
+    bu = 'ai/sss.txt'
+    b = [baglantilari_cevir(giris, 'sss', kip, bu)]
+    b += [sayfa_metni('sss/' + dosya, kip, seviye, bu, 'SSS: ') for _, dosya, _ in sayfalar]
+    if var_mi('sozluk/index.md'):
+        b.append(sayfa_metni('sozluk/index.md', kip, seviye, bu))
+    return '\n\n'.join(b), len(sayfalar)
 
 
 # --------------------------------------------------------------------------
@@ -605,6 +708,12 @@ def dizin_uret():
     b += ['', '## Paketler', '', '- Giriş sayfası: %s' % url('llms.txt'), '- Her şey tek dosyada: %s' % url('llms-full.txt')]
     for kisa, baslik, _ in konular():
         b.append('- Rehber, %s: %s' % (baslik, url('ai/rehber-%s.txt' % kisa)))
+    for kisa, baslik, _ in calisma_bolumleri():
+        b.append('- Çalışmalar, %s: %s' % (baslik, url('ai/calisma-%s.txt' % kisa)))
+    if var_mi('kopya-kagidi/index.md'):
+        b.append('- Kopya kâğıtları: %s' % url('ai/kopya-kagidi.txt'))
+    if var_mi('sss/index.md'):
+        b.append('- Sık sorulanlar ve sözlük: %s' % url('ai/sss.txt'))
     b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
     b.append('- API özeti: %s' % url('ai/api.txt'))
     b += ['', '## API sınıfları (örnekli tam belge)', '']
@@ -740,6 +849,25 @@ def main():
         rehber_maddeleri.append('- [%s](%s): %d tarif. %s' % (baslik, url('ai/rehber-%s.txt' % kisa), n, aciklama))
     metin, teknik_sayisi = teknik_paketi()
     yaz('ai/teknikler.txt', metin)
+
+    # --- çalışma paketleri, kopya kâğıtları, sık sorulanlar
+    calisma_sayisi = 0
+    calisma_maddeleri = []
+    for kisa, baslik, aciklama in calisma_bolumleri():
+        metin, n = calisma_paketi(kisa, baslik)
+        yaz('ai/calisma-%s.txt' % kisa, metin)
+        calisma_sayisi += n
+        calisma_maddeleri.append('- [%s](%s): %d sayfa. %s' % (baslik, url('ai/calisma-%s.txt' % kisa), n, aciklama))
+    kopya, kopya_sayisi = kopya_bolumu('paket', 2)
+    if kopya_sayisi:
+        yaz('ai/kopya-kagidi.txt', '# Mappet kopya kâğıtları\n\n> MAPPET ULTIMATE WIKI içindeki %d kopya kâğıdı tek dosyada: '
+            'çağrı tabloları, ad listeleri, çevirme tabloları ve hazır küçük fonksiyonlar. Giriş sayfası ve diğer paketler: %s\n\n%s'
+            % (kopya_sayisi, url('llms.txt'), kopya))
+    sss, sss_sayisi = sss_bolumu('paket', 2)
+    if sss_sayisi:
+        yaz('ai/sss.txt', '# Mappet sık sorulanlar ve sözlük\n\n> MAPPET ULTIMATE WIKI içindeki sık sorulanlar (%d konu) ve terim '
+            'sözlüğü tek dosyada: belirtiden çözüme kısa cevaplar ve hata mesajlarının anlamı. Giriş sayfası ve diğer paketler: %s\n\n%s'
+            % (sss_sayisi, url('llms.txt'), sss))
     sunucu_script, kok_script = dizin_uret()
 
     degerler = {
@@ -747,6 +875,8 @@ def main():
         'KONU_SAYISI': len(konu_listesi), 'TARIF_SAYISI': tarif_sayisi, 'TEKNIK_SAYISI': teknik_sayisi,
         'API_SINIF': api_sinif, 'API_YONTEM': api_yontem, 'SCRIPT_SAYISI': sunucu_script + kok_script,
         'REHBERLER': '\n'.join(rehber_maddeleri),
+        'CALISMA_SAYISI': calisma_sayisi, 'CALISMALAR': '\n'.join(calisma_maddeleri),
+        'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi,
         'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
     }
     bas = sablon_doldur(sablon_bolumu('BAS'), degerler)
@@ -764,6 +894,10 @@ def main():
     api = re.sub(r'\. Örnekli tam belge: \S+$', '.', oku('ai/api.txt'), flags=re.M)
     b += ['---', '# Bölüm 3: ' + api.split('\n', 1)[0][2:], api.split('\n', 1)[1].strip('\n')]
     b += ['---', '# Bölüm 4: Güvenlik süzgeci (çalışmayan Java sınıfları)', guvenlik_metni()]
+    if kopya_sayisi:
+        b += ['---', '# Bölüm 5: Kopya kâğıtları', kopya_bolumu('tam', 2)[0]]
+    if sss_sayisi:
+        b += ['---', '# Bölüm 6: Sık sorulanlar ve sözlük', sss_bolumu('tam', 2)[0]]
     tam = yaz('llms-full.txt', '\n\n'.join(b))
 
     # --- llms.txt
@@ -781,8 +915,9 @@ def main():
     api_boyut = [b for y, b in yazilanlar if y.startswith('ai/api/')]
     if api_boyut:
         print('%8.1f KB  ai/api/*.txt (%d dosya)' % (sum(api_boyut) / 1024.0, len(api_boyut)))
-    print('%d konu, %d tarif, %d teknik, %d API sınıfı, %d yöntem, %d script'
-          % (len(konu_listesi), tarif_sayisi, teknik_sayisi, api_sinif, api_yontem, sunucu_script + kok_script))
+    print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d teknik, %d API sınıfı, %d yöntem, %d script'
+          % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, teknik_sayisi, api_sinif, api_yontem,
+             sunucu_script + kok_script))
 
 
 if __name__ == '__main__':

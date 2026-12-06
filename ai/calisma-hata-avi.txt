@@ -1,0 +1,1022 @@
+# Mappet çalışmaları: Hata avı
+
+> MAPPET ULTIMATE WIKI içindeki "Hata avı" çalışmalarının hepsi tek dosyada (13 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Her sayfada kısa, hatalı bir script ve oyunda görülen belirtisi var. Hatayı önce kendin bulmaya çalış: kodu oku, belirtiyi düşün, gerekirse ipucuna bak. Sonra nedeni ve düzeltilmiş hali gelir.
+
+Hatalar uydurma değil: yüklenen scriptlerde ve efsane setlerinin eşyalarında gerçekten görülen türlerden seçildi. Çoğu tek oyuncuyla, tek yerde ve kaydı olan hesapla denendiğinde hiç görünmez; bu yüzden her sayfanın sonunda hatayı ortaya çıkaran deneme yolu da yazıyor.
+
+## Bu paketteki sayfalar
+
+- H1. Hiç çalışmayan script: Nashorn'un tanımadığı yeni JavaScript yazımı: let, const, ok fonksiyonu, şablon dizgisi
+- H2. Komut bloğundan çalışınca çöken script: Özne yokken ya da oyuncu değilken çağrılan oyuncu yöntemleri
+- H3. Sunucuyu donduran bekleme: while ile süre beklemek neden bütün sunucuyu durdurur
+- H4. Kaybolan değer: setValue ile scheduleScript sırası; zamanlanan çağrı değerlerin kopyasını alır
+- H5. Hızlanan efekt: Aç/kapa bayrağıyla yönetilen döngünün hızlı kapat-aç yapılınca ikiye katlanması
+- H6. Başkasının hedefine giden yetenek: Dosyanın en üstündeki değişken bütün oyuncular için ortaktır
+- H7. Diziye benzeyen liste: Java listesini JavaScript dizisi sanmak: filter, map, slice yoktur
+- H8. Yazarken gönderilen mesaj: Handler her değişiklikte çağrılır; işi hangi bileşenin tetiklediğine bakmamak
+- H9. Çözülmeyen kilit: Oyuncu nesnesini gecikmeli çağrıda saklamak; çıkıp giren ya da ölüp doğan oyuncu
+- H10. Yalnızca yeni oyuncuda çöken menü: Boş state üzerinde JSON.parse; ilk kullanım durumunu unutmak
+- H11. Haritanın yarısında çalışan zemin denetimi: Ondalık konumu blok koordinatına çevirirken yuvarlama; eksi koordinatlarda bir blok kayma
+- H12. Yere bakınca çalışmayan eşya: Yalnızca InteractWithAir tetikleyicisi dolu olan scriptli eşya
+- H13. Düşmanı iyileştiren kılıç: Vuruş tetikleyicisinde özne vurulandır; kodu sahibine göre yazmak
+
+---
+
+## Hata avı H1: Hiç çalışmayan script
+
+Sayfa: calismalar/hata-avi/es6-sozdizimi.md
+
+**Düzey:** başlangıç · **Konu:** [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+#### Hatalı kod
+
+```javascript
+const MENZIL = 10;
+
+function main(c)
+{
+    let p = c.getSubject();
+    let yakin = c.getWorld().getEntities(p.getPosition().x, p.getPosition().y, p.getPosition().z, MENZIL);
+    let adlar = [];
+
+    for (let i = 0; i < yakin.size(); i++) adlar.push(yakin.get(i).getName());
+
+    p.send(`Yakında ${adlar.length} varlık var: ${adlar.join(", ")}`);
+    c.scheduleScript(20, (e) => p.send("1 saniye geçti"));
+}
+```
+
+#### Belirti
+
+Eşyaya tıklanınca hiçbir şey olmuyor. Mesaj yok, parçacık yok; sohbette de hata görünmüyor. Sunucu kayıtlarında scriptin adıyla birlikte bir sözdizimi hatası var.
+
+#### İpucu
+
+Kodun mantığında hata yok. Tarayıcıda ya da Node'da sorunsuz çalışır. Sorun, Mappet'in JavaScript motorunun yaşında.
+
+#### Neden
+
+Mappet scriptleri Nashorn ile çalıştırır ve Nashorn 2009 tarihli ES5 sürümünü konuşur. Bu dosyada dört yeni yazım var: `const`, `let`, ters tırnaklı şablon dizgisi ve ok fonksiyonu (`=>`). Sözdizimi hatası olan dosya hiç yüklenmez; bu yüzden tek satırı bile çalışmaz ve hata çalışma anında değil yükleme anında, sunucu kaydına düşer.
+
+#### Düzeltilmiş
+
+```javascript
+var MENZIL = 10;
+
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var yakin = c.getWorld().getEntities(pos.x, pos.y, pos.z, MENZIL);
+    var adlar = [];
+
+    for (var i = 0; i < yakin.size(); i++) adlar.push(yakin.get(i).getName());
+
+    p.send("Yakında " + adlar.length + " varlık var: " + adlar.join(", "));
+    c.scheduleScript(20, function (e) { p.send("1 saniye geçti"); });
+}
+```
+
+#### Ders
+
+- Karşılıklar: `let` ve `const` yerine `var`, ok fonksiyonu yerine `function`, şablon dizgisi yerine `+` ile birleştirme.
+- Yazım dışında eksik yardımcılar da var: `includes`, `startsWith`, `find`, `Object.assign` yoktur. Karşılıkları [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) tarifinde ve [ES5 karşılıkları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) kopya kâğıdında.
+- "Hiçbir şey olmuyor" belirtisinde ilk bakılacak yer sunucu kaydıdır; ikinci adım scriptin başına tek satırlık bir `send` koyup oraya varılıp varılmadığına bakmaktır, bkz. [hata yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+---
+
+## Hata avı H2: Komut bloğundan çalışınca çöken script
+
+Sayfa: calismalar/hata-avi/ozne-yok.md
+
+**Düzey:** başlangıç · **Konu:** [script iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var st = p.getStates();
+
+    st.add("ziyaret", 1);
+    p.send("§aHoş geldin, " + p.getName() + "! Bu " + st.getNumber("ziyaret") + ". gelişin.");
+}
+```
+
+#### Belirti
+
+Eşyadan çalıştırınca sorun yok. Aynı script bir komut bloğundan `/mp script exec ~ selam` ile ya da bir NPC'nin tetikleyicisinden çalıştırıldığında hata veriyor: ilkinde "null üzerinde getStates çağrılamaz", ikincisinde "send bir fonksiyon değil".
+
+#### İpucu
+
+`c.getSubject()` her zaman bir oyuncu mu döndürür? Scripti kim başlattıysa özne odur.
+
+#### Neden
+
+Özne, tetikleyiciye göre değişir:
+
+- Komutta hedef `~` yazılırsa özne yoktur; `getSubject()` `null` döner ve ilk yöntem çağrısı çöker.
+- NPC tetikleyicisinde özne NPC'dir. NPC'nin state'i vardır ama `send`, `sendActionBar`, `openUI` gibi oyuncu yöntemleri yoktur.
+- `entity_damaged` gibi sunucu tetikleyicilerinde özne herhangi bir canlı olabilir; sıradan mobda `getStates()` da `null` döner.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    st.add("ziyaret", 1);
+    p.send("§aHoş geldin, " + p.getName() + "! Bu " + st.getNumber("ziyaret") + ". gelişin.");
+}
+```
+
+#### Ders
+
+- Her giriş fonksiyonunun ilk iki satırı: özneyi al, oyuncu değilse çık. Bu wiki'deki bütün çözümler böyle başlar.
+- Script hem oyuncu hem NPC için anlamlıysa dallan: `if (p.isPlayer()) ... else if (p.isNPC()) ...`.
+- NPC tetikleyicisinde oyuncuya ulaşmak için özneye değil object'e bak: çoğu NPC tetikleyicisinde NPC özne, etkileşen oyuncu object olur. `c.getPlayer()` ikisinden oyuncu olanı verir.
+
+---
+
+## Hata avı H3: Sunucuyu donduran bekleme
+
+Sayfa: calismalar/hata-avi/bekleyen-while.md
+
+**Düzey:** başlangıç · **Konu:** [gecikmeli çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)
+
+#### Hatalı kod
+
+```javascript
+function bekle(ms)
+{
+    var bitis = Date.now() + ms;
+
+    while (Date.now() < bitis) {}
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.sendTitle("§e3");
+    bekle(1000);
+    p.sendTitle("§e2");
+    bekle(1000);
+    p.sendTitle("§e1");
+    bekle(1000);
+    p.sendTitle("§aBAŞLA!");
+}
+```
+
+#### Belirti
+
+Eşyaya tıklanınca sunucudaki herkes 3 saniye donuyor: moblar duruyor, kırılan bloklar geri geliyor, yürüyen oyuncular süre bitince geri çekiliyor. Geri sayım tek bir oyuncu içindi ama bedelini bütün sunucu ödüyor.
+
+#### İpucu
+
+Script çalışırken sunucu başka ne yapabilir?
+
+#### Neden
+
+Scriptler sunucunun ana iş parçacığında çalışır. Oyunun bir tick'i (oyuncu hareketi, moblar, blok güncellemeleri, öbür scriptler) bu script bitmeden başlayamaz. `while` döngüsü 3 saniye boyunca işlemciyi boşuna döndürür ve bu sürede 60 tick kaybolur.
+
+Süre uzadıkça sonuç ağırlaşır: bağlantılar zaman aşımına uğrar, yeterince uzun sürerse sunucunun bekçisi sunucuyu çökmüş sayıp kapatır.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    say(c, String(p.getName()), 3);
+}
+
+function say(c, ad, kalan)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p) return;
+
+    if (kalan === 0) { p.sendTitle("§aBAŞLA!"); return; }
+
+    p.sendTitle("§e" + kalan);
+    c.scheduleScript(20, function (e) { say(e, ad, kalan - 1); });
+}
+```
+
+#### Ders
+
+- Mappet'te "bekle" yoktur; "şu kadar tick sonra şunu çalıştır" vardır. Beklemek isteyen kod, kalan işini bir fonksiyona koyar ve onu zamanlar.
+- Script en çok birkaç milisaniye sürmelidir. Uzun iş (binlerce blok, büyük tarama) tick'lere bölünür, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Aynı hatanın gizli hali: çıkış koşulu hiç gerçekleşmeyen `while`. Sunucu donar ve yeniden başlatmak gerekir. Döngülere üst sınır koy.
+- Adım adım çözüm: [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+
+---
+
+## Hata avı H4: Kaybolan değer
+
+Sayfa: calismalar/hata-avi/deger-sirasi.md
+
+**Düzey:** orta · **Konu:** [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    c.scheduleScript("patlat", 40);
+    c.setValue("guc", 4);
+    c.getSubject().sendActionBar("§c2 saniye sonra patlayacak!");
+}
+
+function patlat(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var guc = c.getValue("guc");
+
+    c.getWorld().explode(p, pos.x, pos.y, pos.z, guc, false, false);
+}
+```
+
+#### Belirti
+
+İki saniye sonra patlama olmuyor; bunun yerine `patlat` fonksiyonunda hata çıkıyor. Araya `p.send("guc = " + guc)` konunca `guc = null` yazıyor.
+
+#### İpucu
+
+`main` içindeki iki satırın yerini değiştir ve yeniden dene.
+
+#### Neden
+
+`scheduleScript` çağrıldığı anda olay nesnesinin bir kopyasını alır: özne, object ve o ana kadar konmuş değerler. Zamanlanan fonksiyon bu kopyayı görür. `setValue` zamanlamadan sonra çağrıldığı için kopyada `guc` yoktur.
+
+Aynı nedenle zamanlanan fonksiyonun `setValue` ile yaptığı değişiklik de onu zamanlayan fonksiyona geri dönmez; her çağrı kendi kopyasıyla çalışır.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    c.setValue("guc", 4);                    // önce değer
+    c.scheduleScript("patlat", 40);          // sonra zamanlama
+    p.sendActionBar("§c2 saniye sonra patlayacak!");
+}
+
+function patlat(c)
+{
+    var p = c.getSubject();
+    var guc = c.getValue("guc");
+
+    if (!p || guc === null) return;
+
+    var pos = p.getPosition();
+
+    c.getWorld().explode(p, pos.x, pos.y, pos.z, guc, false, false);
+}
+```
+
+#### Ders
+
+- Kural: önce değer, sonra zamanlama. Döngülerde de aynıdır: sayacı artır, yaz, sonra yeniden zamanla.
+- Okunan her değeri `null` için sına. Fonksiyon başka bir yoldan (komutla, başka scriptten) çağrıldığında değer hiç konmamış olabilir.
+- Kapanışla yazım bu hatayı kökten önler; değer bir değişkende taşınır: `c.scheduleScript(40, function (e) { patlat(e, 4); })`. Bu wiki'deki çözümler bu yüzden kapanış kullanır.
+
+---
+
+## Hata avı H5: Hızlanan efekt
+
+Sayfa: calismalar/hata-avi/cift-dongu.md
+
+**Düzey:** orta · **Konu:** [aç/kapa](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) · **Önceki:** [B3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (st.getNumber("hale_acik") === 1) { st.setNumber("hale_acik", 0); return; }
+
+    st.setNumber("hale_acik", 1);
+    dongu(c, String(p.getName()));
+}
+
+function dongu(c, ad)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p || p.getStates().getNumber("hale_acik") !== 1) return;
+
+    var pos = p.getPosition();
+
+    c.getWorld().spawnParticles(mappet.getParticleType("flame"), true, pos.x, pos.y + 2.2, pos.z, 6, 0.3, 0, 0.3, 0);
+    c.scheduleScript(10, function (e) { dongu(e, ad); });
+}
+```
+
+#### Belirti
+
+Hale ilk açılışta düzgün. Oyuncu eşyaya hızlıca birkaç kez tıklayınca parçacıklar iki, üç katına çıkıyor. Kapatınca hepsi duruyor, açınca yine fazla geliyor; bazen sunucu yeniden başlayana kadar düzelmiyor.
+
+#### İpucu
+
+Kapatmak döngüyü hemen durdurmaz; döngü bayrağa ancak bir sonraki turunda (en çok 10 tick sonra) bakar. O 10 tick içinde yeniden açılırsa ne olur?
+
+#### Neden
+
+Kapat: bayrak 0 olur, ama eski döngünün bir sonraki turu zamanlanmış beklemektedir. Aç: bayrak 1 olur ve yeni bir döngü başlar. Eski döngünün bekleyen turu geldiğinde bayrağı 1 görür ve "kapatılmadım" diye devam eder. Artık iki döngü vardır. Her hızlı kapat-aç bir döngü daha ekler.
+
+Bayrak yalnızca "açık mı" sorusunu cevaplar; "hangi döngü" sorusunu cevaplamaz.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var jeton = st.getNumber("hale_jeton") + 1;
+
+    st.setNumber("hale_jeton", jeton);               // her basış eski döngüyü geçersiz kılar
+
+    if (st.getNumber("hale_acik") === 1) { st.setNumber("hale_acik", 0); return; }
+
+    st.setNumber("hale_acik", 1);
+    dongu(c, String(p.getName()), jeton);
+}
+
+function dongu(c, ad, jeton)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p) return;
+
+    var st = p.getStates();
+
+    if (st.getNumber("hale_acik") !== 1 || st.getNumber("hale_jeton") !== jeton) return;
+
+    var pos = p.getPosition();
+
+    c.getWorld().spawnParticles(mappet.getParticleType("flame"), true, pos.x, pos.y + 2.2, pos.z, 6, 0.3, 0, 0.3, 0);
+    c.scheduleScript(10, function (e) { dongu(e, ad, jeton); });
+}
+```
+
+#### Ders
+
+- Zamanlanmış çağrı iptal edilemez; yalnızca çalıştığında "hâlâ geçerli miyim" diye kendine sordurulabilir. Jeton bu sorunun cevabıdır.
+- Jeton her döngüyü tanımlar: döngü kendi numarasını kapanışta taşır, state'teki numara değiştiyse çıkar.
+- Aynı desen: [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt) (bitiş anı jeton olarak), [İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt) (menü döngüsü), [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) (tersine: ölen döngüyü diriltme).
+- Oyuncu çıkıp girince bayrak 1 kalır ama döngü ölmüştür. Girişte bayrağı sıfırla ya da döngüyü yeniden başlat.
+
+---
+
+## Hata avı H6: Başkasının hedefine giden yetenek
+
+Sayfa: calismalar/hata-avi/ortak-degisken.md
+
+**Düzey:** orta · **Konu:** [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)
+
+#### Hatalı kod
+
+```javascript
+var isaretli = null;
+var kullanim = 0;
+
+// eğilerek tıkla: baktığını işaretle. Düz tıkla: işaretlinin yanına ışınlan.
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (p.isSneaking())
+    {
+        var isin = p.rayTrace(30);
+
+        if (isin && isin.isEntity()) { isaretli = isin.getEntity(); p.sendActionBar("§eİşaretlendi."); }
+
+        return;
+    }
+
+    if (isaretli === null) { p.sendActionBar("§7Önce birini işaretle."); return; }
+
+    var hp = isaretli.getPosition();
+
+    p.setPosition(hp.x, hp.y, hp.z);
+    kullanim += 1;
+    p.sendActionBar("§a" + kullanim + ". ışınlanman");
+}
+```
+
+#### Belirti
+
+Tek başına denerken kusursuz. Sunucuda iki oyuncu aynı eşyayı kullanınca biri, ötekinin işaretlediği hedefe ışınlanıyor. Sayaç herkes için ortak artıyor. Sunucu yeniden başlayınca işaret ve sayaç sıfırlanıyor.
+
+#### İpucu
+
+`isaretli` değişkeni nerede yaşıyor ve kaç tane var?
+
+#### Neden
+
+Script tek bir kez yüklenir ve bellekte durur (ayar dosyasında `Unique` açık). En üstteki `var` değişkenleri o tek kopyaya aittir; scripti kim çalıştırırsa çalıştırsın aynı değişkeni okur ve yazar. Oyuncu başına ayrı değişken diye bir şey yoktur.
+
+İkinci sorun: değişken bir varlık nesnesi tutuyor. Hedef ölüp yeniden doğduğunda ya da çıkıp girdiğinde bu nesne eskir, bkz. H9 (bu dosyada).
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (p.isSneaking())
+    {
+        var isin = p.rayTrace(30);
+
+        if (isin && isin.isEntity())
+        {
+            st.setString("isaret_id", String(isin.getEntity().getUniqueId()));
+            p.sendActionBar("§eİşaretlendi.");
+        }
+
+        return;
+    }
+
+    var hedef = c.getServer().getEntity(String(st.getString("isaret_id")));
+
+    if (!hedef) { p.sendActionBar("§7Önce birini işaretle."); return; }
+
+    var hp = hedef.getPosition();
+
+    p.setPosition(hp.x, hp.y, hp.z);
+    p.sendActionBar("§a" + st.add("isaret_sayi", 1) + ". ışınlanman");
+}
+```
+
+#### Ders
+
+- Oyuncuya ait her şey oyuncunun state'ine gider. Kalıcıdır ve oyuncu başınadır.
+- Varlık saklama, kimliğini sakla; gerektiğinde `getEntity` ile yeniden bul. Bulunamazsa hedef artık yok demektir.
+- En üstteki `var` yalnızca sabitler için güvenlidir (`var MENZIL = 30`). Geçici ama oyuncuya özel veri gerekiyorsa adı anahtara ekle: `mappet.set("isaret." + ad, ...)`, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+- Tek oyuncuyla denenen kod bu hatayı hiç göstermez. Oyuncuya özel veri tutan her scripti iki hesapla dene.
+
+---
+
+## Hata avı H7: Diziye benzeyen liste
+
+Sayfa: calismalar/hata-avi/java-listesi.md
+
+**Düzey:** başlangıç · **Konu:** [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt), [Java koleksiyonları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var yakin = c.getWorld().getEntities(pos.x, pos.y, pos.z, 8);
+
+    var oyuncular = yakin.filter(function (e) { return e.isPlayer() && !e.isSame(p); });
+
+    if (oyuncular.length === 0) { p.send("§7Yakında kimse yok."); return; }
+
+    oyuncular.forEach(function (e) { e.applyPotion(mappet.getPotion("slowness"), 100, 1, false); });
+    p.send("§a" + oyuncular.length + " oyuncu yavaşlatıldı.");
+}
+```
+
+#### Belirti
+
+Yanında beş oyuncu varken bile hata veriyor: "filter bir fonksiyon değil". Hemen üstündeki satırlar sorunsuz çalıştığı için hatanın yeri şaşırtıyor: `yakin.length` yazınca doğru sayı çıkıyor, `yakin[0]` ilk varlığı veriyor.
+
+#### İpucu
+
+`getEntities` ne döndürüyor? [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt) sayfasındaki dönüş türüne bak. `length` çalışıyorsa bu onun dizi olduğunu gösterir mi?
+
+#### Neden
+
+`getEntities` bir JavaScript dizisi değil, Java listesi (`List<IScriptEntity>`) döndürür. Nashorn kolaylık olsun diye Java listelerinde `length` ve `[i]` yazımını kabul eder; liste bu yüzden diziye benzer. Ama dizi değildir: `filter`, `map`, `slice`, `join`, `push` gibi dizi yöntemlerini taşımaz ve çağrılınca hata çıkar.
+
+Aynı durum `getAllPlayers()`, `getStates().keys()`, `getLoreList()` gibi liste ya da küme döndüren her API çağrısında geçerlidir. Kümelerde (`keys()`) `[i]` de çalışmaz; onlar yalnızca gezilir.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var yakin = c.getWorld().getEntities(pos.x, pos.y, pos.z, 8);
+    var sayi = 0;
+
+    for (var i = 0; i < yakin.size(); i++)
+    {
+        var e = yakin.get(i);
+
+        if (!e.isPlayer() || e.isSame(p)) continue;
+
+        e.applyPotion(mappet.getPotion("slowness"), 100, 1, false);
+        sayi += 1;
+    }
+
+    p.send(sayi > 0 ? "§a" + sayi + " oyuncu yavaşlatıldı." : "§7Yakında kimse yok.");
+}
+```
+
+#### Ders
+
+- API'den gelen liste için `size()` ve `get(i)` yaz; kendi kurduğun dizi (`[]`) için `length` ve `[i]`. Listede `length` de çalışır, ama iki yazımı ayrı tutarsan elindekinin hangisi olduğunu koda bakınca görürsün.
+- Dizi yöntemlerine ihtiyacın varsa önce diziye çevir: bir `for` ile gez ve `push` et. Çevirdikten sonra `filter`, `sort`, `slice` kullanılabilir.
+- Tersi de bir tuzaktır: `stringList` gibi liste bekleyen yöntemlere JavaScript dizisi verilebilir, dönüşüm kendiliğinden yapılır.
+- Çözümün adım adım hali: [B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+
+---
+
+## Hata avı H8: Yazarken gönderilen mesaj
+
+Sayfa: calismalar/hata-avi/her-tusta-handler.md
+
+**Düzey:** başlangıç · **Konu:** [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt), [bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textbox("", 80).id("metin").rx(0.5, -90).ry(0.5, -20).wh(180, 20);
+    ui.button("Duyur").id("gonder").rx(0.5, -90).ry(0.5, 6).wh(180, 20);
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var metin = String(p.getUIContext().getData().getString("metin"));
+
+    if (metin.length > 0) c.send("§6[Duyuru] §f" + metin);
+}
+```
+
+#### Belirti
+
+Oyuncu kutuya "Merhaba" yazarken sohbete beş duyuru düşüyor: "M", "Me", "Mer", "Merh", ... Butona basınca bir tane daha geliyor. Menü ESC ile kapatılınca bazen hata çıkıyor.
+
+#### İpucu
+
+`handler` ne zaman çağrılır? Yalnızca butona basılınca mı?
+
+#### Neden
+
+`handler`, menüdeki herhangi bir bileşenin değeri değiştiğinde çağrılır. Yazı kutusunda bu her tuş demektir. Menü kapanırken de bir kez çağrılır. Kod hangi bileşenin tetiklediğine bakmadığı için her çağrıda duyuru yapıyor.
+
+Kapanıştaki hata ayrı bir eksik: kapanış çağrısında bağlamın kapalı olup olmadığı sınanmıyor.
+
+#### Düzeltilmiş
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;                  // kapanış çağrısı
+    if (String(ctx.getLast()) !== "gonder") return;      // yalnızca buton
+
+    var metin = String(ctx.getData().getString("metin")).trim();
+
+    if (metin.length === 0) { p.sendActionBar("§cBoş duyuru gönderilmez."); return; }
+
+    c.send("§6[Duyuru] §f" + metin);
+    p.closeUI();
+}
+```
+
+#### Ders
+
+- Her handler aynı üç satırla başlar: bağlamı al, kapalıysa çık, `getLast()` ile hangi bileşen olduğuna bak.
+- Değeri her değişiklikte işlemek bazen istenen şeydir (canlı önizleme, karakter sayacı). O zaman da `getLast()` ile hangi bileşen olduğuna göre dallan.
+- Sunucuya giden paket sayısını azaltmak için yazı kutusuna `updateDelay(100)` ver; her tuşta değil, yazma duraklayınca gönderir.
+- Adım adım çözüm: [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+
+---
+
+## Hata avı H9: Çözülmeyen kilit
+
+Sayfa: calismalar/hata-avi/bayat-oyuncu.md
+
+**Düzey:** orta · **Konu:** [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [ölüm ve doğma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var isin = p.rayTrace(20);
+
+    if (!isin || !isin.isEntity() || !isin.getEntity().isPlayer()) return;
+
+    var hedef = isin.getEntity();
+    var hp = hedef.getPosition();
+
+    hedef.lockPosition(hp.x, hp.y, hp.z);
+    hedef.sendTitle("§b10 saniye donduruldun");
+
+    c.scheduleScript(200, function (e)
+    {
+        hedef.unlockPosition();
+        hedef.sendActionBar("§aÇözüldün.");
+    });
+}
+```
+
+#### Belirti
+
+Çoğu zaman çalışıyor. Ama dondurulan oyuncu o 10 saniye içinde oyundan çıkıp girerse sonsuza kadar kilitli kalıyor: "Çözüldün" yazısı hiç gelmiyor, hata da çıkmıyor.
+
+#### İpucu
+
+10 saniye sonra `hedef` değişkeni neyi gösteriyor?
+
+#### Neden
+
+`hedef`, zamanlama anındaki oyuncu varlığını gösterir. Oyuncu çıkıp girdiğinde (ölüp yeniden doğduğunda da) oyun onun için **yeni** bir varlık nesnesi yaratır; eskisi dünyadan kalkar. Kapanıştaki `hedef` eski nesnedir. Üzerinde çağrılan yöntemler hata vermez ama kimseye ulaşmaz.
+
+Kilit oyuncunun verisiyle birlikte kaydedilir; yeniden giren oyuncu kilitli gelir ve eski nesneye yapılan `unlockPosition` ona dokunmaz.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var isin = p.rayTrace(20);
+
+    if (!isin || !isin.isEntity() || !isin.getEntity().isPlayer()) return;
+
+    var hedef = isin.getEntity();
+    var hp = hedef.getPosition();
+    var ad = String(hedef.getName());
+
+    hedef.lockPosition(hp.x, hp.y, hp.z);
+    hedef.sendTitle("§b10 saniye donduruldun");
+
+    c.scheduleScript(200, function (e)
+    {
+        var simdiki = e.getServer().getPlayer(ad);       // o anki nesneyi yeniden bul
+
+        if (!simdiki) return;                             // çevrimdışı: girişte temizlenecek
+
+        simdiki.unlockPosition();
+        simdiki.sendActionBar("§aÇözüldün.");
+    });
+}
+```
+
+#### Ders
+
+- Gecikmeli çağrıya nesne değil ad (oyuncu) ya da kimlik (NPC, mob) taşı; çalıştığında `getPlayer(ad)` ya da `getEntity(kimlik)` ile yeniden bul.
+- Kısa gecikmelerde (1-2 tick) nesneyi taşımak pratikte sorun çıkarmaz; saniyeler süren her şeyde yeniden bul.
+- Oyuncu çevrimdışıyken biten etkiler için giriş temizliği gerekir: `player_login` tetikleyicisinde yarım kalan kilidi çöz. Tam çözüm: [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt).
+- Aynı tuzak en üstteki değişkende saklanan varlıklar için de geçerlidir: H6 (bu dosyada).
+
+---
+
+## Hata avı H10: Yalnızca yeni oyuncuda çöken menü
+
+Sayfa: calismalar/hata-avi/bos-json.md
+
+**Düzey:** başlangıç · **Konu:** [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var canta = JSON.parse(p.getStates().getString("canta"));
+
+    canta.altin += 5;
+    canta.giris.push(Date.now());
+
+    p.getStates().setString("canta", JSON.stringify(canta));
+    p.send("§6Altının: §f" + canta.altin);
+}
+```
+
+#### Belirti
+
+Scripti yazan kişide çalışıyor (onun kaydı deneme sırasında elle oluşmuş). Sunucuya yeni giren her oyuncuda hata veriyor ve hiçbir şey olmuyor. Hata mesajı JSON ile ilgili.
+
+#### İpucu
+
+Hiç kaydı olmayan oyuncuda `getString("canta")` ne döndürür? `JSON.parse` o değerle ne yapar?
+
+#### Neden
+
+Kayıt yokken `getString` boş dizgi döndürür. Boş dizgi geçerli JSON değildir; `JSON.parse("")` hata fırlatır ve script orada durur. Yazan kişi bunu görmez, çünkü onun kaydı vardır.
+
+Kayıt olsa bile iki tehlike daha var: veri elle düzenlenip bozulmuş olabilir, ya da eski bir sürümden kalma olup `giris` alanını içermeyebilir. İkisinde de sonraki satırlar çöker.
+
+#### Düzeltilmiş
+
+```javascript
+function cantaOku(p)
+{
+    var ham = String(p.getStates().getString("canta"));
+    var canta = null;
+
+    if (ham) { try { canta = JSON.parse(ham); } catch (e) {} }
+
+    if (!canta || typeof canta !== "object") canta = {};
+    if (typeof canta.altin !== "number") canta.altin = 0;
+    if (!Array.isArray(canta.giris)) canta.giris = [];
+
+    return canta;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var canta = cantaOku(p);
+
+    canta.altin += 5;
+    canta.giris.push(Date.now());
+
+    if (canta.giris.length > 20) canta.giris = canta.giris.slice(-20);     // sınırsız büyümesin
+
+    p.getStates().setString("canta", JSON.stringify(canta));
+    p.send("§6Altının: §f" + canta.altin);
+}
+```
+
+#### Ders
+
+- Her kayıt okuması üç durumu karşılamalıdır: kayıt yok, kayıt bozuk, kayıt eksik. Üçünü tek bir okuma fonksiyonunda topla; çağıran kod her zaman eksiksiz bir nesne alsın.
+- Yeni bir özelliği her zaman kaydı olmayan bir oyuncuyla dene. Deneme için kaydı sil: `/mp state` komutları [komutlar kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+- Büyüyen listelere üst sınır koy; state'e yazılan her dizgi her kayıtta diske gider.
+- Kayıt biçimini değiştirmenin yolu: [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+---
+
+## Hata avı H11: Haritanın yarısında çalışan zemin denetimi
+
+Sayfa: calismalar/hata-avi/negatif-koordinat.md
+
+**Düzey:** orta · **Konu:** [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+#### Hatalı kod
+
+```javascript
+// ayağının altındaki blok çimense zıplat
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var alt = c.getWorld().getBlock(pos.x, pos.y - 1, pos.z);
+
+    if (alt.getBlockId() === "minecraft:grass") p.addMotion(0, 0.9, 0);
+    else p.sendActionBar("§7Çimde değilsin: " + alt.getBlockId());
+}
+```
+
+#### Belirti
+
+Doğma noktasının doğusunda ve güneyinde kusursuz çalışıyor. Batıya ya da kuzeye gidince (X ya da Z eksi olunca) tutarsızlaşıyor: çimin ortasında "çimde değilsin" diyor ve yandaki bloğun adını yazıyor. Blok kenarlarına yakın dururken daha sık oluyor.
+
+#### İpucu
+
+Oyuncu `x = -0.3` konumunda duruyor. Hangi bloğun üstünde? `getBlock` bu sayıyı hangi tam sayıya çeviriyor?
+
+#### Neden
+
+Blok koordinatları tam sayıdır; `getBlock` ondalık sayı alınca onu tam sayıya çevirir. Bu çevirme ondalık kısmı **atar**, yani sıfıra doğru yuvarlar: `2.7` → `2`, ama `-0.3` → `0`.
+
+Bloklar ise aşağı yuvarlanarak numaralanır: `-0.3` konumu `-1` numaralı bloğun içindedir. Artı tarafta iki yuvarlama aynı sonucu verir, eksi tarafta bir blok kayar. `-0.3` konumundaki oyuncu için script `0` numaralı bloğa, yani yandaki bloğa bakar.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var bx = Math.floor(pos.x), by = Math.floor(pos.y - 0.01), bz = Math.floor(pos.z);
+    var alt = c.getWorld().getBlock(bx, by, bz);
+
+    if (alt.getBlockId() === "minecraft:grass") p.addMotion(0, 0.9, 0);
+    else p.sendActionBar("§7Çimde değilsin: " + alt.getBlockId());
+}
+```
+
+#### Ders
+
+- Konumdan blok koordinatına geçerken her eksende `Math.floor` kullan. `Math.round` ve `parseInt` de yanlış sonuç verir.
+- "Ayağın altı" için `y - 1` yerine `y - 0.01` alıp aşağı yuvarlamak yarım blokta (basamak, kar) durduğunda da doğru bloğu verir.
+- Bloğun ortasına bir şey koyarken tersini yap: blok numarasına `0.5` ekle (`bx + 0.5`).
+- Kendi yaşadığın bölgede sınamak bu hatayı saklar. Koordinatla çalışan her scripti dört çeyrekte dene: `/tp 100 70 100`, `/tp -100 70 100`, `/tp 100 70 -100`, `/tp -100 70 -100`.
+
+---
+
+## Hata avı H12: Yere bakınca çalışmayan eşya
+
+Sayfa: calismalar/hata-avi/sadece-havaya.md
+
+**Düzey:** başlangıç · **Konu:** [sağ tıkın üç tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt)
+
+#### Hatalı kurulum
+
+Bu kez hata kodda değil, eşyanın ayarında. Script doğru:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.applyPotion(mappet.getPotion("speed"), 200, 1, false);
+    p.sendActionBar("§bHız 10 saniye açık.");
+}
+```
+
+Eşyanın tetikleyicileri:
+
+```
+InteractWithAir:     script bloğu, hiz.js
+InteractWithBlock:   (boş)
+InteractWithEntity:  (boş)
+```
+
+#### Belirti
+
+Oyuncular "eşya bazen çalışmıyor" diyor. Açık alanda ufka bakarken çalışıyor; kavgada, koşarken, kapalı yerde çoğu zaman çalışmıyor. Tekrar tekrar tıklayınca "bir ara" çalışıyor.
+
+#### İpucu
+
+Çalışmadığı anlarda oyuncu nereye bakıyor?
+
+#### Neden
+
+Sağ tıkta üç tetikleyiciden yalnızca biri çalışır. `InteractWithAir`, bakış doğrusu erişim mesafesi içinde bir bloğa ya da bir varlığa değmiyorsa çalışır. Oyuncu yere, duvara ya da yakındaki birine bakıyorsa öbür iki tetikleyiciden biri çalışır; onlar boş olduğu için hiçbir şey olmaz.
+
+Kavgada oyuncu neredeyse her zaman rakibine ya da yere bakar. Eşya tam da en çok gerektiği anda susar.
+
+Arşivdeki 9.750 scriptli eşyanın 702'sinde yalnızca bu tetikleyici dolu.
+
+#### Düzeltilmiş kurulum
+
+```
+InteractWithAir:     script bloğu, hiz.js
+InteractWithBlock:   script bloğu, hiz.js
+InteractWithEntity:  script bloğu, hiz.js
+```
+
+Bloğa tıklamanın kendi etkisini (sandık açma, blok koyma) istemiyorsan scriptte iptal et:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+    if (c.getValue("block") !== null) c.cancel();
+
+    p.applyPotion(mappet.getPotion("speed"), 200, 1, false);
+    p.sendActionBar("§bHız 10 saniye açık.");
+}
+```
+
+#### Ders
+
+- "Tıkla ve çalışsın" türündeki her eşyada aynı bloğu üç tetikleyiciye de koy.
+- Yalnızca havaya tıklamayı bilerek seçmek de mümkündür (sandık açarken yanlışlıkla tetiklenmesin diye). O zaman bunu eşyanın açıklamasına yaz ki oyuncu bilsin.
+- "Bazen çalışmıyor" şikâyetinde önce koşulu bul: nerede, neye bakarken, hangi elde. Rastgele görünen hataların çoğu, fark edilmemiş bir koşuldur.
+- Eşyayı denerken üç durumu da dene: göğe bak, yere bak, bir moba bak.
+
+---
+
+## Hata avı H13: Düşmanı iyileştiren kılıç
+
+Sayfa: calismalar/hata-avi/kurban-ozne.md
+
+**Düzey:** orta · **Konu:** [vuruş tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt), [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt)
+
+#### Hatalı kod
+
+Eşyanın `AttackEntity` tetikleyicisine bağlı: her vuruşta sahibi 2 can kazansın, hedef 3 saniye yavaşlasın.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var hedef = c.getObject();
+
+    if (!p || !hedef) return;
+
+    p.setHp(Math.min(p.getMaxHp(), p.getHp() + 2));
+    hedef.applyPotion(mappet.getPotion("slowness"), 60, 2, false);
+    p.sendActionBar("§c+2 can");
+}
+```
+
+#### Belirti
+
+Tam tersi oluyor: vurulan düşman iyileşiyor, kılıcın sahibi yavaşlıyor. Bir moba vurulunca ayrıca hata çıkıyor: "sendActionBar bir fonksiyon değil".
+
+#### İpucu
+
+Sağ tık tetikleyicilerinde özne tıklayandır. Vuruşta özne kim?
+
+#### Neden
+
+Eşya tetikleyicilerinin çoğunda özne eşyayı tutan oyuncudur. `AttackEntity` istisnadır: özne **vurulan**, object **vuran** olur. Kod sağ tık alışkanlığıyla yazılmış ve ikisini ters almış.
+
+Moba vurulunca çıkan hata da aynı nedenden: özne mob olduğu için oyuncu yöntemi olan `sendActionBar` onda yoktur.
+
+Bu tetikleyici hasar uygulanmadan önce çalışır; `c.getValue("damage")` gelecek hasarı verir ve `c.cancel()` vuruşu iptal eder.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject();        // vurulan
+    var p = c.getObject();             // vuran: eşyanın sahibi
+
+    if (!hedef || !p || !p.isPlayer() || !hedef.isLivingBase()) return;
+
+    p.setHp(Math.min(p.getMaxHp(), p.getHp() + 2));
+    hedef.applyPotion(mappet.getPotion("slowness"), 60, 2, false);
+    p.sendActionBar("§c+2 can");
+}
+```
+
+#### Ders
+
+- Bir tetikleyiciye script yazmadan önce öznenin ve object'in kim olduğuna bak: [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt) tablosu.
+- Değişkenlere rolüne göre ad ver (`vuran`, `vurulan`, `sahip`, `hedef`). Her yerde `p` kullanmak bu tür karışıklığı gizler.
+- Emin olmadığında scriptin ilk satırında ikisini de yazdır: `c.send("ozne: " + c.getSubject().getName())`.
+- Komut bloklarında da aynı kural geçerlidir: bu tetikleyicideki `@s` vurulanı gösterir; vurana ulaşmak için `${object_name}` yazılır.

@@ -1,0 +1,915 @@
+# Mappet çalışmaları: Projeler
+
+> MAPPET ULTIMATE WIKI içindeki "Projeler" çalışmalarının hepsi tek dosyada (4 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Baştan sona kurulan dört tam sistem. Her proje adım adım ilerler: önce tasarım, sonra her adımda bir parça kod ve o parçanın gerekçesi. Adımların kodları alt alta eklenince çalışan script çıkar.
+
+Projeler, çalışmalarda tek tek öğrenilen parçaları birleştirir; sayfa başındaki "Önceki" satırı hangilerine dayandığını söyler. Sonlarındaki denetim listesini oyunda tek tek dene: yazılan kodun asıl sınavı odur.
+
+## Bu paketteki sayfalar
+
+- P1. Hafıza oyunu: 4x4 eş bulma oyunu; durum nesnesi, kart ızgarası, gecikmeli kapanma, rekor
+- P2. Yetenek seti: Üç yeteneği tek dosyada toplama; ortak enerji ve bekleme kapısı, tek eşyada üç giriş, elde tutarken gösterge
+- P3. Muhafız ekibi: Üç NPC'lik ekip; kayıt, diziliş, emir kipleri, tek döngü ve sahibi çıkınca temizlik
+- P4. Seviye sistemi: XP ve seviye profili, öldürmeden XP kazanma, seviye ödülleri, ilerleme paneli ve sunucu sıralaması
+
+---
+
+## Proje P1: Hafıza oyunu
+
+Sayfa: calismalar/projeler/hafiza-oyunu.md
+
+**Düzey:** proje · **Süre:** 2 saat · **Önce oku:** [oyun iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt), [ızgara oyunu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt) · **Önceki:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)
+
+#### Ne yapacağız
+
+16 kapalı karttan oluşan bir eş bulma oyunu. Oyuncu iki kart açar; eşse açık kalır, değilse kısa bir süre sonra kapanır. Sekiz çift bulununca oyun biter ve hamle sayısı rekorla karşılaştırılır.
+
+#### Tasarım
+
+Oyunun tamamı tek bir durum nesnesidir:
+
+- `kart`: 16 sayı, her biri 0 ile 7 arası bir sembol numarası (her sembolden iki tane).
+- `es`: 16 sayı, bulunan kartlar için 1.
+- `acik`: o an açık duran, henüz eşleşmemiş kartların sıra numaraları (en çok 2).
+- `hamle`, `bulunan`: sayaçlar. `jeton`: oyunun kimliği; yeni oyunda artar.
+
+Durum [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), rekor state'te durur. Ekran durumdan çizilir; hiçbir bilgi yalnızca ekranda yaşamaz.
+
+#### Adım 1: durum ve karıştırma
+
+```javascript
+var SEMBOL = ["§cA", "§6B", "§eC", "§aD", "§bE", "§9F", "§dG", "§fH"];
+var BEKLE = 16;                                   // eşleşmeyen çift kaç tick açık kalsın
+
+function yeniOyun(jeton)
+{
+    var kart = [], es = [], i;
+
+    for (i = 0; i < 16; i++) { kart.push(Math.floor(i / 2)); es.push(0); }
+
+    for (i = 15; i > 0; i--)                      // Fisher-Yates karıştırma
+    {
+        var j = Math.floor(Math.random() * (i + 1)), t = kart[i];
+
+        kart[i] = kart[j];
+        kart[j] = t;
+    }
+
+    return { kart: kart, es: es, acik: [], hamle: 0, bulunan: 0, jeton: jeton + 1 };
+}
+
+function yukle(ad)
+{
+    var ham = mappet.get("hafiza.s." + ad);
+
+    if (!ham) return null;
+
+    try { return JSON.parse(String(ham)); } catch (e) { return null; }
+}
+
+function kaydet(ad, s) { mappet.set("hafiza.s." + ad, JSON.stringify(s)); }
+```
+
+Karıştırma sondan başa yürür ve her kartı kendisinden önceki rastgele bir kartla değiştirir. `sort` içine `Math.random` koymak dengeli karıştırmaz; bunu kullan.
+
+#### Adım 2: ekranı durumdan kurma
+
+```javascript
+function yuz(s, i)
+{
+    return (s.es[i] === 1 || s.acik.indexOf(i) >= 0) ? SEMBOL[s.kart[i]] : "§8?";
+}
+
+function baslik(p, s)
+{
+    var rekor = p.getStates().getNumber("hafiza_rekor");
+
+    if (s.bulunan === 8) return "§aBitti: " + s.hamle + " hamle";
+
+    return "§fHamle: " + s.hamle + (rekor > 0 ? " §7(rekor " + rekor + ")" : "");
+}
+
+function ac(c, p, s)
+{
+    var ui = mappet.createUI(c, "handler").background().paused(false);
+
+    ui.label(baslik(p, s)).id("bilgi").rx(0.5, -70).ry(0.5, -92).wh(140, 14).labelAnchor(0.5, 0.5);
+
+    for (var i = 0; i < 16; i++)
+    {
+        ui.button(yuz(s, i)).id("k" + i).rx(0.5, -70 + (i % 4) * 36)
+            .ry(0.5, -74 + Math.floor(i / 4) * 36).wh(32, 32).enabled(s.es[i] !== 1);
+    }
+
+    ui.button("Yeni oyun").id("yeni").rx(0.5, -70).ry(0.5, 74).wh(140, 20);
+    p.openUI(ui, true);
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var ad = String(p.getName()), s = yukle(ad);
+
+    if (!s || s.bulunan === 8) s = yeniOyun(s ? s.jeton : 0);
+    if (s.acik.length === 2) s.acik = [];         // menü kapalıyken yarım kalmış çift
+
+    kaydet(ad, s);
+    ac(c, p, s);
+}
+```
+
+`yuz` tek karar noktasıdır: bir kart ne zaman görünür? Kurarken de güncellerken de o çağrılır. Kartın sütunu `i % 4`, satırı `Math.floor(i / 4)`.
+
+#### Adım 3: tıklama
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var ad = String(p.getName()), s = yukle(ad), son = String(ctx.getLast());
+
+    if (!s) return;
+
+    if (son === "yeni") { s = yeniOyun(s.jeton); kaydet(ad, s); ac(c, p, s); return; }
+    if (son.charAt(0) !== "k") return;
+
+    var i = parseInt(son.substring(1), 10);
+
+    if (isNaN(i) || i < 0 || i > 15) return;
+    if (s.es[i] === 1 || s.acik.length >= 2 || s.acik.indexOf(i) >= 0) return;   // geçersiz tık
+
+    s.acik.push(i);
+    ctx.get(son).label(yuz(s, i));
+
+    if (s.acik.length === 2) degerlendir(c, p, ctx, s);
+
+    kaydet(ad, s);
+}
+```
+
+Geçersiz tıkın üç hali var: bulunmuş kart, zaten açık kart, ve iki kart açıkken üçüncüsü. Üçü de sessizce yok sayılır.
+
+#### Adım 4: çifti değerlendirme
+
+```javascript
+function degerlendir(c, p, ctx, s)
+{
+    var a = s.acik[0], b = s.acik[1], ad = String(p.getName());
+
+    s.hamle += 1;
+
+    if (s.kart[a] === s.kart[b])
+    {
+        s.es[a] = 1;
+        s.es[b] = 1;
+        s.bulunan += 1;
+        s.acik = [];
+        ctx.get("k" + a).enabled(false);
+        ctx.get("k" + b).enabled(false);
+        p.playStaticSound("minecraft:entity.experience_orb.pickup", 1, 1.2);
+
+        if (s.bulunan === 8) bitir(p, s);
+    }
+    else
+    {
+        var jeton = s.jeton;
+
+        c.scheduleScript(BEKLE, function (e) { kapat(e, ad, jeton, a, b); });
+    }
+
+    ctx.get("bilgi").label(baslik(p, s));
+}
+
+function bitir(p, s)
+{
+    var st = p.getStates(), rekor = st.getNumber("hafiza_rekor");
+
+    if (rekor === 0 || s.hamle < rekor) st.setNumber("hafiza_rekor", s.hamle);
+
+    p.playStaticSound("minecraft:entity.player.levelup", 1, 1);
+}
+```
+
+Rekor "daha az daha iyi" türündedir; kayıt yokken `getNumber` 0 verdiği için `rekor === 0` ayrıca sınanır. Aksi halde hiçbir skor 0'dan küçük olamaz ve rekor hiç yazılmaz.
+
+#### Adım 5: gecikmeli kapanma
+
+```javascript
+function kapat(c, ad, jeton, a, b)
+{
+    var s = yukle(ad);
+
+    if (!s || s.jeton !== jeton) return;                                     // yeni oyun başlamış
+    if (s.acik.length !== 2 || s.acik[0] !== a || s.acik[1] !== b) return;   // bu çift zaten kapanmış
+
+    s.acik = [];
+    kaydet(ad, s);
+
+    var p = c.getServer().getPlayer(ad);
+    var ctx = p ? p.getUIContext() : null;
+
+    if (!ctx || ctx.isClosed() || !ctx.get("k" + a)) return;                 // menü kapalı: durum yine de düzeldi
+
+    ctx.get("k" + a).label(yuz(s, a));
+    ctx.get("k" + b).label(yuz(s, b));
+    ctx.sendToPlayer();
+}
+```
+
+Bu fonksiyon 16 tick sonra çalışır ve o arada her şey değişmiş olabilir: yeni oyun başlamış, menü kapanmış, oyuncu çıkmış olabilir. Sıra önemlidir: önce durum düzeltilir, ekran ancak hâlâ açıksa güncellenir. Tersini yaparsan menüyü kapatan oyuncunun oyunu iki açık kartla kilitli kalır.
+
+#### Bağlama
+
+`main` bir eşyaya, bir NPC diyaloğuna ya da [oyun salonuna](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt) bağlanır. Denemek için: `/mp script exec @s hafiza`.
+
+#### Denetim listesi
+
+- İki farklı kart aç, hemen üçüncüye tıkla: üçüncü açılmamalı.
+- İki farklı kart aç, menüyü kapat, yeniden aç: kartlar kapalı gelmeli ve oyun sürmeli.
+- İki farklı kart aç, hemen "Yeni oyun"a bas: 16 tick sonra yeni oyunun kartları kendiliğinden değişmemeli.
+- Oyunu bitir, menüyü yeniden aç: yeni oyun başlamalı ve rekor görünmeli.
+
+#### Geliştirme fikirleri
+
+1. Süre ekle ve puanı hamle ile süreden hesapla; süreyi [İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'teki döngüyle canlı göster.
+2. Harf yerine eşya ikonu kullan: `ui.item(...)` bileşeni ve [resim ve ikon](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+3. Zorluk seç: 4x4, 4x5, 6x6. Hangi sabitler değişkene dönüşür?
+4. Sunucu rekorunu [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'deki tabloya yaz; orada büyük skor iyiydi, burada küçük hamle iyi.
+
+Kaynak scriptler: `2048.js`, `arcade.js`, `Tetris.js`
+
+---
+
+## Proje P2: Yetenek seti
+
+Sayfa: calismalar/projeler/yetenek-seti.md
+
+**Düzey:** proje · **Süre:** 2 saat · **Önce oku:** [scripti eşyaya bağlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt), [tutma tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt) · **Önceki:** [O1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [O7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)
+
+#### Ne yapacağız
+
+Bir efsane setinin üç yeteneğini (atılma, şok dalgası, kalkan) tek dosyada toplayacağız. Üçü aynı enerjiyi harcar, her birinin kendi bekleme süresi vardır, ve eşya eldeyken hepsinin durumu aksiyon çubuğunda görünür.
+
+Arşivdeki setlerde her yetenek ayrı dosyadadır ve her dosya bekleme süresini kendi başına yeniden yazar. Burada ortak işi bir kez yazıp yetenekleri birkaç satıra indireceğiz.
+
+#### Tasarım
+
+- `enerji.js`: [İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'deki kütüphane, değişmeden.
+- `set.js`: bu proje. Ayar dosyasında `"Libraries": ["enerji.js"]`.
+- Yeteneklerin sayıları bir tabloda durur. Her yetenek fonksiyonu önce ortak kapıdan (`kullan`) geçer.
+- Kalkanın hasarı emen yarısı [O7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'deki `main` fonksiyonudur ve `entity_damaged` tetikleyicisinde durmaya devam eder; bu dosya yalnızca kalkanı kurar.
+
+#### Adım 1: tablo ve ortak kapı
+
+```javascript
+var YETENEK = {
+    atil:   { ad: "Atılma",      enerji: 25, bekleme: 3000 },
+    dalga:  { ad: "Şok dalgası", enerji: 40, bekleme: 8000 },
+    kalkan: { ad: "Kalkan",      enerji: 30, bekleme: 20000 }
+};
+
+function oyuncu(c)
+{
+    var p = c.getSubject();
+
+    return (p && p.isPlayer()) ? p : null;
+}
+
+function kalanMs(p, kod, simdi)
+{
+    return YETENEK[kod].bekleme - (simdi - p.getStates().getNumber("set_son_" + kod));
+}
+
+function kullan(p, kod)
+{
+    var y = YETENEK[kod], kalan = kalanMs(p, kod, Date.now());
+
+    if (kalan > 0)
+    {
+        p.sendActionBar("§c" + y.ad + ": §e" + Math.ceil(kalan / 1000) + " sn");
+
+        return false;
+    }
+
+    if (!enerjiHarca(p, y.enerji)) return false;
+
+    p.getStates().setNumber("set_son_" + kod, Date.now());
+
+    return true;
+}
+```
+
+Sıra bilinçli: önce bekleme süresi, sonra enerji. Tersi olsaydı bekleme süresindeki yeteneğe basan oyuncu enerji kaybeder, karşılığında hiçbir şey almazdı. Süre damgası ise ancak ikisi de geçilince yazılır.
+
+#### Adım 2: üç yetenek
+
+```javascript
+function atil(c)
+{
+    var p = oyuncu(c);
+
+    if (!p || !kullan(p, "atil")) return;
+
+    var b = p.getLook();
+
+    p.setMotion(b.x * 1.8, b.y * 0.5 + 0.25, b.z * 1.8);
+    p.setFallDistance(0);
+}
+
+function dalga(c)
+{
+    var p = oyuncu(c);
+
+    if (!p || !kullan(p, "dalga")) return;
+
+    var pos = p.getPosition(), liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, 5);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (!e.isLivingBase() || e.isSame(p)) continue;
+
+        var ep = e.getPosition(), dx = ep.x - pos.x, dz = ep.z - pos.z;
+        var uzak = Math.sqrt(dx * dx + dz * dz) || 1;
+
+        e.addMotion(dx / uzak * 0.9, 0.4, dz / uzak * 0.9);
+        e.damageAs(p, 4);
+    }
+
+    c.getWorld().playSound("minecraft:entity.generic.explode", pos.x, pos.y, pos.z, 1, 1.2);
+}
+
+function kalkan(c)
+{
+    var p = oyuncu(c);
+
+    if (!p || !kullan(p, "kalkan")) return;
+
+    p.getStates().setNumber("kalkan_sarj", 3);
+    p.getStates().setNumber("kalkan_bitis", Date.now() + 20000);
+}
+```
+
+Her fonksiyonun ilk iki satırı aynıdır ve başka denetim içermez. Yeteneğin kendisi, yapabildiği kesinleştikten sonra başlar. Şok dalgasının tick tick yayılan hali [O6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'da.
+
+#### Adım 3: tek eşyada birden çok giriş
+
+```javascript
+function sagTik(c)
+{
+    var p = oyuncu(c);
+
+    if (!p) return;
+    if (c.getValue("block") !== null) c.cancel();      // sandık açılmasın, blok konmasın
+
+    if (p.isSneaking()) dalga(c);
+    else atil(c);
+}
+```
+
+Üç yetenek için üç eşya şart değil. Sağ tık atılır, eğilerek sağ tık şok dalgası atar; kalkan ikinci bir eşyaya bağlanır. Sol tık bu iş için uygun değildir: `AttackEntity` yalnızca bir varlığa, `HitBlock` yalnızca bir bloğa vurulunca çalışır; boşa sallamayı yakalayan tetikleyici yoktur.
+
+#### Adım 4: elde tutarken gösterge
+
+```javascript
+function goster(c)
+{
+    var p = oyuncu(c);
+
+    if (!p) return;
+
+    var simdi = Date.now(), parca = ["§bEnerji " + Math.floor(enerjiOku(p))];
+
+    for (var kod in YETENEK)
+    {
+        var kalan = kalanMs(p, kod, simdi);
+
+        parca.push(kalan > 0 ? "§7" + YETENEK[kod].ad + " §c" + Math.ceil(kalan / 1000) : "§a" + YETENEK[kod].ad);
+    }
+
+    p.sendActionBar(parca.join(" §8| "));
+}
+```
+
+Gösterge hiçbir şey saklamaz; her çağrıda state'ten ve saatten yeniden hesaplar. Bu yüzden döngüye, jetona ya da temizliğe ihtiyacı yoktur: eşya elden çıkınca tetikleyici durur, gösterge de durur.
+
+#### Bağlama
+
+Eşyanın tetikleyicileri:
+
+- `InteractWithAir`, `InteractWithBlock`, `InteractWithEntity`: script bloğu, script `set.js`, fonksiyon `sagTik`.
+- `OnHolderTick`: script bloğu, fonksiyon `goster`, sıklık 10.
+- İkinci eşyanın üç sağ tık tetikleyicisi: fonksiyon `kalkan`.
+
+Sunucu ayarları: `entity_damaged` tetikleyicisinde [O7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'nin `main` fonksiyonu.
+
+#### Denetim listesi
+
+- Enerji bitene kadar atıl: sonuncusu "enerji yetmiyor" demeli ve bekleme süresi başlamamalı.
+- Bekleme süresindeyken bas: enerji düşmemeli.
+- Eşyayı elden bırak: gösterge yarım saniye içinde kaybolmalı.
+- Eğilerek sandığa sağ tıkla: sandık açılmamalı, şok dalgası atılmalı.
+
+#### Geliştirme fikirleri
+
+1. Dördüncü yeteneği ekle. Kaç yere dokunman gerekti? Gösterge kendiliğinden güncellendi mi?
+2. Yetenekleri seviyeye bağla: tabloya `seviye` alanı ekle, `kullan` içinde seviye sistemi (bu dosyada) profiline bak.
+3. Göstergeyi aksiyon çubuğundan HUD'a taşı: [HUD](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+4. Grup bağışıklıklarını ekle: şok dalgası bazı grupları itmesin, bkz. [İ2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), `sdaw.js`, `dashh.js`
+
+---
+
+## Proje P3: Muhafız ekibi
+
+Sayfa: calismalar/projeler/muhafiz-ekibi.md
+
+**Düzey:** proje · **Süre:** 2,5 saat · **Önce oku:** [ordu yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt), [NPC davranışı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt) · **Önceki:** [İ5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)
+
+#### Ne yapacağız
+
+[İ5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'teki tek nöbetçiyi üç kişilik bir ekibe çevireceğiz. Ekip sahibinin arkasında dizilerek doğar ve bir menüden emir alır: beni izle, burada bekle, baktığıma saldır, dağıl. Önce panoda `muhafiz` adında, saldırı hasarı olan bir NPC şablonu hazırla.
+
+#### Tasarım
+
+Üç parça birbirinden ayrı durur ve yalnızca kayıt üzerinden konuşur:
+
+- Kayıt: sahibin state'inde tek JSON, `{ uyeler, kip, hedef, bitis }`. `uyeler` NPC kimlikleridir.
+- Emirler: kaydı değiştirir ve NPC'lere bir kez uygular.
+- Döngü: yarım saniyede bir kaydı gerçekle karşılaştırır. Öleni listeden düşer, hedef ölünce izlemeye döndürür, süre dolunca ya da sahip çıkınca ekibi kaldırır.
+
+Menü yalnızca emir fonksiyonlarını çağırır; NPC'lere kendisi dokunmaz.
+
+#### Adım 1: kayıt
+
+```javascript
+var SABLON = "muhafiz", KISI = 3, OMUR_MS = 300000, ARALIK = 10;
+
+function ekipOku(p)
+{
+    var ham = String(p.getStates().getString("ekip"));
+
+    if (ham)
+    {
+        try
+        {
+            var e = JSON.parse(ham);
+
+            if (e && Array.isArray(e.uyeler)) return e;
+        }
+        catch (hata) {}
+    }
+
+    return { uyeler: [], kip: "izle", hedef: "", bitis: 0 };
+}
+
+function ekipYaz(p, e) { p.getStates().setString("ekip", JSON.stringify(e)); }
+
+function canlilar(c, kimlikler)
+{
+    var liste = [];
+
+    for (var i = 0; i < kimlikler.length; i++)
+    {
+        var npc = c.getServer().getEntity(kimlikler[i]);
+
+        if (npc && npc.getHp() > 0) liste.push(npc);
+    }
+
+    return liste;
+}
+
+function kaldir(c, kimlikler)
+{
+    var liste = canlilar(c, kimlikler);
+
+    for (var i = 0; i < liste.length; i++) liste[i].remove();
+}
+```
+
+#### Adım 2: çağırma ve dağıtma
+
+```javascript
+function cagir(c, p)
+{
+    if (canlilar(c, ekipOku(p).uyeler).length > 0) { p.sendActionBar("§7Ekibin zaten yanında."); return; }
+
+    var pos = p.getPosition(), yaw = p.getYaw() * Math.PI / 180, ad = String(p.getName());
+    var e = { uyeler: [], kip: "izle", hedef: "", bitis: Date.now() + OMUR_MS };
+
+    for (var i = 0; i < KISI; i++)
+    {
+        var yan = (i - (KISI - 1) / 2) * 1.5;                    // -1.5, 0, 1.5
+        var npc = c.getWorld().spawnNpc(SABLON, pos.x + Math.cos(yaw) * yan + Math.sin(yaw) * 2.5,
+            pos.y, pos.z + Math.sin(yaw) * yan - Math.cos(yaw) * 2.5);
+
+        if (!npc) break;
+
+        npc.setName(ad + " muhafızı " + (i + 1));
+        npc.follow(ad);
+        e.uyeler.push(String(npc.getUniqueId()));
+    }
+
+    if (e.uyeler.length < KISI)                                  // ya hep ya hiç
+    {
+        kaldir(c, e.uyeler);
+        p.send("§cEkip çağrılamadı. NPC şablonu var mı: " + SABLON);
+
+        return;
+    }
+
+    ekipYaz(p, e);
+    donguyuBaslat(c, ad, e.uyeler);
+    p.sendActionBar("§aEkip geldi.");
+}
+
+function dagit(c, p)
+{
+    kaldir(c, ekipOku(p).uyeler);
+    p.getStates().reset("ekip");
+    p.sendActionBar("§7Ekip dağıtıldı.");
+}
+```
+
+Diziliş: oyuncunun bakış yönü `(-sin, cos)`, arkası `(sin, -cos)`, yanı `(cos, sin)` vektörüdür (açı radyan cinsinden yaw). Her muhafız 2,5 blok arkada, yana doğru 1,5 blok arayla durur.
+
+#### Adım 3: emirler
+
+```javascript
+function emir(c, p, kip)
+{
+    var e = ekipOku(p), liste = canlilar(c, e.uyeler), hedef = null;
+
+    if (liste.length === 0) { p.sendActionBar("§7Ekibin yok."); return; }
+
+    if (kip === "saldir")
+    {
+        var isin = p.rayTrace(24);
+
+        hedef = (isin && isin.isEntity()) ? isin.getEntity() : null;
+
+        if (!hedef || !hedef.isLivingBase() || hedef.isSame(p) || e.uyeler.indexOf(String(hedef.getUniqueId())) >= 0)
+        {
+            p.sendActionBar("§7Saldırılacak bir hedefe bak.");
+
+            return;
+        }
+    }
+
+    e.kip = kip;
+    e.hedef = hedef ? String(hedef.getUniqueId()) : "";
+    ekipYaz(p, e);
+
+    for (var i = 0; i < liste.length; i++) uygula(liste[i], String(p.getName()), kip, hedef);
+
+    p.sendActionBar("§aEmir: §f" + kip);
+}
+
+function uygula(npc, ad, kip, hedef)
+{
+    npc.setTarget(kip === "saldir" ? hedef : null);
+    npc.follow(kip === "izle" ? ad : "");
+}
+```
+
+Üç kipin tamamı iki çağrıya iner: hedef var mı, izliyor mu. Hedef olarak kendini ya da kendi muhafızını göstermek reddedilir.
+
+#### Adım 4: döngü
+
+```javascript
+function donguyuBaslat(c, ad, uyeler)
+{
+    if (mappet.get("ekip.dongu." + ad)) return;
+
+    mappet.set("ekip.dongu." + ad, true);
+    c.scheduleScript(ARALIK, function (e) { tur(e, ad, uyeler); });
+}
+
+function tur(c, ad, bilinen)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p) { kaldir(c, bilinen); mappet.set("ekip.dongu." + ad, false); return; }     // sahibi çıktı
+
+    var e = ekipOku(p), liste = canlilar(c, e.uyeler), onceki = JSON.stringify(e);
+
+    if (liste.length === 0 || Date.now() > e.bitis)
+    {
+        kaldir(c, e.uyeler);
+        p.getStates().reset("ekip");
+        mappet.set("ekip.dongu." + ad, false);
+
+        return;
+    }
+
+    e.uyeler = [];
+
+    for (var i = 0; i < liste.length; i++) e.uyeler.push(String(liste[i].getUniqueId()));
+
+    var hedef = e.kip === "saldir" ? c.getServer().getEntity(e.hedef) : null;
+
+    if (e.kip === "saldir" && (!hedef || hedef.getHp() <= 0))                         // hedef öldü: izlemeye dön
+    {
+        e.kip = "izle";
+        e.hedef = "";
+
+        for (var k = 0; k < liste.length; k++) uygula(liste[k], ad, "izle", null);
+    }
+
+    if (JSON.stringify(e) !== onceki) ekipYaz(p, e);
+
+    var uyeler = e.uyeler;
+
+    c.scheduleScript(ARALIK, function (ev) { tur(ev, ad, uyeler); });
+}
+```
+
+Döngü son bildiği kimlik listesini yanında taşır. Nedeni: oyundan çıkan oyuncunun state'i okunamaz; ekibi kaldırmak için kimlikleri başka bir yerden bilmek gerekir. Kayıt yalnızca değiştiğinde yazılır.
+
+#### Adım 5: emir menüsü
+
+```javascript
+var DUGMELER = [["cagir", "Çağır"], ["izle", "Beni izle"], ["bekle", "Burada bekle"],
+    ["saldir", "Baktığıma saldır"], ["dagit", "Dağıt"]];
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var e = ekipOku(p), sayi = canlilar(c, e.uyeler).length;
+    var ui = mappet.createUI(c, "handler").background();
+
+    if (sayi > 0) donguyuBaslat(c, String(p.getName()), e.uyeler);      // döngü ölmüşse dirilt
+
+    ui.label("Ekip: " + sayi + " muhafız, emir: " + e.kip).rx(0.5, -80).ry(0.5, -64).wh(160, 14).labelAnchor(0.5, 0.5);
+
+    for (var i = 0; i < DUGMELER.length; i++)
+    {
+        ui.button(DUGMELER[i][1]).id(DUGMELER[i][0]).rx(0.5, -80).ry(0.5, -44 + i * 22).wh(160, 20);
+    }
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var son = String(ctx.getLast());
+
+    if (son === "cagir") cagir(c, p);
+    else if (son === "dagit") dagit(c, p);
+    else if (son === "izle" || son === "bekle" || son === "saldir") emir(c, p, son);
+    else return;
+
+    p.closeUI();
+}
+```
+
+Menü açıkken oyuncunun bakışı, açmadan önce baktığı yerde kalır; "baktığıma saldır" bu yüzden menüden de çalışır.
+
+#### Bağlama
+
+`main` bir eşyanın sağ tık tetikleyicilerine bağlanır. Sık kullanılan emirler için ayrı eşya ya da tuş daha hızlıdır: [tuş atama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+#### Denetim listesi
+
+- Şablon yokken çağır: hata mesajı gelmeli, yarım ekip kalmamalı.
+- Bir muhafızı öldür, menüyü aç: sayı 2 görünmeli.
+- Bir moba saldırt, mob ölünce: ekip kendiliğinden seni izlemeye dönmeli.
+- Oyundan çık ve gir: muhafızlar kalkmış, kayıt bir sonraki döngü turunda temizlenmiş olmalı.
+
+#### Geliştirme fikirleri
+
+1. Döngü bayrağı, döngü hatayla ölürse `true` kalır ve ekip yönetilmez olur. Bayrağı [İ4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'teki nabız damgasına çevir.
+2. "Burada bekle" şu an yalnızca izlemeyi bırakır. Muhafızların noktaya dönmesi için [NPC davranışı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt) tarifindeki `yuru` fonksiyonunu ve kayıtta bir `nokta` alanını kullan.
+3. Sahibine vurana kendiliğinden saldırsınlar: [İ5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'teki `hasar` fonksiyonunu ekibe uyarla.
+4. Sunucu yeniden başlayınca NPC'ler dünyada kalır ama döngü ölür. `player_login` için bir `giris` fonksiyonu yaz: kayıt varsa döngüyü başlatsın.
+
+Kaynak scriptler: `knullarmy.js`, `birak.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md)
+
+---
+
+## Proje P4: Seviye sistemi
+
+Sayfa: calismalar/projeler/seviye-sistemi.md
+
+**Düzey:** proje · **Süre:** 2,5 saat · **Önce oku:** [yetenek ağacı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt), [panel iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt) · **Önceki:** [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)
+
+#### Ne yapacağız
+
+Oyuncuların yaratık öldürerek XP kazandığı, XP doldukça seviye atladığı bir sistem: belirli seviyelerde ödül, ilerlemeyi gösteren bir panel ve sunucunun en yüksek seviyeli oyuncuları.
+
+#### Tasarım
+
+- Profil: oyuncunun state'inde tek JSON, `{ xp, seviye }`. `xp` o seviyede birikendir; seviye atlayınca artan kısım sonraki seviyeye taşınır.
+- Bütün XP tek kapıdan girer: `xpVer(c, p, miktar)`. Öldürme, görev, günlük ödül, hepsi onu çağırır.
+- Sayılar tabloda: hangi yaratık kaç XP, hangi seviye ne ödül. Formül tek fonksiyonda: `gerekli(seviye)`.
+- Sıralama sunucu state'inde, [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'deki biçimde; yalnızca seviye atlanınca güncellenir.
+
+#### Adım 1: profil ve formül
+
+```javascript
+var EN_COK_SEVIYE = 50;
+var XP_TABLO = { "minecraft:zombie": 5, "minecraft:skeleton": 6, "minecraft:creeper": 8, "minecraft:enderman": 15, "*": 2 };
+var ODUL = { 5: ["minecraft:iron_ingot", 8], 10: ["minecraft:gold_ingot", 8], 20: ["minecraft:diamond", 3] };
+
+function gerekli(seviye) { return 100 + (seviye - 1) * 50; }
+
+function profilOku(p)
+{
+    var pr = null;
+
+    try { pr = JSON.parse(String(p.getStates().getString("sv_profil")) || "null"); } catch (e) {}
+
+    if (!pr || typeof pr !== "object") pr = {};
+    if (typeof pr.xp !== "number" || pr.xp < 0) pr.xp = 0;
+    if (typeof pr.seviye !== "number" || pr.seviye < 1) pr.seviye = 1;
+
+    return pr;
+}
+
+function profilYaz(p, pr) { p.getStates().setString("sv_profil", JSON.stringify(pr)); }
+```
+
+Seviye 1'den 2'ye 100, 2'den 3'e 150 XP gerekir. Formülü değiştirmek tek satırdır ve kayıtlı profilleri bozmaz, çünkü profil toplam XP'yi değil o seviyedeki XP'yi tutar.
+
+#### Adım 2: XP verme ve seviye atlama
+
+```javascript
+function xpVer(c, p, miktar)
+{
+    var pr = profilOku(p), atlanan = 0;
+
+    if (pr.seviye >= EN_COK_SEVIYE) return 0;
+
+    pr.xp += miktar;
+
+    while (pr.seviye < EN_COK_SEVIYE && pr.xp >= gerekli(pr.seviye))
+    {
+        pr.xp -= gerekli(pr.seviye);
+        pr.seviye += 1;
+        atlanan += 1;
+        odulVer(p, pr.seviye);
+    }
+
+    if (pr.seviye >= EN_COK_SEVIYE) pr.xp = 0;
+
+    profilYaz(p, pr);
+
+    if (atlanan > 0)
+    {
+        p.sendTitle("§6Seviye " + pr.seviye);
+        p.playStaticSound("minecraft:entity.player.levelup", 1, 1);
+        tabloGuncelle(c, String(p.getName()), pr.seviye);
+    }
+    else p.sendActionBar("§a+" + miktar + " XP §7(" + pr.xp + " / " + gerekli(pr.seviye) + ")");
+
+    return atlanan;
+}
+
+function odulVer(p, seviye)
+{
+    var o = ODUL[seviye];
+
+    if (!o) return;
+
+    p.giveItem(mappet.createItem(o[0], o[1]));
+    p.send("§6Seviye " + seviye + " ödülü: §f" + o[1] + " adet " + o[0]);
+}
+```
+
+Seviye atlama `if` değil `while`: tek seferde verilen büyük XP birden çok seviye atlatabilir ve aradaki her seviyenin ödülü verilmelidir. Profil, ödüller dağıtıldıktan sonra tek seferde yazılır.
+
+#### Adım 3: öldürmeden XP
+
+```javascript
+// entity_death tetikleyicisine bağlanır: subject ölen, object öldüren
+function olum(c)
+{
+    var olen = c.getSubject(), olduren = c.getObject();
+
+    if (!olen || !olduren || !olduren.isPlayer() || olen.isPlayer()) return;
+
+    var tur = String(olen.getEntityId());
+    var xp = olen.isNPC() ? 10 : (XP_TABLO.hasOwnProperty(tur) ? XP_TABLO[tur] : XP_TABLO["*"]);
+
+    xpVer(c, olduren, xp);
+}
+```
+
+Oyuncu öldürmek XP vermez; iki arkadaşın birbirini öldürerek seviye kasmasını önler. Öldüren yoksa (düşme, ateş) ya da oyuncu değilse fonksiyon ilk satırda çıkar.
+
+#### Adım 4: sıralama
+
+```javascript
+function tabloOku(c)
+{
+    try
+    {
+        var t = JSON.parse(String(c.getServer().getStates().getString("sv_top")) || "[]");
+
+        return Array.isArray(t) ? t : [];
+    }
+    catch (e) { return []; }
+}
+
+function tabloGuncelle(c, ad, seviye)
+{
+    var tablo = tabloOku(c), bulundu = false;
+
+    for (var i = 0; i < tablo.length; i++)
+    {
+        if (tablo[i].ad === ad) { tablo[i].seviye = seviye; bulundu = true; }
+    }
+
+    if (!bulundu) tablo.push({ ad: ad, seviye: seviye });
+
+    tablo.sort(function (a, b) { return b.seviye - a.seviye; });
+
+    if (tablo.length > 10) tablo.length = 10;
+
+    c.getServer().getStates().setString("sv_top", JSON.stringify(tablo));
+}
+```
+
+#### Adım 5: ilerleme paneli
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pr = profilOku(p), hedef = gerekli(pr.seviye), W = 180;
+    var ui = mappet.createUI(c, "handler").background();
+    var g = ui.graphics().rx(0.5, -90).ry(0.5, -40).wh(W, 10);
+
+    g.rect(0, 0, W, 10, 0xff222222);
+    g.rect(0, 0, Math.floor(Math.min(1, pr.xp / hedef) * W), 10, 0xff44cc66);
+
+    ui.label("§6Seviye " + pr.seviye).rx(0.5, -90).ry(0.5, -60).wh(W, 14).labelAnchor(0.5, 0.5);
+    ui.label(pr.xp + " / " + hedef + " XP").rx(0.5, -90).ry(0.5, -26).wh(W, 12).labelAnchor(0.5, 0.5);
+
+    var tablo = tabloOku(c), satirlar = [];
+
+    for (var i = 0; i < tablo.length && i < 5; i++)
+    {
+        satirlar.push((i + 1) + ". " + tablo[i].ad + " - seviye " + tablo[i].seviye);
+    }
+
+    if (satirlar.length === 0) satirlar.push("(henüz kimse yok)");
+
+    ui.stringList(satirlar).rx(0.5, -90).ry(0.5, -8).wh(W, 70);
+    ui.button("Kapat").id("kapat").rx(0.5, -90).ry(0.5, 68).wh(W, 20);
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (ctx && !ctx.isClosed() && String(ctx.getLast()) === "kapat") p.closeUI();
+}
+```
+
+Çubuğun dolu kısmı `xp / hedef` oranıdır; `Math.min(1, ...)` en yüksek seviyede taşmayı önler.
+
+#### Bağlama
+
+- `olum`: sunucu ayarlarında `entity_death` tetikleyicisine, fonksiyon adı `olum`.
+- `main`: bir eşyaya ya da sohbet komutuna ([O4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)).
+- Başka scriptlerden XP vermek için `xpVer` aynı dosyada ya da kütüphanede olmalı.
+
+#### Denetim listesi
+
+- Bir zombi öldür: aksiyon çubuğunda `+5 XP` görünmeli.
+- Kendine bir kerede 1000 XP ver: birden çok seviye atlamalı ve aradaki ödüllerin hepsi gelmeli.
+- Paneli iki farklı seviyede aç: çubuğun doluluğu değişmeli.
+- Profil anahtarına elle bozuk bir metin yaz: panel seviye 1 ile açılmalı, script çökmemeli.
+
+#### Geliştirme fikirleri
+
+1. Seviyeye göre güç ver: her 10 seviyede en yüksek can 2 artsın. Bunu nerede uygularsın ki oyuncu yeniden girince de geçerli olsun?
+2. Aynı yaratığı üst üste öldürmenin XP'si azalsın (tarla kurmayı önlemek için). Son öldürmeleri nerede tutarsın?
+3. XP'yi [yetenek ağacı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt) puanına çevir: her seviye 1 puan.
+4. Bozuk profili sessizce sıfırlamak yerine yedekle: [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), `athenaarena.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)

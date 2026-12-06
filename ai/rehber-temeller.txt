@@ -68,7 +68,7 @@ Sunucu tetikleyicileri Mappet panelinde Ayarlar altında kurulur. Tetikleyici, s
 - `living_knockback`: `strength`, `ratioX`, `ratioZ`.
 - `player_login`, `player_logout`, `player_death`, `player_respawn`, `entity_death`, `server_load`, `server_tick`: ek değer yok, subject ilgili varlık.
 
-`hand` değeri `"main"` ya da `"off"` olur. Eşyaya (scripted item) bağlı tetikleyiciler de aynı anahtarları kullanır.
+`hand` değeri `"main"` ya da `"off"` olur. `entity_death` olayında object öldürendir. Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
 
 Olayı iptal etmek için `c.cancel()` çağrılır. Sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller.
 
