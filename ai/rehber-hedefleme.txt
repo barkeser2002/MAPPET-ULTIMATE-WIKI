@@ -1,0 +1,463 @@
+# Mappet rehberi: Hedef bulma
+
+> MAPPET ULTIMATE WIKI içindeki "Hedef bulma" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Gücün kime ya da nereye uygulanacağını bulma. Bakış doğrusuna en yakın oyuncuyu seçmenin başka bir anlatımı: [bakış hedefi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt), [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt).
+
+## Bu paketteki tarifler
+
+- Bakılan varlığı bulma: rayTrace: Işın izleme sonucu, varlık mı blok mu, isabet noktası
+- Bakış konisi: açıyla hedef seçme: Bakış yönüne en yakın açıdaki varlığı seçme
+- Yarıçap taraması: çevredeki varlıklar: getEntities, getAllPlayers, süzme, en yakını bulma
+- Bakılan bloğu ve boş noktayı bulma: rayTraceBlock, adım adım ışın, bloğun önündeki boşluk
+- Yön hesapları: yaw, pitch ve vektörler: Açıdan vektöre, noktadan açıya, arka ve yan yön, pusula adı
+- İsim, kimlik ve seçiciyle bulma: getPlayer, getEntity, hedef seçici ile varlık arama
+
+---
+
+## Bakılan varlığı bulma: rayTrace
+
+Sayfa: rehberler/hedefleme/bakilan-varlik.md
+
+`rayTrace(mesafe)` oyuncunun gözünden baktığı yöne ışın yollar ve ilk çarptığı şeyi döndürür.
+
+```javascript
+function bakilanOyuncu(p, mesafe)
+{
+    try
+    {
+        var ray = p.rayTrace(mesafe);
+
+        if (ray && ray.isEntity())
+        {
+            var e = ray.getEntity();
+
+            if (e && e.isPlayer() && !e.isSame(p)) return e;
+        }
+    }
+    catch (err)
+    {
+        mappet.getLogger().error("bakilanOyuncu rayTrace hatasi: " + err);
+    }
+
+    return null;
+}
+```
+
+Sonuç nesnesi ([IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt)):
+
+- `isEntity()`: bir varlığa çarptı. `getEntity()` o varlığı verir.
+- `isBlock()`: bir bloğa çarptı. `getBlock()` bloğun tam sayı koordinatını verir.
+- `isMissed()`: mesafe içinde hiçbir şey yok.
+- `getHitPosition()`: çarpma noktasının ondalıklı koordinatı. Patlama, parçacık ve ışınlanma için bu kullanılır.
+
+Bir noktayı hedef alan güçlerde ıskalama durumunda bakış yönünde en uzak noktayı kullan (`nukleerpat.js`):
+
+```javascript
+var ray = p.rayTrace(MENZIL);
+var hedef;
+
+if (ray && !ray.isMissed())
+{
+    hedef = ray.getHitPosition();
+}
+else
+{
+    var goz = p.getPosition().add(mappet.vector(0, p.getEyeHeight(), 0));
+
+    hedef = goz.add(p.getLook().multiply(MENZIL));
+}
+```
+
+`getPosition()`, `getLook()` ve `mappet.vector` [ScriptVector](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt) döndürür; `add`, `subtract`, `multiply`, `length`, `normalize` yöntemleri ve `x`, `y`, `z` alanları vardır.
+
+Sınırlar:
+
+- Işın araya giren ilk şeyde durur. Hedef bir bloğun arkasındaysa blok döner; bu çoğu güçte istenen davranıştır (duvar arkası hedef alınmaz).
+
+- Işın incedir. Uzaktaki ya da hareket eden oyuncuya tam nişan almak zordur; toleranslı seçim için bakış konisi (bu dosyada) kullan.
+- `rayTrace` her varlığı görür. Yalnızca oyuncu istiyorsan `isPlayer()`, canlı istiyorsan `isLivingBase()` ile süz ve kendini `isSame` ile ele.
+- Yalnızca blok arıyorsan `rayTraceBlock(mesafe)` varlıkları yok sayar, bkz. bakılan blok (bu dosyada).
+
+Hedef bulunamadığında oyuncuya neden bir şey olmadığını söyle ("20 blok içinde baktığın bir oyuncu yok"). `arkayatp.js` gibi sessiz kalan scriptlerde bu bilinçli bir tercihtir.
+
+Kaynak scriptler: `arkayatp.js`, `EnventerCalByPolat.js`, `itemcal.js`, `nukleerpat.js`, `DwayneItem.js`
+
+---
+
+## Bakış konisi: açıyla hedef seçme
+
+Sayfa: rehberler/hedefleme/bakis-konisi.md
+
+`rayTrace` tam isabet ister. Daha affedici yol: yakındaki varlıkları tara, her biri için bakış yönüyle arasındaki açıyı hesapla, eşiğin altındaki en küçük açılıyı seç.
+
+```javascript
+var MENZIL = 30, ACI_ESIGI = 15;   // derece
+
+function hedefBul(c, oyuncu)
+{
+    var pos = oyuncu.getPosition();
+    var rot = oyuncu.getRotations();           // x: pitch, z: kafa yaw
+    var gozY = pos.y + 1.62;
+    var yaw = rot.z * Math.PI / 180;
+    var pitch = rot.x * Math.PI / 180;
+
+    var dirX = -Math.sin(yaw) * Math.cos(pitch);
+    var dirY = -Math.sin(pitch);
+    var dirZ = Math.cos(yaw) * Math.cos(pitch);
+
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, MENZIL + 1);
+    var enIyi = null, enIyiAci = ACI_ESIGI;
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (!e || e.isSame(oyuncu) || !e.isPlayer()) continue;
+
+        var p = e.getPosition();
+        var x = p.x - pos.x, y = (p.y + 1.0) - gozY, z = p.z - pos.z;
+        var m = Math.sqrt(x * x + y * y + z * z);
+
+        if (m > MENZIL || m < 0.01) continue;
+
+        var dot = dirX * (x / m) + dirY * (y / m) + dirZ * (z / m);
+        var aci = Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI;
+
+        if (aci < enIyiAci) { enIyiAci = aci; enIyi = e; }
+    }
+
+    return enIyi;
+}
+```
+
+Nasıl çalışır:
+
+- `dir` bakış yönünün birim vektörüdür. `p.getLook()` aynı vektörü hazır verir; elle hesap, kafa yönünü (`rot.z`) açıkça kullanmak içindir.
+- Hedefe giden vektör uzunluğuna bölünüp birim yapılır. İki birim vektörün iç çarpımı aralarındaki açının kosinüsüdür.
+- `Math.max(-1, Math.min(1, dot))` yuvarlama hatasıyla 1'i aşan değerde `acos` fonksiyonunun `NaN` vermesini önler.
+
+- Hedefin göğüs hizası (`p.y + 1.0`) alınır; ayak noktası alınırsa yakındaki hedefte açı büyür.
+
+Ayar önerileri:
+
+- Eşik 10-15 derece yakın dövüş için rahat, 5 derece uzak mesafe için isabetlidir. `darbeemilimi.js` 10 blok menzilde 15 derece kullanır.
+- Aynı fonksiyon arşivde altı scriptte neredeyse kelimesi kelimesine var (`parcala.js`, `jumpscares.js`, `Voidlarspine.js`...). Ortak kütüphane scriptine taşımak mantıklıdır, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+- Koni duvarı görmez. Duvar arkasındaki hedefi elemek için seçilen hedefe `world.rayTraceBlock(...)` ile görüş hattı kontrolü ekle, bkz. [çekme ve kanca](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt) içindeki `chainBlocked`.
+- NPC ve mobları da hedeflemek için filtreyi `e.isLivingBase()` yap.
+
+Kaynak scriptler: `30blokparcalama.js`, `darbeemilimi.js`, `jumpscares.js`, `parcala.js`, `Voidlarspine.js`, `deneme1.js`
+
+---
+
+## Yarıçap taraması: çevredeki varlıklar
+
+Sayfa: rehberler/hedefleme/yaricap-taramasi.md
+
+Alan etkili güçlerde bir noktanın çevresindeki varlıklar toplanır. İki kaynak var.
+
+Dünyadan, yarıçapla:
+
+```javascript
+function cevredekiCanlilar(world, merkez, yaricap, haric)
+{
+    var liste = world.getEntities(merkez.x, merkez.y, merkez.z, yaricap);
+    var sonuc = [];
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (!e || !e.isLivingBase()) continue;      // eşya, ok, tablo gibi şeyleri at
+        if (haric && e.isSame(haric)) continue;     // kullanan hariç
+
+        sonuc.push(e);
+    }
+
+    return sonuc;
+}
+```
+
+Sunucudan, bütün oyuncular üzerinden:
+
+```javascript
+function yakinOyuncular(c, p, menzil)
+{
+    var hepsi = c.getServer().getAllPlayers();
+    var pp = p.getPosition();
+    var dim = p.getDimension();
+    var sonuc = [];
+
+    for (var i = 0; i < hepsi.size(); i++)
+    {
+        var o = hepsi.get(i);
+
+        if (o.getDimension() !== dim) continue;     // başka boyut
+
+        var op = o.getPosition();
+        var dx = op.x - pp.x, dy = op.y - pp.y, dz = op.z - pp.z;
+
+        if (dx * dx + dy * dy + dz * dz <= menzil * menzil) sonuc.push(o);
+    }
+
+    return sonuc;
+}
+```
+
+Hangisi ne zaman:
+
+- `world.getEntities(x, y, z, r)` mobları ve NPC'leri de verir, yalnızca o dünyaya bakar. Taradığı hacim sınırlıdır; çok büyük yarıçapta hata verir. Birkaç yüz blokluk taramalar için oyuncu listesi daha güvenlidir.
+- `getAllPlayers()` sunucudaki herkesi verir, mesafe ve boyutu kendin süzersin. Sohbet menzili (`YaziStiliByPolat.js`) ve sunucu geneli etkiler için uygundur.
+- Kutu biçimli alan için `world.getEntities(x1, y1, z1, x2, y2, z2)` iki köşe alır.
+
+Ayrıntılar:
+
+- Mesafe karşılaştırmasında karekök alma; karesiyle karşılaştır (`dx*dx + dy*dy + dz*dz <= r*r`).
+- Boyut kontrolünü atlama. Nether'daki oyuncu, koordinatı yakın diye Overworld'deki güçten etkilenmemeli.
+- `e.isEntityInRadius(diger, yaricap)` iki varlık arası mesafe kontrolünü tek çağrıda yapar.
+- En yakını bulmak için listeyi gezerken en küçük mesafe karesini ve sahibini sakla; sıralamaya gerek yok.
+
+Varlık türleri: `isPlayer()`, `isNpc()` (Mappet NPC'si), `isLivingBase()` (can taşıyan her şey), `isItem()` (yerdeki eşya). `amasyalihile.js` içindeki mıknatıs, 6 blok içindeki `isItem()` varlıklarını oyuncuya çeker.
+
+Kaynak scriptler: `sylox.js`, `KaranlikKollar.js`, `States-Polat.js`, `SuperDuyma.js`, `YaziStiliByPolat.js`, `Atrainez.js`
+
+---
+
+## Bakılan bloğu ve boş noktayı bulma
+
+Sayfa: rehberler/hedefleme/bakilan-blok.md
+
+Blok hedefleyen güçlerde iki bilgi gerekir: bakılan blok ve onun hemen önündeki boş hücre (yeni blok oraya konur).
+
+Hazır yöntemle:
+
+```javascript
+function hedefNokta(p, mesafe)
+{
+    var ray = p.rayTraceBlock(mesafe);
+
+    if (ray && ray.isBlock())
+    {
+        var b = ray.getBlock();
+
+        return { x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 };   // bloğun üst ortası
+    }
+
+    var look = p.getLook();
+    var pos = p.getPosition();
+
+    return { x: pos.x + look.x * 6, y: pos.y, z: pos.z + look.z * 6 };  // 6 blok ileri
+}
+```
+
+`sandikbypolat.js` gökten düşen sandığın iniş noktasını böyle seçer.
+
+Adım adım ışınla (`sentry_madde.js`): ışın boyunca çeyrek blokluk adımlarla ilerlenir, ilk dolu blokta durulur ve bir önceki boş hücre de saklanır.
+
+```javascript
+function isinTara(p, w)
+{
+    var pos = p.getPosition();
+    var ex = pos.x, ey = pos.y + 1.62, ez = pos.z;
+    var yaw = p.getYaw() * Math.PI / 180;
+    var pitch = p.getPitch() * Math.PI / 180;
+    var dx = -Math.sin(yaw) * Math.cos(pitch);
+    var dy = -Math.sin(pitch);
+    var dz = Math.cos(yaw) * Math.cos(pitch);
+    var onceki = null;
+
+    for (var i = 1; i <= 120; i++)          // 120 x 0.25 = 30 blok
+    {
+        var d = i * 0.25;
+        var x = Math.floor(ex + dx * d);
+        var y = Math.floor(ey + dy * d);
+        var z = Math.floor(ez + dz * d);
+        var b = w.getBlock(x, y, z);
+
+        if (!b.isAir()) return { vurulan: { x: x, y: y, z: z, b: b }, onceki: onceki };
+
+        onceki = { x: x, y: y, z: z };
+    }
+
+    return { vurulan: null, onceki: onceki };
+}
+```
+
+- `vurulan`: alınacak ya da kırılacak blok.
+
+- `onceki`: ışının bloğa girmeden önceki son boş hücresi. Blok koyarken hedef budur; hangi yüze bakıldığını ayrıca hesaplamak gerekmez.
+- Hiçbir şeye bakılmıyorsa `vurulan` boş kalır; `sentry_madde.js` o durumda bloğu 6 blok ileriye koyar.
+
+Elle tarama, hazır yöntemin vermediği şeyleri verir: yol üstündeki bütün hücreler (ışın boyunca parçacık çizmek için), belirli blokları yok sayma (cam, su, kendi koyduğun efekt bloğu) ve önceki boş hücre.
+
+Zemini bulma: bir noktadan aşağı inerek ilk dolu bloğu ara. `ezo10.js` içindeki `yuzeyY` ve `sasara.js` içindeki `findSurfaceY` bunu yapar; patlamanın ve çukurun yere oturması için kullanılır.
+
+```javascript
+function yuzeyY(w, x, y, z)
+{
+    for (var yy = Math.floor(y); yy > 0; yy--)
+    {
+        if (!w.getBlock(Math.floor(x), yy, Math.floor(z)).isAir()) return yy + 1;
+    }
+
+    return Math.floor(y);
+}
+```
+
+Kaynak scriptler: `sandikbypolat.js`, `sentry_madde.js`, `mahouasa.js`, `cekim_kuyusu.js`
+
+---
+
+## Yön hesapları: yaw, pitch ve vektörler
+
+Sayfa: rehberler/hedefleme/yon-hesaplama.md
+
+Minecraft'ta yaw yatay açıdır (0 güney, yani +Z; 90 batı), pitch dikey açıdır (eksi yukarı, artı aşağı). Bütün yön hesapları şu dört formüle dayanır.
+
+Açıdan yön vektörüne:
+
+```javascript
+function yonVektoru(yawDerece, pitchDerece)
+{
+    var yaw = yawDerece * Math.PI / 180;
+    var pitch = pitchDerece * Math.PI / 180;
+
+    return {
+        x: -Math.sin(yaw) * Math.cos(pitch),
+        y: -Math.sin(pitch),
+        z: Math.cos(yaw) * Math.cos(pitch)
+    };
+}
+```
+
+İki nokta arasından açıya (bir noktadan diğerine bakmak için):
+
+```javascript
+function bakisAcisi(from, to)
+{
+    var dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+    var yatay = Math.sqrt(dx * dx + dz * dz);
+
+    return {
+        yaw: Math.atan2(-dx, dz) * 180 / Math.PI,
+        pitch: -Math.atan2(dy, yatay) * 180 / Math.PI
+    };
+}
+```
+
+Yatay düzlemde ileri, arka ve yan:
+
+```javascript
+var yaw = Number(hedef.getRotations().y) * Math.PI / 180;
+var ileriX = -Math.sin(yaw), ileriZ = Math.cos(yaw);
+
+// hedefin 1.5 blok arkası
+var arkaX = hp.x - ileriX * 1.5, arkaZ = hp.z - ileriZ * 1.5;
+
+// sağ ve sol (yaw'a dik)
+var sagX = Math.cos(yaw), sagZ = Math.sin(yaw);
+```
+
+`arkayatp.js` arkaya ışınlanmayı, `denemeke.js` yana kaçmayı bu vektörlerle yapar.
+
+Yönü kelimeyle söyleme (`SuperDuyma.js`):
+
+```javascript
+var YONLER = ["kuzey", "kuzeydoğu", "doğu", "güneydoğu",
+              "güney", "güneybatı", "batı", "kuzeybatı"];
+
+function yonAdi(dx, dz)
+{
+    var ang = Math.atan2(dx, -dz) * 180 / Math.PI;   // kuzeyden saat yönünde
+
+    if (ang < 0) ang += 360;
+
+    return YONLER[Math.round(ang / 45) % 8];
+}
+```
+
+Burada `dx` ve `dz` dinleyenden konuşana giden farktır; -Z kuzey, +X doğudur.
+
+Açı farkı: iki yaw arasındaki en kısa dönüşü bulurken 360 sarmasını hesaba kat (`ZorlaBakis.js`):
+
+```javascript
+function aciFarki(a, b)
+{
+    var f = b - a;
+
+    while (f > 180) f -= 360;
+    while (f < -180) f += 360;
+
+    return f;
+}
+```
+
+Hangi açı nereden okunur ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)):
+
+- `getRotations()`: `x` pitch, `y` gövde yaw, `z` kafa yaw.
+- `getYaw()`, `getPitch()`, `getYawHead()`: aynı değerler tek tek.
+- `getLook()`: bakış yönünün hazır birim vektörü.
+- `getEyeHeight()`: göz yüksekliği. Sabit 1.62 yerine bunu kullanmak eğilen oyuncuda ve farklı boydaki morph'ta doğru sonuç verir.
+
+Kaynak scriptler: `arkayatp.js`, `deicideye.js`, `denemeke.js`, `SuperDuyma.js`, `atraindash.js`
+
+---
+
+## İsim, kimlik ve seçiciyle bulma
+
+Sayfa: rehberler/hedefleme/secici-ile-bulma.md
+
+Bakış ve yarıçap dışında, varlığa doğrudan ulaşmanın üç yolu var ([IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt)).
+
+İsimle oyuncu:
+
+```javascript
+var hedef = c.getServer().getPlayer("Steve");   // çevrimiçi değilse null
+
+if (!hedef) { p.send("§cSteve çevrimdışı."); return; }
+```
+
+Çevrimiçi mi diye yalnızca sormak için `c.getServer().isOnline(ad)`.
+
+Kimlikle (UUID) herhangi bir varlık:
+
+```javascript
+var id = String(npc.getUniqueId());       // oluştururken sakla
+
+// sonra
+var e = c.getServer().getEntity(id);      // yüklü değilse ya da öldüyse null
+```
+
+NPC ordusu yöneten scriptler (`npcherobrinewhitegoku.js`) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. [ordu yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
+
+Hedef seçiciyle:
+
+```javascript
+var SECIM = "@e[tag=mp_sandik]";
+var liste = c.getServer().getEntities(SECIM);
+
+if (liste.size() > 0)
+{
+    var pos = liste.get(0).getPosition();
+    // ...
+}
+
+for (var i = 0; i < liste.size(); i++) liste.get(i).remove();
+```
+
+`sandikbypolat.js` düşen sandığı `/summon` komutuyla ve `Tags:["mp_sandik"]` etiketiyle oluşturur, sonra her 4 tick'te seçiciyle bulup konumunu izler. Etiket, komutla oluşturulan varlığı scriptin tanıması için en kolay yoldur.
+
+Seçici vanilya sözdizimini kullanır: `@a[r=30]`, `@e[type=zombie,r=10]`, `@e[name=Muhafız]`, `@a[x=10,y=64,z=10,r=50,name=!Ali]`.
+
+Hangisi ne zaman:
+
+- Sabit bir oyuncuya bağlı güçlerde (`deicideye.js` kaynağı isimle bulur) `getPlayer`.
+- Scriptin kendi oluşturduğu varlıkları sonradan bulmak için kimlik ya da etiket.
+
+- Komutlara verilecek hedef için seçiciyi doğrudan komutun içine yaz; varlıkları tek tek gezmeye gerek kalmaz, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+
+Uyarı: `getEntities("@e")` yüklü bütün varlıkları döndürür. `highperc.js` bunu her çalıştırmada yapar; kalabalık sunucuda pahalıdır. Yarıçap ya da tür filtresi ekle (`@e[r=50]`), veya `world.getEntities(x, y, z, 50)` kullan.
+
+Varlık nesnesini tick'ler arasında saklamak yerine kimliğini sakla. Nesne, varlık öldüğünde ya da bölge bellekten çıktığında geçersiz kalır; kimlikle yeniden bulmak güvenlidir.
+
+Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, `npcherobrinewhitegoku.js`, `deicideye.js`, `ZorlaBakis.js`

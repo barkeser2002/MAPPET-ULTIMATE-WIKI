@@ -1,0 +1,530 @@
+# Mappet rehberi: Morph ve görünüm
+
+> MAPPET ULTIMATE WIKI içindeki "Morph ve görünüm" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Oyuncuların ve NPC'lerin görünüşünü değiştirme, dünyada geçici morph gösterme. Poz ve kemik animasyonunun ayrıntısı tekniklerde: [CustomPose animasyon](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt), [poz kütüphanesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt), [anahtar kare](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+## Bu paketteki tarifler
+
+- Morph oluşturma ve uygulama: createMorph, setMorph, morph'u kaldırma, NBT metni
+- Başkasının morph'una dönüşme: Oyuncunun morph'unu kopyalama, son morph kaydı, NPC'ye kopya
+- Morph geçmişi ve geri alma: Değişiklikleri kaydetme, adım adım eski morph'a dönme
+- Hologram: dünyada geçici morph gösterme: displayMorph, süre, menzil, tek oyuncuya gösterme, varlığa bağlama
+- Dönen resim: havada görsel gösterme: Resim morph'u, oyuncuya dönük tutma, döndürme, boyut
+- Duruma göre animasyon: yürüme, koşu, uçuş pozları: Oyuncunun hareket durumunu algılama ve poza çevirme
+
+---
+
+## Morph oluşturma ve uygulama
+
+Sayfa: rehberler/morph/morph-olusturma.md
+
+Morph bir NBT kaydıdır. `mappet.createMorph` NBT metninden morph üretir, `setMorph` uygular.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    // oyuncunun kendi skiniyle Blockbuster oyuncu modeli
+    var morph = mappet.createMorph('{Skin:"' + p.getName() + '",Name:"blockbuster.player"}');
+
+    p.setMorph(morph);
+}
+```
+
+Temel işlemler:
+
+- `varlik.getMorph()`: şu anki morph. Yoksa `null`.
+- `oyuncu.setMorph(morph)`: uygular. `oyuncu.setMorph(null)` morph'u kaldırır, oyuncu normal haline döner.
+- `mappet.toNBT(morph).stringify()`: morph'u metne çevirir. Saklamak ve karşılaştırmak için bu kullanılır.
+- `mappet.createMorph(metin)`: metinden yeniden morph üretir.
+
+Morph NBT'sini elle yazmak yerine oyunda hazırla: Mappet ya da Blockbuster'ın morph düzenleyicisinde kur, sonra şu scriptle metnini al:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var m = p.getMorph();
+
+    p.send(m ? mappet.toNBT(m).stringify() : "Morph yok");
+}
+```
+
+Çıkan metni scriptte sabit olarak kullan. Tek tırnak içine al, çünkü NBT metni çift tırnak içerir.
+
+Geçici dönüşüm kalıbı (`hologram2.js`): değiştirmeden önce eskisini state'e yaz, bitince geri yükle.
+
+```javascript
+function eskiyiSakla(p)
+{
+    var st = p.getStates(), m = p.getMorph();
+
+    st.setString("eski_morph", m ? mappet.toNBT(m).stringify() : "");
+}
+
+function eskiyeDon(p)
+{
+    var st = p.getStates();
+    var metin = st.getString("eski_morph");
+
+    p.setMorph(metin ? mappet.createMorph(metin) : null);
+    st.reset("eski_morph");
+}
+```
+
+Morph'un bir alanını değiştirmek için NBT üzerinde çalış:
+
+```javascript
+var nbt = mappet.toNBT(p.getMorph());
+
+nbt.setString("Skin", "baskaskin");
+p.setMorph(mappet.createMorph(nbt));
+```
+
+Dikkat edilecekler:
+
+- Bozuk NBT metninde `createMorph` `null` döndürebilir ya da hata fırlatır. Kullanıcıdan gelen metni `try/catch` içinde dene ve sonucu `null` ile sına.
+- Aynı morph nesnesini birden çok varlığa vermek yerine her biri için metinden yeniden üret; nesne paylaşılırsa birinde yapılan değişiklik diğerine yansıyabilir.
+- NPC'de `npc.setMorph(morph)` NPC'nin o anki durumundaki morph'u değiştirir ve yakındaki oyunculara bildirir.
+- Morph'u arayüzde göstermek için bkz. [önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt). Sıkça yedekleyip geri yükleme için bkz. [morph yedekleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+Kaynak scriptler: `hologram2.js`, `HologramByPolat.js`, `kilik.js`, `lokipaket.js`, `eldrixkilik.js`
+
+---
+
+## Başkasının morph'una dönüşme
+
+Sayfa: rehberler/morph/baskasinin-morphu.md
+
+Bir varlığın morph'unu başkasına vermek tek satırdır, ama kopyayı metin üzerinden yapmak daha güvenlidir:
+
+```javascript
+function kopyala(kimden, kime)
+{
+    var m = kimden.getMorph();
+
+    if (!m) { kime.setMorph(null); return; }
+
+    kime.setMorph(mappet.createMorph(mappet.toNBT(m).stringify()));
+}
+```
+
+`kilik.js` bunu bir seçiciye dönüştürür: "Kimin morph'una dönüşmek istiyorsun?" menüsü açılır, her oyuncu için bir önizleme ve "Dön" düğmesi vardır. Çevrimdışı oyuncular da listelenir, çünkü herkesin son morph'u sunucu genelinde saklanır.
+
+Son morph'u saklama (girişte başlayan döngü, 4 tick'te bir):
+
+```javascript
+var MORPH_YOK = "__yok__";
+
+function morphMetni(p)
+{
+    var m = p.getMorph();
+
+    return m ? String(mappet.toNBT(m).stringify()) : MORPH_YOK;
+}
+
+function kontrol(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var metin = morphMetni(p);
+    var genel = c.getServer().getStates();
+    var anahtar = "sonmorph." + p.getName();
+
+    if (genel.getString(anahtar) !== metin) genel.setString(anahtar, metin);
+
+    c.scheduleScript("kontrol", 4);
+}
+```
+
+Morph yokluğunu boş metin yerine `"__yok__"` gibi bir işaretle sakla; böylece "hiç kayıt yok" ile "kayıt var ama morph'suz" ayrılır.
+
+Uygulama:
+
+```javascript
+function don(c, p, hedefAd)
+{
+    var metin = c.getServer().getStates().getString("sonmorph." + hedefAd);
+
+    if (!metin) return false;
+
+    if (metin === MORPH_YOK) p.setMorph(null);
+    else p.setMorph(mappet.createMorph(metin));
+
+    return true;
+}
+```
+
+Seçici menünün kurulumu için bkz. [oyuncu seçici](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) ve [önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Kopyayı NPC'ye verme, yani yerinde bir illüzyon bırakma (`lokiiluzyon.js`):
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var npc = c.getWorld().spawnNpc("illusion", "default", pos.x, pos.y, pos.z);
+
+    if (!npc) return;
+
+    var morph = p.getMorph();
+
+    if (morph != null) npc.setMorph(morph);
+
+    npc.setRotations(p.getPitch(), p.getYaw(), p.getYawHead());
+    npc.setHp(p.getHp());
+    npc.setMainItem(p.getMainItem());
+}
+```
+
+`"illusion"` Mappet panosunda önceden oluşturulmuş bir NPC şablonunun adıdır; şablon yoksa `spawnNpc` `null` döner. İllüzyonun süresi dolunca kaldırılması ve davranışı için bkz. [NPC rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
+
+Dikkat edilecekler:
+
+- Morph'u olmayan oyuncuyu kopyalarken oyuncu modelini skin'iyle üret: `'{Skin:"' + ad + '",Name:"blockbuster.player"}'`.
+- Başkasının görünümüne bürünmek rol sunucularında kötüye kullanılabilir. Scripti [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) ile sınırla.
+
+Kaynak scriptler: `kilik.js`, `eldrixkilik.js`, `ellemeyin.js`, `lokiiluzyon.js`, `raxxaniluzyon.js`
+
+---
+
+## Morph geçmişi ve geri alma
+
+Sayfa: rehberler/morph/morph-gecmisi.md
+
+İki script birlikte çalışır: biri her oyuncunun morph değişikliklerini kaydeder, diğeri kaydı geriye sarar. Ortak noktaları state anahtarlarıdır (`mh_n` kayıt sayısı, `mh_0`, `mh_1`, ... kayıtlar) ve "morph yok" işareti; ikisinde de aynı olmak zorundadır.
+
+Kayıt tarafı (`player_login` tetikleyicisine bağlanır, 4 tick'te bir bakar):
+
+```javascript
+var MAKS_GECMIS = 20, MORPH_YOK = "__yok__";
+
+function gecmisEkle(st, metin)
+{
+    var n = st.getNumber("mh_n");
+
+    if (n >= MAKS_GECMIS)            // doluysa en eskiyi at, kalanları kaydır
+    {
+        for (var i = 0; i < n - 1; i++)
+        {
+            st.setString("mh_" + i, st.getString("mh_" + (i + 1)));
+        }
+
+        st.reset("mh_" + (n - 1));
+        n = n - 1;
+    }
+
+    st.setString("mh_" + n, metin);
+    st.setNumber("mh_n", n + 1);
+    st.setString("mh_son", metin);
+}
+
+function izle(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (st.getNumber("mh_geri") !== 1)
+    {
+        var m = p.getMorph();
+        var metin = m ? String(mappet.toNBT(m).stringify()) : MORPH_YOK;
+
+        if (st.getString("mh_son") !== metin) gecmisEkle(st, metin);
+    }
+
+    c.scheduleScript("izle", 4);
+}
+```
+
+Geri alma tarafı (`ResettingSword1.js`): geçmiş `[1, 2, 3, 4]` ise 4 şu anki morph'tur. Son kayıt silinir, bir önceki uygulanır.
+
+```javascript
+function birAdimGeri(p)
+{
+    var st = p.getStates();
+    var n = st.getNumber("mh_n");
+
+    if (n < 2) return false;                 // geri gidecek kayıt yok
+
+    st.reset("mh_" + (n - 1));
+    st.setNumber("mh_n", n - 1);
+
+    var metin = st.getString("mh_" + (n - 2));
+
+    if (metin === MORPH_YOK) p.setMorph(null);
+    else p.setMorph(mappet.createMorph(metin));
+
+    st.setString("mh_son", metin);           // kayıt scripti bunu yeni değişiklik sanmasın
+
+    return true;
+}
+```
+
+`mh_son` güncellenmezse kayıt scripti geri alınan morph'u "yeni değişiklik" diye yeniden geçmişe ekler ve geri alma hiç bitmez. Otomatik modda (en başa kadar adım adım sarma) aynı nedenle sarma süresince kayıt durdurulur: `mh_geri` bayrağı 1 yapılır, bitince 0'a çekilir; kayıt scripti bayrak 1 iken o oyuncuyu atlar.
+
+Otomatik sarma, adımlar arasında bekleyerek:
+
+```javascript
+function sarBaslat(c)
+{
+    c.getSubject().getStates().setNumber("mh_geri", 1);
+    sar(c);
+}
+
+function sar(c)
+{
+    var p = c.getSubject();
+
+    if (!p) return;
+
+    if (birAdimGeri(p)) c.scheduleScript("sar", 10);
+    else p.getStates().setNumber("mh_geri", 0);
+}
+```
+
+Dikkat edilecekler:
+
+- Morph NBT'si büyüktür. 20 kayıt sınırı ve çıkışta temizleme (`player_logout` tetikleyicisinde `resetMasked("mh_*")`) oyuncu verisinin şişmesini önler.
+- Kayıt döngüsü oyuncu başınadır; oyuncu çıkınca `c.getSubject()` boş kalır ve döngü kendiliğinden biter.
+- Aynı listeyi tek JSON anahtarında tutmanın yolu [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) sayfasında. Tek seferlik yedekleme için bkz. [morph yedekleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+Kaynak scriptler: `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`
+
+---
+
+## Hologram: dünyada geçici morph gösterme
+
+Sayfa: rehberler/morph/hologram.md
+
+`world.displayMorph` bir noktada varlık oluşturmadan morph çizer. Morph belirtilen tick kadar görünür, sonra kendiliğinden kaybolur.
+
+```javascript
+world.displayMorph(morph, 100, x, y, z);                      // 5 saniye
+world.displayMorph(morph, 100, x, y, z, yaw, pitch);          // yönüyle
+world.displayMorph(morph, 100, x, y, z, yaw, pitch, 64);      // 64 blok içindekilere
+world.displayMorph(morph, 100, x, y, z, yaw, pitch, 64, p);   // yalnızca p oyuncusuna
+```
+
+Son biçimde oyuncu yerine `null` verilirse menzildeki herkes görür.
+
+Hareketli hologram: morph'u kısa süreli çizip her karede yeniden çiz. `hologram2.js` oyuncuyu izleyici moduna alır (izleyici başkalarına görünmez) ve yerinde kendi morph'unu gösterir:
+
+```javascript
+var KARE = 1, MENZIL = 64;
+
+function hologramDongusu(c, ad, morph)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p || p.getStates().getNumber("hologram_acik") !== 1) return;
+
+    var pos = p.getPosition();
+    var rot = p.getRotations();        // x: pitch, z: kafa yaw
+
+    c.getWorld().displayMorph(morph, KARE + 2, pos.x, pos.y, pos.z, rot.z, rot.x, MENZIL, null);
+
+    c.scheduleScript(KARE, function (ctx)
+    {
+        hologramDongusu(ctx, ad, morph);
+    });
+}
+```
+
+Süreyi kare aralığından 2 tick uzun tut (`KARE + 2`): bir kare gecikirse görüntü titremez. Her tick çizmek ağırdır; sorun olursa `KARE` değerini 2 yap.
+
+Morph hazırlama: oyuncunun morph'u varsa onun kopyası, yoksa skin'iyle oyuncu modeli.
+
+```javascript
+function hazirlaMorph(p)
+{
+    var m = p.getMorph();
+
+    if (m) return mappet.createMorph(mappet.toNBT(m).stringify());
+
+    return mappet.createMorph('{Skin:"' + p.getName() + '",Name:"blockbuster.player"}');
+}
+```
+
+Varlığa bağlı gösterim: `varlik.displayMorph` aynı işi bir varlığın üstünde yapar ve morph varlıkla birlikte hareket eder. Koordinatlar varlığa göre kaymadır.
+
+```javascript
+// konak oyuncunun üstünde, yalnızca "goren" oyuncusuna görünen morph
+konak.displayMorph(morph, 300, 0, 0, 0, 0, 0, true, goren);
+```
+
+`eldrixkorku.js` bunu korku sahnesinde kullanır: bir oyuncu, yalnızca hedefin gözünde başka bir şeye dönüşmüş görünür. Sondan önceki değer (`true`) morph'un varlığın bakışıyla birlikte dönmesini sağlar.
+
+Dikkat edilecekler:
+
+- Bu morph'lar yalnızca görüntüdür; vurulamaz, çarpışmaz, kaydedilmez. Etkileşim gerekiyorsa NPC kullan.
+- Menzil dışındaki oyuncu sonradan yaklaşırsa çizilmiş morph'u görmez. Uzun süreli sabit hologramlarda birkaç saniyede bir yeniden çiz.
+- Açma kapama durumunu ve oyuncunun eski oyun modunu state'te tut, bkz. [hız ve uçuş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
+- Morph yerine ekrana sabit görüntü için bkz. [HUD](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Kaynak scriptler: `hologram2.js`, `HologramByPolat.js`, `benzzhl.js`, `eldrixkorku.js`, `sez.js`
+
+---
+
+## Dönen resim: havada görsel gösterme
+
+Sayfa: rehberler/morph/donen-resim.md
+
+Blockbuster'ın resim morph'u bir görseli dünyada düz bir levha olarak çizer. Portal, büyü çemberi, darbe izi gibi efektlerin çoğu budur.
+
+```javascript
+var RESIM = "https://ornek.site/portal.png";
+var BOYUT = 3.0, DIKEY = -2.8;
+
+function resimMorph(egim)
+{
+    return mappet.createMorph(
+        '{RemoveParentSpace:1b,Pose:{P:[0.0f,' + DIKEY.toFixed(3) + 'f,0.0f],'
+      + 'R:[0.0f,0.0f,' + egim.toFixed(3) + 'f],'
+      + 'S:[' + BOYUT.toFixed(1) + 'f,' + BOYUT.toFixed(1) + 'f,' + BOYUT.toFixed(1) + 'f]},'
+      + 'Texture:"' + RESIM + '",Name:"blockbuster.image",ForcedSettings:0b}');
+}
+```
+
+Alanlar: `Texture` görselin adresi ya da doku yolu, `Pose.P` konum kayması, `Pose.R` derece cinsinden dönüş (üçüncü değer levhanın kendi düzleminde dönmesi), `Pose.S` ölçek. Sayıları `toFixed` ile yazıp sonuna `f` eklemek NBT'nin ondalık sayı olarak okumasını sağlar.
+
+Döndürme: morph'u birkaç tick'te bir, açısı artmış olarak yeniden çiz.
+
+```javascript
+var KARE = 4, DONUS = -20, MENZIL = 64;
+
+function donKare(c, x, y, z, tick, bitis)
+{
+    if (tick >= bitis) return;
+
+    var aci = ((tick / KARE) * DONUS) % 360;
+
+    c.getWorld().displayMorph(resimMorph(aci), KARE + 2, x, y, z, 0, 0, MENZIL, null);
+
+    c.scheduleScript(KARE, function (ctx)
+    {
+        donKare(ctx, x, y, z, tick + KARE, bitis);
+    });
+}
+```
+
+Oyuncuya dönük tutma: levha tek yüzlüdür, yandan bakınca incelir. En yakın oyuncuya döndürmek için yaw'ı hesapla ve `displayMorph`'a ver:
+
+```javascript
+function yuzYaw(x, z, oyuncu)
+{
+    var pp = oyuncu.getPosition();
+
+    return Math.atan2(-(pp.x - x), pp.z - z) * 180 / Math.PI;
+}
+```
+
+İki dönüşü ayırmak önemli: `displayMorph`'un yaw değeri levhayı dikey eksende çevirir (oyuncuya dönük tutar), `Pose.R`'nin üçüncü değeri levhayı kendi düzleminde döndürür (çark gibi). `portalyeni.js` ikisini birlikte kullanır.
+
+Dikkat edilecekler:
+
+- Her karede yeni morph üretilir; `KARE` 2'nin altına inerse ve çok sayıda resim varsa ağ yükü artar. 4 tick çoğu efekt için yeterince akıcıdır.
+- İnternet adresindeki görseli her oyuncunun istemcisi kendisi indirir. Adres kapanırsa resim görünmez; kalıcı işler için görseli sunucunun doku paketine ya da Blockbuster modelleri klasörüne koy.
+- Levhayı yatırmak ya da eğmek için `displayMorph`'un pitch değerini kullan; `portalyeni.js` bunu `PITCH_FIX` ayarıyla yapar ve dönme eksenini (`roll`, `pitch`, `yaw`) seçilebilir bırakır.
+- Bitiş koşulu koy (`bitis` tick'i ya da state bayrağı), yoksa resim sonsuza kadar döner, bkz. [aç/kapa](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Arayüz içinde görsel göstermek ayrı bir konudur, bkz. [resim ve ikon](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+Kaynak scriptler: `portalyeni.js`, `portalgunportal.js`, `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, `PolatCiftPortal.js`
+
+---
+
+## Duruma göre animasyon: yürüme, koşu, uçuş pozları
+
+Sayfa: rehberler/morph/duruma-gore-animasyon.md
+
+Animasyon paketleri her birkaç tick'te oyuncunun ne yaptığına bakar, bir durum adı seçer ve o durumun pozunu morph'a yazar. Algılama için gereken her şey API'de var:
+
+```javascript
+function girdi(p)
+{
+    return {
+        // yaratıcı modda yerdeyken isFlying() true kalabilir
+        ucuyor: p.isFlying() && !p.isOnGround(),
+        yerde: p.isOnGround(),
+        egil: p.isSneaking(),
+        kos: p.isSprinting(),
+        su: p.isInWater()
+    };
+}
+
+// hız: iki tur arasındaki konum farkı (d oyuncu başına tutulan bellek nesnesi)
+function hizlar(p, d)
+{
+    var pos = p.getPosition();
+    var vx = pos.x - d.px, vy = pos.y - d.py, vz = pos.z - d.pz;
+
+    d.px = pos.x; d.py = pos.y; d.pz = pos.z;
+
+    return { yatay: Math.sqrt(vx * vx + vz * vz), dikey: vy };
+}
+```
+
+Durum seçimi (`lokipaket.js`): önce en özel durum, en sonda varsayılan.
+
+```javascript
+var HOVER_ESIK = 0.05, HOVER_DIKEY = 0.10, YAVAS_ESIK = 0.20, KOSU_ESIK = 0.25;
+
+function durumSec(g, h)
+{
+    if (g.ucuyor)
+    {
+        if (h.yatay < HOVER_ESIK && Math.abs(h.dikey) < HOVER_DIKEY) return "hover";
+
+        return h.yatay < YAVAS_ESIK ? "yavasucus" : "ucus";
+    }
+
+    if (!g.yerde || g.su) return "bekle";      // zıplama, düşme, yüzme: poz yok
+
+    if (h.yatay < 0.015) return "bekle";
+
+    return (g.kos || h.yatay > KOSU_ESIK) ? "kosu" : "yuru";
+}
+```
+
+Döngü yalnızca durum değiştiğinde ya da poz zamana bağlıysa morph'u günceller:
+
+```javascript
+function tik(c)
+{
+    var p = c.getSubject();
+
+    if (!p || p.getStates().getNumber("anim_acik") !== 1) return;
+
+    var durum = durumSec(girdi(p), hizlar(p, bellek(p)));
+    var st = p.getStates();
+
+    if (st.getString("anim_durum") !== durum)
+    {
+        st.setString("anim_durum", durum);
+        p.setMorph(mappet.createMorph(pozMetni(p, durum)));
+    }
+
+    c.scheduleScript("tik", 2);
+}
+```
+
+`bellek(p)` oyuncunun kimliğiyle bir tabloda tutulan nesneyi verir (`{px: 0, py: 0, pz: 0}`), bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt). `pozMetni` oyuncunun temel morph'una seçilen durumun kemik açılarını yazar. Kemik adları, poz NBT'sinin yapısı ve pozlar arası geçiş [CustomPose animasyon](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) ve [poz kütüphanesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfalarında anlatılıyor.
+
+Tek seferlik hareketler (selam, iniş): bir sayaç tut. Tetiklenince `kalan = 30` yap, her turda azalt; sıfırdan büyükken durum seçimi o hareketi döndürsün. `lokipaket.js` uçuştan yere iniş anını böyle yakalar: bir önceki turda uçuyordu, bu turda yerde ise iniş sayacı başlar.
+
+Dikkat edilecekler:
+
+- Hız `getMotion` ile değil konum farkıyla ölçülür, çünkü oyuncunun hareketini istemci yönetir ve sunucudaki hareket vektörü gerçek hızı göstermeyebilir. Döngü 2 tick'te bir çalışıyorsa eşikleri buna göre ayarla.
+- Eşikleri sabit olarak en üste koy ve bir test modu ekle: her durumu sırayla birkaç saniye oynatan bir işlev pozları ayarlarken çok zaman kazandırır.
+- Her tick `setMorph` çağırmak ağ yükünü artırır. Poz değişmediyse dokunma.
+
+- Emote gibi oyuncunun elle başlattığı animasyonlar için bkz. [olay tetikleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt); `codemanemote.js` bir menüden Mappet olayı başlatır.
+
+Kaynak scriptler: `lokipaket.js`, `codemanemote.js`

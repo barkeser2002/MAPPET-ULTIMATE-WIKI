@@ -1,0 +1,89 @@
+# IMappetSchematic
+
+> interface · mchorse.mappet.api.scripts.user.mappet. Mappet scripting API sınıfı, 6 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+## Yöntemler
+
+### loadFromWorld
+
+`IMappetSchematic loadFromWorld(int x1, int y1, int z1, int x2, int y2, int z2)`
+
+Uses to copy blocks from world to schematic.
+
+```javascript
+function main(c)
+{
+    var schematic = c.world.createSchematic();
+    schematic.loadFromWorld(0, 4, 0, 4, 8, 4).saveToFile("mySchematic").place(0, 4, 4).place(0, 4, 8);
+}
+```
+
+### place
+
+`IMappetSchematic place(int x, int y, int z, boolean replaceBlocks, boolean placeAir)`
+
+Places schematic's blocks into the world.
+
+```javascript
+function main(c)
+{
+     var schematic = c.world.createSchematic();
+     schematic.loadFromFile("myTestSchematic").place(0, 0, 0, true, true);
+}
+```
+
+### place
+
+`IMappetSchematic place(int x, int y, int z, boolean replaceBlocks)`
+
+Places schematic's blocks into the world.
+
+```javascript
+function main(c)
+{
+     var schematic = c.world.createSchematic();
+     schematic.loadFromFile("myTestSchematic").place(0, 0, 0, true);
+}
+```
+
+### place
+
+`IMappetSchematic place(int x, int y, int z)`
+
+Places schematic's blocks into the world.
+
+```javascript
+function main(c)
+{
+     var schematic = c.world.createSchematic();
+     schematic.loadFromFile("myTestSchematic").place(0, 0, 0);
+}
+```
+
+### saveToFile
+
+`IMappetSchematic saveToFile(String name)`
+
+Uses to save schematic.
+
+```javascript
+function main(c)
+{
+    var schematic = c.world.createSchematic();
+    schematic.loadFromWorld(0, 4, 0, 4, 8, 4).saveToFile("mySchematic");
+}
+```
+
+### loadFromFile
+
+`IMappetSchematic loadFromFile(String name)`
+
+Uses to get schematic from file.
+
+```javascript
+function main(c)
+{
+    var schematic = c.world.createSchematic();
+    schematic.loadFromFile("mySchematic").place(0, 4, 4);
+}
+```

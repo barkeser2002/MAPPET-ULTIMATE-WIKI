@@ -1,0 +1,433 @@
+# Mappet rehberi: Sohbet ve komutlar
+
+> MAPPET ULTIMATE WIKI içindeki "Sohbet ve komutlar" konusunun bütün tarifleri tek dosyada (5 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Sohbete yazılanı yakalama ve scriptten komut çalıştırma. Komutla mesaj göndermenin başka bir anlatımı: [komutla mesaj](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). Tetikleyicilerin tam listesi: [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+## Bu paketteki tarifler
+
+- Sohbet komutu yazma: player_chat tetikleyicisi, mesajı okuma, iptal etme, değerleri ayırma
+- Sohbeti değiştirme: yakın sohbet, stil, dinleme: Mesajı iptal edip yeniden dağıtma, mesafeye göre gönderme, yön bilgisi
+- Komut çalıştırma: executeCommand biçimleri, yetki farkı, sonuç kontrolü, seçici, tellraw ve JSON kaçışı
+- Scriptten script çağırma ve veri aktarma: /mp script exec, veri değeri, executeScript biçimleri, ortak kütüphane
+- Mappet olayı ve durum komutları: /mp event trigger, sırayla tetikleme, /mp state, HUD ve arayüz komutları
+
+---
+
+## Sohbet komutu yazma
+
+Sayfa: rehberler/sohbet-ve-komut/sohbet-komutu.md
+
+Oyuncu sohbete bir şey yazdığında `player_chat` tetikleyicisi çalışır. Script bu tetikleyiciye bağlanır (Mappet panosu, sunucu ayarları, tetikleyiciler), mesajı okur ve komut gibi yorumlar.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var msg = String(c.getValue("message") || "").trim();
+
+    if (msg.charAt(0) !== ".") return;          // komut değil, dokunma
+
+    c.cancel();                                 // sohbette görünmesin
+
+    var parca = msg.substring(1).split(/\s+/);
+    var komut = parca[0].toLowerCase();
+
+    if (komut === "birak") birak(c, p);
+    else if (komut === "koru") koru(c, p);
+    else if (komut === "ver") ver(c, p, parca[1], Number(parca[2]));
+    else p.send("§cBilinmeyen komut: ." + komut);
+}
+```
+
+En sık yapılan hata sıradadır: `birak.js` önce `c.cancel()` çağırıp sonra mesaja bakar, bu yüzden tetikleyiciye bağlandığında komut olmayan her mesajı da yutar. Önce "bu benim komutum mu" diye bak, yalnızca öyleyse iptal et.
+
+Önek seçimi: `/` ile başlayanlar gerçek komuttur ve bu tetikleyiciye gelmez. Nokta, ünlem ya da artı gibi bir önek kullan.
+
+Türkçe harfler: oyuncu `.bırak` da yazabilir `.birak` da. İkisini de kabul et ya da karşılaştırmadan önce harfleri sadeleştir:
+
+```javascript
+function sade(s)
+{
+    return String(s).toLowerCase()
+        .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+}
+```
+
+Değerleri sına: `Number("abc")` sayı değildir, eksik parça `undefined` gelir.
+
+```javascript
+function ver(c, p, hedefAd, miktar)
+{
+    if (!hedefAd || isNaN(miktar) || miktar <= 0)
+    {
+        p.send("§7Kullanım: §f.ver <oyuncu> <miktar>");
+        return;
+    }
+
+    var hedef = c.getServer().getPlayer(hedefAd);
+
+    if (!hedef) { p.send("§cOyuncu çevrimdışı: " + hedefAd); return; }
+
+    // ...
+}
+```
+
+Aynı tetikleyiciye birden çok script bağlanabilir; hepsi sırayla çalışır. Her script yalnızca kendi önekine ya da komut adına baksın ve tanımadığına dokunmasın.
+
+Dikkat edilecekler:
+
+- Yetki gereken komutlarda adı kontrol et, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt). Sohbet komutunu herkes yazabilir.
+- Açma kapama türü komutlarda durumu state'te tut ve oyuncuya son durumu söyle ("Açık", "Kapalı").
+- Komut sayısı arttıkça `if` zinciri yerine tablo kullan: `var KOMUTLAR = { birak: birak, koru: koru };` ve `var f = KOMUTLAR[komut]; if (f) f(c, p, parca);`.
+- Mesajı tamamen yutmadan değiştirmek için bkz. sohbeti değiştirme (bu dosyada).
+
+Kaynak scriptler: `birak.js`, `SuperDuyma.js`, `YaziStiliByPolat.js`
+
+---
+
+## Sohbeti değiştirme: yakın sohbet, stil, dinleme
+
+Sayfa: rehberler/sohbet-ve-komut/sohbeti-degistirme.md
+
+Sohbet mesajının kendisini biçimlendirmenin yolu: özgün mesajı iptal et, yerine kendi biçimini istediğin oyunculara gönder.
+
+Yakın sohbet (yalnızca 30 blok içindekiler duyar):
+
+```javascript
+var MENZIL = 30;
+
+function main(c)
+{
+    var p = c.getSubject();
+    var msg = String(c.getValue("message") || "");
+
+    if (msg === "" || msg.charAt(0) === ".") return;      // komutlara karışma
+
+    c.cancel();
+    c.setValue("message", "");
+
+    var pp = p.getPosition();
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var o = liste[i];
+
+        if (o.getDimension() !== p.getDimension()) continue;
+
+        var d = o.getPosition().subtract(pp).length();
+
+        if (d <= MENZIL) o.send("§7" + p.getName() + ": §f" + msg);
+    }
+}
+```
+
+`YaziStiliByPolat.js` iptalin yanında mesajı da boşaltır (`c.setValue("message", "")`); iptal herhangi bir nedenle işlemezse bile özgün metin görünmez.
+
+Stil seçimi oyuncuya özeldir ve state'te tutulur. Script iki stil sunar: biri mesajı sade beyaz sohbet satırı olarak dağıtır, diğeri yakındakilerin ekranının ortasında başlık olarak gösterir:
+
+```javascript
+function jsonKacis(t)
+{
+    return String(t).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/[\r\n]+/g, " ");
+}
+
+function baslikGonder(c, oyuncu, msg)
+{
+    var ad = oyuncu.getName();
+
+    c.executeCommand("/title " + ad + " times 5 50 15");
+    c.executeCommand("/title " + ad + " subtitle {\"text\":\"\"}");
+    c.executeCommand("/title " + ad + " title {\"text\":\"" + jsonKacis(msg) + "\",\"color\":\"dark_red\"}");
+}
+```
+
+`jsonKacis` şarttır: oyuncunun yazdığı metin JSON'un içine girer. Tırnak ve ters bölü kaçırılmazsa komut bozulur ya da oyuncu kendi JSON'unu araya sokar. Ayrıntı komut çalıştırma (bu dosyada) sayfasında.
+
+Dinleme (`SuperDuyma.js`): mesajı iptal etmeden, uzaktaki bir dinleyiciye mesafe ve yön bilgisiyle kopyasını gönderir.
+
+```javascript
+function yonAdi(dx, dz)        // dx, dz = konuşan - dinleyen
+{
+    var aci = Math.atan2(dx, -dz) * 180 / Math.PI;      // kuzeyden saat yönünde
+
+    if (aci < 0) aci += 360;
+
+    var adlar = ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"];
+
+    return adlar[Math.round(aci / 45) % 8];
+}
+
+function dinleyenlereIlet(c, konusan, msg)
+{
+    var kp = konusan.getPosition();
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var e = liste[i];
+
+        if (e.isSame(konusan) || e.getStates().getNumber("duyma_acik") !== 1) continue;
+
+        var ep = e.getPosition();
+        var dx = kp.x - ep.x, dz = kp.z - ep.z;
+        var mesafe = Math.sqrt(dx * dx + dz * dz);
+
+        if (mesafe > 248) continue;
+
+        e.send("§7[§e" + konusan.getName() + "§7 | " + Math.round(mesafe) + " blok | " + yonAdi(dx, dz) + "] §f" + msg);
+    }
+}
+```
+
+Dikkat edilecekler:
+
+- Sohbeti iptal eden birden çok script aynı tetikleyicideyse sıra önem kazanır: ilki iptal edip dağıttıktan sonra ikincisi de aynı mesajı görür. Komut scriptleri önekle, stil scriptleri "önek yoksa" koşuluyla ayrılmalı.
+- İptal edilen mesaj sunucu günlüğüne sohbet olarak düşmez. Kayıt gerekiyorsa kendin yaz: `mappet.getLogger().info(ad + ": " + msg)`.
+
+- Uzak mesafeye dinleme rol dengesini bozar; kimin kullanabileceğini sınırla.
+- Yön hesabının açıklaması [yön hesaplama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) sayfasında.
+
+Kaynak scriptler: `YaziStiliByPolat.js`, `SuperDuyma.js`
+
+---
+
+## Komut çalıştırma
+
+Sayfa: rehberler/sohbet-ve-komut/komut-calistirma.md
+
+Scriptten oyun komutu çalıştırmanın üç yolu var ve yetkileri farklıdır:
+
+```javascript
+var sonuc = c.executeCommand("/time set day");       // olay üzerinden: sunucu yetkisiyle
+p.executeCommand("/me el salladı");                  // oyuncu üzerinden: oyuncunun kendi yetkisiyle
+varlik.executeCommand("/say merhaba");               // varlık üzerinden: o varlık adına
+```
+
+- `c.executeCommand` her komutu çalıştırabilir ve sonucu sayı olarak döndürür. 0 komutun başarısız olduğunu gösterir.
+- `p.executeCommand` komutu oyuncu yazmış gibi çalıştırır. Oyuncunun yetkisi yoksa (`/tellraw`, `/effect`, `/title` gibi komutlar yetki ister) sessizce başarısız olur. `atraindash.js` içindeki `player.executeCommand("/tellraw @s ...")` bu yüzden yetkisiz oyuncuda mesaj göstermez. Oyuncuya mesaj için `p.send`, komut için `c.executeCommand` kullan.
+
+Sonucu sınama (`PolatKol.js`):
+
+```javascript
+var komut = "/mp event trigger " + p.getName() + " kapiAc";
+
+if (c.executeCommand(komut) === 0)
+{
+    p.send("§c[HATA] Komut çalışmadı: §7" + komut);
+    return;
+}
+```
+
+Hedef verme: `c.executeCommand` ile çalışan komutta `@s` olay öznesini, `@p` ona en yakın oyuncuyu gösterir. Belirli bir oyuncu için adını yaz; birçok oyuncu için seçici kullan:
+
+```javascript
+c.executeCommand("/effect @a[r=10] minecraft:blindness 5 0 true");
+c.executeCommand("/playsound minecraft:entity.wither.spawn master @a[r=40] ~ ~ ~ 2 0.6");
+c.executeCommand("/particle hugeexplosion ~ ~1 ~ 0 0 0 0 1 force");
+```
+
+Seçiciyle tek komut, oyuncuları döngüyle gezip her birine ayrı çağrı yapmaktan daha az kod ve daha az yük demektir (`AbyssalGlitchDalga.js` efektlerini böyle dağıtır).
+
+Koordinat yazarken sayıyı kısalt: `x.toFixed(2)`. Uzun ondalıklar ve bilimsel gösterim (`1e-7`) komutu bozar.
+
+Biçimli ve tıklanabilir mesaj `tellraw` ile gönderilir:
+
+```javascript
+function jsonKacis(t)
+{
+    return String(t).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/[\r\n]+/g, " ");
+}
+
+function tiklanabilir(c, ad, metin, komut)
+{
+    var j = '{"text":"' + jsonKacis(metin) + '","color":"gold",'
+          + '"clickEvent":{"action":"run_command","value":"' + jsonKacis(komut) + '"},'
+          + '"hoverEvent":{"action":"show_text","value":"Tıkla"}}';
+
+    c.executeCommand("/tellraw " + ad + " " + j);
+}
+
+tiklanabilir(c, p.getName(), "[Kabul et]", ".kabul");
+```
+
+Tıklanınca oyuncu `value` içindeki metni kendisi yazmış sayılır. `/` ile başlamayan metin sohbete gider ve sohbet komutu (bu dosyada) scriptin yakalar; yetkisiz oyuncuya düğme vermenin en temiz yolu budur.
+
+JSON'u elle birleştirmek yerine nesneden üretmek kaçış hatalarını tümden önler:
+
+```javascript
+var j = JSON.stringify({ text: metin, color: "gold", bold: true });
+
+c.executeCommand("/tellraw " + ad + " " + j);
+```
+
+Bu wiki'deki Mappet sürümünde script komutları bir güvenlik süzgecinden geçer: `op`, `deop`, `whitelist`, `ban`, `pardon`, `stop`, `reload`, `save-off` gibi yetki ve sunucu yönetimi komutları scriptten çalışmaz, `execute` içine sarılsa da. Ayrıntı [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md).
+
+Dikkat edilecekler:
+
+- Oyuncudan gelen metni komuta eklerken dikkat et. Ad yerine geçen değerde boşluk varsa komutun geri kalanı kayar. Adları sunucudan al (`p.getName()`), sohbetten gelen değeri doğrudan komuta koyma.
+
+- Komut metninde `${...}` kalıbı Mappet tarafından değişken olarak işlenir. Oyuncu metninde bu kalıp geçebiliyorsa temizle.
+- API'de karşılığı olan işi komutla yapma: mesaj için `send`, iksir için `applyPotion`, ses için `playSound` hem daha hızlı hem hata vermeye daha az yatkın.
+- Baştaki `/` isteğe bağlıdır; iki biçim de çalışır.
+
+Kaynak scriptler: `PolatKol.js`, `YaziStiliByPolat.js`, `AbyssalGlitchDalga.js`, `atraindash.js`, `dashh.js`, `yagmur.js`
+
+---
+
+## Scriptten script çağırma ve veri aktarma
+
+Sayfa: rehberler/sohbet-ve-komut/scriptten-script-cagirma.md
+
+Bir scripti başka yerden çalıştırmanın komut yolu:
+
+```
+/mp script exec <hedef> <script> [işlev] [veri]
+```
+
+- Hedef bir oyuncu adı ya da seçicidir; script o oyuncu özne olacak şekilde çalışır. `~` yazılırsa özne olmadan sunucu adına çalışır.
+- İşlev yazılmazsa `main` çağrılır.
+- Veri NBT biçimindedir ve scriptte `c.getValue` ile okunur.
+
+```
+/mp script exec @p sandik main {x:120,y:64,z:-30,tur:"altin"}
+```
+
+```javascript
+function main(c)
+{
+    var x = c.getValue("x"), y = c.getValue("y"), z = c.getValue("z");
+    var tur = String(c.getValue("tur") || "normal");
+
+    if (x === null || x === undefined) { c.getSubject().send("§cKonum verilmedi."); return; }
+
+    // ...
+}
+```
+
+Bu, komut bloğundan, başka bir scriptten ya da tıklanabilir mesajdan değer almanın yoludur (`sandikbypolat.js` sandığın konumunu böyle alır).
+
+Koddan çağırmanın yolu `executeScript`:
+
+```javascript
+p.executeScript("arcade.js");                    // öznesi p olan main
+p.executeScript("arcade.js", "tetris");          // öznesi p olan başka bir işlev
+c.getServer().executeScript("temizlik.js");      // öznesiz, sunucu adına
+```
+
+`2048.js` oyundan çıkarken oyun salonuna böyle döner: `p.executeScript(HUB)`.
+
+Üçüncü biçim değer de aktarır, ama davranışı farklıdır:
+
+```javascript
+p.executeScript("yardimci.js", "topla", 3, 5);
+```
+
+Bu biçimde hedef işlev yalnızca verilen değerleri alır (`function topla(a, b)`), olay nesnesi (`c`) gönderilmez. İşlev olaya ihtiyaç duyuyorsa iki değerli biçimi kullan ve veriyi önceden state'e ya da [geçici belleğe](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) yaz.
+
+Çağrılan script hata verirse hata çağıran scripte de fırlar. Zincirin kopmaması için sar:
+
+```javascript
+try { p.executeScript("efekt.js", "patlat"); }
+catch (e) { mappet.getLogger().error("efekt.js calismadi: " + e); }
+```
+
+Ortak işlevler için daha temiz yol kütüphanedir: yardımcıları tek bir scripte koy, kullanan scriptin ayarlarında o scripti kütüphane olarak ekle. Kütüphanenin kodu scriptin başına eklenir ve işlevleri doğrudan çağrılır, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Hangisi ne zaman:
+
+- Aynı dosyada başka işlev: doğrudan çağır ya da gecikmeliyse `c.scheduleScript("islev", tick)`.
+- Başka dosyada, bağımsız bir özellik (menü açma, oyun başlatma): `executeScript`.
+- Başka dosyada, sık kullanılan yardımcılar: kütüphane.
+- Oyun içinden, komut bloğundan ya da konsoldan: `/mp script exec`.
+
+Dikkat edilecekler:
+
+- Script adı dosya adıyla birebir aynı yazılır. Ad yanlışsa hiçbir şey çalışmaz ve hata da çıkmaz; komutla denerken sonucu sına, bkz. komut çalıştırma (bu dosyada).
+- İki script birbirini çağırıyorsa sonsuz döngüye dikkat et.
+- `/mp script exec` yetkili komuttur; oyuncuların tıklayacağı düğmelere koyma. Onun yerine sohbet öneki kullan.
+
+Kaynak scriptler: `sandikbypolat.js`, `2048.js`, `arcade.js`, `ZorlaBakis.js`, `lokiiluzyontick.js`
+
+---
+
+## Mappet olayı ve durum komutları
+
+Sayfa: rehberler/sohbet-ve-komut/olay-tetikleme.md
+
+Mappet panosunda kurulan olaylar (düğüm grafikleri) scriptten komutla başlatılır:
+
+```
+/mp event trigger <hedef> <olay> [veri]
+```
+
+`PolatKol.js` her çalıştırıldığında sırayla iki olaydan birini tetikler; hangisinde kaldığını oyuncunun state'inde sayar:
+
+```javascript
+var OLAYLAR = ["KolAc", "KolKapat"];
+
+function main(c)
+{
+    var p = c.getSubject();
+    var st = p.getStates();
+    var sayi = st.getNumber("kol_sayac");
+    var olay = OLAYLAR[sayi % OLAYLAR.length];
+
+    if (c.executeCommand("/mp event trigger " + p.getName() + " " + olay) === 0)
+    {
+        p.send("§c[HATA] Olay çalışmadı: " + olay);
+        return;                          // sayaç ilerlemesin, aynı olay yeniden denensin
+    }
+
+    st.setNumber("kol_sayac", sayi + 1);
+}
+```
+
+Sayaç yalnızca komut başarılıysa artar. Bu sıra önemli: önce artırıp sonra çalıştırırsan başarısız bir denemede sıra kayar ve kol açılmadan "kapat" olayına geçilir.
+
+Seçici yerine oyuncunun adını yazmak (`p.getName()`) olayın tam olarak scripti çalıştıran kişide başlamasını sağlar; `@p` en yakın oyuncuyu seçer ve kalabalıkta başkasına denk gelebilir.
+
+Menüden olay tetikleme (`codemanemote.js`): emote listesi bir tabloda durur, her satır bir düğme olur, düğmeye basılınca o satırın olayı tetiklenir ve menü kapanır.
+
+```javascript
+var EMOTELAR = [{ ad: "Selam", olay: "emote_selam" }, { ad: "Otur", olay: "emote_otur" }];
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var son = String(p.getUIContext().getLast() || "");
+
+    if (son.indexOf("em_") !== 0) return;
+
+    var e = EMOTELAR[Number(son.substring(3))];
+
+    if (!e || !e.olay) return;
+
+    c.executeCommand("mp event trigger " + p.getName() + " " + e.olay);
+    p.closeUI();
+}
+```
+
+Düğmelerin kimliği `em_0`, `em_1` diye verilir; menünün kurulumu için bkz. [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Diğer işe yarar Mappet komutları:
+
+- `/mp state set <hedef> <anahtar> <değer>`, `/mp state add ...`, `/mp state clear ...`: komut bloğundan ya da konsoldan state değiştirme. Scriptte doğrudan [state API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) kullanılır.
+- `/mp hud setup <oyuncu> <hud>` ve `/mp hud close <oyuncu> [hud]`: HUD sahnesi açıp kapama, bkz. [HUD](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+- `/mp npc summon <şablon> [durum] [x] [y] [z]`: NPC çağırma; scriptte `world.spawnNpc` kullanılır, bkz. [NPC rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
+- `/mp dialogue open <oyuncu> <diyalog>`, `/mp quest accept <oyuncu> <görev>`: diyalog ve görev başlatma.
+
+Komutların tam yazımı oyunda `/mp` yazıp tamamlamaya bakılarak görülür.
+
+Hangi iş nerede yapılmalı:
+
+- Sıralı, görsel olarak düzenlenen akışlar (koşul, bekleme, komut zinciri) olay düğümleriyle rahat kurulur.
+- Hesap, döngü, arayüz ve veri işleri scriptte kalmalı.
+- İkisini bağlamak için: scriptten olaya `/mp event trigger`, olaydan scripte komut düğümünde `/mp script exec` ya da tetikleyici düğümü.
+
+Kaynak scriptler: `PolatKol.js`, `codemanemote.js`

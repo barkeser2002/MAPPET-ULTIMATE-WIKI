@@ -1,0 +1,236 @@
+# INBTCompound
+
+> interface extends INBT · mchorse.mappet.api.scripts.user.nbt. Mappet scripting API sınıfı, 29 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı INBT içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt
+
+Interface that represents an NBT compound tag
+
+## Yöntemler
+
+### getNBTTagCompound
+
+`NBTTagCompound getNBTTagCompound()`
+
+Get raw NBT tag compound. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+getNBTTagComound
+
+@Deprecated default NBTTagCompound getNBTTagComound()
+
+Deprecated. Deprecated version of getNBTTagCompound() to avoid errors in existing scripts. Use the other method!
+
+### has
+
+`boolean has(String key)`
+
+Check whether this NBT compound has a value by given key.
+
+### remove
+
+`void remove(String key)`
+
+Remove a value by given key.
+
+### keys
+
+`Set<String> keys()`
+
+Get all keys.
+
+### getByte
+
+`byte getByte(String key)`
+
+Get byte (8-bit integer) value by given key.
+
+### setByte
+
+`void setByte(String key, byte value)`
+
+Set byte (8-bit integer) value by given key.
+
+### getShort
+
+`short getShort(String key)`
+
+Get short (16-bit integer) value by given key.
+
+### setShort
+
+`void setShort(String key, short value)`
+
+Set short (16-bit integer) value by given key.
+
+### getInt
+
+`int getInt(String key)`
+
+Get integer (32-bit integer) value by given key.
+
+### setInt
+
+`void setInt(String key, int value)`
+
+Set integer (32-bit integer) value by given key.
+
+### getLong
+
+`long getLong(String key)`
+
+Get long (64-bit integer) value by given key.
+
+### setLong
+
+`void setLong(String key, long value)`
+
+Set long (64-bit integer) value by given key.
+
+### getFloat
+
+`float getFloat(String key)`
+
+Get float (32-bit floating point number) value by given key.
+
+### setFloat
+
+`void setFloat(String key, float value)`
+
+Set float (32-bit floating point number) value by given key.
+
+### getDouble
+
+`double getDouble(String key)`
+
+Get double (64-bit floating point number) value by given key.
+
+### setDouble
+
+`void setDouble(String key, double value)`
+
+Set double (64-bit floating point number) value by given key.
+
+### getString
+
+`String getString(String key)`
+
+Get string value by given key.
+
+### setString
+
+`void setString(String key, String value)`
+
+Set string value by given key.
+
+### getBoolean
+
+`boolean getBoolean(String key)`
+
+Get boolean (true or false) value by given key.
+
+### setBoolean
+
+`void setBoolean(String key, boolean value)`
+
+Set boolean (true or false) value by given key.
+
+### getCompound
+
+`INBTCompound getCompound(String key)`
+
+Get NBT compound by given key.
+
+### setCompound
+
+`void setCompound(String key, INBTCompound value)`
+
+Set NBT compound by given key.
+
+### getList
+
+`INBTList getList(String key)`
+
+Get NBT list by given key.
+
+### setList
+
+`void setList(String key, INBTList value)`
+
+Set NBT list by given key.
+
+### setNBT
+
+`boolean setNBT(String key, String nbt)`
+
+Set arbitrary NBT.
+
+```javascript
+var compound = mappet.createCompound();
+
+compound.setNBT("stack", '{id:"minecraft:diamond",Count:64b}');
+
+// {stack:{id:"minecraft:diamond",Count:64b}}
+print(compound.stringify());
+```
+
+Returns: Whether given NBT code was successfully was inserted.
+
+### get
+
+`Object get(String key)`
+
+Get the value of in this compound by given key of the raw type. Following value types are possible (depending on whatever was found in the compound): INBTCompound, INBTList, String, Double, Long, Float, Int, Short, Byte, or null if the value is absent by given key.
+
+```javascript
+var tag = mappet.createCompound("{id:\"minecraft:diamond_hoe\",Count:1b}");
+
+c.send(tag.get("id"));
+c.send(tag.get("Count"));
+```
+
+Parameters:
+- key - the key of the value
+
+Returns: the value found by that key or null
+
+### equals
+
+`boolean equals(INBTCompound compound)`
+
+Check if this compound is equal to given compound (order of keys doesn't matter).
+
+```javascript
+var tag1 = mappet.createCompound("{id:\"minecraft:diamond_hoe\",Count:1b}");
+var tag2 = mappet.createCompound("{Count:1b,id:\"minecraft:diamond_hoe\"}");
+
+c.send(tag1.equals(tag2));
+```
+
+Parameters:
+- compound - the compound to compare with
+
+Returns: whether this compound is equal to the given compound
+
+### addCompound
+
+`void addCompound(String key)`
+
+Adds a new compound to this compound.
+
+```javascript
+var tag = mappet.createCompound();
+tag.addCompound("compound");
+tag.get("compound").setString("x", "123")
+c.send(tag) //{compound:{x:"123"}}
+```
+
+### dumpJSON
+
+`String dumpJSON()`
+
+Dumps to a JSON String. It first replaces the key-value colons with the proper JSON format. Then, it creates a pattern to match the desired numeric literals and boolean values. It checks if the current matched pattern is "0b" or "1b" and replaces them with "false" and "true" respectively. For the other cases, it removes the last character from the matched pattern, effectively removing the type literal.
+
+```javascript
+var tag = mappet.createCompound("{id:\"minecraft:diamond_hoe\",Count:1b}");
+c.send(tag.dumpJSON());
+```

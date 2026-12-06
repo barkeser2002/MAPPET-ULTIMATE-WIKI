@@ -1,0 +1,508 @@
+# Mappet teknikleri ve kalıpları
+
+> MAPPET ULTIMATE WIKI içindeki 16 teknik notu tek dosyada: scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+## Bu paketteki notlar
+
+- Kendini yeniden zamanlayan tick döngüsü: Birkaç saniye süren sahne ve efektler için tick döngüsü
+- State ile kilit ve jetonla iptal: Sahneyi dışarıdan durdurma, çifte başlatmayı engelleme
+- Oyuncuyu sahnede yönetme: Oyuncuyu her tick konum ve yönle sürme, koruma, geri alma
+- Sahne ekseni ve alana göre ölçekleme: Hareketi iki varlık arası eksene göre yazma; alan ve zemin
+- Bakılan oyuncuyu seçme: Bakış doğrusuna en yakın oyuncuyu hedef alma
+- Anahtar kare koreografisi: Konum, yükseklik, yön ve poz için anahtar kareler
+- Zaman çizelgesi: olaylar ve pencereler: Efektleri tick'e bağlayan olay ve pencere listeleri
+- CustomPose ile canlı poz animasyonu: CustomPose bloğunu her tick yeniden yazarak poz verme
+- Poz kütüphanesi ve modülatörler: Parametreli poz tablosu ve salınım modülatörleri
+- SNBT metnini elle ayrıştırma: Morph SNBT metninden bir bloğu çıkarıp gerisini koruma
+- Morph'u yedekleme ve geri yükleme: Morph'u metin olarak saklama, sonunda geri verme
+- Parçacık şekilleri: Halka, dik halka, küre, çizgi, çatlak
+- Renkli toz ve parçacık türleri: reddust ile renkli nokta; kullanılan tür listesi
+- Ekran sarsıntısı: Konum ve bakışı titreterek kamera sarsıntısı
+- Başlık, aksiyon çubuğu ve alan içi sohbet: tellraw ve title ile replik, başlık, aksiyon çubuğu
+- Savunmacı API çağrıları: try/catch sarmalayıcı, typeof denetimi, yedek zinciri
+
+---
+
+## Kendini yeniden zamanlayan tick döngüsü
+
+Sayfa: teknikler/tick-dongusu.md
+
+Birkaç saniye süren ve her tick güncellenmesi gereken sahne ve efektler için. Fonksiyon işini yapar, sayacı artırır ve kendini 1 tick sonraya yeniden zamanlar.
+
+```javascript
+var S = { t: 0, ad: String(p.getName()) };   // tüm durum tek nesnede
+c.scheduleScript(1, function dongu(ctx) {
+    try {
+        var pl = ctx.getServer().getPlayer(S.ad);   // her tick yeniden bul
+        if (!pl) { bitir(ctx, S); return; }
+        // ... S.t anına göre iş ...
+        S.t++;
+        if (S.t > BITIS) { bitir(ctx, S); return; }
+        ctx.scheduleScript(1, dongu);
+    } catch (e) { bitir(ctx, S); }
+});
+```
+
+#### Kurallar
+- Durum, kapanıştaki (closure) `S` nesnesinde yaşar; state'e yalnızca kilit ve jeton yazılır.
+- Eski oyuncu nesnesine güvenilmez, her tick adıyla yeniden alınır; oyuncu çıkmışsa sahne toparlanır.
+- Dünya da her tick `ctx.getWorld()` ile tazelenir.
+- Döngünün tamamı try/catch içindedir; hata olursa da toparlama fonksiyonu çalışır.
+- Sonraki tick yalnızca en sonda zamanlanır; erken `return` döngüyü bitirir.
+
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-2.md), toparlama [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEvent.scheduleScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt), [`IScriptServer.getPlayer`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt). Dışarıdan durdurma: jetonla iptal (bu dosyada).
+
+---
+
+## State ile kilit ve jetonla iptal
+
+Sayfa: teknikler/iptal-jetonu.md
+
+Uzun süren bir sahneyi dışarıdan durdurabilmek ve aynı oyuncuya ikinci kez başlatılmasını engellemek için.
+
+#### Nasıl
+- Başlarken rastgele bir jeton üret ve ilgili her oyuncunun state'ine yaz: kilit 1, jeton sayı.
+- Döngü her tick oyuncuların state'indeki jetonu kendi jetonuyla karşılaştırır; farklıysa toparlayıp çıkar.
+- İptal fonksiyonu yalnızca state'teki jetonu sıfırlar; döngüye doğrudan erişmesi gerekmez.
+- Başlatma, kilit 1 ise reddeder.
+
+```javascript
+var tok = Math.floor(Math.random() * 900000) + 100000;
+st.setNumber("dv_aktif", 1); st.setNumber("dv_tok", tok);
+// döngüde
+if (Number(pl.getStates().getNumber("dv_tok")) !== S.tok) { bitir(ctx, S); return; }
+// iptal(c)
+p.getStates().setNumber("dv_tok", 0); p.getStates().setNumber("dv_aktif", 0);
+```
+
+#### Dikkat
+- Toparlama fonksiyonu kilidi her çıkış yolunda 0'a çekmeli; yoksa oyuncu kilitli kalır.
+- Aynı oyuncuya yeni bir sahne yeni jeton yazarsa eski döngü bunu iptal sanar ve toparlarken yeni sahnenin kilidini ve iksirlerini de siler. Eski döngü sürerken yeniden başlatmayı engelle ya da toparlamadan önce jetonun hâlâ kendine ait olduğunu denetle.
+
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [iptal()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iptal.md), [main()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/main.md). API: [`IMappetStates.setNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt), [`IMappetStates.getNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt).
+
+---
+
+## Oyuncuyu sahnede yönetme
+
+Sayfa: teknikler/oyuncu-yonetme.md
+
+Bir oyuncuyu sahne süresince scriptin istediği yerde ve yönde tutmak için her tick:
+
+```javascript
+pl.setPosition(x, y, z);
+pl.setFallDistance(0);              // havadan inince düşme hasarı olmasın
+pl.setRotations(pitch, yaw, yaw);   // pitch, yaw, yawHead
+```
+
+#### Yön hesabı
+- Hedefe bakan yaw: `Math.atan2(-dx, dz) * 180 / Math.PI` (`dx`, `dz` = hedef eksi kendisi).
+- Yaw'dan ileri vektör: `{ x: -Math.sin(rad), z: Math.cos(rad) }`. Efektleri yumruğun ucu gibi noktalara koymak için kullanılır.
+
+#### Sahne boyunca koruma
+- `resistance` iksiri (amplifier 4) sahneden biraz uzun verilir, bitişte kaldırılır.
+- Baygınlık: `blindness` ve yüksek `slowness`.
+
+#### Bitişte geri alma
+Morph, iksirler ve state kilidi tek bir toparlama fonksiyonunda geri alınır; normal bitiş, iptal, oyuncunun çıkması ve hata aynı fonksiyona düşer.
+
+#### Dikkat
+- dovus.js hızı sıfırlamak için `setVelocity(0, 0, 0)` dener; bu ad Javadoc'ta yok ve çağrı atlanır. Belgeli ad [`IScriptEntity.setMotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+- Yalnızca yerinde tutmak yetiyorsa [`IScriptEntity.lockPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) ve `lockRotation` daha basittir.
+
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-3.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.setPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setRotations`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setFallDistance`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.applyPotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+
+---
+
+## Sahne ekseni ve alana göre ölçekleme
+
+Sayfa: teknikler/sahne-ekseni.md
+
+Koreografi dünyanın neresinde ve hangi yöne bakarak başlarsa başlasın aynı oynasın diye hareketler dünya koordinatıyla değil, iki varlık arasındaki eksene göre yazılır.
+
+```javascript
+var u = { x: dx / L, z: dz / L };                 // A'dan B'ye birim vektör
+var s = { x: -u.z, z: u.x };                      // yan eksen
+var O = { x: (ax + bx) / 2, z: (az + bz) / 2 };   // orta nokta
+// sahne koordinatı (a, b) → dünya
+x = O.x + u.x * a + s.x * b;   z = O.z + u.z * a + s.z * b;
+```
+İkisi üst üsteyse (`L < 0.3`) eksen başlatanın bakış yönünden alınır.
+
+#### Boş alan ölçümü
+- Eksen boyunca ileri ve geri blok blok ilerlenir; ayak ya da baş hizasında katı blok görülünce durulur.
+- Oran = bulunan boş mesafe / koreografinin istediği mesafe (en çok 1).
+- Oran eşiğin altındaysa sahne başlamaz; değilse `a` değerleri oranla çarpılır ve dar yerde sahne küçülerek oynar.
+
+#### Zemin
+Her tick, hesaplanan `x, z` için başlangıç yüksekliğinin 3 üstünden 4 altına kadar taranır: altı katı, kendisi boş olan ilk blok zemindir. Eğimli arazide havada kalınmaz.
+
+Katı blok testi: `getBlock` sonucu `isAir()` değilse `hasCollision(world, x, y, z)`.
+
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [alanOlc()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/alanOlc.md), [zeminBul()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/zeminBul.md), [blokKati()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/blokKati.md). API: [`IScriptWorld.getBlock`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [`IScriptBlockState.hasCollision`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt).
+
+---
+
+## Bakılan oyuncuyu seçme
+
+Sayfa: teknikler/bakis-hedefi.md
+
+Scripti çalıştıranın baktığı oyuncuyu bulmak için. Tam isabet gerekmez; biraz yanına bakılsa da tutar.
+
+#### Sıra
+1. Tetikleyici bir varlık verdiyse o kullanılır: `c.getObject()` oyuncuysa ve çalıştıran değilse hedef odur.
+2. Değilse çevredeki oyuncular bakış doğrusuna göre puanlanır.
+
+```javascript
+var q = p.getPosition(), l = p.getLook(), h = p.getEyeHeight();
+var L = w.getEntities(q.x, q.y, q.z, MENZIL);
+for (var i = 0; i < L.size(); i++) {
+    var e = L.get(i);
+    if (!e.isPlayer() || e.isSame(p)) continue;
+    var ep = e.getPosition();
+    var vx = ep.x - q.x, vy = ep.y + 1.0 - (q.y + h), vz = ep.z - q.z;
+    var t = vx * l.x + vy * l.y + vz * l.z;             // bakış boyunca uzaklık
+    if (t < 0.4 || t > MENZIL) continue;
+    var px = vx - l.x * t, py = vy - l.y * t, pz = vz - l.z * t;
+    var sapma = Math.sqrt(px * px + py * py + pz * pz);
+    if (sapma > 1.6 + t * 0.08) continue;               // uzakta tolerans artar
+    // en küçük (sapma + t * 0.02) kazanır
+}
+```
+
+#### Dikkat
+- Engel denetimi yok; duvar arkasındaki oyuncu da seçilir.
+- `getEntities` Java listesi döndürür: `size()` ve `get(i)` kullanılır.
+- Tam isabetle seçim için [`IScriptEntity.rayTrace`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+
+Örnek: dovus.js [hedefBulOyuncu()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hedefBulOyuncu.md). API: [`IScriptEvent.getObject`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt), [`IScriptWorld.getEntities`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [`IScriptEntity.getLook`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+
+---
+
+## Anahtar kare koreografisi
+
+Sayfa: teknikler/anahtar-kare.md
+
+Bir varlığın zaman içindeki konumunu, yüksekliğini, yönünü ve pozunu birkaç anahtar kareyle tanımlayıp aradaki tick'leri hesaplatmak için.
+
+#### Kayıt
+`KF(t, a, b, h, dy, pose, ez, arc)`
+- `t`: tick
+- `a`: sahne ekseni (bu dosyada) boyunca konum, `b`: yana kayma (blok)
+- `h`: zeminden yükseklik
+- `dy`: bakış yönüne eklenen açı (360 = tam dönüş)
+- `pose`: poz (bu dosyada) adı
+- `ez`: bu kareye varış eğrisi. `"s"` yumuşak (varsayılan), `"l"` doğrusal, `"o"` hızlı başlayıp yavaşlar, `"i"` yavaş başlayıp hızlanır
+- `arc`: iki kare arasına eklenen yay yüksekliği (zıplama, savrulma)
+
+#### Ara değer
+```javascript
+var raw = (t - A.t) / (B.t - A.t);            // 0..1
+var e = ease(raw, B.ez);
+a = lerp(A.a, B.a, e);
+h = lerp(A.h, B.h, e) + B.arc * 4 * raw * (1 - raw);
+P = pozKarisim(pozUret(A.pose, t), pozUret(B.pose, t), yumusat(raw));
+```
+- Aynı değerle art arda iki kare beklemedir.
+- 1–3 tick aralıklı kareler ani vuruştur; `"o"` ile sert görünür.
+- Poz karışımı her zaman yumuşak eğriyle yapılır, konum eğrisinden bağımsızdır.
+
+Örnek: dovus.js [KF()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/KF.md), [kareHesapla()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/kareHesapla.md), [ease()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/ease.md); kare listeleri [KEY_E()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/KEY_E.md), [KEY_T()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/KEY_T.md).
+
+---
+
+## Zaman çizelgesi: olaylar ve pencereler
+
+Sayfa: teknikler/zaman-cizelgesi.md
+
+Sahnedeki efektleri (ses, parçacık, başlık, hasar) tick'e bağlamak için iki liste tutulur.
+
+- Olay: tek bir tick'te bir kez çalışır.
+- Pencere: `a..b` aralığındaki her tick çalışır ve o anki tick'i alır.
+
+```javascript
+var EVENTS = [], WINDOWS = [];
+function ev(t, f)     { EVENTS.push({ t: t, f: f }); }       // f(S, c)
+function pen(a, b, f) { WINDOWS.push({ a: a, b: b, f: f }); } // f(S, c, t)
+
+// döngüde, t0 = şimdiki tick
+for (q = 0; q < EVENTS.length; q++)
+    if (EVENTS[q].t === t0) { try { EVENTS[q].f(S, ctx); } catch (e) { hata(e); } }
+for (q = 0; q < WINDOWS.length; q++)
+    if (t0 >= WINDOWS[q].a && t0 <= WINDOWS[q].b) { try { WINDOWS[q].f(S, ctx, t0); } catch (e) { hata(e); } }
+```
+
+#### Kurallar
+- Listeler script yüklenirken bir kez kurulur; fonksiyonlar sahneye özel veriyi `S` parametresinden alır.
+- Her çağrı ayrı try/catch içindedir: bir efekt hata verirse sahne durmaz, hata günlüğe yazılır.
+- Pencere içinde seyrek iş için `t % n === 0` kullanılır.
+- Büyüyen efekt pencerenin başına göre hesaplanır: `r = 0.8 + (t - 246) * 0.6`.
+- Vuruş anı olaydır (patlama, ses, sarsıntı); öncesi ve sonrası penceredir (hazırlık izi, toz bulutu).
+
+Örnek: dovus.js [olaylariKur()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/olaylariKur.md) (43 olay), [pencereleriKur()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pencereleriKur.md) (26 pencere).
+
+---
+
+## CustomPose ile canlı poz animasyonu
+
+Sayfa: teknikler/custompose-animasyon.md
+
+Oyuncunun Blockbuster model morph'una script içinden her tick yeni poz vermek için. Fikir: morph'un SNBT metnindeki `CustomPose` bloğunu yeniden yazıp `setMorph` ile geri uygulamak.
+
+#### Adımlar
+1. Morph'u metne çevir: morph yedekleme (bu dosyada).
+2. Metni ayrıştır: `CustomPose:{Size:[..],Poses:{uzuv:{P:[..],R:[..],S:[..]}}}` → uzuv listesi ve bloğun öncesi / sonrası (SNBT ayrıştırma (bu dosyada)).
+3. `CustomPose` yoksa varsayılan uzuv listesi kur.
+4. Her tick: poz parametrelerinden (bu dosyada) uzuv dönüşlerini hesapla, `R` değerlerini yeniden yaz, metni birleştir, `mappet.createMorph(snbt)` ve `setMorph`.
+
+#### Uzuv adları
+`anchor`, `body`, `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `bodywear`, `left_armwear`, `right_armwear`, `left_legwear`, `right_legwear`, `outer`
+
+#### Alanlar
+- `P` konum, `R` dönüş (derece), `S` ölçek; sayılar `1.50f` biçiminde yazılır.
+- `anchor` tüm gövdeyi taşır: `R` X değeri -90 civarında sırtüstü yatırır, `P` Y değeri gövdeyi alçaltır.
+- dovus.js kendi döndürdüğü kol ve bacaklara `F:1b` ekler (kodda `sabit`). Amaç büyük olasılıkla yürüme ve kol sallama animasyonunun poza karışmaması; Blockbuster kaynağından doğrulanmadı.
+
+Örnek: dovus.js [tabanHazirla()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/tabanHazirla.md), [uzuvDonusum()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/uzuvDonusum.md), [nbtUret()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/nbtUret.md), [morphUygula()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphUygula.md).
+
+---
+
+## Poz kütüphanesi ve modülatörler
+
+Sayfa: teknikler/poz-kutuphanesi.md
+
+Pozları tek tek NBT olarak yazmak yerine küçük bir parametre kümesiyle tanımlayıp adla çağırmak için.
+
+#### Parametreler
+Hepsi varsayılan 0, yalnızca `tb` 1.
+
+| Ad | Anlamı |
+|---|---|
+| `tb` | Morph'un kendi dönüşünün ne kadarı korunur (1 = tamamı) |
+| `ay` | `anchor` yüksekliği (negatif = çök, yat) |
+| `arx` `ary` `arz` | Tüm gövdenin dönüşü (`arx: -90` sırtüstü) |
+| `bx` `by` `bz` | Gövde: öne eğilme, belden dönme |
+| `hx` `hy` `hz` | Baş |
+| `rax` `ray` `raz`, `lax` `lay` `laz` | Sağ ve sol kol (`x`: öne-yukarı) |
+| `rlx` `rly` `rlz`, `llx` `lly` `llz` | Sağ ve sol bacak (`x`: öne) |
+
+Sol uzuvlarda `z` işareti çevrilir; aynı sayı iki tarafta simetrik sonuç verir ([uzuvDonusum()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/uzuvDonusum.md)).
+
+#### Kütüphane ve modülatör
+```javascript
+var POSE = { guard: { ay: -1.6, bx: 7, hx: 7, by: -20, hy: 16, rax: 78, raz: -14, lax: 88, laz: -10, rlx: -16, llx: 16 } };
+var MOD  = { guard: function (P, t) { var s = Math.sin(t * 0.3); P.ay += s * 0.25; P.bx += s * 0.8; } };
+```
+- `POSE[ad]` yalnızca sıfırdan farklı parametreleri yazar.
+- `MOD[ad](P, t)` poza tick'e bağlı küçük salınım ekler (nefes, titreme, yürüme adımı); poz donuk durmaz.
+- [pozUret()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pozUret.md) ikisini birleştirir, [pozKarisim()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pozKarisim.md) iki pozu oranla karıştırır.
+
+Örnek: dovus.js [üst seviye](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/_ust-seviye-3.md) (45 poz), [üst seviye](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/_ust-seviye-6.md) (20 modülatör).
+
+---
+
+## SNBT metnini elle ayrıştırma
+
+Sayfa: teknikler/snbt-ayristirma.md
+
+Morph SNBT'si JSON değildir (`1b`, `0.5f`, tırnaksız anahtarlar); `JSON.parse` ile okunamaz. İçinden tek bir bloğu çıkarıp gerisini aynen korumak için birkaç küçük tarayıcı yeter.
+
+#### Parçalar
+- Eşleşen ayraç: açılan `{` konumundan derinlik sayarak kapanan `}` bulunur; tırnak içi sayılmaz, `\` kaçışı atlanır. [eslestir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/eslestir.md)
+- En dış düzeyden bölme: `[` ve `{` derinliği 0 iken görülen virgüllerden bölünür. [ustSeviyeBol()](../root-scripts/dovus/ustSeviyeBol.md)
+- Sayı dizisi: `f`, `d` ekleri ve boşluklar atılıp `parseFloat` uygulanır. [sayiDizisi()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/sayiDizisi.md)
+- Geri yazma: sayılar sabit basamakla ve `f` ekiyle yazılır. [sayilar()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/sayilar.md)
+
+#### Bloğu değiştirip gerisini koruma
+[poseAyir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/poseAyir.md) metni üçe ayırır: bloktan önceki kısım (`once`), blok, sonraki kısım (`sonra`). Yeni metin `once + yeniBlok + sonra` olarak kurulur; morph'un diğer alanları (model adı, kaplama) dokunulmadan kalır.
+
+#### Dikkat
+- Blok yoksa metnin başındaki `{` ardına eklenir; arkada başka alan varsa araya virgül gerekir ([varsayilanBaz()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/varsayilanBaz.md) içindeki `virgul`).
+- `-0.00` yazmamak için yuvarlanan sayıya `+ 0` eklenir.
+- Alan alan okumak için `mappet.toNBT(morph)` yolu da var ([`IScriptFactory.toNBT`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt); örnek: [EyeHarvest.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EyeHarvest/index.md)). Metin yöntemi burada tüm bloğu tek seferde yeniden yazmak için seçilmiş.
+
+---
+
+## Morph'u yedekleme ve geri yükleme
+
+Sayfa: teknikler/morph-yedekle.md
+
+Bir oyuncunun morph'unu geçici olarak değiştiren script önce mevcut morph'u saklar, işi bitince ya da yarıda kesilince geri verir.
+
+#### Morph → metin
+```javascript
+function morphMetni(p) {
+    var m = p.getMorph();              // AbstractMorph ya da null
+    if (!m) return null;
+    var t = null;
+    try { t = m.toNBT(); } catch (e1) {}
+    if (!t) {                          // diğer imza: toNBT(tag)
+        try { var C = Java.type("net.minecraft.nbt.NBTTagCompound"); var tag = new C(); m.toNBT(tag); t = tag; } catch (e2) {}
+    }
+    var s = t ? String(t) : null;      // etiketin metin hâli SNBT'dir
+    return (s && s.charAt(0) === "{") ? s : null;
+}
+```
+
+#### Metin → morph
+`p.setMorph(mappet.createMorph(snbt))`
+
+#### Kurallar
+- Yedek, sahne durumunda metin olarak tutulur; aynı metin her tick üretilen pozların da tabanıdır.
+- Geri yükleme tek toparlama fonksiyonundadır ve her çıkış yolundan çağrılır.
+- Morph'u olmayan oyuncuda yedek `null` olur; ona poz uygulanmaz, geri yükleme de yapılmaz.
+- `Java.type` dalı yalnızca yedektir; sınıf engellenirse `catch` ile atlanır ([guvenlik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md)).
+
+Örnek: dovus.js [morphMetni()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphMetni.md), [morphUygula()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphUygula.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.getMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptFactory.createMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt).
+
+---
+
+## Parçacık şekilleri
+
+Sayfa: teknikler/parcacik-sekilleri.md
+
+Tek tek parçacık çağrılarını şekle çeviren küçük yardımcılar. Hepsi aynı çekirdeği kullanır:
+
+```javascript
+function fx(w, ad, x, y, z, adet, dx, dy, dz, hiz) {
+    var t = mappet.getParticleType(ad);
+    if (t) w.spawnParticles(t, true, x, y, z, adet, dx, dy, dz, hiz);
+}
+```
+
+#### Şekiller
+- Yatay halka: `a = a0 + i * 2π / adet`, nokta `(cx + cos(a) * r, cy, cz + sin(a) * r)`. `a0` tick'le artarsa halka döner, `r` artarsa şok dalgası olur. [halkaY()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/halkaY.md)
+- Dik halka (vuruş yönüne dik durur): yön `(nx, nz)` için yan vektör `(-nz, nx)`; nokta `(cx + rx * cos(a) * r, cy + sin(a) * r, cz + rz * cos(a) * r)`. [halkaDik()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/halkaDik.md)
+- Küre yüzeyi: `u = rnd(-1, 1)`, `a = rnd(0, 2π)`, `s = sqrt(1 - u * u)`; nokta `(r * s * cos(a), r * u, r * s * sin(a))`. [kureFx()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/kureFx.md)
+- Çizgi: iki nokta arası `adim` aralıklarla doldurulur (en çok 50 nokta). [cizgi()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/cizgi.md)
+- Zemin çatlağı: merkezden rastgele açılarda, 0.5 blok aralıklı koyu toz noktaları. [catlak()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/catlak.md)
+
+Şekil noktalarında `adet = 1`, yayılma ve hız 0 verilir; nokta yerinde durur.
+
+Bileşik efektler: [darbe()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/darbe.md) (4 kademe), [yereVurus()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/yereVurus.md). Renkli nokta için: renkli toz (bu dosyada). API: [`IScriptFactory.getParticleType`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt), [`IScriptWorld.spawnParticles`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt).
+
+---
+
+## Renkli toz ve parçacık türleri
+
+Sayfa: teknikler/renkli-toz.md
+
+#### Renkli toz
+`reddust` parçacığında `adet = 0` verilirse `dx, dy, dz` yayılma yerine renk (kırmızı, yeşil, mavi; 0–1) olarak kullanılır, hız 1 verilir:
+
+```javascript
+function toz(w, x, y, z, r, g, b, n) {
+    var t = mappet.getParticleType("reddust");
+    if (t) for (var i = 0; i < n; i++)
+        w.spawnParticles(t, true, x, y, z, 0, Math.max(r, 0.001), g, b, 1.0);
+}
+```
+- Her çağrı tek nokta üretir; yoğunluk döngüyle sağlanır.
+- Kırmızıya tam 0 verilmez; script 0.001 alt sınırı koyar.
+- Renk zamanla değiştirilebilir: şarj sırasında `(1.0, 0.2 + k * 0.7, 0.1 + k * 0.8)` kırmızıdan beyaza kayar.
+
+#### dovus.js'te kullanılan türler (1.12.2 adları)
+| Amaç | Türler |
+|---|---|
+| Vuruş | `crit`, `magicCrit`, `sweepAttack`, `damageIndicator` |
+| Toz ve duman | `cloud`, `smoke`, `largesmoke` |
+| Patlama | `explode`, `largeexplode`, `hugeexplosion` |
+| Ateş | `flame`, `lava` |
+| Işık ve kıvılcım | `fireworksSpark`, `endRod`, `enchantmenttable`, `totem` |
+| Diğer | `note` (baygınlık), `reddust` (renkli) |
+
+Script `getParticleType` sonucunu kullanmadan önce boş mu diye sınar.
+
+Örnek: dovus.js [toz()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/toz.md), [fx()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/fx.md). Şekiller: parçacık şekilleri (bu dosyada).
+
+---
+
+## Ekran sarsıntısı
+
+Sayfa: teknikler/ekran-sarsintisi.md
+
+Vuruş anlarında kamerayı sarsmak için ayrı bir paket gerekmez: oyuncu zaten her tick ışınlanıp döndürülüyorsa konuma ve bakışa küçük rastgele sapma eklemek yeter.
+
+```javascript
+function sarsintiVer(S, tick, amp) { S.shake = { bit: S.t + tick, amp: amp }; }
+
+// döngüde
+var sk = (S.shake.bit > t0) ? S.shake.amp : 0;
+var jx = rnd(-sk, sk) * 0.05, jz = rnd(-sk, sk) * 0.05;
+var yw = yaw + rnd(-sk, sk) * 2.2;
+pl.setPosition(x + jx, y, z + jz);
+pl.setRotations(pitch + rnd(-sk, sk) * 1.6, yw, yw);
+```
+
+#### Ölçü (dovus.js'teki değerler)
+| Şiddet | Süre | Kullanıldığı yer |
+|---|---|---|
+| 0.15–0.55 | 3 tick, 4 tick'te bir yenilenir | Şarj sırasında artan titreşim |
+| 0.5–0.7 | 4–6 tick | Yakalama, itme, kombo yumrukları |
+| 0.7–1.4 | 8–12 tick | Tekme, yere çakılma |
+| 1.4–1.8 | 14 tick | K.O. ve düşüş |
+
+#### Dikkat
+- Yalnızca yönetilen oyuncular sarsılır; izleyenler etkilenmez.
+- Yeni sarsıntı eskisinin üzerine yazar, toplanmaz.
+- Ayarla kapatılabilir olmalı (`CONFIG.sarsinti`).
+
+Örnek: dovus.js [sarsintiVer()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/sarsintiVer.md), uygulama [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-3.md).
+
+---
+
+## Başlık, aksiyon çubuğu ve alan içi sohbet
+
+Sayfa: teknikler/komutla-mesaj.md
+
+Sahnedeki herkese replik, oyunculara başlık ve aksiyon çubuğu göndermek için dovus.js vanilla komutlarını `c.executeCommand` ile çalıştırır.
+
+```javascript
+// Bir noktanın 40 blok çevresindeki herkese renkli replik
+var obj = { text: "", extra: [{ text: kim, color: "gold", bold: true },
+    { text: " » ", color: "dark_gray" }, { text: metin, color: "white" }] };
+c.executeCommand("tellraw @a[x=" + X + ",y=" + Y + ",z=" + Z + ",r=40] " + JSON.stringify(obj));
+
+// Başlık: önce süreler, sonra alt başlık, en son başlık
+c.executeCommand("title " + ad + " times 8 40 12");
+c.executeCommand("title " + ad + " subtitle " + JSON.stringify({ text: alt }));
+c.executeCommand("title " + ad + " title " + JSON.stringify({ text: ust }));
+
+// Aksiyon çubuğu
+c.executeCommand("title " + ad + " actionbar " + JSON.stringify({ text: metin }));
+```
+
+#### Kurallar
+- JSON metni elle birleştirilmez, `JSON.stringify` ile üretilir; addaki ya da replikteki tırnak komutu bozmaz.
+- Seçicideki koordinatlar `Math.floor` ile tam sayıya indirilir.
+- `§` renk kodları başlık metninde doğrudan çalışır (`"§4§lK.O."`).
+
+#### API ile aynı iş
+Tek oyuncuya göndermek için komut gerekmez: [`IScriptPlayer.sendTitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.sendSubtitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.sendActionBar`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.send`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt). Komut yolu, seçiciyle alandaki herkese ulaşmak gerektiğinde işe yarar.
+
+Örnek: dovus.js [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [mesajHerkes()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/mesajHerkes.md), [baslik()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/baslik.md), [actionbar()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/actionbar.md).
+
+---
+
+## Savunmacı API çağrıları
+
+Sayfa: teknikler/savunmaci-cagri.md
+
+Script beklenmedik durumlarda (oyuncu çıktı, morph yok, yöntem yok) çökmesin diye çağrılar sarmalanır.
+
+#### Kalıplar
+- Küçük sarmalayıcılar: her API çağrısı kendi try/catch'i olan tek satırlık yardımcıda durur, ana kod sade kalır.
+```javascript
+function pName(p) { try { return String(p.getName()); } catch (e) { return ""; } }
+function gn(s, k) { try { var v = Number(s.getNumber(k)); return isNaN(v) ? 0 : v; } catch (e) { return 0; } }
+```
+- Java değerleri JS'e çevrilir: `String(...)`, `Number(...)`. `===` karşılaştırması ancak böyle güvenilir olur.
+- Yöntem var mı diye bakılır: `if (typeof pl.setVelocity === "function") ...`
+- Yedek zinciri: `try { pl.setRotations(p, y, y); } catch (e) { try { pl.setRotation(y, p); } catch (e2) {} }`
+- Boş sonuç denetimi: `getParticleType`, `getPotion`, `getMorph`, `getPlayer` sonuçları kullanılmadan önce sınanır.
+- Hata yutulur ama kaydedilir: döngüdeki efekt hataları `mappet.getLogger().error(...)` ile günlüğe gider.
+
+#### Dikkat
+`typeof` denetimi ve boş `catch`, yanlış yazılmış yöntem adını da sessizce gizler. dovus.js'teki `setVelocity` ve `setRotation` wikideki Javadoc'ta yok; bu dallar hiçbir şey yapmaz. Yeni script yazarken adı önce [API listesinden](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md) doğrula.
+
+Örnek: dovus.js [pName()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pName.md), [gn()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/gn.md), [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [hata()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hata.md), [iksir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iksir.md). API: [`IScriptFactory.getLogger`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt), [`IMappetLogger.error`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt).

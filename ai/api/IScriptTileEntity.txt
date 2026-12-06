@@ -1,0 +1,118 @@
+# IScriptTileEntity
+
+> interface · mchorse.mappet.api.scripts.user.blocks. Mappet scripting API sınıfı, 6 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Tile entity interface.
+
+This interface represents Minecraft tile entities, which are special kind of entities that exist within blocks (like crafting tables, chests, furnance, etc.).
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(371, 4, -100);
+
+    if (te.getId() === "mappet:region")
+    {
+        var data = te.getData();
+
+        // Replace on enter trigger of the tile entity to /toggledownfall
+        data.getCompound("Region").setNBT("OnEnter", '{Blocks:[{Command:"/toggledownfall",Type:"command"}]}');
+        te.setData(data);
+    }
+}
+```
+
+## Yöntemler
+
+### getMinecraftTileEntity
+
+`TileEntity getMinecraftTileEntity()`
+
+Get Minecraft tile entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+```javascript
+function main(c)
+{
+    var itemInFirstSlot = c.getWorld().getTileEntity(-218, 101, 199).getMinecraftTileEntity().func_70301_a(0)
+
+    c.send(itemInFirstSlot)
+}
+```
+
+### getId
+
+`String getId()`
+
+Get tile entity's ID.
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+
+    c.send(BlockTileEntity.getId())
+}
+```
+
+### isInvalid
+
+`boolean isInvalid()`
+
+Check whether this tile entity is invalid (i.e. was removed from the world or unavailable for some reason).
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+
+    c.send(BlockTileEntity.isInvalid())
+}
+```
+
+### getData
+
+`INBTCompound getData()`
+
+Get (a copy of) this tile entity's NBT data.
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+
+    c.send(BlockTileEntity.getData())
+}
+```
+
+### setData
+
+`void setData(INBTCompound compound)`
+
+Overwrite NBT data of this tile entity. WARNING: use it only if you know what are you doing as this method can corrupt tile entities.
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+    var tag = mappet.createCompound('{CookTime:0,x:-218,BurnTime:0,y:101,z:199,Item:[],id:"minecraft:furnace",CookTimeTotal:0,Lock:""}')
+
+    BlockTileEntity.setData(tag)
+}
+```
+
+### getTileData
+
+`INBTCompound getTileData()`
+
+Get Forge's custom tag compound in which you can story any data you want.
+
+There is no setter method as you can directly work with returned NBT compound. Any changes to returned compound will be reflected upon tile entity's data.
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+
+    c.send(BlockTileEntity.getTileData())
+}
+```

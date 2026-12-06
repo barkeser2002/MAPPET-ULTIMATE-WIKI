@@ -1,0 +1,304 @@
+# Mappet rehberi: Temeller
+
+> MAPPET ULTIMATE WIKI içindeki "Temeller" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Her scriptte tekrar eden temel kalıplar. Diğer konulardaki tariflerin hepsi buradaki iskeletin üstüne kurulur.
+
+## Bu paketteki tarifler
+
+- Script iskeleti: main(c) ve olay nesnesi: Giriş fonksiyonu, subject/object, dünya ve sunucuya erişim
+- Tetikleyiciler ve gönderdikleri değerler: Hangi tetikleyici hangi c.getValue anahtarını verir, olay nasıl iptal edilir
+- Script ayar dosyası (.js.json): Unique, GlobalLibrary ve Libraries ne işe yarar
+- Yetki kontrolü: scripti kim kullanabilir: İsim listesi, sessiz çıkış, sunucu state'inde yetkili listesi
+- Hata yakalama ve log: try/catch, sunucu logu, oyuncuya kısa mesaj
+- Nashorn (ES5) kuralları: let, ok fonksiyonu yok; Java listeleri ve String dönüşümü
+- Oyuncuya mesaj gönderme: Sohbet, aksiyon çubuğu, başlık; yakındakilere duyuru
+
+---
+
+## Script iskeleti: main(c) ve olay nesnesi
+
+Sayfa: rehberler/temeller/script-iskeleti.md
+
+Mappet bir scripti çalıştırırken seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt)).
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();              // scripti tetikleyen varlık
+
+    if (!p || !p.isPlayer()) return;     // NPC, mob ya da boş gelebilir
+
+    var dunya = c.getWorld();
+    var sunucu = c.getServer();
+
+    p.send("§aMerhaba " + p.getName());
+}
+```
+
+Olay nesnesinden alınanlar:
+
+- `c.getSubject()`: olayın öznesi. Eşya tıklamasında tıklayan oyuncu, hasar tetikleyicisinde hasar alan varlık.
+- `c.getObject()`: olayın karşı tarafı (hasarda saldıran, varlığa tıklamada tıklanan). Çoğu tetikleyicide `null` olur.
+- `c.getPlayer()`: subject ya da object oyuncuysa onu verir.
+- `c.getWorld()`, `c.getServer()`: dünya ve sunucu.
+- `c.getValue("anahtar")`: tetikleyicinin gönderdiği değer, bkz. tetikleyiciler (bu dosyada).
+
+Tek dosyada birden çok giriş fonksiyonu olabilir. `codemandeath.js` dosyasında `main` ölüm tetikleyicisine, `giris` oyuncu girişine, `cikis` çıkışa bağlanır; tetikleyiciyi kurarken fonksiyon adını yazman yeterlidir. Arayüz açan scriptlerde ikinci fonksiyon genelde `handler` olur, bkz. [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Subject kontrolünü atlama: aynı script komut bloğundan, NPC'den ya da zamanlanmış bir çağrıdan gelirse `getSubject()` oyuncu olmayabilir ve `p.send` hata verir.
+
+Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, `codemandeath.js`
+
+---
+
+## Tetikleyiciler ve gönderdikleri değerler
+
+Sayfa: rehberler/temeller/tetikleyiciler.md
+
+Sunucu tetikleyicileri Mappet panelinde Ayarlar altında kurulur. Tetikleyici, scripte `c.getValue` ile okunan değerler gönderir. Aşağıdaki liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
+
+- `player_chat`: `message`. Subject yazan oyuncu.
+- `entity_damaged`: `damage`, `damageType`, `attacker`. Subject hasar alan, object saldıran.
+- `entity_attacked`: `damage`, `damageType`. Hasar uygulanmadan önce çalışır.
+- `block_break`, `block_place`: `block`, `meta`, `x`, `y`, `z`.
+- `block_interact`: `block`, `meta`, `x`, `y`, `z`, `hand`.
+- `block_click`, `player_item_interact`: `x`, `y`, `z`, `hand`.
+- `player_entity_interact`: `hand`. Object tıklanan varlık.
+- `living_knockback`: `strength`, `ratioX`, `ratioZ`.
+- `player_login`, `player_logout`, `player_death`, `player_respawn`, `entity_death`, `server_load`, `server_tick`: ek değer yok, subject ilgili varlık.
+
+`hand` değeri `"main"` ya da `"off"` olur. Eşyaya (scripted item) bağlı tetikleyiciler de aynı anahtarları kullanır.
+
+Olayı iptal etmek için `c.cancel()` çağrılır. Sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller.
+
+```javascript
+function main(c)
+{
+    var hasar = c.getValue("damage");
+
+    if (hasar && hasar > 0) hasarAlindi(c, hasar);   // entity_damaged
+    else elleTetiklendi(c);                          // eşya ya da tuş
+}
+```
+
+Bu kalıpla tek script hem tetikleyiciye hem bir tuşa bağlanabilir: değer varsa tetikleyiciden, yoksa elle çalıştırılmıştır. `darbeemilimi.js` hasarı böyle biriktirir, `SuperDuyma.js` ve `YaziStiliByPolat.js` aynı ayrımı `message` ile yapar.
+
+`c.setValue("anahtar", deger)` ile kendi değerini de koyabilirsin; zamanlanan devam çağrısı aynı değerleri görür, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `SuperDuyma.js`, `darbeemilimi.js`, `codemandeath.js`, `nukleerpat.js`, `YaziStiliByPolat.js`
+
+---
+
+## Script ayar dosyası (.js.json)
+
+Sayfa: rehberler/temeller/ayar-dosyasi.md
+
+Her `ad.js` dosyasının yanında bir `ad.js.json` durur. İçeriği NBT biçimindedir:
+
+```
+{
+    "GlobalLibrary": 0b,
+    "Unique": 1b,
+    "Libraries": [
+    ]
+}
+```
+
+Anlamları (Mappet kaynağında `Script.java` ve `ScriptManager.java`):
+
+- `Unique: 1b`: script motoru bir kez kurulur ve bellekte tutulur. Dosyanın en üstündeki `var` değişkenleri çalıştırmalar arasında yaşar. Arşivdeki 209 ayar dosyasının 207'sinde bu açık.
+- `Unique: 0b`: script her çalıştırmada baştan yüklenir, üst seviye değişkenler sıfırlanır (`atraindash.js` böyle).
+- `GlobalLibrary: 1b`: scriptin kodu bütün scriptlerin başına kütüphane olarak eklenir (`KafaEyByPolat.js` böyle). Ortak yardımcı fonksiyonlar için kullanılır.
+- `Libraries`: bu scriptin başına eklenecek diğer scriptlerin adları.
+
+Pratik sonuçlar:
+
+- Oyuncuya özel veriyi üst seviye değişkende tutma. Unique açıkken değişken bütün oyuncular için ortaktır, sunucu yeniden başlayınca da silinir. Kalıcı veri için [state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) kullan.
+- Üst seviye değişken ancak sabitler ve geçici kayıtlar için uygundur. `sdaw.js` çalışan zamanlayıcıları `MANA_LOOPS` adlı üst seviye nesnede tutar; bu yalnızca Unique açıkken işler.
+- `GlobalLibrary` açık bir scriptte `main` adında fonksiyon tanımlarsan diğer scriptlerin `main` fonksiyonuyla çakışabilir. Kütüphane scriptinde yalnızca benzersiz adlı yardımcılar bulundur.
+
+Scriptler dünya klasöründe `mappet/scripts/` altında durur; panelde script adı yazılırken `.js` uzantısı eklenmez.
+
+Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, `codemanbilgisayar.js`
+
+---
+
+## Yetki kontrolü: scripti kim kullanabilir
+
+Sayfa: rehberler/temeller/yetki-kontrolu.md
+
+Güç scriptlerinin çoğu tek bir oyuncuya ya da küçük bir listeye açıktır. En sade hali isim karşılaştırmasıdır:
+
+```javascript
+var SAHIPLER = ["sahipadi", "yardimci"];   // küçük harf
+
+function sahipMi(p)
+{
+    if (!p || !p.isPlayer()) return false;
+
+    return SAHIPLER.indexOf(String(p.getName()).toLowerCase()) !== -1;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!sahipMi(p)) return;   // sessiz çıkış
+
+    // ... güç burada
+}
+```
+
+Dikkat edilecekler:
+
+- `getName()` Java String döndürür. `String(...)` ile çevirip küçük harfe indirerek karşılaştır; yoksa `Ali` ile `ali` eşleşmez.
+- Yetkisiz kişiye mesaj göstermeden çıkmak (`ResettingEllemeyinBozulur.js` böyle yapar) scriptin varlığını gizler. Mesaj göstermek istersen `asdsa.js` gibi kırmızı bir uyarı gönder.
+- Muaf listesi de aynı kalıptır: alan etkili güçlerde `sylox.js` içindeki `isImmune(name)` gibi bir kontrolle sahibini etkinin dışında tut.
+
+Yetkili listesi oyun içinden değişecekse sabit dizi yerine sunucu state'i kullan:
+
+```javascript
+function yetkiliMi(c, p)
+{
+    var ham = c.getServer().getStates().getString("portal_yetkili");
+    var liste = [];
+
+    try { liste = JSON.parse(String(ham)) || []; } catch (e) {}
+
+    return liste.indexOf(String(p.getName()).toLowerCase()) !== -1;
+}
+```
+
+`KaranlikPortalPolat.js` bu listeyi arayüzden düzenletir (düzenleme ve ışınlanma yetkisi ayrı tutulur). `zamankontrol.js` isim yerine parola sorar ve parolanın kendisini değil SHA-256 özetini saklar; özet fonksiyonu saf JavaScript ile yazıldığı için Java sınıfına ihtiyaç duymaz.
+
+İsim kontrolü yalnızca çevrimiçi kip açık sunucuda güvenlidir; korsan girişe açık sunucuda isim taklit edilebilir.
+
+Kaynak scriptler: `SuperDuyma.js`, `asdsa.js`, `AbyssalGlitchDalga.js`, `sylox.js`, `KaranlikPortalPolat.js`, `zamankontrol.js`
+
+---
+
+## Hata yakalama ve log
+
+Sayfa: rehberler/temeller/hata-yakalama.md
+
+Script içinde yakalanmayan hata o çalıştırmayı keser; döngü kuran scriptte bu, döngünün sessizce ölmesi demektir. Riskli kısımları `try/catch` içine al ve hatayı sunucu loguna yaz:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    try
+    {
+        gucuUygula(c, p);
+    }
+    catch (err)
+    {
+        mappet.getLogger().error("guc_scripti hata: " + err);
+        p.send("§cBir hata oluştu (sunucu loguna bakın).");
+    }
+}
+```
+
+`mappet.getLogger()` dört seviye sunar: `error`, `warning`, `info`, `debug`. Kayıtlar Mappet loglarına düşer.
+
+Arşivde işe yarayan alışkanlıklar:
+
+- Log satırının başına script adını yaz (`"envanter_cal main (rayTrace) hata: "`). Onlarca script aynı loga yazarken hangisinin patladığı anlaşılır.
+- Döngü fonksiyonunda hatayı yakala ve döngüyü yeniden zamanlamadan çık. `Tetris.js` içindeki `tick` hata olursa log yazar ve durur; bozuk durumla sonsuza kadar dönmez.
+- Görsel süsleri (parçacık, ses) ayrı `try` içine al. Bir ses adı yanlışsa asıl mekanik çalışmaya devam etsin.
+- Geliştirirken `var DEBUG = true;` bayrağı ve `if (DEBUG) p.send(...)` satırları kullan; iş bitince `false` yap (`YaziStiliByPolat.js`).
+
+Her satırı `try` içine almak hatayı gizler ve sorunu bulmayı zorlaştırır. Hangi çağrının ne zaman sarılacağı [savunmacı API çağrıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında anlatılıyor.
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `arkayatp.js`, `Tetris.js`, `enerjikalkanibypolat.js`
+
+---
+
+## Nashorn (ES5) kuralları
+
+Sayfa: rehberler/temeller/nashorn-kurallari.md
+
+Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Nashorn ES5 konuşur:
+
+- `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi, `class` kullanılmaz. Hepsi `var` ve `function` ile yazılır.
+- `Array.prototype` yardımcıları (`indexOf`, `map`, `filter`, `forEach`) ve `JSON` vardır.
+- `Date.now()` çalışır; bekleme süresi hesaplarında kullanılır.
+
+Java'dan dönen listeler JavaScript dizisi değildir. `world.getEntities(...)` ve `server.getAllPlayers()` Java `List` döndürür; güvenli erişim `size()` ve `get(i)` iledir:
+
+```javascript
+function listeBoy(l)
+{
+    if (l === null || l === undefined) return 0;
+
+    return (typeof l.size === "function") ? l.size() : l.length;
+}
+
+function listeAl(l, i)
+{
+    return (typeof l.get === "function") ? l.get(i) : l[i];
+}
+```
+
+Bu iki yardımcı hem Java listesiyle hem JavaScript dizisiyle çalışır. Nashorn'a özgü `for each (var e in liste)` döngüsü de Java listelerinde gezinir (`sandikbypolat.js`).
+
+Java String ile JavaScript dizgisi her zaman aynı davranmaz. İsim, state ve arayüz değerlerini karşılaştırmadan önce `String(...)` ile çevir:
+
+```javascript
+var son = String(ctx.getLast() || "");
+var ad = String(p.getName());
+```
+
+Sayı bekleyen Java yöntemlerine tam sayı gönder. Çizim çağrıları `int` ister; `arcade.js` bu yüzden bütün koordinatları `Math.round` içinden geçiren `R`, `GR`, `TX` sarmalayıcılarını kullanır, bkz. [renk ve çizim yardımcıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+Türkçe karakterler dosya kodlaması bozulursa soru işaretine döner. Uzun ömürlü scriptlerde metinleri `\u` koduyla yazmak (`"Başla"`) kodlamadan bağımsız çalışır; `2048.js` ve `arcade.js` bu yolu kullanır.
+
+Kaynak scriptler: `arcade.js`, `SuperDuyma.js`, `KaranlikKollar.js`, `sandikbypolat.js`, `2048.js`
+
+---
+
+## Oyuncuya mesaj gönderme
+
+Sayfa: rehberler/temeller/mesaj-gonderme.md
+
+Oyuncuya yazı göstermenin üç yeri vardır:
+
+```javascript
+p.send("§a[Menü] §fİşlem tamam.");          // sohbet
+p.sendActionBar("§eBekleme: 3 sn");           // envanter çubuğunun üstü
+
+p.sendTitleDurations(10, 40, 10);             // belirme, kalış, sönme (tick)
+p.sendSubtitle("§7Kalan süre: 02:00");
+p.sendTitle("§4§lHapistesin");
+```
+
+- Renk ve biçim `§` kodlarıyla verilir (`§a` yeşil, `§c` kırmızı, `§l` kalın, `§r` sıfırla).
+- Alt başlığı başlıktan önce gönder; başlık paketi ikisini birlikte gösterir.
+- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` (`codemandeath.js`).
+- `c.send("...")` sunucudaki herkese gönderir.
+
+Belirli bir noktanın yakınındakilere duyuru:
+
+```javascript
+function yakinlara(c, x, y, z, yaricap, metin)
+{
+    var liste = c.getWorld().getEntities(x, y, z, yaricap);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isPlayer()) e.send(metin);
+    }
+}
+```
+
+Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz)` fonksiyonu sekiz ana yönden birini verir, bkz. [yön hesaplama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt). Başlık ve aksiyon çubuğunu komutla gönderme yolu [komutla mesaj](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
+
+Kaynak scriptler: `codemandeath.js`, `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`

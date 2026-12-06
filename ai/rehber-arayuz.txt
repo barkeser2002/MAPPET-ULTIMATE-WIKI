@@ -1,0 +1,566 @@
+# Mappet rehberi: Arayüz (UI)
+
+> MAPPET ULTIMATE WIKI içindeki "Arayüz (UI)" konusunun bütün tarifleri tek dosyada (10 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+`mappet.createUI` ile oyuncunun ekranında menü açma. Çizim katmanları ve tuş atama ayrı konuda: [grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt). API: [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt), [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIContext.txt), [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt).
+
+## Bu paketteki tarifler
+
+- İlk menü: buton, yazı kutusu ve handler: createUI, openUI, getLast ve getData ile en küçük çalışan menü
+- Yerleşim: rx, ry, wh, anchor: Bileşeni ekrana oranla ya da panele göre konumlandırma
+- Bileşenler ve değerlerini okuma: toggle, trackpad, stringList, textarea, icon; getData'dan doğru tiple okuma
+- Açık menüyü canlı güncelleme: ctx.get ile bileşeni değiştirme, sendToPlayer ne zaman gerekir
+- Kapanışı yakalama ve menü ayarları: isClosed, paused, closable, geçiş ve buton animasyonları
+- Düzen kutuları: column, row, scroll: Koordinat hesaplamadan satır ve sütunla menü dizme
+- Oyuncu seçme listesi ve arama kutusu: Çevrimiçi oyuncuları listeleme, arama, seçimi saklama
+- Sekmeli ve çok sayfalı panel: Sayfayı state'te tutup menüyü yeniden kurma
+- Menüde eşya ve morph önizleme: ui.item ve ui.morph ile eşya ikonu, dönen karakter önizlemesi
+- Kalıcı HUD gösterme: setupHUD, changeHUDMorph, closeHUD ile ekrana sabit gösterge
+
+---
+
+## İlk menü: buton, yazı kutusu ve handler
+
+Sayfa: rehberler/arayuz/ilk-menu.md
+
+Bir menü iki fonksiyondan oluşur: arayüzü kurup açan `main` ve her etkileşimde çağrılan `handler`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("Basit Menü").id("baslik")
+        .rxy(0.5, 0.5).ry(0.5, -50).wh(180, 20).anchor(0.5, 0.5).labelAnchor(0.5, 0.5);
+
+    ui.textbox("", 100).id("mesaj")
+        .rxy(0.5, 0.5).ry(0.5, -20).wh(180, 20).anchor(0.5, 0.5);
+
+    ui.button("Gönder").id("gonder")
+        .rxy(0.5, 0.5).ry(0.5, 6).wh(180, 20).anchor(0.5, 0.5);
+
+    ui.button("Kapat").id("kapat")
+        .rxy(0.5, 0.5).ry(0.5, 30).wh(180, 20).anchor(0.5, 0.5);
+
+    c.getSubject().openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+    var son = String(ctx.getLast());
+
+    if (son === "gonder")
+    {
+        var m = String(ctx.getData().getString("mesaj")).trim();
+
+        p.send(m.length > 0 ? "§7[Menü] §f" + m : "§cMesaj boş!");
+    }
+    else if (son === "kapat")
+    {
+        p.closeUI();
+    }
+}
+```
+
+Nasıl çalışır:
+
+- `createUI(c, "handler")`: etkileşimlerde aynı scriptteki `handler` fonksiyonu çağrılır. `background()` ekranı karartır.
+- `id("...")` verilen bileşenler veri gönderir. `ctx.getLast()` son dokunulan bileşenin kimliğidir.
+- `ctx.getData()` bütün bileşenlerin güncel değerlerini taşıyan NBT'dir; yazı kutusunun metni `getString("mesaj")` ile okunur.
+- `openUI(ui, true)` ikinci argümanla varsayılan değerleri veriye baştan yazar; böylece hiç dokunulmamış kutu da `getData()` içinde bulunur.
+- Yazı kutusuna her tuş basışında da `handler` çağrılır; bu yüzden işlemi yalnızca buton kimliğine bağla.
+
+Kimlikleri önekle adlandır (`em_0`, `em_1`, `em_kapat`). `codemanemote.js` içindeki gibi `son.indexOf("em_") === 0` kontrolüyle bir grup butonu tek dalda işlersin.
+
+Kaynak scriptler: `deneme.js`, `ban_ac.js`, `States-Polat.js`
+
+---
+
+## Yerleşim: rx, ry, wh, anchor
+
+Sayfa: rehberler/arayuz/yerlesim.md
+
+Her bileşen aynı konum yöntemlerini taşır ([UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt)):
+
+- `x(n)`, `y(n)`, `w(n)`, `h(n)`, `xy`, `wh`: piksel.
+- `rx(oran, kayma)`, `ry(oran, kayma)`: ekranın oranı artı piksel kayması. `rx(0.5, -60)` ortanın 60 piksel solu.
+- `rw(oran)`, `rh(oran)`, `rwh`: ekrana oranla boyut. `rw(1).rh(1)` tam ekran.
+- `anchor(ax, ay)`: bileşenin hangi noktasının verilen konuma oturacağı. `anchor(0.5)` merkezden hizalar.
+- `labelAnchor(0.5, 0.5)`: etiket içindeki yazının hizası.
+
+Ekran çözünürlüğü ve arayüz ölçeği oyuncuya göre değişir. Güvenli yol, sabit boyutlu bir paneli ortaya koyup her şeyi panelin sol üst köşesine göre yerleştirmektir:
+
+```javascript
+var W = 140, H = 180;   // panel boyutu
+
+function konum(comp, x, y, w, h)
+{
+    comp.rx(0.5, Math.round(x - W / 2))
+        .ry(0.5, Math.round(y - H / 2))
+        .wh(Math.round(w), Math.round(h));
+
+    return comp;
+}
+
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var g = konum(ui.graphics().id("bg"), 0, 0, W, H);
+
+    g.gradient(0, 0, W, H, 0xdd1a1a2e, 0xdd16213e);
+
+    konum(ui.button("Yat").id("em_0"), 15, 32, 110, 20);
+    konum(ui.button("Kalk").id("em_1"), 15, 57, 110, 20);
+    konum(ui.icon("close").id("em_kapat"), W - 18, 4, 14, 14);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; `codemankasilma.js` paneli bu yüzden 400x232 tutar.
+
+Bileşenler eklenme sırasıyla çizilir: önce arka plan katmanını, sonra butonları ekle. Tıklamayı yakalayan bileşen en üstte olmalıdır; `EnventerCalByPolat.js` eşya ikonlarını önce, tıklama alanlarını sonra ekler.
+
+Kaynak scriptler: `codemanemote.js`, `deneme.js`, `amasyalikoordinat.js`, `EnventerCalByPolat.js`
+
+---
+
+## Bileşenler ve değerlerini okuma
+
+Sayfa: rehberler/arayuz/bilesenler.md
+
+Sık kullanılan giriş bileşenleri ve `handler` içinde okunma biçimleri:
+
+```javascript
+// kurarken
+ui.toggle("Sadece ben göreyim", ayar.sadeceBen).id("sadece");
+ui.trackpad(ayar.menzil).id("menzil").limit(2, 48, true);       // tam sayı
+ui.trackpad(ayar.hiz).id("hiz").limit(1, 10, false).increment(0.5);
+ui.stringList(isimler, 0).id("liste");
+ui.textarea(ayar.not).id("not");
+
+// handler içinde
+var data = ctx.getData();
+var sadeceBen = data.getBoolean("sadece");
+var menzil = data.getInt("menzil");
+var hiz = data.getDouble("hiz");
+var secilen = String(data.getString("liste"));
+var notMetni = String(data.getString("not"));
+```
+
+Hangi bileşen veriye ne yazar (Mappet kaynağındaki `populateData`):
+
+- `button`, `icon`: tıklama sayacı (tam sayı). Değeri değil `getLast()` kimliğini kullan.
+- `textbox`, `textarea`: dizgi.
+- `toggle`: boolean.
+- `trackpad`: `limit(min, max, true)` ya da `integer()` verildiyse tam sayı, yoksa ondalık.
+- `stringList`: seçili satırın metni.
+- `click`: beş ondalık sayılık liste, bkz. [tıklama alanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+- `item`: eşya NBT'si, `morph`: morph NBT'si.
+
+İpuçları:
+
+- `stringList` bir Java listesi ya da JavaScript dizisi alır. Boş liste yerine `["(boş)"]` gönder; `asdasdasdad.js` böyle yapar.
+- Her değişiklikte handler çağrılır. Yazı kutusunda bu her tuş demektir; `kutu.updateDelay(100)` ile gönderimi 100 ms geciktirirsen sunucuya giden paket sayısı düşer.
+- `tooltip("açıklama")` fare üstüne gelince açıklama gösterir. `enabled(false)` bileşeni soluk ve tıklanamaz yapar, `visible(false)` gizler.
+
+- Ayarları kaydetmek için değerleri handler içinde [state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)'e yaz. `amasyalihile.js` her bileşenin kimliğini state anahtarı yapar: `st.setNumber("hx." + son, data.getBoolean(son) ? 1 : 0)`.
+
+Kaynak scriptler: `HologramByPolat.js`, `amasyalihile.js`, `amasyalisakinelleme.js`, `KaranlikPortalPolat.js`, `Titanpoweramasyali.js`
+
+---
+
+## Açık menüyü canlı güncelleme
+
+Sayfa: rehberler/arayuz/canli-guncelleme.md
+
+Menüyü kapatıp yeniden açmadan içeriği değiştirebilirsin. `ctx.get("kimlik")` açık menüdeki bileşeni verir; üzerinde çağırdığın yöntemler değişiklik olarak işaretlenir.
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+    var son = String(ctx.getLast() || "");
+
+    if (son.indexOf("s") === 0)
+    {
+        ctx.get("secili").label("Seçili: slot " + son.substring(1));
+
+        var g = ctx.get("vurgu");      // graphics katmanı
+
+        g.removeAll();
+        g.rect(10, 10, 18, 18, 0xaaffdd00);
+    }
+    else if (son === "cal")
+    {
+        ctx.get("i3").visible(false);
+        ctx.get("cal").enabled(false);
+    }
+}
+```
+
+Kural (Mappet kaynağında `UIContext`): `handler` bittikten sonra değişiklikler oyuncuya otomatik gönderilir. Handler dışında, yani zamanlanmış bir fonksiyonda değişiklik yaptıysan kendin göndermelisin:
+
+```javascript
+function saniyelik(c)
+{
+    var p = c.getSubject();
+    var ctx = p ? p.getUIContext() : null;
+
+    if (!ctx || ctx.isClosed()) return;    // menü kapandıysa döngüyü bitir
+
+    ctx.get("sayac").label("Kalan: " + kalanSaniye(p));
+    ctx.sendToPlayer();
+
+    c.scheduleScript("saniyelik", 20);
+}
+```
+
+Dikkat edilecekler:
+
+- `ctx.get` yalnızca `id` verilmiş bileşeni bulur. Bulamazsa `null` döner; `2048.js` içindeki `clearFx` bunu kontrol eder.
+- Çizim katmanını güncellerken önce `removeAll()` çağır, yoksa yeni şekiller eskilerin üstüne birikir.
+- Her tick bütün ekranı yeniden gönderme. `Tetris.js` yalnızca değişen katmanı yeniler ve hiçbir şey değişmediyse `sendToPlayer` çağırmaz.
+
+- Değişen şey bileşen sayısıysa (liste uzadı, sekme değişti) menüyü baştan kurup yeniden açmak daha kolaydır, bkz. sekmeli panel (bu dosyada).
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, `Tetris.js`, `sdaw.js`, `amasyalisakinelleme.js`
+
+---
+
+## Kapanışı yakalama ve menü ayarları
+
+Sayfa: rehberler/arayuz/kapanis-ve-ayarlar.md
+
+Oyuncu menüyü ESC ile kapattığında `handler` bir kez daha çağrılır ve `ctx.isClosed()` doğru döner. Temizlik burada yapılır:
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+    var durum = p.getStates();
+
+    if (ctx.isClosed())
+    {
+        durum.reset("envcal_hedef");
+        durum.reset("envcal_slot");
+
+        return;
+    }
+
+    // ... normal işlemler
+}
+```
+
+Kapanışta yapılacak tipik işler: geçici state'i silmek, döngüyü durduracak bayrağı kaldırmak, oyunu duraklatmak (`Tetris.js` kapanınca `pause` durumuna geçer). Menü açıkken çalışan döngülerin her turda `ctx.isClosed()` kontrol etmesi de gerekir; `sdaw.js` mana döngüsünü böyle durdurur.
+
+Kurucu üzerindeki ayarlar ([IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt)):
+
+- `background()`: arkayı karartır.
+- `paused(false)`: tek oyunculuda menü açıkken oyun durmasın. Döngüyle çalışan oyun ve sayaç menülerinde gerekli.
+- `notClosable()` ya da `closable(false)`: ESC ile kapanmaz. Mutlaka `p.closeUI()` çağıran bir buton koy.
+- `transition("zoom", 160)`: açılış animasyonu ve süresi (ms). Türler: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right`, `zoom`.
+
+Bileşen animasyonları:
+
+```javascript
+var b = ui.button("Yat").id("em_0");
+
+b.background(0x0f3460).color(0xffffff);
+b.hover("pulse").click("pulse");
+```
+
+`hover` ve `click` yalnızca `pulse` türünü destekler. `animate(tür, süre)` bileşenin açılış animasyonudur; `fade`, `slide_*`, `zoom`, `pulse`, `typewriter`, `progress` türlerini alır.
+
+Geçiş ve animasyon yöntemleri bu Mappet sürümüne özgüdür. Eski sürümde de çalışması gereken scriptte `codemanemote.js` gibi `try { ui.transition("zoom", 160); } catch (e) {}` biçiminde sar.
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, `codemanemote.js`, `Tetris.js`, `sdaw.js`
+
+---
+
+## Düzen kutuları: column, row, scroll
+
+Sayfa: rehberler/arayuz/duzen-kutulari.md
+
+Bileşen sayısı arttıkça her birine koordinat vermek yorucu olur. `column`, `row` ve `grid` içine eklenen bileşenler otomatik dizilir; her biri yeni bir kurucu döndürür ve bileşenler o kurucuya eklenir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var st = p.getStates();
+    var ui = mappet.createUI(c, "handler").background();
+    var dis = ui.column(4, 6);                 // boşluk, iç kenar
+
+    dis.getCurrent().scroll().rx(0.5).ry(0.5).wh(300, 200).anchor(0.5);
+
+    var kolonlar = dis.row(12);
+
+    kolonlar.getCurrent().h(120);
+
+    var sol = kolonlar.column(3);
+    var sag = kolonlar.column(3);
+
+    sol.label("HAREKET").h(11).color(0x9575ff);
+    sol.toggle("Uçuş", st.getNumber("hx.fly") === 1).id("fly").h(14);
+    kaydirici(sol, "Uçuş hızı", "flyspeed", 2, 1, 10);
+
+    sag.label("GÖRSEL").h(11).color(0x40c4ff);
+    sag.toggle("Gece görüşü", st.getNumber("hx.nv") === 1).id("nv").h(14);
+
+    var alt = dis.row(8);
+
+    alt.getCurrent().h(20);
+    alt.button("Hepsini kapat").id("all_off").h(20).background(0xc62828);
+    alt.button("Kapat").id("close").h(20).background(0x37474f);
+
+    p.openUI(ui);
+}
+
+function kaydirici(kutu, etiket, id, deger, min, max)
+{
+    var satir = kutu.row(4);
+
+    satir.getCurrent().h(16);
+    satir.label(etiket).h(16).color(0xb0bec5);
+    satir.trackpad(deger).id(id).limit(min, max, false).increment(0.5).h(16);
+}
+```
+
+Nasıl çalışır:
+
+- `ui.column(boşluk, kenar)` dikey, `ui.row(boşluk)` yatay dizer. İç içe kullanılabilir.
+- `kutu.getCurrent()` kutunun kendisini verir; konum, boyut ve `scroll()` onun üstünde ayarlanır.
+- Kutu içindeki bileşenlere yalnızca yükseklik (`h`) vermek yeterlidir; genişliği kutu paylaştırır.
+
+- `scroll()` içerik taşınca kaydırma çubuğu açar. Uzun ayar listeleri için en kolay yol budur.
+
+Düzen kutuları form benzeri ayar panellerinde, elle koordinat ise özel çizimli panellerde ([grafik katmanları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)) daha uygundur. İkisi aynı menüde birlikte kullanılabilir.
+
+Kaynak scriptler: `amasyalihile.js`, `Titanpoweramasyali.js`, `athenaarena.js`, `athenarpmerkezi2.js`
+
+---
+
+## Oyuncu seçme listesi ve arama kutusu
+
+Sayfa: rehberler/arayuz/oyuncu-secici.md
+
+Hedef oyuncu seçtiren menülerde kalıp aynıdır: çevrimiçi oyuncuları topla, aramaya göre süz, `stringList` ile göster, seçimi sakla.
+
+```javascript
+function isimler(c, arama)
+{
+    var liste = c.getServer().getAllPlayers();
+    var sonuc = [];
+    var q = String(arama || "").toLowerCase();
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var ad = String(liste.get(i).getName());
+
+        if (q === "" || ad.toLowerCase().indexOf(q) === 0) sonuc.push(ad);
+    }
+
+    sonuc.sort();
+
+    return sonuc.length > 0 ? sonuc : ["(kimse yok)"];
+}
+
+function menuAc(c, arama)
+{
+    var p = c.getSubject();
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textbox(arama || "", 16).id("ara").updateDelay(150)
+        .rx(0.5, -80).ry(0.5, -70).wh(160, 18);
+    ui.stringList(isimler(c, arama), 0).id("liste")
+        .rx(0.5, -80).ry(0.5, -48).wh(160, 96);
+    ui.button("Seç").id("sec").rx(0.5, -80).ry(0.5, 54).wh(160, 20);
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (ctx.isClosed()) return;
+
+    var son = String(ctx.getLast() || "");
+    var data = ctx.getData();
+
+    if (son === "ara") menuAc(c, String(data.getString("ara")));
+    else if (son === "sec") hedefSecildi(c, p, String(data.getString("liste")));
+}
+```
+
+Notlar:
+
+- Baş harfle eşleştirme (`indexOf(q) === 0`) uzun isimleri yazdırmaz; `trol.js` "baş harfler yeter" diye çalışır.
+- Arama her değiştiğinde menü yeniden açılıyor. `updateDelay(150)` olmadan her tuşta yeniden açılır ve yazarken odak kaybolur.
+
+- Seçilen ismi handler'dan sonraki adıma taşımak için state'e ya da `mappet.set("anahtar_" + p.getName(), ad)` ile geçici belleğe yaz, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+- Seçimi kullanmadan önce oyuncunun hâlâ çevrimiçi olduğunu `c.getServer().getPlayer(ad)` ile doğrula; `null` dönebilir.
+- Son seçilenleri hatırlamak için `TP.js` içindeki virgülle ayrılmış geçmiş listesi işe yarar, bkz. [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+Kaynak scriptler: `amasyalielleme.js`, `KaranlikPortalPolat.js`, `trol.js`, `amasyalikoordinat.js`, `TP.js`
+
+---
+
+## Sekmeli ve çok sayfalı panel
+
+Sayfa: rehberler/arayuz/sekmeli-panel.md
+
+Mappet arayüzünde hazır sekme bileşeni yok. Arşivdeki bütün büyük paneller aynı yolu izler: hangi sekmede olunduğunu sakla, menüyü o sekmeye göre baştan kur, sekme butonuna basılınca yeniden aç.
+
+```javascript
+var SEKMELER = ["Genel", "Ayarlar", "Kayıtlar"];
+
+function ac(c, p)
+{
+    var sekme = Math.floor(p.getStates().getNumber("pnl_sekme"));
+    var ui = mappet.createUI(c, "handler").background();
+
+    for (var i = 0; i < SEKMELER.length; i++)
+    {
+        var b = ui.button(SEKMELER[i]).id("tab_" + i);
+
+        b.rx(0.5, -150 + i * 102).ry(0.5, -100).wh(98, 18);
+        b.background(i === sekme ? 0x2e7d32 : 0x37474f);
+    }
+
+    if (sekme === 0) genelSekmesi(ui, p);
+    else if (sekme === 1) ayarSekmesi(ui, p);
+    else kayitSekmesi(ui, p);
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (ctx.isClosed()) return;
+
+    var son = String(ctx.getLast() || "");
+
+    if (son.indexOf("tab_") === 0)
+    {
+        p.getStates().setNumber("pnl_sekme", Number(son.substring(4)));
+        ac(c, p);
+
+        return;
+    }
+
+    // ... sekmeye özel butonlar
+}
+```
+
+Notlar:
+
+- `openUI` açık bir menünün üstüne çağrılabilir; eski menü yenisiyle değişir.
+- Sayfalama da aynı kalıptır: `pnl_sayfa` sayısını sakla, "önceki" ve "sonraki" butonlarında değiştir, sınırdaki butonu `enabled(false)` yap (`amasyalikoordinat.js`).
+- Sekmeye özel her çizim ve bileşen kendi fonksiyonunda dursun (`buildMainTab`, `buildSettingsTab`). Handler tek kalır ve kimlik önekine göre dallanır.
+- Yeniden açmak yazı kutularındaki yarım metni siler. Önce `ctx.getData()` içinden o metni oku ve yeni menüyü kurarken geri koy; `athenarpmerkezi.js` buna "taslak" der.
+
+Büyük panellerin tamamının nasıl düzenlendiği [panel iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt) sayfasında.
+
+Kaynak scriptler: `amasyalisakinelleme.js`, `trol.js`, `athenarpmerkezi2.js`, `zumrutpazariv2amasyali.js`, `amasyalikoordinat.js`
+
+---
+
+## Menüde eşya ve morph önizleme
+
+Sayfa: rehberler/arayuz/onizleme.md
+
+Menüye eşya ikonu ya da canlı morph önizlemesi koymak için iki bileşen var.
+
+Eşya ikonu:
+
+```javascript
+var st = p.getInventory().getStack(0);
+var ikon = ui.item(st).id("i0");
+
+ikon.rx(0.5, -80).ry(0.5, -40).wh(18, 18);
+ikon.enabled(false);   // tıklanınca eşya seçici açılmasın
+```
+
+`ui.item` normalde tıklanınca eşya seçici açan bir giriş bileşenidir. Yalnızca göstermek için `enabled(false)` yap; tıklamayı algılamak istiyorsan üstüne aynı boyutta `ui.click()` koy, bkz. [envanter arayüzü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+
+Morph önizlemesi:
+
+```javascript
+var m = hedef.getMorph() || mappet.createMorph(
+    '{Skin:"' + hedef.getName() + '",Name:"blockbuster.player"}');
+var onizleme = ui.morph(m).id("onizleme");
+
+onizleme.rx(0.5, -150).ry(0.5, -60).wh(120, 150);
+onizleme.position(0, 1.0, 0).rotation(-6, 22).distance(2.0).fov(40);
+onizleme.enabled(false);
+```
+
+- `position(x, y, z)` kameranın baktığı nokta; `1.0` yaklaşık göğüs hizası.
+- `rotation(pitch, yaw)`, `distance(blok)`, `fov(derece)` kamerayı ayarlar.
+- `enabled(false)` morph düzenleyicisinin açılmasını engeller; oyuncu yine de fareyle çevirebilir.
+- `ui.morph(m, true)` oyuncunun morph seçip düzenlemesine izin verir; `NPCPolat.js` NPC görünümünü böyle seçtirir. Seçilen morph `ctx.getData()` içinde bileşenin kimliğiyle NBT olarak gelir.
+
+Seçim değişince önizlemeyi güncelleme:
+
+```javascript
+ctx.get("onizleme").morph(yeniMorph);
+```
+
+`codemanmorph.js` karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, `codemanmorph.js`, `amasyalimentalhistory.js`, `amasyalielleme.js`
+
+---
+
+## Kalıcı HUD gösterme
+
+Sayfa: rehberler/arayuz/hud.md
+
+Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi panelde hazırlanır (morph listesi); script onu açar, kapatır ve tek bir parçasını değiştirir. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
+
+```javascript
+var HUD = "yetenek_hud";   // paneldeki HUD sahnesinin adı
+
+function hudAc(p)
+{
+    try { return p.setupHUD(HUD) !== false; }
+    catch (e) { return false; }
+}
+
+function hudParca(p, index, snbt)
+{
+    try { p.changeHUDMorph(HUD, index, mappet.createCompound(snbt)); }
+    catch (e) {}
+}
+
+function hudKapat(p)
+{
+    try { p.closeHUD(HUD); } catch (e) {}
+}
+```
+
+- `setupHUD(ad)` sahneyi oyuncunun ekranına koyar; sahne yoksa `false` döner.
+- `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
+- `closeHUD(ad)` tek sahneyi, `closeAllHUD()` hepsini kapatır.
+
+`codemanskilltree.js` içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
+
+HUD ile menü arasındaki fark:
+
+- HUD girdi almaz; yalnızca gösterir. Tuş ve tıklama için menü (createUI (bu dosyada)) gerekir.
+- HUD oyuncu hareket ederken ekranda kalır; menü fareyi yakalar.
+- Kısa süreli bilgi için HUD yerine aksiyon çubuğu yeterlidir, bkz. [mesaj gönderme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
+
+Kaynak scriptler: `codemanskilltree.js`

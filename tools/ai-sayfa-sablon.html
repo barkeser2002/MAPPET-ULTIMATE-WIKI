@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPPET ULTIMATE WIKI · yapay zekâ sayfası</title>
+<meta name="description" content="Mappet (Minecraft 1.12.2) scripting bilgi bankasının yapay zekâ asistanları için giriş sayfası: {{TARIF_SAYISI}} tarif, {{API_SINIF}} API sınıfı, {{SCRIPT_SAYISI}} gerçek script.">
+<link rel="alternate" type="text/plain" href="{{BASE}}/llms.txt" title="llms.txt">
+<style>
+:root {
+  --zemin: #f7f6f2; --kart: #ffffff; --yazi: #1d2125; --soluk: #5c6670; --cizgi: #dedbd2;
+  --vurgu: #1f6f4a; --vurgu-zemin: #e6f1ea; --kod: #f0eee8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #15171a; --kart: #1d2024; --yazi: #e8e6e1; --soluk: #9aa3ab; --cizgi: #30353b;
+    --vurgu: #7fd1a3; --vurgu-zemin: #1c2f26; --kod: #23272c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--zemin); color: var(--yazi);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+.sayfa { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+.etiket {
+  display: inline-block; margin: 0 0 12px; padding: 3px 10px; border-radius: 999px;
+  background: var(--vurgu-zemin); color: var(--vurgu); font-size: 13px; font-weight: 600; letter-spacing: .02em;
+}
+h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.15; letter-spacing: -.01em; }
+.ozet { margin: 0 0 28px; color: var(--soluk); font-size: 18px; max-width: 62ch; }
+.kartlar { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 18px; }
+.kart h2 { margin: 0 0 4px; font-size: 16px; border: 0; padding: 0; }
+.kart p { margin: 0 0 12px; color: var(--soluk); font-size: 14px; }
+.adres { display: flex; gap: 8px; align-items: center; }
+.adres code {
+  flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; background: var(--kod);
+  font: 12.5px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+button {
+  flex: none; padding: 0 14px; min-height: 36px; border: 1px solid var(--vurgu); border-radius: 8px;
+  background: var(--vurgu); color: var(--zemin); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+.istem { margin-top: 14px; }
+.istem pre { margin: 0 0 12px; white-space: pre-wrap; }
+a { color: var(--vurgu); text-underline-offset: 2px; }
+main { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--cizgi); }
+.not { color: var(--soluk); font-size: 14px; }
+main h2 { margin: 36px 0 10px; font-size: 22px; padding-bottom: 6px; border-bottom: 1px solid var(--cizgi); }
+main ul, main ol { padding-left: 22px; }
+main li { margin: 6px 0; }
+blockquote { margin: 16px 0; padding: 2px 16px; border-left: 3px solid var(--vurgu); color: var(--soluk); }
+code { padding: 1px 5px; border-radius: 5px; background: var(--kod); font: 13.5px ui-monospace, SFMono-Regular, Consolas, monospace; }
+pre { padding: 14px 16px; border-radius: 10px; background: var(--kod); overflow-x: auto; }
+pre code { padding: 0; background: none; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi); color: var(--soluk); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="sayfa">
+<header>
+  <p class="etiket">Yapay zekâ sayfası</p>
+  <h1>MAPPET ULTIMATE WIKI</h1>
+  <p class="ozet">Aşağıdaki bağlantıyı ChatGPT, Claude, Gemini ya da başka bir asistana ver; Mappet scripti yazmayı bu wiki'den öğrensin. {{TARIF_SAYISI}} tarif, {{API_SINIF}} API sınıfı ve {{SCRIPT_SAYISI}} gerçek script arkasında duruyor.</p>
+
+  <div class="kartlar">
+    <section class="kart">
+      <h2>Giriş sayfası</h2>
+      <p>Küçük dosya: temel kurallar ve bütün paketlerin bağlantıları. Asistan gerekeni kendi açar.</p>
+      <div class="adres">
+        <code id="adres-llms">{{BASE}}/llms.txt</code>
+        <button type="button" data-kopya="adres-llms">Kopyala</button>
+      </div>
+    </section>
+    <section class="kart">
+      <h2>Her şey tek dosyada</h2>
+      <p>Yaklaşık {{TAM_KB}} KB. Geniş bağlamlı modeller için ya da indirip dosya olarak yüklemek için.</p>
+      <div class="adres">
+        <code id="adres-tam">{{BASE}}/llms-full.txt</code>
+        <button type="button" data-kopya="adres-tam">Kopyala</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="kart istem">
+    <h2>Örnek istem</h2>
+    <p>Sonuna ne istediğini yaz ve asistana yapıştır.</p>
+    <pre><code id="istem">Şu sayfayı oku ve oradaki kurallara uyarak bana bir Mappet scripti yaz: {{BASE}}/llms.txt
+
+İstediğim: </code></pre>
+    <button type="button" data-kopya="istem">İstemi kopyala</button>
+  </section>
+</header>
+
+<main>
+<p class="not">Buradan aşağısı <a href="{{BASE}}/llms.txt">llms.txt</a> dosyasının aynısıdır; bu sayfayı açan asistanlar da aynı içeriği okur.</p>
+{{ICERIK}}
+</main>
+
+<footer>
+  <p>Kaynak: <a href="{{GITHUB}}">{{GITHUB}}</a>. İnsanlar için giriş: <a href="{{GITHUB}}/blob/main/wiki.md">wiki.md</a>.</p>
+</footer>
+</div>
+<script>
+document.addEventListener('click', function (olay) {
+  var dugme = olay.target.closest('button[data-kopya]');
+  if (!dugme) return;
+  var metin = document.getElementById(dugme.getAttribute('data-kopya')).textContent;
+  var eski = dugme.textContent;
+  function bitti(yazi) {
+    dugme.textContent = yazi;
+    setTimeout(function () { dugme.textContent = eski; }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(metin).then(function () { bitti('Kopyalandı'); }, function () { bitti('Kopyalanamadı'); });
+  } else {
+    var alan = document.createElement('textarea');
+    alan.value = metin;
+    document.body.appendChild(alan);
+    alan.select();
+    try { document.execCommand('copy'); bitti('Kopyalandı'); } catch (hata) { bitti('Kopyalanamadı'); }
+    document.body.removeChild(alan);
+  }
+});
+</script>
+</body>
+</html>

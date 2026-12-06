@@ -1,0 +1,925 @@
+# Mappet rehberi: Büyük sistemler
+
+> MAPPET ULTIMATE WIKI içindeki "Büyük sistemler" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Mağaza, bilgisayar, yetenek ağacı gibi binlerce satırlık scriptlerin ortak mimarisi. Burada tek tek özellikler değil, bu büyüklükte bir scriptin dağılmadan nasıl kurulduğu anlatılıyor. Temel arayüz bilgisi için önce [arayüz rehberlerine](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) bak.
+
+## Bu paketteki tarifler
+
+- Panel iskeleti: durum, çizim, işleyici: Arayüz durumu ile kalıcı veriyi ayırma, tek çizim işlevi, kirli katmanlar, hata sarmalayıcı
+- Eylem metinleri: girdiyi yönlendirme: "tür:değer" biçimi, öneke göre modüllere dağıtma, uygulama listesi, açılır pencere durumu
+- Bölge tablosu: tek tıklama alanıyla bütün panel: Çizerken bölge kaydetme, tıklamayı bölgeye eşleme, katman sırası, sağ tık, ekran boyutunu ölçme
+- Bildirim, taslak ve canlı metin: Kendiliğinden kaybolan bildirim, kapanışta taslak kaydetme, yazarken güncelleme
+- Büyük veriyi saklama: Uzun metni parçalara bölme, oyuncu adına göre anahtar, sunucu state'i, eski kayıtları taşıma
+- Yetenek ağacı: Düğüm tanımı, ön koşul, puanla açma, etkileri modifier ile uygulama, bakım döngüsü, yönetici komutları
+- Mağaza vitrini: ürün listesi, favoriler, talep: Ürün tablosu, kategori sekmeleri, favori listesi, satıcıya haber verme ve bekleyen talepler
+
+---
+
+## Panel iskeleti: durum, çizim, işleyici
+
+Sayfa: rehberler/sistemler/panel-iskeleti.md
+
+Büyük panellerin hepsi aynı döngüyle çalışır: girdi gelir, durum değişir, değişen kısım yeniden çizilir, durum kaydedilir. Fark, bu döngünün ne kadar düzenli kurulduğundadır.
+
+İki tür veri ayrı tutulur:
+
+- Arayüz durumu: hangi sekme açık, hangi satır seçili, kaçıncı sayfa, yarım yazılmış metin. Oyuncuya özeldir, [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) durur, sunucu kapanınca kaybolması sorun değildir.
+- Kalıcı veri: ürünler, postalar, puanlar. State'te durur, bkz. [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+```javascript
+function durumAl(p)
+{
+    var ham = mappet.get("panel.st." + p.getName());
+
+    try { if (ham !== null && ham !== undefined) return JSON.parse(String(ham)); } catch (e) {}
+
+    return { sekme: "ana", secili: -1, sayfa: 0, mesaj: "" };
+}
+
+function durumYaz(p, st) { mappet.set("panel.st." + p.getName(), JSON.stringify(st)); }
+```
+
+Arayüz durumunu state yerine bellekte tutmanın bir nedeni daha var: state'e her yazış kayıt ve olay üretir; her tıklamada değişen bir değeri oraya yazmak gereksiz yüktür.
+
+Çizim tek bir işlevdir ve hangi katmanların yenileneceğini değer olarak alır:
+
+```javascript
+function ciz(p, st, kat, uc, veri)
+{
+    if (kat.ust) ustCiz(uc.get("k_ust"), st, veri);       // başlık, sekmeler
+    if (kat.app) icerikCiz(uc.get("k_app"), st, veri);    // açık sekmenin içeriği
+    if (kat.ovl) ustKatmanCiz(uc.get("k_ovl"), st);       // açılır pencere, bildirim
+}
+```
+
+İşleyici bütün girdilerin geçtiği tek kapıdır:
+
+```javascript
+function handler(c)
+{
+    try { handlerIc(c); }
+    catch (e)
+    {
+        try { c.getSubject().send("§c[Panel] " + e); } catch (e2) {}
+        mappet.getLogger().error("[Panel] " + e);
+    }
+}
+
+function handlerIc(c)
+{
+    var p = c.getSubject();
+
+    if (!p) return;
+
+    var uc = p.getUIContext();
+
+    if (!uc) return;
+
+    var st = durumAl(p);
+
+    if (uc.isClosed()) { kapanis(p, st); return; }
+
+    metinleriOku(st, uc);                        // metin kutularını duruma kopyalar
+
+    var veri = veriYukle(c, p);                  // kalıcı veri
+    var ctx = { kat: {} };                       // kirli katmanlar buraya işaretlenir
+    var eylem = girdiyiCoz(p, st, uc);           // tıklama ya da düğme: eylem metni
+
+    if (eylem) eylemUygula(c, p, st, veri, eylem, ctx);
+
+    var bos = true;
+
+    for (var k in ctx.kat) if (ctx.kat.hasOwnProperty(k)) bos = false;
+
+    if (!bos) ciz(p, st, ctx.kat, uc, veri);
+
+    durumYaz(p, st);
+}
+```
+
+Sıra her zaman aynıdır: durumu yükle, girdiyi eyleme çevir, eylemi uygula, yalnızca işaretlenen katmanları çiz, durumu kaydet. İşleyici içinde yapılan değişiklikler oyuncuya kendiliğinden gider; `sendToPlayer` yalnızca zamanlanmış işlevlerde gerekir.
+
+`girdiyiCoz` tıklamayı ya da basılan düğmeyi eylem metnine çevirir, bkz. bölge tablosu (bu dosyada). `metinleriOku` için bkz. bildirim ve taslak (bu dosyada).
+
+Dış sarmalayıcı (`try/catch`) şarttır. Dört bin satırlık scriptte bir yerde mutlaka hata çıkar; sarmalayıcı olmazsa menü sessizce donar ve oyuncu ne olduğunu anlamaz. Hata hem oyuncuya hem loga yazılır.
+
+Kirli katman işaretleme küçük bir yardımcıyla okunur hale gelir:
+
+```javascript
+function kat(ctx) { for (var i = 1; i < arguments.length; i++) ctx.kat[arguments[i]] = 1; }
+
+// eylem içinde
+st.sekme = "ayar";
+kat(ctx, "ust", "app");
+```
+
+Eylem işlevleri çizim yapmaz, yalnızca durumu değiştirir ve neyin yenilenmesi gerektiğini söyler. Bu ayrım sayesinde aynı eylem menüden, tuştan ve komuttan çağrılabilir.
+
+Dikkat edilecekler:
+
+- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. `codemanbilgisayar.js` kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+- Kapanışta yarım işleri toparla (taslak kaydet, seçimleri sıfırla), bkz. bildirim ve taslak (bu dosyada).
+- Kalıcı veriyi her işleyici çağrısında yeniden okumak pahalıysa bellekte bir kopya tut ve yalnızca değiştiğinde yaz.
+
+Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `codemanmarket.js`, `athenastore.js`, `athenarpmerkezi.js`, `codemanskilltree.js`
+
+---
+
+## Eylem metinleri: girdiyi yönlendirme
+
+Sayfa: rehberler/sistemler/eylem-metinleri.md
+
+Yüzlerce düğmesi olan panelde her düğme için ayrı `if` yazılmaz. Her tıklanabilir şey bir eylem metni taşır; metin tür ve değerden oluşur:
+
+```
+app:posta          uygulamayı aç
+posta_ac:17        17 numaralı postayı aç
+sayfa:+            sonraki sayfa
+ovl:menu           açılır menüyü aç ya da kapat
+```
+
+Çözme ve dağıtma:
+
+```javascript
+function eylemUygula(c, p, st, veri, eylem, ctx)
+{
+    var i = eylem.indexOf(":");
+    var tur = i >= 0 ? eylem.substring(0, i) : eylem;
+    var arg = i >= 0 ? eylem.substring(i + 1) : "";
+
+    // kabuk: her yerde geçerli eylemler
+    if (eylem === "kapat") { kapanis(p, st); p.closeUI(); return; }
+    if (tur === "app") { st.app = (st.app === arg) ? "masaustu" : arg; kat(ctx, "ust", "app"); return; }
+    if (tur === "ovl") { st.ovl = (st.ovl === arg) ? "" : arg; kat(ctx, "ovl"); return; }
+
+    // modüller: öneke göre
+    if (tur.indexOf("posta") === 0) { postaEylem(c, p, st, veri, tur, arg, ctx); return; }
+    if (tur.indexOf("dosya") === 0) { dosyaEylem(c, p, st, veri, tur, arg, ctx); return; }
+    if (tur.indexOf("ayar") === 0) { ayarEylem(c, p, st, veri, tur, arg, ctx); return; }
+}
+```
+
+Önek kuralı dosyayı kendi içinde modüllere ayırır: posta ile ilgili her eylem `posta` ile başlar ve tek bir işleve gider. Yeni özellik eklerken ana dağıtıcıya tek satır eklenir.
+
+Gerçek düğmelerle kurulan panelde aynı fikir bileşen kimliğiyle uygulanır. `athenarpmerkezi.js` düğme kimliklerini `nav_`, `sub_`, `flt_`, `a_` önekleriyle verir; işleyici `getLast()` değerinin önekine bakıp ilgili bölüme gider.
+
+```javascript
+var son = String(uc.getLast() || "");
+
+if (son.indexOf("nav_") === 0) { st.sekme = son.substring(4); }
+else if (son.indexOf("a_") === 0) { eylemUygula(c, p, st, veri, son.substring(2), ctx); }
+```
+
+Uygulama listesi: sekmeler ya da uygulamalar bir dizide tanımlanır; menü, simgeler ve başlık bu diziden üretilir.
+
+```javascript
+var UYGULAMALAR = [
+    { id: "posta", ad: "Posta", renk: 0x4fc3f7 },
+    { id: "dosya", ad: "Dosyalar", renk: 0xffb74d },
+    { id: "ayar", ad: "Ayarlar", renk: 0x90a4ae }
+];
+
+function uygulama(id)
+{
+    for (var i = 0; i < UYGULAMALAR.length; i++) if (UYGULAMALAR[i].id === id) return UYGULAMALAR[i];
+
+    return null;
+}
+```
+
+İçerik çizimi de aynı adla dallanır: `if (st.app === "posta") postaCiz(g, st, veri);`.
+
+Sayfalama her listede aynı olduğu için tek yardımcıya iner:
+
+```javascript
+function sayfaYon(v, yon, max)
+{
+    var n = (v || 0) + (yon === "+" ? 1 : -1);
+
+    return Math.max(0, Math.min(max === undefined ? 999 : max, n));
+}
+
+// eylem içinde
+if (tur === "posta_sayfa") { st.psayfa = sayfaYon(st.psayfa, arg, sonSayfa); kat(ctx, "app"); return; }
+```
+
+Açılır pencere ve onay kutusu: durumda tek bir alan (`st.ovl`) hangi üst katmanın açık olduğunu tutar; onay kutusunun ayrıntıları `st.modal` nesnesindedir. Üst katman açıkken alttaki panel tıklamaları yok sayılır ve pencerenin dışına tıklamak onu kapatır, bkz. bölge tablosu (bu dosyada).
+
+```javascript
+// silmeden önce onay iste
+st.modal = { tur: "sil", hedef: arg, soru: "Bu posta silinsin mi?" };
+st.ovl = "modal";
+kat(ctx, "ovl");
+
+// "modal_ok" eyleminde
+if (st.modal.tur === "sil") postaSil(p, veri, st.modal.hedef);
+
+st.modal = null;
+st.ovl = "";
+```
+
+Geri dönüşü olmayan her işlemde (silme, satın alma, sıfırlama) onay kutusu kullan.
+
+Değişikliği sonradan fark etme: dağıtıcı eylemden önce durumun kısa bir özetini alır, sonra karşılaştırır; uygulama ya da üst katman değiştiyse ilgili katmanları kendisi işaretler. Böylece her eylem işlevinin bunu ayrıca hatırlaması gerekmez.
+
+```javascript
+var once = st.ovl + "|" + st.app;
+
+eylemUygulaIc(c, p, st, veri, eylem, ctx);
+
+if (once !== st.ovl + "|" + st.app) kat(ctx, "ovl", "ust");
+```
+
+Dikkat edilecekler:
+
+- Değerde iki nokta üst üste kullanma ya da yalnızca ilk iki noktadan böl (yukarıdaki gibi `indexOf` ile).
+- Değer oyuncudan gelen metin olmamalı; kimlik ya da sıra numarası olsun. Metni durumdan ya da veriden kimliğiyle bul.
+- Eylem adlarını sabit bir öneke bağla ve iki modülün öneki birbirinin başlangıcı olmasın (`posta` ve `postaci` çakışır).
+
+Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `athenarpmerkezi.js`, `athenarpmerkezi2.js`
+
+---
+
+## Bölge tablosu: tek tıklama alanıyla bütün panel
+
+Sayfa: rehberler/sistemler/bolge-tablosu.md
+
+Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. `codemanbilgisayar.js` başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
+
+Çizerken bölge kaydetme: düğme çizen yardımcı aynı anda bölgeyi de tabloya ekler.
+
+```javascript
+function dugme(A, x, y, w, h, yazi, eylem)
+{
+    A.g.rect(x, y, w, h, 0xff2a2f3a);
+    A.g.rect(x, y, w, h, 0x26ffffff).hoverOnly();     // yalnızca fare üstündeyken görünür
+    A.g.text(yazi, x + 4, y + 4, 0xffffffff);
+    A.hits.push([x, y, w, h, eylem]);
+}
+```
+
+`hoverOnly()` parlamayı istemcide çözer; fare gezerken sunucuya hiçbir şey gitmez.
+
+`A` o katmanın çizim bağlamıdır: grafik bileşeni ve o katmanda biriken bölgeler. Katman çizimi bitince bölgeler oyuncuya özel tabloya yazılır:
+
+```javascript
+mem.hit["app"] = A.hits;
+mappet.set("panel.hit." + ad, JSON.stringify(mem));
+```
+
+Tıklamayı eşleme: tıklama konumu panel içi koordinata çevrilir ve bölgeler sondan başa doğru aranır (son çizilen en üsttedir).
+
+```javascript
+function eylemBul(st, mem, x, y)
+{
+    var sira = st.ovl ? ["ovl"] : ["ovl", "app", "ust"];
+
+    for (var i = 0; i < sira.length; i++)
+    {
+        var a = mem.hit[sira[i]] || [];
+
+        for (var j = a.length - 1; j >= 0; j--)
+        {
+            var h = a[j];
+
+            if (x >= h[0] && y >= h[1] && x < h[0] + h[2] && y < h[1] + h[3]) return h[4];
+        }
+    }
+
+    return "";
+}
+```
+
+Katman sırası tıklama önceliğini belirler. Üst katman (açılır pencere) açıksa yalnızca onun bölgeleri aranır; böylece pencerenin arkasındaki düğmeler tıklanamaz.
+
+Boş alanı yutma ve dışarı tıklayınca kapatma: üst katman çizilirken üç sıra bölge kaydedilir. Arama sondan başladığı için en son kaydedilen kazanır.
+
+```javascript
+A.hits.push([0, 0, W, H, "ovl_kapat"]);      // en altta: pencerenin dışı kapatır
+A.hits.push([px, py, pw, ph, "yok"]);        // pencere gövdesi tıklamayı yutar
+dugme(A, px + 10, py + 30, 60, 16, "Tamam", "modal_ok");   // en üstte düğmeler
+```
+
+`"yok"` bulunan ama hiçbir şey yapmayan eylemdir; pencerenin içindeki boş yere tıklamak pencereyi kapatmaz.
+
+Sağ tık: tıklama verisinin beşinci değeri fare düğmesidir (0 sol, 1 sağ). Script sağ tıkta, tıklanan yerde açılır menü gösterir; üst katman açıkken sağ tık onu kapatır.
+
+Ekran boyutunu ölçme: tıklama verisi hem piksel konumunu hem ekrana oranını verir. İkisini bölünce ekranın boyutu çıkar ve panel ona göre boyutlandırılabilir.
+
+```javascript
+var lx = liste.getFloat(0), ly = liste.getFloat(1);     // piksel
+var fx = liste.getFloat(2), fy = liste.getFloat(3);     // 0 ile 1 arası oran
+
+if (fx > 0.0005 && fy > 0.0005 && lx >= 2 && ly >= 2)
+{
+    var ekranW = Math.round(lx / fx), ekranH = Math.round(ly / fy);
+
+    // panel ekrana sığmıyorsa küçük düzenle yeniden aç
+}
+
+// tıklama alanı bütün ekranı kaplıyor, panel (W x H) ortada duruyorsa panel içi konum
+var px = Math.round(lx - (Math.floor(ekranW / 2) - Math.floor(W / 2)));
+var py = Math.round(ly - (Math.floor(ekranH / 2) - Math.floor(H / 2)));
+```
+
+Ölçüm ilk tıklamayla gelir ve saklanır; oyuncu pencereyi yeniden boyutlandırırsa bir sonraki tıklamada fark edilir ve panel yeniden açılır. Oran sıfıra yakınken bölme yapılmaz, çünkü sonuç anlamsız büyür.
+
+Bu yolun bedeli:
+
+- Metin kutusu, kaydırma çubuğu gibi gerçek giriş bileşenleri yine ayrı kurulur ve tıklama alanının üstünde durur.
+- Sunucu fareyi tıklama olmadan göremez. Üzerine gelince parlama `hoverOnly()` ile olur, ama üzerine gelince açılan ipucu için gerçek bileşen gerekir.
+- Çizim ile bölge tablosu aynı anda güncellenmezse tıklamalar yanlış yere gider. İkisini hep aynı işlevde üret.
+
+Tıklama alanının kurulumu ve veri biçimi [tıklama alanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt) sayfasında.
+
+Kaynak scriptler: `codemanbilgisayar.js`, `test.js`
+
+---
+
+## Bildirim, taslak ve canlı metin
+
+Sayfa: rehberler/sistemler/bildirim-ve-taslak.md
+
+Panel içi bildirim: işlem sonucunu sohbete yazmak yerine panelin köşesinde kısa süreli bir kutu gösterilir. Bildirim durumda zaman damgasıyla saklanır.
+
+```javascript
+function toast(st, m, tip)
+{
+    st.toast = { m: String(m), ts: Date.now(), tip: tip || "bilgi" };
+}
+
+function bildir(ctx, st, m, tip)
+{
+    toast(st, m, tip);
+    ctx.toast = true;
+    kat(ctx, "ovl");
+}
+```
+
+Kaybolması zamanlanır. Zamanlanan işlev, o arada yeni bir bildirim gelip gelmediğini zaman damgasından anlar; geldiyse eskisinin silme işi hiçbir şey yapmaz.
+
+```javascript
+function toastPlanla(c, p, st)
+{
+    var ad = String(p.getName()), ts = st.toast ? st.toast.ts : 0;
+
+    c.scheduleScript(92, function (c2)
+    {
+        var pl = c2.getServer().getPlayer(ad);
+
+        if (!pl) return;
+
+        var s2 = durumAl(pl);
+
+        if (!s2.toast || s2.toast.ts !== ts) return;        // yeni bildirim gelmiş
+
+        s2.toast = null;
+        durumYaz(pl, s2);
+
+        var uc = pl.getUIContext();
+
+        if (!uc || uc.isClosed()) return;
+
+        ciz(pl, s2, { ovl: 1 }, uc, null);
+        uc.sendToPlayer();
+    });
+}
+```
+
+Bildirim türü (`iyi`, `hata`, `bilgi`) rengi belirler. Script son 8 bildirimi ayrı bir listede de tutar ve "bildirim merkezi" olarak gösterir.
+
+Daha basit paneller tek satırlık durum metni kullanır (`codemanmarket.js`): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
+
+Taslak: oyuncu uzun bir metin yazarken menüyü kapatırsa (yanlışlıkla ESC) emeği kaybolmamalı. Kapanış işlevi yarım metni taslak olarak kaydeder ve oyuncuya söyler.
+
+```javascript
+function kapanis(p, st)
+{
+    st.ovl = "";
+
+    if (st.yaz && (String(st.yaz.icerik).trim() || String(st.yaz.konu).trim()))
+    {
+        taslakKaydet(p, st);
+        st.yaz = null;
+        p.sendActionBar("§7Yazdığın posta taslaklara kaydedildi.");
+    }
+
+    durumYaz(p, st);
+}
+```
+
+Bunun çalışması için metin kutularının değeri her değişiklikte duruma kopyalanmalı; kapanış anında bileşenlerden okumak için geç olabilir. İşleyicinin başında bütün metin kutuları okunup duruma yazılır:
+
+```javascript
+function metinleriOku(st, uc)
+{
+    var d = uc.getData();
+
+    if (st.yaz)
+    {
+        if (d.has("tb_konu")) st.yaz.konu = String(d.getString("tb_konu"));
+        if (d.has("tb_mesaj")) st.yaz.icerik = String(d.getString("tb_mesaj"));
+    }
+}
+```
+
+Yazarken güncelleme: her tuş vuruşu işleyiciyi çağırır. Her birinde paneli yeniden çizmek ağır olur; yalnızca gerektiğinde çiz.
+
+- Arama kutusu: her değişiklikte liste yenilenir ve sayfa başa döner.
+- Alıcı kutusu: yalnızca yazılan son ad değiştiyse öneri listesi yenilenir.
+- Karakter sayacı: her 100 karakterde bir yenilenir (`Math.floor(uzunluk / 100)` değiştiyse).
+
+```javascript
+if (son === "tb_mesaj" && st.yaz)
+{
+    var b = Math.floor(String(st.yaz.icerik).length / 100);
+
+    if (b !== st.sayacB) { st.sayacB = b; kat(ctx, "app"); }
+}
+```
+
+Dikkat edilecekler:
+
+- Metin kutusunun sınırını bileşende ver (`ui.textbox("", 60)`) ve kaydederken yeniden kes (`substring(0, 60)`); istemci sınırına güvenme.
+- Oyuncudan gelen metni kaydetmeden önce temizle: baş ve sondaki boşluklar, ayraç olarak kullandığın karakterler (`|`, `:`).
+
+- Bildirim süresini çok kısa tutma; 4 ile 5 saniye okunabilir bir süredir (yukarıda 92 tick).
+
+Kaynak scriptler: `codemanbilgisayar.js`, `athenastore.js`, `codemanmarket.js`
+
+---
+
+## Büyük veriyi saklama
+
+Sayfa: rehberler/sistemler/buyuk-veri.md
+
+Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. `codemanbilgisayar.js` uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
+
+```javascript
+var CHUNK = 12000;
+
+function setStr(st, k, v)
+{
+    var s = String(v || "");
+    var eski = st.has(k + "__n") ? Math.floor(st.getNumber(k + "__n")) : 0;
+
+    if (!s)                                            // boş: her şeyi temizle
+    {
+        if (st.has(k)) st.reset(k);
+        if (st.has(k + "__n")) st.reset(k + "__n");
+
+        for (var j = 0; j < eski; j++) st.reset(k + "__" + j);
+
+        return;
+    }
+
+    if (s.length <= CHUNK && eski === 0) { st.setString(k, s); return; }      // kısa: tek anahtar
+
+    if (st.has(k)) st.reset(k);
+
+    var n = Math.ceil(s.length / CHUNK);
+
+    for (var i = 0; i < n; i++) st.setString(k + "__" + i, s.substring(i * CHUNK, (i + 1) * CHUNK));
+
+    st.setNumber(k + "__n", n);
+
+    for (var r = n; r < eski; r++) st.reset(k + "__" + r);                    // artan eski parçalar
+}
+
+function getStr(st, k)
+{
+    var n = st.has(k + "__n") ? Math.floor(st.getNumber(k + "__n")) : 0;
+
+    if (n > 0)
+    {
+        var s = "";
+
+        for (var i = 0; i < n; i++) s += String(st.getString(k + "__" + i));
+
+        return s;
+    }
+
+    return st.has(k) ? String(st.getString(k)) : "";
+}
+```
+
+İki ayrıntı kolay atlanır: veri kısalınca artan eski parçalar silinmeli, yoksa bir sonraki okumada eski içerik yeni içeriğin sonuna eklenir; ve kısa veri tek anahtarda durduğu için eski sürümün kayıtları değiştirilmeden okunabilir.
+
+Bunun üstüne JSON yardımcıları oturur:
+
+```javascript
+function yukle(st, k, varsayilan)
+{
+    try { var ham = getStr(st, k); return ham ? JSON.parse(ham) : varsayilan; }
+    catch (e) { return varsayilan; }
+}
+
+function kaydet(st, k, nesne) { setStr(st, k, JSON.stringify(nesne)); }
+```
+
+Nerede saklanır: oyuncuya ait veri için doğal yer oyuncunun state'idir. `codemanbilgisayar.js` ve `codemandeath.js` bunun yerine sunucu state'ini kullanır ve anahtara oyuncunun adını ya da kimliğini (UUID) ekler. Notlarında neden olarak Mohist sunucuda boyut değişiminde ya da ölümde oyuncu state'inin kaybolabildiği yazıyor. Sunucu state'inin bir üstünlüğü daha var: oyuncu çevrimdışıyken de okunup yazılabilir (posta gönderme gibi).
+
+`codemanskilltree.js` orta yolu seçer: veri oyuncunun state'inde durur, her değişiklikte sunucu state'ine kimlikle bir yedek yazılır ve oyuncunun state'i boş bulunursa yedekten geri yüklenir.
+
+```javascript
+function yedekYaz(c, p, v)
+{
+    c.getServer().getStates().setString("yedek_" + p.getUniqueId(), JSON.stringify(v));
+}
+
+function yedektenAl(c, p)
+{
+    var ss = c.getServer().getStates(), k = "yedek_" + p.getUniqueId();
+
+    try { return ss.has(k) ? JSON.parse(String(ss.getString(k))) : null; } catch (e) { return null; }
+}
+```
+
+```javascript
+function anahtar(tur, p) { return "pc_" + tur + "_" + String(p.getName()).toLowerCase(); }
+
+var kutu = yukle(c.getServer().getStates(), anahtar("mail", p), []);
+```
+
+Adı küçük harfe çevirmek, aynı oyuncunun adı farklı yazıldığında (komutla, elle) ayrı kayıt oluşmasını önler.
+
+Sürüm geçişi: script güncellenip veri biçimi değişince eski kayıtlar bozulmamalı. İki yol birlikte kullanılır:
+
+- Eski anahtar adlarını koru. Yeni sürüm aynı adları okur.
+
+- Biçim değiştiyse yüklerken dönüştür: eksik alanlara varsayılan ver, eski alanı yenisine taşı ve bir kez yeni biçimde yaz.
+
+```javascript
+function kutuDuzelt(kutu)
+{
+    for (var i = 0; i < kutu.length; i++)
+    {
+        var m = kutu[i];
+
+        if (m.okundu === undefined) m.okundu = false;      // yeni alan
+        if (m.kimden === undefined && m.gonderen) { m.kimden = m.gonderen; delete m.gonderen; }
+    }
+
+    return kutu;
+}
+```
+
+Dikkat edilecekler:
+
+- Listelere üst sınır koy (kutu başına posta, dosya başına karakter). Sınırsız büyüyen kayıt hem state dosyasını şişirir hem her okumada ayrıştırma süresini uzatır.
+- Aynı kaydı iki oyuncu aynı anda değiştirebiliyorsa (ortak pano, market stoğu) her işlemde yeniden oku, değiştir, hemen yaz. Bellekte uzun süre tutulan kopya diğerinin değişikliğini ezer.
+- Çevrimdışı oyuncuya toplu işlem (herkesi sıfırla) için sayaç kullan. `codemanskilltree.js` sunucu state'indeki sayacı bir artırır; her oyuncunun state'inde kendi sayacı durur ve girişte küçük kalmışsa kaydı sıfırlanır. Yedek de sayaç değeriyle yazılır, eski sayaçlı yedek geri yüklenmez.
+
+Kaynak scriptler: `codemanbilgisayar.js`, `codemandeath.js`, `codemanskilltree.js`
+
+---
+
+## Yetenek ağacı
+
+Sayfa: rehberler/sistemler/yetenek-agaci.md
+
+Yetenek ağacı üç parçadır: düğümlerin tanımı, oyuncunun ilerlemesi ve açılan düğümlerin oyuna etkisi.
+
+Düğümler veri olarak tanımlanır. Her düğümün kimliği, adı, bedeli, ataları (ön koşul düğümleri) ve verdiği değerler vardır:
+
+```javascript
+var SKILLS = [], BYID = {}, EDGES = [];
+
+function dugumEkle(n)
+{
+    SKILLS.push(n);
+    BYID[n.id] = n;
+
+    for (var i = 0; i < n.ata.length; i++) EDGES.push({ a: n.ata[i], b: n.id });
+}
+
+dugumEkle({ id: "kok", ad: "Uyanış", ata: [], mal: 0, can: 0, cev: 0, kuv: 0 });
+dugumEkle({ id: "day1", ad: "Dayanıklılık I", ata: ["kok"], mal: 1, can: 2, cev: 0, kuv: 0 });
+dugumEkle({ id: "day2", ad: "Dayanıklılık II", ata: ["day1"], mal: 2, can: 2, cev: 0, kuv: 0 });
+dugumEkle({ id: "kuv1", ad: "Kuvvet I", ata: ["kok"], mal: 1, can: 0, cev: 0, kuv: 1 });
+```
+
+Üç yapı aynı veriden kurulur: sıralı liste (çizim için), kimlikten düğüme tablo (hızlı arama için) ve kenar listesi (düğümler arası çizgiler için). Düğümler çok ve düzenliyse elle yazılmaz; script her dal için bir satır listesi tutar ve döngüyle üretir, her kademe bir öncekine bağlanır.
+
+Oyuncunun ilerlemesi iki değerdir: harcanmamış puan ve açık düğümlerin listesi. İkisi de oyuncunun state'inde durur.
+
+```javascript
+function veriOku(p)
+{
+    var st = p.getStates(), liste = ["kok"], acik = { kok: true };
+
+    try
+    {
+        var ham = JSON.parse(String(st.getString("st_acik")) || "[]");
+
+        for (var i = 0; i < ham.length; i++)
+        {
+            if (BYID[ham[i]] && !acik[ham[i]]) { acik[ham[i]] = true; liste.push(ham[i]); }
+        }
+    }
+    catch (e) {}
+
+    return { puan: Math.max(0, Math.floor(st.getNumber("st_puan"))), liste: liste, acik: acik };
+}
+
+function veriYaz(p, v)
+{
+    var st = p.getStates();
+
+    st.setNumber("st_puan", v.puan);
+    st.setString("st_acik", JSON.stringify(v.liste));
+}
+```
+
+Yüklerken tanınmayan ve yinelenen kimlikler atılır. Ağaçtan bir düğüm çıkarırsan eski kayıtlar bozulmaz; kök her zaman açıktır.
+
+Açma: kontroller değişiklikten önce yapılır, işlev hata metni ya da `null` döndürür.
+
+```javascript
+function gerekTamam(n, v)
+{
+    for (var i = 0; i < n.ata.length; i++) if (!v.acik[n.ata[i]]) return false;
+
+    return true;
+}
+
+function satinAl(p, v, id)
+{
+    var n = BYID[id];
+
+    if (!n || v.acik[id]) return "Bu yetenek açılamaz.";
+    if (!gerekTamam(n, v)) return "Önce önceki yeteneği aç.";
+    if (v.puan < n.mal) return "Gereken " + n.mal + " puan, sende " + v.puan + " var.";
+
+    v.puan -= n.mal;
+    v.liste.push(id);
+    v.acik[id] = true;
+    veriYaz(p, v);
+
+    return null;
+}
+```
+
+Çizim: önce kenarlar, sonra düğümler. Düğümün rengi durumuna göre seçilir: açık, açılabilir (ataları tamam ve puan yetiyor), puan bekleyen, kilitli.
+
+```javascript
+function durumRengi(n, v)
+{
+    if (v.acik[n.id]) return 0xffc62828;
+    if (gerekTamam(n, v)) return v.puan >= n.mal ? 0xffffc107 : 0xff8d6e63;
+
+    return 0xff424242;
+}
+```
+
+Ağaç ekrandan büyükse dallar sekmelere bölünür, bkz. [sekmeli panel](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Etkileri hesaplama: açık düğümlerin toplamı her seferinde sıfırdan çıkarılır.
+
+```javascript
+function istatistik(v)
+{
+    var s = { can: 0, cev: 0, kuv: 0 };
+
+    for (var i = 0; i < v.liste.length; i++)
+    {
+        var n = BYID[v.liste[i]];
+
+        if (!n) continue;
+
+        s.can += n.can;                          // toplanır
+        s.cev += n.cev;
+
+        if (n.kuv > s.kuv) s.kuv = n.kuv;        // en yüksek kademe geçerli
+    }
+
+    return s;
+}
+```
+
+"Açınca ekle" yaklaşımında bir hata ya da çift çağrı kalıcı fazlalık bırakır. Toplamı düğümlerden yeniden hesaplayıp yazmak kendini düzeltir.
+
+Etkileri uygulama: script can, hasar ve hız için iksir değil nitelik değiştirici (attribute modifier) kullanır. `setModifier` taban değere düz ekleme yapar ve aynı ad için ikinci çağrı öncekinin yerine geçer.
+
+```javascript
+function modAyarla(p, ad, deger)
+{
+    var m = Number(p.getModifier(ad)) || 0;
+
+    if (Math.abs(m - deger) < 0.0001) return;        // zaten doğru, dokunma
+
+    if (deger === 0) p.removeModifier(ad);
+    else p.setModifier(ad, deger);
+}
+
+function bakimOyuncu(p)
+{
+    if (!(p.getHp() > 0)) return;                     // ölüm ekranındaki oyuncuya dokunma
+
+    var s = istatistik(veriOku(p));
+
+    modAyarla(p, "generic.maxHealth", s.can);         // +can puanı
+    modAyarla(p, "generic.attackDamage", s.kuv * 3);  // kademe başına +3 hasar
+    modAyarla(p, "generic.movementSpeed", s.cev * 0.02);   // taban 0.1; 0.02 yüzde 20 eder
+}
+```
+
+Kazma hızı, direnç, yenilenme ve gece görüşü için nitelik yoktur; bunlar iksirle verilir. Script 30 saniyelik iksir uygular ve 10 saniyede bir yeniler; düğümün kademesi iksir seviyesidir, bkz. [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+
+Bakım döngüsü: ölüm değiştiricileri siler, iksirler biter. Script tek bir genel döngüyle 2 saniyede bir çevrimiçi herkesi gezer ve eksik olanı yerine koyar. Döngünün kimliği bellekte durur; böylece ikinci bir döngü başlamaz, bkz. [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+```javascript
+function donguBaslat(c)
+{
+    var t = Number(mappet.get("ag_dongu_t")) || 0;
+
+    if (Date.now() - t < 7000) return;                // döngü zaten yaşıyor
+
+    var id = Date.now() + "_" + Math.floor(Math.random() * 1000000);
+
+    mappet.set("ag_dongu_id", id);
+    mappet.set("ag_dongu_t", Date.now());
+    c.scheduleScript(40, function (c2) { donguAdim(c2, id); });
+}
+
+function donguAdim(c, id)
+{
+    if (String(mappet.get("ag_dongu_id")) !== id) return;       // yerine yenisi başlamış
+
+    mappet.set("ag_dongu_t", Date.now());
+
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        try { bakimOyuncu(liste.get(i)); } catch (e) {}
+    }
+
+    c.scheduleScript(40, function (c2) { donguAdim(c2, id); });
+}
+
+function giris(c)
+{
+    donguBaslat(c);
+
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) bakimOyuncu(p);
+}
+```
+
+`giris` üç tetikleyiciye bağlanır: `player_login`, `player_respawn` ve `server_load`. Sunucu açılışında özne oyuncu değildir; o çağrı yalnızca döngüyü başlatır.
+
+Yönetici işlevleri komutla veri alır:
+
+```
+/mp script exec <yönetici> skilltree puanVer {hedef:"Ali",miktar:3}
+/mp script exec @p skilltree puanKazan {miktar:2}
+```
+
+- `puanKazan` özneye puan verir; görev ya da tetikleyici ödülü için.
+- `puanVer` yalnızca yönetici listesindekiler için çalışır. Hedef verilmezse yöneticinin baktığı oyuncuya, kimseye bakmıyorsa kendisine verir.
+- `reset` bakılan oyuncuyu, `resetall` herkesi sıfırlar. Çevrimdışı olanlar girince sıfırlanır, bkz. büyük veri (bu dosyada) sayfasındaki sayaç.
+- `geriYukle` oyuncunun ağacını sunucudaki yedekten geri getirir.
+
+Değerler `c.getValue("miktar")` ile okunur, bkz. [scriptten script çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) ve [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Dikkat edilecekler:
+
+- Düğüm kimliklerini sonradan değiştirme; oyuncuların kaydı kimliklerle tutulur. Görünen adı değiştirmek serbesttir.
+- Sıfırlama işlevi yaz ve harcanan puanı geri verip vermeyeceğine karar ver. Script oyuncuya açık bir "iade" düğmesi sunar ve geri verilen oranı ayardan alır.
+- Morph kullanan sunucuda can etkisini morph'lu oyuncuda dene. Script notuna göre Metamorph, morph değişince azami canı morph'un `Settings.HP` değerinden yeniden kurar. Script bu yüzden oyuncu morph'luyken ek canı morph'un HP değerine yazar, morph yokken değiştirici kullanır; taban ve ek değeri state'te tutar ki ikinci kez eklenmesin.
+- Açılan düğümü sesle ve kısa bir parlamayla kutla; oyuncu harcadığı puanın karşılığını o an görmeli.
+
+Kaynak scriptler: `codemanskilltree.js`
+
+---
+
+## Mağaza vitrini: ürün listesi, favoriler, talep
+
+Sayfa: rehberler/sistemler/magaza-vitrini.md
+
+Vitrin türü mağazada satış panelin içinde yapılmaz: oyuncu ürünlere bakar, beğendiğini işaretler ve satıcıya haber verir. Ödeme ve teslim oyun içinde konuşularak hallolur. Kalıp, satıcının her an çevrimiçi olmadığı her yerde işe yarar.
+
+Ürünler scriptin başında bir tablodur:
+
+```javascript
+var SATICI = "SaticiAdi";            // haber verilecek oyuncu
+
+var URUNLER = [
+    { id: "pelerin1", ad: "Gece Pelerini", kat: "aksesuar", aciklama: "Koyu mavi, yıldız işlemeli." },
+    { id: "kanat1", ad: "Kuzgun Kanadı", kat: "model", aciklama: "Sırta takılan büyük model." }
+];
+
+function urunBul(id)
+{
+    for (var i = 0; i < URUNLER.length; i++) if (URUNLER[i].id === id) return URUNLER[i];
+
+    return null;
+}
+
+function urunListesi(p, sekme)
+{
+    var fav = favOku(p), sonuc = [];
+
+    for (var i = 0; i < URUNLER.length; i++)
+    {
+        var u = URUNLER[i];
+
+        if (sekme === "tum" || (sekme === "fav" && fav.indexOf(u.id) >= 0) || u.kat === sekme) sonuc.push(u);
+    }
+
+    return sonuc;
+}
+```
+
+Yeni ürün eklemek tabloya bir satır eklemektir; kimliğin benzersiz olması yeter. Sekmeler "tümü", kategoriler ve "favoriler"den oluşur; soldaki liste seçili sekmenin ürünlerini, sağ taraf seçili ürünün büyük görselini ve açıklamasını gösterir. Ürünün `morf` alanına morph NBT yazılmışsa "3D önizleme" düğmesi çıkar ve görselin yerinde morph gösterilir, bkz. [önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) ve [sekmeli panel](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Favoriler oyuncunun state'inde bir kimlik listesidir:
+
+```javascript
+function favOku(p)
+{
+    try { return JSON.parse(String(p.getStates().getString("magaza_fav")) || "[]"); }
+    catch (e) { return []; }
+}
+
+function favDegistir(p, id)
+{
+    var f = favOku(p), i = f.indexOf(id);
+
+    if (i >= 0) f.splice(i, 1);
+    else f.push(id);
+
+    p.getStates().setString("magaza_fav", JSON.stringify(f));
+
+    return i < 0;          // true: eklendi
+}
+```
+
+Satıcıya haber verme: oyuncu "haber ver" düğmesine basınca üç şey olur. Talep sunucu genelindeki listeye eklenir, satıcı çevrimiçiyse anında bildirim alır, değilse talep onu bekler.
+
+```javascript
+var BEKLEME_SN = 60;
+
+function talepGonder(c, p, urun)
+{
+    var st = p.getStates(), simdi = Date.now();
+    var son = st.getNumber("magaza_talep_son");
+
+    if (simdi - son < BEKLEME_SN * 1000) return "§eBiraz bekle: " + Math.ceil((BEKLEME_SN * 1000 - (simdi - son)) / 1000) + " sn";
+
+    st.setNumber("magaza_talep_son", simdi);
+
+    var sst = c.getServer().getStates();
+    var kayit = [];
+
+    try { kayit = JSON.parse(String(sst.getString("magaza_talepler")) || "[]"); } catch (e) {}
+
+    kayit.push({ o: String(p.getName()), u: urun.ad, t: simdi });
+
+    while (kayit.length > 60) kayit.shift();
+
+    sst.setString("magaza_talepler", JSON.stringify(kayit));
+
+    var satici = c.getServer().getPlayer(SATICI);
+
+    if (!satici) return "§eSatıcı çevrimdışı; talebin kaydedildi";
+
+    satici.send("§6§l[Mağaza] §e" + p.getName() + "§f, §b" + urun.ad + "§f ürününü soruyor.");
+    satici.playStaticSound("minecraft:entity.player.levelup", 0.6, 1.4);
+
+    return "§a✔ §fSatıcıya haber verildi";
+}
+```
+
+Satıcı girişte bekleyen talep sayısını görür (`player_login` tetikleyicisi):
+
+```javascript
+function girisBildirimi(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || String(p.getName()) !== SATICI) return;
+
+    var n = 0;
+
+    try { n = JSON.parse(String(c.getServer().getStates().getString("magaza_talepler")) || "[]").length; } catch (e) {}
+
+    if (n > 0) p.send("§6§l[Mağaza] §fBekleyen §e" + n + "§f talep var.");
+}
+```
+
+Talepleri listeleyen ve temizleyen iki küçük işlev daha vardır; satıcı bunları komutla ya da ayrı bir düğmeyle çalıştırır. Listede "ne kadar önce" bilgisi zaman damgasından üretilir ("5 dk önce").
+
+Bu kalıbın işe yarayan ayrıntıları:
+
+- Talep bekleme süresi oyuncu başınadır; aynı kişi düğmeye art arda basıp satıcıyı bildirim yağmuruna tutamaz.
+- Liste 60 kayıtla sınırlıdır; dolunca en eski düşer.
+- Dönen metin doğrudan panelde gösterilir; başarı ve bekleme aynı yoldan iletilir.
+- Her talep ayrıca loga yazılır; satıcı çevrimdışıyken liste temizlense bile iz kalır.
+
+Fiyatlı, anında teslim eden mağaza için işlem sırası [eşyayla ödeme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt) sayfasında; ürünü yöneticinin oyun içinden eklediği düzen için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+
+Kaynak scriptler: `athenastore.js`, `athenaarena2.js`, `amasyalideneme.js`

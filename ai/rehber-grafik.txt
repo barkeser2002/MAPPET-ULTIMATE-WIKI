@@ -1,0 +1,426 @@
+# Mappet rehberi: Grafik katmanları ve tuşlar
+
+> MAPPET ULTIMATE WIKI içindeki "Grafik katmanları ve tuşlar" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+`ui.graphics()` ile serbest çizim, `keybind` ile klavye, `ui.click()` ile fare. Oyun ve gösterişli panellerin temeli. API: [UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt), [UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIClickComponent.txt).
+
+## Bu paketteki tarifler
+
+- Çizim katmanları: Paneli katmanlara bölüp yalnızca değişeni yeniden çizme
+- Renk ve çizim yardımcıları: ARGB üretme, renk karıştırma, koordinatları tam sayıya yuvarlama
+- Panel çizimi: gölge, çerçeve, başlık: shadow, gradient, rect ve hizalı yazıyla pencere görünümü
+- Piksel yazı ve piksel resim: Dizgi satırlarından büyük rakam ve ikon çizme
+- Tuş atama: keybind ve getHotkey: Menü açıkken klavye tuşlarını yakalama, tuş kodları
+- Tıklama alanı: ui.click: Farenin tıkladığı noktayı alma, ızgara hücresine çevirme
+- Resim ve ikon çizme: g.image ile PNG, g.icon ile hazır ikon
+
+---
+
+## Çizim katmanları
+
+Sayfa: rehberler/grafik/katmanlar.md
+
+`ui.graphics()` içine dikdörtgen, renk geçişi, yazı ve resim çizilen boş bir tuvaldir. Tek tuval yerine üst üste birkaç tuval kullanmak, her değişiklikte bütün paneli yeniden göndermekten kurtarır.
+
+```javascript
+var PW = 225, PH = 300;
+
+function layer(ui, id)
+{
+    return ui.graphics().id(id).rxy(0.5, 0.5).wh(PW, PH).anchor(0.5);
+}
+
+function render(c, p, s)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.paused(false);
+
+    drawBg(layer(ui, "bg"));          // bir kez çizilir
+    drawTiles(layer(ui, "tiles"), s); // her hamlede
+    drawFx(layer(ui, "fx"), s);       // kısa süreli vurgu
+    drawHud(layer(ui, "hud"), s);     // skor yazıları
+    drawOvl(layer(ui, "ovl"), s);     // menü ve bitiş ekranı
+
+    p.openUI(ui);
+}
+```
+
+Her katman aynı konum ve boyuttadır; eklenme sırası çizim sırasıdır. Güncellerken yalnızca değişen katmanı silip yeniden çizersin:
+
+```javascript
+function drawFx(g, s)
+{
+    g.removeAll();
+
+    if (s.nw >= 0) outline(g, s.nw, 0x80d8ff, 0xc0);
+}
+
+// handler içinde
+drawTiles(ctx.get("tiles"), s);
+drawFx(ctx.get("fx"), s);
+```
+
+Katmanları ayırma ölçütü değişme sıklığıdır:
+
+- Hiç değişmeyen: arka plan, çerçeve, sabit başlık.
+- Olay olunca değişen: tahta, liste, skor.
+- Sürekli değişen: düşen parça, top, imleç. `Tetris.js` bunu `dyn` adlı katmanda tutar.
+- Geçici: vurgu, parlama. Birkaç tick sonra temizlenir.
+
+Çizim fonksiyonları katmanı argüman alır (`drawTiles(g, s)`). Böylece aynı fonksiyon hem ilk kurulumda `layer(ui, ...)` ile hem güncellemede `ctx.get(...)` ile çalışır.
+
+Zamanlanmış fonksiyonda katman güncellediysen `ctx.sendToPlayer()` çağırmayı unutma, bkz. [canlı güncelleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, `skull.js`
+
+---
+
+## Renk ve çizim yardımcıları
+
+Sayfa: rehberler/grafik/renk-yardimcilari.md
+
+Çizim yöntemleri rengi `0xAARRGGBB` biçiminde tam sayı olarak ister. İlk bayt saydamlıktır: `0xff` tam opak, `0x80` yarı saydam, `0x00` görünmez.
+
+```javascript
+function C(alpha, rgb) { return (alpha << 24) | (rgb & 0xffffff); }
+
+function mix(a, b, t)
+{
+    var ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    var br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+
+    return (Math.round(ar + (br - ar) * t) << 16)
+         | (Math.round(ag + (bg - ag) * t) << 8)
+         | Math.round(ab + (bb - ab) * t);
+}
+```
+
+- `C(0xff, 0xedc22e)` opak sarı, `C(0x50, renk)` aynı rengin hafif gölgesi.
+- `mix(renk, 0xffffff, 0.22)` rengi yüzde 22 açar, `mix(renk, 0x000000, 0.1)` koyulaştırır. `2048.js` her karoyu bu ikisi arasında renk geçişiyle çizer; düz renge göre hacimli görünür.
+
+Çizim yöntemleri Java tarafında `int` bekler. Bölme ve çarpmadan çıkan ondalık koordinat hata verebilir. `arcade.js` bütün çağrıları yuvarlayan sarmalayıcılardan geçirir:
+
+```javascript
+function R(g, x, y, w, h, col)
+{
+    var iw = Math.round(w), ih = Math.round(h);
+
+    if (iw <= 0 || ih <= 0) return;
+
+    g.rect(Math.round(x), Math.round(y), iw, ih, col);
+}
+
+function GR(g, x, y, w, h, c1, c2, yatay)
+{
+    var iw = Math.round(w), ih = Math.round(h);
+
+    if (iw <= 0 || ih <= 0) return;
+
+    if (yatay) g.gradient(Math.round(x), Math.round(y), iw, ih, c1, c2, true);
+    else g.gradient(Math.round(x), Math.round(y), iw, ih, c1, c2);
+}
+
+function TX(g, str, x, y, col, ax, ay)
+{
+    if (ax === undefined) g.text(String(str), Math.round(x), Math.round(y), col);
+    else g.text(String(str), Math.round(x), Math.round(y), col, ax, ay);
+}
+```
+
+Sıfır ya da eksi boyutlu dikdörtgeni atlamak ilerleme çubuklarında işe yarar: doluluk sıfırken hiçbir şey çizilmez.
+
+Etiket ve butonlarda renk saydamlık baytı olmadan verilir: `b.background(0x0f3460)`, `etiket.color(0xffffff)`. `label.background(0x88000000)` ise ARGB alır.
+
+Kaynak scriptler: `arcade.js`, `2048.js`, `athenaarena2.js`, `zumrutpazariv2amasyali.js`
+
+---
+
+## Panel çizimi: gölge, çerçeve, başlık
+
+Sayfa: rehberler/grafik/panel-cizimi.md
+
+Bir tuvalin üstüne sırayla gölge, zemin, çerçeve ve başlık çizerek pencere görünümü elde edilir.
+
+```javascript
+var W = 140, H = 180;
+
+function panelCiz(g, baslik)
+{
+    var kenar = 0xffe94560;
+
+    g.shadow(0, 0, W, H, 0x88000000, 0x00000000, 10);   // dışa yayılan gölge
+    g.gradient(0, 0, W, H, 0xdd1a1a2e, 0xdd16213e);     // zemin
+
+    g.rect(0, 0, W, 2, kenar);                          // üst
+    g.rect(0, H - 2, W, 2, kenar);                      // alt
+    g.rect(0, 0, 2, H, kenar);                          // sol
+    g.rect(W - 2, 0, 2, H, kenar);                      // sağ
+
+    g.text("§l" + baslik, Math.round(W / 2), 9, 0xffffffff, 0.5, 0);
+    g.rect(Math.round(W / 2 - 35), 22, 70, 1, kenar);   // başlık altı çizgi
+}
+```
+
+Çizim yöntemleri ([UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt)):
+
+- `rect(x, y, w, h, renk)`: dolu dikdörtgen. Çizgi, 1 ya da 2 piksel kalınlığında dikdörtgendir.
+- `gradient(x, y, w, h, renk1, renk2)`: dikey geçiş; sona `true` eklenirse yatay.
+- `shadow(x, y, w, h, içRenk, dışRenk, yayılma)`: kenardan dışarı sönen gölge ya da parlama.
+- `text(metin, x, y, renk)`: sol üstten yazar. `text(metin, x, y, renk, 0.5, 0)` yatayda ortalar; son iki sayı yatay ve dikey hizadır.
+- `text(metin, x, y, w, h, renk, ax, ay)`: kutu içine hizalı yazı.
+- `removeAll()`: tuvali temizler.
+
+Koordinatlar tuvalin sol üst köşesine göredir, ekrana göre değil.
+
+Sık kullanılan parçalar:
+
+- Seçili öğe çerçevesi: dört ince `rect`. `2048.js` içindeki `outline` yeni karoyu böyle vurgular.
+- Parlayan öğe: asıl dikdörtgenin 1 piksel dışına aynı rengin yarı saydamı.
+- Alt gölge: öğenin alt 2 pikseline `C(0x40, 0x000000)`; kabartma etkisi verir.
+
+- Bilgi penceresi: yarı saydam koyu zemin, üstte ve altta renkli 2 piksel şerit, ortalanmış başlık (`2048.js` `drawOvl`).
+- İlerleme çubuğu: koyu zemin `rect`, üstüne genişliği orana göre hesaplanan renkli `rect`.
+
+Yazıda `§` renk kodları çalışır, `§l` kalın yapar. Uzun metni tuvale sığdırmak için satır kırmayı kendin yapman gerekir; `athenaarena2.js` içindeki `wrap` fonksiyonu kelime kelime böler.
+
+Kaynak scriptler: `codemanemote.js`, `EmoteMenu.js`, `2048.js`, `codemanmarket.js`, `skull.js`
+
+---
+
+## Piksel yazı ve piksel resim
+
+Sayfa: rehberler/grafik/piksel-yazi.md
+
+`text` yazıyı büyütemez. Büyük rakam ya da küçük ikon gerektiğinde şekil, dizgi satırlarıyla tarif edilip dikdörtgenlerle çizilir.
+
+Rakam tablosu (3x5 piksel):
+
+```javascript
+var DIGITS = {
+    "0": ["111", "101", "101", "101", "111"],
+    "1": ["010", "110", "010", "010", "111"],
+    "2": ["111", "001", "111", "100", "111"]
+    // ... 9'a kadar
+};
+```
+
+Genel çizici, `X` olan hücreleri boyar:
+
+```javascript
+function pixelArt(g, rows, color, ox, oy, s)
+{
+    for (var r = 0; r < rows.length; r++)
+    {
+        var row = rows[r];
+        var x = 0;
+
+        while (x < row.length)
+        {
+            if (row.charAt(x) !== "X") { x++; continue; }
+
+            var x2 = x;
+
+            while (x2 < row.length && row.charAt(x2) === "X") x2++;
+
+            g.rect(ox + x * s, oy + r * s, (x2 - x) * s, s, color);
+            x = x2;
+        }
+    }
+}
+
+var GOZ = [
+    "..XXXX..",
+    ".X....X.",
+    "X..XX..X",
+    ".X....X.",
+    "..XXXX.."
+];
+
+pixelArt(g, GOZ, 0xffffd600, 20, 20, 3);   // her hücre 3 piksel
+```
+
+Önemli ayrıntı: yan yana dolu hücreler tek dikdörtgende birleştirilir (`x2` döngüsü). Her hücreye ayrı `rect` çizmek paketi büyütür; birleştirme çizim sayısını yarıdan fazla düşürür.
+
+`2048.js` içindeki `drawNumber` aynı fikri rakamlara uygular ve basamak sayısına göre ölçeği seçer: tek basamak 4, üç basamağa kadar 3, daha uzunu 2 piksel. Sayı karoya her zaman sığar.
+
+Kullanıldığı yerler:
+
+- `2048.js`: karo üstündeki büyük sayılar ve logo.
+- `amasyalikoordinat.js`: panel süslemesi.
+- `amasyalisakinelleme.js`: `eyeArt` ile sarı göz simgesi.
+
+Birkaç renkli resim için her renge ayrı satır dizisi tut ve `pixelArt` fonksiyonunu renk başına bir kez çağır. Daha ayrıntılı görsel gerekiyorsa resim dosyası kullan, bkz. resim ve ikon (bu dosyada).
+
+Kaynak scriptler: `2048.js`, `amasyalikoordinat.js`, `amasyalisakinelleme.js`
+
+---
+
+## Tuş atama: keybind ve getHotkey
+
+Sayfa: rehberler/grafik/tus-atama.md
+
+Menü açıkken klavye tuşları `keybind` ile yakalanır. Tuşa basılınca `handler` çağrılır ve `ctx.getHotkey()` atanan eylem adını verir.
+
+```javascript
+function render(c, p, s)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.paused(false);
+    // ... katmanlar
+
+    var root = ui.getCurrent();
+
+    root.keybind(203, "left", "Sola");      // sol ok
+    root.keybind(30, "left", "Sola");       // A
+    root.keybind(205, "right", "Sağa");     // sağ ok
+    root.keybind(32, "right", "Sağa");      // D
+    root.keybind(57, "space", "Başla / devam");
+    root.keybind(19, "restart", "Yeni oyun");
+
+    p.openUI(ui);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var key = String(ctx.getHotkey());
+
+    if (key.length === 0) return;      // tuş değil, başka etkileşim
+
+    if (key === "left") hareket(p, -1);
+    else if (key === "right") hareket(p, 1);
+}
+```
+
+- `keybind(tuşKodu, eylem, etiket)`: etiket, oyuncunun gördüğü tuş listesinde çıkar.
+- Aynı eyleme birden çok tuş bağlanabilir (ok tuşu ve WASD).
+- Ek argümanlar `ctrl`, `shift`, `alt` ister: `keybind(31, "save", "Kaydet", true)` Ctrl+S.
+- Tuş atamasını kök bileşene (`ui.getCurrent()`) yapmak menünün her yerinde çalışmasını sağlar.
+
+Tuş kodları LWJGL klavye kodlarıdır:
+
+- Oklar: yukarı 200, aşağı 208, sol 203, sağ 205.
+- W 17, A 30, S 31, D 32. Q 16, E 18, R 19, U 22, P 25.
+- Z 44, X 45, C 46, M 50.
+- 1'den 9'a: 2'den 10'a. 0 tuşu 11.
+- Boşluk 57, Enter 28, Tab 15.
+
+Yazı kutusu olan menüde harf tuşu atama: oyuncu yazarken kısayol da tetiklenir. `zamantasi.js` sekmeler için 1-4, ana eylem için Enter, geri sarma için R kullanır ve yazı kutusu bulundurmaz.
+
+Menü kapalıyken tuş yakalamak için Mappet panelindeki tuş tetikleyicileri (hotkeys) kullanılır; onlar scripti doğrudan `main` ile çalıştırır.
+
+Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `zamantasi.js`, `teknolojiamasyali.js`, `evren.js`
+
+---
+
+## Tıklama alanı: ui.click
+
+Sayfa: rehberler/grafik/tiklama-alani.md
+
+`ui.click()` görünmez bir alandır. Tıklanınca `handler` çağrılır ve veriye beş sayılık bir liste yazılır:
+
+- 0: alanın sol kenarına göre X (piksel).
+- 1: alanın üst kenarına göre Y (piksel).
+- 2: X oranı (0 sol kenar, 1 sağ kenar).
+- 3: Y oranı.
+- 4: fare tuşu (0 sol, 1 sağ, 2 orta).
+
+Tahta üstüne tek alan koyup hücreyi hesaplama (`arcade.js` satranç tahtası):
+
+```javascript
+var CS = 24;   // hücre boyutu, tahta 8x8
+
+// kurarken, çizim katmanlarından SONRA
+ui.click().id("board").rx(0.5, -96).ry(0.5, -96).wh(CS * 8, CS * 8);
+
+// handler içinde
+if (String(ctx.getLast()) === "board")
+{
+    var x = 0, y = 0, tus = 0;
+
+    try
+    {
+        var list = ctx.getData().getList("board");
+
+        x = list.getFloat(0);
+        y = list.getFloat(1);
+        tus = Math.floor(list.getFloat(4));
+    }
+    catch (err) { return; }
+
+    var sutun = Math.floor(x / CS);
+    var satir = Math.floor(y / CS);
+
+    if (sutun < 0 || sutun > 7 || satir < 0 || satir > 7) return;
+
+    hucreTiklandi(p, satir, sutun, tus);
+}
+```
+
+İki kullanım biçimi var:
+
+- Tek büyük alan ve koordinat hesabı. Izgara, harita, serbest çizim için. `codemanskilltree.js` bütün ekrana `rx(0).ry(0).rw(1).rh(1)` ile tek alan koyar ve yetenek düğümlerini tıklanan noktaya göre bulur.
+- Her öğeye ayrı küçük alan (`id("s" + i)`). Koordinat hesabı gerekmez, `getLast()` hangi öğe olduğunu söyler; ayrıca her alana `tooltip` verilebilir. `EnventerCalByPolat.js` envanter slotlarını böyle kurar.
+
+Notlar:
+
+- Tıklama alanını en son ekle; üstünde başka bileşen kalırsa tıklamayı o alır.
+- Sağ tıkla farklı iş yaptırmak için listedeki 4 numaralı değeri (fare tuşu) kullan.
+
+- Çok sayıda öğede gerçek buton daha iyi olabilir: üzerine gelince tepki verir ve dokunmatik ekranda da çalışır. `codemanemote.js` ilk sürümdeki koordinat hesabını bu yüzden butonlarla değiştirmiştir.
+
+Kaynak scriptler: `arcade.js`, `EmoteMenu.js`, `EnventerCalByPolat.js`, `codemanskilltree.js`, `athenaarena2.js`
+
+---
+
+## Resim ve ikon çizme
+
+Sayfa: rehberler/grafik/resim-ve-ikon.md
+
+Tuvale resim dosyası çizmek için `image` kullanılır:
+
+```javascript
+var POSTER_URL = "https://ornek.com/poster.png";
+
+g.image(POSTER_URL, 4, 4, 120, 150);                  // x, y, genişlik, yükseklik
+g.image(POSTER_URL, 4, 4, 96, 96, 288, 288);          // + dokunun gerçek boyutu
+```
+
+- İlk argüman resmin adresidir: internetteki bir PNG ya da oyun içi kaynak yolu (`"minecraft:textures/items/diamond.png"` gibi).
+- Altı sayılı biçimde son iki sayı dokunun piksel boyutudur. Resim kare değilse ya da küçültülerek çizilecekse doğru ölçek için ver (`athenaarena2.js` 288x288 görseli küçük kareye sığdırır).
+- Resim oyuncunun bilgisayarında indirilip çizilir. Adres kapanırsa menüde boş alan kalır; kalıcı görseller için kaynak paketi yolu daha güvenlidir.
+
+Mağaza kartı örneği (`athenastore.js`): ürün seçilince ayrı bir katman temizlenir ve yeni görsel çizilir.
+
+```javascript
+function urunGorseli(ctx, urun)
+{
+    var gg = ctx.get("gorsel");
+
+    gg.removeAll();
+    gg.rect(0, 0, 140, 142, 0xff101018);
+
+    if (urun.url) gg.image(urun.url, 0, 0, 140, 142);
+}
+```
+
+Hazır ikonlar için `icon` var:
+
+```javascript
+g.icon("close", 120, 6, 0xffffffff);
+g.icon("gear", 70, 20, 0xffffd600, 0.5, 0.5);   // ortadan hizalı
+```
+
+İkon adları Mappet ve McLib ikon setinden gelir; `ui.icon("close")` butonundaki adlarla aynıdır.
+
+Rulet ve kasa açma menülerinde (`ceo_rulet_tek.js`, `ceo_poster.js`) kartlar her tick kaydırılarak yeniden çizilir. Resim her seferinde yeniden indirilmez; aynı adres istemcide önbellekte kalır. Yine de kayan kartlarda çizim sayısını düşük tut: kart başına bir zemin, bir resim, bir yazı.
+
+Üç boyutlu model ya da karakter göstermek için resim yerine morph bileşeni kullanılır, bkz. [önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt). Dünyada havada duran resim için bkz. [dönen resim](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt).
+
+Kaynak scriptler: `athenastore.js`, `ceo_poster.js`, `ceo_rulet_tek.js`, `athenaarena2.js`

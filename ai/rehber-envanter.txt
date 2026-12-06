@@ -1,0 +1,520 @@
+# Mappet rehberi: Eşya ve envanter
+
+> MAPPET ULTIMATE WIKI içindeki "Eşya ve envanter" konusunun bütün tarifleri tek dosyada (5 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Eşya üretme, oyuncu envanterini okuma ve değiştirme. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt). Ölümde silinmeyen ek çanta için bkz. [oyuncu NBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+## Bu paketteki tarifler
+
+- Eşya oluşturma ve verme: createItem, ad ve açıklama, NBT ile büyü, giveItem, ele koyma
+- Envanteri okuma ve değiştirme: Yuva düzeni, eşya sayma, belirli sayıda eşya silme, yer kontrolü
+- Envanter arayüzü: başkasının eşyalarını gösterme: Yuva ızgarası, tıklanabilir eşya, seçme ve alma
+- Eşya kaydetme ve geri yükleme: Eşyayı metne çevirme, parmak izi, envanter yedeği
+- Eşyayla ödeme ve satın alma: Para birimi olarak eşya, stok, güvenli işlem sırası
+
+---
+
+## Eşya oluşturma ve verme
+
+Sayfa: rehberler/envanter/esya-olusturma.md
+
+Eşya kimlik, adet ve alt türle üretilir:
+
+```javascript
+var elmas = mappet.createItem("minecraft:diamond", 3);
+var kirmiziYun = mappet.createItem("minecraft:wool", 16, 14);
+
+p.giveItem(elmas);
+```
+
+`giveItem` üç değerle daha kullanışlıdır:
+
+```javascript
+p.giveItem(esya, true, true);       // ses çal, envanter doluysa yere düşür
+```
+
+Son değer `false` olursa ve envanter doluysa eşya kaybolur. Ödül ve satın alma gibi yerlerde her zaman `true` ver.
+
+Ad ve açıklama:
+
+```javascript
+var kilic = mappet.createItem("minecraft:diamond_sword");
+
+kilic.setDisplayName("§6Şafak Kılıcı");
+kilic.addLore("§7Yalnızca seçilmişler taşır");
+kilic.addLore("§8Hasar: +12");
+kilic.setUnbreakable(true);
+```
+
+Büyü ve diğer özel veriler eşyanın NBT'sinden gelir. En kısa yol eşyayı tümüyle NBT metninden üretmektir:
+
+```javascript
+var nbt = '{id:"minecraft:diamond_sword",Count:1b,Damage:0s,'
+        + 'tag:{ench:[{id:16s,lvl:5s}],display:{Name:"§6Şafak Kılıcı"}}}';
+
+var esya = mappet.createItemNBT(nbt);
+
+if (esya === null || esya.isEmpty()) { p.send("§cEşya oluşturulamadı"); return; }
+
+p.giveItem(esya, true, true);
+```
+
+NBT'yi elle yazmak yerine oyundan al: eşyayı eline al ve metnini yazdır.
+
+```javascript
+p.send(p.getMainItem().serialize().stringify());
+```
+
+Çıkan metni scriptte sabit olarak kullan. Kullanıcıdan ya da ayardan gelen metni sarmalayıcıyla dene (`DwayneItem.js`):
+
+```javascript
+function esyaOlustur(snbt)
+{
+    try
+    {
+        var e = mappet.createItem(mappet.createCompound(snbt));
+
+        return (e === null || e === undefined || e.isEmpty()) ? null : e;
+    }
+    catch (err) { return null; }
+}
+```
+
+Kendi verini eşyaya yazma: eşyanın etiket verisi `getData` ile okunur, `setData` ile yazılır. Bu, "bu eşya benim scriptimin eşyası mı" sorusunu ada bakmadan yanıtlamanın yoludur.
+
+```javascript
+var veri = esya.getData();
+
+veri.setString("guc", "atilma");
+esya.setData(veri);
+```
+
+Ele ve zırha doğrudan koyma:
+
+```javascript
+p.setMainItem(kilic);
+p.setOffItem(mappet.createItem("minecraft:shield"));
+p.setHelmet(mappet.createItem("minecraft:golden_helmet"));
+```
+
+Boş eşya için `mappet.createItem("minecraft:air")` kullanılır; bir yuvayı boşaltmanın yolu budur.
+
+Dikkat edilecekler:
+
+- Var olmayan kimlik ya da bozuk NBT metni çoğu zaman hata vermez, boş eşya döner. Sonucu `isEmpty()` ile sına.
+- Adedi yığın sınırının üstünde verme (`getMaxCount()` çoğu eşyada 64, kılıçta 1). Fazlasını birden çok yığına böl.
+- Aynı eşya nesnesini iki oyuncuya verme; ikincisine `esya.copy()` ver.
+- Ad içindeki renk kodları (`§6`) karşılaştırmayı bozar. Eşyayı adıyla tanıyacaksan renk kodlarını temizle: `ad.replace(/§./g, "")`.
+
+Kaynak scriptler: `deneme.js`, `DwayneItem.js`, `codemanmarket.js`, `itemcal.js`
+
+---
+
+## Envanteri okuma ve değiştirme
+
+Sayfa: rehberler/envanter/envanter-okuma.md
+
+`p.getInventory()` oyuncunun envanterini verir. Yuvalar sayıyla numaralıdır:
+
+- 0 ile 8: alt çubuk (hotbar), soldan sağa.
+- 9 ile 35: ana envanter, üç sıra.
+- 36 ile 39: zırh (bot, pantolon, göğüslük, kask).
+- 40: sol el.
+
+```javascript
+var inv = p.getInventory();
+
+for (var i = 0; i < inv.size(); i++)
+{
+    var s = inv.getStack(i);
+
+    if (!s || s.isEmpty()) continue;
+
+    p.send(i + ": " + s.getItem().getId() + " x" + s.getCount());
+}
+```
+
+Temel işlemler: `getStack(i)` okur, `setStack(i, esya)` yazar, `removeStack(i)` yuvayı boşaltıp eşyayı döndürür, `clear()` tümünü siler. `p.getHotbarIndex()` oyuncunun seçili çubuk yuvasını verir.
+
+Belirli bir eşyayı sayma (`codemanmarket.js`):
+
+```javascript
+function say(p, id)
+{
+    var inv = p.getInventory(), t = 0;
+
+    for (var i = 0; i < 36; i++)        // zırh ve sol el hariç
+    {
+        var s = inv.getStack(i);
+
+        if (s && !s.isEmpty() && s.getItem().getId() === id) t += s.getCount();
+    }
+
+    return t;
+}
+```
+
+Belirli sayıda eşya silme: yığınları sırayla gez, gerektiği kadar azalt.
+
+```javascript
+function dus(p, id, adet)
+{
+    var inv = p.getInventory(), kalan = adet;
+
+    for (var i = 0; i < 36 && kalan > 0; i++)
+    {
+        var s = inv.getStack(i);
+
+        if (!s || s.isEmpty() || s.getItem().getId() !== id) continue;
+
+        var n = s.getCount();
+
+        if (n > kalan) { s.setCount(n - kalan); inv.setStack(i, s); kalan = 0; }
+        else { kalan -= n; inv.removeStack(i); }
+    }
+
+    return kalan === 0;
+}
+```
+
+Silmeden önce `say` ile yeterli olduğunu sına; `dus` yarıda kalırsa eşyaların bir kısmı gitmiş olur.
+
+Yer kontrolü: verilecek eşya sığar mı?
+
+```javascript
+function yerVar(p, esya)
+{
+    var inv = p.getInventory(), id = esya.getItem().getId(), gerek = esya.getCount();
+
+    for (var i = 0; i < 36 && gerek > 0; i++)
+    {
+        var s = inv.getStack(i);
+
+        if (!s || s.isEmpty()) return true;
+
+        if (s.getItem().getId() === id && s.getMeta() === esya.getMeta() && !s.hasData())
+        {
+            gerek -= s.getMaxCount() - s.getCount();
+        }
+    }
+
+    return gerek <= 0;
+}
+```
+
+Başka oyuncunun eşyalarını kopyalama (`deneme3.js`): alt çubuğu ve zırhı yuva yuva kopyalar.
+
+```javascript
+function kopyala(kimden, kime)
+{
+    var a = kimden.getInventory(), b = kime.getInventory();
+
+    for (var i = 0; i <= 8; i++) b.setStack(i, a.getStack(i).copy());
+    for (var j = 36; j <= 39; j++) b.setStack(j, a.getStack(j).copy());
+}
+```
+
+`copy()` şart: aynı nesneyi iki envantere koyarsan birindeki değişiklik diğerini de etkiler.
+
+Dikkat edilecekler:
+
+- `getStack` boş yuvada `null` değil boş eşya döndürebilir. İkisini de sına: `!s || s.isEmpty()`.
+- Adet değiştirdikten sonra `setStack` ile geri yaz; değişikliğin istemciye ulaşmasını garantiler.
+- Ender sandığı ayrı bir envanterdir: `p.getEnderChest()`, 27 yuva.
+- Eşya eklerken yuva aramak yerine `giveItem` kullan; yığınları kendisi birleştirir.
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `codemanmarket.js`, `esyacalma.js`, `deneme3.js`
+
+---
+
+## Envanter arayüzü: başkasının eşyalarını gösterme
+
+Sayfa: rehberler/envanter/envanter-arayuzu.md
+
+Bir oyuncunun envanterini menüde göstermek için her dolu yuvaya bir eşya bileşeni konur. Yuva numarasını ekran konumuna çeviren işlev oyunun envanter düzenini taklit eder:
+
+```javascript
+var IZGARA_X = 12, IZGARA_Y = 30, ARALIK = 20, BOYUT = 18;
+
+function slotKonum(i)
+{
+    var sutun, y;
+
+    if (i >= 9 && i <= 35)                 // ana envanter, 3 sıra
+    {
+        sutun = (i - 9) % 9;
+        y = IZGARA_Y + Math.floor((i - 9) / 9) * ARALIK;
+    }
+    else if (i <= 8)                       // alt çubuk, küçük boşlukla
+    {
+        sutun = i;
+        y = IZGARA_Y + 3 * ARALIK + 8;
+    }
+    else                                   // zırh ve sol el
+    {
+        sutun = i - 36;
+        y = IZGARA_Y + 4 * ARALIK + 16;
+    }
+
+    return { x: IZGARA_X + sutun * ARALIK, y: y };
+}
+```
+
+`ui.item` normalde tıklanınca eşya seçici açan bir giriş bileşenidir. Yalnızca göstermek için kapatılır ve tıklamayı yakalamak için üstüne aynı boyutta bir tıklama alanı konur:
+
+```javascript
+function izgaraCiz(ui, envanter)
+{
+    for (var i = 0; i < envanter.size(); i++)
+    {
+        var st = envanter.getStack(i);
+
+        if (!st || st.isEmpty()) continue;
+
+        var k = slotKonum(i);
+
+        ui.item(st).id("i" + i).enabled(false).xy(k.x, k.y).wh(BOYUT, BOYUT);
+        ui.click().id("s" + i).xy(k.x, k.y).wh(BOYUT, BOYUT).tooltip(st.getDisplayName());
+    }
+}
+```
+
+Kimlikler yuva numarasını taşır (`s12`); işleyicide numara geri çıkarılır:
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject(), ctx = p.getUIContext();
+    var son = String(ctx.getLast() || "");
+    var durum = p.getStates();
+    var hedef = c.getServer().getPlayer(durum.getString("env_hedef"));
+
+    if (son.charAt(0) === "s")
+    {
+        var slot = parseInt(son.substring(1), 10);
+
+        if (isNaN(slot) || !hedef) return;
+
+        var st = hedef.getInventory().getStack(slot);
+
+        if (!st || st.isEmpty()) { ctx.get("secili").label("Seçili: - (yuva artık boş)"); return; }
+
+        durum.setNumber("env_slot", slot);
+        ctx.get("secili").label("Seçili: " + st.getDisplayName());
+        return;
+    }
+
+    if (son === "al") al(p, hedef, ctx, durum);
+}
+```
+
+Alma işlemi: menü açıkken hedef eşyayı atmış ya da yerini değiştirmiş olabilir. Bu yüzden işlem anında yuva yeniden okunur.
+
+```javascript
+function al(p, hedef, ctx, durum)
+{
+    var slot = durum.getNumber("env_slot");
+
+    if (slot < 0) { p.send("§eÖnce bir eşya seç."); return; }
+    if (!hedef) { p.send("§cOyuncu çevrimdışı."); return; }
+
+    var env = hedef.getInventory();
+    var mevcut = env.getStack(slot);
+
+    if (!mevcut || mevcut.isEmpty()) { p.send("§cBu yuva artık boş."); return; }
+
+    var alinan = env.removeStack(slot);
+
+    p.giveItem(alinan, true, true);
+
+    ctx.get("i" + slot).visible(false);
+    ctx.get("s" + slot).visible(false);
+    ctx.get("secili").label("Seçili: -");
+    durum.setNumber("env_slot", -1);
+}
+```
+
+Alınan yuvanın bileşenleri silinmez, gizlenir; menüyü yeniden kurmaya gerek kalmaz.
+
+Seçili yuvayı vurgulamak için ızgaranın altına boş bir grafik bileşeni koy ve seçimde içine çerçeve çiz (`g.removeAll(); g.rect(...)`), bkz. [katmanlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+Dikkat edilecekler:
+
+- Hedef oyuncunun adını menü açılırken state'e yaz; işleyici her çağrıda oyuncuyu adından yeniden bulsun. Menü açıkken hedef çıkabilir.
+- Seçim sırasında gördüğün eşya ile alma anındaki eşya farklı olabilir (yuvaya başka şey konmuş). Kesinlik gerekiyorsa seçimde eşyanın parmak izini de sakla ve alırken karşılaştır, bkz. eşya kaydetme (bu dosyada).
+- Bu tür bir menü güçlü bir yetkidir. Kimin açabileceğini ve hangi mesafeden açılabileceğini sınırla, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) ve [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+- Kendi envanterini düzenleme menüsünde `ui.item` bileşenini açık bırakırsan oyuncu eşya seçiciden istediği eşyayı alabilir. Yalnızca yaratıcı araçlarda açık bırak.
+
+Kaynak scriptler: `EnventerCalByPolat.js`, `esyacalma.js`, `itemcal.js`, `DwayneItem.js`
+
+---
+
+## Eşya kaydetme ve geri yükleme
+
+Sayfa: rehberler/envanter/esya-kaydetme.md
+
+Eşya, bütün verisiyle (ad, büyü, dayanıklılık) tek bir metne çevrilip saklanabilir:
+
+```javascript
+function metne(esya)
+{
+    return (esya && !esya.isEmpty()) ? String(esya.serialize().stringify()) : "";
+}
+
+function esyaya(metin)
+{
+    if (!metin) return mappet.createItem("minecraft:air");
+
+    var e = mappet.createItemNBT(metin);
+
+    return (e === null || e === undefined) ? mappet.createItem("minecraft:air") : e;
+}
+```
+
+Bu metin state'e, JSON listesine ya da ayar dosyasına yazılabilir. Market scriptleri satılan ürünü böyle saklar: yönetici eline aldığı eşyayı "ürün yap" düğmesiyle kaydeder, satın alan kişiye metinden üretilmiş kopyası verilir.
+
+Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır (`yedekenvanterwhitegoku.js`).
+
+```javascript
+function parmakIzi(esya)
+{
+    return metne(esya);
+}
+
+function ayniTur(a, b)          // adet dışında her şeyi aynı mı
+{
+    var x = a.copy(), y = b.copy();
+
+    x.setCount(1); y.setCount(1);
+
+    return parmakIzi(x) === parmakIzi(y);
+}
+```
+
+Script bunu iki yerde kullanır: yığınları birleştirirken (yalnızca aynı tür birleşir) ve işlem güvenliğinde. Oyuncu bir eşyayı seçtiğinde parmak izi saklanır; taşıma anında yuvadaki eşyanın izi hâlâ aynıysa işlem yapılır, değilse iptal edilir. Böylece menü açıkken envanter değişse bile yanlış eşya taşınmaz.
+
+Tüm envanteri yedekleme:
+
+```javascript
+function yedekle(p, anahtar)
+{
+    var inv = p.getInventory(), liste = [];
+
+    for (var i = 0; i < inv.size(); i++) liste.push(metne(inv.getStack(i)));
+
+    p.getStates().setString(anahtar, JSON.stringify(liste));
+}
+
+function geriYukle(p, anahtar)
+{
+    var st = p.getStates();
+
+    if (!st.has(anahtar)) return false;
+
+    var liste = JSON.parse(st.getString(anahtar));
+    var inv = p.getInventory();
+
+    for (var i = 0; i < inv.size() && i < liste.length; i++) inv.setStack(i, esyaya(liste[i]));
+
+    st.reset(anahtar);
+
+    return true;
+}
+```
+
+Kullanım yerleri: arenaya girerken envanteri sakla ve çıkışta geri ver; etkinlik için geçici takım ver; ölümde eşyaları koru (`player_death` tetikleyicisinde yedekle, `player_respawn` tetikleyicisinde geri yükle).
+
+Yaz ve doğrula kalıbı (`yedekenvanterwhitegoku.js`): değerli eşya taşırken her adımdan sonra sonucun beklenen olduğunu sına, değilse eskiye dön.
+
+```javascript
+var eski = inv.getStack(i).copy();
+
+inv.setStack(i, yeni);
+
+if (parmakIzi(inv.getStack(i)) !== parmakIzi(yeni))
+{
+    inv.setStack(i, eski);          // yazılamadı, geri al
+    return false;
+}
+```
+
+Dikkat edilecekler:
+
+- Geri yüklemeden sonra yedeği sil (`reset`), yoksa aynı yedek ikinci kez yüklenip eşyalar çoğaltılabilir.
+- Yedek varken yeni yedek alma: üstüne yazarsan ilk yedek kaybolur. Önce `has` ile bak.
+- Oyuncu state'i oyuncu verisiyle birlikte saklanır; çok büyük envanterlerde (özel verili onlarca eşya) metin büyür. Sorun olursa her yuvayı ayrı anahtarda tut.
+- Sürüm değişikliğinde kaldırılan bir modun eşyası metinden üretilemez ve boş döner. Geri yüklemede boş dönen dolu kayıtları logla.
+
+Kaynak scriptler: `yedekenvanterwhitegoku.js`, `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `DwayneItem.js`
+
+---
+
+## Eşyayla ödeme ve satın alma
+
+Sayfa: rehberler/envanter/esyayla-odeme.md
+
+Marketlerde para birimi iki türlü tutulur: sayı olarak state'te ya da envanterdeki bir eşya olarak (zümrüt, elmas). Eşya para biriminin üstünlüğü oyuncuların onu elden ele verebilmesidir; bedeli her işlemde envanteri saymaktır.
+
+Satın alma işleminin güvenli sırası (`codemanmarket.js`):
+
+```javascript
+function satinAl(c, p, urun)
+{
+    if (!urun.dolu) return "Bu yuva boş.";
+    if (urun.stok <= 0) return "Stok tükendi.";
+    if (say(p, PARA_ID) < urun.fiyat) return "Yetersiz bakiye. Gereken: " + urun.fiyat;
+
+    var esya = urunEsyasi(urun);
+
+    if (!esya) return "Ürün oluşturulamadı.";
+    if (!yerVar(p, esya)) return "Envanterinde yer yok.";
+    if (!dus(p, PARA_ID, urun.fiyat)) return "Ödeme alınamadı.";
+
+    p.giveItem(esya, false, true);
+    urun.stok = urun.stok - 1;
+    kaydet(c);
+
+    return null;        // başarılı
+}
+```
+
+`say`, `dus` ve `yerVar` işlevleri envanter okuma (bu dosyada) sayfasında. Sıranın mantığı:
+
+1. Önce bütün kontroller, hiçbir şey değiştirmeden.
+2. Eşya ödeme alınmadan önce üretilir; üretilemiyorsa para gitmez.
+3. Ödeme alınır, hemen ardından eşya verilir. Arada hata çıkabilecek başka iş olmamalı.
+4. En son stok düşer ve kayıt yazılır.
+
+İşlev hata metni ya da `null` döndürür; çağıran taraf metni menüde gösterir. Böylece her başarısızlık nedeni oyuncuya açıkça söylenir.
+
+Ürün eşyası kayıtlı metinden üretilir, yoksa kimlikten:
+
+```javascript
+function urunEsyasi(u)
+{
+    var e = null;
+
+    if (u.snbt)
+    {
+        try { e = mappet.createItemNBT(u.snbt); } catch (err) { e = null; }
+
+        if (e && !e.isEmpty()) { e.setCount(Math.max(1, u.adet)); return e; }
+    }
+
+    try { return mappet.createItem(u.id, Math.max(1, u.adet), Math.max(0, u.meta)); }
+    catch (err2) { return null; }
+}
+```
+
+"Ürün az önce değişti" koruması: oyuncu menüye bakarken yönetici fiyatı ya da ürünü değiştirebilir. Script, oyuncuya gösterdiği ürünün kısa bir imzasını (kimlik, fiyat, adet) saklar ve satın alma anında güncel imzayla karşılaştırır; farklıysa işlemi yapmaz ve "bilgileri kontrol edip yeniden bas" der.
+
+Stok ve ürün listesi sunucu genelinde tek bir JSON kaydında durur, bkz. [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt). Yönetim paneli ayrı bir scripttir ve aynı kaydı düzenler; iki script anahtar adını ortak kullanır.
+
+Dikkat edilecekler:
+
+- Para sayarken yalnızca 0 ile 35 arası yuvalara bak; zırh ve sol el yuvasındaki eşya para sayılmamalı.
+- Aynı anda iki oyuncu son ürünü almak isterse ikisi de kontrolü geçebilir. Scriptler tek iş parçacığında sırayla çalıştığı için kontrol ve stok düşme aynı çağrıda yapılırsa sorun olmaz; araya zamanlama (`scheduleScript`) koyma.
+- Sayı para birimi için aynı sıra geçerlidir; `dus` yerine state'ten çıkarma yapılır, bkz. [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+- Menünün kurulumu için bkz. [panel iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt).
+
+Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `zumrutpazariv2amasyali.js`

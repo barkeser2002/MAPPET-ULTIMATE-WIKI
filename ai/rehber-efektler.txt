@@ -1,0 +1,448 @@
+# Mappet rehberi: Efektler: parçacık, ses, iksir
+
+> MAPPET ULTIMATE WIKI içindeki "Efektler: parçacık, ses, iksir" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Güçlerin görünen ve duyulan tarafı. Daire, küre ve sarmal gibi şekiller [parçacık şekilleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt), renkli tozun temeli [renkli toz](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt), kamera sarsma [ekran sarsıntısı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
+
+## Bu paketteki tarifler
+
+- Parçacık temelleri: getParticleType, spawnParticles değerleri, tek oyuncuya gösterme, güvenli sarmalayıcı
+- Parçacık çizgisi ve zincir: İki nokta arasına parçacık dizme, ışın, yıldız, hareketli zincir
+- Gökkuşağı ve renk geçişi: reddust tozunu boyama, HSB'den RGB'ye, yüksekliğe ve zamana göre renk
+- Ses çalma: Dünyada ses, oyuncuya özel ses, konumsuz ses, sesi durdurma
+- İksir etkileri: Etki verme, kaldırma, sürekli açık tutma, kendi etkini temizleme
+- Patlama, yıldırım ve hava: world.explode biçimleri, hasarsız patlama, yıldırım çağırma, yağmur ve saat
+
+---
+
+## Parçacık temelleri
+
+Sayfa: rehberler/efektler/parcacik-temelleri.md
+
+Parçacık iki adımda çıkar: türü adıyla al, dünyada üret.
+
+```javascript
+var tur = mappet.getParticleType("explode");
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnParticles(tur, true, pos.x, pos.y + 1, pos.z, 50, 0.5, 0.5, 0.5, 0.1);
+```
+
+Değerler sırasıyla: tür, uzaktan görünsün mü, x, y, z, adet, x yayılımı, y yayılımı, z yayılımı, hız.
+
+- Uzaktan görünme `true` ise parçacık uzak mesafeden de çizilir. Büyük efektlerde `true`, yakın süslerde `false` yaz.
+- Yayılım, parçacıkların merkezden ne kadar uzağa rastgele dağılacağıdır. 0 verirsen hepsi tam noktada çıkar.
+- Hız, türüne göre parçacığın saçılma ya da hareket hızıdır. Sabit duran şekiller için 0 ya da 0.01 kullan.
+
+Tür adları `/particle` komutunun ilk değerindeki adlardır ve büyük küçük harfe duyarlıdır. Scriptlerde en çok kullanılanlar: `reddust`, `portal`, `cloud`, `smoke`, `largesmoke`, `explode`, `largeexplode`, `hugeexplosion`, `crit`, `magicCrit`, `flame`, `endRod`, `witchMagic`, `mobSpell`, `happyVillager`, `enchantmenttable`, `sweepAttack`.
+
+Yanlış ad `null` döndürür ve `spawnParticles` hata verir. Yüklenen scriptlerde `endrod`, `redstone`, `enchant` gibi yanlış yazımlar var; doğruları `endRod`, `reddust`, `enchantmenttable`. Bu yüzden sarmalayıcı kullan:
+
+```javascript
+function fx(world, ad, x, y, z, adet, dx, dy, dz, hiz)
+{
+    try
+    {
+        var tur = mappet.getParticleType(ad);
+
+        if (tur !== null) world.spawnParticles(tur, true, x, y, z, adet, dx, dy, dz, hiz);
+    }
+    catch (e) {}
+}
+```
+
+Döngü içinde çok çağrılıyorsa türü bir kez al ve değişkende tut; her seferinde adla aramak gereksizdir.
+
+Yalnızca bir oyuncuya gösterme: başa oyuncuyu ekle.
+
+```javascript
+world.spawnParticles(p, tur, true, x, y, z, 10, 0.1, 0.1, 0.1, 0.01);
+```
+
+Bu, yalnızca gücü kullananın gördüğü nişan işaretleri ve ipuçları için kullanışlıdır.
+
+Adet 0 özel bir durumdur: tek parçacık çıkar ve yayılım değerleri yön ya da renk olarak okunur. Renkli toz bu yolla boyanır, bkz. gökkuşağı renk (bu dosyada).
+
+Dikkat edilecekler:
+
+- Her çağrı bir ağ paketidir. Tick başına yüzlerce çağrı yakındaki oyuncuların kare hızını düşürür. Nokta sayısını ayar olarak tut ve döngüyü 2 ya da 3 tick'te bir çalıştır.
+- Uzun süren efektlere bitiş koy (tick sayacı ya da state bayrağı), bkz. [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Blok kırılma tozu gibi ek değer isteyen türlerde sona sayı eklenir; örneği `/particle` komutuyla denemek daha kolaydır, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, `rekaell.js`
+
+---
+
+## Parçacık çizgisi ve zincir
+
+Sayfa: rehberler/efektler/parcacik-cizgisi.md
+
+İki nokta arasını eşit adımlara böl ve her adıma bir parçacık koy:
+
+```javascript
+function cizgi(world, tur, a, b, adim)
+{
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    var uz = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var n = Math.max(1, Math.ceil(uz / adim));
+
+    for (var i = 0; i <= n; i++)
+    {
+        var t = i / n;
+
+        world.spawnParticles(tur, true, a.x + dx * t, a.y + dy * t, a.z + dz * t, 1, 0, 0, 0, 0);
+    }
+}
+```
+
+Adım 0.25 ile 0.5 blok arası düzgün bir çizgi verir. Nokta sayısını adetle değil adımla belirlemek, kısa çizgide az, uzun çizgide çok parçacık çıkmasını sağlar.
+
+Bakış ışını: gözden bakılan noktaya çizgi.
+
+```javascript
+var goz = p.getPosition().add(mappet.vector(0, p.getEyeHeight(), 0));
+var iz = p.rayTrace(30);
+var uc = iz && !iz.isMissed() ? iz.getHitPosition() : goz.add(p.getLook().multiply(30));
+
+cizgi(c.getWorld(), mappet.getParticleType("endRod"), goz, uc, 0.4);
+```
+
+Köşeli şekiller çizgilerden oluşur. `pentagram.js` yıldızı beş köşeyi birer atlayarak birleştirir:
+
+```javascript
+function yildiz(world, tur, cx, cy, cz, r, donus)
+{
+    var k = [];
+
+    for (var i = 0; i < 5; i++)
+    {
+        var a = donus + i * Math.PI * 2 / 5;
+
+        k.push({ x: cx + Math.cos(a) * r, y: cy, z: cz + Math.sin(a) * r });
+    }
+
+    var sira = [0, 2, 4, 1, 3, 0];
+
+    for (var j = 0; j < 5; j++) cizgi(world, tur, k[sira[j]], k[sira[j + 1]], 0.3);
+}
+```
+
+`donus` değerini her tick biraz artırırsan (`tick * 0.025`) şekil yerde döner. Çevresindeki halkalar için bkz. [parçacık şekilleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+Hareketli zincir (`zincirkanca.js`): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
+
+```javascript
+function zincir(world, tur, a, b, kare)
+{
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    var uz = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var n = Math.max(2, Math.floor(uz / 0.6));
+    var kayma = (kare % 3) / 3;
+
+    for (var i = 0; i < n; i++)
+    {
+        var t = (i + kayma) / n;
+
+        world.spawnParticles(tur, true, a.x + dx * t, a.y + dy * t, a.z + dz * t, 1, 0, 0, 0, 0);
+    }
+}
+```
+
+Dikkat edilecekler:
+
+- Uçları oyuncunun ayağına değil gövdesine al (`pos.y + 1`), yoksa çizgi yerde sürünür.
+- Çok uzun çizgilerde nokta sayısına üst sınır koy (`Math.min(n, 120)`).
+- Çizginin bir duvardan geçip geçmediğini anlamak için bkz. [çekme ve kanca](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
+
+Kaynak scriptler: `zincirkanca.js`, `pentagram.js`, `DwayneItem.js`, `itemcal.js`
+
+---
+
+## Gökkuşağı ve renk geçişi
+
+Sayfa: rehberler/efektler/gokkusagi-renk.md
+
+`reddust` parçacığı istenen renge boyanabilir. Adet 0 verilir, yayılım yerine 0 ile 1 arasında kırmızı, yeşil, mavi değerleri yazılır, hız 1 olur:
+
+```javascript
+var toz = mappet.getParticleType("reddust");
+
+world.spawnParticles(toz, true, x, y, z, 0, 0.2, 0.6, 1.0, 1);   // açık mavi
+```
+
+Renk geçişi için renk tonunu (0 ile 1 arası bir sayı) RGB'ye çeviren işlev kullanılır (`bifrost.js`):
+
+```javascript
+function hsbToRgb(h, s, v)
+{
+    var i = Math.floor(h * 6);
+    var f = h * 6 - i;
+    var p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+    var r, g, b;
+
+    switch (i % 6)
+    {
+        case 0: r = v; g = t; b = p; break;
+        case 1: r = q; g = v; b = p; break;
+        case 2: r = p; g = v; b = t; break;
+        case 3: r = p; g = q; b = v; break;
+        case 4: r = t; g = p; b = v; break;
+        case 5: r = v; g = p; b = q; break;
+    }
+
+    return { r: Math.max(0.02, r), g: Math.max(0.02, g), b: Math.max(0.02, b) };
+}
+```
+
+Alt sınırın 0.02 olmasının nedeni: kırmızı değeri tam 0 verilirse toz varsayılan kırmızı rengine dönebilir. Siyaha yakın renk isterken de 0 yerine çok küçük bir sayı yaz.
+
+Dönen gökkuşağı halkası: ton, noktanın halkadaki yerine ve zamana bağlanır.
+
+```javascript
+function halka(world, toz, cx, cy, cz, r, nokta, tick)
+{
+    var taban = (tick * 0.01) % 1.0;
+
+    for (var i = 0; i < nokta; i++)
+    {
+        var a = i / nokta * Math.PI * 2;
+        var renk = hsbToRgb((i / nokta + taban) % 1.0, 1.0, 1.0);
+
+        world.spawnParticles(toz, true, cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r,
+            0, renk.r, renk.g, renk.b, 1);
+    }
+}
+```
+
+`bifrost.js` aynı fikri bir sütuna uygular: her katmanın tonu yüksekliğe göre kayar (`taban + katman * 0.03`), böylece renkler sütun boyunca yukarı akar.
+
+İki renk arasında geçiş için ton yerine doğrudan karıştır:
+
+```javascript
+function karistir(a, b, t)
+{
+    return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t };
+}
+```
+
+Dikkat edilecekler:
+
+- Boyama yalnızca `reddust` ve iksir tozları (`mobSpell`, `mobSpellAmbient`) gibi renk alan türlerde çalışır. Diğer türlerde aynı değerler yön olarak okunur.
+- Toz kısa ömürlüdür; kalıcı görünen şekil için her 2 ya da 3 tick'te bir yeniden çiz.
+- Arayüzde renk üretimi ayrı bir konudur (ARGB tam sayıları), bkz. [renk yardımcıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+Kaynak scriptler: `bifrost.js`, `rekaell.js`, `pentagram.js`
+
+---
+
+## Ses çalma
+
+Sayfa: rehberler/efektler/ses-calma.md
+
+Üç ayrı yol var; farkı sesi kimin duyduğu.
+
+```javascript
+// 1. Dünyada: o noktanın yakınındaki herkes duyar
+world.playSound("minecraft:entity.lightning.thunder", x, y, z, 1.0, 1.0);
+
+// 2. Tek oyuncuya, bir konumdan geliyormuş gibi
+p.playSound("minecraft:entity.enderman.teleport", x, y, z, 0.7, 0.6);
+
+// 3. Tek oyuncuya, konumsuz (arayüz sesi gibi, yürüse de aynı duyulur)
+p.playStaticSound("minecraft:block.note.pling", 0.6, 1.6);
+```
+
+Son iki sayı ses düzeyi ve perdedir. Düzey 1'in üstü sesi yükseltmez, duyulma mesafesini artırır. Perde 0.5 ile 2 arasıdır: düşük perde kalın ve yavaş, yüksek perde ince ve hızlı.
+
+Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. `rekaell.js` açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
+
+Arayüz sesleri için sarmalayıcı (`codemanbilgisayar.js`):
+
+```javascript
+function ses(p, id, duzey, perde)
+{
+    try
+    {
+        p.playStaticSound(String(id), duzey === undefined ? 0.35 : duzey, perde === undefined ? 1.0 : perde);
+    }
+    catch (e) {}
+}
+
+ses(p, "minecraft:ui.button.click");
+```
+
+Sürekli ortam sesi ve durdurma (`codemanskilltree.js`): menü açılınca ses başlar, kapanınca durdurulur.
+
+```javascript
+var ORTAM = "minecraft:block.portal.ambient", KATEGORI = "ambient";
+
+function ortamBaslat(p) { p.playStaticSound(ORTAM, KATEGORI, 0.5, 1.0); }
+function ortamDurdur(p) { try { p.stopSound(ORTAM, KATEGORI); } catch (e) {} }
+```
+
+Kategori verilen biçimde çalıp aynı kategoriyle durdur; kategori tutmazsa ses kesilmez. Kategoriler oyunun ses ayarlarındaki başlıklardır: `master`, `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`.
+
+Dikkat edilecekler:
+
+- Ses adı `minecraft:` önekiyle tam yazılır. Adları `/playsound` komutunun tamamlamasından bulabilirsin.
+- Yanlış ad hata vermez, yalnızca ses çıkmaz.
+- Döngüde her tick ses çalma; aynı ses üst üste binip kulak tırmalar. 10 ya da 20 tick'te bir çal.
+- Kaynak paketiyle eklenen özel sesler de aynı yolla çalınır (`modadi:ses.adi`).
+- Komutla çalmak (`/playsound`) seçiciyle birçok oyuncuya aynı anda ses yollamak için pratiktir, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, `codemanbilgisayar.js`, `codemanskilltree.js`, `rekaell.js`, `spectator-auto20s.js`
+
+---
+
+## İksir etkileri
+
+Sayfa: rehberler/efektler/iksir-etkileri.md
+
+Etki türü adıyla alınır, sonra varlığa uygulanır:
+
+```javascript
+var gece = mappet.getPotion("night_vision");
+
+p.applyPotion(gece, 400, 0, false);      // 20 saniye, seviye I, parçacıksız
+```
+
+Değerler: tür, süre (tick), seviye (0 = I, 1 = II), parçacık görünsün mü.
+
+```javascript
+if (p.hasPotion(gece)) p.removePotion(gece);
+
+p.clearPotions();       // tüm etkileri siler
+```
+
+Sık kullanılan adlar: `speed`, `slowness`, `haste`, `strength`, `jump_boost`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`, `invisibility`, `blindness`, `night_vision`, `weakness`, `poison`, `wither`, `glowing`, `levitation`, `nausea`, `hunger`, `absorption`.
+
+Yanlış ad `null` döndürür. Türü bir kez alıp sına:
+
+```javascript
+function etki(ad)
+{
+    var t = mappet.getPotion(ad);
+
+    if (t === null) mappet.getLogger().error("Bilinmeyen iksir: " + ad);
+
+    return t;
+}
+```
+
+Sürekli açık tutma (`amasyalihile.js`): süresiz etki yoktur. Kısa süreli ver ve bitmeden yenile; kapatınca etki birkaç saniyede kendiliğinden biter ya da hemen kaldırılır.
+
+```javascript
+function geceGorusu(c)
+{
+    var p = c.getSubject();
+
+    if (!p || p.getStates().getNumber("gece") !== 1) return;
+
+    p.applyPotion(mappet.getPotion("night_vision"), 400, 0, false);
+    c.scheduleScript("geceGorusu", 100);
+}
+```
+
+Gece görüşünde süreyi 10 saniyenin altına düşürme: süre bitmeye yakınken ekran yanıp söner. Bu yüzden 20 saniye verilip 5 saniyede bir yenileniyor; kalan süre hiç 15 saniyenin altına inmez.
+
+`dashh.js` aynı işi komutla yapar: hücum açılınca `effect @s minecraft:speed 99999 5 true`, kapanınca `effect @s minecraft:speed 0`. API karşılığı:
+
+```javascript
+function hucumAc(p)   { p.applyPotion(mappet.getPotion("speed"), 99999 * 20, 5, false); }
+function hucumKapat(p) { p.removePotion(mappet.getPotion("speed")); }
+```
+
+Komutta süre saniye, API'de tick'tir. Çok uzun süre verip elle kaldırmak daha az kod ister ama oyuncu kapatmadan çıkarsa ya da script hata verirse etki oyuncuda kalır. Kısa süre ve yenileme kalıbı bu yüzden daha güvenlidir.
+
+Dikkat edilecekler:
+
+- `removePotion` etkiyi kimin verdiğine bakmaz. Oyuncunun iksirle aldığı gece görüşünü de siler. Yalnızca kendi verdiğini kaldırmak istiyorsan verdiğini state'te işaretle ve yalnızca işaret varsa kaldır.
+- Yüksek seviyeler tuhaf sonuç verir: zıplama 128 ve üstü zıplamayı engeller, yavaşlık 6 oyuncuyu neredeyse durdurur.
+- Etkiler oyuncu ölünce silinir. Açık kalması gerekenleri `player_respawn` tetikleyicisinde yeniden ver.
+- Parlama (`glowing`) duvar arkasından görünürlük sağlar; yetki gerektiren bir özellik olarak ele al.
+
+Kaynak scriptler: `amasyalihile.js`, `codemandeath.js`, `dashh.js`, `deneme3.js`, `potion_rain.js`
+
+---
+
+## Patlama, yıldırım ve hava
+
+Sayfa: rehberler/efektler/patlama-ve-yildirim.md
+
+Patlamanın üç biçimi var:
+
+```javascript
+world.explode(x, y, z, 4);                           // blok kırar, ateş çıkarmaz
+world.explode(x, y, z, 4, false, false);             // ateş yok, blok kırmaz
+world.explode(p, x, y, z, 4, false, true);           // p hasar almaz
+```
+
+Değerler: (patlatan varlık), x, y, z, güç, ateş çıkarsın mı, blokları kırsın mı. Güç 4 TNT'ye eşittir.
+
+Beş değerli çağrı (`explode(x, y, z, 4, true)`) yoktur ve hata verir; `patla.js` bu yüzden çalışmaz. Ateş ya da blok seçeneği vereceksen ikisini birlikte yaz.
+
+Blok kırmayan patlama (`false, false`) canlılara yine hasar verir ve onları savurur. Harita bozmadan vuruş hissi vermenin en kolay yolu budur. Hasarı kendin hesaplayacaksan patlamayı hiç kullanma; parçacık, ses ve doğrudan hasar ver:
+
+```javascript
+function sahtePatlama(c, x, y, z, yaricap, hasar, yapan)
+{
+    var world = c.getWorld();
+    var tur = mappet.getParticleType("hugeexplosion");
+
+    if (tur !== null) world.spawnParticles(tur, true, x, y, z, 1, 0, 0, 0, 0);
+
+    world.playSound("minecraft:entity.generic.explode", x, y, z, 4.0, 0.8);
+
+    var liste = world.getEntities(x, y, z, yaricap);
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var e = liste[i];
+
+        if (!e.isLivingBase() || e.isSame(yapan)) continue;
+
+        e.damageAs(yapan, hasar);
+    }
+}
+```
+
+Hasar çeşitleri için bkz. [hasar rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt). Blokları kırıp sonra geri getirmek için bkz. [kır ve onar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
+
+Yıldırım bir varlıktır, üretilince çakar. `animasyonamasyali.js` önce komutu dener, komut başarısız olursa (sonuç 0) varlığı doğrudan üretir:
+
+```javascript
+function yildirim(c, x, y, z)
+{
+    var r = 0;
+
+    try { r = c.executeCommand("summon lightning_bolt " + x.toFixed(2) + " " + y.toFixed(2) + " " + z.toFixed(2)); }
+    catch (e) { r = 0; }
+
+    if (!(r >= 1))
+    {
+        try { c.getWorld().spawnEntity("lightning_bolt", x, y, z); } catch (e2) {}
+    }
+}
+```
+
+Gerçek yıldırım ateş çıkarır ve hasar verir. Yalnızca görüntü istiyorsan çakma sesini (`minecraft:entity.lightning.thunder`) ve beyaz parçacık sütununu kullan.
+
+Hava ve saat:
+
+```javascript
+world.setRaining(true);
+world.setTime(18000);          // gece yarısı; 0 gün doğumu, 6000 öğle, 12000 gün batımı
+
+if (world.isRaining()) { }
+var saat = world.getTime();
+```
+
+`yagmur.js` yağmuru komutla başlatır: `c.executeCommand("/weather rain")`.
+
+Dikkat edilecekler:
+
+- Patlamayı döngüde çalıştırma; her biri yakındaki tüm blokları ve varlıkları tarar. Dalga hissi için birkaç tick arayla üç dört patlama yeter.
+- Blok kıran patlamalar korunan bölgeleri de bozar. Rol sunucusunda varsayılanı `false, false` yap ve arazi hasarını ayrı bir ayara bağla (`thanosay.js` bunu `cf.arazi` ayarıyla yapar).
+- Saat ve hava tüm dünyayı etkiler; tek oyuncuya özel karanlık için iksir etkisi (bu dosyada) (körlük) kullan.
+
+Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, `potion_rain.js`, `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`

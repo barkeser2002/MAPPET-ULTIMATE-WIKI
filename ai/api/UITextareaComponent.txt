@@ -1,0 +1,55 @@
+# UITextareaComponent
+
+> class extends UILabelBaseComponent · mchorse.mappet.api.ui.components. Mappet scripting API sınıfı, 1 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı UILabelBaseComponent içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt
+
+Text area UI component.
+
+This component allows users to input multiple lines of text (for single-line input use UITextboxComponent component). This could be used to let players input a multi-line description about themselves.
+
+The value that gets written to UI context's data (if ID is present) is the multi-line string that user typed into the component.
+
+This component can be created using IMappetUIBuilder.textarea(String) method.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var story = s.getStates().getString("story");
+    var ui = mappet.createUI(c, "handler").background();
+    var textarea = ui.textarea(story).id("textarea").tooltip("Tell us your story...");
+
+    // Don't send updates too often, only half a second after the player
+    // stopped typing into a text area
+    textarea.updateDelay(500);
+    textarea.rxy(0.5, 0.5).wh(300, 200).anchor(0.5);
+    s.openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "textarea")
+    {
+        // Write down the input
+        c.getSubject().getStates().setString("story", data.getString("textarea"));
+    }
+
+}
+```
+
+## Yöntemler
+
+### noBackground
+
+`UITextareaComponent noBackground()`
+
+Disable textarea's background.
+
+```javascript
+// Assuming that uiContext is a IMappetUIContext
+uiContext.get("textarea").noBackground();
+```

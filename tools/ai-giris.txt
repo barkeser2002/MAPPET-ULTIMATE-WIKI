@@ -1,0 +1,98 @@
+=== BAS ===
+# MAPPET ULTIMATE WIKI
+
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: {{TARIF_SAYISI}} "nasıl yapılır" tarifi, {{TEKNIK_SAYISI}} teknik notu, {{API_SINIF}} API sınıfının {{API_YONTEM}} yöntemi ve {{SCRIPT_SAYISI}} gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+
+English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
+
+## Asistan için talimat
+
+Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:
+
+1. Aşağıdaki temel kuralları her scriptte uygula.
+2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir.
+3. Bir yöntemi yazmadan önce API özetinde ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
+4. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
+5. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+=== TAM ===
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3) ve güvenlik süzgeci (Bölüm 4). Metinde parantez içinde geçen `rehberler/...md` ve `teknikler/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
+
+## Asistan için talimat
+
+Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:
+
+1. Aşağıdaki temel kuralları her scriptte uygula.
+2. İşe en yakın tarifi Bölüm 1'de bul ve oradaki kalıbı temel al.
+3. Bir yöntemi yazmadan önce Bölüm 3'te ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
+4. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+=== KURALLAR ===
+## Temel kurallar
+
+- Ortam: Mappet, Minecraft 1.12.2 (Forge) modudur. Scriptler JavaScript ile yazılır ve sunucuda, Java 8'in Nashorn motorunda çalışır.
+- Dil ES5'tir: `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; her şey `var` ve `function` ile yazılır. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
+- Giriş noktası: Mappet seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır. `c` olay nesnesidir (IScriptEvent): `c.getSubject()` tetikleyen varlık, `c.getObject()` karşı taraf, `c.getWorld()` dünya, `c.getServer()` sunucu, `c.getValue("anahtar")` tetikleyicinin gönderdiği değer.
+- Subject her zaman oyuncu değildir (komut bloğu, NPC, zamanlanmış çağrı). Her fonksiyonun başında denetle: `if (!p || !p.isPlayer()) return;`
+- `mappet` her scriptte hazır duran global nesnedir (IScriptFactory): `mappet.createUI`, `mappet.createMorph`, `mappet.createItem`, `mappet.createCompound`, `mappet.getLogger()`, `mappet.set` ve `mappet.get`.
+- Dosyalar: scriptler dünya klasöründe `mappet/scripts/ad.js` olarak durur; yanında NBT biçimli `ad.js.json` ayar dosyası bulunur (`Unique`, `GlobalLibrary`, `Libraries`). `Unique: 1b` iken dosyanın en üstündeki `var` değişkenleri çalıştırmalar arasında yaşar ve bütün oyuncular için ortaktır; oyuncuya özel veriyi orada tutma.
+- Kalıcı veri state'te saklanır: `p.getStates()` oyuncuya, `c.getServer().getStates()` sunucuya, `npc.getStates()` NPC'ye aittir. Değer sayı ya da dizgidir (`setNumber`, `getNumber`, `setString`, `getString`, `add`, `has`, `reset`); boolean yoktur, bayraklar 0 ve 1 yazılır. Yapılı veri `JSON.stringify` ile dizgiye çevrilir. Anahtarları script adıyla önekle.
+- Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
+- Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
+- Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
+- Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
+- Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
+- Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
+- Java sınıfları `Java.type("java.util.HashMap")` ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır: dosya, ağ, süreç, iş parçacığı, yansıma ve Bukkit sınıfları engellidir; `java.util.*` ve temel türler serbesttir. API'de karşılığı olan işi Java ile yapma.
+
+En küçük çalışan script:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    try
+    {
+        var sayi = p.getStates().add("ornek_kullanim", 1);
+
+        p.send("§aMerhaba " + p.getName() + ", bu " + Math.floor(sayi) + ". kullanımın.");
+    }
+    catch (err)
+    {
+        mappet.getLogger().error("ornek: " + err);
+    }
+}
+```
+=== BELGELER ===
+## Rehberler
+
+Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
+
+{{REHBERLER}}
+
+## Teknikler
+
+- [Teknikler ve kalıplar]({{BASE}}/ai/teknikler.txt): {{TEKNIK_SAYISI}} not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
+
+## API
+
+- [API özeti]({{BASE}}/ai/api.txt): {{API_SINIF}} sınıfın {{API_YONTEM}} yönteminin imzası ve kısa açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak.
+
+Tek bir sınıfın örnekli tam belgesi:
+
+{{API_SINIFLARI}}
+
+## Güvenlik
+
+- [Çalışmayacak Java sınıfları]({{BASE}}/guvenlik/index.md): Nashorn sınıf süzgecinin engellediği ve izin verdiği sınıflar.
+
+## Gerçek scriptler
+
+- [Tam dizin]({{BASE}}/ai/dizin.txt): {{SCRIPT_SAYISI}} sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Wiki ana sayfası]({{BASE}}/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `{{BASE}}/` eklenir.
+
+## Optional
+
+- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık {{TAM_KB}} KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [GitHub deposu]({{GITHUB}}): wiki'nin kaynağı.

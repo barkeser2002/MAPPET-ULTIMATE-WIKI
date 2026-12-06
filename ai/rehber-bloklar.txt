@@ -1,0 +1,543 @@
+# Mappet rehberi: Bloklar ve dünya
+
+> MAPPET ULTIMATE WIKI içindeki "Bloklar ve dünya" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Dünyayı scriptle değiştirme ve değişikliği güvenle geri alma. API: [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt). Büyük bölgeleri kaydedip yeniden kurmak için bkz. [dosya ve şematik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+## Bu paketteki tarifler
+
+- Blok okuma ve koyma: getBlock, blok durumu, setBlock, fill, sık yapılan hatalar
+- Kır ve onar: geçici yıkım: Blokları kaydetme, çukur açma, katman katman geri getirme
+- Küre, krater ve yayılan dalga: Küre biçiminde gezme, işi tick'lere bölme, katman katman dönüştürme
+- Blok alma ve başka yere koyma: Bakılan bloğu kaldırma, state'te saklama, hedefe yerleştirme
+- Geçici blok izi: Yürürken blok bırakma, süre dolunca geri alma, çakışma ve çökme koruması
+- Düşen sandık ve içi dolu blok: Gökten düşen sandık, içerik NBT'si, blok verisini okuma ve yazma
+
+---
+
+## Blok okuma ve koyma
+
+Sayfa: rehberler/bloklar/blok-okuma-ve-koyma.md
+
+Dünyadaki her blok bir blok durumudur: kimlik (`minecraft:stone`) ve alt tür sayısı (meta).
+
+```javascript
+var world = c.getWorld();
+var b = world.getBlock(x, y, z);
+
+if (!b.isAir())
+{
+    var id = b.getBlockId();     // "minecraft:wool"
+    var meta = b.getMeta();      // 14 (kırmızı yün)
+}
+```
+
+Koymak için önce durum üret, sonra yerleştir:
+
+```javascript
+var tas = mappet.createBlockState("minecraft:stone", 0);
+var hava = mappet.createBlockState("minecraft:air", 0);
+
+world.setBlock(tas, x, y, z);
+world.setBlock(hava, x, y + 1, z);       // bloğu silme
+world.removeBlock(x, y + 1, z);          // aynı iş, kısa yol
+```
+
+Sırası `setBlock(durum, x, y, z)`: önce durum, sonra konum. Yüklenen scriptlerin bazıları `setBlock(x, y, z, "minecraft:stone")` ya da doğrudan metinle çağırıyor; bu biçim yoktur ve hata verir.
+
+Kutu doldurma tek çağrıdır:
+
+```javascript
+world.fill(tas, x1, y1, z1, x2, y2, z2);
+```
+
+Karşılaştırma:
+
+- `a.isSame(b)`: kimlik ve meta aynı mı.
+- `a.isSameBlock(b)`: yalnızca kimlik aynı mı (yünün her rengi "aynı blok" sayılır).
+- `world.testForBlock(x, y, z, "minecraft:wool", 14)`: o konumda tam olarak bu blok var mı.
+
+Koordinatlar tam sayı olmalı. Oyuncu konumu ondalıklıdır; önce yuvarla:
+
+```javascript
+var pos = p.getPosition();
+var bx = Math.floor(pos.x), by = Math.floor(pos.y), bz = Math.floor(pos.z);
+
+var altindaki = world.getBlock(bx, by - 1, bz);
+```
+
+`Math.floor` kullan, `Math.round` değil: eksi koordinatlarda yuvarlama komşu bloğu verir.
+
+Kırılmaması gereken bloklar için liste tut (`havalinis.js`):
+
+```javascript
+var KIRILMAZ = ["minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame",
+    "minecraft:command_block", "minecraft:chain_command_block",
+    "minecraft:repeating_command_block", "minecraft:structure_block"];
+
+function kirilabilir(world, x, y, z)
+{
+    var b = world.getBlock(x, y, z);
+
+    if (b === null || b.isAir()) return null;
+
+    var id = String(b.getBlockId());
+
+    if (KIRILMAZ.indexOf(id) >= 0) return null;
+    if (id.indexOf("water") >= 0 || id.indexOf("lava") >= 0) return null;
+
+    return b;
+}
+```
+
+Dikkat edilecekler:
+
+- Yükseklik 0 ile 255 arasındadır; dışına yazma.
+- Yüklü olmayan bölgede `getBlock` hava döndürür. Uzak konumlarda "hava" sonucuna güvenme.
+- Sandık, fırın gibi içi olan bloklarda içerik blok durumunda değil, ayrı bir kayıttadır. `setBlock` ile üstüne yazarsan içerik kaybolur, bkz. düşen sandık (bu dosyada).
+- Tek tick'te binlerce blok değiştirmek sunucuyu takar; işi tick'lere böl, bkz. küre ve dalga (bu dosyada).
+
+Kaynak scriptler: `nukleerpat.js`, `sentry_madde.js`, `havalinis.js`
+
+---
+
+## Kır ve onar: geçici yıkım
+
+Sayfa: rehberler/bloklar/kir-ve-onar.md
+
+Güçlerin haritayı kalıcı bozmaması için kırılan her blok kaydedilir ve bir süre sonra yerine konur. Üç adım: kaydet, sil, zamanla geri koy.
+
+Kayıt düz bir dizide tutulur: her blok için beş sayı (x, y, z, kimlik sırası, meta). Kimlikler ayrı bir listede bir kez saklanır, böylece dizi küçük kalır.
+
+```javascript
+function kraterAc(c, world, tx, ty, tz, boyut, derinlik)
+{
+    var bloklar = [], idListe = [], idHarita = {};
+    var minY = 255, maxY = 0;
+
+    for (var dx = -boyut; dx <= boyut; dx++)
+    for (var dz = -boyut; dz <= boyut; dz++)
+    for (var dy = 0; dy > -derinlik; dy--)
+    {
+        var x = tx + dx, y = ty + dy, z = tz + dz;
+
+        if (y < 0 || y > 255) continue;
+
+        var b = world.getBlock(x, y, z);
+
+        if (b === null || b.isAir()) continue;
+
+        var id = b.getBlockId();
+
+        if (id === "minecraft:bedrock") continue;
+
+        var sira = idHarita[id];
+
+        if (sira === undefined) { sira = idListe.length; idHarita[id] = sira; idListe.push(id); }
+
+        bloklar.push(x, y, z, sira, b.getMeta());
+
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+    }
+
+    c.setValue("bloklar", bloklar);
+    c.setValue("idListe", idListe);
+    c.setValue("onarY", minY);
+    c.setValue("onarMaxY", maxY);
+
+    var hava = mappet.createBlockState("minecraft:air", 0);
+
+    for (var i = 0; i < bloklar.length; i += 5) world.setBlock(hava, bloklar[i], bloklar[i + 1], bloklar[i + 2]);
+}
+```
+
+Onarım aşağıdan yukarı, her adımda bir katman:
+
+```javascript
+function onarAdimi(c)
+{
+    var world = c.getWorld();
+    var bloklar = c.getValue("bloklar"), idListe = c.getValue("idListe");
+    var y = c.getValue("onarY"), maxY = c.getValue("onarMaxY");
+
+    if (bloklar === null || idListe === null || y > maxY) return;
+
+    for (var i = 0; i < bloklar.length; i += 5)
+    {
+        if (bloklar[i + 1] !== y) continue;
+
+        world.setBlock(mappet.createBlockState(idListe[bloklar[i + 3]], bloklar[i + 4]),
+            bloklar[i], y, bloklar[i + 2]);
+    }
+
+    c.setValue("onarY", y + 1);
+    c.scheduleScript("onarAdimi", 2);
+}
+```
+
+Başlatma: `kraterAc(...)` çağrısından sonra `c.scheduleScript("onarAdimi", 200)` ile onarımı 10 saniye sonraya kur. `setValue` çağrıları `scheduleScript`'ten önce gelmeli, çünkü değerler zamanlama anında kopyalanır, bkz. [gecikmeli çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Aşağıdan yukarı onarmanın nedeni: kum ve çakıl gibi düşen bloklar altı boşken konursa düşer. Alt katman önce gelince yerlerinde kalırlar.
+
+Kraterin doğal görünmesi için `nukleerpat.js` derinliği rastgele kısaltır: kenar sütunlarında yüzde 40 olasılıkla 2, yüzde 40 olasılıkla 1 blok daha sığ kazar.
+
+Bu yöntemin sınırları:
+
+- Kayıt yalnızca bellektedir. Onarım beklenirken sunucu kapanırsa çukur kalıcı olur. Kalıcılık gereken yerde listeyi state'e yaz, bkz. geçici blok izi (bu dosyada).
+- Sandık gibi blokların içeriği kaydedilmez; geri gelen sandık boştur. Bu tür blokları kırılmaz listesine al.
+- Onarım sırasında bloğun olduğu yerde duran oyuncu içine gömülür. Onarım adımında o katmandaki oyuncuları bir blok yukarı taşı ya da onarımı oyunculara haber ver.
+
+- İki krater üst üste binerse ikincisi birincinin açtığı havayı "özgün blok" diye kaydeder ve çukur kalır. Aynı bölgede ikinci kullanımı onarım bitene kadar engelle, bkz. [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `nukleerpat.js`, `viltrumpat.js`, `viltrumpat1.js`, `viltrumpat2.js`, `viltrumpat3.js`, `havalinis.js`, `havaliyukselme.js`
+
+---
+
+## Küre, krater ve yayılan dalga
+
+Sayfa: rehberler/bloklar/kure-ve-dalga.md
+
+Küre içindeki blokları gezmenin kalıbı: kutuyu gez, merkeze uzaklığı yarıçaptan büyük olanı atla.
+
+```javascript
+function kure(cx, cy, cz, r, islev)
+{
+    var r2 = r * r;
+
+    for (var dx = -r; dx <= r; dx++)
+    for (var dy = -r; dy <= r; dy++)
+    for (var dz = -r; dz <= r; dz++)
+    {
+        if (dx * dx + dy * dy + dz * dz > r2) continue;
+
+        islev(cx + dx, cy + dy, cz + dz);
+    }
+}
+```
+
+Yarıçap 10'da bu yaklaşık 4 bin, 50'de yarım milyon blok demektir. Büyük yarıçap tek tick'te işlenemez.
+
+Çözüm işi katmanlara bölmektir. `AbyssalGlitchDalga.js` 50 blok yarıçaplı küreyi yukarıdan aşağı, her tick bir yatay katman olarak dönüştürür. Bir katman, o yükseklikteki dairedir:
+
+```javascript
+var YARICAP = 50;
+
+function katmanIsle(c)
+{
+    var st = c.getServer().getStates();
+
+    if (st.getNumber("dalga_acik") !== 1) return;
+
+    var katman = st.getNumber("dalga_katman");          // YARICAP'tan -YARICAP'a iner
+
+    if (katman < -YARICAP) { st.setNumber("dalga_acik", 0); return; }
+
+    var cx = st.getNumber("dalga_x"), cy = st.getNumber("dalga_y"), cz = st.getNumber("dalga_z");
+    var r = Math.floor(Math.sqrt(YARICAP * YARICAP - katman * katman));
+    var y = cy + katman;
+    var world = c.getWorld();
+
+    if (y >= 0 && y <= 255)
+    {
+        for (var dx = -r; dx <= r; dx++)
+        for (var dz = -r; dz <= r; dz++)
+        {
+            if (dx * dx + dz * dz > r * r) continue;
+
+            if (!world.getBlock(cx + dx, y, cz + dz).isAir()) world.setBlock(BLOK, cx + dx, y, cz + dz);
+        }
+    }
+
+    st.setNumber("dalga_katman", katman - 1);
+    c.scheduleScript("katmanIsle", 1);
+}
+```
+
+`BLOK` en üstte bir kez üretilir (`mappet.createBlockState(...)`); döngü içinde her blok için yeniden üretme.
+
+İlerleme durumu (merkez, sıradaki katman, açık bayrağı) state'te durduğu için dalga durdurulabilir ve kaldığı yerden sürer. Kapatma işlevi yalnızca bayrağı 0 yapar.
+
+Merkezden dışa yayılan halka için katman yerine yarıçapı ilerlet: her adımda `r` ile `r + 1` arasındaki blokları işle.
+
+```javascript
+function halkaMi(dx, dz, r)
+{
+    var d2 = dx * dx + dz * dz;
+
+    return d2 >= r * r && d2 < (r + 1) * (r + 1);
+}
+```
+
+Etkiyi blokla birlikte oyunculara da uygulamak için küre içindekileri seçiciyle bul: `@a[x=..,y=..,z=..,r=50]`, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+
+Dikkat edilecekler:
+
+- Tick başına işlenen blok sayısını birkaç binle sınırla. En geniş katman bile fazlaysa katmanı da şeritlere böl.
+- Kalıcı dönüşüm yapıyorsan geri alma yolunu baştan düşün: ya blokları kaydet (kır ve onar (bu dosyada)) ya da bölgeyi önceden şematik olarak sakla.
+- Dalga sürerken sunucu kapanırsa state kalır, döngü ölür. Açılışta ya da ilk kullanımda "açık ama dönmüyor" durumunu fark edip yeniden başlat, bkz. [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `AbyssalGlitchDalga.js`, `nukleerpat.js`, `thanosay.js`, `guctasi.js`
+
+---
+
+## Blok alma ve başka yere koyma
+
+Sayfa: rehberler/bloklar/blok-tasima.md
+
+"Bloğu al, taşı, bırak" türü güçler iki çalıştırmadan oluşur: ilkinde blok kaydedilip silinir, ikincisinde bakılan yere konur. Arada ne tutulduğu oyuncunun state'indedir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var st = p.getStates();
+    var world = c.getWorld();
+    var iz = p.rayTraceBlock(6);
+
+    if (!iz || !iz.isBlock()) { p.sendActionBar("§7Bir bloğa bak"); return; }
+
+    var v = iz.getBlock();
+
+    if (!st.has("tasinan_id")) al(p, st, world, v);
+    else birak(p, st, world, v);
+}
+
+function al(p, st, world, v)
+{
+    var b = world.getBlock(v.x, v.y, v.z);
+    var id = String(b.getBlockId());
+
+    if (id === "minecraft:bedrock" || world.hasTileEntity(v.x, v.y, v.z))
+    {
+        p.sendActionBar("§cBu blok taşınamaz");
+        return;
+    }
+
+    st.setString("tasinan_id", id);
+    st.setNumber("tasinan_meta", b.getMeta());
+    world.setBlock(mappet.createBlockState("minecraft:air", 0), v.x, v.y, v.z);
+}
+
+function birak(p, st, world, v)
+{
+    var y = v.y + 1;                          // bakılan bloğun üstü
+
+    if (!world.getBlock(v.x, y, v.z).isAir()) { p.sendActionBar("§cÜstü dolu"); return; }
+
+    world.setBlock(mappet.createBlockState(st.getString("tasinan_id"), st.getNumber("tasinan_meta")), v.x, y, v.z);
+    st.reset("tasinan_id");
+    st.reset("tasinan_meta");
+}
+```
+
+`iz.getBlock()` bakılan bloğun tam sayı konumunu verir. Yukarıdaki örnek bloğu hep üste koyar. `sentry_madde.js` daha doğal davranır: bakış doğrultusunda çeyrek blokluk adımlarla ilerler, bloğa girmeden önceki son boş noktayı hatırlar ve bloğu oraya koyar; hiçbir şeye bakılmıyorsa 6 blok ileriye bırakır. Adım adım ışın için bkz. [bakılan blok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Taşınan bloğu göstermek: blok elde görünmez. Oyuncuya ne taşıdığını aksiyon çubuğunda yaz ya da bloğu oyuncunun önünde düşen blok olarak göster:
+
+```javascript
+var e = world.summonFallingBlock(x, y, z, "minecraft:stone", 0);
+```
+
+Düşen blok bir varlıktır; yere değince gerçek bloğa dönüşür. Havada asılı tutmak için her tick hızını sıfırlaman ya da yeniden üretmen gerekir.
+
+Dikkat edilecekler:
+
+- İçi olan blokları (sandık, tabela, kafa) taşıma dışı bırak: `world.hasTileEntity(x, y, z)`.
+- Durum state'te durduğu için oyuncu bloğu alıp çıkarsa blok kaybolmaz; yeniden girdiğinde hâlâ "elinde"dir. İstemiyorsan çıkışta bloğu alındığı yere geri koy; bunun için alındığı konumu da sakla.
+- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: alma ile bırakma arasında bir hata olursa blok hem dünyada hem state'te kalabilir. Önce sil, sonra kaydet değil; önce kaydet, sonra sil.
+
+Kaynak scriptler: `sentry_madde.js`
+
+---
+
+## Geçici blok izi
+
+Sayfa: rehberler/bloklar/blok-izi.md
+
+Oyuncunun arkasında renkli bir iz bırakıp birkaç saniye sonra eski blokları geri koyan script, geçici blok değişikliğinin dikkat isteyen bütün yanlarını gösterir.
+
+Her değişen blok için bir kayıt tutulur: konum, özgün blok ve bitiş zamanı.
+
+```javascript
+function izBirak(world, iz, x, y, z, blok, omurTick, simdi)
+{
+    var eski = world.getBlock(x, y, z);
+
+    iz.push({ x: x, y: y, z: z, id: String(eski.getBlockId()), meta: eski.getMeta(), bitis: simdi + omurTick });
+    world.setBlock(blok, x, y, z);
+}
+
+function suresiDolanlariTopla(world, iz, simdi)
+{
+    while (iz.length > 0 && iz[0].bitis <= simdi)
+    {
+        var k = iz.shift();
+
+        world.setBlock(mappet.createBlockState(k.id, k.meta), k.x, k.y, k.z);
+    }
+}
+```
+
+Döngü her tick oyuncunun ayağının altındaki bloğa bakar, konum değiştiyse iz bırakır ve süresi dolanları toplar. Zaman için dünya saatini kullan (`world.getTotalTime()`), duvar saatini değil; sunucu takılırsa süreler de onunla birlikte kayar.
+
+Sahiplenme: iki oyuncunun izi aynı bloktan geçerse ikincisi birincinin iz bloğunu "özgün" diye kaydeder ve iz kalıcı olur. Çözüm ortak bir tablodur; anahtar boyut ve konumdur.
+
+```javascript
+function anahtar(boyut, x, y, z) { return boyut + ":" + x + ":" + y + ":" + z; }
+
+var sahipler = mappet.get("iz_sahipler");       // java.util.HashMap
+
+if (sahipler.get(anahtar(boyut, x, y, z)) != null) return;      // zaten iz var, dokunma
+
+sahipler.put(anahtar(boyut, x, y, z), ad);
+```
+
+Tablonun kurulumu için bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+Kırılma koruması: iz bloğu kırılırsa oyuncu blok kazanır ve geri koyma bozulur. Script `block_break` tetikleyicisine bağlı bir işlevle kırmayı iptal eder:
+
+```javascript
+function blockBreak(c)
+{
+    var sahipler = mappet.get("iz_sahipler");
+
+    if (sahipler === null || sahipler === undefined) return;
+
+    var k = anahtar(c.getWorld().getDimensionId(),
+        Math.floor(Number(c.getValue("x"))),
+        Math.floor(Number(c.getValue("y"))),
+        Math.floor(Number(c.getValue("z"))));
+
+    if (sahipler.get(k) != null) c.cancel();
+}
+```
+
+Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. `rekaell.js` bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
+
+- Sunucu açıldıktan sonraki ilk çalıştırmada, önceki oturumdan kalan tüm izler geri konur.
+- Oyuncu girişinde (`player_login` tetikleyicisi), o oyuncudan kalan izler geri konur.
+
+Geri yüklerken "sıkı" davranır: konumda hâlâ iz bloğu duruyorsa özgününü koyar, başka bir şey varsa dokunmaz. Kayıt eski olabilir ve o arada biri oraya gerçekten bir şey koymuş olabilir.
+
+Dikkat edilecekler:
+
+- İz bloğu seçimini süz. Scriptin `trailError` işlevi yalnızca tam ve katı bloklara izin verir (cam, basamak, sıvı olmaz), tehlikeli blokları bir listeyle eler ve yaratıcı mod dışında yalnızca yün, beton, terakota gibi süs bloklarını kabul eder.
+- Ömrü sınırla (script 2 ile 60 saniye arası kabul eder).
+- Basılı tutulan sağ tık scripti saniyede birkaç kez çağırır. Son çağrı zamanını saklayıp 200 milisaniyeden yakın çağrıları yok say, bkz. [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Kapatınca izi hemen silme; kuyruk kendi süresinde toplansın. Oyuncuya "kuyruk 12 sn içinde toplanır" diye söyle.
+
+Kaynak scriptler: `rekaell.js`, `rekaell 2.js`
+
+---
+
+## Düşen sandık ve içi dolu blok
+
+Sayfa: rehberler/bloklar/dusen-sandik.md
+
+Gökten düşen ganimet sandığı tek komuttur: içeriğiyle birlikte bir düşen blok varlığı üretilir, yere değince gerçek sandığa dönüşür.
+
+```javascript
+var YUKSEKLIK = 40, ETIKET = "airdrop";
+
+function sandikDusur(c, x, y, z, icerik)
+{
+    c.executeCommand('/summon minecraft:falling_block ' + x + ' ' + (y + YUKSEKLIK) + ' ' + z
+        + ' {Block:"minecraft:chest",Time:1,DropItem:0b,HurtEntities:0b,'
+        + 'Tags:["' + ETIKET + '"],'
+        + 'TileEntityData:{Items:' + icerik + '}}');
+}
+```
+
+- `Time:1` olmazsa düşen blok üretildiği anda kaybolur.
+- `DropItem:0b` yere konamazsa eşya olarak düşmesini engeller.
+- `TileEntityData` yere konduğunda bloğun içine yazılacak veridir.
+- `Tags` varlığı sonradan seçiciyle bulmayı sağlar: `@e[tag=airdrop]`.
+
+İçerik listesi bir tablodan üretilir:
+
+```javascript
+var ICERIK = [
+    { id: "minecraft:diamond", adet: 3 },
+    { id: "minecraft:golden_apple", adet: 2 },
+    { id: "minecraft:iron_sword", adet: 1 }
+];
+
+function icerikNbt()
+{
+    var p = [];
+
+    for (var i = 0; i < ICERIK.length && i < 27; i++)
+    {
+        p.push('{Slot:' + i + 'b,id:"' + ICERIK[i].id + '",Count:' + ICERIK[i].adet + 'b,Damage:0s}');
+    }
+
+    return "[" + p.join(",") + "]";
+}
+```
+
+Sandığın 27 yuvası vardır (0 ile 26). Sayıların sonundaki harfler NBT türüdür: `b` bayt, `s` kısa tam sayı. Yanlış türle yazılan eşya sandıkta görünmez.
+
+Konum komuttan da gelebilir: `/mp script exec @p sandik main {x:120,y:64,z:-30}`, bkz. [scriptten script çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt). `sandikbypolat.js` konum verilmezse oyuncunun baktığı yeri kullanır.
+
+İniş anını yakalama: düşen blok bir varlıktır ve yere konduğu anda yok olur. Script birkaç tick'te bir etiketli varlığı arar; bulursa konumunu kaydedip iz parçacığı çıkarır, bulamazsa sandık inmiştir.
+
+```javascript
+var SECIM = "@e[type=falling_block,tag=airdrop]";
+
+function takip(c)
+{
+    var liste = c.getServer().getEntities(SECIM);
+
+    if (liste.size() > 0)
+    {
+        var p = liste.get(0).getPosition();
+
+        c.setValue("sx", p.x);
+        c.setValue("sy", p.y);
+        c.setValue("sz", p.z);
+        c.executeCommand("/particle endRod " + p.x + " " + (p.y + 0.5) + " " + p.z + " 0.25 0.25 0.25 0.01 6");
+        c.scheduleScript(4, function (ctx) { takip(ctx); });
+
+        return;
+    }
+
+    var x = c.getValue("sx"), y = c.getValue("sy"), z = c.getValue("sz");
+
+    if (x === null || x === undefined) return;
+
+    c.send("§6[AirDrop] §fSandık indi! §7Koordinat: §e" + Math.round(x) + ", " + Math.round(y) + ", " + Math.round(z));
+}
+```
+
+Son bilinen konum her turda `setValue` ile yazılır ve zamanlama o değeri bir sonraki tura taşır. `sandikbypolat.js` inişte ayrıca örs sesi çalar, havai fişek atar ve bir ışık sütunu çizer.
+
+Düşen blok olmadan, doğrudan içi dolu blok koymak için API:
+
+```javascript
+var durum = mappet.createBlockState("minecraft:chest", 0);
+var veri = mappet.createCompound("{Items:" + icerikNbt() + "}");
+
+world.setTileEntity(x, y, z, durum, veri);
+```
+
+Var olan bir bloğun verisini okuma:
+
+```javascript
+if (world.hasTileEntity(x, y, z))
+{
+    var te = world.getTileEntity(x, y, z);
+    var nbt = te.getData();              // tüm veri (Items, CustomName, ...)
+
+    p.send(nbt.stringify());
+}
+```
+
+Dikkat edilecekler:
+
+- Sandığın düştüğü yerde blok varsa (çimen, kar) sandık eşya olarak düşmez (`DropItem:0b`) ve kaybolur. Hedefi düz bir yüzeyin üstündeki boşluk olarak seç.
+- Yüklü olmayan bölgeye düşen blok üretilemez. Hedef, bir oyuncunun yakınında olmalı.
+- Düşen blok hiç üretilemediyse (komut başarısız) takip ilk turda biter ve konum boş kalır; yukarıdaki `null` kontrolü bunun içindir.
+- Eşyaları NBT metniyle yazmak yerine gerçek eşyadan üretmek için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+
+Kaynak scriptler: `sandikbypolat.js`, `potion_rain.js`

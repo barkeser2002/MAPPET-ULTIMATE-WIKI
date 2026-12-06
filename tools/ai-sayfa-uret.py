@@ -1,0 +1,789 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Yapay zekâ sayfalarını üretir.
+
+Wiki sayfaları 2 KB'lık parçalara bölünmüş olduğu için bir yapay zekâ asistanı
+hepsini tek tek gezemez. Bu script aynı içeriği asistanların tek istekte
+okuyabileceği dosyalara toplar:
+
+    llms.txt            giriş sayfası: kurallar + bütün paketlerin bağlantıları
+    llms-full.txt       her şey tek dosyada
+    ai/rehber-<konu>.txt  bir konunun bütün tarifleri
+    ai/teknikler.txt    bütün teknik notları
+    ai/api.txt          bütün API sınıflarının imza özeti
+    ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
+    ai/dizin.txt        scriptlerin ve sayfaların mutlak bağlantılı dizini
+    index.html          GitHub Pages için giriş sayfası
+
+Kullanım (depo kökünden, Python 3, ek paket gerekmez):
+
+    python tools/ai-sayfa-uret.py
+    python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
+
+İlk biçim rehberler/, teknikler/ ve wiki.md içeriğinden her şeyi yeniden kurar;
+API dosyalarına dokunmaz. İkinci biçim API dosyalarını da Javadoc metin
+dökümlerinden (her sınıf için bir .txt) baştan üretir.
+
+Giriş sayfasının elle yazılan kısmı tools/ai-giris.txt dosyasındadır.
+"""
+
+import argparse
+import html
+import os
+import posixpath
+import re
+import sys
+from urllib.parse import quote
+
+DEPO = 'barkeser2002/MAPPET-ULTIMATE-WIKI'
+DAL = 'main'
+BASE = 'https://raw.githubusercontent.com/%s/%s' % (DEPO, DAL)
+SITE = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI'
+GITHUB = 'https://github.com/%s' % DEPO
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+yazilanlar = []
+
+
+# --------------------------------------------------------------------------
+# Dosya yardımcıları
+# --------------------------------------------------------------------------
+
+def tam_yol(yol):
+    return os.path.join(KOK, *yol.split('/'))
+
+
+def var_mi(yol):
+    return os.path.isfile(tam_yol(yol))
+
+
+def oku(yol):
+    with open(tam_yol(yol), encoding='utf-8-sig') as f:
+        return f.read().replace('\r\n', '\n').replace('\r', '\n')
+
+
+def yaz(yol, metin):
+    """UTF-8 (BOM'suz), LF satır sonu, tek satır sonuyla biter."""
+    metin = re.sub(r'[ \t]+\n', '\n', metin)
+    metin = re.sub(r'\n{3,}', '\n\n', metin).strip('\n') + '\n'
+    hedef = tam_yol(yol)
+    os.makedirs(os.path.dirname(hedef), exist_ok=True)
+    with open(hedef, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(metin)
+    yazilanlar.append((yol, len(metin.encode('utf-8'))))
+    return metin
+
+
+def url(yol):
+    return BASE + '/' + quote(yol, safe='/')
+
+
+# --------------------------------------------------------------------------
+# Wiki sayfalarını okuma: parçaları birleştirme, bağlantıları çevirme
+# --------------------------------------------------------------------------
+
+def parca_dosyalari(yol):
+    """ad.md, ad-2.md, ad-3.md ... (var olanlar)"""
+    kok, uz = posixpath.splitext(yol)
+    liste = [yol]
+    n = 2
+    while var_mi('%s-%d%s' % (kok, n, uz)):
+        liste.append('%s-%d%s' % (kok, n, uz))
+        n += 1
+    return liste
+
+
+def govde(metin):
+    """Başlığı, gezinme satırını ve 'Parça i/n' satırını ayırır -> (başlık, gövde)"""
+    satirlar = metin.split('\n')
+    baslik = ''
+    kalan = []
+    for s in satirlar:
+        if not baslik and s.startswith('# '):
+            baslik = s[2:].strip()
+            continue
+        if s.startswith('[←') or re.match(r'^Parça \d+/\d+', s):
+            continue
+        kalan.append(s)
+    return baslik, '\n'.join(kalan).strip('\n')
+
+
+def birlestir(yol):
+    """Bir sayfanın bütün parçalarını tek gövdede toplar -> (başlık, gövde)"""
+    baslik = ''
+    toplam = ''
+    for p in parca_dosyalari(yol):
+        b, g = govde(oku(p))
+        baslik = baslik or b
+        if not toplam:
+            toplam = g
+        elif toplam.count('```') % 2 == 1:
+            toplam += '\n' + g          # parça sınırı kod bloğunun içinde
+        else:
+            toplam += '\n\n' + g
+    return baslik, toplam
+
+
+def parca_koku(yol):
+    """rehberler/x/ad-2.md -> rehberler/x/ad.md"""
+    kok, uz = posixpath.splitext(yol)
+    m = re.match(r'^(.*)-(\d+)$', kok)
+    if m and var_mi(m.group(1) + uz):
+        return m.group(1) + uz
+    return yol
+
+
+BAGLANTI = re.compile(r'\[([^\]\n]+)\]\(([^)\s]+)\)')
+KOD_PARCASI = re.compile(r'`[^`\n]*`')
+
+
+def hedef_cevir(hedef, dizin, kip, bu=''):
+    """Göreli bağlantıyı çevirir -> (yeni_hedef ya da None, ek_metin)
+
+    kip 'paket': her şey mutlak adres olur; tarif, teknik ve API bağlantıları
+    ilgili pakete gider. kip 'tam': tek dosyada bulunan hedefler düz metne
+    döner (yanına sayfa yolu yazılır), kalanı mutlak adres olur.
+    """
+    if re.match(r'^[a-z][a-z0-9+.-]*:', hedef) or hedef.startswith('#'):
+        return hedef, ''
+    yol = posixpath.normpath(posixpath.join(dizin, hedef.split('#')[0]))
+    p = yol.split('/')
+    if p[0] == 'rehberler' and len(p) == 3 and p[1] != 'kaynaklar':
+        if kip == 'tam':
+            return None, '' if p[2].startswith('index') else parca_koku(yol)
+        paket = 'ai/rehber-%s.txt' % p[1]
+        return (None, 'bu dosyada') if paket == bu else (url(paket), '')
+    if p[0] == 'rehberler' and len(p) == 2:
+        return (None, '') if kip == 'tam' else (url('llms.txt'), '')
+    if p[0] == 'teknikler':
+        if kip == 'tam':
+            return None, '' if p[-1].startswith('index') else parca_koku(yol)
+        return (None, 'bu dosyada') if bu == 'ai/teknikler.txt' else (url('ai/teknikler.txt'), '')
+    if p[0] == 'api' and len(p) >= 2 and var_mi('ai/api/%s.txt' % p[1]):
+        return (None, '') if kip == 'tam' else (url('ai/api/%s.txt' % p[1]), '')
+    if p[0] == 'guvenlik' and kip == 'tam':
+        return None, ''
+    return url(yol), ''
+
+
+def baglantilari_cevir(metin, dizin, kip, bu=''):
+    cikti = []
+    kod = False
+    for satir in metin.split('\n'):
+        if satir.lstrip().startswith('```'):
+            kod = not kod
+            cikti.append(satir)
+            continue
+        if kod or '](' not in satir:
+            cikti.append(satir)
+            continue
+        araliklar = [m.span() for m in KOD_PARCASI.finditer(satir)]
+
+        def degistir(m):
+            if any(a < m.start() < b for a, b in araliklar):
+                return m.group(0)
+            yeni, ek = hedef_cevir(m.group(2), dizin, kip, bu)
+            if yeni is None:
+                return m.group(1) + (' (%s)' % ek if ek else '')
+            return '[%s](%s)' % (m.group(1), yeni)
+
+        cikti.append(BAGLANTI.sub(degistir, satir))
+    return '\n'.join(cikti)
+
+
+def basliklari_indir(metin, kac):
+    """Kod blokları dışındaki başlıkları kac seviye indirir."""
+    cikti = []
+    kod = False
+    for satir in metin.split('\n'):
+        if satir.lstrip().startswith('```'):
+            kod = not kod
+        elif not kod and re.match(r'^#{1,5} ', satir):
+            satir = '#' * kac + satir
+        cikti.append(satir)
+    return '\n'.join(cikti)
+
+
+MADDE = re.compile(r'^- \[([^\]]+)\]\(([^)]+)\)(?: \((\d+) (?:tarif|parça)\))?(?::\s*(.*))?$')
+
+
+def maddeler(metin):
+    """'- [Başlık](dosya.md) (2 parça): açıklama' satırları -> [(başlık, dosya, açıklama)]"""
+    liste = []
+    for s in metin.split('\n'):
+        m = MADDE.match(s.strip())
+        if m:
+            liste.append((m.group(1), m.group(2), (m.group(4) or '').strip()))
+    return liste
+
+
+# --------------------------------------------------------------------------
+# Rehberler ve teknikler
+# --------------------------------------------------------------------------
+
+def konular():
+    """rehberler/index*.md -> [(kısa_ad, başlık, açıklama)]"""
+    _, g = birlestir('rehberler/index.md')
+    liste = []
+    for baslik, dosya, aciklama in maddeler(g):
+        p = dosya.split('/')
+        if len(p) == 2 and p[1] == 'index.md' and p[0] != 'kaynaklar' and var_mi('rehberler/' + dosya):
+            liste.append((p[0], baslik, aciklama))
+    return liste
+
+
+def konu_icerigi(kisa):
+    """-> (giriş metni, [(başlık, dosya, açıklama)])"""
+    _, g = birlestir('rehberler/%s/index.md' % kisa)
+    giris = g.split('\n## ')[0].strip()
+    return giris, maddeler(g)
+
+
+def tarif_metni(kisa, dosya, kip, seviye):
+    yol = 'rehberler/%s/%s' % (kisa, dosya)
+    baslik, g = birlestir(yol)
+    baslik = re.sub(r'^Rehber:\s*', '', baslik)
+    g = baglantilari_cevir(g, posixpath.dirname(yol), kip, 'ai/rehber-%s.txt' % kisa)
+    g = basliklari_indir(g, seviye)
+    return '%s %s\n\nSayfa: %s\n\n%s' % ('#' * seviye, baslik, yol, g)
+
+
+def rehber_paketi(kisa, baslik):
+    giris, tarifler = konu_icerigi(kisa)
+    giris = baglantilari_cevir(giris, 'rehberler/' + kisa, 'paket', 'ai/rehber-%s.txt' % kisa)
+    b = ['# Mappet rehberi: %s' % baslik, '']
+    b.append('> MAPPET ULTIMATE WIKI içindeki "%s" konusunun bütün tarifleri tek dosyada (%d tarif). '
+             'Giriş sayfası, temel kurallar ve diğer paketler: %s' % (baslik, len(tarifler), url('llms.txt')))
+    b += ['', giris, '', '## Bu paketteki tarifler', '']
+    for t_baslik, _, t_aciklama in tarifler:
+        b.append('- %s%s' % (t_baslik, ': ' + t_aciklama if t_aciklama else ''))
+    for _, dosya, _ in tarifler:
+        b += ['', '---', '', tarif_metni(kisa, dosya, 'paket', 2)]
+    return '\n'.join(b), len(tarifler)
+
+
+def teknik_listesi():
+    _, g = birlestir('teknikler/index.md')
+    return [(b, d, a) for b, d, a in maddeler(g) if var_mi('teknikler/' + d)]
+
+
+def teknik_metni(dosya, kip, seviye):
+    yol = 'teknikler/' + dosya
+    baslik, g = birlestir(yol)
+    g = baglantilari_cevir(g, 'teknikler', kip, 'ai/teknikler.txt')
+    g = basliklari_indir(g, seviye)
+    return '%s %s\n\nSayfa: %s\n\n%s' % ('#' * seviye, baslik, yol, g)
+
+
+def teknik_paketi():
+    liste = teknik_listesi()
+    b = ['# Mappet teknikleri ve kalıpları', '']
+    b.append('> MAPPET ULTIMATE WIKI içindeki %d teknik notu tek dosyada: scriptlerden çıkarılmış, yeniden '
+             'kullanılabilir kalıplar. Giriş sayfası ve diğer paketler: %s' % (len(liste), url('llms.txt')))
+    b += ['', '## Bu paketteki notlar', '']
+    for baslik, _, aciklama in liste:
+        b.append('- %s%s' % (baslik, ': ' + aciklama if aciklama else ''))
+    for _, dosya, _ in liste:
+        b += ['', '---', '', teknik_metni(dosya, 'paket', 2)]
+    return '\n'.join(b), len(liste)
+
+
+# --------------------------------------------------------------------------
+# API: Javadoc metin dökümlerini ayrıştırma
+# --------------------------------------------------------------------------
+
+AD = re.compile(r'^[A-Za-z_]\w*$')
+ETIKETLER = ('Parameters:', 'Returns:', 'Overrides:', 'Specified by:', 'Throws:', 'See Also:', 'Type Parameters:')
+IC_TIPLER = re.compile(r'\b(GuiElement|UIContext|Minecraft|NBTTagCompound|GuiSimpleContextMenu|GuiContext|Area|Set<)')
+IC_ADLAR = ('isDataReserved', 'getDefaultUpdateDelay', 'getChildComponents', 'clearChanges', 'change', 'getChanges')
+SINIF_SIRASI = (
+    'IScriptEvent', 'IScriptFactory', 'IScriptServer', 'IScriptWorld', 'IScriptEntity', 'IScriptPlayer',
+    'IScriptNpc', 'IScriptEntityItem', 'IMappetStates', 'IMappetQuests', 'IMappetLogger', 'IMappetSchematic',
+    'IScriptItemStack', 'IScriptItem', 'IScriptInventory', 'IScriptBlockState', 'IScriptTileEntity',
+    'IScriptRayTrace', 'ScriptVector', 'ScriptBox', 'INBT', 'INBTCompound', 'INBTList',
+    'IMappetUIBuilder', 'IMappetUIContext', 'UIComponent', 'UIParentComponent', 'UILabelBaseComponent',
+)
+
+
+def kisa_tip(s):
+    s = re.sub(r'\bjava\.(?:lang|util)\.', '', s)
+    return re.sub(r'\b(?:[a-z_][a-z0-9_]*\.)+([A-Z]\w*)', r'\1', s)
+
+
+def imza_temizle(s):
+    s = re.sub(r'\s+', ' ', s).strip()
+    s = re.sub(r'^(public|protected|private)\s+', '', s)
+    s = re.sub(r'\b(abstract|default|final)\s+', '', s)
+    return kisa_tip(s.replace('( ', '(').replace(' )', ')'))
+
+
+def javadoc_oku(yol):
+    with open(yol, encoding='utf-8-sig') as f:
+        ham = f.read().replace('\r\n', '\n').replace('\t', ' ')
+    satirlar = [s.rstrip() for s in ham.split('\n')]
+    for i in range(len(satirlar) - 1, 0, -1):          # alttaki gezinme bağlantılarını at
+        if satirlar[i].strip() == 'Skip navigation links':
+            satirlar = satirlar[:i]
+            break
+
+    def bul(baslik, bas=0):
+        for i in range(bas, len(satirlar)):
+            if satirlar[i].strip() == baslik:
+                return i
+        return -1
+
+    sinif = {'ad': os.path.basename(yol)[:-4], 'paket': '', 'tur': '', 'ust': '', 'aciklama': [],
+             'alanlar': [], 'kurucular': [], 'yontemler': []}
+    bildirim = -1
+    for i, s in enumerate(satirlar):
+        m = re.match(r'^public (?:abstract )?(interface|class) (\w+)', s)
+        if m:
+            bildirim, sinif['tur'] = i, m.group(1)
+            break
+    if bildirim < 0:
+        raise ValueError('sınıf bildirimi bulunamadı: ' + yol)
+    for i in range(bildirim - 1, 0, -1):
+        if re.match(r'^[a-z]\w*(\.[a-z]\w*)+$', satirlar[i]):
+            sinif['paket'] = satirlar[i]
+    j = bildirim + 1
+    ust = []
+    while j < len(satirlar) and satirlar[j].startswith(('extends ', 'implements ')):
+        ust.append(satirlar[j])
+        j += 1
+    sinif['ust'] = kisa_tip(' '.join(ust))
+    if sinif['ust'] == 'extends Object':
+        sinif['ust'] = ''
+    duraklar = ('Method Summary', 'Field Summary', 'Constructor Summary', 'Nested Class Summary',
+                'Method Detail', 'Field Detail', 'Constructor Detail')
+    k = j
+    while k < len(satirlar) and satirlar[k].strip() not in duraklar:
+        k += 1
+    sinif['aciklama'] = satirlar[j:k]
+
+    def bolum(baslik):
+        b = bul(baslik)
+        if b < 0:
+            return []
+        s = len(satirlar)
+        for t in ('Field Detail', 'Constructor Detail', 'Method Detail'):
+            p = bul(t, b + 1)
+            if b < p < s:
+                s = p
+        return satirlar[b + 1:s]
+
+    def bloklar(bl, alan=False):
+        baslar = []
+        i = 0
+        while i < len(bl):
+            s = bl[i]
+            if AD.match(s):
+                n = i + 1
+                while n < len(bl) and bl[n].strip() == '':
+                    n += 1
+                if n < len(bl) and not bl[n].startswith(' '):
+                    if alan and re.match(r'^(public|protected|static|final)\b.*\b%s$' % re.escape(s), bl[n]):
+                        baslar.append((i, n))
+                        i = n + 1
+                        continue
+                    if not alan and re.search(r'(?<![\w.])%s\(' % re.escape(s), bl[n]):
+                        baslar.append((i, n))
+                        i = n + 1
+                        continue
+            i += 1
+        cikti = []
+        for sira, (b, n) in enumerate(baslar):
+            son = baslar[sira + 1][0] if sira + 1 < len(baslar) else len(bl)
+            imza = bl[n]
+            m = n
+            while imza.count('(') > imza.count(')') and m + 1 < son:
+                m += 1
+                imza += ' ' + bl[m].strip()
+            if m + 1 < son and bl[m + 1].strip().startswith('throws '):
+                m += 1
+                imza += ' ' + bl[m].strip()
+            cikti.append({'ad': bl[b], 'imza': imza_temizle(imza), 'govde': bl[m + 1:son],
+                          'korumali': imza.strip().startswith('protected')})
+        return cikti
+
+    sinif['yontemler'] = bloklar(bolum('Method Detail'))
+    sinif['kurucular'] = bloklar(bolum('Constructor Detail'))
+    sinif['alanlar'] = bloklar(bolum('Field Detail'), alan=True)
+    return sinif
+
+
+def govde_parcala(govde):
+    """Javadoc gövdesi -> [('metin', str) | ('kod', str) | ('etiket', ad, [satır])]"""
+    parcalar = []
+    metin, kod = [], []
+    etiket = None
+
+    def metni_bitir():
+        if metin:
+            parcalar.append(('metin', ' '.join(metin)))
+            del metin[:]
+
+    def kodu_bitir():
+        while kod and not kod[-1].strip():
+            kod.pop()
+        if kod:
+            girinti = min(len(s) - len(s.lstrip()) for s in kod if s.strip())
+            parcalar.append(('kod', '\n'.join(s[girinti:] if s.strip() else '' for s in kod)))
+        del kod[:]
+
+    for s in govde:
+        d = s.strip()
+        if d in ETIKETLER:
+            metni_bitir()
+            kodu_bitir()
+            etiket = ('etiket', d, [])
+            parcalar.append(etiket)
+            continue
+        if etiket is not None:
+            if d:
+                etiket[2].append(d)
+            continue
+        if s.startswith(' ') and d:
+            metni_bitir()
+            kod.append(s)
+        elif not d:
+            if kod:
+                kod.append('')
+            metni_bitir()
+        else:
+            kodu_bitir()
+            metin.append(d)
+    metni_bitir()
+    kodu_bitir()
+    return parcalar
+
+
+def govde_yaz(parcalar):
+    b = []
+    for p in parcalar:
+        if p[0] == 'metin':
+            b += [p[1], '']
+        elif p[0] == 'kod':
+            b += ['```javascript', p[1], '```', '']
+        elif p[1] in ('Parameters:', 'Returns:', 'Throws:') and p[2]:
+            if p[1] == 'Returns:':
+                b += ['Returns: ' + ' '.join(p[2]), '']
+            else:
+                b += [p[1]] + ['- ' + x for x in p[2]] + ['']
+    return b
+
+
+def ilk_paragraf(parcalar):
+    for p in parcalar:
+        if p[0] == 'metin':
+            return p[1]
+        if p[0] == 'etiket' and p[1] == 'Returns:' and p[2]:
+            return 'Returns ' + ' '.join(p[2])
+    return ''
+
+
+def ic_yontem(sinif, y, parcalar):
+    """Script yazarının çağırmadığı, arayüz bileşenlerinin iç yöntemleri."""
+    if ilk_paragraf(parcalar):
+        return False
+    if y['korumali'] or y['ad'] in ('toString', 'equals', 'hashCode'):
+        return True
+    if '.ui.' not in sinif['paket'] and '.gui.' not in sinif['paket']:
+        return False
+    etiketler = [p[1] for p in parcalar if p[0] == 'etiket']
+    return bool('Overrides:' in etiketler or 'Specified by:' in etiketler
+                or IC_TIPLER.search(y['imza']) or y['ad'] in IC_ADLAR)
+
+
+def sinif_basligi(s):
+    return '%s%s · %s' % (s['tur'], ' ' + s['ust'] if s['ust'] else '', s['paket'])
+
+
+def api_uret(javadoc_dizini):
+    siniflar = {}
+    for dosya in sorted(os.listdir(javadoc_dizini)):
+        if dosya.lower().endswith('.txt'):
+            s = javadoc_oku(os.path.join(javadoc_dizini, dosya))
+            siniflar[s['ad']] = s
+    if not siniflar:
+        sys.exit('Javadoc klasöründe .txt dosyası yok: ' + javadoc_dizini)
+    sira = [a for a in SINIF_SIRASI if a in siniflar] + sorted(a for a in siniflar if a not in SINIF_SIRASI)
+
+    ozet = []
+    toplam = 0
+    for ad in sira:
+        s = siniflar[ad]
+        veri = s['paket'].endswith('.data')
+        aciklama = govde_parcala(s['aciklama'])
+        yontemler = []
+        for y in s['yontemler']:
+            parcalar = govde_parcala(y['govde'])
+            if not ic_yontem(s, y, parcalar):
+                yontemler.append((y, parcalar))
+        toplam += len(yontemler)
+
+        ust = re.match(r'^extends (\w+)$', s['ust'])
+        ust = ust.group(1) if ust and ust.group(1) in siniflar else ''
+
+        # --- sınıfın tam sayfası
+        b = ['# %s' % ad, '']
+        b.append('> %s. Mappet scripting API sınıfı, %d yöntem. Bütün sınıfların imza özeti: %s · '
+                 'giriş sayfası: %s' % (sinif_basligi(s), len(yontemler), url('ai/api.txt'), url('llms.txt')))
+        if ust:
+            b += ['', 'Üst sınıfı %s içindeki yöntemler bu sınıfta da çağrılır: %s' % (ust, url('ai/api/%s.txt' % ust))]
+        b += [''] + govde_yaz(aciklama)
+        if veri and s['alanlar']:
+            b += ['## Alanlar', '']
+            for a in s['alanlar']:
+                b.append('- `%s`%s' % (a['imza'], ' — ' + ilk_paragraf(govde_parcala(a['govde']))
+                                       if ilk_paragraf(govde_parcala(a['govde'])) else ''))
+            b.append('')
+        if veri and s['kurucular']:
+            b += ['## Kurucular', ''] + ['- `%s`' % k['imza'] for k in s['kurucular']] + ['']
+        b += ['## Yöntemler', '']
+        for y, parcalar in yontemler:
+            b += ['### %s' % y['ad'], '', '`%s`' % y['imza'], ''] + govde_yaz(parcalar)
+        yaz('ai/api/%s.txt' % ad, '\n'.join(b))
+
+        # --- özet bölümü
+        ozet += ['## %s' % ad, '', '%s%s. Örnekli tam belge: %s' % (
+            sinif_basligi(s), ' (%s yöntemleri de geçerlidir)' % ust if ust else '', url('ai/api/%s.txt' % ad)), '']
+        ilk = ilk_paragraf(aciklama)
+        if ilk:
+            ozet += [ilk, '']
+        if veri:
+            for a in s['alanlar']:
+                ozet.append('- `%s` (alan)' % a['imza'])
+            for k in s['kurucular']:
+                ozet.append('- `new %s`' % k['imza'])
+        for y, parcalar in yontemler:
+            ilk = ilk_paragraf(parcalar)
+            ozet.append('- `%s`%s' % (y['imza'], ' — ' + ilk if ilk else ''))
+        ozet.append('')
+
+    b = ['# Mappet scripting API özeti', '']
+    b.append('> %d sınıf, %d yöntem: her yöntemin imzası ve tek cümlelik açıklaması. İmzalar Java '
+             'biçimindedir (`DönüşTipi ad(parametreler)`), açıklamalar özgün Mappet Javadoc metnidir '
+             '(İngilizce). Burada olmayan bir yöntemi var sayma. Giriş sayfası: %s'
+             % (len(sira), toplam, url('llms.txt')))
+    b += ['', oku('tools/ai-api-giris.txt').strip('\n'), '']
+    yaz('ai/api.txt', '\n'.join(b + ozet))
+    return len(sira), toplam
+
+
+def api_siniflari():
+    """ai/api/ içindeki sınıflar, özet dosyasındaki sırayla -> [ad]"""
+    if not var_mi('ai/api.txt'):
+        return []
+    return [a for a in re.findall(r'^## (\w+)$', oku('ai/api.txt'), flags=re.M) if var_mi('ai/api/%s.txt' % a)]
+
+
+def api_sayilari():
+    m = re.search(r'> (\d+) sınıf, (\d+) yöntem', oku('ai/api.txt')) if var_mi('ai/api.txt') else None
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+# --------------------------------------------------------------------------
+# Dizin: scriptler ve diğer sayfalar
+# --------------------------------------------------------------------------
+
+def script_tablosu(baslik):
+    """wiki.md içindeki bir script tablosu -> [(script adı, dizin sayfası)]"""
+    m = re.search(r'^## %s\n(.*?)(?=^## |\Z)' % re.escape(baslik), oku('wiki.md'), flags=re.M | re.S)
+    liste = []
+    for s in (m.group(1) if m else '').split('\n'):
+        h = re.match(r'^\| `([^`]+)` \|.*\]\(([^)]+/index\.md)\) \|$', s.strip())
+        if h:
+            liste.append((h.group(1), h.group(2)))
+    return liste
+
+
+def dizin_uret():
+    b = ['# MAPPET ULTIMATE WIKI: tam dizin', '']
+    b.append('> Wiki\'deki her bölümün mutlak adresi. Göreli bağlantıları izleyemeyen asistanlar için. '
+             'Giriş sayfası ve temel kurallar: %s' % url('llms.txt'))
+    b += ['', '## Paketler', '', '- Giriş sayfası: %s' % url('llms.txt'), '- Her şey tek dosyada: %s' % url('llms-full.txt')]
+    for kisa, baslik, _ in konular():
+        b.append('- Rehber, %s: %s' % (baslik, url('ai/rehber-%s.txt' % kisa)))
+    b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
+    b.append('- API özeti: %s' % url('ai/api.txt'))
+    b += ['', '## API sınıfları (örnekli tam belge)', '']
+    for ad in api_siniflari():
+        b.append('- %s: %s' % (ad, url('ai/api/%s.txt' % ad)))
+    sayilar = []
+    for baslik, ham in (('Sunucu scriptleri', 'raw/SUNUCU-SKRİPTLER/'), ('Kök scriptler', 'raw/')):
+        liste = script_tablosu(baslik)
+        sayilar.append(len(liste))
+        b += ['', '## %s (%d)' % (baslik, len(liste)), '',
+              'Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.', '']
+        for ad, sayfa in liste:
+            kaynak = url(ham + ad) if var_mi(ham + ad) else '(kaynak dosyası depoda yok)'
+            b.append('- %s: %s · %s' % (ad, kaynak, url(sayfa)))
+    b += ['', '## Diğer sayfalar', '',
+          '- Wiki ana sayfası (bütün tablolar, göreli bağlantılı): %s' % url('wiki.md'),
+          '- Güvenlik, çalışmayacak Java sınıfları: %s' % url('guvenlik/index.md'),
+          '- Hangi script hangi tarifte: %s' % url('rehberler/kaynaklar/index.md'),
+          '- Modeller: %s' % url('modeller/index.md'),
+          '- GitHub deposu: %s' % GITHUB]
+    yaz('ai/dizin.txt', '\n'.join(b))
+    return sayilar
+
+
+# --------------------------------------------------------------------------
+# llms.txt, llms-full.txt, index.html
+# --------------------------------------------------------------------------
+
+def sablon_doldur(metin, degerler):
+    for anahtar, deger in degerler.items():
+        metin = metin.replace('{{%s}}' % anahtar, str(deger))
+    kalan = re.findall(r'\{\{\w+\}\}', metin)
+    if kalan:
+        sys.exit('Şablonda doldurulmamış alan: ' + ', '.join(sorted(set(kalan))))
+    return metin
+
+
+def sablon_bolumu(ad):
+    """tools/ai-giris.txt içinde '=== ad ===' ile başlayan bölüm"""
+    m = re.search(r'^=== %s ===\n(.*?)(?=^=== \w+ ===\n|\Z)' % re.escape(ad), oku('tools/ai-giris.txt'),
+                  flags=re.M | re.S)
+    if not m:
+        sys.exit('tools/ai-giris.txt içinde bölüm yok: ' + ad)
+    return m.group(1).strip('\n')
+
+
+def guvenlik_metni():
+    _, g = birlestir('guvenlik/index.md')
+    return basliklari_indir(baglantilari_cevir(g, 'guvenlik', 'tam'), 1)
+
+
+def md_html(metin):
+    """llms.txt'nin kullandığı kadar Markdown: başlık, alıntı, liste, kod, paragraf."""
+    def satir_ici(s):
+        s = html.escape(s, quote=False)
+        s = re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
+        s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
+        s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', s)
+        return re.sub(r'(?<![">])(https://[^\s<)]+[^\s<).,;:])', r'<a href="\1">\1</a>', s)
+
+    cikti = []
+    liste = None
+    kod = None
+    paragraf = []
+
+    def kapat():
+        nonlocal liste
+        if paragraf:
+            cikti.append('<p>%s</p>' % satir_ici(' '.join(paragraf)))
+            del paragraf[:]
+        if liste:
+            cikti.append('</%s>' % liste)
+            liste = None
+
+    for s in metin.split('\n'):
+        if kod is not None:
+            if s.startswith('```'):
+                cikti.append('<pre><code>%s</code></pre>' % html.escape('\n'.join(kod), quote=False))
+                kod = None
+            else:
+                kod.append(s)
+            continue
+        if s.startswith('```'):
+            kapat()
+            kod = []
+            continue
+        b = re.match(r'^(#{1,4}) (.*)$', s)
+        m = re.match(r'^(-|\d+\.) (.*)$', s)
+        if b:
+            kapat()
+            cikti.append('<h%d>%s</h%d>' % (len(b.group(1)), satir_ici(b.group(2)), len(b.group(1))))
+        elif m:
+            tur = 'ul' if m.group(1) == '-' else 'ol'
+            if paragraf or liste != tur:
+                kapat()
+                cikti.append('<%s>' % tur)
+                liste = tur
+            cikti.append('<li>%s</li>' % satir_ici(m.group(2)))
+        elif s.startswith('> '):
+            kapat()
+            cikti.append('<blockquote><p>%s</p></blockquote>' % satir_ici(s[2:]))
+        elif not s.strip():
+            kapat()
+        else:
+            if liste:
+                kapat()
+            paragraf.append(s.strip())
+    kapat()
+    return '\n'.join(cikti)
+
+
+def main():
+    if hasattr(sys.stdout, 'reconfigure'):          # Windows konsolunda Türkçe harf hatası vermesin
+        sys.stdout.reconfigure(errors='replace')
+    ap = argparse.ArgumentParser(description='Yapay zekâ sayfalarını (llms.txt, ai/, index.html) üretir.')
+    ap.add_argument('--javadoc', metavar='KLASÖR', help='Javadoc metin dökümlerinin klasörü; verilirse API dosyaları da yeniden kurulur')
+    a = ap.parse_args()
+
+    if a.javadoc:
+        api_uret(a.javadoc)
+    api_sinif, api_yontem = api_sayilari()
+    if not api_sinif:
+        sys.exit('ai/api.txt yok. İlk kurulum için --javadoc ile çalıştırın.')
+
+    # --- konu paketleri
+    konu_listesi = konular()
+    tarif_sayisi = 0
+    rehber_maddeleri = []
+    for kisa, baslik, aciklama in konu_listesi:
+        metin, n = rehber_paketi(kisa, baslik)
+        yaz('ai/rehber-%s.txt' % kisa, metin)
+        tarif_sayisi += n
+        rehber_maddeleri.append('- [%s](%s): %d tarif. %s' % (baslik, url('ai/rehber-%s.txt' % kisa), n, aciklama))
+    metin, teknik_sayisi = teknik_paketi()
+    yaz('ai/teknikler.txt', metin)
+    sunucu_script, kok_script = dizin_uret()
+
+    degerler = {
+        'BASE': BASE, 'SITE': SITE, 'GITHUB': GITHUB,
+        'KONU_SAYISI': len(konu_listesi), 'TARIF_SAYISI': tarif_sayisi, 'TEKNIK_SAYISI': teknik_sayisi,
+        'API_SINIF': api_sinif, 'API_YONTEM': api_yontem, 'SCRIPT_SAYISI': sunucu_script + kok_script,
+        'REHBERLER': '\n'.join(rehber_maddeleri),
+        'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
+    }
+    bas = sablon_doldur(sablon_bolumu('BAS'), degerler)
+    kurallar = sablon_doldur(sablon_bolumu('KURALLAR'), degerler)
+    tam_giris = sablon_doldur(sablon_bolumu('TAM'), degerler)
+
+    # --- llms-full.txt
+    b = [bas.split('\n## ')[0].strip(), tam_giris, kurallar, '---', '# Bölüm 1: Nasıl yapılır rehberleri']
+    for kisa, baslik, _ in konu_listesi:
+        giris, tarifler = konu_icerigi(kisa)
+        b += ['## Konu: %s' % baslik, baglantilari_cevir(giris, 'rehberler/' + kisa, 'tam')]
+        b += [tarif_metni(kisa, dosya, 'tam', 3) for _, dosya, _ in tarifler]
+    b += ['---', '# Bölüm 2: Teknikler ve kalıplar']
+    b += [teknik_metni(dosya, 'tam', 2) for _, dosya, _ in teknik_listesi()]
+    api = re.sub(r'\. Örnekli tam belge: \S+$', '.', oku('ai/api.txt'), flags=re.M)
+    b += ['---', '# Bölüm 3: ' + api.split('\n', 1)[0][2:], api.split('\n', 1)[1].strip('\n')]
+    b += ['---', '# Bölüm 4: Güvenlik süzgeci (çalışmayan Java sınıfları)', guvenlik_metni()]
+    tam = yaz('llms-full.txt', '\n\n'.join(b))
+
+    # --- llms.txt
+    degerler['TAM_KB'] = int(round(len(tam.encode('utf-8')) / 1024.0, -1))
+    belgeler = sablon_doldur(sablon_bolumu('BELGELER'), degerler)
+    llms = yaz('llms.txt', '\n\n'.join([bas, kurallar, belgeler]))
+
+    # --- index.html
+    sayfa = sablon_doldur(oku('tools/ai-sayfa-sablon.html'), dict(degerler, ICERIK=md_html(llms.split('\n', 1)[1])))
+    yaz('index.html', sayfa)
+
+    for yol, boyut in yazilanlar:
+        if not yol.startswith('ai/api/'):
+            print('%8.1f KB  %s' % (boyut / 1024.0, yol))
+    api_boyut = [b for y, b in yazilanlar if y.startswith('ai/api/')]
+    if api_boyut:
+        print('%8.1f KB  ai/api/*.txt (%d dosya)' % (sum(api_boyut) / 1024.0, len(api_boyut)))
+    print('%d konu, %d tarif, %d teknik, %d API sınıfı, %d yöntem, %d script'
+          % (len(konu_listesi), tarif_sayisi, teknik_sayisi, api_sinif, api_yontem, sunucu_script + kok_script))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,176 @@
+# IMappetStates
+
+> interface · mchorse.mappet.api.scripts.user.mappet. Mappet scripting API sınıfı, 12 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents Mappet states. Server (IScriptServer), players (IScriptPlayer) and NPCs (IScriptNpc) can have states.
+
+```javascript
+function main(c)
+{
+    var states = c.getServer().getStates();
+
+    // Do something with global states...
+}
+```
+
+## Yöntemler
+
+### add
+
+`double add(String id, double value)`
+
+Add some value to existing state by ID.
+
+```javascript
+var states = c.getServer().getStates();
+
+states.add("total_spending", 20);
+c.send("Total spending is now " + states.getNumber("total_spending"));
+```
+
+Returns: original value plus the provided value
+
+### setNumber
+
+`void setNumber(String id, double value)`
+
+Set numeric value to existing state by ID.
+
+```javascript
+var states = c.getServer().getStates();
+
+states.setNumber("total_spending", 1000000001);
+c.send("Total spending is now " + states.getNumber("total_spending"));
+```
+
+### setString
+
+`void setString(String id, String value)`
+
+Set string value to existing state by ID.
+
+```javascript
+var states = c.getSubject().getStates();
+
+states.setString("name", "Jeff");
+c.getSubject().send("Your name is " + states.getString("name"));
+```
+
+### getNumber
+
+`double getNumber(String id)`
+
+Get a numeric value of a state by given ID.
+
+```javascript
+var states = c.getServer().getStates();
+
+c.send("Total spending is " + states.getNumber("total_spending"));
+```
+
+Returns: state value, or 0 if no state found
+
+### isNumber
+
+`boolean isNumber(String id)`
+
+Check if a state instance of number.
+
+```javascript
+var states = c.getServer().getStates();
+
+c.send("State is number: " + states.isNumber("state_number"));
+```
+
+### getString
+
+`String getString(String id)`
+
+Get a string value of a state by given ID.
+
+```javascript
+var states = c.getSubject().getStates();
+
+c.send("Your RPG class is: " + states.getString("class"));
+```
+
+Returns: state value, or empty string if no state found
+
+### isString
+
+`boolean isString(String id)`
+
+Check if a state instance of string.
+
+```javascript
+var states = c.getServer().getStates();
+
+c.send("State is string: " + states.isString("state_string"));
+```
+
+### reset
+
+`void reset(String id)`
+
+Removes a state by given ID.
+
+```javascript
+var states = c.getServer().getStates();
+
+// The city has been defaulted
+states.reset("total_spendings");
+```
+
+### resetMasked
+
+`void resetMasked(String id)`
+
+Removes multiple states by using mask.
+
+```javascript
+var states = c.getServer().getStates();
+
+// Remove all states that start with "regions."
+states.resetMasked("regions.*");
+```
+
+### clear
+
+`void clear()`
+
+Remove all states.
+
+```javascript
+var states = c.getServer().getStates();
+
+// Game over
+states.clear();
+```
+
+### has
+
+`boolean has(String id)`
+
+Check whether state by given ID exists.
+
+```javascript
+var states = c.getSubject().getStates();
+var name = states.has("name") ? states.getString("name") : "Jeff";
+
+c.getSubject().send("Your name is " + name);
+```
+
+### keys
+
+`Set<String> keys()`
+
+Get IDs of all states.
+
+```javascript
+var states = c.getSubject().getStates().keys();
+
+for each (var key in states)
+{
+    c.send("Server has state: " + key);
+}
+```

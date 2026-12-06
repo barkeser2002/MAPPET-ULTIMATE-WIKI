@@ -1,0 +1,971 @@
+# IScriptWorld
+
+> interface · mchorse.mappet.api.scripts.user. Mappet scripting API sınıfı, 58 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represent a world passed in the event.
+
+```javascript
+function main(c)
+{
+    var world = c.getWorld();
+
+    // Do something with world...
+}
+```
+
+## Yöntemler
+
+### getMinecraftWorld
+
+`World getMinecraftWorld()`
+
+Get Minecraft world instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+```javascript
+function main(c)
+{
+    var seaLevel = c.getWorld().getMinecraftWorld().field_181546_a //Sea level
+
+    c.send(seaLevel)
+}
+```
+
+### setGameRule
+
+`void setGameRule(String gameRule, Object value)`
+
+Set a game rule to a given value.
+
+```javascript
+c.getWorld().setGameRule("keepInventory", true); //btw you can NOT write 1 instead of true
+c.getWorld().setGameRule("randomTickSpeed", 100);
+```
+
+Parameters:
+- gameRule - The name of the game rule to be set.
+- value - The value to set the game rule to. The type of the value should match the expected type for the game rule.
+
+### getGameRule
+
+`Object getGameRule(String gameRule)`
+
+Get a game rule value.
+
+```javascript
+var keepInventory = c.getWorld().getGameRule("keepInventory");
+var randomTickSpeed = c.getWorld().getGameRule("randomTickSpeed");
+
+c.send("Keep inventory: " + keepInventory);
+c.send("Random tick speed: " + randomTickSpeed);
+```
+
+Parameters:
+- gameRule - The name of the game rule to get the value of.
+
+Returns: The value of the game rule. The type of the value will match the expected type for the game rule.
+
+### setBlock
+
+`void setBlock(IScriptBlockState state, int x, int y, int z)`
+
+Set a block at XYZ, use IScriptFactory.createBlockState(String, int) to get the block state.
+
+```javascript
+var coarse_dirt = mappet.createBlockState("minecraft:dirt", 1);
+
+c.getWorld().setBlock(coarse_dirt, 214, 3, 509);
+```
+
+### removeBlock
+
+`void removeBlock(int x, int y, int z)`
+
+Remove a block at given XYZ.
+
+```javascript
+c.getWorld().removeBlock(214, 3, 509);
+```
+
+### getBlock
+
+`IScriptBlockState getBlock(int x, int y, int z)`
+
+Get block state at given XYZ.
+
+```javascript
+var block = c.getWorld().getBlock(214, 3, 509);
+
+c.send("Block at (214, 3, 509) is " + block.getBlockId());
+```
+
+Returns: a block state at given XYZ, or null if the chunk isn't loaded
+
+### getBlock
+
+`IScriptBlockState getBlock(ScriptVector pos)`
+
+Get block state at given XYZ.
+
+```javascript
+var block = c.getWorld().getBlock(mappet.vector3(214, 3, 509));
+
+c.send("Block at (214, 3, 509) is " + block.getBlockId());
+```
+
+Returns: a block state at given XYZ, or null if the chunk isn't loaded
+
+### hasTileEntity
+
+`boolean hasTileEntity(int x, int y, int z)`
+
+Whether a tile entity is present at given XYZ.
+
+```javascript
+function main(c)
+{
+    var hasTileEntity = c.getWorld().hasTileEntity(0, 80, 0)
+
+    c.send(hasTileEntity)
+}
+```
+
+### replaceBlocks
+
+`void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2)`
+
+Replace all blocks in the given area with the given block state.
+
+```javascript
+c.getWorld().replaceBlocks(
+   mappet.createBlockState("minecraft:dirt", 0),
+   mappet.createBlockState("minecraft:dirt", 1),
+   mappet.vector3(214, 3, 509),
+   mappet.vector3(214, 3, 509)
+);
+```
+
+### replaceBlocks
+
+`void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2)`
+
+Replace all blocks in the given area with the given block state and tile entity data.
+
+```javascript
+c.getWorld().replaceBlocks(
+   mappet.createBlockState("minecraft:dirt", 0),
+   mappet.createBlockState("blockbuster:model", 0),
+   mappet.createCompound('{Morph:{Settings:{Hands:1b},Name:"blockbuster.fred"},id:"minecraft:blockbuster_model_tile_entity"}'),
+   mappet.vector3(171, 61, 279),
+   mappet.vector3(176, 64, 276)
+);
+```
+
+### getTileEntity
+
+`IScriptTileEntity getTileEntity(int x, int y, int z)`
+
+Get tile entity at given XYZ.
+
+```javascript
+var tile = c.getWorld().getTileEntity(214, 3, 509);
+
+if (tile)
+{
+    c.send("Tile entity at (214, 3, 509) is " + tile.getId());
+}
+else
+{
+    c.send("There is no tile entity at (214, 3, 509)");
+}
+```
+
+### hasInventory
+
+`boolean hasInventory(int x, int y, int z)`
+
+Check whether there is an inventory tile entity at given XYZ.
+
+```javascript
+var world = c.getWorld();
+
+if (world.hasInventory(214, 4, 512))
+{
+    var inventory = world.getInventory(214, 4, 512);
+
+    inventory.setStack(0, mappet.createItem("minecraft:diamond_hoe"));
+    c.send("There is a surprise for you in chest at (214, 4, 512) :)");
+}
+else
+{
+    c.send("There is no chest at (214, 4, 512)...");
+}
+```
+
+### getInventory
+
+`IScriptInventory getInventory(int x, int y, int z)`
+
+Get inventory tile entity at given XYZ.
+
+```javascript
+var world = c.getWorld();
+var inventory = world.getInventory(214, 4, 512);
+
+if (world.hasInventory(214, 4, 512))
+{
+    var inventory = world.getInventory(214, 4, 512);
+
+    inventory.clear();
+}
+```
+
+Returns: an inventory at given XYZ, or null if an inventory tile entity isn't present.
+
+### isRaining
+
+`boolean isRaining()`
+
+Check whether it's raining in the world.
+
+```javascript
+var world = c.getWorld();
+var pos = c.getSubject().getPosition();
+
+// If it's raining in the world, then drop a diamond
+// If not, then drop a dirt block
+if (world.isRaining())
+{
+    world.dropItemStack(mappet.createItem("minecraft:diamond"), pos.x, pos.y + 3, pos.z);
+}
+else
+{
+    world.dropItemStack(mappet.createItem("minecraft:dirt"), pos.x, pos.y + 3, pos.z);
+}
+```
+
+### setRaining
+
+`void setRaining(boolean raining)`
+
+Set raining state.
+
+```javascript
+c.getWorld().setRaining(true);
+c.send("The ritual dance got successfully completed!");
+```
+
+### getTime
+
+`long getTime()`
+
+Get current time of day (the one that is set by /time set command).
+
+```javascript
+if (c.getWorld().getTime() % 24000 > 12000)
+{
+    c.getSubject().send("Good night!");
+}
+else
+{
+    c.getSubject().send("Good day!");
+}
+```
+
+### setTime
+
+`void setTime(long time)`
+
+Set current time of day.
+
+```javascript
+c.getWorld().setTime(14000);
+c.send("Another ritual dance got successfully completed!");
+```
+
+### getTotalTime
+
+`long getTotalTime()`
+
+Get total time that this world existed for (in ticks).
+
+```javascript
+if (c.getWorld().getTotalTime() > 20 * 600)
+{
+    c.send("You had only 10 minutes to complete the map...");
+    c.send("Initiating SELF-DESTRUCT mode!");
+
+    // TODO: implement self-destruction
+}
+```
+
+### getDimensionId
+
+`int getDimensionId()`
+
+Get world's dimension ID.
+
+```javascript
+if (c.getWorld().getDimensionId() == 0)
+{
+    c.getSubject().send("You're in overworld!");
+}
+else
+{
+    c.getSubject().send("*shrugs*");
+}
+```
+
+### spawnParticles
+
+`void spawnParticles(EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)`
+
+Spawn vanilla particles.
+
+```javascript
+var explode = mappet.getParticleType("explode");
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnParticles(explode, false, pos.x, pos.y, pos.z, 10, 0.1, 0.1, 0.1, 0.1);
+```
+
+Parameters:
+- type - Particle type, you can use IScriptFactory.getParticleType(String) to get the desired particle type.
+- longDistance - Whether particles should be spawned regardless of the distance
+- x - X coordinate of position where particles should be spawned
+- y - Y coordinate of position where particles should be spawned
+- z - Z coordinate of position where particles should be spawned
+- n - How many particles of given type should be spawned
+- dx - X random offset that shift particle relative to X coordinate where it spawned
+- dy - Y random offset that shift particle relative to Y coordinate where it spawned
+- dz - Z random offset that shift particle relative to Z coordinate where it spawned
+- speed - The speed of particle, different particles might use this argument differently
+- args - Additional arguments that can be passed into a particle, for example for "iconcrack" particle you can pass item numeric ID to spawn item particle for a specific item (F3
+- + H shows the numeric ID of an item)
+
+### spawnParticles
+
+`void spawnParticles(IScriptPlayer player, EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)`
+
+Spawn vanilla particles only to a specific player.
+
+```javascript
+var explode = mappet.getParticleType("explode");
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnParticles(c.getSubject(), explode, false, pos.x, pos.y, pos.z, 10, 0.1, 0.1, 0.1, 0.1);
+```
+
+Parameters:
+- player - The player that you want to limit seeing the particle only to
+- type - Particle type, you can use IScriptFactory.getParticleType(String) to get the desired particle type.
+- longDistance - Whether particles should be spawned regardless of the distance
+- x - X coordinate of position where particles should be spawned
+- y - Y coordinate of position where particles should be spawned
+- z - Z coordinate of position where particles should be spawned
+- n - How many particles of given type should be spawned
+- dx - X random offset that shift particle relative to X coordinate where it spawned
+- dy - Y random offset that shift particle relative to Y coordinate where it spawned
+- dz - Z random offset that shift particle relative to Z coordinate where it spawned
+- speed - The speed of particle, different particles might use this argument differently
+- args - Additional arguments that can be passed into a particle, for example for "iconcrack" particle you can pass item numeric ID to spawn item particle for a specific item (F3
+- + H shows the numeric ID of an item)
+
+### spawnEntity
+
+`IScriptEntity spawnEntity(String id, double x, double y, double z)`
+
+Spawn an entity at given position.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+// Make an explosion at player's feet
+c.getWorld().spawnEntity("minecraft:tnt", pos.x, pos.y, pos.z);
+```
+
+### spawnEntity
+
+`IScriptEntity spawnEntity(String id, double x, double y, double z, INBTCompound compound)`
+
+Spawn an entity at given position with additional data.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+// Spawn a baby zombie
+c.getWorld().spawnEntity("minecraft:zombie", pos.x, pos.y + 3, pos.z, mappet.createCompound("{IsBaby:1b}"));
+```
+
+### spawnNpc
+
+`IScriptNpc spawnNpc(String id, double x, double y, double z)`
+
+Spawn an NPC at given position with default state.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnNpc("herobrine", pos.x, pos.y, pos.z);
+```
+
+### spawnNpc
+
+`IScriptNpc spawnNpc(String id, String state, double x, double y, double z)`
+
+Spawn an NPC at given position with given state.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnNpc("herobrine", "dabbing", pos.x, pos.y, pos.z);
+```
+
+### spawnNpc
+
+`IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)`
+
+Spawn an NPC at given position with given state and rotation.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.getWorld().spawnNpc("herobrine", "dabbing", pos.x, pos.y, pos.z, 0, 0, 0);
+```
+
+### getEntities
+
+`List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)`
+
+Get entities within the box specified by given coordinates in this world. This method limits to scanning entities only within 100 blocks in any direction. If the box provided has any of its sizes that is longer than 100 blocks, then it will simply return an empty list.
+
+```javascript
+// Y position is at the feet, while X and Z is at center
+var pos = c.getSubject().getPosition();
+var entities = c.getWorld().getEntities(pos.x - 2, pos.y - 1, pos.z - 2, pos.x + 2, pos.y + 3, pos.z + 2);
+
+for (var i in entities)
+{
+    var entity = entities[i];
+
+    if (!entity.isSame(c.getSubject()))
+    {
+        entity.damage(2.0);
+    }
+}
+```
+
+### getEntities
+
+`List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)`
+
+Get entities within the box specified by given coordinates in this world ignoring the volume limit. This method does not limit to scanning entities only within 100 blocks
+
+```javascript
+// Y position is at the feet, while X and Z is at center
+var pos = c.getSubject().getPosition();
+var entities = c.getWorld().getEntities(pos.x - 30, pos.y - 30, pos.z - 30, pos.x + 30, pos.y + 30, pos.z + 30, true);
+
+for (var i in entities)
+{
+    var entity = entities[i];
+
+    if (!entity.isSame(c.getSubject()))
+    {
+        entity.damage(2.0);
+    }
+}
+```
+
+### getEntities
+
+`List<IScriptEntity> getEntities(double x, double y, double z, double radius)`
+
+Get entities within the sphere specified by given coordinates and radius in this world. This method limits to scanning entities only within 50 blocks radius in any direction. If the sphere provided has the radius that is longer than 100 blocks, then it will simply return an empty list.
+
+```javascript
+var pos = c.getSubject().getPosition();
+var entities = c.getWorld().getEntities(pos.x, pos.y + 1, pos.z, 3);
+
+for (var i in entities)
+{
+    var entity = entities[i];
+
+    if (!entity.isSame(c.getSubject()))
+    {
+        entity.damage(2.0);
+    }
+}
+```
+
+### playSound
+
+`void playSound(String event, double x, double y, double z)`
+
+Play a sound event in the world.
+
+For all possible sound event IDs, please refer to either /playsound command, or script editor's sound picker.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.getWorld().playSound("minecraft:entity.pig.ambient", pos.x, pos.y, pos.z);
+```
+
+### playSound
+
+`void playSound(String event, double x, double y, double z, float volume, float pitch)`
+
+Play a sound event in the world with volume and pitch.
+
+```javascript
+var pos = c.getSubject().getPosition();
+
+c.getWorld().playSound("minecraft:entity.pig.ambient", pos.x, pos.y, pos.z, 1.0, 0.8);
+```
+
+### stopAllSounds
+
+`void stopAllSounds()`
+
+Stop all playing sound events for every player.
+
+```javascript
+c.getWorld().stopAllSounds();
+```
+
+### stopSound
+
+`void stopSound(String event)`
+
+Stop specific sound event for every player.
+
+```javascript
+c.getWorld().stopSound("minecraft:entity.pig.ambient");
+```
+
+### stopSound
+
+`void stopSound(String event, String category)`
+
+Stop specific sound event in given sound category for every player.
+
+For list of sound categories, type into chat /playsound minecraft:entity.pig.ambient, press space, and press Tab key. The list of sounds categories will be displayed.
+
+```javascript
+c.getWorld().stopSound("minecraft:entity.pig.ambient", "master");
+```
+
+### dropItemStack
+
+`IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)`
+
+Drop item stack at given XYZ position with no velocity applied.
+
+```javascript
+var item = mappet.createItem("minecraft:diamond_hoe");
+var pos = c.getSubject().getPosition();
+
+c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+```
+
+### dropItemStack
+
+`IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)`
+
+Drop an item stack at given XYZ position in this world with desired velocity.
+
+```javascript
+var item = mappet.createItem("minecraft:diamond_hoe");
+var pos = c.getSubject().getPosition();
+
+c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z, 0, 1, 0);
+```
+
+### explode
+
+`void explode(double x, double y, double z, float distance)`
+
+Make an explosion in this world at given coordinates, and distance that destroys blocks, damages entities but not places fire. See explode(IScriptEntity, double, double, double, float, boolean, boolean) for more thorough definition of arguments.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    c.getWorld().explode(pos.x, pos.y, pos.z, 10)
+}
+```
+
+### explode
+
+`void explode(double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)`
+
+Make an explosion in this world at given coordinates, and distance with options to place fire and destroy blocks. See explode(IScriptEntity, double, double, double, float, boolean, boolean) for more thorough definition of arguments.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    c.getWorld().explode(pos.x, pos.y, pos.z, 10, false, false)
+}
+```
+
+### explode
+
+`void explode(IScriptEntity exploder, double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)`
+
+Make an explosion in this world at given coordinates, distance, and entity that caused the explosion.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    c.getWorld().explode(s, pos.x, pos.y, pos.z, 10, false, false)
+}
+```
+
+Parameters:
+- exploder - Entity that causes explosion that won't receive damage from it.
+- x - X coordinate in the world at which explosion must be caused.
+- y - Y coordinate in the world at which explosion must be caused.
+- z - Z coordinate in the world at which explosion must be caused.
+- distance - Radius (in blocks of the explosion).
+- blazeGround - Whether fire blocks should be placed randomly on top of remaining blocks.
+- destroyTerrain - Whether blocks should be destroyed by the explosion.
+
+### rayTrace
+
+`IScriptRayTrace rayTrace(double x1, double y1, double z1, double x2, double y2, double z2)`
+
+Ray trace in this world, between two given points (including any entity intersection). Check IScriptRayTrace for an example.
+
+Parameters:
+- x1 - X coordinate of the first point.
+- y1 - Y coordinate of the first point.
+- z1 - Z coordinate of the first point.
+- x2 - X coordinate of the second point.
+- y2 - Y coordinate of the second point.
+- z2 - Z coordinate of the second point.
+
+### rayTraceBlock
+
+`IScriptRayTrace rayTraceBlock(double x1, double y1, double z1, double x2, double y2, double z2)`
+
+Ray trace in this world, between two given points (excluding entities). Check IScriptRayTrace for an example.
+
+Parameters:
+- x1 - X coordinate of the first point.
+- y1 - Y coordinate of the first point.
+- z1 - Z coordinate of the first point.
+- x2 - X coordinate of the second point.
+- y2 - Y coordinate of the second point.
+- z2 - Z coordinate of the second point.
+
+### isActive
+
+`boolean isActive(int x, int y, int z)`
+
+Return whether a button, plate or lever is active or not.
+
+```javascript
+c.getWorld().isActive(0, 4, 0);
+```
+
+### testForBlock
+
+`boolean testForBlock(int x, int y, int z, String blockId, int meta)`
+
+Test for a specific block and meta in a specific coordinates.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition()
+
+    if (c.getWorld().testForBlock(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z), "minecraft:light_weighted_pressure_plate", 1))
+    {
+        c.send("Prussure Plate is pressed.")
+    }
+}
+```
+
+### fill
+
+`void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2)`
+
+Fill a 3D area with a block.
+
+```javascript
+var coarse_dirt = mappet.createBlockState("minecraft:dirt", 1);
+
+c.getWorld().fill(coarse_dirt, -3, 100, -3, 3, 100, 3);
+```
+
+Parameters:
+- state - The block to fill the area with.
+- x1 - The first x coordinate.
+- y1 - The first y coordinate.
+- z1 - The first z coordinate.
+- x2 - The second x coordinate.
+- y2 - The second y coordinate.
+- z2 - The second z coordinate.
+
+### summonFallingBlock
+
+`IScriptEntity summonFallingBlock(double x, double y, double z, String blockId, int meta)`
+
+Summon a falling block with a specific block id and meta.
+
+```javascript
+c.getWorld().summonFallingBlock(0, 100, 0, "minecraft:dirt", 1);
+```
+
+Returns: The falling block entity.
+
+### setFallingBlock
+
+`IScriptEntity setFallingBlock(int x, int y, int z)`
+
+Transform a block to a falling block in specific coordinates.
+
+```javascript
+c.getWorld().setFallingBlock(0, 100, 0);
+```
+
+Returns: The falling block entity.
+
+### setTileEntity
+
+`void setTileEntity(int x, int y, int z, IScriptBlockState blockState, INBTCompound tileData)`
+
+Sets a tile entity.
+
+```javascript
+c.getWorld().setTileEntity(
+    530, 152, 546,
+    mappet.createBlockState("blockbuster:model", 0),
+    mappet.createCompound('{Morph:{Settings:{Hands:1b},Name:"blockbuster.fred"},id:"minecraft:blockbuster_model_tile_entity"}')
+);
+```
+
+Parameters:
+- x - X coordinate
+- y - Y coordinate
+- z - Z coordinate
+
+### fillTileEntities
+
+`void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData)`
+
+Fills a range with tile entities.
+
+```javascript
+c.getWorld().fillTileEntities(530, 152, 546, mappet.createBlockState("blockbuster:model", 0), mappet.createCompound('{Morph:{Settings:{Hands:1b},Name:"blockbuster.fred"},id:"minecraft:blockbuster_model_tile_entity"}'));
+```
+
+Parameters:
+- x1 - X coordinate
+- y1 - Y coordinate
+- z1 - Z coordinate
+- x2 - X coordinate
+- y2 - Y coordinate
+- z2 - Z coordinate
+
+### clone
+
+`void clone(int x1, int y1, int z1, int x2, int y2, int z2, int xNew, int yNew, int zNew)`
+
+Clones am area to another area.
+
+```javascript
+c.getWorld().clone(0, 100, 0, 3, 100, 3, 0, 101, 0);
+```
+
+Parameters:
+- x1 - The first x coordinate.
+- y1 - The first y coordinate.
+- z1 - The first z coordinate.
+- x2 - The second x coordinate.
+- y2 - The second y coordinate.
+- z2 - The second z coordinate.
+- xNew - The new x coordinate.
+- yNew - The new y coordinate.
+- zNew - The new z coordinate.
+
+### clone
+
+`void clone(int x, int y, int z, int xNew, int yNew, int zNew)`
+
+Clones the block to another coordinates.
+
+```javascript
+function main(c)
+{
+    c.getWorld().clone(0, 80, 0, 0, 83, 0)
+}
+```
+
+### getBlockStackWithTile
+
+`IScriptItemStack getBlockStackWithTile(int x, int y, int z)`
+
+Gets the block stack at given position, including tile entity data.
+
+```javascript
+var x= 0, y = 100, z = 0;
+var world = c.getWorld();
+var blockItemStack = world.getBlockStackWithTile(x, y, z);
+world.setBlock(mappet.createBlockState("minecraft:air", 0), x, y, z)
+world.dropItemStack(blockItemStack, x+0.5, y+0.5, z+0.5);
+```
+
+### createSchematic
+
+`MappetSchematic createSchematic()`
+
+Returns a new empty Schematic object.
+
+```javascript
+function main(c)
+{
+    var schematic = c.world.createSchematic();
+    schematic.loadFromWorld(0, 4, 0, 4, 8, 4).saveToFile("mySchematic").place(0, 4, 4).place(0, 4, 8);
+}
+```
+
+Returns: IMappetSchematic
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)`
+
+Display a world morph to all players around 64 blocks away from given point.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var morph = mappet.createMorph('{Name:"item"}');
+    var pos = s.getPosition();
+
+    c.getWorld().displayMorph(morph, 100, pos.x, pos.y + s.getHeight() + 0.5, pos.z);
+}
+```
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)`
+
+Display a world morph to all players at given point.
+
+```javascript
+var s = c.getSubject();
+var morph = mappet.createMorph('{Name:"item"}');
+var pos = s.getPosition();
+
+// This will display a diamond hoe morph on top of the
+// player's head (but it won't track player's movement)
+c.getWorld().displayMorph(morph, 100, pos.x, pos.y + s.getHeight() + 0.5, pos.z, 64);
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- range - How many blocks far away will this send to players around given point.
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)`
+
+Display a world morph to all players at given point with rotation.
+
+```javascript
+var s = c.getSubject();
+var morph = mappet.createMorph('{Name:"item"}');
+var pos = s.getPosition();
+
+// This will display a diamond hoe morph on top of the
+// player's head (but it won't track player's movement)
+// oriented at west
+c.getWorld().displayMorph(morph, 100, pos.x, pos.y + s.getHeight() + 0.5, pos.z, 90, 0);
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- yaw - Horizontal rotation in degrees.
+- pitch - Vertical rotation in degrees.
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)`
+
+Display a world morph to all players at given point with rotation some blocks away in this world.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var morph = mappet.createMorph('{Name:"item"}');
+    var pos = s.getPosition();
+
+    var yaw = s.getYaw()
+    var pitch = s.getPitch()
+
+    c.getWorld().displayMorph(morph, 100, pos.x, pos.y + s.getHeight() + 0.5, pos.z, yaw, pitch, 90);
+}
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- yaw - Horizontal rotation in degrees.
+- pitch - Vertical rotation in degrees.
+- range - How many blocks far away will this send to players around given point.
+
+### displayMorph
+
+`void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)`
+
+Display a world morph to all players at given point with rotation some blocks away in this world only to given player.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var morph = mappet.createMorph('{Name:"item"}');
+    var pos = s.getPosition();
+
+    var yaw = s.getYaw()
+    var pitch = s.getPitch()
+
+    c.getWorld().displayMorph(morph, 100, pos.x, pos.y + s.getHeight() + 0.5, pos.z, yaw, pitch, 90, s);
+}
+```
+
+Parameters:
+- morph - Morph that will be displayed (if null, then it won't send anything).
+- expiration - For how many ticks will this displayed morph exist on the client side.
+- yaw - Horizontal rotation in degrees.
+- pitch - Vertical rotation in degrees.
+- range - How many blocks far away will this send to players around given point.
+- player - The player that only should see the morph, or null for everyone.
+
+### shootBBGunProjectile
+
+`IScriptEntity shootBBGunProjectile(IScriptEntity shooter, double x, double y, double z, double yaw, double pitch, String gunPropsNbtString)`
+
+Shoots a gun projectile entity.
+
+```javascript
+var projectile = c.getWorld().shootBBGunProjectile(c.getSubject(), 547, 160, 497, 0, -90, '{Gun:{TickCommand:"particle heart ~ ~1 ~ 0.2 0.2 0.2 1",StoredAmmo:0,Ticking:1,Damage:1.0f,Projectile:{Meta:0b,Block:"minecraft:stone",Name:"block"},Gravity:0.0f}}')
+c.scheduleScript(20, function (c){
+    projectile.executeCommand("summon tnt ~ ~ ~")
+    projectile.remove()
+});
+```

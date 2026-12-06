@@ -1,0 +1,488 @@
+# Mappet rehberi: Zamanlama ve döngüler
+
+> MAPPET ULTIMATE WIKI içindeki "Zamanlama ve döngüler" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Birkaç tick sonra çalıştırma ve kendini yeniden zamanlayan döngüler. Sahne döngüsünün ayrıntılı anlatımı: [tick döngüsü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) ve [zaman çizelgesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt).
+
+## Bu paketteki tarifler
+
+- Gecikmeli çalıştırma: scheduleScript: Üç çağrı biçimi, tick hesabı, değerlerin taşınması
+- Döngü kurma: kendini yeniden zamanlama: Sayaçlı döngü, bitiş koşulu, iki yazım biçimi
+- Aç/kapa döngüsü ve jeton: Aynı tuşla başlatıp durdurma, çifte döngüyü engelleme
+- Bekleme süresi (cooldown): Son kullanım zamanını state'te tutma, kalan süreyi gösterme
+- Süreli etki ve geri alma: Etkiyi uygula, bitişi zamanla, kimlerin etkilendiğini işaretle
+- Nabız kontrolü: ölen döngüyü yeniden başlatma: Döngünün yaşadığını zaman damgasıyla izleme
+- Java Timer ile gerçek zamanlı döngü: java.util.Timer, ana iş parçacığına dönme, riskler
+
+---
+
+## Gecikmeli çalıştırma: scheduleScript
+
+Sayfa: rehberler/zamanlama/gecikmeli-calistirma.md
+
+`c.scheduleScript` bir fonksiyonu belirli tick sonra çalıştırır. 20 tick bir saniyedir.
+
+```javascript
+// 1) Fonksiyon adıyla: aynı scriptteki "geriAl" 40 tick sonra
+c.scheduleScript("geriAl", 40);
+
+// 2) İsimsiz fonksiyonla: değişkenler kapanışla taşınır
+c.scheduleScript(200, function (ctx)
+{
+    coz(ctx, hedefAdi);
+});
+
+// 3) Yalnızca süre: şu an çalışan fonksiyon yeniden çağrılır
+c.scheduleScript(1);
+
+// 4) Başka script: "kalkan" scriptindeki "kalkanTick"
+c.scheduleScript("kalkan", "kalkanTick", 1);
+```
+
+Hangisi ne zaman:
+
+- İsimsiz fonksiyon en rahat olanıdır: `oyuncu`, `tick`, `morph` gibi yerel değişkenleri doğrudan kullanır. Arşivdeki yeni scriptlerin çoğu bunu kullanır.
+- Fonksiyon adıyla çağrıda veri `c.setValue` ile taşınır. Script yeniden yüklense bile çalışır.
+- Yalnızca süre veren biçim `main` fonksiyonunu döngüye çevirir; elle mi yoksa döngüden mi çağrıldığını ayırt etmek gerekir. `AbyssalGlitchDalga.js` bunun için state'e `glitch_devam` bayrağı yazar.
+
+Değerlerin taşınması: zamanlama anında olay bağlamının kopyası alınır (Mappet kaynağında `context.copy()`). Yani `c.setValue` çağrısını `scheduleScript` çağrısından önce yapmalısın; sonra yazılan değer zamanlanan çağrıya ulaşmaz.
+
+```javascript
+c.setValue("blocksToRestore", blocks);
+c.setValue("currentRestoreY", minY);
+c.scheduleScript("restoreLayerStep", 40);   // değerler artık kopyada
+```
+
+Zamanlanan fonksiyonda `c.getSubject()` zamanlama anındaki varlıktır. Oyuncu arada çıktıysa nesne geçersiz olabilir; uzun gecikmelerde ismi sakla ve `c.getServer().getPlayer(ad)` ile yeniden bul:
+
+```javascript
+var ad = String(p.getName());
+
+c.scheduleScript(600, function (ctx)
+{
+    var o = ctx.getServer().getPlayer(ad);
+
+    if (o) o.send("§a30 saniye doldu.");
+});
+```
+
+Zamanlanmış çağrı iptal edilemez. İptal gerekiyorsa fonksiyonun başında bir bayrağa bak, bkz. aç/kapa döngüsü (bu dosyada).
+
+Kaynak scriptler: `sylox.js`, `bifrost.js`, `AbyssalGlitchDalga.js`, `nukleerpat.js`, `enerjikalkanibypolat.js`
+
+---
+
+## Döngü kurma: kendini yeniden zamanlama
+
+Sayfa: rehberler/zamanlama/dongu-kurma.md
+
+Mappet'te `while` ile bekleyen döngü yazılmaz; sunucuyu dondurur. Döngü, işini yapıp kendini bir sonraki tick'e yeniden zamanlayan fonksiyondur.
+
+Kapanışla (isimsiz fonksiyon) yazım:
+
+```javascript
+var SURE = 70;   // 3.5 saniye
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    dongu(c, p, 0);
+}
+
+function dongu(c, p, tick)
+{
+    if (tick >= SURE) { bitir(p); return; }   // yeniden zamanlamazsan döngü biter
+
+    efektCiz(c.getWorld(), p.getPosition(), tick);
+
+    c.scheduleScript(1, function (ctx)
+    {
+        dongu(ctx, p, tick + 1);
+    });
+}
+```
+
+Fonksiyon adı ve `setValue` ile yazım (`bifrost.js`):
+
+```javascript
+function main(c)
+{
+    c.setValue("bifrostTick", 0);
+    c.scheduleScript("loopBifrost", 1);
+}
+
+function loopBifrost(c)
+{
+    var p = c.getSubject();
+
+    if (p === null || !p.isPlayer()) return;
+
+    var tick = c.getValue("bifrostTick");
+
+    if (tick === null) tick = 0;
+    if (tick >= SURE) return;
+
+    efektCiz(p.getWorld(), p.getPosition(), tick);
+
+    c.setValue("bifrostTick", tick + 1);    // önce değer
+    c.scheduleScript("loopBifrost", 1);     // sonra zamanlama
+}
+```
+
+Her döngüde bulunması gerekenler:
+
+- Bitiş koşulu: süre doldu, oyuncu yok, bayrak kapandı. Koşul fonksiyonun en başında dursun.
+- Geçersiz subject kontrolü: oyuncu çıkınca döngü kendiliğinden bitsin.
+- Aralık: her tick gerekmiyorsa 2-4 tick'te bir çalış. `hologram2.js` ve `portalyeni.js` görüntüyü `FRAME_TICKS` aralığıyla yeniler ve görüntü süresini aralıktan 2 tick uzun verir; arada boşluk kalmaz.
+- Hata olursa durma: gövdeyi `try` içine al, `catch` içinde yeniden zamanlamadan çık.
+
+Adım listesiyle kısa animasyon da aynı kalıptır. `tepme.js` geri tepmeyi bir dizi açı farkıyla oynatır:
+
+```javascript
+var ADIMLAR = [-4, -2, 0.9, 0.7, 0.4];
+
+function adim(c, p, i)
+{
+    if (i >= ADIMLAR.length) return;
+
+    var rot = p.getRotations();   // x: pitch, y: gövde yaw, z: kafa yaw
+
+    p.setRotations(Math.max(-90, Math.min(90, rot.x + ADIMLAR[i])), rot.y, rot.z);
+
+    c.scheduleScript(1, function (ctx) { adim(ctx, p, i + 1); });
+}
+```
+
+Aynı anda çok sayıda döngü sunucuyu yorar. Her oyuncu için ayrı döngü yerine tek döngüde bütün etkilenenleri gezmek daha hafiftir (`knullarmy.js`, `zamantasi.js` içindeki `ensureLoop`).
+
+Kaynak scriptler: `bifrost.js`, `hologram2.js`, `pentagram.js`, `tepme.js`, `portalyeni.js`
+
+---
+
+## Aç/kapa döngüsü ve jeton
+
+Sayfa: rehberler/zamanlama/ac-kapa.md
+
+Sürekli çalışan güçlerde script ilk çalıştırmada açar, ikincide kapatır. Açık olup olmadığı oyuncunun state'inde durur; döngü her turda bu bayrağa bakar.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (st.getNumber("dodge_acik") === 1)
+    {
+        st.setNumber("dodge_acik", 0);
+        p.send("§cDodge: KAPALI");
+
+        return;
+    }
+
+    var jeton = Math.floor(Math.random() * 1000000000);
+
+    st.setNumber("dodge_acik", 1);
+    st.setNumber("dodge_jeton", jeton);
+    p.send("§aDodge: AÇIK");
+
+    dongu(c, p, jeton);
+}
+
+function dongu(c, p, jeton)
+{
+    var st = p.getStates();
+
+    if (st.getNumber("dodge_acik") !== 1) return;        // kapatıldı
+    if (st.getNumber("dodge_jeton") !== jeton) return;   // yeni döngü başladı
+
+    // ... her tick yapılacak iş
+
+    c.scheduleScript(1, function (ctx) { dongu(ctx, p, jeton); });
+}
+```
+
+Jeton neden gerekli: oyuncu hızlıca kapatıp açarsa eski döngünün son zamanlanmış çağrısı hâlâ yoldadır. Bayrak yeniden 1 olduğu için eski döngü de devam eder ve iki döngü birden çalışır. Her açılışta yeni rastgele jeton yazılır; eski döngü jetonunun değiştiğini görüp çıkar.
+
+Eklenebilecekler:
+
+- Ayrı `kapat` fonksiyonu: başka bir tuşa ya da tetikleyiciye bağlanır (`BasEgdir.js`, `ZorlaBakis.js`). Yalnızca bayrağı sıfırlar.
+- Kapanırken geri alma: değiştirdiğin her şeyi (morph, oyun modu, hız) açarken state'e kaydet, kapatırken geri yükle. `hologram2.js` önceki oyun modunu ve morph'u saklar.
+
+- Sunucu yeniden başlarsa state `1` kalır ama döngü ölmüştür. Oyuncu tuşa basınca script "kapattım" der; ikinci basışta açılır. Bunu önlemek için `player_login` tetikleyicisinde bayrağı sıfırla ya da nabız kontrolü (bu dosyada) kullan.
+
+Sahne iptali ve kilit olarak state kullanımı [iptal jetonu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında daha ayrıntılı.
+
+Kaynak scriptler: `denemeke.js`, `dashh.js`, `hologram2.js`, `gojo_skills.js`, `ZorlaBakis.js`, `BasEgdir.js`
+
+---
+
+## Bekleme süresi (cooldown)
+
+Sayfa: rehberler/zamanlama/bekleme-suresi.md
+
+Bir gücün art arda kullanılmasını engellemek için son kullanım zamanı oyuncunun state'ine yazılır.
+
+```javascript
+var BEKLEME_MS = 3000;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var simdi = Date.now();
+    var gecen = simdi - st.getNumber("dash_son");
+
+    if (gecen < BEKLEME_MS)
+    {
+        var kalan = Math.ceil((BEKLEME_MS - gecen) / 1000);
+
+        p.sendActionBar("§cŞarj oluyor: §e" + kalan + " sn");
+
+        return;
+    }
+
+    st.setNumber("dash_son", simdi);
+
+    // ... güç burada
+}
+```
+
+- `getNumber` kayıt yoksa 0 döner; ilk kullanımda `gecen` çok büyük çıkar ve güç çalışır. Ayrıca `has` kontrolü gerekmez.
+- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı (`codemankasilma.js`) gibi uzun süreler için doğru seçim.
+- Oyun içi süre istiyorsan `p.getWorld().getTotalTime()` kullan (tick sayar, sunucu duraklayınca durur).
+
+Zamanla azalan değer için sayaç döngüsü kurmaya gerek yok; geçen süreden hesapla. `darbeemilimi.js` biriken enerjiyi her 60 saniyede yüzde 10 sızdırır ama bunu yalnızca enerji kullanılacağı an hesaplar:
+
+```javascript
+var gecen = Date.now() - st.getNumber("darbe_zaman");
+var sizma = Math.floor(gecen / 60000);
+
+if (sizma > 0) enerji = enerji * Math.pow(0.9, sizma);
+```
+
+Eşyaya bağlı güçlerde oyunun kendi bekleme göstergesi de kullanılabilir ([IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt)):
+
+```javascript
+p.setCooldown(p.getMainItem(), 60);   // eşya ikonunda 3 saniyelik gri örtü
+```
+
+Bu yalnızca görseldir ve eşya türüne uygulanır; asıl kontrolü yine state ile yap.
+
+Kısa süreli tekrar kilidi (bir vuruş bir kez saysın) için tick sayacı yeter: `denemeke.js` döngüde `bekleme` sayısını 6'dan geriye sayar ve sıfır olmadan yeni vuruşu algılamaz.
+
+Kaynak scriptler: `atraindash.js`, `amasyalielleme.js`, `darbeemilimi.js`, `codemankasilma.js`, `KaranlikKollar.js`
+
+---
+
+## Süreli etki ve geri alma
+
+Sayfa: rehberler/zamanlama/sureli-etki.md
+
+Süreli güçlerde kalıp üç adımdır: etkiyi uygula, etkilenenleri işaretle, bitişi zamanla.
+
+```javascript
+var YARICAP = 20, SURE_SN = 10;
+
+function main(c)
+{
+    var kullanan = c.getSubject();
+
+    if (!kullanan || !kullanan.isPlayer()) return;
+
+    var cp = kullanan.getPosition();
+    var hepsi = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < hepsi.size(); i++)
+    {
+        var o = hepsi.get(i);
+
+        if (o.isSame(kullanan)) continue;
+
+        var op = o.getPosition();
+        var dx = op.x - cp.x, dy = op.y - cp.y, dz = op.z - cp.z;
+
+        if (dx * dx + dy * dy + dz * dz > YARICAP * YARICAP) continue;
+
+        o.lockPosition(op.x, op.y, op.z);
+        o.lockRotation(o.getYaw(), o.getPitch(), o.getYawHead());
+        o.getStates().setNumber("alan_freeze", 1);      // işaret
+    }
+
+    c.scheduleScript(SURE_SN * 20, function (ctx) { coz(ctx); });
+}
+
+function coz(c)
+{
+    var hepsi = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < hepsi.size(); i++)
+    {
+        var o = hepsi.get(i);
+
+        if (o.getStates().getNumber("alan_freeze") !== 1) continue;
+
+        o.unlockPosition();
+        o.unlockRotation();
+        o.getStates().setNumber("alan_freeze", 0);
+    }
+}
+```
+
+İşaret neden gerekli: bitişte "o an yakında olanları" çözmek yanlış olur; etkilenen uzaklaşmış, etkilenmeyen yaklaşmış olabilir. State işareti kimin geri alınacağını kesin söyler.
+
+Geri alınacak şey bir değerse eskisini sakla:
+
+```javascript
+st.setNumber("gm_onceki", o.getGameMode());
+o.setGameMode(3);
+
+// bitişte
+o.setGameMode(Math.floor(st.getNumber("gm_onceki")));
+```
+
+`lsloospine.js` ve `spectator-auto20s.js` hedefi süreyle izleyici moduna alıp eski moduna döndürür.
+
+Köşe durumları:
+
+- Oyuncu süre dolmadan çıkarsa geri alma ona uygulanmaz. `player_login` tetikleyicisinde işareti kontrol edip temizle (`codemandeath.js` hapis süresini girişte sürdürür).
+- Aynı güç süre dolmadan ikinci kez kullanılırsa iki bitiş zamanlanır ve ilki etkiyi erken kaldırır. Bitiş zamanını state'e yaz ve `coz` içinde "süre gerçekten doldu mu" diye bak, ya da jeton (bu dosyada) kullan.
+- Sunucu yeniden başlarsa zamanlanmış çağrılar kaybolur. Kalıcı etkiler (kilit, oyun modu) için sunucu açılışında çalışan bir temizlik scripti bulundur.
+
+Kaynak scriptler: `sylox.js`, `lsloospine.js`, `spectator-auto20s.js`, `GravitonCrush.js`, `thevoidalan.js`
+
+---
+
+## Nabız kontrolü: ölen döngüyü yeniden başlatma
+
+Sayfa: rehberler/zamanlama/nabiz-kontrolu.md
+
+Döngü bir hata, sunucu yeniden başlaması ya da menünün kapanması yüzünden ölebilir. Durum "oynuyor" kalır ama hiçbir şey ilerlemez. Çözüm: döngü her turda bir zaman damgası bıraksın; dışarıdan bakan kod damga eskiyse döngüyü yeniden başlatsın.
+
+```javascript
+var LOOP = 2;   // döngü aralığı (tick)
+
+function gnum(key)
+{
+    var v = mappet.get(key);
+
+    return (v === null || v === undefined) ? 0 : Number(v);
+}
+
+function ensureLoop(c, p, s)
+{
+    if (s.ph !== "play") return;
+
+    var name = String(p.getName());
+    var now = p.getWorld().getTotalTime();
+
+    // döngü 2 turdan uzun süredir damga bırakmadıysa ölmüştür
+    if (now - gnum("tt.beat." + name) > LOOP * 2)
+    {
+        c.setValue("ttName", name);
+        mappet.set("tt.beat." + name, now);
+        c.scheduleScript("tick", LOOP);
+    }
+}
+
+function tick(c)
+{
+    var p = oyuncuBul(c);
+
+    if (!p) return;
+
+    mappet.set("tt.beat." + String(p.getName()), p.getWorld().getTotalTime());
+
+    // ... oyunu bir adım ilerlet
+
+    c.scheduleScript("tick", LOOP);
+}
+```
+
+`ensureLoop` her tuş basışında (`handler`) ve menü her açıldığında (`main`) çağrılır. Döngü yaşıyorsa hiçbir şey yapmaz; öldüyse tek bir yenisini başlatır. Böylece hem ölü döngü dirilir hem çifte döngü oluşmaz.
+
+Ayrıntılar:
+
+- Damga `mappet.set` ile geçici bellekte tutulur, state'te değil. Sunucu yeniden başlayınca silinir ve döngü doğal olarak "ölü" görünür, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+- Zaman kaynağı `getTotalTime()` olmalı. `getTime()` gün döngüsüdür; `/time set` komutu onu geri alır ve karşılaştırmayı bozar.
+
+- Eşik döngü aralığının iki katı: bir turluk gecikme yanlış alarm vermesin.
+
+Aynı fikrin başka kullanımı: `rekaell.js` blok izi döngüsünün yaşayıp yaşamadığını `isLoopAlive` ile denetler ve ölmüşse yeniden kurar.
+
+Kaynak scriptler: `Tetris.js`, `atari.js`, `arcade.js`, `rekaell.js`, `zamantasi.js`
+
+---
+
+## Java Timer ile gerçek zamanlı döngü
+
+Sayfa: rehberler/zamanlama/java-timer.md
+
+`scheduleScript` tick ile sayar. Milisaniye hassasiyetiyle, sunucu tick'inden bağımsız çalışan sayaç için `java.util.Timer` kullanılabilir. Arşivde bu, menü açıkken mana yenileyen ve önizlemedeki karakteri döndüren döngülerde var.
+
+```javascript
+var LOOPS = {};   // oyuncu adı -> { timer }   (Unique açık olmalı)
+
+function baslat(c, ad)
+{
+    durdur(ad);
+
+    var Timer = Java.type("java.util.Timer");
+    var TimerTask = Java.type("java.util.TimerTask");
+    var timer = new Timer("ManaRegen-" + ad, true);    // true: arka plan iş parçacığı
+
+    LOOPS[ad] = { timer: timer };
+
+    timer.scheduleAtFixedRate(new TimerTask({
+        run: function ()
+        {
+            var server = c.getServer();
+
+            // Timer başka iş parçacığında çalışır: oyun nesnelerine dokunma!
+            server.getMinecraftServer().addScheduledTask(function ()
+            {
+                anaIsParcacigi(server, ad);
+            });
+        }
+    }), 1000, 1000);                                   // ilk gecikme, aralık (ms)
+}
+
+function anaIsParcacigi(server, ad)
+{
+    var p = server.getPlayer(ad);
+    var ctx = p ? p.getUIContext() : null;
+
+    if (!ctx || ctx.isClosed()) { durdur(ad); return; }
+
+    // ... manayı artır, etiketi güncelle
+    ctx.sendToPlayer();
+}
+
+function durdur(ad)
+{
+    var kayit = LOOPS[ad];
+
+    if (kayit) { try { kayit.timer.cancel(); } catch (e) {} delete LOOPS[ad]; }
+}
+```
+
+Kurallar:
+
+- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder.
+
+- Timer'ı mutlaka durdur: menü kapanınca, oyuncu çıkınca, yeniden başlatmadan önce. Durdurulmayan Timer sunucu kapanana kadar çalışır.
+- Kayıt tablosu (`LOOPS`) üst seviye değişkendir; scriptin ayar dosyasında Unique açık olmalı, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Ne zaman kullanma: tick hassasiyeti yetiyorsa `scheduleScript` her zaman daha güvenlidir; iş parçacığı sorunu yoktur ve sunucu kapanınca kendiliğinden biter. Arşivdeki `sdaw.js` mana döngüsü `scheduleScript("fn", 20)` ile de yazılabilir.
+
+Güvenlik yaması açısından `java.util.*` izinli sınıflardandır, ama `java.lang.Thread` engellidir; ayrıntı [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md) ve [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt) rehberinde.
+
+Kaynak scriptler: `sdaw.js`, `amasyalielleme.js`, `eldrixkilik.js`, `ellemeyin.js`

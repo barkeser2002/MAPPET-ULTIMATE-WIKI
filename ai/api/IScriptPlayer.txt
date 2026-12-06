@@ -1,0 +1,831 @@
+# IScriptPlayer
+
+> interface extends IScriptEntity · mchorse.mappet.api.scripts.user.entities. Mappet scripting API sınıfı, 62 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı IScriptEntity içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt
+
+Player entity interface.
+
+This interface represents a player entity.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isPlayer())
+    {
+        // Do something with the player...
+    }
+}
+```
+
+## Yöntemler
+
+### getMinecraftPlayer
+
+`EntityPlayerMP getMinecraftPlayer()`
+
+Get Minecraft player entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### getGameMode
+
+`int getGameMode()`
+
+Get player's game mode.
+
+```javascript
+// Assuming that c.getSubject() is a player
+var player = c.getSubject();
+var gamemode = player.getGameMode();
+
+if (gamemode === 0)
+{
+    player.send("You're in survival mode!");
+}
+```
+
+Returns: Player's game mode as an integer, 0 is survival, 1 is creative, 2 is adventure , and 3 is spectator.
+
+### setGameMode
+
+`void setGameMode(int gameMode)`
+
+Set player's game mode.
+
+```javascript
+// Assuming that c.getSubject() is a player
+var player = c.getSubject();
+var gamemode = c.getSubject().getGameMode();
+
+// When player exits the mining region, set their game mode back to adventure
+if (gamemode === 0 && !player.getStates().has("region.mining_factory"))
+{
+    player.setGameMode(2);
+}
+```
+
+Parameters:
+- gameMode - Player's game mode 0 is survival, 1 is creative, 2 is adventure , and 3 is spectator.
+
+### getInventory
+
+`IScriptInventory getInventory()`
+
+Get player's inventory.
+
+```javascript
+// Assuming that c.getSubject() is a player
+var inventory = c.getSubject().getInventory();
+var item = mappet.createItem("minecraft:diamond_sword");
+
+// This will change the first slot in the hotbar to a diamond sword
+inventory.setStack(0, item);
+```
+
+### getEnderChest
+
+`IScriptInventory getEnderChest()`
+
+Get player's ender chest inventory.
+
+```javascript
+// Assuming that c.getSubject() is a player
+var inventory = c.getSubject().getEnderChest();
+var item = mappet.createItem("minecraft:diamond_sword");
+
+// This will change the first slot in player's ender chest to a diamond sword
+inventory.setStack(0, item);
+```
+
+### executeCommand
+
+`void executeCommand(String command)`
+
+Executes a command as a player.
+
+```javascript
+function main(c)
+{
+    c.getSubject().executeCommand("/kill");
+}
+```
+
+### setSpawnPoint
+
+`void setSpawnPoint(double x, double y, double z)`
+
+Sets the player's spawn point.
+
+```javascript
+c.getSubject().setSpawnPoint(0, 0, 0);
+```
+
+### getSpawnPoint
+
+`ScriptVector getSpawnPoint()`
+
+Gets the player's spawn point.
+
+```javascript
+var spawnPoint = c.getSubject().getSpawnPoint();
+c.send("Spawn point: " + spawnPoint.x + ", " + spawnPoint.y + ", " + spawnPoint.z);
+```
+
+### isFlying
+
+`boolean isFlying()`
+
+Returns if the player is flying.
+
+```javascript
+function main(c) {
+    c.send("Is the player flying? " + c.getSubject().isFlying());
+}
+```
+
+### getWalkSpeed
+
+`float getWalkSpeed()`
+
+Returns if the walk speed of the player.
+
+```javascript
+function main(c) {
+    c.send("The walk speed of the player is: " + c.getSubject().getWalkSpeed());
+}
+```
+
+### setFlyingEnabled
+
+`void setFlyingEnabled(boolean enabled)`
+
+Allows the player to fly in whatever game mode they're in.
+
+```javascript
+c.getSubject().setFlyingEnabled(true);
+```
+
+Parameters:
+- enabled - Whether the player can fly or not.
+
+### getFlySpeed
+
+`float getFlySpeed()`
+
+Returns if the flight speed of the player.
+
+```javascript
+function main(c)
+{
+    c.send("The flight speed of the player is: " + c.getSubject().getFlySpeed());
+}
+```
+
+### setWalkSpeed
+
+`void setWalkSpeed(float speed)`
+
+Set the walk speed of the player.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setWalkSpeed(0.5);
+}
+```
+
+### setFlySpeed
+
+`void setFlySpeed(float speed)`
+
+Set the flight speed of the player.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setFlySpeed(0.5);
+}
+```
+
+### resetFlySpeed
+
+`void resetFlySpeed()`
+
+Reset the flight speed of the player.
+
+```javascript
+function main(c)
+{
+    c.getSubject().resetFlySpeed();
+}
+```
+
+### resetWalkSpeed
+
+`void resetWalkSpeed()`
+
+Reset the walking speed of the player.
+
+```javascript
+function main(c)
+{
+    c.getSubject().resetWalkSpeed();
+}
+```
+
+### getCooldown
+
+`float getCooldown(int inventorySlot)`
+
+Get cooldown of a particular inventory index of the player.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var cooldown = player.getCooldown(40); // tip: 40 is the offhand slot
+
+    c.send(The held item cooldown " + ((1 - cooldown) * 100) + " percent expired.");
+}
+```
+
+### getCooldown
+
+`float getCooldown(IScriptItemStack item)`
+
+Get cooldown of a particular inventory index of the player.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var item = mappet.createItem("minecraft:diamond_sword");
+    var cooldown = player.getCooldown(item);
+
+    c.send(The held item cooldown " + ((1 - cooldown) * 100) + " percent expired.");
+}
+```
+
+### setCooldown
+
+`void setCooldown(int inventorySlot, int ticks)`
+
+Set cooldown of a particular inventory index of the player.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+
+    player.setCooldown(player.getHotbarIndex(), 100); // tip: 40 is the offhand slot
+}
+```
+
+### setCooldown
+
+`void setCooldown(IScriptItemStack item, int ticks)`
+
+Set cooldown for given item.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var item = mappet.createItem("minecraft:diamond_sword");
+
+    player.setCooldown(item, 100);
+}
+```
+
+### resetCooldown
+
+`void resetCooldown(int inventorySlot)`
+
+Reset cooldown for given item.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+
+    player.resetCooldown(player.getMainItemInventoryIndex()); // tip: 40 is the offhand slot
+}
+```
+
+### resetCooldown
+
+`void resetCooldown(IScriptItemStack item)`
+
+Reset cooldown of a particular inventory index of the player.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+    var item = mappet.createItem("minecraft:diamond_sword");
+
+    player.resetCooldown(item);
+}
+```
+
+### getHotbarIndex
+
+`int getHotbarIndex()`
+
+Get the inventory index of main item. Useful for e.g. main hand's cooldown methods.
+
+```javascript
+function main(c)
+{
+    var player = c.getSubject();
+
+    player.setCooldown(player.getHotbarIndex(), 100); //tip: 40 is the offhand slot
+}
+```
+
+### setHotbarIndex
+
+`void setHotbarIndex(int slot)`
+
+Set forcefully player's current hotbar inventory index. Acceptable values are 0 - 8.
+
+### send
+
+`void send(String message)`
+
+Send a message to this player.
+
+```javascript
+// Assuming that c.getSubject() is a player
+c.send("I love all my players equally.");
+c.getSubject().send("...but between you and me, you're my favorite player ;)");
+```
+
+### sendRaw
+
+`void sendRaw(INBT message)`
+
+Send a message to this player using text component (like /tellraw command).
+
+```javascript
+var message = mappet.createCompound();
+
+message.setString("text", "This message displays an item...");
+message.setString("color", "gold");
+message.setNBT("hoverEvent",'{action:"show_item",value:"{id:\\"minecraft:diamond_hoe\\",Count:1b}"}');
+
+c.getSubject().sendRaw(message);
+```
+
+### getSkin
+
+`String getSkin()`
+
+Get player's skin.
+
+```javascript
+// Assuming that c.getSubject() is a player
+var player = c.getSubject();
+var morph = mappet.createMorph('{Name:"blockbuster.fred",Skin:"' + player.getSkin() + '",Pose:"dabbing"}');
+
+player.setMorph(morph);
+```
+
+Returns: Resource location in format of "minecraft:skins/..." (which can be used in morphs)
+
+### sendTitleDurations
+
+`void sendTitleDurations(int fadeIn, int idle, int fadeOut)`
+
+Send title and subtitle durations (in ticks, 20 ticks = 1 second). These must be sent before sending title or subtitle.
+
+BEWARE: these durations will stay the same until player logs out, so you may want to change them before every time you send title and subtitle.
+
+Default values are: fadeIn = 10 ticks, idle = 70 ticks, fadeOut = 20 ticks.
+
+```javascript
+var player = c.getSubject();
+
+player.sendTitleDurations(5, 10, 5);
+player.sendTitle("Quick!");
+player.sendSubtitle("Get into cover!");
+```
+
+Parameters:
+- fadeIn - How many ticks it will take for title and subtitle to appear.
+- idle - For how many ticks will title and subtitle stay after fading in.
+- fadeOut - How many ticks it will take for title and subtitle to disappear after idling.
+
+### sendTitle
+
+`void sendTitle(String title)`
+
+Send the title to this player that will be displayed in the middle of the screen.
+
+```javascript
+c.getSubject().sendTitle("Hello, world!");
+```
+
+### sendSubtitle
+
+`void sendSubtitle(String title)`
+
+Send the subtitle to this player that will be displayed in the middle of the screen. Title must be sent as well, using sendTitle(String), in order for subtitle to appear.
+
+```javascript
+c.getSubject().sendTitle("Hello,");
+c.getSubject().sendSubtitle("world!");
+```
+
+### sendActionBar
+
+`void sendActionBar(String title)`
+
+Send a message to this player that will be displayed in action bar. The duration of action bar line is 60 ticks (3 seconds).
+
+### setXp
+
+`void setXp(int level, int points)`
+
+Set experience level and amount of points for that level.
+
+```javascript
+// For more information of how levels work (i.e. how many points per
+// level to level up) see this table:
+// https://minecraft.fandom.com/wiki/Experience#Leveling_up
+
+// Set player's XP level to 17 and half of the bar (level 17 has
+// 42 points in total to level up)
+c.getSubject().setXp(17, 21);
+```
+
+Parameters:
+- level - Experience level.
+- points - Amount of experience points in that particular level.
+
+### addXp
+
+`void addXp(int points)`
+
+Add experience points to this player. Inputting more points than player's current level can contain will result into leveling up one or more times.
+
+```javascript
+// For more information of how levels work (i.e. how many points per
+// level to level up) see this table:
+// https://minecraft.fandom.com/wiki/Experience#Leveling_up
+
+// Add 1000 experience points
+c.getSubject().addXp(1000);
+```
+
+Parameters:
+- points - Amount of experience points to add to player.
+
+### getXpLevel
+
+`int getXpLevel()`
+
+Get player's current experience level.
+
+```javascript
+// For more information of how levels work (i.e. how many points per
+// level to level up) see this table:
+// https://minecraft.fandom.com/wiki/Experience#Leveling_up
+
+var s = c.getSubject();
+
+if (s.getXpLevel() < 50)
+{
+    var section = "§";
+
+    // Teleport the player out of the area
+    s.setPosition(10, 4, -15);
+    s.send("Come back when you're level" + section + "7 50" + section + "r!");
+}
+```
+
+### getXpPoints
+
+`int getXpPoints()`
+
+Get player's experience points in their current level.
+
+### setHunger
+
+`void setHunger(int value)`
+
+### getHunger
+
+`int getHunger()`
+
+### setSaturation
+
+`void setSaturation(float value)`
+
+### getSaturation
+
+`float getSaturation()`
+
+### playSound
+
+`void playSound(String event, double x, double y, double z)`
+
+Play a sound event only to this player.
+
+For all possible sound event IDs, please refer to either /playsound command, or script editor's sound picker.
+
+```javascript
+var player = c.getSubject();
+var pos = player.getPosition();
+
+player.playSound("minecraft:entity.pig.ambient", pos.x, pos.y, pos.z);
+```
+
+### playSound
+
+`void playSound(String event, String soundCategory, double x, double y, double z)`
+
+Play a sound event only to this player at specific sound channel.
+
+```javascript
+var player = c.getSubject();
+var pos = player.getPosition();
+
+player.playSound("minecraft:entity.pig.ambient", "voice", pos.x, pos.y, pos.z);
+```
+
+### playSound
+
+`void playSound(String event, String soundCategory, double x, double y, double z, float volume, float pitch)`
+
+Play a sound event only to this player with volume and pitch at specific channel.
+
+```javascript
+var player = c.getSubject();
+var pos = player.getPosition();
+
+player.playSound("minecraft:entity.pig.ambient", "voice", pos.x, pos.y, pos.z, 1.0, 0.8);
+```
+
+### playSound
+
+`void playSound(String event, double x, double y, double z, float volume, float pitch)`
+
+Play a sound event only to this player with volume and pitch.
+
+```javascript
+var player = c.getSubject();
+var pos = player.getPosition();
+
+player.playSound("minecraft:entity.pig.ambient", pos.x, pos.y, pos.z, 1.0, 0.8);
+```
+
+### stopAllSounds
+
+`void stopAllSounds()`
+
+Stop all playing sound events for this player.
+
+```javascript
+c.getWorld().stopAllSounds();
+```
+
+### stopSound
+
+`void stopSound(String event)`
+
+Stop specific sound event for this player.
+
+```javascript
+c.getWorld().stopSound("minecraft:entity.pig.ambient");
+```
+
+### stopSound
+
+`void stopSound(String event, String category)`
+
+Stop specific sound event in given sound category for this player.
+
+For list of sound categories, type into chat /playsound minecraft:entity.pig.ambient, press space, and press Tab key. The list of sounds categories will be displayed.
+
+```javascript
+c.getWorld().stopSound("minecraft:entity.pig.ambient", "master");
+```
+
+### playStaticSound
+
+`void playStaticSound(String event, float volume, float pitch)`
+
+Play a sound event to this player stationary.
+
+The difference between this method and playSound(String, double, double, double, float, float) is that if player will get teleported, the sound will continue playing.
+
+```javascript
+var player = c.getSubject();
+
+player.playStaticSound("minecraft:block.portal.ambient", 1.0, 0.8);
+
+c.scheduleScript(20, function (c)
+{
+    c.getSubject().setPosition(-15, 4, 561);
+});
+```
+
+### playStaticSound
+
+`void playStaticSound(String event, String soundCategory, float volume, float pitch)`
+
+Play a sound event to this player stationary at specific channel.
+
+The difference between this method and playSound(String, double, double, double, float, float) is that if player will get teleported, the sound will continue playing.
+
+```javascript
+var player = c.getSubject();
+
+player.playStaticSound("minecraft:block.portal.ambient", "voice", 1.0, 0.8);
+
+c.scheduleScript(20, function (c)
+{
+    c.getSubject().setPosition(-15, 4, 561);
+});
+```
+
+### getQuests
+
+`IMappetQuests getQuests()`
+
+Get entity's quests (if it has some, only players have quests).
+
+```javascript
+// Assuming that c.getSubject() is a player
+var quests = c.getSubject().getQuests();
+
+if (!quests.has("important_quest"))
+{
+    c.getSubject().send("I think you should complete the main quest chain before attempting side quests...");
+}
+```
+
+### openUI
+
+`void openUI(IMappetUIBuilder builder)`
+
+Open UI for this player.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var button = ui.button("Push me").id("button");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### openUI
+
+`boolean openUI(IMappetUIBuilder builder, boolean defaultData)`
+
+Open UI for this player with default data populated.
+
+By default, default data population is disabled, meaning that once the UI was opened, UI context's data will be empty. By enabling default data population, UI context's data gets filled with all component's default data.
+
+This is useful when you need to data to be present in the handler at start, so you wouldn't need to do extra checks.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.button("Push me").id("button");
+    var name = ui.textbox("John").id("name");
+    var lastname = ui.textbox("Smith").id("lastname");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    name.rx(0.5).ry(0.5, 25).wh(80, 20).anchor(0.5);
+    lastname.rx(0.5).ry(0.5, 50).wh(80, 20).anchor(0.5);
+
+    // Open the UI with default data populated
+    c.getSubject().openUI(ui, true);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    // If false was passed into openUI as second argument
+    // Then name or last name wouldn't be immediately populated
+    // as John Smith
+    c.send("Your name is: " + data.getString("name") + " " + data.getString("lastname"));
+
+}
+```
+
+### closeUI
+
+`void closeUI()`
+
+Close the user interface.
+
+You can use this method to close any GUI that player has opened, inventory, chests, command block menu, Mappet dashboard, etc. However, Mappet won't close the in-game pause menu (to avoid potential griefing).
+
+### getUIContext
+
+`IMappetUIContext getUIContext()`
+
+Get the UI context of currently opened user UI. See IMappetUIContext for code examples.
+
+### getFactions
+
+`Set<String> getFactions()`
+
+Returns the faction of the npc as a string
+
+```javascript
+for each (var faction in c.getSubject().getFactions()){
+   c.send(faction)
+}
+```
+
+### setupHUD
+
+`boolean setupHUD(String id)`
+
+Setup (initiate) an HUD scene for this player.
+
+Parameters:
+- id - HUD scene's ID/filename.
+
+### changeHUDMorph
+
+`void changeHUDMorph(String id, int index, AbstractMorph morph)`
+
+Change a morph in a HUD scene at given index with given morph.
+
+Parameters:
+- id - HUD scene's ID/filename.
+- index - Index of the morph in the scene that should be changed (0 is the first, and so on).
+
+### closeAllHUD
+
+`void closeAllHUD()`
+
+Close all HUD scenes.
+
+### closeHUD
+
+`void closeHUD(String id)`
+
+Close specific HUD scene for this player.
+
+Parameters:
+- id - HUD scene's ID/filename.
+
+### getDisplayedHUDs
+
+`INBTCompound getDisplayedHUDs()`
+
+Get all HUD scenes (including global HUDs) that are currently displayed for this player.
+
+```javascript
+var player = c.getSubject();
+var huds = player.getDisplayedHUDs();
+print(huds);
+```
+
+### getGlobalDisplayedHUDs
+
+`INBTCompound getGlobalDisplayedHUDs()`
+
+Get all global HUD scenes that are currently saved on player and displayed for him and other players.
+
+```javascript
+var player = c.getSubject();
+var huds = player.getGlobalDisplayedHUDs();
+print(huds);
+```
+
+### playScene
+
+`void playScene(String sceneName)`
+
+Plays an Aperture scene for this player.
+
+```javascript
+c.getSubject().playScene("scene_name");
+```
+
+Parameters:
+- sceneName - Scene's ID.
+
+### stopScene
+
+`void stopScene()`
+
+Plays Aperture scenes for this player.
+
+```javascript
+c.getSubject().stopScene();
+```

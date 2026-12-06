@@ -1,0 +1,487 @@
+# Mappet rehberi: NPC yönetimi
+
+> MAPPET ULTIMATE WIKI içindeki "NPC yönetimi" konusunun bütün tarifleri tek dosyada (5 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Mappet NPC'lerini scriptle üretme ve yönetme. API: [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt). Saldırana karşı NPC çağırmanın başka bir anlatımı: [savunmacı çağrı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
+
+## Bu paketteki tarifler
+
+- NPC çağırma ve kaldırma: spawnNpc, şablon ve durum, ad ve can, güvenli doğma noktası, ömür
+- NPC davranışını ayarlama: Hedef, takip, devriye, bakış, hız, hasar ve ölümsüzlük ayarları
+- Koruma NPC'lerini sohbetten yönetme: Bırak ve koru komutları, yakındaki korumaları bulma, ortak bayrak
+- Ordu yönetimi: birliği kaydetme ve emir verme: Kimlik listesi, diziliş, emir kipleri, eksilenleri ayıklama, tek döngü
+- Süreli illüzyon: kendini kopyalayan NPC: Oyuncunun kopyasını bırakma, NPC'nin kendi sayacıyla silinmesi
+
+---
+
+## NPC çağırma ve kaldırma
+
+Sayfa: rehberler/npc/npc-cagirma.md
+
+NPC, Mappet panosunda hazırlanmış bir şablondan üretilir. Script şablonun adını ve konumu verir:
+
+```javascript
+var npc = world.spawnNpc("asker", x, y, z);               // "default" durumuyla
+var npc2 = world.spawnNpc("asker", "ofkeli", x, y, z);    // belirli durumla
+
+if (!npc) { p.send("§cNPC şablonu bulunamadı: asker"); return; }
+```
+
+Şablon yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
+
+Üretilen NPC'nin özellikleri hemen değiştirilebilir:
+
+```javascript
+npc.setName("Muhafız");
+npc.setMaxHp(60);
+npc.setHp(60);
+npc.setRotations(0, p.getYaw(), p.getYaw());
+npc.setMainItem(mappet.createItem("minecraft:iron_sword"));
+npc.setMorph(mappet.createMorph('{Skin:"muhafiz",Name:"blockbuster.player"}'));
+```
+
+Güvenli doğma noktası (`npcherobrinewhitegoku.js`): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
+
+```javascript
+function zemin(world, nokta, yukseklik)
+{
+    var x = Math.floor(nokta.x), z = Math.floor(nokta.z), taban = Math.floor(nokta.y);
+    var kaymalar = [0, 1, -1, 2, -2];
+
+    for (var i = 0; i < kaymalar.length; i++)
+    {
+        if (Math.abs(kaymalar[i]) > yukseklik) continue;
+
+        var y = taban + kaymalar[i];
+
+        if (y < 1 || y > 254) continue;
+
+        var alt = world.getBlock(x, y - 1, z);
+        var a = world.getBlock(x, y, z), b = world.getBlock(x, y + 1, z);
+
+        if (alt && alt.isOpaque() && a && a.isAir() && b && b.isAir()) return { x: x + 0.5, y: y, z: z + 0.5 };
+    }
+
+    return null;
+}
+```
+
+Birden çok NPC üretirken ya hep ya hiç davran: biri üretilemezse o ana kadar üretilenleri kaldır.
+
+```javascript
+var uretilen = [];
+
+try
+{
+    for (var n = 0; n < noktalar.length; n++)
+    {
+        var npc = world.spawnNpc(SABLON, noktalar[n].x, noktalar[n].y, noktalar[n].z);
+
+        if (!npc) throw new Error("NPC şablonu bulunamadı: " + SABLON);
+
+        uretilen.push(npc);
+    }
+}
+catch (hata)
+{
+    for (var k = 0; k < uretilen.length; k++) uretilen[k].remove();
+
+    p.send("§cBirlik çağrılamadı. " + hata);
+}
+```
+
+Kaldırma: `npc.remove()` iz bırakmadan siler, `npc.kill()` ölüm animasyonu ve ganimetle öldürür.
+
+Sonradan bulmak için NPC'nin kimliğini sakla (`npc.getUniqueId()`); ad ile aramak aynı adlı başka NPC'leri de getirir, bkz. [seçici ile bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Dikkat edilecekler:
+
+- Her çağrıya üst sınır koy (`knullarmy.js` kişi başı 40 asker sınırı ve 10 dakikalık ömür kullanır). Sınırsız çağırma sunucuyu kilitler.
+- Yöneticiler için acil temizlik yolu bırak. Scriptin başına yorum olarak yaz: `/kill @e[tag=...]` ya da bir "dağıt" işlevi.
+- NPC'ler dünyayla birlikte kaydedilir. Script yeniden yüklense de dururlar; sahibi çıkan NPC'leri ne yapacağına karar ver (beklet, kaldır).
+- Yüklü olmayan bölgeye NPC üretilemez; noktayı oyuncunun yakınında seç.
+
+Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+
+---
+
+## NPC davranışını ayarlama
+
+Sayfa: rehberler/npc/npc-davranis.md
+
+NPC'nin panodaki ayarlarının çoğu scriptten de değiştirilir. En çok kullanılanlar:
+
+```javascript
+npc.setAIEnabled(true);          // yapay zekâyı aç ya da kapat
+npc.setWander(false);            // boşta dolaşmasın
+npc.setLookAtPlayer(false);      // oyunculara dönüp bakmasın
+npc.setLookAround(false);        // etrafa bakınmasın
+npc.canPickUpLoot(false);        // yerden eşya toplamasın
+npc.setNpcSpeed(1.2);            // yürüme hızı
+npc.setDamage(8);                // vuruş hasarı
+npc.setPathDistance(32);         // hedefi ne kadar uzaktan izlesin
+npc.setKillable(true);           // öldürülebilir
+npc.setInvincible(false);        // hasar alır
+```
+
+Saldırı ve takip:
+
+```javascript
+npc.setTarget(dusman);           // bu varlığa saldır
+npc.setTarget(null);             // saldırıyı bırak
+npc.follow("OyuncuAdi");         // bu oyuncuyu takip et ("@r" rastgele oyuncu)
+npc.follow("");                  // takibi bırak
+```
+
+Devriye: NPC verilen noktalar arasında yürür.
+
+```javascript
+npc.clearEntityPatrols();
+npc.addEntityPatrol(100, 64, 200, 1.0, true, "");
+npc.addEntityPatrol(110, 64, 200, 1.0, true, "");
+npc.addEntityPatrol(110, 64, 210, 1.0, true, "");
+```
+
+Değerler: konum, hız, noktalar bitince başa dönsün mü, noktaya varınca çalışacak komut (boş bırakılabilir).
+
+Durum değiştirme: şablonda birden çok durum tanımlıysa (sakin, öfkeli) script aralarında geçiş yapar. Durum, NPC'nin bütün ayar takımıdır: morph, hız, hasar, hizip.
+
+```javascript
+npc.setNpcState("ofkeli");
+```
+
+Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. `npcherobrinewhitegoku.js` oyunun yol bulucusuna erişir:
+
+```javascript
+function yolBulucu(npc)
+{
+    var e = npc.getMappetNpc();
+
+    return typeof e.getNavigator === "function" ? e.getNavigator() : e.func_70661_as();
+}
+
+function yuru(npc, nokta, hiz)
+{
+    var yol = yolBulucu(npc);
+
+    return typeof yol.tryMoveToXYZ === "function"
+        ? yol.tryMoveToXYZ(nokta.x, nokta.y, nokta.z, hiz)
+        : yol.func_75492_a(nokta.x, nokta.y, nokta.z, hiz);
+}
+
+function dur(npc)
+{
+    var yol = yolBulucu(npc);
+
+    if (typeof yol.clearPath === "function") yol.clearPath();
+    else yol.func_75499_g();
+}
+```
+
+İki ad birden denenmesinin nedeni: sunucuda yöntemler karışık adlarıyla (`func_...`) bulunur, geliştirme ortamında okunur adlarıyla. Ayrıntı [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt) sayfasında. Yol bulucuya gerek kalmadan kısa mesafe taşıma için `npc.moveTo("quad_out", 30, x, y, z, true)` da kullanılabilir.
+
+Düşman seçimi: kime saldırılacağına script karar veriyorsa bir süzgeç yaz. `npcherobrinewhitegoku.js` şunları düşman sayar: düşman mob listesindeki varlıklar, ayarda adı geçen NPC şablonları ve hedefi bir oyuncu ya da birlikten biri olan her canlı. Oyuncular ve kendi birliği hiçbir zaman düşman değildir.
+
+```javascript
+function dusmanMi(e, birlikKimlikleri)
+{
+    if (!e || e.isPlayer() || !e.isLivingBase() || e.getHp() <= 0) return false;
+
+    var hedef = e.getTarget();
+
+    if (!hedef) return false;
+    if (hedef.isPlayer()) return true;
+
+    return birlikKimlikleri.indexOf(String(hedef.getUniqueId())) >= 0;
+}
+```
+
+Dikkat edilecekler:
+
+- `setTarget` yalnızca hedefi verir; NPC'nin saldırabilmesi için şablonunda hasarı ve saldırı ayarları olmalı.
+- `follow` ad ya da seçici alır, varlık nesnesi almaz.
+
+- Yapay zekâ kapalıyken (`setAIEnabled(false)`) NPC ne yürür ne döner; sahne süsü olarak sabit durması için kullanılır.
+- Ayarları üretimden hemen sonra, tek seferde yap. Her tick yeniden yazmak NPC'nin durum paketini yakındaki herkese yeniden gönderir.
+
+Kaynak scriptler: `birak.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+
+---
+
+## Koruma NPC'lerini sohbetten yönetme
+
+Sayfa: rehberler/npc/koruma-komutlari.md
+
+Koruma düzeni iki scriptten oluşur: biri sürekli çalışıp korunan oyuncuya saldıranlara karşılık verir, diğeri sohbet komutlarıyla bu davranışı açıp kapatır. İkisi ortak bir bayrak üzerinden anlaşır.
+
+Komut scripti (`player_chat` tetikleyicisi):
+
+```javascript
+var KORUMA_ADI = "Muhafız";       // koruma NPC'lerinin görünen adı
+var YARICAP = 60;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var msg = String(c.getValue("message") || "").trim().toLowerCase();
+
+    if (msg !== ".bırak" && msg !== ".birak" && msg !== ".koru") return;
+
+    c.cancel();
+
+    if (msg === ".koru")
+    {
+        mappet.set("koruma_aktif", true);
+        p.send("§aKoruma modu açık.");
+        return;
+    }
+
+    mappet.set("koruma_aktif", false);
+
+    var liste = korumalar(c, p);
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        liste[i].setTarget(null);
+        liste[i].clearEntityPatrols();
+        liste[i].follow(p.getName());
+    }
+
+    p.send("§a" + liste.length + " koruma saldırıyı bıraktı ve seni takip ediyor.");
+}
+```
+
+Yakındaki korumaları bulma: çevreyi tara, NPC olanları ve adı tutanları al.
+
+```javascript
+function korumalar(c, p)
+{
+    var pos = p.getPosition();
+    var hepsi = c.getWorld().getEntities(pos.x, pos.y, pos.z, YARICAP);
+    var sonuc = [];
+
+    for (var i = 0; i < hepsi.length; i++)
+    {
+        var e = hepsi[i];
+
+        if (e && e.isNpc() && e.getName() === KORUMA_ADI) sonuc.push(e);
+    }
+
+    return sonuc;
+}
+```
+
+Ada göre seçmek basittir ama aynı adlı başka NPC'leri de yakalar. Daha sağlam yol şablon kimliğine bakmaktır (`e.getNpcId() === "muhafiz"`) ya da üretirken kimlikleri saklamaktır, bkz. ordu yönetimi (bu dosyada).
+
+Koruma scripti her turda bayrağa bakar:
+
+```javascript
+if (mappet.get("koruma_aktif") === false) return;      // "bırak" denmiş, saldırma
+```
+
+Bayrak [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) durur; sunucu yeniden başlayınca silinir ve koruma varsayılan haline (açık) döner. Kalıcı olması gerekiyorsa sunucu state'ine yaz.
+
+Dikkat edilecekler:
+
+- Kaynak script komut olmayan mesajları da iptal ediyor; yukarıdaki sürüm önce komutu tanır, sonra iptal eder, bkz. [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+- Komutu yalnızca korunan oyuncu verebilmeli. Başa bir ad ya da yetki kontrolü ekle, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+- Bayrak sunucu genelidir: bir oyuncunun "bırak" demesi herkesin korumasını durdurur. Kişiye özel olması için anahtara oyuncunun adını ekle (`"koruma_aktif." + ad`).
+
+Kaynak scriptler: `birak.js`
+
+---
+
+## Ordu yönetimi: birliği kaydetme ve emir verme
+
+Sayfa: rehberler/npc/ordu-yonetimi.md
+
+Bir oyuncuya bağlı NPC birliği yönetmenin temeli kayıttır: birlik, oyuncunun state'inde tek bir JSON nesnesi olarak durur.
+
+```javascript
+var ANAHTAR = "birlik";
+
+function birlikOku(p)
+{
+    var ham = String(p.getStates().getString(ANAHTAR));
+
+    if (ham) return JSON.parse(ham);
+
+    return { units: [], mode: "follow", dim: 0, anchor: null, target: "" };
+}
+
+function birlikYaz(p, veri)
+{
+    p.getStates().setString(ANAHTAR, JSON.stringify(veri));
+}
+```
+
+`units` her asker için kimlik tutar (`{ id: "..." }`), `mode` emir kipidir (takip, bekle, saldır), `target` saldırılacak varlığın kimliği, `anchor` beklenecek nokta, `dim` birliğin bulunduğu boyuttur.
+
+Diziliş: askerler sahibin arkasında ikişerli sıralanır. Konum, sahibin yönüne göre döndürülür:
+
+```javascript
+function dizilis(p, yaw, sira)
+{
+    var yan = sira % 2 === 0 ? -0.9 : 0.9;
+    var arka = -2.2 - Math.floor(sira / 2) * 1.6;
+
+    return {
+        x: p.x + Math.cos(yaw) * yan - Math.sin(yaw) * arka,
+        y: p.y,
+        z: p.z + Math.sin(yaw) * yan + Math.cos(yaw) * arka
+    };
+}
+```
+
+Çağırma sırasında her diziliş noktası için güvenli zemin aranır; dört asker için dört nokta bulunamazsa hiçbiri çağrılmaz ve oyuncuya "arkanda düz ve boş yer bırak" denir, bkz. NPC çağırma (bu dosyada).
+
+Tek döngü: bütün birliği sahibi başına bir döngü yönetir. Döngü her turda kaydı okur, her askeri kimliğinden bulur, bulunamayanı listeden düşer ve kipe göre davranır.
+
+```javascript
+function tur(event, ad)
+{
+    var server = event.getServer();
+    var sahip = server.getPlayer(ad);
+
+    if (!sahip) { mappet.set("birlik_dongu." + ad, false); return; }
+
+    var veri = birlikOku(sahip);
+    var onceki = JSON.stringify(veri);
+    var kalan = [];
+
+    for (var i = 0; i < veri.units.length; i++)
+    {
+        var npc = server.getEntity(veri.units[i].id);
+
+        if (!npc || npc.getHp() <= 0) continue;         // öldü ya da kayboldu: listeden düş
+
+        kalan.push(veri.units[i]);
+        emirUygula(server, sahip, npc, veri, kalan.length - 1);
+    }
+
+    veri.units = kalan;
+
+    if (JSON.stringify(veri) !== onceki) birlikYaz(sahip, veri);
+
+    if (kalan.length === 0) { mappet.set("birlik_dongu." + ad, false); return; }
+
+    event.scheduleScript(5, function (e) { tur(e, ad); });
+}
+```
+
+Kayıt yalnızca değiştiyse yazılır (`JSON.stringify` karşılaştırması); her turda state'e yazmak gereksiz yük olur.
+
+Döngünün tek olması `mappet.set("birlik_dongu." + ad, true)` bayrağıyla sağlanır: bayrak doluysa yeni döngü başlatılmaz. Bayrak [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) durduğu için sunucu yeniden başlayınca kendiliğinden silinir ve oyuncunun ilk kullanımında döngü yeniden kurulur; askerler dünyada, kayıt state'te durmaya devam eder.
+
+Emir uygulama:
+
+```javascript
+function emirUygula(server, sahip, npc, veri, sira)
+{
+    if (veri.mode === "attack")
+    {
+        var hedef = server.getEntity(veri.target);
+
+        if (hedef && hedef.getHp() > 0) { npc.setTarget(hedef); return; }
+
+        veri.mode = "follow";                 // hedef öldü: takibe dön
+        veri.target = "";
+    }
+
+    if (veri.mode === "hold") { yuru(npc, veri.anchor, 1.0); return; }
+
+    var yaw = sahip.getYaw() * Math.PI / 180;
+
+    yuru(npc, dizilis(sahip.getPosition(), yaw, sira), 1.2);
+}
+```
+
+`yuru` işlevi NPC davranışı (bu dosyada) sayfasında. Hedef gösterme, sahibin baktığı varlığı alır ([bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)) ve kimliğini kayda yazar; emir kipi "saldır" olur.
+
+Emirler bir menüden ya da tuşla verilir. Menü yalnızca kaydı değiştirir (`veri.mode = "hold"`), döngü bir sonraki turda yeni emri uygular. Arayüz ile davranışı bu şekilde ayırmak ikisini de sade tutar, bkz. [panel iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt).
+
+Dikkat edilecekler:
+
+- Sahip başka boyuta geçtiyse ya da öldüyse askerleri beklet; boyutlar arası yol bulma yoktur. Script sahibin boyutunu kayıttaki `dim` ile karşılaştırır.
+- Yüklü olmayan bölgedeki asker `getEntity` ile bulunamaz ama ölmemiştir. Hemen listeden düşmek yerine birkaç tur bekleyebilirsin; script, son bilinen konumun yüklü olup olmadığına bakar.
+- Dağıtma işlevi yaz: listedeki her kimliği bul, `remove()` çağır, kaydı boşalt.
+- Büyük ordularda (`knullarmy.js`, 40 asker) döngü aralığını uzat ve her turda askerlerin yalnızca bir kısmını işle.
+
+Kaynak scriptler: `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+
+---
+
+## Süreli illüzyon: kendini kopyalayan NPC
+
+Sayfa: rehberler/npc/illuzyon.md
+
+İllüzyon gücü oyuncunun olduğu yere, onun görünüşünü taşıyan bir NPC bırakır. NPC bir süre sonra kendiliğinden kaybolur.
+
+Kopyayı üretme:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var npc = c.getWorld().spawnNpc("illusion", "default", pos.x, pos.y, pos.z);
+
+    if (!npc) { p.send("§c'illusion' adlı NPC şablonu yok."); return; }
+
+    var morph = p.getMorph();
+
+    if (morph != null) npc.setMorph(morph);
+
+    npc.setRotations(p.getPitch(), p.getYaw(), p.getYawHead());
+    npc.setHp(p.getHp());
+    npc.setMainItem(p.getMainItem());
+}
+```
+
+Morph, bakış yönü, can ve eldeki eşya kopyalanınca illüzyon ilk bakışta gerçeğinden ayırt edilemez.
+
+Süreyi NPC'nin kendisi sayar. Şablonun "her tick" tetikleyicisine küçük bir script bağlanır; bu scriptte özne NPC'dir:
+
+```javascript
+// lokiiluzyontick: NPC şablonunun tick tetikleyicisine bağlı
+function main(c)
+{
+    var n = c.getSubject();
+    var s = n.getStates();
+
+    s.add("t", 1);
+
+    if (s.getNumber("t") >= 200) n.remove();      // 200 tick = 10 saniye
+}
+```
+
+Bu kalıbın üstünlüğü: sayaç NPC'nin kendi state'inde durur. Üreten script yeniden yüklense, oyuncu çıksa, sunucu yeniden başlasa bile NPC kaldığı yerden saymaya devam eder ve arkada unutulmuş illüzyon kalmaz. Aynı işi üreten scriptten `scheduleScript` ile yapmak daha kısa görünür, ama zamanlama kaybolursa NPC sonsuza kadar kalır.
+
+İllüzyonu inandırıcı yapma:
+
+- Şablonda yapay zekâyı aç, boşta dolaşmayı kapat; vurulunca tepki verir ama rastgele gezinmez.
+
+- Oyuncuyu aynı anda başka yere al: kısa süreli görünmezlik ([iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt)) ya da ileri atılma ([atılma ve fırlatma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt)).
+- İllüzyon vurulunca parçacıkla dağılsın: şablonun "hasar aldı" tetikleyicisine `n.remove()` ve duman parçacığı çıkaran bir script bağla.
+
+Birden çok kopya için üretimi döngüye al ve her kopyayı oyuncunun çevresinde bir daireye yerleştir:
+
+```javascript
+for (var i = 0; i < 4; i++)
+{
+    var a = i / 4 * Math.PI * 2;
+
+    c.getWorld().spawnNpc("illusion", "default", pos.x + Math.cos(a) * 2, pos.y, pos.z + Math.sin(a) * 2);
+}
+```
+
+Dikkat edilecekler:
+
+- `"illusion"` şablonu panoda önceden oluşturulmuş olmalı. Scriptin başına bunu not olarak yaz.
+- Morph'u olmayan oyuncuda kopya şablonun kendi görünüşüyle çıkar. Oyuncu modelini skin'iyle üretmek için bkz. [başkasının morph'u](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt).
+- Güce bekleme süresi koy; her kullanım kalıcı bir varlık üretir, bkz. [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `lokiiluzyon.js`, `lokiiluzyontick.js`, `raxxaniluzyon.js`

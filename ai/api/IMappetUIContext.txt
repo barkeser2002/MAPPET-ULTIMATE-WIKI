@@ -1,0 +1,216 @@
+# IMappetUIContext
+
+> interface · mchorse.mappet.api.scripts.user.mappet. Mappet scripting API sınıfı, 7 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents an UI context, which is an object that stores UI data when player has opened custom GUI made with IMappetUIBuilder.
+
+It's usually available after the UI has been sent using IScriptPlayer.openUI(IMappetUIBuilder) in the handler function.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.button("Push me").id("button");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    // Do something with UI context...
+}
+```
+
+## Yöntemler
+
+### getData
+
+`INBTCompound getData()`
+
+Get the NBT compound of the UI data.
+
+This data is formed by the UI components that have ID. The data will be populated only when the UI elements will actually change their values. Until then this data will be empty.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var name = ui.textbox().id("name");
+    var lastname = ui.textbox().id("lastname");
+
+    // Place two text fields in the middle of the screen
+    name.rxy(0.5, 0.5).wh(140, 20).anchor(0.5);
+    lastname.rx(0.5).ry(0.5, 25).wh(140, 20).anchor(0.5);
+
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    // If the user will input first in the name text box, the data
+    // will be just {name:"John"}. If the user will input first
+    // the lastname, then the data will be {lastname:"Appleseed"}.
+    // Once both fields will be edited, you'll get:
+    // {name:"John",lastname:"Appleseed"}
+    c.send(uiContext.getData().stringify());
+}
+```
+
+### isClosed
+
+`boolean isClosed()`
+
+Returns whether the UI was just closed.
+
+The return value is true only when the user closed the screen, and the UI context is about to get cleared from the player.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.button("Push me").id("button");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    // Check if the user closed the screen
+    if (uiContext.isClosed())
+    {
+        // Do something with the data
+        c.getSubject().send("Welcome back to the world!");
+    }
+}
+```
+
+### getLast
+
+`String getLast()`
+
+Get the ID of last edited UI component.
+
+If there were multiple UI elements were changed (see UIComponent.updateDelay(int)), then only the last one will be provided.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var title = ui.label("...").id("title");
+    var name = ui.textbox().id("name");
+    var lastname = ui.textbox().id("lastname");
+
+    // Place two text fields in the middle of the screen
+    name.rxy(0.5, 0.5).wh(140, 20).anchor(0.5);
+    lastname.rx(0.5).ry(0.5, 25).wh(140, 20).anchor(0.5);
+    title.rx(0.5).y(20).wh(140, 20).anchorX(0.5);
+    title.labelAnchor(0.5, 0.5);
+
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var last = uiContext.getLast();
+
+    // Depending on the last value, update the title accordingly
+    if (last === "name")
+    {
+        uiContext.get("title").label("Name: " + uiContext.getData().getString("name"));
+    }
+    else if (last === "lastname")
+    {
+        uiContext.get("title").label("Last name: " + uiContext.getData().getString("lastname"));
+    }
+}
+```
+
+### getHotkey
+
+`String getHotkey()`
+
+Get the ID of the last pressed hot key.
+
+If no keybind was pressed, it will be an empty string (""). See UIComponent.keybind(int, String, String, boolean, boolean, boolean) method for an example.
+
+### getContext
+
+`String getContext()`
+
+Get the ID of the last context menu item.
+
+If no context menu was activated, it will be an empty string (""). See UIComponent.context(String, String, String, int) method for an example.
+
+### get
+
+`UIComponent get(String id)`
+
+Returns a UI component by given ID or null. You can use this in the handler script of the UI to change certain properties.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.button("Push me").id("button");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    if (uiContext.getLast() === "button")
+    {
+
+        uiContext.get("button").label("Push me harder!");
+    }
+}
+```
+
+### sendToPlayer
+
+`void sendToPlayer()`
+
+Sends UI changes to the player.
+
+If you edited the UI context's component data using get(String) outside of the UI handler script (UI context, after executing the handler script, sends the changed data afterwards automatically), you need to manually send the data to the player using this function.
+
+```javascript
+// ui.js
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var button = ui.button("Push me").id("button");
+
+    // Place a button in the middle of the screen
+    button.rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+// other.js
+function main(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+
+    // Assuming that UI context is still present (i.e. the UI is still open)
+    if (uiContext)
+    {
+        uiContext.get("button").label("Too late!");
+        uiContext.sendToPlayer();
+    }
+}
+```

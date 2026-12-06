@@ -1,0 +1,488 @@
+# Mappet rehberi: Hareket ve konum
+
+> MAPPET ULTIMATE WIKI içindeki "Hareket ve konum" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Varlıkları itme, çekme, sabitleme ve taşıma. Yön hesaplarının temeli [yön hesaplama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) sayfasında. API: [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt).
+
+## Bu paketteki tarifler
+
+- Atılma ve fırlatma: setMotion: Bakış yönüne atılma, çevredekileri savurma, hız verme kuralları
+- Çekme ve kanca: Varlığı bir noktaya çekme, kancayla kendini çekme, görüş hattı kontrolü
+- Dondurma: konum ve bakış kilidi: lockPosition, lockRotation, kilidi açma, takılı kalan kilidi temizleme
+- Işınlanma: setPosition, hedefin arkasına geçme, güvenli nokta, boyut değiştirme
+- Baktırma: bakışı çevirme ve kilitleme: setRotations, hedefe döndürme, sürekli zorla bakış
+- Hız, uçuş ve oyun modu: Yürüme ve uçuş hızı, uçuş izni, düşme hasarını engelleme, oyun modu
+
+---
+
+## Atılma ve fırlatma: setMotion
+
+Sayfa: rehberler/hareket/atilma-ve-firlatma.md
+
+Hız vermek için varlığın hareket vektörünü yazarsın. Bakış yönüne atılma (`atraindash.js`):
+
+```javascript
+var HIZ = 4.2;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var yaw = p.getYaw() * Math.PI / 180;
+    var pitch = p.getPitch() * Math.PI / 180;
+
+    var mx = -Math.sin(yaw) * Math.cos(pitch) * HIZ;
+    var my = -Math.sin(pitch) * HIZ * 0.2 + 0.2;   // dikeyi kıs, hafif zıplat
+    var mz = Math.cos(yaw) * Math.cos(pitch) * HIZ;
+
+    p.setMotion(mx, my, mz);
+}
+```
+
+Aynı sonucu `p.getLook()` ile de alırsın: `var v = p.getLook().multiply(HIZ); p.setMotion(v.x, v.y, v.z);`
+
+İki yöntem var:
+
+- `setMotion(x, y, z)`: hızı verilen değerle değiştirir. Oyuncuda hız paketi hemen gönderilir.
+- `addMotion(x, y, z)`: mevcut hıza ekler ve değişikliği istemcilere bildirir. İtme ve savurma için daha doğal durur.
+
+Çevredekileri savurma. Kaynak script burada var olmayan bir çağrı kullanıyor (`getEntities("minecraft:target", pos, 4.0)`); çalışan biçim yarıçap taramasıdır:
+
+```javascript
+function savur(c, p, yaricap, guc)
+{
+    var pos = p.getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, yaricap);
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var e = liste[i];
+
+        if (!e.isLivingBase() || e.isSame(p)) continue;
+
+        var d = e.getPosition().subtract(pos);
+        var uz = Math.sqrt(d.x * d.x + d.z * d.z) || 1;
+
+        e.addMotion(d.x / uz * guc, 0.6, d.z / uz * guc);
+    }
+}
+```
+
+Dikkat edilecekler:
+
+- Hız blok/tick cinsindendir. 1 civarı güçlü bir itiş, 4 ve üstü çok uzun bir atılmadır; duvara çarpınca oyuncu durur ama yüksekten düşerse hasar alır.
+
+- Atılmadan sonra düşme hasarını istemiyorsan iniş anına kadar `p.setFallDistance(0)` çağır, bkz. hız ve uçuş (bu dosyada).
+- Yerdeki varlığa yalnızca yatay hız verirsen sürtünme hemen yutar. Dikeye 0.2 ile 0.6 arası ekle.
+- Yukarı fırlatma `setMotion(0, 1.2, 0)` gibi tek satırdır. Havada asılı tutmak için her tick'te hızı yeniden yazman gerekir, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+- Atılmayı spam'e karşı [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) ile sınırla.
+
+Kaynak scriptler: `atraindash.js`, `dashh.js`, `yukalani.js`, `denemeke.js`
+
+---
+
+## Çekme ve kanca
+
+Sayfa: rehberler/hareket/cekme-ve-kanca.md
+
+Çekmenin özü: hedef noktaya giden yönü bul, sabit hızla o yöne hız ver ve bunu her tick'te yinele.
+
+```javascript
+var CEKIM_HIZI = 0.6;
+
+function cek(varlik, cx, cy, cz)
+{
+    var pos = varlik.getPosition();
+    var dx = cx - pos.x, dy = cy - pos.y, dz = cz - pos.z;
+    var uz = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+    if (uz < 0.0001) return 0;
+
+    var k = CEKIM_HIZI / uz;
+
+    varlik.setMotion(dx * k, dy * k, dz * k);
+
+    return uz;      // çağıran taraf mesafeye göre durdurur
+}
+```
+
+`cekim_kuyusu.js` bunu bir merkezin 20 blok çevresindeki canlılara 4 tick'te bir uygular; merkeze 1.6 bloktan yakın olanlara her turda ezilme hasarı verir. Döngü iskeleti için bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), çevre taraması için [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Kanca (`zincirkanca.js`) bakılan oyuncuyu kullanana doğru çeker. Hedef [rayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) ile seçilir, sonra her tick şu adım çalışır:
+
+```javascript
+function kancaAdimi(cekilen, ceken)
+{
+    var a = ceken.getPosition(), b = cekilen.getPosition();
+    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    var yatay = Math.sqrt(dx * dx + dz * dz);
+
+    if (yatay <= 1.8 && Math.abs(dy) <= 0.95)
+    {
+        cekilen.setMotion(0, 0, 0);
+        return false;                       // vardı, döngüyü bitir
+    }
+
+    // uzaktayken hızlı, yaklaşınca yavaş
+    var hiz = Math.min(0.95, Math.max(0.25, (yatay - 1.2) * 0.2));
+    var vy = Math.max(-0.35, Math.min(0.72, dy * 0.26 + 0.08));
+
+    if (cekilen.isOnGround()) vy = Math.max(0.15, vy);    // yerden kaldır, sürtünme yutmasın
+
+    cekilen.setMotion(dx / yatay * hiz, vy, dz / yatay * hiz);
+    cekilen.setFallDistance(0);
+
+    return true;
+}
+```
+
+Görüş hattı: zincirin ya da çekimin duvardan geçmemesi için iki nokta arasına blok ışını at. Bu biçim dünyadan çağrılır ve altı koordinat alır:
+
+```javascript
+function chainBlocked(world, a, b)
+{
+    var iz = world.rayTraceBlock(a.x, a.y, a.z, b.x, b.y, b.z);
+
+    return !!(iz && iz.isBlock());
+}
+```
+
+Kanca başlamadan önce ve her tick `chainBlocked(world, cekenNokta, cekilenNokta)` sorar; araya blok girdiyse zincir bırakılır. Aynı işlev [bakış konisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) ile seçilen hedefin duvar arkasında olup olmadığını anlamak için de kullanılır.
+
+Scriptin döngüyü bitirdiği diğer durumlar iyi bir kontrol listesidir:
+
+- İki oyuncudan biri çıktı, öldü ya da başka boyuta geçti.
+- Çekilen oyuncu eğildi (kurtulma yolu olarak bırakılmış).
+- Mesafe menzili aştı ya da süre doldu (40 tick).
+- Çekilen 6 tick boyunca neredeyse hiç ilerlemedi (bir yere takıldı).
+
+Aynı hedefe iki zincir atılmasın diye hedefin kimliğiyle bir kilit anahtarı [geçici belleğe](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) yazılır.
+
+Kaynak script hızın oyuncuya ulaşması için `p.getMinecraftPlayer().field_70133_I = true` satırını da yazar (hız değişti bayrağı). Bu wiki'deki Mappet sürümünde oyuncuya `setMotion` zaten hız paketi yollar; oyuncu olmayan varlıklarda aynı etkiyi `addMotion` verir. Alan adlarıyla uğraşmak gerekirse bkz. [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt).
+
+Zinciri göstermek için iki nokta arasına birkaç tick'te bir parçacık dizilir, bkz. [parçacık çizgisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+
+Kaynak scriptler: `cekim_kuyusu.js`, `zincirkanca.js`
+
+---
+
+## Dondurma: konum ve bakış kilidi
+
+Sayfa: rehberler/hareket/dondurma.md
+
+Bir varlığı olduğu yere çivilemenin yolu kilittir. Mappet kilitli varlığı her tick kontrol eder, kaymışsa geri koyar ve hızını sıfırlar.
+
+```javascript
+function dondur(hedef)
+{
+    var pos = hedef.getPosition();
+    var rot = hedef.getRotations();      // x: pitch, y: yaw, z: kafa yaw
+
+    hedef.lockPosition(pos.x, pos.y, pos.z);
+    hedef.lockRotation(rot.y, rot.x, rot.z);     // sıra: yaw, pitch, kafa yaw
+}
+
+function coz(hedef)
+{
+    hedef.unlockPosition();
+    hedef.unlockRotation();
+}
+```
+
+Tuzak: `lockRotation` üç değer alır ve sırası `setRotations` ile aynı değildir. `setRotations(pitch, yaw, kafaYaw)`, `lockRotation(yaw, pitch, kafaYaw)`. İki değerle çağıran scriptler (`lockRotation(yaw, pitch)`) hata verir.
+
+Süreli dondurma: kilitle, çözmeyi zamanla.
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject();
+
+    dondur(hedef);
+    c.scheduleScript("cozZamanli", 60);     // 3 saniye
+}
+
+function cozZamanli(c)
+{
+    coz(c.getSubject());
+}
+```
+
+Kilit varlığın kalıcı verisine yazılır. Yani oyuncu çıkıp girse de, sunucu yeniden başlasa da kilit sürer. Bu yüzden:
+
+- Çözmeyi zamanlayan script yeniden başlatmada kaybolur, kilit kalır. Girişte (`player_login` tetikleyicisi) "bu oyuncu hâlâ kilitli olmalı mı" diye bak ve gerekmiyorsa çöz.
+- Yöneticiler için her zaman bir "çöz" scripti bulundur: `/mp script exec <oyuncu> coz`.
+- `isPositionLocked()` ve `isRotationLocked()` durumu sorar.
+
+`DeicideUnFreeze.js` çözmeden sonra oyuncunun takılı kalması sorununa karşı kilidi sıfır değerlerle bir kez yazıp yeniden açar:
+
+```javascript
+target.unlockPosition();
+target.unlockRotation();
+target.lockPosition(0, 0, 0);
+target.lockRotation(0, 0, 0);
+target.unlockPosition();
+target.unlockRotation();
+```
+
+Bu dizi aynı tick içinde çalıştığı için oyuncu (0, 0, 0)'a gitmez; yalnızca kayıtlı kilit değerleri temizlenir. Yine de sıranın bozulmaması gerekir: son iki satır silinirse oyuncu dünyanın sıfır noktasına ışınlanır.
+
+Kilit yerine yumuşak seçenekler:
+
+- Yavaşlatma: `hedef.applyPotion(mappet.getPotion("slowness"), 60, 6, false)` oyuncuyu neredeyse durdurur ama bakışı serbesttir.
+- NPC'de `npc.setAIEnabled(false)` yapay zekâyı durdurur, bkz. [NPC rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
+- Yalnızca bakışı sabitlemek için `lockRotation` tek başına yeter; oyuncu yürür ama kamerası dönmez.
+
+Kaynak scriptler: `DeicideFreeze.js`, `DeicideUnFreeze.js`, `deicideye.js`, `deicideyes.js`, `KafaEyByPolat.js`, `itaatamasyali.js`, `sylox.js`
+
+---
+
+## Işınlanma
+
+Sayfa: rehberler/hareket/isinlanma.md
+
+`setPosition(x, y, z)` varlığı anında taşır. Oyuncuda istemci de aynı anda güncellenir.
+
+Hedefin arkasına geçip ona dönme (`arkayatp.js`):
+
+```javascript
+var MESAFE = 1.5;
+
+function arkasinaGec(p, hedef)
+{
+    var yaw = hedef.getRotations().y * Math.PI / 180;
+    var fx = -Math.sin(yaw), fz = Math.cos(yaw);     // hedefin baktığı yön
+    var hp = hedef.getPosition();
+
+    var x = hp.x - fx * MESAFE;
+    var z = hp.z - fz * MESAFE;
+
+    var bakYaw = Math.atan2(-(hp.x - x), hp.z - z) * 180 / Math.PI;
+
+    p.setPosition(x, hp.y, z);
+    p.setRotations(0, bakYaw, bakYaw);
+}
+```
+
+Hedef seçimi için bkz. [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Güvenli nokta: hesapladığın yer bir bloğun içi olabilir. Işınlamadan önce ayak ve baş hizasının boş olduğuna bak:
+
+```javascript
+function bosMu(world, x, y, z)
+{
+    var fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z);
+
+    return world.getBlock(fx, fy, fz).isAir()
+        && world.getBlock(fx, fy + 1, fz).isAir();
+}
+```
+
+Boş değilse mesafeyi kısaltarak yeniden dene ya da ışınlamayı iptal et. Bakılan noktaya ışınlanırken isabet noktasını değil, bloğun önündeki boşluğu kullan, bkz. [bakılan blok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
+
+Kayıtlı konuma dönme (`codemandeath.js`): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
+
+```javascript
+function kaydet(p)
+{
+    var pos = p.getPosition(), st = p.getStates();
+
+    st.setNumber("donus_x", pos.x);
+    st.setNumber("donus_y", pos.y);
+    st.setNumber("donus_z", pos.z);
+    st.setNumber("donus_boyut", p.getDimension());
+}
+
+function don(p)
+{
+    var st = p.getStates();
+
+    if (!st.has("donus_x")) return false;
+
+    var boyut = st.getNumber("donus_boyut");
+
+    if (p.getDimension() !== boyut) p.setDimension(boyut);
+
+    p.setPosition(st.getNumber("donus_x"), st.getNumber("donus_y"), st.getNumber("donus_z"));
+    p.setMotion(0, 0, 0);
+    p.setFallDistance(0);
+
+    return true;
+}
+```
+
+Dikkat edilecekler:
+
+- Koordinatlardan biri sayı değilse (`NaN`) `setPosition` hata fırlatır. State'ten okuduğun değeri `has` ile sına.
+- Başka boyuta geçişte önce `setDimension`, sonra `setPosition` çağır. Portal scriptleri boyutu değiştirdikten sonra birkaç tick bekleyip konumu öyle verir; boyut yüklenirken verilen konum kaybolabildiği için bu daha güvenlidir.
+- `setDimension` yalnızca -1 (Nether), 0 (normal dünya) ve 1 (End) kabul eder; başka değer hata fırlatır.
+- Blok koordinatına ışınlıyorsan x ve z'ye 0.5 ekle, yoksa oyuncu bloğun köşesine düşer.
+- Işınlanmayı göstermek için eski ve yeni noktada parçacık ve ses çal, bkz. [efekt rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+- Yumuşak taşıma gerekiyorsa `varlik.moveTo("quad_out", 30, x, y, z, false)` varlığı verilen tick sayısında kaydırarak götürür.
+
+Kaynak scriptler: `arkayatp.js`, `codemandeath.js`, `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, `TP.js`
+
+---
+
+## Baktırma: bakışı çevirme ve kilitleme
+
+Sayfa: rehberler/hareket/baktirma.md
+
+Tek seferlik çevirme `setRotations(pitch, yaw, kafaYaw)` ile yapılır. Bir noktaya baktırmak için açıyı hesapla:
+
+```javascript
+function bakisAcisi(kimden, kime, gozFarki)
+{
+    var a = kimden.getPosition(), h = kime.getPosition();
+    var dx = h.x - a.x;
+    var dy = (h.y + gozFarki) - (a.y + 1.62);
+    var dz = h.z - a.z;
+    var yatay = Math.sqrt(dx * dx + dz * dz);
+
+    return {
+        yaw: Math.atan2(-dx, dz) * 180 / Math.PI,
+        pitch: -Math.atan2(dy, yatay) * 180 / Math.PI
+    };
+}
+
+var b = bakisAcisi(p, hedef, 1.4);
+
+p.setRotations(b.pitch, b.yaw, b.yaw);
+```
+
+Hesabın açıklaması [yön hesaplama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) sayfasında.
+
+Sürekli zorla bakış (`ZorlaBakis.js`): her tick açıyı yeniden hesapla ve uygula. Yumuşak dönüş için farkın bir kısmını ekle; yaw farkını -180 ile 180 arasına sar, yoksa kamera uzun yoldan döner.
+
+```javascript
+var YUMUSAK = 0.3;      // 1.0 = anında kilit
+
+function aciFarki(a, b)
+{
+    var f = b - a;
+
+    while (f > 180) f -= 360;
+    while (f < -180) f += 360;
+
+    return f;
+}
+
+function dongu(ctx)
+{
+    var oyuncu = ctx.getServer().getPlayer(ad);
+
+    if (!oyuncu) return;
+
+    var st = oyuncu.getStates();
+
+    if (st.getNumber("zb_aktif") !== 1 || st.getNumber("zb_kimlik") !== kimlik) return;
+
+    var hedef = ctx.getServer().getPlayer(HEDEF_ADI);
+
+    if (!hedef) { st.setNumber("zb_aktif", 0); return; }
+
+    var b = bakisAcisi(oyuncu, hedef, 1.4);
+    var yaw = oyuncu.getYaw(), pitch = oyuncu.getPitch();
+    var yeniYaw = yaw + aciFarki(yaw, b.yaw) * YUMUSAK;
+
+    oyuncu.setRotations(pitch + (b.pitch - pitch) * YUMUSAK, yeniYaw, yeniYaw);
+    ctx.scheduleScript(1, dongu);
+}
+```
+
+`ad` ve `kimlik` döngüyü başlatan işlevde tanımlanır; `kimlik` her başlatmada bir artar, böylece eski döngü kendiliğinden biter. Bu kalıp [aç/kapa](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) sayfasında anlatılıyor.
+
+Hangisini ne zaman kullanmalı:
+
+- Tek seferlik çevirme: `setRotations`. Oyuncu hemen ardından kamerasını geri çevirebilir.
+- Sabit bir açıda tutma: `lockRotation(yaw, pitch, kafaYaw)`. Mappet her tick kendisi uygular, döngü yazmazsın, bkz. dondurma (bu dosyada).
+- Hareket eden hedefe baktırma: yukarıdaki döngü. Hedef yer değiştirdikçe açı güncellenir.
+
+Dikkat edilecekler:
+
+- Oyuncuyu kendine baktırma; başlatmadan önce `oyuncu.getName() === HEDEF_ADI` kontrolü koy.
+- Hedef çıkınca kilidi kaldır ve oyuncuya haber ver.
+- NPC ve moblarda yapay zekâ bakışı sürekli değiştirir. Kalıcı açı için `varlik.setRotationsAI(yaw, pitch, kafaYaw)` kullan, `clearRotationsAI()` ile kaldır; NPC'de ayrıca `npc.setLookAtPlayer(false)` ve `npc.setLookAround(false)` bakınmayı kapatır.
+
+Kaynak scriptler: `ZorlaBakis.js`, `deicideye.js`, `arkayatp.js`, `lokiiluzyon.js`
+
+---
+
+## Hız, uçuş ve oyun modu
+
+Sayfa: rehberler/hareket/hiz-ve-ucus.md
+
+Oyuncunun hareket yetenekleri doğrudan ayarlanır ve istemciye hemen bildirilir.
+
+```javascript
+function ucusAc(p, carpan)
+{
+    p.setFlyingEnabled(true);
+    p.setFlySpeed(0.05 * carpan);       // 0.05 varsayılan uçuş hızı
+}
+
+function ucusKapat(p)
+{
+    p.resetFlySpeed();
+    p.setFallDistance(0);
+
+    // yaratıcı (1) ve izleyici (3) modunda uçuş zaten doğal, bozma
+    if (p.getGameMode() != 1 && p.getGameMode() != 3) p.setFlyingEnabled(false);
+}
+
+function hizAyarla(p, carpan)
+{
+    p.setWalkSpeed(0.1 * carpan);       // 0.1 varsayılan yürüme hızı
+}
+```
+
+`resetWalkSpeed()` ve `resetFlySpeed()` varsayılana döndürür. `isFlying()` oyuncunun şu an uçup uçmadığını söyler.
+
+Düşme hasarını engelleme: düşme mesafesi sayacını sıfırla. Tek seferlik yetmez, oyuncu havadayken her tick ya da birkaç tick'te bir yinelenmelidir.
+
+```javascript
+function dusmeKorumasi(c)
+{
+    var p = c.getSubject();
+
+    if (!p || p.getStates().getNumber("dusme_koruma") !== 1) return;
+
+    p.setFallDistance(0);
+    c.scheduleScript("dusmeKorumasi", 2);
+}
+```
+
+Oyun modu sayıyla verilir: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici. Geçici olarak izleyici yapıp eski moda dönme (`HologramByPolat.js`):
+
+```javascript
+function izleyiciYap(p)
+{
+    var st = p.getStates();
+
+    st.setNumber("eski_mod", p.getGameMode());
+    p.setGameMode(3);
+}
+
+function eskiModaDon(p)
+{
+    var st = p.getStates();
+
+    if (!st.has("eski_mod")) return;
+
+    p.setGameMode(st.getNumber("eski_mod"));
+    st.reset("eski_mod");
+}
+```
+
+Eski modu state'te tutmanın nedeni: script yeniden yüklenirse ya da oyuncu çıkıp girerse bellekteki değişken kaybolur, oyuncu izleyici modunda kalır. Girişte `eski_mod` varsa geri döndür.
+
+Dikkat edilecekler:
+
+- Hız çarpanını sınırla. Yürüme hızında 5 katın üstü oyuncunun kontrolünü zorlaştırır ve hareket denetimine takılabilir.
+- Uçuşu kapatırken oyuncu havadaysa düşer; `setFallDistance(0)` yalnızca o ana kadarki mesafeyi siler. Yere inene kadar korumak için yukarıdaki döngüyü kullan.
+- Bu ayarlar kalıcı değildir; oyuncu yeniden girdiğinde ya da öldüğünde oyun bazılarını sıfırlar. Açık kalması gereken özellikleri state'te tut ve girişte yeniden uygula.
+- Varlıkların (oyuncu olmayan) hızı için `varlik.setSpeed(deger)` ya da NPC'de `npc.setNpcSpeed(deger)` kullanılır.
+
+Kaynak scriptler: `amasyalihile.js`, `HologramByPolat.js`, `benzzhl.js`, `VoidMultitoolPolat.js`, `maeve1.js`, `lsloospine.js`

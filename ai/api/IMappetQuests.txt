@@ -1,0 +1,124 @@
+# IMappetQuests
+
+> interface · mchorse.mappet.api.scripts.user.mappet. Mappet scripting API sınıfı, 6 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents Mappet player's quests.
+
+```javascript
+function main(c)
+{
+    // Assuming that subject entity is a IScriptPlayer
+    var quests = c.getSubject().getQuests();
+
+    // Do something with quests...
+}
+```
+
+## Yöntemler
+
+### has
+
+`boolean has(String id)`
+
+Check whether these quests have a quest by given ID.
+
+```javascript
+if (c.getSubject().getQuests().has("important_quest"))
+{
+    // § is section symbol
+    c.getSubject().send("You can't do this until you finish §6Important quest§r!");
+}
+```
+
+### add
+
+`boolean add(String id)`
+
+Add a quest into these quests by given ID.
+
+```javascript
+if (c.getSubject().getQuests().add("important_quest"))
+{
+    c.getSubject().send("Check your quests!");
+}
+else
+{
+    c.getSubject().send("You already have this quest, huh...");
+}
+```
+
+Returns: true if a quest was successfully added, false if player has already this quest, or if the quest doesn't exist.
+
+### isComplete
+
+`boolean isComplete(String id)`
+
+Check whether a quest by given ID can be completed.
+
+```javascript
+if (c.getSubject().getQuests().isComplete("important_quest"))
+{
+    c.getSubject().send("I think you should bring this quest back to Steve!");
+}
+```
+
+### complete
+
+`boolean complete(String id)`
+
+Complete (and reward) the quest in these quests by given ID.
+
+```javascript
+if (c.getSubject().getQuests().complete("important_quest"))
+{
+    c.getSubject().send("Important quest was successfully completed!");
+}
+else
+{
+    c.getSubject().send("Finish your objectives first...");
+}
+```
+
+Returns: true if player was rewarded and quest was removed from the quests list, false if the quest by given ID isn't present.
+
+### decline
+
+`boolean decline(String id)`
+
+Remove the quest from these quests by given ID.
+
+```javascript
+if (c.getSubject().getQuests().decline("important_quest"))
+{
+    c.getSubject().send("You failed the objective... you'll need to retake quest  !");
+}
+```
+
+Returns: true if the quest was removed, false if the quest wasn't even present in these quests.
+
+### getIds
+
+`Set<String> getIds()`
+
+Get all present quests' IDs.
+
+```javascript
+var quests = c.getSubject().getQuests();
+var ids = quests.getIds();
+var completedAll = true;
+
+for each (var id in ids)
+{
+    if (!quests.isComplete(id))
+    {
+        completedAll = false;
+
+        break;
+    }
+}
+
+if (completedAll)
+{
+    c.getSubject().send("You need to complete all before you can do this...");
+}
+```

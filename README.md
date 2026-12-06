@@ -1,0 +1,94 @@
+﻿# MAPPET ULTIMATE WIKI
+
+Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda script yazmayı anlatan Türkçe bilgi bankası. Mappet'in scripting API'sini, konu konu "nasıl yapılır" tariflerini ve bir sunucuda gerçekten kullanılan scriptlerin kaynak kodunu tek yerde toplar.
+
+*English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). It holds the API reference, how-to recipes and real server scripts. AI assistants should start at [llms.txt](llms.txt).*
+
+**Okumaya buradan başla: [wiki.md](wiki.md)**
+
+## İçinde ne var
+
+| Bölüm | İçerik | Giriş |
+|---|---|---|
+| Nasıl yapılır rehberleri | 17 konuda 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler. | [rehberler/index.md](rehberler/index.md) |
+| Teknikler ve kalıplar | Scriptlerden çıkarılmış 16 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare koreografisi, parçacık şekilleri ve diğerleri. | [teknikler/index.md](teknikler/index.md) |
+| Mappet API | 43 sınıf: olay nesnesi, oyuncu, dünya, sunucu, state, NBT, arayüz bileşenleri. Yöntemler imzası ve açıklamasıyla ayrı sayfalarda; hepsinin tek dosyalık özeti [ai/api.txt](ai/api.txt). | [wiki.md](wiki.md#mappet-api-sınıfları) |
+| Scriptler | 114 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
+| Ham kaynaklar | Scriptlerin bölünmemiş tam dosyaları. | [raw/](raw/) |
+| Güvenlik | Nashorn sınıf süzgecinin engellediği Java sınıfları ve bundan etkilenen scriptler. | [guvenlik/index.md](guvenlik/index.md) |
+
+## Nereden başlamalı
+
+- İlk scriptini yazacaksan: [Temeller](rehberler/temeller/index.md), ardından [Zamanlama](rehberler/zamanlama/index.md) ve [Veri saklama](rehberler/veri-saklama/index.md).
+- Menü yapacaksan: [Arayüz](rehberler/arayuz/index.md); özel çizim ve tuş atama için [Grafik](rehberler/grafik/index.md).
+- Yetenek yazacaksan: [Hedef bulma](rehberler/hedefleme/index.md), [Hareket](rehberler/hareket/index.md), [Efektler](rehberler/efektler/index.md), [Hasar](rehberler/hasar/index.md).
+- Bir yöntemin imzasını arıyorsan: [wiki.md](wiki.md) içindeki API tablosu ya da tek dosyalık özet [ai/api.txt](ai/api.txt).
+
+## Yapay zekâ ile kullanma
+
+Wiki sayfaları 2 KB'lık küçük parçalara bölünmüştür; bir asistanın binlerce sayfayı tek tek gezmesi beklenemez. Bu yüzden aynı içerik, asistanların tek istekte okuyabileceği dosyalarda da durur. ChatGPT, Claude, Gemini ya da başka bir asistana şu bağlantıyı ver:
+
+```
+https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+```
+
+Örnek istem:
+
+```
+Şu sayfayı oku ve oradaki kurallara uyarak bana bir Mappet scripti yaz:
+https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+İstediğim: sağ tıklayınca baktığım oyuncuyu 5 saniye donduran bir eşya scripti.
+```
+
+Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indirip sohbete yükle. Kopyalama düğmeli web sayfası: <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/>
+
+| Dosya | Ne işe yarar |
+|---|---|
+| [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 104 tarif, 16 teknik, API özeti, güvenlik. Yaklaşık 420 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (17 dosya). |
+| [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
+| [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
+| `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
+| [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin ve bölümlerin mutlak adresli dizini. |
+| [index.html](index.html) | GitHub Pages için giriş sayfası. |
+
+Bu dosyalar elle düzenlenmez. Rehberler ya da teknikler değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
+
+```
+python tools/ai-sayfa-uret.py
+```
+
+Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. API dosyaları Mappet Javadoc metin dökümlerinden üretilir; yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
+
+## Depo yapısı
+
+```
+wiki.md            tek giriş sayfası, her şeye buradan gidilir
+rehberler/         nasıl yapılır tarifleri: rehberler/<konu>/<tarif>.md
+teknikler/         yeniden kullanılabilir kalıplar
+api/               API sınıfları: api/<Sınıf>/<yöntem>.md
+scripts/           sunucu scriptleri, fonksiyon fonksiyon
+root-scripts/      kök scriptler, fonksiyon fonksiyon
+raw/               scriptlerin tam kaynak dosyaları
+guvenlik/          çalışmayan Java sınıfları
+modeller/          model dosyalarının listesi
+llms.txt, llms-full.txt, ai/, index.html   yapay zekâ için üretilen dosyalar
+tools/             üretici script ve şablonları
+```
+
+## Sayfa biçimi
+
+Wiki'ye sayfa eklerken ya da sayfa düzenlerken:
+
+- Her `.md` dosyası UTF-8 (BOM'lu) ve CRLF satır sonludur.
+- `wiki.md` ve `README.md` dışındaki her `.md` 2 KB'ın altında kalır. Uzun sayfa `ad.md`, `ad-2.md`, `ad-3.md` diye bölünür ve başına `Parça 1/3 · [sonraki](ad-2.md)` satırı konur.
+- Yalnızca büyük küçük harfle ayrılan iki dosya adı kullanılmaz; depo Windows'ta da açılıyor.
+- Yazılar Türkçedir.
+- Depo herkese açıktır: sayfalara oyuncu adı, yetkili listesi, şifre ya da anahtar yazılmaz.
+- Üretilen dosyalar (`llms.txt`, `llms-full.txt`, `ai/`, `index.html`) UTF-8 (BOM'suz) ve LF satır sonludur.
+
+## Kaynak
+
+Mappet, McHorse tarafından yazılmış açık kaynaklı bir Minecraft modudur: <https://github.com/mchorse/mappet>. API açıklamaları modun özgün Javadoc metnidir; rehberler, teknikler ve script sayfaları bu depoda yazılmıştır.

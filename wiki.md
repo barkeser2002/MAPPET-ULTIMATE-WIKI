@@ -6,6 +6,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `teknikler/<konu>.md` → scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar (kısa açıklama + örnek fonksiyon bağlantıları)
 - `rehberler/<konu>/<tarif>.md` → "nasıl yapılır" tarifleri: konu konu, kısa kod örnekleriyle; dizin `rehberler/index.md`
 - `raw/` → orijinal tam kaynak dosyalar
+- `llms.txt`, `llms-full.txt`, `ai/` → aynı içeriğin yapay zekâ asistanları için derlenmiş hâli (tek istekte okunan büyük dosyalar); asistana [llms.txt](llms.txt) bağlantısını ver, ayrıntı [README.md](README.md) içinde
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
 
 ## İçindekiler

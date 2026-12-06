@@ -1,0 +1,144 @@
+# MAPPET ULTIMATE WIKI
+
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 114 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+
+English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
+
+## Asistan için talimat
+
+Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:
+
+1. Aşağıdaki temel kuralları her scriptte uygula.
+2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir.
+3. Bir yöntemi yazmadan önce API özetinde ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
+4. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
+5. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+
+## Temel kurallar
+
+- Ortam: Mappet, Minecraft 1.12.2 (Forge) modudur. Scriptler JavaScript ile yazılır ve sunucuda, Java 8'in Nashorn motorunda çalışır.
+- Dil ES5'tir: `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; her şey `var` ve `function` ile yazılır. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
+- Giriş noktası: Mappet seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır. `c` olay nesnesidir (IScriptEvent): `c.getSubject()` tetikleyen varlık, `c.getObject()` karşı taraf, `c.getWorld()` dünya, `c.getServer()` sunucu, `c.getValue("anahtar")` tetikleyicinin gönderdiği değer.
+- Subject her zaman oyuncu değildir (komut bloğu, NPC, zamanlanmış çağrı). Her fonksiyonun başında denetle: `if (!p || !p.isPlayer()) return;`
+- `mappet` her scriptte hazır duran global nesnedir (IScriptFactory): `mappet.createUI`, `mappet.createMorph`, `mappet.createItem`, `mappet.createCompound`, `mappet.getLogger()`, `mappet.set` ve `mappet.get`.
+- Dosyalar: scriptler dünya klasöründe `mappet/scripts/ad.js` olarak durur; yanında NBT biçimli `ad.js.json` ayar dosyası bulunur (`Unique`, `GlobalLibrary`, `Libraries`). `Unique: 1b` iken dosyanın en üstündeki `var` değişkenleri çalıştırmalar arasında yaşar ve bütün oyuncular için ortaktır; oyuncuya özel veriyi orada tutma.
+- Kalıcı veri state'te saklanır: `p.getStates()` oyuncuya, `c.getServer().getStates()` sunucuya, `npc.getStates()` NPC'ye aittir. Değer sayı ya da dizgidir (`setNumber`, `getNumber`, `setString`, `getString`, `add`, `has`, `reset`); boolean yoktur, bayraklar 0 ve 1 yazılır. Yapılı veri `JSON.stringify` ile dizgiye çevrilir. Anahtarları script adıyla önekle.
+- Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
+- Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
+- Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
+- Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
+- Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
+- Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
+- Java sınıfları `Java.type("java.util.HashMap")` ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır: dosya, ağ, süreç, iş parçacığı, yansıma ve Bukkit sınıfları engellidir; `java.util.*` ve temel türler serbesttir. API'de karşılığı olan işi Java ile yapma.
+
+En küçük çalışan script:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    try
+    {
+        var sayi = p.getStates().add("ornek_kullanim", 1);
+
+        p.send("§aMerhaba " + p.getName() + ", bu " + Math.floor(sayi) + ". kullanımın.");
+    }
+    catch (err)
+    {
+        mappet.getLogger().error("ornek: " + err);
+    }
+}
+```
+
+## Rehberler
+
+Konu konu "nasıl yapılır" tarifleri: 17 konu, 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
+
+- [Temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): 7 tarif. Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları
+- [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 10 tarif. Menü açma, bileşenler, handler, canlı güncelleme, HUD
+- [Grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt): 7 tarif. Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
+- [Zamanlama ve döngüler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt): 7 tarif. scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer
+- [Veri saklama: state ve JSON](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt): 7 tarif. Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi
+- [Hedef bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt): 6 tarif. Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları
+- [Hareket ve konum](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt): 6 tarif. Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş
+- [Morph ve görünüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt): 6 tarif. Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon
+- [Efektler: parçacık, ses, iksir](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt): 6 tarif. Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım
+- [Sohbet ve komutlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt): 5 tarif. Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma
+- [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt): 6 tarif. Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık
+- [Eşya ve envanter](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt): 5 tarif. Eşya oluşturma, envanter okuma, envanter arayüzü, eşya kaydetme, eşyayla ödeme
+- [Hasar, can ve ölüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt): 5 tarif. Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış
+- [NPC yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt): 5 tarif. NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon
+- [Mini oyunlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt): 5 tarif. Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu
+- [Java sınıfları ve oyun içi nesneler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt): 4 tarif. Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar
+- [Büyük sistemler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt): 7 tarif. Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini
+
+## Teknikler
+
+- [Teknikler ve kalıplar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt): 16 not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
+
+## API
+
+- [API özeti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt): 43 sınıfın 736 yönteminin imzası ve kısa açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak.
+
+Tek bir sınıfın örnekli tam belgesi:
+
+- [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt)
+- [IScriptFactory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt)
+- [IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt)
+- [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt)
+- [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)
+- [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt)
+- [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptNpc.txt)
+- [IScriptEntityItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntityItem.txt)
+- [IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt)
+- [IMappetQuests](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetQuests.txt)
+- [IMappetLogger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt)
+- [IMappetSchematic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt)
+- [IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt)
+- [IScriptItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItem.txt)
+- [IScriptInventory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptInventory.txt)
+- [IScriptBlockState](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt)
+- [IScriptTileEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptTileEntity.txt)
+- [IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt)
+- [ScriptVector](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt)
+- [ScriptBox](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptBox.txt)
+- [INBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt)
+- [INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTCompound.txt)
+- [INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTList.txt)
+- [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt)
+- [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIContext.txt)
+- [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt)
+- [UIParentComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIParentComponent.txt)
+- [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt)
+- [Graphic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/Graphic.txt)
+- [UIButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIButtonComponent.txt)
+- [UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIClickComponent.txt)
+- [UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt)
+- [UIIconButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIIconButtonComponent.txt)
+- [UILabelComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelComponent.txt)
+- [UILayoutComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILayoutComponent.txt)
+- [UIMorphComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIMorphComponent.txt)
+- [UIStackComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStackComponent.txt)
+- [UIStringListComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStringListComponent.txt)
+- [UITextComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextComponent.txt)
+- [UITextareaComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextareaComponent.txt)
+- [UITextboxComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextboxComponent.txt)
+- [UIToggleComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIToggleComponent.txt)
+- [UITrackpadComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITrackpadComponent.txt)
+
+## Güvenlik
+
+- [Çalışmayacak Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md): Nashorn sınıf süzgecinin engellediği ve izin verdiği sınıflar.
+
+## Gerçek scriptler
+
+- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 114 sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Wiki ana sayfası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/` eklenir.
+
+## Optional
+
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık 420 KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

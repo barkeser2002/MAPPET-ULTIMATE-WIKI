@@ -1,0 +1,73 @@
+# IScriptRayTrace
+
+> interface · mchorse.mappet.api.scripts.user. Mappet scripting API sınıfı, 7 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+This interface represents a ray tracing result.
+
+```javascript
+function main(c)
+{
+    var result = c.getSubject().rayTrace(32);
+
+    if (result.isBlock())
+    {
+        // Ray hit a block, so we'll change the block to diamond block
+        var pos = result.getBlock();
+
+        c.getWorld().setBlock(mappet.createBlockState("minecraft:diamond_block", 0), pos.x, pos.y, pos.z);
+    }
+    else if (result.isEntity())
+    {
+        // Ray hit an entity, so we'll throw it in the air
+        result.getEntity().setMotion(0, 1, 0);
+    }
+    else // if (result.isMissed())
+    {
+        c.send("Good luck next time!");
+    }
+}
+```
+
+## Yöntemler
+
+### getMinecraftRayTraceResult
+
+`RayTraceResult getMinecraftRayTraceResult()`
+
+Get Minecraft ray trace result. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+### isMissed
+
+`boolean isMissed()`
+
+Check whether this ray trace result didn't capture anything.
+
+### isBlock
+
+`boolean isBlock()`
+
+Check whether this ray trace result hit a block.
+
+### isEntity
+
+`boolean isEntity()`
+
+Check whether this ray trace result hit an entity.
+
+### getEntity
+
+`IScriptEntity getEntity()`
+
+Get entity that was captured by this ray trace result (it can be null).
+
+### getBlock
+
+`ScriptVector getBlock()`
+
+Get block position it hit.
+
+### getHitPosition
+
+`ScriptVector getHitPosition()`
+
+Get precise position where it hit.

@@ -1,0 +1,336 @@
+# Mappet rehberi: Java sınıfları ve oyun içi nesneler
+
+> MAPPET ULTIMATE WIKI içindeki "Java sınıfları ve oyun içi nesneler" konusunun bütün tarifleri tek dosyada (4 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Neyin engelli olduğu [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md). Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: [Java Timer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+## Bu paketteki tarifler
+
+- Java.type: Java sınıfı kullanma: Sınıf alma, nesne üretme, izinli ve engelli sınıflar, tür dönüşümleri
+- Java koleksiyonları: scriptler arası ortak tablo: HashMap ile paylaşılan bellek, gezme, JavaScript nesnesiyle farkı
+- Minecraft nesnelerine doğrudan erişim: getMinecraftEntity, karışık alan adları, sık kullanılan alanlar, iki adı birden deneme
+- NBT okuma ve yazma: Mappet NBT nesneleri, varlık verisi, metinden NBT, JavaScript nesnesinden NBT
+
+---
+
+## Java.type: Java sınıfı kullanma
+
+Sayfa: rehberler/java/java-type.md
+
+Scriptler Nashorn üzerinde çalışır ve Java sınıflarına `Java.type` ile ulaşır:
+
+```javascript
+var HashMap = Java.type("java.util.HashMap");
+var tablo = new HashMap();
+
+tablo.put("anahtar", 5);
+
+var UUID = Java.type("java.util.UUID");
+var kimlik = String(UUID.randomUUID());
+```
+
+Statik yöntemler sınıf üzerinden, diğerleri `new` ile üretilen nesne üzerinden çağrılır.
+
+Bu wiki'deki Mappet sürümünde sınıf süzgeci vardır. Kabaca:
+
+- İzinli: `java.util.*` (HashMap, ArrayList, UUID, Timer, Random), temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), Mappet'in kendi sınıfları ve engel listesinde olmayan oyun sınıfları (`net.minecraft.nbt.*`, `net.minecraft.util.*`).
+- Engelli: dosya ve ağ (`java.nio.file.*`, `java.net.*`, dosya yazan akışlar), süreç ve iş parçacığı (`Runtime`, `ProcessBuilder`, `System`, `Thread`), yansıma (`java.lang.Class`, `java.lang.reflect.*`), script motoru sınıfları, `net.minecraft.server.*` ve sunucu yazılımının iç sınıfları.
+
+Engelli sınıfta `Java.type` hata fırlatır. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için [state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) ve [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), yapılar için [şematik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+İsteğe bağlı sınıfı güvenle alma:
+
+```javascript
+function sinif(ad)
+{
+    try { return Java.type(ad); } catch (e) { return null; }
+}
+
+var NBT = sinif("net.minecraft.nbt.NBTTagCompound");
+
+if (NBT === null) { /* yedek yola geç */ }
+```
+
+Tür dönüşümleri en çok hata çıkan yerdir:
+
+- Java metni JavaScript metni değildir. `p.getName() === "Ali"` çoğu zaman çalışır ama `switch`, `indexOf` ve nesne anahtarı olarak kullanımda şaşırtır. Alır almaz çevir: `String(p.getName())`.
+- Java sayıları da sarılı gelebilir. Karşılaştırmadan ve JSON'a yazmadan önce `Number(...)` kullan.
+- Java listelerinin uzunluğu `size()`, elemanı `get(i)` ile alınır. Mappet'in döndürdüğü listelerde `length` ve `[i]` de çalışır, ama `map`, `filter`, `slice` gibi dizi yöntemleri yoktur. Gerekirse gerçek diziye çevir: `var dizi = Java.from(liste);`
+- Java dizisi isteyen yöntemlere JavaScript dizisi verme: `Java.to([1.0, 2.0, 3.0], "double[]")`.
+- `null` ve `undefined` ayrıdır. Java yöntemi `null` döndürür, eksik JavaScript alanı `undefined` verir. İkisini birden sınamak için `v == null` (çift eşittir) ya da açık yaz: `v === null || v === undefined`.
+
+Benzersiz kimlik üretme (`phaseherobrinewhitegoku.js`): döngü kimliği ya da oturum kimliği için rastgele sayı yerine UUID kullanılır; çakışma olasılığı yoktur.
+
+```javascript
+var token = String(Java.type("java.util.UUID").randomUUID());
+```
+
+Dikkat edilecekler:
+
+- `Java.type` çağrısını döngünün dışına al; sınıfı bir kez al, değişkende tut.
+- API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
+- Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+Kaynak scriptler: `rekaell.js`, `phaseherobrinewhitegoku.js`, `portalgunwhiteezoic.js`, `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
+
+---
+
+## Java koleksiyonları: scriptler arası ortak tablo
+
+Sayfa: rehberler/java/java-koleksiyonlari.md
+
+`mappet.set` ve `mappet.get` ile saklanan değerler bütün scriptlerden görülür. Basit değerler (sayı, metin, mantıksal) doğrudan saklanır; yapılı veri için iki yol var.
+
+JSON metni: nesneyi metne çevirip sakla, okurken geri çevir. Güvenli ve basittir; her okuma ve yazmada bütün nesne çevrilir.
+
+```javascript
+mappet.set("oyun." + ad, JSON.stringify(durum));
+
+var durum = JSON.parse(String(mappet.get("oyun." + ad)));
+```
+
+Java tablosu: bir `HashMap` üret, bir kez sakla, sonra hep aynı tabloyu kullan. Tek bir kaydı değiştirmek tablonun tamamını yeniden yazmayı gerektirmez.
+
+```javascript
+function tablo(anahtar)
+{
+    var m = mappet.get(anahtar);
+
+    if (m === null || m === undefined)
+    {
+        var HashMap = Java.type("java.util.HashMap");
+
+        m = new HashMap();
+        mappet.set(anahtar, m);
+    }
+
+    return m;
+}
+
+var sahipler = tablo("iz_sahipler");
+
+sahipler.put("0:10:64:-5", "OyuncuAdi");
+
+if (sahipler.get("0:10:64:-5") != null) { /* dolu */ }
+
+sahipler.remove("0:10:64:-5");
+```
+
+`rekaell.js` hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
+
+Neden JavaScript nesnesi değil: `mappet.set` ile saklanan düz JavaScript nesnesi (`{}`) başka bir scriptten okunduğunda beklenmedik davranabilir, çünkü her script kendi ortamında çalışır. Java nesneleri ortamdan bağımsızdır. Aynı script içinde kalıyorsa ve script tekil ayarlıysa en üstte tanımlı bir JavaScript nesnesi de iş görür, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+Tabloyu gezme:
+
+```javascript
+var it = sahipler.keySet().iterator();
+
+while (it.hasNext())
+{
+    var k = String(it.next());
+    var v = sahipler.get(k);
+
+    // ...
+}
+```
+
+Gezerken tablodan silme hata verir. Silinecek anahtarları önce bir diziye topla, döngü bitince sil.
+
+Mappet state'lerinin anahtarları da aynı şekilde gezilir (`states.keys().iterator()`); belirli önekle başlayan kayıtları bulmak için kullanılır:
+
+```javascript
+var it = server.getStates().keys().iterator();
+var bulunan = [];
+
+while (it.hasNext())
+{
+    var k = String(it.next());
+
+    if (k.indexOf("iz_bekleyen.") === 0) bulunan.push(k);
+}
+```
+
+Dikkat edilecekler:
+
+- Tablodaki değerler kalıcı değildir; sunucu kapanınca gider. Kalıcı olması gerekenleri ayrıca state'e yaz.
+- Anahtarları hep metin olarak kullan. Sayı anahtar bir yerde `5`, başka yerde `5.0` olarak gelebilir ve aynı kaydı bulamaz.
+- `get` olmayan anahtar için `null` döndürür; `undefined` değil. Sınarken `!= null` kullan.
+- Tabloya oyuncu ya da varlık nesnesi koyma. Oyuncu çıkınca nesne geçersizleşir ama tabloda kalır. Ad ya da kimlik sakla, gerektiğinde yeniden bul.
+
+Kaynak scriptler: `rekaell.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`
+
+---
+
+## Minecraft nesnelerine doğrudan erişim
+
+Sayfa: rehberler/java/minecraft-nesneleri.md
+
+Mappet'in sarmalayıcıları oyunun asıl nesnesini de verir: `p.getMinecraftPlayer()`, `varlik.getMinecraftEntity()`, `npc.getMappetNpc()`, `nbt.getNBTTagCompound()`. Bu nesnelerin alanlarına ve yöntemlerine API'de olmayan işler için inilir.
+
+En önemli kural: sunucuda oyunun alan ve yöntem adları karışıktır. Okunur adlar (`hurtTime`, `setHealth`) yalnızca geliştirme ortamında vardır; gerçek sunucuda aynı alanın adı `field_70737_aN` gibidir. Okunur adla yazılan script hata vermez, sessizce çalışmaz: alan `undefined` okunur.
+
+Yüklenen scriptlerde geçen adlar:
+
+- `field_70737_aN`: vurulma sayacı (vurulduktan sonra geri sayar).
+- `field_70172_ad`: hasar almama süresi.
+- `field_70133_I`: hız değişti bayrağı.
+- `field_70159_w`, `field_70181_x`, `field_70179_y`: x, y, z hızı.
+- `func_70606_e(can)`: canı yaz. `func_110138_aP()`: en yüksek can.
+- `func_70661_as()`: yol bulucu. Onun üstünde `func_75492_a(x, y, z, hiz)` yürü, `func_75499_g()` yolu temizle.
+- NBT üzerinde `func_74778_a(ad, metin)` metin yaz, `func_74779_i(ad)` metin oku.
+
+Kullanım (`denemeke.js`): vurulmanın etkisini silme.
+
+```javascript
+function etkiyiSil(p)
+{
+    try
+    {
+        var mc = p.getMinecraftEntity();
+
+        mc.field_70172_ad = 20;                     // kısa süre hasar almasın
+        mc.field_70737_aN = 0;                      // sarsılma animasyonunu kes
+        mc.func_70606_e(mc.func_110138_aP());       // canı doldur
+    }
+    catch (e)
+    {
+        p.setHp(p.getMaxHp());                      // API ile yedek yol
+    }
+}
+```
+
+Her doğrudan erişimi `try/catch` içine al ve mümkünse API ile bir yedek yol yaz.
+
+İki adı birden deneme (`npcherobrinewhitegoku.js`): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
+
+```javascript
+function yolBulucu(npc)
+{
+    var e = npc.getMappetNpc();
+
+    return typeof e.getNavigator === "function" ? e.getNavigator() : e.func_70661_as();
+}
+```
+
+Ters örnek (`sez2.js`): oyuncuyu sunucudan atmak için `mp.connection.disconnect(...)` okunur adlarıyla yazılmış. Sunucuda `connection` alanı bu adla bulunmadığı için bu dal hiç çalışmaz ve script en sondaki yedeğe, `/kick` komutuna düşer. Yedek sayesinde iş görülür, ama asıl yolun neden çalışmadığı dışarıdan anlaşılmaz. Bu tür zincirlerde hangi yolun çalıştığını logla.
+
+Oyun sınıflarından nesne üretme:
+
+```javascript
+var Metin = Java.type("net.minecraft.util.text.TextComponentString");
+var BlockPos = Java.type("net.minecraft.util.math.BlockPos");
+
+var konum = new BlockPos(10, 64, -5);
+```
+
+Ne zaman gerekir, ne zaman gerekmez:
+
+- Can, hız, konum, bakış, iksir, envanter: API'de var. Doğrudan erişme.
+- Vurulma sayacı, hasar almama süresi, yol bulucu: API'de yok. Doğrudan erişim tek yol.
+- Hız değişti bayrağı: bu wiki'deki Mappet sürümünde gerekmez; oyuncuda `setMotion` paketi kendisi yollar, diğer varlıklarda `addMotion` bayrağı kaldırır, bkz. [çekme ve kanca](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
+
+Dikkat edilecekler:
+
+- Karışık adlar oyun sürümüne özeldir (burada 1.12.2). Başka sürüme taşınan script sessizce bozulur.
+- Bir adı kullanmadan önce varlığını sına: `typeof mc.func_70606_e === "function"`.
+
+- Yansıma (`getClass()`, `getDeclaredField`) süzgeç tarafından engellenir. Alan adını bulmak için yansıma kullanan scriptler çalışmaz; adı sabit yaz.
+- Sunucu nesnesine inmek (`getMinecraftServer()`) ana iş parçacığına iş göndermek için kullanılır, bkz. [Java Timer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `denemeke.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`, `sez2.js`, `NPCPolat.js`
+
+---
+
+## NBT okuma ve yazma
+
+Sayfa: rehberler/java/nbt-okuma-yazma.md
+
+Oyundaki neredeyse her şeyin (varlık, eşya, morph, blok içeriği) bir NBT kaydı vardır. Mappet NBT ile çalışmak için kendi sarmalayıcısını verir; çoğu işte Java sınıfına inmek gerekmez.
+
+Üretme:
+
+```javascript
+var bos = mappet.createCompound();
+var metinden = mappet.createCompound('{Ad:"Kılıç",Seviye:3,Renkler:[1,2,3]}');
+var nesneden = mappet.createCompoundFromJS({ Ad: "Kılıç", Seviye: 3 });
+```
+
+Okuma ve yazma, türe göre adlandırılmış yöntemlerle yapılır:
+
+```javascript
+var nbt = mappet.createCompound();
+
+nbt.setString("Ad", "Kılıç");
+nbt.setInt("Seviye", 3);
+nbt.setBoolean("Parlak", true);
+
+if (nbt.has("Ad")) p.send(nbt.getString("Ad"));
+
+var ic = nbt.getCompound("Ic");        // iç içe kayıt
+var liste = nbt.getList("Renkler");    // liste
+
+p.send(nbt.stringify());               // metne çevir
+```
+
+`keys()` kayıttaki bütün adları verir. `stringify()` saklamak ve göstermek için, `dumpJSON()` JSON isteyen yerler için kullanılır.
+
+Nereden NBT gelir:
+
+- Eşya: `esya.serialize()` bütün eşya, `esya.getData()` yalnızca etiket verisi, bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+- Morph: `mappet.toNBT(morph)`, bkz. [morph oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt).
+- Varlık: `varlik.getFullData()` oyunun kaydettiği her şey, `varlik.getEntityData()` modların ek verisi.
+- Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. [düşen sandık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
+- Arayüz: `ctx.getData()` bileşen değerleri, bkz. [bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+Varlığın türünü öğrenme (`npcherobrinewhitegoku.js`): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+
+```javascript
+function varlikTuru(e)
+{
+    var nbt = e.getFullData();
+
+    return nbt ? String(nbt.getString("id")) : "";       // "minecraft:zombie"
+}
+
+var DUSMANLAR = ["zombie", "skeleton", "creeper", "spider"];
+
+function dusmanMob(e)
+{
+    var id = varlikTuru(e);
+
+    return id.indexOf("minecraft:") === 0 && DUSMANLAR.indexOf(id.substring(10)) >= 0;
+}
+```
+
+Varlık verisini değiştirme: kaydı al, değiştir, geri yaz.
+
+```javascript
+var veri = mob.getFullData();
+
+veri.setBoolean("NoAI", true);
+veri.setBoolean("Silent", true);
+mob.setFullData(veri);
+```
+
+Kendi verini varlığa iliştirmek için NBT yerine varlığın state'ini kullan (`varlik.getStates()`); daha basittir ve oyunun kendi alanlarıyla çakışmaz.
+
+Java sınıfına inme: sarmalayıcının `getNBTTagCompound()` yöntemi asıl nesneyi verir. Bazı scriptler morph NBT'sini bu nesne üzerinden, karışık adlı yöntemlerle düzenler (`NPCPolat.js`):
+
+```javascript
+var ham = mappet.toNBT(morph).getNBTTagCompound();
+
+ham.func_74778_a("Skin", yol);                 // setString
+var skin = String(ham.func_74779_i("Skin"));   // getString
+```
+
+Aynı iş sarmalayıcıyla daha okunur ve sürümden bağımsızdır: `nbt.setString("Skin", yol)`. Doğrudan erişim yalnızca sarmalayıcıda olmayan bir işlem gerektiğinde anlamlıdır.
+
+Dikkat edilecekler:
+
+- NBT'de tür önemlidir. `setInt` ile yazılan değeri `getString` ile okursan boş gelir. Elle yazılan metinde türü son ek belirler: `1b` bayt, `1s` kısa, `1L` uzun, `1.0f` ondalık, `1.0d` çift duyarlıklı.
+- `createCompoundFromJS` sayıları türüne kendisi karar vererek çevirir. Oyunun belirli bir tür beklediği alanlarda (bayt, kısa) metinden üretmek daha güvenlidir.
+
+- Olmayan alanı okumak hata vermez, türün boş değerini verir (boş metin, 0, yanlış). Varlığını `has` ile sına.
+- Elle NBT ayrıştırmanın (metni parçalayıp okuma) inceliği [SNBT ayrıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
+
+Kaynak scriptler: `NPCPolat.js`, `yedekenvanterwhitegoku.js`, `codemanmarketyonetimpaneli.js`, `lokipaket.js`, `hologram2.js`

@@ -1,0 +1,595 @@
+# IScriptNpc
+
+> interface extends IScriptEntity · mchorse.mappet.api.scripts.user.entities. Mappet scripting API sınıfı, 49 yöntem. Bütün sınıfların imza özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Üst sınıfı IScriptEntity içindeki yöntemler bu sınıfta da çağrılır: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt
+
+Mappet's NPC entity interface.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isNpc())
+    {
+        // Do something with the NPC...
+    }
+}
+```
+
+## Yöntemler
+
+### getMappetNpc
+
+`EntityNpc getMappetNpc()`
+
+Get Mappet entity NPC instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
+
+But some methods might have human readable method names. Please check EntityNpc class for methods that don't have Override annotation!
+
+### getNpcId
+
+`String getNpcId()`
+
+Get NPC's NPC ID.
+
+```javascript
+var pos = c.getSubject().getPosition();
+var npc = c.getWorld().spawnNpc("test", pos.x, pos.y + 2, pos.z);
+
+// This will output "true" as long as you have an NPC configured
+// in Mappet's NPC dashboard panel
+c.send(npc.getNpcId() === "test");
+```
+
+### getNpcState
+
+`String getNpcState()`
+
+Get NPC's state.
+
+```javascript
+c.send(c.getSubject().getNpcState());
+```
+
+### setNpcState
+
+`void setNpcState(String stateId)`
+
+Set NPC's state.
+
+```javascript
+c.getSubject().setNpcState("default");
+```
+
+Parameters:
+- stateId - state ID
+
+### canPickUpLoot
+
+`void canPickUpLoot(boolean canPickUpLoot)`
+
+Make NPC can pick up stuff.
+
+```javascript
+c.getSubject().canPickUpLoot(true);
+```
+
+Parameters:
+- canPickUpLoot - true if NPC can pick up stuff, false otherwise
+
+### follow
+
+`void follow(String target)`
+
+Make NPC follow a target.
+
+```javascript
+c.getSubject().follow("@r");
+```
+
+Parameters:
+- target - Target to follow (can be a player name, @r)
+
+### getFaction
+
+`String getFaction()`
+
+Returns the faction of the NPC as a string
+
+```javascript
+c.send(c.getSubject().getFaction())
+```
+
+### setCanBeSteered
+
+`void setCanBeSteered(boolean enabled)`
+
+Sets whether the NPC can be steered.
+
+```javascript
+c.getSubject().setCanBeSteered(true);
+```
+
+### canBeSteered
+
+`boolean canBeSteered()`
+
+Checks if the NPC can be steered.
+
+```javascript
+c.getSubject().canBeSteered();
+```
+
+### setSteeringOffset
+
+`void setSteeringOffset(int index, float x, float y, float z)`
+
+Sets the steering offset for the NPC.
+
+```javascript
+c.getSubject().setSteeringOffset(index, x, y, z);
+```
+
+### addSteeringOffset
+
+`void addSteeringOffset(float x, float y, float z)`
+
+Gets the steering offset of the NPC.
+
+```javascript
+c.getSubject().addSteeringOffset(x, y, z);
+```
+
+### getSteeringOffsets
+
+`List<ScriptVector> getSteeringOffsets()`
+
+Gets the steering offset of the NPC.
+
+```javascript
+c.getSubject().getSteeringOffsets().forEach((offset) -> {
+    c.send(offset.x + ", " + offset.y + ", " + offset.z);
+});
+```
+
+### setNpcSpeed
+
+`void setNpcSpeed(float speed)`
+
+Sets the speed of the NPC.
+
+```javascript
+c.getSubject().setNpcSpeed(speed);
+```
+
+### getNpcSpeed
+
+`float getNpcSpeed()`
+
+Gets the speed of the NPC.
+
+```javascript
+c.getSubject().getNpcSpeed();
+```
+
+### setJumpPower
+
+`void setJumpPower(float jumpHeight)`
+
+Sets the jump power of the NPC.
+
+```javascript
+c.getSubject().setJumpPower(jumpHeight);
+```
+
+### getJumpPower
+
+`float getJumpPower()`
+
+Gets the jump power of the NPC.
+
+```javascript
+c.getSubject().getjumpPower();
+```
+
+### setInvincible
+
+`void setInvincible(boolean invincible)`
+
+Sets whether the NPC is invincible.
+
+```javascript
+c.getSubject().setInvincible(true);
+```
+
+### isInvincible
+
+`boolean isInvincible()`
+
+Checks if the NPC is invincible.
+
+```javascript
+c.getSubject().isInvincible();
+```
+
+### setCanSwim
+
+`void setCanSwim(boolean canSwim)`
+
+Sets whether the NPC can swim.
+
+```javascript
+c.getSubject().setCanSwim(true);
+```
+
+### canSwim
+
+`boolean canSwim()`
+
+Checks if the NPC can swim.
+
+```javascript
+c.getSubject().canSwim();
+```
+
+### setImmovable
+
+`void setImmovable(boolean immovable)`
+
+Sets whether the NPC is immovable.
+
+```javascript
+c.getSubject().setImmovable(true);
+```
+
+### isImmovable
+
+`boolean isImmovable()`
+
+Checks if the NPC is immovable.
+
+```javascript
+c.getSubject().isImmovable();
+```
+
+### setShadowSize
+
+`void setShadowSize(float size)`
+
+Sets the shadow size of the NPC.
+
+```javascript
+c.getSubject().setShadowSize(0.8);
+```
+
+Parameters:
+- size - the new shadow size for the NPC.
+
+### getShadowSize
+
+`float getShadowSize()`
+
+Gets the shadow size of the NPC.
+
+```javascript
+var size = c.getSubject().getShadowSize();
+```
+
+Returns: the shadow size of the NPC.
+
+### setXpValue
+
+`float setXpValue(int xp)`
+
+Sets the XP value of the NPC.
+
+```javascript
+c.getSubject().setXpValue(10);
+```
+
+Parameters:
+- xp - the new XP value for the NPC.
+
+Returns: the new XP value.
+
+### getXpValue
+
+`int getXpValue()`
+
+Gets the XP value of the NPC.
+
+```javascript
+var xp = c.getSubject().getXpValue();
+```
+
+Returns: the XP value of the NPC.
+
+### getPathDistance
+
+`float getPathDistance()`
+
+Gets the path distance of the NPC. Also determines the NPC's sight radius of "look at player" option.
+
+```javascript
+var distance = c.getSubject().getPathDistance();
+```
+
+Returns: the path distance of the NPC.
+
+### setPathDistance
+
+`void setPathDistance(float sightRadius)`
+
+Sets the path distance of the NPC. Also determines the NPC's sight radius of "look at player" option.
+
+```javascript
+c.getSubject().setPathDistance(10);
+```
+
+Parameters:
+- sightRadius - the new path distance for the NPC.
+
+### setAttackRange
+
+`void setAttackRange(float sightDistance)`
+
+Sets the attack range of the NPC.
+
+```javascript
+c.getSubject().setAttackRange(5);
+```
+
+Parameters:
+- sightDistance - the new attack range for the NPC.
+
+### getAttackRange
+
+`float getAttackRange()`
+
+Gets the attack range of the NPC.
+
+```javascript
+var range = c.getSubject().getAttackRange();
+```
+
+Returns: the attack range of the NPC.
+
+### setKillable
+
+`void setKillable(boolean killable)`
+
+Sets the killable status of the NPC. If false, then NPCs can be killed only by a command. Regardless of the state, killable allows to make this NPC damaged until 0 health.
+
+```javascript
+c.getSubject().setKillable(true);
+```
+
+Parameters:
+- killable - the new killable status for the NPC.
+
+### isKillable
+
+`boolean isKillable()`
+
+Gets the killable status of the NPC. If false, then NPCs can be killed only by a command. Regardless of the state, killable allows to make this NPC damaged until 0 health.
+
+```javascript
+var isKillable = c.getSubject().isKillable();
+```
+
+Returns: true if the NPC is killable, false otherwise.
+
+### canGetBurned
+
+`boolean canGetBurned()`
+
+Gets the burnable status of the NPC.
+
+```javascript
+var canGetBurned = c.getSubject().canGetBurned();
+```
+
+Returns: true if the NPC can get burned, false otherwise.
+
+### canGetBurned
+
+`void canGetBurned(boolean canGetBurned)`
+
+Sets the burnable status of the NPC.
+
+```javascript
+c.getSubject().canGetBurned(true);
+```
+
+Parameters:
+- canGetBurned - the new burnable status for the NPC.
+
+### canFallDamage
+
+`boolean canFallDamage()`
+
+Gets the status if the NPC can take fall damage.
+
+```javascript
+var canFallDamage = c.getSubject().canFallDamage();
+```
+
+Returns: true if the NPC can take fall damage, false otherwise.
+
+### canFallDamage
+
+`void canFallDamage(boolean canFallDamage)`
+
+Sets the status if the NPC can take fall damage.
+
+```javascript
+c.getSubject().canFallDamage(true);
+```
+
+Parameters:
+- canFallDamage - the new status for the NPC's fall damage.
+
+### getDamage
+
+`float getDamage()`
+
+Gets the damage strength points of the NPC.
+
+```javascript
+var damage = c.getSubject().getDamage();
+```
+
+Returns: the damage of the NPC.
+
+### setDamage
+
+`void setDamage(float damage)`
+
+Sets the damage strength points of the NPC.
+
+```javascript
+c.getSubject().setDamage(10);
+```
+
+Parameters:
+- damage - the new damage for the NPC.
+
+### getDamageDelay
+
+`int getDamageDelay()`
+
+Gets the damage delay of the NPC.
+
+```javascript
+var delay = c.getSubject().getDamageDelay();
+```
+
+Returns: the damage delay of the NPC.
+
+### setDamageDelay
+
+`void setDamageDelay(int damageDelay)`
+
+Sets the damage delay of the NPC.
+
+```javascript
+c.getSubject().setDamageDelay(5);
+```
+
+Parameters:
+- damageDelay - the new damage delay for the NPC.
+
+### doesWander
+
+`boolean doesWander()`
+
+Gets the wandering status of the NPC.
+
+```javascript
+var doesWander = c.getSubject().doesWander();
+```
+
+Returns: true if the NPC wanders, false otherwise.
+
+### setWander
+
+`void setWander(boolean wander)`
+
+Sets the wandering status of the NPC.
+
+```javascript
+c.getSubject().setWander(true);
+```
+
+Parameters:
+- wander - the new wandering status for the NPC.
+
+### doesLookAround
+
+`boolean doesLookAround()`
+
+Gets the status of the NPC's idle look around behavior.
+
+```javascript
+var doesLookAround = c.getSubject().doesLookAround();
+```
+
+Returns: true if the NPC looks around while idle, false otherwise.
+
+### setLookAround
+
+`void setLookAround(boolean lookAround)`
+
+Sets the status of the NPC's idle look around behavior.
+
+```javascript
+c.getSubject().setLookAround(true);
+```
+
+Parameters:
+- lookAround - the new idle look around status for the NPC.
+
+### doesLookAtPlayer
+
+`boolean doesLookAtPlayer()`
+
+Gets the status of the NPC's behavior to look at the player.
+
+```javascript
+var doesLookAtPlayer = c.getSubject().doesLookAtPlayer();
+```
+
+Returns: true if the NPC looks at the player, false otherwise.
+
+### setLookAtPlayer
+
+`void setLookAtPlayer(boolean lookAtPlayer)`
+
+Sets the status of the NPC's behavior to look at the player.
+
+```javascript
+c.getSubject().setLookAtPlayer(true);
+```
+
+Parameters:
+- lookAtPlayer - the new status for the NPC's behavior to look at the player.
+
+### removePatrolPoint
+
+`void removePatrolPoint(int index)`
+
+Removes a patrol point at a certain indext from the NPC.
+
+```javascript
+c.getSubject().removePatrolPoint(0);
+```
+
+Parameters:
+- index - index of the patrol point to be removed
+
+### removePatrolPoint
+
+`void removePatrolPoint(int x, int y, int z)`
+
+Removes a patrol point at a certain position from the NPC.
+
+```javascript
+var npc = c.getSubject();
+var pos = npc.getPosition();
+npc.removePatrolPoint(pos.x, pos.y, pos.z);
+```
+
+Parameters:
+- x - x coordinate
+- y - y coordinate
+- z - z coordinate
+
+### clearPatrolPoints
+
+`void clearPatrolPoints()`
+
+Removes all NPC's patrol points.
+
+```javascript
+c.getSubject().clearPatrolPoints();
+```
