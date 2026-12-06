@@ -1,0 +1,583 @@
+# Mappet çalışmaları: Başlangıç
+
+> MAPPET ULTIMATE WIKI içindeki "Başlangıç" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Tek bir kavramı öğreten kısa çalışmalar. Her biri 10 ile 25 dakika sürer ve sırayla yapılmak üzere dizilmiştir: her çalışma bir öncekinde öğrenileni kullanır. Hiç script yazmadıysan önce [temeller rehberini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) oku.
+
+Her sayfada görev, ipuçları, çalışan çözüm, çözümün gerekçesi ve kendi başına deneyeceğin ek görevler var. Çözüme bakmadan önce görevi kendin yazmayı dene.
+
+## Bu paketteki sayfalar
+
+- B1. İlk script: selam ve kullanım sayacı: main(c), subject denetimi, p.send ve state ile sayma
+- B2. Zar at: rastgele sayı, başlık ve ses: Math.random, aksiyon çubuğu, başlık ve dünyada ses çalma
+- B3. Aç/kapa bayrağı: gece görüşü: State'te 0 ve 1, iksir etkisi verme ve kaldırma
+- B4. Bekleme süreli şifa: Date.now ile bekleme süresi, canı sınırlayarak yazma, kalan süreyi gösterme
+- B5. Geri sayım: 3, 2, 1, başla: scheduleScript ile gecikme, kendini yeniden zamanlayan fonksiyon, oyuncuyu adıyla yeniden bulma
+- B6. Baktığın bloğu söyle: rayTraceBlock, ışın sonucunu okuma, blok kimliği ve koordinat
+- B7. İlk menü: not defteri: createUI, yazı kutusu, buton, handler ve değeri state'e kaydetme
+- B8. Yakındakileri say: Yarıçap taraması, Java listesini gezme, varlık türünü ayırma, en yakını bulma
+
+---
+
+## Çalışma B1: İlk script: selam ve kullanım sayacı
+
+Sayfa: calismalar/baslangic/ilk-script.md
+
+**Düzey:** başlangıç · **Süre:** 10 dk · **Önce oku:** [script iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [mesaj gönderme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+#### Görev
+
+`selam` adında bir script yaz:
+
+- Çalıştıran oyuncuyu adıyla selamlasın.
+- Kaçıncı kez çalıştırdığını söylesin. İlk seferde farklı bir cümle kursun.
+- Oyuncu olmayan bir şey (komut bloğu, NPC) çalıştırırsa hata vermeden çıksın.
+
+#### İpuçları
+
+- Giriş fonksiyonu `main(c)` olur; çalıştıran `c.getSubject()` ile alınır.
+- Sayacı değişkende tutma; script her çalıştığında sıfırdan başlamaz ama değişken bütün oyuncular için ortaktır. Oyuncuya özel sayı state'te durur.
+- `add` hem artırır hem yeni değeri döndürür.
+
+#### Çözüm
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var sayi = Math.floor(p.getStates().add("selam_sayi", 1));
+
+    if (sayi === 1)
+    {
+        p.send("§aHoş geldin §f" + p.getName() + "§a, bu ilk selamın.");
+    }
+    else
+    {
+        p.send("§7Merhaba §f" + p.getName() + "§7, bu " + sayi + ". selamın.");
+    }
+}
+```
+
+#### Neden böyle
+
+- `if (!p || !p.isPlayer()) return;` satırı her scriptin ilk işidir. Bu satır olmadan script bir komut bloğundan çağrıldığında `p.send` hata verir.
+- State sayıları ondalıktır. `Math.floor` olmadan mesajda `2.0` görürsün.
+- Anahtar `selam_sayi` diye script adıyla başlıyor. Bütün scriptler aynı state deposunu paylaşır; `sayi` gibi genel bir ad başka scriptle çakışır.
+- `§a`, `§7`, `§f` renk kodlarıdır, bkz. [renk kodları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Kendini sına
+
+1. Her 10. selamda oyuncuya ekran ortasında başlık göster (`p.sendTitle`).
+2. Sayacı oyuncunun değil sunucunun state'inde tut (`c.getServer().getStates()`); mesaj "sunucuda toplam 57. selam" desin.
+3. `sifirla` adında ikinci bir fonksiyon ekle; sayacı silsin (`reset`). Onu `/mp script exec @s selam sifirla` ile çağır.
+
+---
+
+## Çalışma B2: Zar at: rastgele sayı, başlık ve ses
+
+Sayfa: calismalar/baslangic/zar-at.md
+
+**Düzey:** başlangıç · **Süre:** 10 dk · **Önce oku:** [mesaj gönderme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [ses çalma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt)
+
+#### Görev
+
+İki zar atan bir script yaz:
+
+- Sonucu aksiyon çubuğunda göster: `Zar: 3 + 5 = 8`.
+- İki zar aynı gelirse ekran ortasında "ÇİFT!" başlığı çıksın ve bir ses çalsın.
+- Çift atışları oyuncunun state'inde say.
+
+#### İpuçları
+
+- `Math.random()` 0 ile 1 arasında (1 hariç) sayı verir. 1 ile 6 arası tam sayı: `Math.floor(Math.random() * 6) + 1`.
+- Sesi dünyada çalarsan yakındaki herkes duyar; konum olarak oyuncunun konumunu ver.
+
+#### Çözüm
+
+```javascript
+function zar()
+{
+    return Math.floor(Math.random() * 6) + 1;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var a = zar(), b = zar();
+
+    p.sendActionBar("§7Zar: §f" + a + " + " + b + " = §e" + (a + b));
+
+    if (a !== b) return;
+
+    var cift = Math.floor(p.getStates().add("zar_cift", 1));
+    var pos = p.getPosition();
+
+    p.sendTitle("§6ÇİFT!");
+    p.sendSubtitle("§7Toplam çift atışın: " + cift);
+    c.getWorld().playSound("minecraft:entity.player.levelup", pos.x, pos.y, pos.z, 1.0, 1.2);
+}
+```
+
+#### Neden böyle
+
+- `zar` ayrı bir fonksiyon. Aynı hesabı iki kez yazmak yerine iki kez çağırıyoruz; yarın 20 yüzlü zar istersen tek yeri değiştirirsin.
+- `(a + b)` parantez içinde. Parantezsiz yazarsan JavaScript sayıları dizgiye ekler ve `3 + 5 = 35` görürsün.
+- `if (a !== b) return;` erken çıkıştır. Asıl iş iç içe `if` bloklarına gömülmez, okunması kolay kalır.
+- Ses adı `minecraft:` önekiyle tam yazılır. Yanlış ad hata vermez, yalnızca ses çıkmaz.
+
+#### Kendini sına
+
+1. Sesi yalnızca atan oyuncu duysun (`p.playStaticSound(ad, düzey, perde)`).
+2. Sonucu 8 blok içindeki herkese sohbetten duyur. Yakındakileri bulmak için çalışma B8 (bu dosyada)'e bak.
+3. Zarın yüz sayısını scriptin başındaki `var YUZ = 6;` ayarından al.
+
+---
+
+## Çalışma B3: Aç/kapa bayrağı: gece görüşü
+
+Sayfa: calismalar/baslangic/ac-kapa-bayragi.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt)
+
+#### Görev
+
+Aynı tuşla açılıp kapanan bir gece görüşü scripti yaz:
+
+- İlk çalıştırmada gece görüşü etkisini versin ve "AÇIK" yazsın.
+- İkinci çalıştırmada etkiyi kaldırsın ve "KAPALI" yazsın.
+- Açık mı kapalı mı olduğu oyuncu sunucudan çıkıp girse de hatırlansın.
+
+#### İpuçları
+
+- State'te boolean yoktur. Bayrak 0 ve 1 olarak yazılır, `getNumber(...) === 1` diye okunur.
+- İksir türü `mappet.getPotion("night_vision")` ile alınır. Süre tick cinsindendir, 20 tick bir saniyedir.
+
+#### Çözüm
+
+```javascript
+var SURE = 20 * 60 * 10;   // 10 dakika
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var gece = mappet.getPotion("night_vision");
+
+    if (st.getNumber("gg_acik") === 1)
+    {
+        st.setNumber("gg_acik", 0);
+        p.removePotion(gece);
+        p.sendActionBar("§7Gece görüşü: §cKAPALI");
+
+        return;
+    }
+
+    st.setNumber("gg_acik", 1);
+    p.applyPotion(gece, SURE, 0, false);
+    p.sendActionBar("§7Gece görüşü: §aAÇIK");
+}
+```
+
+#### Neden böyle
+
+- Önce "açık mı" diye bakıp kapatıyor, değilse açıyoruz. Kayıt hiç yokken `getNumber` 0 döner, yani ilk çalıştırma kendiliğinden "kapalıydı, aç" yoluna girer.
+- `applyPotion` değerleri sırasıyla tür, süre, seviye (0 birinci seviye) ve parçacık gösterilsin mi.
+- `removePotion` etkiyi kimin verdiğine bakmaz; oyuncunun iksir içerek aldığı gece görüşünü de siler.
+
+Bu çözümün eksiği: etki 10 dakika sonra biter ama bayrak 1 kalır. Oyuncu ölünce de etki silinir. Kalıcı açık tutmanın yolu, bayrak 1 olduğu sürece etkiyi tazeleyen bir döngüdür; onu çalışma B5 (bu dosyada)'ten sonra yazabilirsin.
+
+#### Kendini sına
+
+1. Etkiyi her 5 saniyede tazeleyen döngüyü ekle. Döngü bayrak 0 olunca dursun. Hazır kalıp: [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+2. Oyuncu hızlıca kapatıp açarsa iki döngü birden çalışır mı? Neden? Yanıtı [hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)'te.
+3. Aynı scripti hız etkisi (`speed`) için uyarla; seviye scriptin başındaki bir ayardan gelsin.
+
+---
+
+## Çalışma B4: Bekleme süreli şifa
+
+Sayfa: calismalar/baslangic/bekleme-sureli-sifa.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [hasar verme ve iyileştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt)
+
+#### Görev
+
+Oyuncuyu 3 kalp (6 can) iyileştiren bir script yaz:
+
+- 10 saniyede bir kullanılabilsin. Erken basılırsa kalan süreyi saniye olarak göstersin.
+- Can, en yüksek canı geçmesin.
+- Canı zaten tam olan oyuncunun bekleme süresi harcanmasın.
+
+#### İpuçları
+
+- Son kullanım anını `Date.now()` ile state'e yaz. Fark milisaniyedir.
+- Kayıt yokken `getNumber` 0 döner; ilk kullanımda fark çok büyük çıkar ve yetenek çalışır. Ayrıca "ilk kullanım mı" diye sormana gerek kalmaz.
+
+#### Çözüm
+
+```javascript
+var MIKTAR = 6, BEKLEME_MS = 10000;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var gecen = Date.now() - st.getNumber("sifa_son");
+
+    if (gecen < BEKLEME_MS)
+    {
+        var kalan = Math.ceil((BEKLEME_MS - gecen) / 1000);
+
+        p.sendActionBar("§cŞifa hazır değil: §e" + kalan + " sn");
+
+        return;
+    }
+
+    if (p.getHp() >= p.getMaxHp())
+    {
+        p.sendActionBar("§7Canın zaten tam.");
+
+        return;
+    }
+
+    st.setNumber("sifa_son", Date.now());
+    p.setHp(Math.min(p.getMaxHp(), p.getHp() + MIKTAR));
+    p.sendActionBar("§a+" + (MIKTAR / 2) + " kalp");
+}
+```
+
+#### Neden böyle
+
+- Denetimlerin sırası önemli: önce bekleme, sonra "can tam mı", en son harcama. Zamanı state'e yazan satır bütün denetimlerden sonra gelir; böylece işe yaramayan basış süreyi harcamaz.
+- `Math.ceil` kalan süreyi yukarı yuvarlar. 0.4 saniye kalmışken "0 sn" yerine "1 sn" yazar.
+- `Math.min(p.getMaxHp(), ...)` canı sınırlar. En yüksek can 20 olmayabilir; morph ya da eşya değiştirmiş olabilir, bu yüzden sabit sayı yerine `getMaxHp()`.
+- `Date.now()` gerçek saattir, sunucu kapalıyken de ilerler. Oyun içi süre gerekiyorsa `p.getWorld().getTotalTime()` tick sayar.
+
+#### Kendini sına
+
+1. Şifa verildiğinde oyuncunun çevresinde kalp parçacığı çıkar (`heart` türü), bkz. [parçacık temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
+2. Eşyaya bağlandığında eşya ikonunda gri bekleme örtüsü görünsün: `p.setCooldown(p.getMainItem(), 200)`.
+3. Bekleme süresini oyuncuya özel yap: state'te `sifa_bekleme` varsa onu, yoksa 10 saniyeyi kullan.
+
+Bu scripti bir eşyaya bağlamak için: [scripti eşyaya bağlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+---
+
+## Çalışma B5: Geri sayım: 3, 2, 1, başla
+
+Sayfa: calismalar/baslangic/geri-sayim.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Önce oku:** [gecikmeli çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)
+
+#### Görev
+
+Oyuncunun ekranında 3'ten geriye sayan bir script yaz:
+
+- Her saniye başlıkta bir sayı görünsün: 3, 2, 1, sonra "BAŞLA!".
+- Her sayıda kısa bir ses çalsın; "BAŞLA!" sesi farklı olsun.
+- Oyuncu sayım sırasında sunucudan çıkarsa script hata vermeden dursun.
+
+#### İpuçları
+
+- Mappet'te bekleyen `while` döngüsü yazılmaz; sunucunun tamamı donar. Bekleme `c.scheduleScript(tick, fonksiyon)` ile yapılır.
+- Fonksiyon kendini bir saniye sonraya yeniden zamanlarsa döngü olur. Yeniden zamanlamadığı an döngü biter.
+- Bir saniye önceki oyuncu nesnesine güvenme. Adını sakla, her adımda `getServer().getPlayer(ad)` ile yeniden bul.
+
+#### Çözüm
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    say(c, String(p.getName()), 3);
+}
+
+function say(c, ad, kalan)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p) return;                       // çıkmış: yeniden zamanlama, döngü biter
+
+    p.sendTitleDurations(0, 15, 5);
+
+    if (kalan <= 0)
+    {
+        p.sendTitle("§a§lBAŞLA!");
+        p.playStaticSound("minecraft:entity.player.levelup", 0.8, 1.0);
+
+        return;
+    }
+
+    p.sendTitle("§e" + kalan);
+    p.playStaticSound("minecraft:block.note.pling", 0.6, 1.0);
+
+    c.scheduleScript(20, function (ctx)
+    {
+        say(ctx, ad, kalan - 1);
+    });
+}
+```
+
+#### Neden böyle
+
+- `say` üç şey taşır: olay nesnesi, oyuncunun adı ve kalan sayı. Durum fonksiyonun argümanlarında yaşar; state'e ya da üst seviye değişkene yazmaya gerek yok.
+- İçteki isimsiz fonksiyon `ad` ve `kalan` değişkenlerini dışarıdan görür (kapanış). Zamanlanan çağrıya yeni olay nesnesi `ctx` gelir; bir sonraki adım onu kullanır.
+- Bitiş koşulları fonksiyonun başında: oyuncu yoksa çık, sayı bittiyse son işi yap ve çık. Yeniden zamanlama en sonda.
+- `sendTitleDurations(0, 15, 5)` başlığın belirme, kalma ve sönme sürelerini tick olarak ayarlar. Ayarlamazsan başlık yavaşça belirir ve son yazı ekranda birkaç saniye asılı kalır.
+
+#### Kendini sına
+
+1. Sayımı 5'ten başlat ve son 3 sayıyı kırmızı yaz.
+2. Sayım bittiğinde oyuncuya 5 saniyelik hız etkisi ver.
+3. Aynı oyuncu sayım bitmeden scripti yeniden çalıştırırsa ne olur? Dene, sonra [aç/kapa ve jeton](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) tarifindeki jetonla ikinci sayımın birinciyi iptal etmesini sağla.
+4. Sayımı yakındaki herkese göster: adı tek oyuncu yerine bir ad dizisi olarak taşı.
+
+---
+
+## Çalışma B6: Baktığın bloğu söyle
+
+Sayfa: calismalar/baslangic/baktigin-blok.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [bakılan blok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt), [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+#### Görev
+
+Oyuncunun baktığı bloğu söyleyen bir script yaz:
+
+- 8 blok içinde bir bloğa bakıyorsa kimliğini, koordinatını ve uzaklığını yazsın: `minecraft:stone (12, 64, -3), 4.2 blok`.
+- Hiçbir bloğa bakmıyorsa "Boşluğa bakıyorsun" desin.
+
+#### İpuçları
+
+- `p.rayTraceBlock(mesafe)` bakış yönüne ışın atar ve varlıkları yok sayar. Sonuçta `isBlock()` doğruysa `getBlock()` bloğun tam sayı koordinatını verir.
+- Koordinattan bloğun kendisine `c.getWorld().getBlock(x, y, z)` ile gidilir.
+- Uzaklık için çarpma noktası (`getHitPosition()`) ile göz konumu arasındaki fark alınır.
+
+#### Çözüm
+
+```javascript
+var MENZIL = 8;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var isin = p.rayTraceBlock(MENZIL);
+
+    if (!isin || !isin.isBlock())
+    {
+        p.send("§7Boşluğa bakıyorsun.");
+
+        return;
+    }
+
+    var b = isin.getBlock();
+    var x = Math.floor(b.x), y = Math.floor(b.y), z = Math.floor(b.z);
+    var blok = c.getWorld().getBlock(x, y, z);
+
+    var goz = p.getPosition();
+    var nokta = isin.getHitPosition();
+    var dx = nokta.x - goz.x, dy = nokta.y - (goz.y + p.getEyeHeight()), dz = nokta.z - goz.z;
+    var uzaklik = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+    p.send("§e" + blok.getBlockId() + " §7(" + x + ", " + y + ", " + z + "), §f"
+        + uzaklik.toFixed(1) + " blok");
+}
+```
+
+#### Neden böyle
+
+- Işın sonucu üç durumdan biridir: bloğa çarptı, varlığa çarptı ya da ıskaladı. `rayTraceBlock` varlıkları saymadığı için burada yalnızca ilk ve son durum olur.
+- `getBlock()` bir vektördür; `x`, `y`, `z` alanları ondalık sayıdır. `Math.floor` hem mesajı temiz yapar hem de `getBlock(x, y, z)` çağrısına tam sayı verir.
+- Oyuncunun konumu ayaklarının olduğu yerdir. Göz hizası için `getEyeHeight()` eklenir; sabit 1.62 yazarsan eğilen oyuncuda sonuç kayar.
+- `toFixed(1)` sayıyı tek ondalık basamakla dizgiye çevirir.
+
+#### Kendini sına
+
+1. Bloğun meta değerini de yaz (`blok.getMeta()`); renkli yün ve farklı tahtalar bununla ayrılır.
+2. Bakılan bloğun üstü boşsa (`isAir()`) oraya bir meşale koy: `c.getWorld().setBlock(mappet.createBlockState("minecraft:torch", 5), x, y + 1, z)`.
+3. `rayTraceBlock` yerine `rayTrace` kullan ve bir varlığa bakılıyorsa adını yaz (`isEntity()`, `getEntity()`).
+4. Scripti bir eşyanın `InteractWithBlock` tetikleyicisine bağla; bu kez koordinatı ışınla değil `c.getValue("x")` ile al, bkz. [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+---
+
+## Çalışma B7: İlk menü: not defteri
+
+Sayfa: calismalar/baslangic/ilk-menu.md
+
+**Düzey:** başlangıç · **Süre:** 25 dk · **Önce oku:** [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt), [yerleşim](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+#### Görev
+
+Oyuncunun tek satırlık not saklayabildiği bir menü yap:
+
+- Menü açıldığında kutuda kayıtlı not görünsün.
+- "Kaydet" notu saklasın ve menüyü kapatsın. Boş not kaydedilmesin.
+- "Sil" notu silsin ve kutuyu boşaltsın, menü açık kalsın.
+
+#### İpuçları
+
+- Menü iki fonksiyondur: kuran `main` ve her dokunuşta çağrılan `handler`.
+- `handler` yazı kutusuna basılan her tuşta da çağrılır. İşi yalnızca butonun kimliğine bağla: `ctx.getLast()`.
+- Kutunun metni `ctx.getData().getString("kimlik")` ile okunur.
+
+#### Çözüm
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    ac(c, p);
+}
+
+function ac(c, p)
+{
+    var kayitli = String(p.getStates().getString("not_metin"));
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("Not defteri").rx(0.5, -90).ry(0.5, -40).wh(180, 14).labelAnchor(0.5, 0.5);
+    ui.textbox(kayitli, 60).id("metin").rx(0.5, -90).ry(0.5, -20).wh(180, 20);
+    ui.button("Kaydet").id("kaydet").rx(0.5, -90).ry(0.5, 6).wh(88, 20);
+    ui.button("Sil").id("sil").rx(0.5, 2).ry(0.5, 6).wh(88, 20);
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var son = String(ctx.getLast());
+    var st = p.getStates();
+
+    if (son === "kaydet")
+    {
+        var metin = String(ctx.getData().getString("metin")).trim();
+
+        if (metin.length === 0) { p.sendActionBar("§cBoş not kaydedilmez."); return; }
+
+        st.setString("not_metin", metin);
+        p.closeUI();
+        p.sendActionBar("§aNot kaydedildi.");
+    }
+    else if (son === "sil")
+    {
+        st.reset("not_metin");
+        ac(c, p);                          // menüyü boş kutuyla yeniden aç
+        p.sendActionBar("§7Not silindi.");
+    }
+}
+```
+
+#### Neden böyle
+
+- `rx(0.5, -90)` ekranın yatay ortasından 90 piksel sola demektir. Bütün bileşenler aynı orta noktaya göre yerleştiği için menü her çözünürlükte ortada durur.
+- `textbox(kayitli, 60)`: ilk değer ve en çok 60 karakter. `openUI(ui, true)` ilk değerleri veriye baştan yazar; kutuya hiç dokunulmadan "Kaydet"e basılsa da metin okunur.
+- Kurma işi `ac` fonksiyonunda. "Sil" aynı fonksiyonu yeniden çağırır; açık menünün üstüne `openUI` çağrılınca eskisi yenisiyle değişir. Kutuyu yerinde boşaltmaya uğraşmaktan daha sağlamdır: ekrandaki yazı ile `getData` içindeki değer kesin olarak aynı kalır.
+- `getString` kayıt yokken boş dizgi döner; ilk açılışta kutu boş gelir, ayrıca denetim gerekmez.
+- `ctx.isClosed()` oyuncu ESC ile kapattığında gelen son çağrıyı ayıklar.
+
+#### Kendini sına
+
+1. Kutunun altına kaç karakter yazıldığını gösteren bir etiket ekle ve her tuşta güncelle (`son === "metin"` dalı).
+2. Notu oyuncuya özel değil sunucuya ortak yap: bir "duyuru panosu".
+3. Üç ayrı not yuvası yap; hangi yuvanın açık olduğunu state'te tut. Kalıp: [sekmeli panel](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+---
+
+## Çalışma B8: Yakındakileri say
+
+Sayfa: calismalar/baslangic/yakindakileri-say.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Önce oku:** [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt), [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+#### Görev
+
+Oyuncunun 16 blok çevresini tarayan bir script yaz:
+
+- Kaç oyuncu, kaç NPC ve kaç başka canlı olduğunu yazsın. Kendisini saymasın.
+- En yakındaki oyuncunun adını ve uzaklığını söylesin; oyuncu yoksa bunu belirtsin.
+
+#### İpuçları
+
+- `world.getEntities(x, y, z, yarıçap)` küre içindeki bütün varlıkları verir: yerdeki eşyalar ve oklar dahil.
+- Dönen şey JavaScript dizisi değil, Java listesidir. `size()` ve `get(i)` ile gezilir; `filter`, `map` gibi dizi yardımcıları yoktur.
+- En yakını bulmak için listeyi sıralamana gerek yok; gezerken en küçük uzaklığı ve sahibini sakla.
+
+#### Çözüm
+
+```javascript
+var YARICAP = 16;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, YARICAP);
+    var oyuncu = 0, npc = 0, diger = 0;
+    var enYakin = null, enYakinKare = YARICAP * YARICAP + 1;
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (!e || e.isSame(p) || !e.isLivingBase()) continue;
+
+        if (e.isNPC()) { npc++; continue; }
+        if (!e.isPlayer()) { diger++; continue; }
+
+        oyuncu++;
+
+        var ep = e.getPosition();
+        var dx = ep.x - pos.x, dy = ep.y - pos.y, dz = ep.z - pos.z;
+        var kare = dx * dx + dy * dy + dz * dz;
+
+        if (kare < enYakinKare) { enYakinKare = kare; enYakin = e; }
+    }
+
+    p.send("§7Çevrende §f" + oyuncu + " §7oyuncu, §f" + npc + " §7NPC, §f" + diger + " §7canlı var.");
+
+    if (enYakin) p.send("§7En yakın: §e" + enYakin.getName() + " §7(" + Math.sqrt(enYakinKare).toFixed(1) + " blok)");
+    else p.send("§7Yakında başka oyuncu yok.");
+}
+```
+
+#### Neden böyle
+
+- İlk `continue` üç şeyi birden eler: boş kayıt, oyuncunun kendisi ve canlı olmayanlar (eşya, ok, tablo).
+- Uzaklıkların karesi karşılaştırılıyor. Karekök pahalıdır ve sıralamayı değiştirmez; yalnızca sonucu yazarken bir kez alınır.
+- `enYakinKare` yarıçapın karesinden büyük bir sayıyla başlıyor; böylece ilk oyuncu her zaman "şimdiye kadarki en yakın" olur.
+- `isSame` iki varlık nesnesinin aynı varlığı gösterip göstermediğini sorar. `e === p` karşılaştırması güvenilir değildir; aynı oyuncu için iki ayrı nesne gelebilir.
+
+#### Kendini sına
+
+1. Yalnızca canı yarının altında olan oyuncuları say (`getHp()`, `getMaxHp()`).
+2. Bulunan her oyuncunun başının üstünde 3 saniye parçacık göster. Bunun için çalışma B5 (bu dosyada)'teki döngüyü kullan.
+3. Küre yerine kutu tara: `getEntities(x1, y1, z1, x2, y2, z2)`. Hangi durumda kutu daha uygundur?
+4. Aynı işi `c.getServer().getAllPlayers()` ile yap. Bu kez neyi kendin süzmen gerekir? İpucu: boyut.

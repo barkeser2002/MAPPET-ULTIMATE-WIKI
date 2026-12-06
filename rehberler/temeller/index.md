@@ -13,3 +13,5 @@ Her scriptte tekrar eden temel kalıplar. Diğer konulardaki tariflerin hepsi bu
 - [Hata yakalama ve log](hata-yakalama.md): try/catch, sunucu logu, oyuncuya kısa mesaj
 - [Nashorn (ES5) kuralları](nashorn-kurallari.md): let, ok fonksiyonu yok; Java listeleri ve String dönüşümü
 - [Oyuncuya mesaj gönderme](mesaj-gonderme.md): Sohbet, aksiyon çubuğu, başlık; yakındakilere duyuru
+
+Alıştırmalar: [B1 ilk script](../../calismalar/baslangic/ilk-script.md), [B2 zar at](../../calismalar/baslangic/zar-at.md), [H1 hiç çalışmayan script](../../calismalar/hata-avi/es6-sozdizimi.md), [H2 özne yok](../../calismalar/hata-avi/ozne-yok.md). Özet sayfaları: [olay nesnesi](../../kopya-kagidi/olay-nesnesi.md), [ES5 karşılıkları](../../kopya-kagidi/es5-karsiliklari.md).

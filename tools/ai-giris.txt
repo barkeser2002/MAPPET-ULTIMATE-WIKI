@@ -1,7 +1,7 @@
 === BAS ===
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: {{TARIF_SAYISI}} "nasıl yapılır" tarifi, {{TEKNIK_SAYISI}} teknik notu, {{API_SINIF}} API sınıfının {{API_YONTEM}} yöntemi ve {{SCRIPT_SAYISI}} gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: {{TARIF_SAYISI}} "nasıl yapılır" tarifi, {{CALISMA_SAYISI}} çözümlü çalışma, {{KOPYA_SAYISI}} kopya kâğıdı, {{TEKNIK_SAYISI}} teknik notu, {{API_SINIF}} API sınıfının {{API_YONTEM}} yöntemi ve {{SCRIPT_SAYISI}} gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -12,10 +12,11 @@ Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 1. Aşağıdaki temel kuralları her scriptte uygula.
 2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir.
 3. Bir yöntemi yazmadan önce API özetinde ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
-4. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
-5. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+4. Kullanıcı "çalışmıyor" diyorsa ya da bir hata mesajı gösteriyorsa önce "Sık sorulanlar ve sözlük" paketine bak. Ad listeleri (parçacık, ses, iksir), komut yazımları ve ES5 karşılıkları "Kopya kâğıtları" paketindedir; adları ezberden yazma.
+5. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
+6. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
 === TAM ===
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3) ve güvenlik süzgeci (Bölüm 4). Metinde parantez içinde geçen `rehberler/...md` ve `teknikler/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), {{KOPYA_SAYISI}} kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md` ve `sss/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar ({{CALISMA_SAYISI}} sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
 
 ## Asistan için talimat
 
@@ -24,7 +25,8 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 1. Aşağıdaki temel kuralları her scriptte uygula.
 2. İşe en yakın tarifi Bölüm 1'de bul ve oradaki kalıbı temel al.
 3. Bir yöntemi yazmadan önce Bölüm 3'te ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
-4. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+4. Parçacık, ses ve iksir adlarını, komut yazımlarını ve ES5 karşılıklarını Bölüm 5'ten al; ezberden yazma. Kullanıcı "çalışmıyor" diyorsa ya da hata mesajı gösteriyorsa Bölüm 6'ya bak.
+5. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
 === KURALLAR ===
 ## Temel kurallar
 
@@ -71,6 +73,17 @@ Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} t
 
 {{REHBERLER}}
 
+## Çalışmalar
+
+Çözümlü alıştırmalar: {{CALISMA_SAYISI}} sayfa. Her sayfa bir görev, ipuçları, çalışan tam çözüm ve çözümün gerekçesidir. Baştan sona kurulmuş bir scriptin örneğini görmek ya da kullanıcıya alıştırma önermek için kullan.
+
+{{CALISMALAR}}
+
+## Kopya kâğıtları ve sık sorulanlar
+
+- [Kopya kâğıtları]({{BASE}}/ai/kopya-kagidi.txt): {{KOPYA_SAYISI}} özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
+- [Sık sorulanlar ve sözlük]({{BASE}}/ai/sss.txt): belirtiden çözüme {{SSS_SAYISI}} konu, hata mesajlarının anlamı ve terim sözlüğü. Kullanıcı "çalışmıyor" dediğinde önce buraya bak.
+
 ## Teknikler
 
 - [Teknikler ve kalıplar]({{BASE}}/ai/teknikler.txt): {{TEKNIK_SAYISI}} not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
@@ -94,5 +107,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık {{TAM_KB}} KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları ve sık sorulanlar tek dosyada, yaklaşık {{TAM_KB}} KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu]({{GITHUB}}): wiki'nin kaynağı.

@@ -13,3 +13,5 @@ Mağaza, bilgisayar, yetenek ağacı gibi binlerce satırlık scriptlerin ortak 
 - [Büyük veriyi saklama](buyuk-veri.md) (3 parça): Uzun metni parçalara bölme, oyuncu adına göre anahtar, sunucu state'i, eski kayıtları taşıma
 - [Yetenek ağacı](yetenek-agaci.md) (5 parça): Düğüm tanımı, ön koşul, puanla açma, etkileri modifier ile uygulama, bakım döngüsü, yönetici komutları
 - [Mağaza vitrini: ürün listesi, favoriler, talep](magaza-vitrini.md) (3 parça): Ürün tablosu, kategori sekmeleri, favori listesi, satıcıya haber verme ve bekleyen talepler
+
+Alıştırmalar: [İ1 enerji sistemi](../../calismalar/ileri/enerji-sistemi.md), [İ2 bağışıklık tablosu](../../calismalar/ileri/bagisiklik-tablosu.md), [P2 yetenek seti](../../calismalar/projeler/yetenek-seti.md), [P4 seviye sistemi](../../calismalar/projeler/seviye-sistemi.md), [K3 market](../../calismalar/kod-okuma/market-satin-alma.md).

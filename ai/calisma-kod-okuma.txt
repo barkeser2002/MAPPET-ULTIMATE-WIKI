@@ -1,0 +1,253 @@
+# Mappet çalışmaları: Kod okuma
+
+> MAPPET ULTIMATE WIKI içindeki "Kod okuma" çalışmalarının hepsi tek dosyada (5 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Wiki'deki gerçek scriptler üzerinde yönlendirilmiş okuma. Her sayfa bir scripti seçer, okurken cevaplanacak sorular sorar ve cevaplarını verir. Amaç yeni bir şey yazmak değil, başkasının yazdığı kodda neyin neden öyle olduğunu görmek ve eksiğini bulmaktır.
+
+Çalışma biçimi: scriptin sayfasını ayrı bir sekmede aç, soruları oku, kodu baştan sona bir kez oku, sonra soruları tek tek cevapla. Cevaplara bakmadan önce kendi cevabını bir yere yaz.
+
+## Bu paketteki sayfalar
+
+- K1. Emote menüsü (codemanemote.js): 72 satırlık liste menüsü; tek tablodan kurulan butonlar, panel içi konum, kimlikten kayda gitme
+- K2. Işınlanma menüsü (TP.js): Yazı kutusu, geçmiş listesi ve geri dönüş; çalışan bir scriptte eksikleri ve sessiz hataları bulma
+- K3. Marketten satın alma (codemanmarket.js): Para, stok ve envanter üçlüsünde denetim sırası; ekrandaki ürün ile kayıttaki ürünün aynı olduğunu doğrulama
+- K4. Zincir kanca (zincirkanca.js): Oyuncuyu çeken yetenek; denetim zinciri, kilit ve jeton, kapanışta durum, döngünün dokuz çıkışı
+- K5. Ölüm hapsi (codemandeath.js): Dört tetikleyiciye bağlı uzun süreli ceza sistemi; bellekteki kayıt, seyrek yazma, çevrimdışı süre, eski veriden geçiş
+
+---
+
+## Kod okuma K1: Emote menüsü (codemanemote.js)
+
+Sayfa: calismalar/kod-okuma/emote-menusu.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Script:** [codemanemote.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) (72 satır) · **Önce yap:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+Önce scriptin tamamını oku, sonra soruları cevaplamaya çalış. Cevaplar aşağıda.
+
+#### Sorular
+
+1. Listeye yedinci bir satır eklemek için kaç satır kod değişir? Panelin yüksekliği ne olur?
+2. `konum(comp, x, y, w, h)` ne işe yarıyor? Neden `rx(0.5, x - W / 2)` yazılmış?
+3. Bir butona basıldığında hangi emote olduğu nasıl bulunuyor?
+4. "Boş Slot" butonuna basılınca ne olur? Bunu sağlayan iki ayrı yer var; ikisini de bul.
+5. Emote nasıl oynatılıyor? Script animasyonu kendisi mi yapıyor?
+6. `ui.transition(...)` çağrısı `try` içinde, `b.hover("pulse").click("pulse")` değil. Bu fark ne zaman sorun çıkarır?
+7. `handler` içinde `em_kapat` denetimi, `em_` ile başlama denetiminden önce geliyor. Sırayı değiştirseydik script bozulur muydu?
+
+#### Cevaplar
+
+1. Tek satır: `EMOTELAR` dizisine `{ ad: ..., olay: ... }` eklemek. Butonlar bu diziden döngüyle üretilir ve yükseklik ondan hesaplanır: `H = UST + EMOTELAR.length * (BTN_H + ARA) + 6`. Altı satırla 188, yedi satırla 213 piksel.
+2. Panel içi koordinatı ekran ortasına göre kaymaya çevirir. Bileşenler "panelin sol üst köşesinden x, y" diye düşünülerek yerleştirilir; fonksiyon panelin yarı genişliğini çıkarıp `rx(0.5, ...)` ile ortalar. Panel her çözünürlükte ortada kalır, bkz. [yerleşim](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+3. Butonun kimliği sıra numarasını taşır: `"em_" + i`. `handler` kimliğin başındaki üç harfi atıp sayıya çevirir (`Number(last.substring(3))`) ve aynı diziden kaydı alır.
+
+4. Hiçbir şey; menü açık kalır. Birinci yer `handler` içindeki `if (!e || !e.olay) return;` satırı. İkincisi görseldir: kurarken `aktif` yanlışsa buton soluk renkle boyanır ve üzerine gelince tepki vermez.
+5. Hayır. Script yalnızca `mp event trigger <oyuncu> <olay>` komutunu çalıştırır; animasyon Mappet panosunda hazırlanmış olaydadır. Menü ile içerik ayrıdır: yeni emote için panoda olay hazırlanır, scripte adı yazılır, bkz. [olay tetikleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+6. Bu üç yöntem her Mappet sürümünde yoktur. `transition` olmayan sürümde hata yutulur ve menü geçişsiz açılır. `hover` olmayan sürümde ise döngü ilk aktif butonda hata verir ve menü hiç açılmaz. Tutarlı olmak için o satır da `try` içine alınmalıydı.
+7. Bozulmazdı ama şans eseri: `"em_kapat"` için `Number("kapat")` `NaN` verir, `EMOTELAR[NaN]` tanımsızdır ve `!e` denetimi fonksiyondan çıkarır; menü kapanmaz. Açık denetimi önce yazmak hem doğru davranışı hem niyeti gösterir.
+
+#### Bu scriptten alınacaklar
+
+- İçerik bir tabloda, kod tablonun üstünde. Liste değişince kod değişmez.
+- Boyutlar birbirinden hesaplanır; elle yazılmış tek "sihirli sayı" yoktur.
+- Kimlik = önek + sıra. Önek (`em_`) başka menülerin kimlikleriyle çakışmayı da önler.
+
+#### Değiştir
+
+1. Emote listesine "yalnızca yöneticiler" alanı ekle ve yetkisiz oyuncuda o butonu pasif göster, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+2. Art arda emote basmayı 2 saniyeyle sınırla ([B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)).
+3. Liste 12 satırı geçince panel ekrana sığmaz. İki sütuna böl: `i % 2` ve `Math.floor(i / 2)`.
+
+Kaynak scriptler: [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md)
+
+---
+
+## Kod okuma K2: Işınlanma menüsü (TP.js)
+
+Sayfa: calismalar/kod-okuma/tp-menusu.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Script:** [TP.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md) (195 satır) · **Önce yap:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [O4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+Bu script çalışıyor ve sunucuda kullanılıyor. Yine de içinde hiç ses çıkarmayan satırlar, eksik denetimler ve bir tasarım tuzağı var. Okurken "bu satır her durumda doğru mu" diye sor.
+
+#### Sorular
+
+1. Geçmiş (son ışınlanılan oyuncular) nasıl saklanıyor? Aynı ada iki kez ışınlanınca liste nasıl davranır?
+2. `/BACK` butonu iki kez üst üste basılınca ne olur? Hangi satır bunu sağlıyor?
+3. Geri dönüş konumunda eksik olan bilgi ne? Hangi durumda oyuncuyu yanlış yere gönderir?
+4. Geçmiş butonuna basınca `data.setString("isim", hist[idx])` çalışıyor. Ekrandaki yazı kutusu değişir mi? "TP OL"a basınca hangi ad kullanılır?
+5. Scriptte dört ses çağrısı var. Kaçı gerçekten duyulur? Neden hata vermiyor?
+6. `main` ve `tpHandler` fonksiyonlarının ilk satırlarında bu wiki'deki çözümlere göre eksik olan denetimler neler?
+7. `findOnlinePlayer` neden `getServer().getPlayer(ad)` kullanmak yerine bütün oyuncuları geziyor?
+8. Bileşenler `konum` gibi bir yardımcıyla değil `rxy(0.5, 0.42)` gibi oranlarla yerleştirilmiş. Bu oran neye göre?
+
+#### Cevaplar
+
+1. Tek bir state dizgisinde, virgülle ayrılmış adlar olarak. `pushHistory` yeni adı başa koyar, eski listeden aynı adı (büyük küçük harfe bakmadan) atar ve 5 adla sınırlar. Aynı ada yeniden ışınlanınca ad çoğalmaz, başa taşınır, bkz. [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+2. Oyuncu gittiği yere geri döner: buton iki nokta arasında gidip gelir. Işınlamadan hemen önceki `savePos(p)` şimdiki konumu "önceki konum" olarak yazar.
+3. Boyut. Kayıt yalnızca `x,y,z` tutar. Nether'den ana dünyadaki birine ışınlanıp geri basan oyuncu, ana dünyada aynı koordinatlara gider. [O4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt) boyutu da kaydedip karşılaştırır.
+4. Değişmez. `getData()` sunucudaki kopyadır; ona yazmak oyuncunun ekranına bir şey göndermez. Kutu boş görünmeye devam eder ama "TP OL"a basılınca sunucudaki değer, yani geçmişten seçilen ad kullanılır. Script bu yüzden sohbete "yazıldı, TP OL'a bas" diye not düşüyor. Ekranı da güncellemek için `ctx.get("isim").label(ad)` gerekir, bkz. [canlı güncelleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
+5. Hiçbiri. `minecraft:note.bass`, `minecraft:mob.endermen.portal` ve `minecraft:mob.villager.no` eski sürümlerin ses adlarıdır; 1.12.2'deki karşılıkları `block.note.bass`, `entity.endermen.teleport`, `entity.villager.no`. Bilinmeyen ses adı hata değildir: sunucu paketi gönderir, oyuncunun oyunu sesi bulamaz ve susar. Doğru adlar: [ses adları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+6. `main`: özne yok mu, oyuncu mu diye bakılmıyor ([H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). `tpHandler`: `ctx.isClosed()` sınanmıyor ve `getLast()` değeri `String(...)` ile çevrilmeden karşılaştırılıyor. Menü kapanırken gelen çağrıda `last` hiçbir dalla eşleşmediği için sorun çıkmıyor; yine şans eseri.
+7. Adı büyük küçük harfe bakmadan eşleştirmek için: oyuncu "ali" yazsa da "Ali" bulunur. Bedeli her aramada bütün listeyi gezmektir; bu ölçekte önemsizdir.
+8. Kök bileşene göre. `main` başında kök 300x220 boyutunda ortaya sabitlenir (`root.rxy(0.5, 0.5).wh(300, 220).anchor(0.5, 0.5)`); çocukların oranı bu kutunun oranıdır. `rxy(0.5, 0.42)` kutunun yatay ortası ve yüksekliğinin yüzde 42'si demektir.
+
+#### Bu scriptten alınacaklar
+
+- Sessiz hata en pahalı hatadır. Yanlış ses adı, eksik boyut, ekrana yansımayan veri: hiçbiri hata mesajı üretmez; ancak okuyarak ya da tek tek deneyerek bulunur.
+- Sunucudaki veri ile ekrandaki görüntü ayrı şeylerdir; birini değiştirmek ötekini değiştirmez.
+- "Şans eseri çalışıyor" ile "doğru" arasındaki fark, bir sonraki değişiklikte ortaya çıkar.
+
+#### Değiştir
+
+1. Üç ses adını düzelt ve dördünü de oyunda duy.
+2. Geri dönüş kaydına boyutu ekle; boyut farklıysa oyuncuya söyle.
+3. Geçmiş butonuna basınca yazı kutusunu da doldur.
+4. Işınlanmaya 10 saniyelik bekleme süresi ve hedefe "X sana ışınlanıyor" bildirimi ekle.
+
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
+
+---
+
+## Kod okuma K3: Marketten satın alma (codemanmarket.js)
+
+Sayfa: calismalar/kod-okuma/market-satin-alma.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Script:** [codemanmarket.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md) (365 satır) · **Önce oku:** [eşyayla ödeme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt), [mağaza vitrini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt)
+
+Bütün dosyayı okumana gerek yok. Şu fonksiyonlara odaklan: `veriOku`, `slotNormalize`, `imza`, `zumrutSay`, `zumrutDus`, `yerVar` ve `marketHandler` içindeki `km_al` dalı.
+
+#### Sorular
+
+1. Satın alma dalında kaç denetim var ve hangi sırayla? Para hangi adımda düşüyor, eşya hangi adımda veriliyor?
+2. `yerVar` denetimi paradan önce yapılıyor. Sırası değişseydi ne olurdu?
+3. `imza(s) !== GORULEN[oyuncu]` denetimi hangi durumu yakalıyor? Bu durum nasıl oluşur?
+4. `slotNormalize` ne yapıyor? Kayıt zaten bu scriptin yazdığı JSON iken neden her okumada çalışıyor?
+5. Para ve yer sayılırken hangi envanter yuvaları geziliyor, hangileri bilerek dışarıda bırakılmış?
+6. `SECIM`, `DURUM`, `GORULEN` en üstte tanımlı nesneler. [H6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) bunun tehlikeli olduğunu söylüyordu; burada neden sorun değil?
+7. Stok azaltıldıktan sonra `veriKaydet` çağrılıyor. İki oyuncu son ürüne aynı anda basarsa ikisi de alabilir mi?
+
+#### Cevaplar
+
+1. Yedi denetim, bu sırayla: ürün ekrandakiyle aynı mı, slot dolu mu, stok var mı, para yetiyor mu, eşya oluşturulabildi mi, envanterde yer var mı, para düşülebildi mi. Para altıncı denetimden sonra düşer; eşya ancak para düştükten sonra verilir, ardından stok azaltılır ve kayıt yazılır.
+2. Para düşer, sonra yer olmadığı anlaşılır ve oyuncu parasını kaybeder. Kural: geri alınamayan adım (para düşme) en sona, başarısız olabilecek bütün denetimler ondan öne. Aynı kural [O3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'te "önce state, sonra eşya" olarak geçti.
+3. Oyuncu menüye bakarken yöneticinin o slotu değiştirmesini. Oyuncu ekranda 5 elmasa kılıç görüyor; o sırada yönetim panelinden slot 50 elmaslık başka bir ürüne çevriliyor. `GORULEN` oyuncuya son gösterilen ürünün imzasıdır (kimlik, adet, fiyat, NBT). Basıldığı anda kayıttaki imza farklıysa satış yapılmaz, ekran yenilenir ve oyuncudan yeniden bakması istenir.
+4. Her alanı beklenen türe ve aralığa çeker: fiyat 1 ile 999.999 arası tam sayı, stok eksi olamaz, adet en az 1, kimliği olmayan slot boş sayılır. Kayıt bu scriptin değil yönetim panelinin yazdığı veridir ve elle de düzenlenebilir. Okuyan taraf yazana güvenmez, bkz. [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+5. 0-35 (ana envanter ve hızlı çubuk) ile 40 (öbür el). 36-39 zırh yuvalarıdır ve atlanır; başlıktaki nota göre eski sürümde eşya zırh yuvasına yerleşebiliyordu. `yerVar` yalnızca 0-35'e bakar: öbür el para için sayılır ama yeni eşya oraya konmaz.
+6. Çünkü üçü de oyuncu adıyla anahtarlanmış tablolar: `SECIM[oyuncu]`. Tehlikeli olan, tek değeri bütün oyuncuların paylaşmasıydı. Kalıcı olmaları da gerekmiyor: hangi slotun seçili olduğu sunucu yeniden başlayınca unutulabilir. Başlıktaki not nedenini de söylüyor: state'e yazsaydı her tıklama bir state değişikliği olurdu.
+7. Hayır. Scriptler sırayla çalışır: birinci oyuncunun `marketHandler` çağrısı bitmeden ikincininki başlamaz. Birincisi stoku 0 yapıp kaydeder; ikincisi `veriOku` ile 0'ı okur ve "stok tükendi" alır. Okuma ile yazma arasına `scheduleScript` girseydi ikisi de alabilirdi.
+
+#### Bu scriptten alınacaklar
+
+- Değer aktaran her işlemde sıra: bütün denetimler, sonra geri alınamayan adım, sonra karşılığı, sonra kayıt.
+- Oyuncunun gördüğü ile sunucunun bildiği ayrışabilir. İşlem anında ikisini karşılaştır.
+- Kendi yazmadığın (ya da başka bir scriptle paylaştığın) veriyi her okuyuşta doğrula.
+
+#### Değiştir
+
+1. Oyuncu başına günlük alım sınırı ekle: aynı üründen günde en çok 2 ([O3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)'teki gün numarası).
+2. Satın almaları sunucu state'inde son 50 kayıtlık bir deftere yaz: kim, ne, kaça, ne zaman.
+3. Para birimini eşyadan [seviye sistemi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt) profilindeki bir sayıya çevir. Hangi üç fonksiyon değişir?
+
+Kaynak scriptler: [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md)
+
+---
+
+## Kod okuma K4: Zincir kanca (zincirkanca.js)
+
+Sayfa: calismalar/kod-okuma/zincir-kanca.md
+
+**Düzey:** ileri · **Süre:** 45 dk · **Script:** [zincirkanca.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md) (233 satır) · **Önce yap:** [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [O6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)
+
+Bu script bu wiki'deki çalışmaların öğrettiği kalıpların neredeyse hepsini tek dosyada kullanıyor. Okurken her `return` satırında dur ve "burada ne temizlendi, ne temizlenmedi" diye sor.
+
+#### Sorular
+
+1. `main` kancayı atmadan önce kaç denetim yapıyor? Bekleme süresi hangi satırda başlıyor ve neden orada?
+2. Bekleme süresi ve kilit state'te değil `mappet.set` ile tutuluyor. Bunun iki sonucu ne?
+3. `lock` değişkeninin değeri ne? Aynı değer üç ayrı iş görüyor; üçünü de bul.
+4. `pull` ve `finish` fonksiyonları neden `main` fonksiyonunun içinde tanımlanmış?
+5. Çekme döngüsü kaç farklı nedenle bitebilir? Hepsinde kilit serbest kalıyor mu?
+6. `stalled` sayacı neyi ölçüyor? Eşik değerleri ne anlama geliyor?
+7. Çekme hızı sabit değil. Uzaklığa göre nasıl değişiyor ve `lift` ne zaman devreye giriyor?
+8. `applyHookMotion` içindeki `field_70133_I = true` satırı ne yapıyor? Riskli yanı ne?
+9. `drawChain` zinciri düz bir çizgi olarak çizmiyor. Hangi satır onu sarkıtıyor?
+
+#### Cevaplar
+
+1. Altı: bekleme süresi; geçerli hedef (ışın, oyuncu, kendisi değil, canlı); isteğe bağlı hizip; hedef eğilmiyor ve binekte değil; arada blok yok; hedef başka bir zincirde değil. Bekleme süresi ancak hepsi geçildikten sonra, kilitle birlikte yazılır. Boşa basan ya da engele takılan oyuncu 8 saniye cezalandırılmaz.
+2. Sunucu yeniden başlayınca ikisi de silinir: kimse sonsuza kadar kilitli kalmaz, bekleme süreleri sıfırlanır. Ve diske hiç yazılmazlar; saniyede 20 kez okunan bir kilit için doğru yer burasıdır, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+3. `"<bitiş anı>:<atanın kimliği>"`. Birincisi son kullanma tarihidir: başka bir kanca, kilidin başındaki sayı şimdiden büyükse hedefi "meşgul" sayar; döngü bir nedenle ölse bile kilit 6 saniye sonra kendiliğinden geçersizleşir. İkincisi jetondur: `pull` her turda kilidin hâlâ kendi değeri olduğuna bakar, değilse çıkar. Üçüncüsü sahipliktir: `finish` kilidi yalnızca hâlâ kendisininse siler; başkasının kilidini ezmez.
+4. Kapanış için. `frame`, `stalled`, `previous`, `lock`, `casterName` gibi değişkenler o kancaya özeldir ve iç fonksiyonlar onları doğrudan görür. Aynı anda atılan her kancanın kendi kopyası olur; hiçbir şey ortak değişkende ya da state'te tutulmaz.
+
+5. Dokuz: kilit değişmiş; oyunculardan biri geçersiz (çıkmış, ölmüş, boyut değiştirmiş, bineğe binmiş); hedef eğilmiş; menzilden çıkmış; yanına varmış; engel çıkmış; hedef takılmış; 40 tick dolmuş; hata fırlamış. İlki dışında hepsi `finish` çağırır. İlkinde çağırmamak doğrudur: kilit artık bu kancanın değildir.
+6. Hedefin art arda kaç tick yerinden kıpırdamadığını. İki tick arasındaki yer değiştirmenin karesi 0.0016'dan küçükse (0.04 blok) sayaç artar, değilse sıfırlanır. 6 tick üst üste kıpırdamayan hedef bir yere sıkışmıştır ve zincir bırakılır.
+7. `speed = (yatay uzaklık - 1.2) * 0.20`, 0.25 ile 0.95 arasına sıkıştırılmış: uzakta hızlı, yaklaştıkça yavaş; hedef atanın içinden geçip öbür tarafa fırlamaz. `lift`, atan yukarıdayken (1.1 bloktan fazla) arada engel varsa ya da hedef neredeyse altındaysa açılır: yatay hız kısılır, dikey hız 0.66 yapılır ve hedef önce yukarı kaldırılır.
+8. Oyunun "hızı değişti, istemcilere bildir" alanını elle işaretliyor; alanın sunucudaki karışık adıyla. `setMotion` oyuncuda hız paketini zaten gönderdiği için bu bir güvencedir. Riski: ad oyunun bu sürümüne özeldir ve `getMinecraftPlayer()` ham oyun nesnesidir; başka sürümde sessizce işe yaramaz, bkz. [Minecraft nesneleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt).
+9. `var sag = Math.sin(t * Math.PI) * 0.13;` ve bunun `y` değerinden çıkarılması. `t` 0'dan 1'e giderken sinüs uçlarda 0, ortada 1 olur; zincirin ortası 0.13 blok aşağı sarkar.
+
+#### Bu scriptten alınacaklar
+
+- Geri alınamayan şeyler (bekleme süresi, kilit) bütün denetimlerden sonra yazılır.
+- Kilit hem zaman aşımı hem sahip taşır; hiçbir çıkış yolu unutulsa bile sistem kendini toparlar.
+- Uzun süren her döngü, her turda dünyayı yeniden doğrular: oyuncular hâlâ orada mı, hâlâ aynı boyutta mı, yol hâlâ açık mı.
+- Döngünün gövdesi `try` içindedir ve `catch` kilidi bırakır; hata hedefi kilitli bırakamaz.
+
+#### Değiştir
+
+1. Hedefi çekmek yerine atanı hedefe çek. Hangi iki değişkenin rolü değişir, hangi denetimler tersine döner?
+2. Kancayı NPC'lerde de çalıştır. `getPlayer(ad)` ile yeniden bulma NPC için ne olmalı?
+3. Kilidin 6 saniyelik ömrü ile 40 tick'lik çekme süresi arasındaki ilişkiyi açıkla. `PULL_TICKS` 200 yapılırsa ne bozulur?
+
+Kaynak scriptler: [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)
+
+---
+
+## Kod okuma K5: Ölüm hapsi (codemandeath.js)
+
+Sayfa: calismalar/kod-okuma/olum-hapsi.md
+
+**Düzey:** ileri · **Süre:** 50 dk · **Script:** [codemandeath.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) (380 satır) · **Önce yap:** [İ4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt), [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt), [H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)
+
+Scriptin başındaki yorum, bir önceki sürümde nelerin yanlış gittiğini sayıyor. Bu, nadir bulunan bir şeydir: hatanın belirtisi ve düzeltmesi aynı dosyada. Önce o listeyi oku, sonra kodda her maddenin karşılığını ara.
+
+#### Sorular
+
+1. Script kaç giriş noktasına sahip ve her biri hangi tetikleyiciye bağlanıyor?
+2. Başlıktaki "süre sadece oyuncu çevrimiçiyken akar" düzeltmesi kodda nasıl sağlanıyor? Eski sürüm süreyi nasıl tutuyordu?
+3. `AKTIF` nesnesi ne tutuyor ve neden state'te değil? Sunucu aniden kapanırsa en çok ne kaybolur?
+4. `fark = Math.min(1000, Math.max(0, simdi - h.son))` satırındaki iki sınır hangi durumlar için?
+5. Oyuncu hapis noktasında nasıl tutuluyor? Eski sürüm ne yapıyordu ve neden bırakılmış?
+6. `h.kimlik` ne işe yarıyor? Hangi durumda iki döngü aynı oyuncu için çalışmaya kalkar?
+7. `guvensizOlum` listesi hangi sorunu çözüyor?
+8. `sGet` önce sunucu state'ine, sonra oyuncu state'ine bakıyor; `sSet` yalnızca sunucu state'ine yazıyor. Bu neyin göçü?
+9. Neredeyse her satır `try` içinde ve `catch` blokları boş. Bu scriptte neden savunulabilir, başka bir scriptte neden kötü bir alışkanlık olur?
+
+#### Cevaplar
+
+1. Yedi: `main` (`player_death`), `giris` (`player_login`), `cikis` (`player_logout`), ve komutla çağrılan `iptal`, `reset`, `resetall`. Yedincisi kendi kendini zamanlayan `adim` döngüsüdür.
+2. Bitiş anı değil, kalan süre saklanıyor. Döngü her turda geçen süreyi `kalanMs` değerinden düşer; oyuncu çıkınca döngü durur ve `cikis` kalanı yazar; `giris` kaldığı yerden yeniden başlatır. Eski sürüm bitiş zamanını saklıyordu (`S_BITIS`): oyuncu çıkıp süre dolduktan sonra girince hapisten "kaçmış" oluyor, ama hapis konumunda ve kör kalıyordu.
+3. O an hapiste olan oyuncuların çalışan kaydını: kalan süre, dönüş noktası, hapis konumu, döngü kimliği. Her 2 tick'te değişen bir sayıyı state'e yazmak diske sürekli yük olurdu. Kalan süre state'e 200 tick'te bir (`kayitTick`) ve çıkışta yazılır. Ani kapanmada kaybolan en çok 10 saniyelik ilerlemedir: oyuncu en fazla 10 saniye fazla yatar.
+4. Üst sınır (1000 ms): sunucu takılırsa ya da saat ileri atlarsa tek turda dakikalar düşmesin. Alt sınır (0): saat geri alınırsa kalan süre artmasın.
+5. Her 2 tick'te konumuna bakılıyor; hapis noktasından 0.3 bloktan fazla kaymışsa (`> 0.09`, uzaklığın karesi) ışınlanıyor, kaymamışsa yalnızca hızı ve düşme mesafesi sıfırlanıyor. Eski sürüm her 2 tick'te koşulsuz `tp` ve `effect` komutu çalıştırıyordu: saniyede 10 komut, her biri ayrıştırılıp sohbet kaydına düşen.
+6. Döngünün jetonu. `adim` her turda `h.kimlik !== kimlik` ise çıkar. Oyuncu hapisteyken çıkıp hemen girerse eski döngünün son turu hâlâ zamanlanmış olabilir; `giris` yeni bir kayıt ve yeni bir kimlikle başlar, eski döngü kendi kimliğini bulamaz ve biter, bkz. [H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+7. Hapisten çıkan oyuncu öldüğü yere döner. Lavda, boşlukta ya da duvar içinde ölen oyuncu oraya dönerse hemen yeniden ölür ve yeniden hapse girer. Bu ölüm türlerinde dönüş noktası olarak ölüm yeri değil, yeniden doğduğu nokta kullanılır.
+8. Verinin oyuncu state'inden sunucu state'ine taşınması. Başlıktaki nota göre bu sunucuda oyuncu state'i ölümde kaybolabiliyordu. Yeni kayıtlar `anahtar_kimlik` biçiminde sunucu state'ine gider; eski kayıtlar yalnızca okunur. [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'daki tembel göçün aynısı: oku, ilk yazışta yeni yere geç.
+9. Burada tek bir hatanın bedeli çok ağır: döngü ölürse oyuncu 1000 blok yukarıda, kör ve çıkışsız kalır. Her çağrıyı ayrı sarmak, biri başarısız olsa da ötekilerin ve yeniden zamanlamanın çalışmasını garanti eder. Bedeli sessizliktir: bir yöntem adı yanlış yazılsa kimse fark etmez. Genel kural tersidir: hatayı yakala ama kayda geçir, bkz. [hata yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+#### Bu scriptten alınacaklar
+
+- Süreyi "bitiş anı" olarak saklamak kolaydır ama oyuncu çevrimdışıyken de akar. "Kalan süre" çevrimdışıyken durur. Hangisinin istendiğine baştan karar ver.
+- Sık değişen veri bellekte, seyrek aralıklarla ve çıkışta state'e.
+- Düzeltme "her tick zorla" yerine "sapma varsa düzelt" olmalı.
+- Bir özelliğin giriş, çıkış, ölüm ve yeniden başlatma durumlarının her biri ayrı düşünülmeli; başlıktaki düzeltmelerin hepsi bu dört andan birine ait.
+
+#### Değiştir
+
+1. `catch` bloklarını `mappet.getLogger().error(...)` çağıran bir yardımcıya bağla. Kaç tanesi gerçekten gerekli?
+2. `AKTIF` sunucu yeniden başlayınca boşalır. O anda hapiste olan çevrimiçi oyunculara ne olur, hangi fonksiyon onları kurtarır?
+3. Hapis süresini ölüm sayısından değil, son 24 saatteki ölüm sayısından hesapla.
+
+Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)

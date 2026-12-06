@@ -5,12 +5,19 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `scripts/<script>/index.md` ve `root-scripts/<script>/index.md` → scriptin parçaları; her fonksiyon ayrı dosya (kod örneği)
 - `teknikler/<konu>.md` → scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar (kısa açıklama + örnek fonksiyon bağlantıları)
 - `rehberler/<konu>/<tarif>.md` → "nasıl yapılır" tarifleri: konu konu, kısa kod örnekleriyle; dizin `rehberler/index.md`
+- `calismalar/<bölüm>/<çalışma>.md` → çözümlü alıştırmalar: başlangıç, orta, ileri, projeler, hata avı, kod okuma; dizin `calismalar/index.md`
+- `kopya-kagidi/<sayfa>.md` → çağrı tabloları, ad listeleri, hazır küçük fonksiyonlar
+- `sss/<konu>.md` → belirtiden çözüme sık sorulanlar; `sozluk/index.md` → terimler
 - `raw/` → orijinal tam kaynak dosyalar
 - `llms.txt`, `llms-full.txt`, `ai/` → aynı içeriğin yapay zekâ asistanları için derlenmiş hâli (tek istekte okunan büyük dosyalar); asistana [llms.txt](llms.txt) bağlantısını ver, ayrıntı [README.md](README.md) içinde
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
 
 ## İçindekiler
 - [Nasıl yapılır rehberleri](#nasıl-yapılır-rehberleri)
+- [Çalışmalar](#çalışmalar)
+- [Kopya kâğıtları](#kopya-kâğıtları)
+- [Sık sorulanlar](#sık-sorulanlar)
+- [Sözlük](#sözlük)
 - [Mappet API sınıfları](#mappet-api-sınıfları)
 - [Sunucu scriptleri](#sunucu-scriptleri)
 - [Kök scriptler](#kök-scriptler)
@@ -20,7 +27,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 
 ## Nasıl yapılır rehberleri
 
-Sunucunun scriptlerinden çıkarılan 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Tam kodu wikide olan scriptin adı tarifte bağlantıdır; o scriptin analiz sayfası da geçtiği tarifleri listeler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
+Sunucunun scriptlerinden ve efsane setlerinin eşyalarından çıkarılan 112 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Tam kodu wikide olan scriptin adı tarifte bağlantıdır; o scriptin analiz sayfası da geçtiği tarifleri listeler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
 
 | Konu | Neler var | Tarif | Sayfa |
 |---|---|---|---|
@@ -36,11 +43,61 @@ Sunucunun scriptlerinden çıkarılan 104 tarif. Her tarif tek bir işi anlatır
 | Sohbet ve komutlar | Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma | 5 | [rehberler/sohbet-ve-komut/](rehberler/sohbet-ve-komut/index.md) |
 | Bloklar ve dünya | Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık | 6 | [rehberler/bloklar/](rehberler/bloklar/index.md) |
 | Eşya ve envanter | Eşya oluşturma, envanter okuma, envanter arayüzü, eşya kaydetme, eşyayla ödeme | 5 | [rehberler/envanter/](rehberler/envanter/index.md) |
+| Scriptli eşyalar | Tetikleyiciler ve gönderdikleri değerler, blok türleri, scripti bağlama, sağ tık, vuruş, tutma, sık hatalar | 8 | [rehberler/esya-tetikleyici/](rehberler/esya-tetikleyici/index.md) |
 | Hasar, can ve ölüm | Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış | 5 | [rehberler/hasar/](rehberler/hasar/index.md) |
 | NPC yönetimi | NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon | 5 | [rehberler/npc/](rehberler/npc/index.md) |
 | Mini oyunlar | Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu | 5 | [rehberler/oyunlar/](rehberler/oyunlar/index.md) |
 | Java sınıfları ve oyun içi nesneler | Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar | 4 | [rehberler/java/](rehberler/java/index.md) |
 | Büyük sistemler | Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini | 7 | [rehberler/sistemler/](rehberler/sistemler/index.md) |
+
+## Çalışmalar
+
+Rehberlerde okunanı yaptıran çözümlü alıştırmalar. Her sayfa bir görevle başlar; ipuçları, çalışan çözüm, çözümün gerekçesi ve ek görevlerle biter. Çözümler ES5 sözdizimi ve API adları bakımından denetlendi, tam çözümler bir sınama ortamında çalıştırıldı. Dizin: [calismalar/index.md](calismalar/index.md)
+
+| Bölüm | Neler var | Sayı | Sayfa |
+|---|---|---|---|
+| Başlangıç | Tek kavramlık kısa çalışmalar: ilk script, zar, bayrak, bekleme süresi, geri sayım, ışın, ilk menü, yarıçap taraması | 8 | [calismalar/baslangic/](calismalar/baslangic/index.md) |
+| Orta | Oyunda kullanılacak parçalar: atılma, dondurma, günlük ödül, ev komutu, ayar paneli, şok dalgası, hasar kalkanı, sıralama tablosu | 8 | [calismalar/orta/](calismalar/orta/index.md) |
+| İleri | Sistem parçaları: ortak kütüphane, veriyle yönetilen kurallar, canlı menü, tek döngü, nöbetçi NPC, veri göçü | 6 | [calismalar/ileri/](calismalar/ileri/index.md) |
+| Projeler | Adım adım kurulan tam sistemler: hafıza oyunu, yetenek seti, muhafız ekibi, seviye sistemi | 4 | [calismalar/projeler/](calismalar/projeler/index.md) |
+| Hata avı | Hatalı script ve belirtisi verilir, hata aranır: sözdizimi, özne, döngü, ortak değişken, Java listesi, boş kayıt, eşya ayarı | 13 | [calismalar/hata-avi/](calismalar/hata-avi/index.md) |
+| Kod okuma | Wiki'deki gerçek scriptlerde sorularla yönlendirilmiş okuma: emote menüsü, ışınlanma menüsü, market, zincir kanca, ölüm hapsi | 5 | [calismalar/kod-okuma/](calismalar/kod-okuma/index.md) |
+
+## Kopya kâğıtları
+
+Script yazarken açık tutulacak özet sayfalar: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Dizin: [kopya-kagidi/index.md](kopya-kagidi/index.md)
+
+| Sayfa | Ne var | Bağlantı |
+|---|---|---|
+| Olay nesnesi (c) | c üzerindeki bütün çağrılar, tetikleyiciye göre subject ve object, her fonksiyonun ilk satırları | [kopya-kagidi/olay-nesnesi](kopya-kagidi/olay-nesnesi.md) |
+| Oyuncu ve varlık | En çok kullanılan varlık ve oyuncu çağrıları: kimlik, konum, can, eşya, iksir, mesaj, ses, kilit | [kopya-kagidi/oyuncu-ve-varlik](kopya-kagidi/oyuncu-ve-varlik.md) |
+| State | State çağrıları, var olmayan anahtarın davranışı, JSON saklama kalıbı, anahtar adlandırma | [kopya-kagidi/state](kopya-kagidi/state.md) |
+| Zamanlama | Tick çevirme tablosu, scheduleScript biçimleri, döngü ve bekleme süresi kalıpları, hangi saat ne zaman | [kopya-kagidi/zamanlama](kopya-kagidi/zamanlama.md) |
+| Arayüz | Bileşenler ve handler'da okunan değerleri, yerleşim çağrıları, handler iskeleti, canlı güncelleme | [kopya-kagidi/arayuz](kopya-kagidi/arayuz.md) |
+| Renk kodları | Yazıdaki § kodları, biçim kodları, arayüzde kullanılan sayı renkleri ve aralarındaki karşılık | [kopya-kagidi/renk-kodlari](kopya-kagidi/renk-kodlari.md) |
+| Efekt adları (1.12.2) | Parçacık, ses ve iksir adları; arşivde en çok kullanılanlar, sık yapılan yazım hataları | [kopya-kagidi/efekt-adlari](kopya-kagidi/efekt-adlari.md) |
+| ES5 karşılıkları | Nashorn'da çalışmayan yeni JavaScript yazımları ve her birinin çalışan karşılığı | [kopya-kagidi/es5-karsiliklari](kopya-kagidi/es5-karsiliklari.md) |
+| Komutlar | Mappet'in /mp komutları, scriptlerde en çok kullanılan oyun komutlarının 1.12.2 yazımı, seçiciler | [kopya-kagidi/komutlar](kopya-kagidi/komutlar.md) |
+| Hazır küçük fonksiyonlar | Kopyalanıp yapıştırılacak yardımcılar: sayı, yazı, konum, liste, oyuncu bulma, hata yakalama | [kopya-kagidi/hazir-fonksiyonlar](kopya-kagidi/hazir-fonksiyonlar.md) |
+| En çok kullanılan çağrılar | Yüklenen 198 scriptte sayılan API çağrıları: önce hangilerini öğrenmeli, hangi komutun API karşılığı var | [kopya-kagidi/en-cok-kullanilanlar](kopya-kagidi/en-cok-kullanilanlar.md) |
+
+## Sık sorulanlar
+
+Belirtiden çözüme giden kısa cevaplar; her biri ilgili rehbere ve hata avı çalışmasına gönderir. Dizin: [sss/index.md](sss/index.md)
+
+| Konu | Sorular | Bağlantı |
+|---|---|---|
+| Script çalışmıyor | Hiçbir şey olmuyor, yalnızca bende çalışıyor, dün çalışıyordu; nereden başlanır | [sss/script-calismiyor](sss/script-calismiyor.md) |
+| Hata mesajları ne diyor | En sık görülen hata mesajlarının anlamı ve her birinde ilk bakılacak yer | [sss/hata-mesajlari](sss/hata-mesajlari.md) |
+| Menü sorunları | Menü açılmıyor, buton tepki vermiyor, değer boş geliyor, yazı güncellenmiyor | [sss/arayuz-sorunlari](sss/arayuz-sorunlari.md) |
+| Zamanlama ve döngü sorunları | Sunucu dondu, döngü durdu, döngü iki kat hızlı, zamanlanan çağrı değeri görmüyor | [sss/zamanlama-sorunlari](sss/zamanlama-sorunlari.md) |
+| Kayıt ve değer sorunları | Kayıt kayboluyor, herkes aynı değeri görüyor, sayı 5.0 çıkıyor, karşılaştırma tutmuyor | [sss/veri-sorunlari](sss/veri-sorunlari.md) |
+| Efekt ve komut sorunları | Parçacık görünmüyor, ses çalmıyor, iksir verilmiyor, başlık çıkmıyor, komut çalışmıyor | [sss/efekt-ve-komut-sorunlari](sss/efekt-ve-komut-sorunlari.md) |
+| Eşya, hasar ve NPC sorunları | Eşyadaki script çalışmıyor, vuruş bana işliyor, oyuncu kilitli kaldı, NPC bulunamıyor | [sss/esya-ve-npc-sorunlari](sss/esya-ve-npc-sorunlari.md) |
+
+## Sözlük
+
+Wiki'de ve scriptlerde geçen 48 terimin kısa tanımı (subject, state, tick, handler, tetikleyici ve ötekiler), her biri ilgili sayfaya bağlantılı: [sozluk/index.md](sozluk/index.md)
 
 ## Mappet API sınıfları
 

@@ -11,3 +11,5 @@ Eşya üretme, oyuncu envanterini okuma ve değiştirme. API: [IScriptPlayer](..
 - [Envanter arayüzü: başkasının eşyalarını gösterme](envanter-arayuzu.md) (3 parça): Yuva ızgarası, tıklanabilir eşya, seçme ve alma
 - [Eşya kaydetme ve geri yükleme](esya-kaydetme.md) (3 parça): Eşyayı metne çevirme, parmak izi, envanter yedeği
 - [Eşyayla ödeme ve satın alma](esyayla-odeme.md) (2 parça): Para birimi olarak eşya, stok, güvenli işlem sırası
+
+Alıştırmalar: [K3 market](../../calismalar/kod-okuma/market-satin-alma.md). Eşyaya script bağlama ayrı konudur: [scriptli eşyalar](../esya-tetikleyici/index.md).

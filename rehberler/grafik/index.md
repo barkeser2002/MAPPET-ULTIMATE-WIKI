@@ -13,3 +13,5 @@
 - [Tuş atama: keybind ve getHotkey](tus-atama.md) (2 parça): Menü açıkken klavye tuşlarını yakalama, tuş kodları
 - [Tıklama alanı: ui.click](tiklama-alani.md) (2 parça): Farenin tıkladığı noktayı alma, ızgara hücresine çevirme
 - [Resim ve ikon çizme](resim-ve-ikon.md) (2 parça): g.image ile PNG, g.icon ile hazır ikon
+
+Özet sayfaları: [renk kodları](../../kopya-kagidi/renk-kodlari.md), [arayüz](../../kopya-kagidi/arayuz.md).

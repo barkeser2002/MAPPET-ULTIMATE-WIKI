@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 130 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 112 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 11 kopya kâğıdı, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 130 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -11,8 +11,9 @@ Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 1. Aşağıdaki temel kuralları her scriptte uygula.
 2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir.
 3. Bir yöntemi yazmadan önce API özetinde ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
-4. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
-5. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
+4. Kullanıcı "çalışmıyor" diyorsa ya da bir hata mesajı gösteriyorsa önce "Sık sorulanlar ve sözlük" paketine bak. Ad listeleri (parçacık, ses, iksir), komut yazımları ve ES5 karşılıkları "Kopya kâğıtları" paketindedir; adları ezberden yazma.
+5. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
+6. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
 
 ## Temel kurallar
 
@@ -55,7 +56,7 @@ function main(c)
 
 ## Rehberler
 
-Konu konu "nasıl yapılır" tarifleri: 17 konu, 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
+Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
 
 - [Temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): 7 tarif. Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları
 - [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 10 tarif. Menü açma, bileşenler, handler, canlı güncelleme, HUD
@@ -69,11 +70,28 @@ Konu konu "nasıl yapılır" tarifleri: 17 konu, 104 tarif. Her tarif tek bir i�
 - [Sohbet ve komutlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt): 5 tarif. Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma
 - [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt): 6 tarif. Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık
 - [Eşya ve envanter](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt): 5 tarif. Eşya oluşturma, envanter okuma, envanter arayüzü, eşya kaydetme, eşyayla ödeme
+- [Scriptli eşyalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt): 8 tarif. Tetikleyiciler ve gönderdikleri değerler, blok türleri, scripti bağlama, sağ tık, vuruş, tutma, sık hatalar
 - [Hasar, can ve ölüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt): 5 tarif. Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış
 - [NPC yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt): 5 tarif. NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon
 - [Mini oyunlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt): 5 tarif. Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu
 - [Java sınıfları ve oyun içi nesneler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt): 4 tarif. Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar
 - [Büyük sistemler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt): 7 tarif. Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini
+
+## Çalışmalar
+
+Çözümlü alıştırmalar: 44 sayfa. Her sayfa bir görev, ipuçları, çalışan tam çözüm ve çözümün gerekçesidir. Baştan sona kurulmuş bir scriptin örneğini görmek ya da kullanıcıya alıştırma önermek için kullan.
+
+- [Başlangıç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt): 8 sayfa. Tek kavramlık kısa çalışmalar: ilk script, zar, bayrak, bekleme süresi, geri sayım, ışın, ilk menü, yarıçap taraması
+- [Orta](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt): 8 sayfa. Birkaç kavramı birleştiren, oyunda kullanılacak parçalar: atılma, dondurma, günlük ödül, ev komutu, ayar paneli, halka, kalkan, sıralama
+- [İleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt): 6 sayfa. Sistem parçaları: ortak kütüphane, veriyle yönetilen kurallar, canlı menü, tek döngü, NPC yaşam döngüsü, kayıt göçü
+- [Projeler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt): 4 sayfa. Adım adım kurulan tam sistemler: hafıza oyunu, yetenek seti, muhafız ekibi, seviye sistemi
+- [Hata avı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt): 13 sayfa. Hatalı script ve belirtisi verilir; hatayı sen bulursun
+- [Kod okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-kod-okuma.txt): 5 sayfa. Wiki'deki gerçek scriptler üzerinde sorularla yönlendirilmiş okuma
+
+## Kopya kâğıtları ve sık sorulanlar
+
+- [Kopya kâğıtları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt): 11 özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
+- [Sık sorulanlar ve sözlük](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt): belirtiden çözüme 7 konu, hata mesajlarının anlamı ve terim sözlüğü. Kullanıcı "çalışmıyor" dediğinde önce buraya bak.
 
 ## Teknikler
 
@@ -140,5 +158,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık 440 KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları ve sık sorulanlar tek dosyada, yaklaşık 530 KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

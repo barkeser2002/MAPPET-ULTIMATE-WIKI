@@ -16,3 +16,5 @@
 - [Sekmeli ve çok sayfalı panel](sekmeli-panel.md) (2 parça): Sayfayı state'te tutup menüyü yeniden kurma
 - [Menüde eşya ve morph önizleme](onizleme.md) (2 parça): ui.item ve ui.morph ile eşya ikonu, dönen karakter önizlemesi
 - [Kalıcı HUD gösterme](hud.md) (2 parça): setupHUD, changeHUDMorph, closeHUD ile ekrana sabit gösterge
+
+Alıştırmalar: [B7](../../calismalar/baslangic/ilk-menu.md), [O5](../../calismalar/orta/ayar-paneli.md), [İ3](../../calismalar/ileri/canli-menu.md), [P1](../../calismalar/projeler/hafiza-oyunu.md), [H8](../../calismalar/hata-avi/her-tusta-handler.md). Özet sayfası: [arayüz](../../kopya-kagidi/arayuz.md).

@@ -12,3 +12,5 @@ Güçlerin görünen ve duyulan tarafı. Daire, küre ve sarmal gibi şekiller [
 - [Ses çalma](ses-calma.md) (2 parça): Dünyada ses, oyuncuya özel ses, konumsuz ses, sesi durdurma
 - [İksir etkileri](iksir-etkileri.md) (2 parça): Etki verme, kaldırma, sürekli açık tutma, kendi etkini temizleme
 - [Patlama, yıldırım ve hava](patlama-ve-yildirim.md) (2 parça): world.explode biçimleri, hasarsız patlama, yıldırım çağırma, yağmur ve saat
+
+Alıştırmalar: [B2 zar at](../../calismalar/baslangic/zar-at.md), [B3 aç/kapa bayrağı](../../calismalar/baslangic/ac-kapa-bayragi.md), [O6 şok dalgası](../../calismalar/orta/genisleyen-halka.md). Özet sayfası: [efekt adları](../../kopya-kagidi/efekt-adlari.md).

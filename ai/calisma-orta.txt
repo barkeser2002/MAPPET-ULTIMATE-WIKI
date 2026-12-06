@@ -1,0 +1,870 @@
+# Mappet çalışmaları: Orta
+
+> MAPPET ULTIMATE WIKI içindeki "Orta" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Birkaç kavramı bir araya getiren çalışmalar: bekleme süresi, döngü, hedef seçme, menü, kalıcı kayıt. Her biri 25 ile 40 dakika sürer ve oyunda kullanılabilecek küçük ama tam bir parça üretir.
+
+[Başlangıç çalışmalarını](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt) bitirmiş olman beklenir; sayfaların başındaki "Önceki" satırı hangi çalışmaya dayandığını söyler. Buradaki sıra zorunlu değildir, ilgini çekenden başlayabilirsin.
+
+## Bu paketteki sayfalar
+
+- O1. Atılma yeteneği: Bakış yönüne hız verme, bekleme süresi, kısa parçacık izi ve düşme koruması
+- O2. Bakılan oyuncuyu süreli dondurma: Işınla hedef seçme, konum ve bakış kilidi, bitişi zamanlama, yeniden dondurmada doğru çözme
+- O3. Günlük ödül ve seri: Gün numarası hesaplama, seriyi state'te tutma, eşya verme
+- O4. Sohbet komutu: ev noktası: player_chat tetikleyicisi, komutu ayrıştırma, konumu JSON olarak saklama, ışınlanma
+- O5. Ayar paneli: Aç/kapa kutusu, sayı kutusu ve liste; değerleri state'e yazma ve geri okuma
+- O6. Genişleyen şok dalgası: Tick tick büyüyen halka, çember üzerinde parçacık, her hedefe bir kez vurma ve dışarı itme
+- O7. Şarjlı hasar kalkanı: entity_damaged tetikleyicisi, hasarı iptal etme, şarj sayacı ve süre sınırı
+- O8. Sunucu sıralama tablosu: Sunucu state'inde JSON dizi, sıralama ve eşitlik kuralı, tabloyu kırpma, bozuk kayda dayanma
+
+---
+
+## Çalışma O1: Atılma yeteneği
+
+Sayfa: calismalar/orta/atilma.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önce oku:** [atılma ve fırlatma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt), [parçacık temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt) · **Önceki:** [B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Oyuncuyu baktığı yöne fırlatan bir yetenek yaz:
+
+- 3 saniyede bir kullanılabilsin; erken basışta kalan süre görünsün.
+- Atılma sırasında oyuncunun arkasında 12 tick boyunca bulut izi kalsın.
+- İz sürerken düşme hasarı birikmesin.
+
+#### İpuçları
+
+- `p.getLook()` bakış yönünün uzunluğu 1 olan vektörüdür. Hızla çarpıp `setMotion` ile ver.
+- Dümdüz ileri bakarken yalnızca yatay hız verirsen sürtünme atılmayı hemen yutar; dikeye küçük bir pay ekle.
+- İz, [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)'teki sayım döngüsünün aynısıdır: sayı yerine tick taşır.
+
+#### Çözüm
+
+```javascript
+var HIZ = 1.8, BEKLEME_MS = 3000, IZ_TICK = 12;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var gecen = Date.now() - st.getNumber("atil_son");
+
+    if (gecen < BEKLEME_MS)
+    {
+        p.sendActionBar("§cAtılma: §e" + Math.ceil((BEKLEME_MS - gecen) / 1000) + " sn");
+
+        return;
+    }
+
+    st.setNumber("atil_son", Date.now());
+
+    var bakis = p.getLook();
+    var pos = p.getPosition();
+
+    p.setMotion(bakis.x * HIZ, bakis.y * HIZ * 0.3 + 0.25, bakis.z * HIZ);
+    c.getWorld().playSound("minecraft:entity.enderdragon.flap", pos.x, pos.y, pos.z, 0.8, 1.4);
+
+    iz(c, String(p.getName()), 0);
+}
+```
+
+```javascript
+function iz(c, ad, tick)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p || tick >= IZ_TICK) return;
+
+    var pos = p.getPosition();
+
+    p.setFallDistance(0);
+    c.getWorld().spawnParticles(mappet.getParticleType("cloud"), true,
+        pos.x, pos.y + 0.2, pos.z, 4, 0.2, 0.1, 0.2, 0.01);
+
+    c.scheduleScript(1, function (ctx) { iz(ctx, ad, tick + 1); });
+}
+```
+
+#### Neden böyle
+
+- Hız blok/tick cinsindendir. 1.8 birkaç blokluk güçlü bir atılmadır; 4 ve üstü oyuncuyu ekranın dışına fırlatır.
+- Dikey bileşen `bakis.y * HIZ * 0.3 + 0.25`: bakışın dikeyi kısılır (yukarı bakıp göğe fırlamasın), sabit 0.25 oyuncuyu yerden keser.
+- `spawnParticles` değerleri sırayla: tür, uzaktan görünsün mü, konum (üç sayı), adet, yayılım (üç sayı), hız.
+- İz döngüsü oyuncuyu her tick adıyla yeniden bulur ve konumunu yeniden okur; iz bu yüzden oyuncuyu takip eder.
+- `setFallDistance(0)` yalnızca o ana kadar biriken düşme mesafesini siler. İz bittikten sonra hâlâ havadaysa oyuncu yine hasar alabilir.
+
+#### Bağlama
+
+Bir eşyanın sağ tık tetikleyicilerine script bloğu olarak ekle, bkz. [sağ tıkın üç tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+#### Kendini sına
+
+1. Eğilerek kullanılırsa (`p.isSneaking()`) geriye atılsın.
+2. Atılma yolundaki ilk canlıya hasar ver: iz döngüsünde oyuncunun 1.5 blok çevresini tara ([B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)) ve her hedefe yalnızca bir kez vur.
+3. Üç şarj biriktiren sürüm yaz: her şarj 3 saniyede dolsun, şarj varken beklemeden atılsın. İpucu: sayaç tutma, geçen süreden hesapla, bkz. [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Kaynak scriptler: `dashh.js`, `atraindash.js`, [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md)
+
+---
+
+## Çalışma O2: Bakılan oyuncuyu süreli dondurma
+
+Sayfa: calismalar/orta/sureli-dondurma.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Önce oku:** [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt), [dondurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt), [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)
+
+#### Görev
+
+Sağ tıklayınca bakılan oyuncuyu 5 saniye donduran bir eşya scripti yaz:
+
+- 20 blok içinde bakılan oyuncu yerinde ve bakışında kilitlensin.
+- 5 saniye sonra kendiliğinden çözülsün.
+- Hedef, süre dolmadan yeniden dondurulursa ilk dondurmanın zamanlayıcısı onu erken çözmesin.
+- Yetenek 15 saniyede bir kullanılabilsin; hedef yokken bekleme süresi harcanmasın.
+
+#### İpuçları
+
+- `p.rayTrace(mesafe)` varlıkları da görür. Sonuç `isEntity()` ise `getEntity()` hedefi verir; oyuncu olduğunu ve kendin olmadığını sına.
+- Zamanlanmış çağrı iptal edilemez. Bunun yerine hedefin state'ine bitiş anını yaz; çözen fonksiyon "bu benim dondurmam mı" diye o değere baksın.
+
+#### Çözüm
+
+```javascript
+var MENZIL = 20, SURE_TICK = 100, BEKLEME_MS = 15000;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var gecen = Date.now() - st.getNumber("don_son");
+
+    if (gecen < BEKLEME_MS)
+    {
+        p.sendActionBar("§cDondurma: §e" + Math.ceil((BEKLEME_MS - gecen) / 1000) + " sn");
+
+        return;
+    }
+
+    var hedef = bakilanOyuncu(p);
+
+    if (!hedef) { p.sendActionBar("§7Bir oyuncuya bakmıyorsun."); return; }
+
+    st.setNumber("don_son", Date.now());
+
+    var hp = hedef.getPosition();
+    var bitis = Date.now() + SURE_TICK * 50;
+    var ad = String(hedef.getName());
+
+    hedef.lockPosition(hp.x, hp.y, hp.z);
+    hedef.lockRotation(hedef.getYaw(), hedef.getPitch(), hedef.getYawHead());
+    hedef.getStates().setNumber("don_bitis", bitis);
+    hedef.sendTitle("§b§lDONDUN");
+    p.sendActionBar("§b" + ad + " donduruldu.");
+
+    c.scheduleScript(SURE_TICK, function (ctx) { coz(ctx, ad, bitis); });
+}
+```
+
+```javascript
+function bakilanOyuncu(p)
+{
+    var isin = p.rayTrace(MENZIL);
+
+    if (!isin || !isin.isEntity()) return null;
+
+    var e = isin.getEntity();
+
+    return (e && e.isPlayer() && !e.isSame(p)) ? e : null;
+}
+
+function coz(c, ad, bitis)
+{
+    var hedef = c.getServer().getPlayer(ad);
+
+    if (!hedef) return;
+
+    var st = hedef.getStates();
+
+    if (st.getNumber("don_bitis") !== bitis) return;   // yeniden dondurulmuş: onu sonraki çağrı çözer
+
+    st.reset("don_bitis");
+    hedef.unlockPosition();
+    hedef.unlockRotation();
+    hedef.sendActionBar("§aÇözüldün.");
+}
+
+// player_login tetikleyicisine bağlanır: yarım kalmış kilidi temizler
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !p.getStates().has("don_bitis")) return;
+
+    p.getStates().reset("don_bitis");
+    p.unlockPosition();
+    p.unlockRotation();
+}
+```
+
+#### Neden böyle
+
+- Bekleme süresi hedef bulunduktan sonra yazılıyor. Boşa basan oyuncu 15 saniye cezalandırılmaz.
+- `don_bitis` hem işaret hem jetondur. İkinci dondurma bu değeri değiştirir; ilk dondurmanın `coz` çağrısı geldiğinde değer kendi `bitis` sayısına eşit olmadığı için dokunmadan çıkar.
+- `coz` hedefi adıyla yeniden bulur. Hedef çıkmışsa hiçbir şey yapmaz; kilit ve işaret oyuncuyla birlikte kalır. Onu `giris` temizler.
+- `lockRotation` sırası yaw, pitch, kafa yaw'dır; `getRotations()` ise pitch, yaw, kafa yaw verir. Karıştırmamak için tek tek okuyan yöntemler kullanıldı.
+- 1 tick 50 milisaniyedir; `SURE_TICK * 50` süreyi `Date.now()` ile aynı birime çevirir.
+
+#### Bağlama
+
+- `main`: eşyanın üç sağ tık tetikleyicisine. Tetikleyicinin object değeri yalnızca birkaç blok içindeki varlığı verdiği için hedef ışınla aranıyor, bkz. [sağ tıkın üç tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+- `giris`: sunucu ayarlarındaki `player_login` tetikleyicisine, fonksiyon adı `giris`.
+
+#### Kendini sına
+
+1. Hedef eğilerek (`isSneaking()`) kurtulabilsin: 5 saniye boyunca her 5 tick'te bir bakan bir döngü ekle.
+2. Sunucu kuralı sersemletmeyi ilk vuruşta yasaklıyor. Yeteneği vuruş sayacına bağla: [vuruş tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+3. Hedefe göre süre değişsin: bazı gruplar hiç donmasın, bazıları daha kısa donsun. Bunun tablosu [çalışma İ2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)'de.
+
+Kaynak scriptler: [`DeicideFreeze.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md), [`DeicideUnFreeze.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideUnFreeze/index.md), `sylox.js`, `GravitonCrush.js`
+
+---
+
+## Çalışma O3: Günlük ödül ve seri
+
+Sayfa: calismalar/orta/gunluk-odul.md
+
+**Düzey:** orta · **Süre:** 25 dk · **Önce oku:** [rekor ve sayaç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+#### Görev
+
+Günde bir kez alınan bir ödül scripti yaz:
+
+- Oyuncu aynı gün ikinci kez isterse "bugün aldın" desin.
+- Art arda gelinen her gün seri bir artsın; bir gün atlanırsa seri 1'e dönsün.
+- Ödül, seri kadar altın külçe olsun, en çok 7.
+- Gün, sunucunun saat dilimine göre gece yarısında değişsin.
+
+#### İpuçları
+
+- "Son aldığından beri 24 saat geçti mi" diye bakma; oyuncu her gün biraz daha geç gelmek zorunda kalır. Gün numarası sakla.
+- `Date.now()` milisaniyedir ve UTC'dir. Bir gün 86.400.000 milisaniyedir; bölüp aşağı yuvarlarsan gün numarası çıkar. Saat farkını bölmeden önce ekle.
+
+#### Çözüm
+
+```javascript
+var SAAT_FARKI = 3;                              // Türkiye: UTC+3
+var ODUL = "minecraft:gold_ingot", EN_COK = 7;
+
+function bugun()
+{
+    return Math.floor((Date.now() + SAAT_FARKI * 3600000) / 86400000);
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var gun = bugun();
+    var son = st.getNumber("odul_gun");
+
+    if (son === gun)
+    {
+        p.send("§7Bugünkü ödülünü aldın. Yarın yine gel.");
+
+        return;
+    }
+
+    var seri = (son === gun - 1) ? st.getNumber("odul_seri") + 1 : 1;
+    var adet = Math.min(seri, EN_COK);
+
+    st.setNumber("odul_gun", gun);
+    st.setNumber("odul_seri", seri);
+
+    p.giveItem(mappet.createItem(ODUL, adet));
+    p.send("§aGünlük ödül: §f" + adet + " altın §7(seri: " + seri + " gün)");
+}
+```
+
+#### Neden böyle
+
+- `bugun()` 1970'ten bu yana geçen gün sayısını verir. İki gün numarasının farkı doğrudan "kaç gün geçti" demektir; ay ve yıl hesabı gerekmez.
+- `son === gun - 1` dün alınmış demektir, seri sürer. Bunun dışındaki her durumda (ilk kez, iki gün önce) seri 1 olur. Kayıt yokken `son` 0 gelir ve aynı yola girer.
+- State önce yazılıyor, eşya sonra veriliyor. Tersi olsaydı ve eşya verildikten sonra bir hata çıksaydı oyuncu ödülü tekrar tekrar alabilirdi.
+- `createItem(kimlik, adet)` eşya yığını üretir; `giveItem` envantere koyar.
+
+#### Kendini sına
+
+1. Envanter doluysa eşya yere düşsün: `giveItem(eşya, true, true)` biçimine bak ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)).
+2. Yedinci günde altın yerine tek bir elmas ver ve seriyi 1'e döndür.
+3. Kalan süreyi göster: "Sonraki ödüle 5 saat 12 dakika". İpucu: yarının başlangıcı `(gun + 1) * 86400000 - SAAT_FARKI * 3600000` milisaniyesindedir.
+4. Ödülü menüden aldır: yedi günü kutular halinde çiz, alınanları yeşil yap. Çizim için [panel çizimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+
+Kaynak scriptler: [`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md)
+
+---
+
+## Çalışma O4: Sohbet komutu: ev noktası
+
+Sayfa: calismalar/orta/ev-komutu.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önce oku:** [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt), [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [ışınlanma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt)
+
+#### Görev
+
+Sohbete yazılan üç komutu tanıyan bir script yaz:
+
+- `!ev koy`: durduğun yeri ev noktası olarak kaydeder.
+- `!ev`: ev noktasına ışınlar. Nokta yoksa ya da başka boyuttaysa nedenini söyler.
+- `!ev sil`: kaydı siler.
+
+Komutlar sohbette görünmesin; başka mesajlara dokunulmasın.
+
+#### İpuçları
+
+- `player_chat` tetikleyicisi mesajı `c.getValue("message")` ile verir; `c.cancel()` mesajı sohbetten siler.
+- Önce "bu benim komutum mu" diye bak, ancak ondan sonra iptal et. Yoksa herkesin her mesajını yutarsın.
+- Konum üç sayı ve bir boyuttur. Dört ayrı state anahtarı yerine tek bir JSON dizgisi yaz.
+
+#### Çözüm
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var msg = String(c.getValue("message") || "").trim().toLowerCase();
+
+    if (msg.indexOf("!ev") !== 0) return;                    // bizim komut değil
+    if (msg.length > 3 && msg.charAt(3) !== " ") return;     // "!evim" gibi başka bir kelime
+
+    c.cancel();
+
+    var alt = msg.substring(3).trim();
+
+    if (alt === "") git(p);
+    else if (alt === "koy") koy(p);
+    else if (alt === "sil") sil(p);
+    else p.send("§7Kullanım: §f!ev §7| §f!ev koy §7| §f!ev sil");
+}
+
+function koy(p)
+{
+    var pos = p.getPosition();
+    var ev = { x: pos.x, y: pos.y, z: pos.z, boyut: p.getDimension() };
+
+    p.getStates().setString("ev_konum", JSON.stringify(ev));
+    p.send("§aEv noktası kaydedildi.");
+}
+
+function sil(p)
+{
+    p.getStates().reset("ev_konum");
+    p.send("§7Ev noktası silindi.");
+}
+```
+
+```javascript
+function evOku(p)
+{
+    var ham = String(p.getStates().getString("ev_konum"));
+
+    if (!ham) return null;
+
+    try
+    {
+        var ev = JSON.parse(ham);
+
+        if (typeof ev.x === "number" && typeof ev.y === "number" && typeof ev.z === "number") return ev;
+    }
+    catch (e) {}
+
+    return null;
+}
+
+function git(p)
+{
+    var ev = evOku(p);
+
+    if (!ev) { p.send("§cEv noktan yok. Önce §f!ev koy §cyaz."); return; }
+    if (ev.boyut !== p.getDimension()) { p.send("§cEvin başka bir boyutta."); return; }
+
+    p.setPosition(ev.x, ev.y, ev.z);
+    p.setMotion(0, 0, 0);
+    p.setFallDistance(0);
+    p.send("§aEvine döndün.");
+}
+```
+
+#### Neden böyle
+
+- İki satırlık tanıma, komutu başka kelimelerden ayırır: mesaj `!ev` ile başlamalı ve dördüncü karakter ya hiç olmamalı ya da boşluk olmalı.
+- `evOku` üç şeye karşı korur: kayıt yok, kayıt bozuk (JSON değil), kayıt eksik (sayı olmayan alan). Üçünde de `null` döner ve çağıran tek bir denetimle yetinir. `setPosition` sayı olmayan değerde hata fırlattığı için bu denetim şarttır.
+- Işınlanınca hız ve düşme mesafesi sıfırlanıyor. Düşerken komutu yazan oyuncu evine varınca birikmiş düşme hasarını yemez.
+- Her alt komut kendi fonksiyonunda. `main` yalnızca yönlendirir; dördüncü komutu eklemek bir satırdır.
+
+#### Bağlama
+
+Sunucu ayarlarında `player_chat` tetikleyicisine script bloğu olarak eklenir, bkz. [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+#### Kendini sına
+
+1. Işınlanmayı 3 saniye geciktir; oyuncu bu sürede yerinden oynarsa iptal olsun. Başlangıç konumunu sakla, sürenin sonunda karşılaştır.
+2. Adlı evler ekle: `!ev koy maden`, `!ev maden`, `!ev liste`. Kaydı `{ maden: {...}, cati: {...} }` biçimine çevir ve en çok üç ev tut.
+3. Komutu Türkçe harfe duyarsız yap: `!EV KOY` ve `!ev koy` aynı çalışsın. `toLowerCase` büyük İ harfinde ne yapıyor? Çözüm [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) tarifindeki `sade` fonksiyonunda.
+
+Kaynak scriptler: `birak.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), `SuperDuyma.js`
+
+---
+
+## Çalışma O5: Ayar paneli
+
+Sayfa: calismalar/orta/ayar-paneli.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Önce oku:** [bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt), [kapanış ve ayarlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · **Önceki:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Oyuncunun kendi tercihlerini değiştirdiği bir panel yap:
+
+- "Parçacık izi" aç/kapa kutusu, "Menzil" 2 ile 32 arası tam sayı, "Renk" dört seçenekli liste.
+- "Kaydet" üç değeri state'e yazsın ve paneli kapatsın.
+- Panel yeniden açıldığında kayıtlı değerler seçili gelsin; hiç kayıt yoksa varsayılanlar gelsin.
+- Başka fonksiyonlar ayarları tek çağrıyla okuyabilsin: `ayarOku(p)`.
+
+#### İpuçları
+
+- State'te boolean yoktur; 1 ve 0 yaz.
+- "Kayıt yok" ile "0 kaydedilmiş" aynı şey değildir. `getNumber` ikisinde de 0 verir; ayırmak için `has` kullan.
+- Okunma biçimleri: kutu `getBoolean`, tam sayılı sayı kutusu `getInt`, liste `getString`.
+
+#### Çözüm
+
+```javascript
+var RENKLER = ["kırmızı", "mavi", "yeşil", "mor"];
+var VARSAYILAN = { iz: true, menzil: 12, renk: "kırmızı" };
+
+function ayarOku(p)
+{
+    var st = p.getStates();
+    var renk = String(st.getString("ayar_renk"));
+
+    return {
+        iz: st.has("ayar_iz") ? st.getNumber("ayar_iz") === 1 : VARSAYILAN.iz,
+        menzil: st.has("ayar_menzil") ? st.getNumber("ayar_menzil") : VARSAYILAN.menzil,
+        renk: RENKLER.indexOf(renk) >= 0 ? renk : VARSAYILAN.renk
+    };
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var a = ayarOku(p);
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("Ayarlar").rx(0.5, -80).ry(0.5, -76).wh(160, 14).labelAnchor(0.5, 0.5);
+    ui.toggle("Parçacık izi", a.iz).id("iz").rx(0.5, -80).ry(0.5, -56).wh(160, 16);
+    ui.label("Menzil").rx(0.5, -80).ry(0.5, -32).wh(60, 20).labelAnchor(0, 0.5);
+    ui.trackpad(a.menzil).id("menzil").limit(2, 32, true).rx(0.5, -10).ry(0.5, -32).wh(90, 20);
+    ui.stringList(RENKLER, RENKLER.indexOf(a.renk)).id("renk").rx(0.5, -80).ry(0.5, -6).wh(160, 58);
+    ui.button("Kaydet").id("kaydet").rx(0.5, -80).ry(0.5, 58).wh(160, 20);
+
+    p.openUI(ui, true);
+}
+```
+
+```javascript
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+    if (String(ctx.getLast()) !== "kaydet") return;
+
+    var d = ctx.getData();
+    var st = p.getStates();
+    var renk = String(d.getString("renk"));
+
+    st.setNumber("ayar_iz", d.getBoolean("iz") ? 1 : 0);
+    st.setNumber("ayar_menzil", Math.max(2, Math.min(32, d.getInt("menzil"))));
+
+    if (RENKLER.indexOf(renk) >= 0) st.setString("ayar_renk", renk);
+
+    p.closeUI();
+    p.sendActionBar("§aAyarlar kaydedildi.");
+}
+```
+
+#### Neden böyle
+
+- Okuma tek yerde: `ayarOku`. Panel de, ayarı kullanan yetenek de aynı fonksiyonu çağırır; varsayılanlar iki ayrı yerde yazılıp birbirinden kaymaz.
+- `openUI(ui, true)` bileşenlerin ilk değerlerini veriye baştan yazar. Oyuncu hiçbir şeye dokunmadan "Kaydet"e bassa da üç değer okunur. Bu olmadan dokunulmamış bileşenin değeri veride bulunmaz.
+- `handler` her değişiklikte çağrılır ama yalnızca "kaydet" kimliğinde iş yapar. Kutuyu işaretleyip paneli ESC ile kapatan oyuncunun ayarı değişmez; beklenen de budur.
+- Menzil sunucuda yeniden sınırlanıyor ve renk listeye karşı sınanıyor. `limit` yalnızca oyuncunun ekranındaki kutuyu sınırlar; gelen veriye güvenmek yerine yazmadan önce denetle.
+- Liste, seçili satırın metnini verir. Metni saklamak sırayı saklamaktan sağlamdır: listeye yeni renk eklenince eski kayıtlar kaymaz.
+
+#### Kendini sına
+
+1. "Varsayılana dön" butonu ekle: üç anahtarı `reset` ile sil ve paneli yeniden aç.
+2. Ayarı O1 (bu dosyada)'e bağla: `iz` kapalıysa parçacık çıkmasın. İki fonksiyon aynı dosyada olmalı ya da `ayarOku` bir kütüphane scriptine taşınmalı, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+3. Kaydet butonunu kaldır ve her değişikliği anında yaz. Hangi bileşende bu kötü bir fikirdir? İpucu: `updateDelay`.
+
+Kaynak scriptler: `amasyalihile.js`, `HologramByPolat.js`, `Titanpoweramasyali.js`
+
+---
+
+## Çalışma O6: Genişleyen şok dalgası
+
+Sayfa: calismalar/orta/genisleyen-halka.md
+
+**Düzey:** orta · **Süre:** 40 dk · **Önce oku:** [küre ve dalga](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt), [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt), [hasar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt) · **Önceki:** [B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), O1 (bu dosyada)
+
+#### Görev
+
+Oyuncunun ayağından dışarı doğru yayılan bir şok dalgası yaz:
+
+- Halka her tick yarım blok büyüsün ve 8 blokta sönsün.
+- Halkanın üstünde parçacıklar çember çizsin.
+- Halka bir canlıya ulaştığında ona 4 hasar versin ve merkezden dışarı itsin.
+- Her canlı yalnızca bir kez vurulsun; yeteneği kullanan etkilenmesin.
+
+#### İpuçları
+
+- Çemberin noktaları: `x + cos(açı) * r`, `z + sin(açı) * r`. Açıyı 0'dan 2π'ye eşit adımlarla gez.
+- Halkanın ulaştığı canlı, merkeze uzaklığı `r`'ye yakın olandır. Tam eşitlik arama; bir kalınlık payı bırak.
+- Vurulanları bir nesnede topla ve döngüyle birlikte taşı. Anahtar olarak `getUniqueId()` kullan.
+
+#### Çözüm
+
+```javascript
+var EN_COK = 8, ADIM = 0.5, KALINLIK = 0.6, HASAR = 4, ITME = 0.9;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var pos = p.getPosition();
+    var S = { ad: String(p.getName()), x: pos.x, y: pos.y, z: pos.z, r: 0.5, vurulan: {} };
+
+    c.getWorld().playSound("minecraft:entity.generic.explode", pos.x, pos.y, pos.z, 1, 0.7);
+    dalga(c, S);
+}
+
+function dalga(c, S)
+{
+    if (S.r > EN_COK) return;
+
+    var w = c.getWorld();
+    var tip = mappet.getParticleType("crit");
+    var adet = Math.max(8, Math.floor(S.r * 8));
+
+    for (var i = 0; i < adet; i++)
+    {
+        var aci = i / adet * Math.PI * 2;
+
+        w.spawnParticles(tip, true, S.x + Math.cos(aci) * S.r, S.y + 0.2, S.z + Math.sin(aci) * S.r, 1, 0, 0, 0, 0);
+    }
+
+    vur(c, S);
+
+    S.r += ADIM;
+    c.scheduleScript(1, function (ctx) { dalga(ctx, S); });
+}
+```
+
+```javascript
+function vur(c, S)
+{
+    var sahip = c.getServer().getPlayer(S.ad);
+    var liste = c.getWorld().getEntities(S.x, S.y, S.z, S.r + KALINLIK);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+        var kimlik = String(e.getUniqueId());
+
+        if (!e.isLivingBase() || S.vurulan[kimlik]) continue;
+        if (sahip && e.isSame(sahip)) continue;
+
+        var ep = e.getPosition();
+        var dx = ep.x - S.x, dz = ep.z - S.z;
+        var uzak = Math.sqrt(dx * dx + dz * dz);
+
+        if (uzak < S.r - KALINLIK) continue;      // halka bu canlıyı geçmiş
+
+        S.vurulan[kimlik] = true;
+
+        if (uzak < 0.01) { dx = 1; dz = 0; uzak = 1; }
+
+        e.addMotion(dx / uzak * ITME, 0.35, dz / uzak * ITME);
+
+        if (sahip) e.damageAs(sahip, HASAR);
+        else e.damage(HASAR);
+    }
+}
+```
+
+#### Neden böyle
+
+- Dalganın bütün durumu tek bir `S` nesnesinde: merkez, yarıçap, vurulanlar. Kapanış bu nesneyi tick'ten tick'e taşır. Merkez `main` içinde bir kez okunur; oyuncu yürüse de dalga atıldığı yerde kalır.
+- Parçacık sayısı yarıçapla artıyor (`r * 8`). Sabit sayı kullanılsaydı halka büyüdükçe seyrelirdi.
+- Tarama `r + KALINLIK` yarıçaplı küreyi verir; içteki sınır elle sınanır. İkisinin arası halkanın kalınlığıdır. Adım 0.5, kalınlık 0.6 olduğu için art arda iki halka üst üste biner ve arada kimse kaçmaz.
+- `vurulan` haritası sayesinde üst üste binen halkalar aynı canlıya iki kez vurmaz.
+
+- İtme yönü `(dx, dz) / uzak`, yani merkezden canlıya doğru uzunluğu 1 olan vektördür. Canlı tam merkezdeyse bölme sıfıra gider; o durumda sabit bir yön verilir.
+- `damageAs` hasarı oyuncuya yazar: ölüm mesajı ve hedefin öfkesi ona yönelir. Oyuncu çıkmışsa `damage` ile sahipsiz hasar verilir.
+
+#### Kendini sına
+
+1. Yükseklik farkı 2 bloktan fazla olan canlıları atla. Şu an tarama küre olduğu için üst kattakiler de vuruluyor.
+2. Hasar merkezden uzaklaştıkça azalsın: merkezde 8, kenarda 2.
+3. Dalgayı içe doğru çalıştır: 8 bloktan başlasın, küçülsün ve canlıları merkeze çeksin. İtme vektörünün işaretini değiştirmek yeterli mi?
+4. Aynı anda üç dalga atılırsa ne olur? Her birinin kendi `S` nesnesi olduğunu ve birbirine karışmadığını doğrula.
+
+Kaynak scriptler: `nukleerpat.js`, `GravitonCrush.js`, `pentagram.js`
+
+---
+
+## Çalışma O7: Şarjlı hasar kalkanı
+
+Sayfa: calismalar/orta/hasar-kalkani.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önce oku:** [hasarı yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt), [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) · **Önceki:** [B3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Üç vuruşu emen bir kalkan yaz. İki giriş noktası olacak:
+
+- `ac`: eşyadan çağrılır; kalkanı 3 şarjla ve 20 saniyelik süreyle kurar.
+- `main`: `entity_damaged` tetikleyicisine bağlanır; kalkanı olan oyuncuya gelen vuruşu iptal eder ve bir şarj düşer.
+
+Kurallar: kalkan yalnızca bir canlının verdiği hasarı emer (düşme, ateş, boğulma geçer); süre dolduysa ya da şarj bittiyse hiçbir şey yapmaz.
+
+#### İpuçları
+
+- Bu tetikleyici sunucudaki her canlının her hasarında çalışır. İlgisiz durumları ilk üç satırda ele.
+- Saldıran `c.getValue("attacker")` ile gelir; çevre hasarında `null` olur.
+- Süreyi zamanlayıcıyla bitirme. Bitiş anını yaz, her vuruşta "geçti mi" diye bak.
+
+#### Çözüm
+
+```javascript
+var SARJ = 3, SURE_MS = 20000;
+
+function ac(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    st.setNumber("kalkan_sarj", SARJ);
+    st.setNumber("kalkan_bitis", Date.now() + SURE_MS);
+    p.sendActionBar("§bKalkan hazır: §f" + SARJ + " vuruş");
+}
+
+function main(c)
+{
+    var kurban = c.getSubject();
+
+    if (!kurban || !kurban.isPlayer()) return;
+
+    var st = kurban.getStates();
+    var sarj = st.getNumber("kalkan_sarj");
+
+    if (sarj <= 0) return;                              // kalkanı yok: en sık durum, en önce
+    if (Date.now() > st.getNumber("kalkan_bitis")) { kapat(st); return; }
+    if (!c.getValue("attacker")) return;                // çevre hasarı: karışma
+
+    c.cancel();
+    sarj -= 1;
+
+    var pos = kurban.getPosition();
+
+    c.getWorld().playSound("minecraft:item.shield.block", pos.x, pos.y, pos.z, 1, 1);
+
+    if (sarj > 0)
+    {
+        st.setNumber("kalkan_sarj", sarj);
+        kurban.sendActionBar("§bKalkan: §f" + sarj + " vuruş kaldı");
+    }
+    else
+    {
+        kapat(st);
+        kurban.sendActionBar("§cKalkan kırıldı");
+    }
+}
+
+function kapat(st)
+{
+    st.reset("kalkan_sarj");
+    st.reset("kalkan_bitis");
+}
+```
+
+#### Neden böyle
+
+- Denetimlerin sırası maliyete göre: önce "oyuncu mu", sonra tek bir state okuması. Kalkanı olmayan herkes (yani neredeyse her çağrı) burada çıkar.
+- Süre için zamanlayıcı yok. Kalkan yeniden kurulursa eski zamanlayıcının yenisini kapatma sorunu hiç doğmaz (O2 (bu dosyada)'deki jeton derdi). Süresi dolan kayıt, ilk vuruşta temizlenir.
+- `c.cancel()` hasarı tümüyle siler; vurulma animasyonu ve geri tepme de olmaz. Bu yüzden ses ve yazıyla işaret veriliyor.
+- Biten kalkanın anahtarları `reset` ile siliniyor, 0 yazılmıyor. State'te ölü anahtar birikmez ve `has` doğru cevap verir.
+
+#### Bağlama
+
+- `ac`: eşyanın sağ tık tetikleyicilerine script bloğu, fonksiyon adı `ac`, bkz. [scripti eşyaya bağlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+- `main`: sunucu ayarlarında `entity_damaged` tetikleyicisine script bloğu.
+
+#### Kendini sına
+
+1. Emilen her vuruşun yüzde 30'unu saldırana yansıt. Kendi verdiğin hasar tetikleyiciyi yeniden çalıştırır; sonsuz döngüye girmemek için ne gerekir? Cevap [hasarı yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt) tarifinde.
+2. Kalkan açıkken oyuncunun çevresinde parçacık dönsün ve kalkan bitince dursun. Döngü kalkanın bittiğini nereden anlayacak?
+3. `ac` için 30 saniyelik bekleme süresi ekle ([B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)).
+4. Kalkanı NPC'lere de ver. `getStates()` NPC'de çalışır mı, sıradan bir mobda ne döner? Bkz. [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+Kaynak scriptler: `darbeemilimi.js`
+
+---
+
+## Çalışma O8: Sunucu sıralama tablosu
+
+Sayfa: calismalar/orta/siralama-tablosu.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Önce oku:** [rekor ve sayaç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt)
+
+#### Görev
+
+Bütün sunucunun paylaştığı bir "en iyi 10" tablosu yaz:
+
+- `ekle(c, ad, skor)`: oyuncunun skoru eskisinden iyiyse işler ve oyuncunun sırasını döndürür (tabloya giremediyse 0).
+- Eşit skorda önce yapan üstte dursun.
+- Tablo 10 satırı geçmesin.
+- `main` tabloyu sohbete yazsın ve bakan oyuncunun satırını yeşil göstersin.
+- Kayıt bozuksa script çökmesin; boş tabloyla devam etsin.
+
+#### İpuçları
+
+- Sunucu state'i: `c.getServer().getStates()`. Tek anahtarda tek JSON dizgisi tut.
+- `sort` karşılaştırma fonksiyonu negatif dönerse ilk öğe öne geçer. İki ölçütü `||` ile zincirle.
+- Diziyi kırpmanın en kısa yolu `tablo.length = 10` yazmaktır.
+
+#### Çözüm
+
+```javascript
+var ANAHTAR = "siralama_v1", EN_COK = 10;
+
+function tabloOku(c)
+{
+    var ham = String(c.getServer().getStates().getString(ANAHTAR));
+
+    if (!ham) return [];
+
+    try
+    {
+        var t = JSON.parse(ham);
+
+        return Array.isArray(t) ? t : [];
+    }
+    catch (e) { return []; }
+}
+
+function ekle(c, ad, skor)
+{
+    var tablo = tabloOku(c), bulundu = false, i;
+
+    for (i = 0; i < tablo.length; i++)
+    {
+        if (tablo[i].ad !== ad) continue;
+
+        bulundu = true;
+
+        if (skor > tablo[i].skor) { tablo[i].skor = skor; tablo[i].an = Date.now(); }
+    }
+
+    if (!bulundu) tablo.push({ ad: ad, skor: skor, an: Date.now() });
+
+    tablo.sort(function (a, b) { return (b.skor - a.skor) || (a.an - b.an); });
+
+    if (tablo.length > EN_COK) tablo.length = EN_COK;
+
+    c.getServer().getStates().setString(ANAHTAR, JSON.stringify(tablo));
+
+    for (i = 0; i < tablo.length; i++) if (tablo[i].ad === ad) return i + 1;
+
+    return 0;
+}
+```
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var tablo = tabloOku(c);
+    var ben = String(p.getName());
+
+    p.send("§6§lEn iyi " + EN_COK);
+
+    if (tablo.length === 0) { p.send("§7Henüz kayıt yok."); return; }
+
+    for (var i = 0; i < tablo.length; i++)
+    {
+        var s = tablo[i];
+
+        p.send((s.ad === ben ? "§a" : "§7") + (i + 1) + ". §f" + s.ad + " §7- §e" + s.skor);
+    }
+}
+
+// deneme girişi: rastgele bir skor işler
+function dene(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var skor = Math.floor(Math.random() * 1000);
+    var sira = ekle(c, String(p.getName()), skor);
+
+    p.send("§7Skor §e" + skor + (sira ? "§7, sıran §f" + sira : " §7tabloya giremedi"));
+}
+```
+
+#### Neden böyle
+
+- Tablo nesne değil dizi: sıra bilgisi verinin kendisinde durur ve kırpmak tek satırdır. [Rekor ve sayaç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) tarifindeki nesne biçimi bütün oyuncuları tutar ve sonsuza kadar büyür.
+- `(b.skor - a.skor) || (a.an - b.an)`: skor farkı sıfır değilse o kullanılır; sıfırsa `||` ikinci ölçüte geçer ve erken yapan öne gelir.
+- `an` yalnızca skor iyileşince güncelleniyor. Her denemede güncellenseydi, rekorunu tekrar edemeyen oyuncu eşitlikte geriye düşerdi.
+- Anahtarın adında sürüm var (`_v1`). Biçim değişirse yeni anahtara geçilir, eski veri bozulmadan durur, bkz. [çalışma İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+- Oku, değiştir, yaz üçlüsü tek bir fonksiyon çağrısında bitiyor. Scriptler sunucunun ana iş parçacığında sırayla çalıştığı için iki oyuncunun kaydı birbirini ezmez; araya `scheduleScript` girseydi ezebilirdi.
+
+#### Bağlama
+
+`ekle` bir oyunun bitiş fonksiyonundan çağrılır; aynı dosyada durmalı ya da kütüphane scriptinde olmalı. Denemek için: `/mp script exec @s siralama dene`.
+
+#### Kendini sına
+
+1. Tabloya giremeyen oyuncuya "10. sıraya 35 puan kaldı" yaz.
+2. Haftalık tablo yap: anahtara hafta numarasını ekle (O3 (bu dosyada)'teki gün numarasını 7'ye böl).
+3. Tabloyu menüde göster: ilk üç satır altın, gümüş, bronz renkte. Çizim için [panel çizimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
+4. `tabloOku` dizi olmayan veriyi eliyor ama dizinin içindeki bozuk satırı elemiyor. `skor` alanı sayı olmayan satırları ayıklayan bir süzgeç ekle.
+
+Kaynak scriptler: `arcade.js`, `atari.js`, `athenaarena.js`
