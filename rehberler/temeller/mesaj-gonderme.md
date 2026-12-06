@@ -15,7 +15,7 @@ p.sendTitle("§4§lHapistesin");
 
 - Renk ve biçim `§` kodlarıyla verilir (`§a` yeşil, `§c` kırmızı, `§l` kalın, `§r` sıfırla).
 - Alt başlığı başlıktan önce gönder; başlık paketi ikisini birlikte gösterir.
-- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` (`codemandeath.js`).
+- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` ([`codemandeath.js`](../../root-scripts/codemandeath/index.md)).
 - `c.send("...")` sunucudaki herkese gönderir.
 
 Belirli bir noktanın yakınındakilere duyuru:
@@ -38,4 +38,4 @@ Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz
 
 Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. [komut çalıştırma](../sohbet-ve-komut/komut-calistirma.md). Başlık ve aksiyon çubuğunu komutla gönderme yolu [komutla mesaj](../../teknikler/komutla-mesaj.md) sayfasında.
 
-Kaynak scriptler: `codemandeath.js`, `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
+Kaynak scriptler: [`codemandeath.js`](../../root-scripts/codemandeath/index.md), `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`

@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 2/2 · [önceki](index.md)
+Parça 2/3 · [önceki](index.md) · [sonraki](index-3.md)
 
 - [Morph ve görünüm](morph/index.md) (6 tarif): Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon
 - [Efektler: parçacık, ses, iksir](efektler/index.md) (6 tarif): Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım
@@ -17,6 +17,6 @@ Parça 2/2 · [önceki](index.md)
 
 ## Ayrıca
 
-- [Kaynak script haritası](kaynaklar/index.md): hangi script hangi tarifte, kopyalar ve sürümler, rehbere alınmayanlar.
+- [Kaynak script haritası](kaynaklar/index.md): hangi script hangi tarifte, tam kodu wikide olanlar, kopyalar ve sürümler, rehbere alınmayanlar.
+- Tam kodu wikide olan bir scriptin adı tariflerde bağlantıdır; tıklayınca ham koduna, fonksiyon sayfalarına ve analizine gidersin.
 - [Teknikler ve kalıplar](../teknikler/index.md): tek tek kalıpların kısa notları.
-- Yöntemlerin tam imzaları için [Master](../wiki.md) içindeki API sınıflarına bak.

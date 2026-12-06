@@ -37,4 +37,4 @@ Dikkat edilecekler:
 - NPC'ler dünyayla birlikte kaydedilir. Script yeniden yüklense de dururlar; sahibi çıkan NPC'leri ne yapacağına karar ver (beklet, kaldır).
 - Yüklü olmayan bölgeye NPC üretilemez; noktayı oyuncunun yakınında seç.
 
-Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](../../root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`

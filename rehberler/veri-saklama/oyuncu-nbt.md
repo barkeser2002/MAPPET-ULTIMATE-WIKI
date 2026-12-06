@@ -4,7 +4,7 @@
 
 Parça 1/2 · [sonraki](oyuncu-nbt-2.md)
 
-State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. `yedekenvanterwhitegoku.js` ikinci envanteri (çanta) burada tutar.
+State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. [`yedekenvanterwhitegoku.js`](../../root-scripts/yedekenvanterwhitegoku/index.md) ikinci envanteri (çanta) burada tutar.
 
 ```javascript
 var KEY = "yedek_canta";

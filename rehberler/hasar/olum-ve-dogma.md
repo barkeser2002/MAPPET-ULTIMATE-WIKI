@@ -33,7 +33,7 @@ function canlaninca(c)
 }
 ```
 
-`codemandeath.js` ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
+[`codemandeath.js`](../../root-scripts/codemandeath/index.md) ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
 
 - `main`, `player_death`: süreyi hesaplar, dönüş noktasını kaydeder, hapsi başlatır.
 - `cikis`, `player_logout`: kalan süreyi kaydeder.

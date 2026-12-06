@@ -24,4 +24,4 @@ Ayrıca oyuncu bir slotu seçtiği an o eşyanın "parmak izi" (NBT dizgisi) sak
 
 State mi, NBT mi: çoğu veri için [state](state-temelleri.md) daha basit ve panelden görülebilir. Varlık NBT'si, verinin başka modlar ya da komutlarla (`/entitydata`) da okunması gerektiğinde ya da state temizlense bile kalması istendiğinde tercih edilir.
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](../../root-scripts/yedekenvanterwhitegoku/index.md)

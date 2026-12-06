@@ -1,11 +1,10 @@
-﻿# Script haritası: tepme.js … TP.js
+﻿# Script haritası: SuperDuyma.js … test.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 19/21 · [önceki](harita-18.md) · [sonraki](harita-20.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 19/22 · [önceki](harita-18.md) · [sonraki](harita-20.md)
 
+- `SuperDuyma.js`: [Tetikleyiciler ve gönderdikleri değerler](../temeller/tetikleyiciler.md), [Yetki kontrolü](../temeller/yetki-kontrolu.md), [Nashorn (ES5) kuralları](../temeller/nashorn-kurallari.md), [Oyuncuya mesaj gönderme](../temeller/mesaj-gonderme.md), [Geçici bellek](../veri-saklama/gecici-bellek.md), [Yarıçap taraması](../hedefleme/yaricap-taramasi.md), [Yön hesapları](../hedefleme/yon-hesaplama.md), [Sohbet komutu yazma](../sohbet-ve-komut/sohbet-komutu.md), [Sohbeti değiştirme](../sohbet-ve-komut/sohbeti-degistirme.md)
+- `sylox.js`: [Script iskeleti](../temeller/script-iskeleti.md), [Yetki kontrolü](../temeller/yetki-kontrolu.md), [Gecikmeli çalıştırma](../zamanlama/gecikmeli-calistirma.md), [Süreli etki ve geri alma](../zamanlama/sureli-etki.md), [Yarıçap taraması](../hedefleme/yaricap-taramasi.md), [Dondurma](../hareket/dondurma.md)
+- `teknolojiamasyali.js`: [Tuş atama](../grafik/tus-atama.md)
+- `TelsizByPolat.js`: [Liste ve geçmiş tutma](../veri-saklama/liste-ve-gecmis.md)
 - `tepme.js`: [Döngü kurma](../zamanlama/dongu-kurma.md)
-- `test.js`: [Panel iskeleti](../sistemler/panel-iskeleti.md), [Eylem metinleri](../sistemler/eylem-metinleri.md), [Bölge tablosu](../sistemler/bolge-tablosu.md)
-- `Tetris.js`: [Hata yakalama ve log](../temeller/hata-yakalama.md), [Açık menüyü canlı güncelleme](../arayuz/canli-guncelleme.md), [Kapanışı yakalama ve menü ayarları](../arayuz/kapanis-ve-ayarlar.md), [Çizim katmanları](../grafik/katmanlar.md), [Tuş atama](../grafik/tus-atama.md), [Nabız kontrolü](../zamanlama/nabiz-kontrolu.md), [Geçici bellek](../veri-saklama/gecici-bellek.md), [Rekor, sayaç ve istatistik](../veri-saklama/rekor-ve-sayac.md), [Oyun iskeleti](../oyunlar/oyun-iskeleti.md), [Gerçek zamanlı oyun döngüsü](../oyunlar/gercek-zamanli-dongu.md), [Oyun salonu](../oyunlar/oyun-salonu.md)
-- `thanosay.js`: [Patlama, yıldırım ve hava](../efektler/patlama-ve-yildirim.md), [Küre, krater ve yayılan dalga](../bloklar/kure-ve-dalga.md)
-- `thevoidalan.js`: [Süreli etki ve geri alma](../zamanlama/sureli-etki.md)
-- `Titanpoweramasyali.js`: [Bileşenler ve değerlerini okuma](../arayuz/bilesenler.md), [Düzen kutuları](../arayuz/duzen-kutulari.md)
-- `TP.js`: [Oyuncu seçme listesi ve arama kutusu](../arayuz/oyuncu-secici.md), [Liste ve geçmiş tutma](../veri-saklama/liste-ve-gecmis.md), [Işınlanma](../hareket/isinlanma.md)
+- [`test.js`](../../root-scripts/test/index.md): [Panel iskeleti](../sistemler/panel-iskeleti.md), [Eylem metinleri](../sistemler/eylem-metinleri.md), [Bölge tablosu](../sistemler/bolge-tablosu.md)

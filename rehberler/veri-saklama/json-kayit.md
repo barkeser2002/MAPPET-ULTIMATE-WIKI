@@ -47,7 +47,7 @@ function veriYaz(c, veri)
 }
 ```
 
-Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. `codemanmarket.js` her slotu `slotNormalize` fonksiyonundan geçirir:
+Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md) her slotu `slotNormalize` fonksiyonundan geçirir:
 
 ```javascript
 function bosSlot(i) { return { slot: i + 1, dolu: false, fiyat: 10, stok: 0, id: "" }; }

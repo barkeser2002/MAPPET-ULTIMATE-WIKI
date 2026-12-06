@@ -16,8 +16,8 @@ Eylem işlevleri çizim yapmaz, yalnızca durumu değiştirir ve neyin yenilenme
 
 Dikkat edilecekler:
 
-- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. `codemanbilgisayar.js` kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. [ayar dosyası](../temeller/ayar-dosyasi.md).
+- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md) kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. [ayar dosyası](../temeller/ayar-dosyasi.md).
 - Kapanışta yarım işleri toparla (taslak kaydet, seçimleri sıfırla), bkz. [bildirim ve taslak](bildirim-ve-taslak.md).
 - Kalıcı veriyi her işleyici çağrısında yeniden okumak pahalıysa bellekte bir kopya tut ve yalnızca değiştiğinde yaz.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `codemanmarket.js`, `athenastore.js`, `athenarpmerkezi.js`, `codemanskilltree.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md), [`test.js`](../../root-scripts/test/index.md), [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), `athenastore.js`, `athenarpmerkezi.js`, [`codemanskilltree.js`](../../root-scripts/codemanskilltree/index.md)

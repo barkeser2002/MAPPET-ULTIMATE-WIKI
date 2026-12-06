@@ -31,7 +31,7 @@ var olum = p.getStates().add("hapis_olum", 1);    // artır ve yeni değeri al
 var dakika = Math.min(10, olum);                  // her ölüm +1 dk, en çok 10
 ```
 
-`codemandeath.js` her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
+[`codemandeath.js`](../../root-scripts/codemandeath/index.md) her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
 
 Sunucu geneli sıralama için her oyuncunun rekorunu sunucu state'inde tek bir JSON nesnesinde tut:
 

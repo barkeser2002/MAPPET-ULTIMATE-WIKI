@@ -39,4 +39,4 @@ Dikkat edilecekler:
 - `get` olmayan anahtar için `null` döndürür; `undefined` değil. Sınarken `!= null` kullan.
 - Tabloya oyuncu ya da varlık nesnesi koyma. Oyuncu çıkınca nesne geçersizleşir ama tabloda kalır. Ad ya da kimlik sakla, gerektiğinde yeniden bul.
 
-Kaynak scriptler: `rekaell.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`
+Kaynak scriptler: [`rekaell.js`](../../root-scripts/chroma_trail/index.md), [`zincirkanca.js`](../../root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)

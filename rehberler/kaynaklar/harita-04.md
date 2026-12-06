@@ -1,6 +1,6 @@
 ﻿# Script haritası: atari.js … athenarpmerkezi2.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 4/21 · [önceki](harita-03.md) · [sonraki](harita-05.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 4/22 · [önceki](harita-03.md) · [sonraki](harita-05.md)
 
 - `atari.js`: [Çizim katmanları](../grafik/katmanlar.md), [Tuş atama](../grafik/tus-atama.md), [Nabız kontrolü](../zamanlama/nabiz-kontrolu.md), [Rekor, sayaç ve istatistik](../veri-saklama/rekor-ve-sayac.md), [Oyun iskeleti](../oyunlar/oyun-iskeleti.md), [Gerçek zamanlı oyun döngüsü](../oyunlar/gercek-zamanli-dongu.md), [Oyun salonu](../oyunlar/oyun-salonu.md)
 - `athenaarena.js`: [Düzen kutuları](../arayuz/duzen-kutulari.md), [Rekor, sayaç ve istatistik](../veri-saklama/rekor-ve-sayac.md)

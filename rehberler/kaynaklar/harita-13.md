@@ -1,6 +1,6 @@
 ﻿# Script haritası: KafaEyByPolat.js … lokiiluzyon.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 13/21 · [önceki](harita-12.md) · [sonraki](harita-14.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 13/22 · [önceki](harita-12.md) · [sonraki](harita-14.md)
 
 - `KafaEyByPolat.js`: [Script ayar dosyası (.js.json)](../temeller/ayar-dosyasi.md), [Dondurma](../hareket/dondurma.md)
 - `KaranlikKollar.js`: [Nashorn (ES5) kuralları](../temeller/nashorn-kurallari.md), [Bekleme süresi (cooldown)](../zamanlama/bekleme-suresi.md), [Yarıçap taraması](../hedefleme/yaricap-taramasi.md)

@@ -59,7 +59,7 @@ Tür dönüşümleri en çok hata çıkan yerdir:
 - Java dizisi isteyen yöntemlere JavaScript dizisi verme: `Java.to([1.0, 2.0, 3.0], "double[]")`.
 - `null` ve `undefined` ayrıdır. Java yöntemi `null` döndürür, eksik JavaScript alanı `undefined` verir. İkisini birden sınamak için `v == null` (çift eşittir) ya da açık yaz: `v === null || v === undefined`.
 
-Benzersiz kimlik üretme (`phaseherobrinewhitegoku.js`): döngü kimliği ya da oturum kimliği için rastgele sayı yerine UUID kullanılır; çakışma olasılığı yoktur.
+Benzersiz kimlik üretme ([`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md)): döngü kimliği ya da oturum kimliği için rastgele sayı yerine UUID kullanılır; çakışma olasılığı yoktur.
 
 ```javascript
 var token = String(Java.type("java.util.UUID").randomUUID());
@@ -71,7 +71,7 @@ Dikkat edilecekler:
 - API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
 - Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
-Kaynak scriptler: `rekaell.js`, `phaseherobrinewhitegoku.js`, `portalgunwhiteezoic.js`, `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md), [`portalgunwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/portalgunwhiteezoic/index.md), `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
 
 ---
 
@@ -116,7 +116,7 @@ if (sahipler.get("0:10:64:-5") != null) { /* dolu */ }
 sahipler.remove("0:10:64:-5");
 ```
 
-`rekaell.js` hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
+[`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
 
 Neden JavaScript nesnesi değil: `mappet.set` ile saklanan düz JavaScript nesnesi (`{}`) başka bir scriptten okunduğunda beklenmedik davranabilir, çünkü her script kendi ortamında çalışır. Java nesneleri ortamdan bağımsızdır. Aynı script içinde kalıyorsa ve script tekil ayarlıysa en üstte tanımlı bir JavaScript nesnesi de iş görür, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
@@ -157,7 +157,7 @@ Dikkat edilecekler:
 - `get` olmayan anahtar için `null` döndürür; `undefined` değil. Sınarken `!= null` kullan.
 - Tabloya oyuncu ya da varlık nesnesi koyma. Oyuncu çıkınca nesne geçersizleşir ama tabloda kalır. Ad ya da kimlik sakla, gerektiğinde yeniden bul.
 
-Kaynak scriptler: `rekaell.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)
 
 ---
 
@@ -201,7 +201,7 @@ function etkiyiSil(p)
 
 Her doğrudan erişimi `try/catch` içine al ve mümkünse API ile bir yedek yol yaz.
 
-İki adı birden deneme (`npcherobrinewhitegoku.js`): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
+İki adı birden deneme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
 
 ```javascript
 function yolBulucu(npc)
@@ -237,7 +237,7 @@ Dikkat edilecekler:
 - Yansıma (`getClass()`, `getDeclaredField`) süzgeç tarafından engellenir. Alan adını bulmak için yansıma kullanan scriptler çalışmaz; adı sabit yaz.
 - Sunucu nesnesine inmek (`getMinecraftServer()`) ana iş parçacığına iş göndermek için kullanılır, bkz. [Java Timer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 
-Kaynak scriptler: `denemeke.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`, `sez2.js`, `NPCPolat.js`
+Kaynak scriptler: `denemeke.js`, [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), `sez2.js`, `NPCPolat.js`
 
 ---
 
@@ -282,7 +282,7 @@ Nereden NBT gelir:
 - Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. [düşen sandık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
 - Arayüz: `ctx.getData()` bileşen değerleri, bkz. [bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
 
-Varlığın türünü öğrenme (`npcherobrinewhitegoku.js`): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
 
 ```javascript
 function varlikTuru(e)
@@ -329,8 +329,7 @@ Dikkat edilecekler:
 
 - NBT'de tür önemlidir. `setInt` ile yazılan değeri `getString` ile okursan boş gelir. Elle yazılan metinde türü son ek belirler: `1b` bayt, `1s` kısa, `1L` uzun, `1.0f` ondalık, `1.0d` çift duyarlıklı.
 - `createCompoundFromJS` sayıları türüne kendisi karar vererek çevirir. Oyunun belirli bir tür beklediği alanlarda (bayt, kısa) metinden üretmek daha güvenlidir.
-
 - Olmayan alanı okumak hata vermez, türün boş değerini verir (boş metin, 0, yanlış). Varlığını `has` ile sına.
 - Elle NBT ayrıştırmanın (metni parçalayıp okuma) inceliği [SNBT ayrıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
 
-Kaynak scriptler: `NPCPolat.js`, `yedekenvanterwhitegoku.js`, `codemanmarketyonetimpaneli.js`, `lokipaket.js`, `hologram2.js`
+Kaynak scriptler: `NPCPolat.js`, [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `lokipaket.js`, `hologram2.js`

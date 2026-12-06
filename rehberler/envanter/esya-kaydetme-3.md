@@ -4,4 +4,4 @@
 
 Parça 3/3 · [önceki](esya-kaydetme-2.md)
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`, `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `DwayneItem.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](../../root-scripts/yedekenvanterwhitegoku/index.md), [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](../../root-scripts/codemanmarketyonetimpaneli/index.md), `DwayneItem.js`

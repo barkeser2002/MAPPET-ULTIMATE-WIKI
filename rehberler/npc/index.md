@@ -9,5 +9,5 @@ Mappet NPC'lerini scriptle üretme ve yönetme. API: [IScriptWorld](../../api/IS
 - [NPC çağırma ve kaldırma](npc-cagirma.md) (2 parça): spawnNpc, şablon ve durum, ad ve can, güvenli doğma noktası, ömür
 - [NPC davranışını ayarlama](npc-davranis.md) (3 parça): Hedef, takip, devriye, bakış, hız, hasar ve ölümsüzlük ayarları
 - [Koruma NPC'lerini sohbetten yönetme](koruma-komutlari.md) (2 parça): Bırak ve koru komutları, yakındaki korumaları bulma, ortak bayrak
-- [Ordu yönetimi: birliği kaydetme ve emir verme](ordu-yonetimi.md) (3 parça): Kimlik listesi, diziliş, emir kipleri, eksilenleri ayıklama, tek döngü
+- [Ordu yönetimi: birliği kaydetme ve emir verme](ordu-yonetimi.md) (4 parça): Kimlik listesi, diziliş, emir kipleri, eksilenleri ayıklama, tek döngü
 - [Süreli illüzyon: kendini kopyalayan NPC](illuzyon.md) (2 parça): Oyuncunun kopyasını bırakma, NPC'nin kendi sayacıyla silinmesi

@@ -1,6 +1,6 @@
 ﻿# Script haritası: enerjikalkanibypolat.js … guctasi.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 11/21 · [önceki](harita-10.md) · [sonraki](harita-12.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 11/22 · [önceki](harita-10.md) · [sonraki](harita-12.md)
 
 - `enerjikalkanibypolat.js`: [Hata yakalama ve log](../temeller/hata-yakalama.md), [Gecikmeli çalıştırma](../zamanlama/gecikmeli-calistirma.md)
 - `EnventerCalByPolat.js`: [Hata yakalama ve log](../temeller/hata-yakalama.md), [Yerleşim](../arayuz/yerlesim.md), [Açık menüyü canlı güncelleme](../arayuz/canli-guncelleme.md), [Kapanışı yakalama ve menü ayarları](../arayuz/kapanis-ve-ayarlar.md), [Menüde eşya ve morph önizleme](../arayuz/onizleme.md), [Tıklama alanı](../grafik/tiklama-alani.md), [Bakılan varlığı bulma](../hedefleme/bakilan-varlik.md), [Envanteri okuma ve değiştirme](../envanter/envanter-okuma.md), [Envanter arayüzü](../envanter/envanter-arayuzu.md)

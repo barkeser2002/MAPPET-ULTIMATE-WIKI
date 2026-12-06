@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 114 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 130 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -135,10 +135,10 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Gerçek scriptler
 
-- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 114 sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 130 sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
 - [Wiki ana sayfası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/` eklenir.
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık 420 KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti ve güvenlik sayfası tek dosyada, yaklaşık 440 KB. Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

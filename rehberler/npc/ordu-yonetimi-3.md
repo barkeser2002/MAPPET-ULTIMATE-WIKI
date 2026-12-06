@@ -2,7 +2,7 @@
 
 [← NPC yönetimi](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/3 · [önceki](ordu-yonetimi-2.md)
+Parça 3/4 · [önceki](ordu-yonetimi-2.md) · [sonraki](ordu-yonetimi-4.md)
 
 ```javascript
 function emirUygula(server, sahip, npc, veri, sira)
@@ -35,5 +35,3 @@ Dikkat edilecekler:
 - Yüklü olmayan bölgedeki asker `getEntity` ile bulunamaz ama ölmemiştir. Hemen listeden düşmek yerine birkaç tur bekleyebilirsin; script, son bilinen konumun yüklü olup olmadığına bakar.
 - Dağıtma işlevi yaz: listedeki her kimliği bul, `remove()` çağır, kaydı boşalt.
 - Büyük ordularda (`knullarmy.js`, 40 asker) döngü aralığını uzat ve her turda askerlerin yalnızca bir kısmını işle.
-
-Kaynak scriptler: `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`

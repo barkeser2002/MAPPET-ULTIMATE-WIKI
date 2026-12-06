@@ -2,7 +2,7 @@
 
 [← Java sınıfları ve oyun içi nesneler](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](java-type-2.md)
+Parça 1/3 · [sonraki](java-type-2.md)
 
 Scriptler Nashorn üzerinde çalışır ve Java sınıflarına `Java.type` ile ulaşır:
 

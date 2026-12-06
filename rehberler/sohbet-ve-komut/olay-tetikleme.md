@@ -36,23 +36,4 @@ Sayaç yalnızca komut başarılıysa artar. Bu sıra önemli: önce artırıp s
 
 Seçici yerine oyuncunun adını yazmak (`p.getName()`) olayın tam olarak scripti çalıştıran kişide başlamasını sağlar; `@p` en yakın oyuncuyu seçer ve kalabalıkta başkasına denk gelebilir.
 
-Menüden olay tetikleme (`codemanemote.js`): emote listesi bir tabloda durur, her satır bir düğme olur, düğmeye basılınca o satırın olayı tetiklenir ve menü kapanır.
-
-```javascript
-var EMOTELAR = [{ ad: "Selam", olay: "emote_selam" }, { ad: "Otur", olay: "emote_otur" }];
-
-function handler(c)
-{
-    var p = c.getSubject();
-    var son = String(p.getUIContext().getLast() || "");
-
-    if (son.indexOf("em_") !== 0) return;
-
-    var e = EMOTELAR[Number(son.substring(3))];
-
-    if (!e || !e.olay) return;
-
-    c.executeCommand("mp event trigger " + p.getName() + " " + e.olay);
-    p.closeUI();
-}
-```
+Menüden olay tetikleme ([`codemanemote.js`](../../root-scripts/codemanemote/index.md)): emote listesi bir tabloda durur, her satır bir düğme olur, düğmeye basılınca o satırın olayı tetiklenir ve menü kapanır.

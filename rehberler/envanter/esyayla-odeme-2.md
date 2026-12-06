@@ -32,4 +32,4 @@ Dikkat edilecekler:
 - Sayı para birimi için aynı sıra geçerlidir; `dus` yerine state'ten çıkarma yapılır, bkz. [state temelleri](../veri-saklama/state-temelleri.md).
 - Menünün kurulumu için bkz. [panel iskeleti](../sistemler/panel-iskeleti.md).
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `zumrutpazariv2amasyali.js`
+Kaynak scriptler: [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](../../root-scripts/codemanmarketyonetimpaneli/index.md), `zumrutpazariv2amasyali.js`

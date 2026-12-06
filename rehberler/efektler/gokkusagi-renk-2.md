@@ -21,4 +21,4 @@ Dikkat edilecekler:
 - Toz kısa ömürlüdür; kalıcı görünen şekil için her 2 ya da 3 tick'te bir yeniden çiz.
 - Arayüzde renk üretimi ayrı bir konudur (ARGB tam sayıları), bkz. [renk yardımcıları](../grafik/renk-yardimcilari.md).
 
-Kaynak scriptler: `bifrost.js`, `rekaell.js`, `pentagram.js`
+Kaynak scriptler: `bifrost.js`, [`rekaell.js`](../../root-scripts/chroma_trail/index.md), `pentagram.js`

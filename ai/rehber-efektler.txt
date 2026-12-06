@@ -69,7 +69,7 @@ Dikkat edilecekler:
 - Uzun süren efektlere bitiş koy (tick sayacı ya da state bayrağı), bkz. [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 - Blok kırılma tozu gibi ek değer isteyen türlerde sona sayı eklenir; örneği `/particle` komutuyla denemek daha kolaydır, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
 
-Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, `rekaell.js`
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ---
 
@@ -129,7 +129,7 @@ function yildiz(world, tur, cx, cy, cz, r, donus)
 
 `donus` değerini her tick biraz artırırsan (`tick * 0.025`) şekil yerde döner. Çevresindeki halkalar için bkz. [parçacık şekilleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt).
 
-Hareketli zincir (`zincirkanca.js`): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
+Hareketli zincir ([`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
 
 ```javascript
 function zincir(world, tur, a, b, kare)
@@ -154,7 +154,7 @@ Dikkat edilecekler:
 - Çok uzun çizgilerde nokta sayısına üst sınır koy (`Math.min(n, 120)`).
 - Çizginin bir duvardan geçip geçmediğini anlamak için bkz. [çekme ve kanca](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
 
-Kaynak scriptler: `zincirkanca.js`, `pentagram.js`, `DwayneItem.js`, `itemcal.js`
+Kaynak scriptler: [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), `pentagram.js`, `DwayneItem.js`, `itemcal.js`
 
 ---
 
@@ -231,7 +231,7 @@ Dikkat edilecekler:
 - Toz kısa ömürlüdür; kalıcı görünen şekil için her 2 ya da 3 tick'te bir yeniden çiz.
 - Arayüzde renk üretimi ayrı bir konudur (ARGB tam sayıları), bkz. [renk yardımcıları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).
 
-Kaynak scriptler: `bifrost.js`, `rekaell.js`, `pentagram.js`
+Kaynak scriptler: `bifrost.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), `pentagram.js`
 
 ---
 
@@ -254,9 +254,9 @@ p.playStaticSound("minecraft:block.note.pling", 0.6, 1.6);
 
 Son iki sayı ses düzeyi ve perdedir. Düzey 1'in üstü sesi yükseltmez, duyulma mesafesini artırır. Perde 0.5 ile 2 arasıdır: düşük perde kalın ve yavaş, yüksek perde ince ve hızlı.
 
-Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. `rekaell.js` açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
+Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
 
-Arayüz sesleri için sarmalayıcı (`codemanbilgisayar.js`):
+Arayüz sesleri için sarmalayıcı ([`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md)):
 
 ```javascript
 function ses(p, id, duzey, perde)
@@ -271,7 +271,7 @@ function ses(p, id, duzey, perde)
 ses(p, "minecraft:ui.button.click");
 ```
 
-Sürekli ortam sesi ve durdurma (`codemanskilltree.js`): menü açılınca ses başlar, kapanınca durdurulur.
+Sürekli ortam sesi ve durdurma ([`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)): menü açılınca ses başlar, kapanınca durdurulur.
 
 ```javascript
 var ORTAM = "minecraft:block.portal.ambient", KATEGORI = "ambient";
@@ -290,7 +290,7 @@ Dikkat edilecekler:
 - Kaynak paketiyle eklenen özel sesler de aynı yolla çalınır (`modadi:ses.adi`).
 - Komutla çalmak (`/playsound`) seçiciyle birçok oyuncuya aynı anda ses yollamak için pratiktir, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
 
-Kaynak scriptler: `bifrost.js`, `pentagram.js`, `codemanbilgisayar.js`, `codemanskilltree.js`, `rekaell.js`, `spectator-auto20s.js`
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md)
 
 ---
 
@@ -361,7 +361,7 @@ Dikkat edilecekler:
 - Etkiler oyuncu ölünce silinir. Açık kalması gerekenleri `player_respawn` tetikleyicisinde yeniden ver.
 - Parlama (`glowing`) duvar arkasından görünürlük sağlar; yetki gerektiren bir özellik olarak ele al.
 
-Kaynak scriptler: `amasyalihile.js`, `codemandeath.js`, `dashh.js`, `deneme3.js`, `potion_rain.js`
+Kaynak scriptler: `amasyalihile.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `dashh.js`, `deneme3.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)
 
 ---
 
@@ -445,4 +445,4 @@ Dikkat edilecekler:
 - Blok kıran patlamalar korunan bölgeleri de bozar. Rol sunucusunda varsayılanı `false, false` yap ve arazi hasarını ayrı bir ayara bağla (`thanosay.js` bunu `cf.arazi` ayarıyla yapar).
 - Saat ve hava tüm dünyayı etkiler; tek oyuncuya özel karanlık için iksir etkisi (bu dosyada) (körlük) kullan.
 
-Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, `potion_rain.js`, `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`
+Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md), `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`

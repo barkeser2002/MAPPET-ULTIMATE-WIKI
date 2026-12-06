@@ -31,4 +31,4 @@ Dikkat edilecekler:
 - Hapis sırasında oyuncunun konumunu sabit tutmak için bkz. [dondurma](../hareket/dondurma.md); körlük için [iksir etkileri](../efektler/iksir-etkileri.md).
 - Ölümde eşyaları korumak için bkz. [eşya kaydetme](../envanter/esya-kaydetme.md).
 
-Kaynak scriptler: `codemandeath.js`
+Kaynak scriptler: [`codemandeath.js`](../../root-scripts/codemandeath/index.md)

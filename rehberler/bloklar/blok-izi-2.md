@@ -2,7 +2,7 @@
 
 [← Bloklar ve dünya](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/2 · [önceki](blok-izi.md)
+Parça 2/3 · [önceki](blok-izi.md) · [sonraki](blok-izi-3.md)
 
 ```javascript
 function blockBreak(c)
@@ -20,7 +20,7 @@ function blockBreak(c)
 }
 ```
 
-Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. `rekaell.js` bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
+Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. [`rekaell.js`](../../root-scripts/chroma_trail/index.md) bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
 
 - Sunucu açıldıktan sonraki ilk çalıştırmada, önceki oturumdan kalan tüm izler geri konur.
 - Oyuncu girişinde (`player_login` tetikleyicisi), o oyuncudan kalan izler geri konur.
@@ -33,5 +33,3 @@ Dikkat edilecekler:
 - Ömrü sınırla (script 2 ile 60 saniye arası kabul eder).
 - Basılı tutulan sağ tık scripti saniyede birkaç kez çağırır. Son çağrı zamanını saklayıp 200 milisaniyeden yakın çağrıları yok say, bkz. [bekleme süresi](../zamanlama/bekleme-suresi.md).
 - Kapatınca izi hemen silme; kuyruk kendi süresinde toplansın. Oyuncuya "kuyruk 12 sn içinde toplanır" diye söyle.
-
-Kaynak scriptler: `rekaell.js`, `rekaell 2.js`

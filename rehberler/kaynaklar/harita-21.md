@@ -1,9 +1,14 @@
-﻿# Script haritası: zamankontrol.js … zumrutpazariv2amasyali.js
+﻿# Script haritası: viltrumpat1.js … zamankontrol.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 21/21 · [önceki](harita-20.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 21/22 · [önceki](harita-20.md) · [sonraki](harita-22.md)
 
+- `viltrumpat1.js`: [Kır ve onar](../bloklar/kir-ve-onar.md)
+- `viltrumpat2.js`: [Kır ve onar](../bloklar/kir-ve-onar.md)
+- `viltrumpat3.js`: [Kır ve onar](../bloklar/kir-ve-onar.md)
+- `Voidlarspine.js`: [Bakış konisi](../hedefleme/bakis-konisi.md)
+- `VoidMultitoolPolat.js`: [Hız, uçuş ve oyun modu](../hareket/hiz-ve-ucus.md)
+- `yagmur.js`: [Patlama, yıldırım ve hava](../efektler/patlama-ve-yildirim.md), [Komut çalıştırma](../sohbet-ve-komut/komut-calistirma.md)
+- `YaziStiliByPolat.js`: [Tetikleyiciler ve gönderdikleri değerler](../temeller/tetikleyiciler.md), [Hata yakalama ve log](../temeller/hata-yakalama.md), [Yarıçap taraması](../hedefleme/yaricap-taramasi.md), [Sohbet komutu yazma](../sohbet-ve-komut/sohbet-komutu.md), [Sohbeti değiştirme](../sohbet-ve-komut/sohbeti-degistirme.md), [Komut çalıştırma](../sohbet-ve-komut/komut-calistirma.md)
+- [`yedekenvanterwhitegoku.js`](../../root-scripts/yedekenvanterwhitegoku/index.md): [Oyuncunun kalıcı NBT verisine yazma](../veri-saklama/oyuncu-nbt.md), [Eşya kaydetme ve geri yükleme](../envanter/esya-kaydetme.md), [NBT okuma ve yazma](../java/nbt-okuma-yazma.md)
+- `yukalani.js`: [Atılma ve fırlatma](../hareket/atilma-ve-firlatma.md)
 - `zamankontrol.js`: [Yetki kontrolü](../temeller/yetki-kontrolu.md)
-- `zamantasi.js`: [Tuş atama](../grafik/tus-atama.md), [Döngü kurma](../zamanlama/dongu-kurma.md), [Nabız kontrolü](../zamanlama/nabiz-kontrolu.md)
-- `zincirkanca.js`: [Çekme ve kanca](../hareket/cekme-ve-kanca.md), [Parçacık çizgisi ve zincir](../efektler/parcacik-cizgisi.md), [Java koleksiyonları](../java/java-koleksiyonlari.md), [Minecraft nesnelerine doğrudan erişim](../java/minecraft-nesneleri.md)
-- `ZorlaBakis.js`: [Aç/kapa döngüsü ve jeton](../zamanlama/ac-kapa.md), [Yön hesapları](../hedefleme/yon-hesaplama.md), [İsim, kimlik ve seçiciyle bulma](../hedefleme/secici-ile-bulma.md), [Baktırma](../hareket/baktirma.md), [Scriptten script çağırma ve veri aktarma](../sohbet-ve-komut/scriptten-script-cagirma.md)
-- `zumrutpazariv2amasyali.js`: [Sekmeli ve çok sayfalı panel](../arayuz/sekmeli-panel.md), [Renk ve çizim yardımcıları](../grafik/renk-yardimcilari.md), [Eşyayla ödeme ve satın alma](../envanter/esyayla-odeme.md)

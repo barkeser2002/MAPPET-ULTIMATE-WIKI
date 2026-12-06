@@ -116,7 +116,7 @@ function veriYaz(c, veri)
 }
 ```
 
-Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. `codemanmarket.js` her slotu `slotNormalize` fonksiyonundan geçirir:
+Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md) her slotu `slotNormalize` fonksiyonundan geçirir:
 
 ```javascript
 function bosSlot(i) { return { slot: i + 1, dolu: false, fiyat: 10, stok: 0, id: "" }; }
@@ -146,7 +146,7 @@ Bu fonksiyon eksik alanı varsayılanla doldurur, sayıları sınırlar ve türl
 - Kayıt büyüdükçe her okuma ve yazma pahalanır. Oyuncuya özel veriyi oyuncunun state'ine, ortak veriyi sunucuya böl.
 - Kısa alan adları (`sc`, `hi`, `ph`) sık yazılan kayıtlarda boyutu küçültür; `2048.js` oyun durumunu böyle tutar.
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `athenastore.js`, `2048.js`, `kilik.js`
+Kaynak scriptler: [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `athenastore.js`, `2048.js`, `kilik.js`
 
 ---
 
@@ -225,7 +225,7 @@ var olum = p.getStates().add("hapis_olum", 1);    // artır ve yeni değeri al
 var dakika = Math.min(10, olum);                  // her ölüm +1 dk, en çok 10
 ```
 
-`codemandeath.js` her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
+[`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
 
 Sunucu geneli sıralama için her oyuncunun rekorunu sunucu state'inde tek bir JSON nesnesinde tut:
 
@@ -256,7 +256,7 @@ function ilkBes(tablo)
 
 Zaman damgalı kayıt (son giriş, son ödül) için `Date.now()` değerini `setNumber` ile yaz. Sayı çok büyük görünse de state ondalık sayı tuttuğu için sığar. Gösterirken `new Date(sayi)` ile tarihe çevir; `athenaarena.js` içindeki `fmtDate` ve `ago` ("3 dk önce") fonksiyonları buna örnektir.
 
-Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, `codemandeath.js`
+Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
 
 ---
 
@@ -266,7 +266,7 @@ Sayfa: rehberler/veri-saklama/liste-ve-gecmis.md
 
 Son ışınlanılan oyuncular, son morph'lar, son mesajlar gibi listeler sınırlı uzunlukta tutulur: yeni kayıt başa eklenir, tekrar varsa eskisi çıkarılır, sınırı aşan düşer.
 
-Basit isim listesi için virgülle ayrılmış dizgi yeter (`TP.js`):
+Basit isim listesi için virgülle ayrılmış dizgi yeter ([`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)):
 
 ```javascript
 var HISTORY_KEY = "tp_gecmis", MAX_HISTORY = 8;
@@ -328,7 +328,7 @@ Sınır koymak şart: sınırsız büyüyen liste her kayıtta biraz daha yavaş
 
 Mesajlaşma gibi çok satırlı kayıtlarda `TelsizByPolat.js` her konuşmayı ayrı anahtarda saklar (anahtar iki numaranın birleşimidir) ve ekranda yalnızca son satırları gösterir; kaydırma çubuğu eski satırlara ulaşır.
 
-Kaynak scriptler: `TP.js`, `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`, `TelsizByPolat.js`
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`, `TelsizByPolat.js`
 
 ---
 
@@ -336,7 +336,7 @@ Kaynak scriptler: `TP.js`, `kilik.js`, `ResettingEllemeyinBozulur.js`, `Resettin
 
 Sayfa: rehberler/veri-saklama/oyuncu-nbt.md
 
-State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. `yedekenvanterwhitegoku.js` ikinci envanteri (çanta) burada tutar.
+State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md) ikinci envanteri (çanta) burada tutar.
 
 ```javascript
 var KEY = "yedek_canta";
@@ -390,7 +390,7 @@ Ayrıca oyuncu bir slotu seçtiği an o eşyanın "parmak izi" (NBT dizgisi) sak
 
 State mi, NBT mi: çoğu veri için state (bu dosyada) daha basit ve panelden görülebilir. Varlık NBT'si, verinin başka modlar ya da komutlarla (`/entitydata`) da okunması gerektiğinde ya da state temizlense bile kalması istendiğinde tercih edilir.
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md)
 
 ---
 

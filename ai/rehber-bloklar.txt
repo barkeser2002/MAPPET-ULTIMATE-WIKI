@@ -413,7 +413,7 @@ function blockBreak(c)
 }
 ```
 
-Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. `rekaell.js` bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
+Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
 
 - Sunucu açıldıktan sonraki ilk çalıştırmada, önceki oturumdan kalan tüm izler geri konur.
 - Oyuncu girişinde (`player_login` tetikleyicisi), o oyuncudan kalan izler geri konur.
@@ -427,7 +427,7 @@ Dikkat edilecekler:
 - Basılı tutulan sağ tık scripti saniyede birkaç kez çağırır. Son çağrı zamanını saklayıp 200 milisaniyeden yakın çağrıları yok say, bkz. [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 - Kapatınca izi hemen silme; kuyruk kendi süresinde toplansın. Oyuncuya "kuyruk 12 sn içinde toplanır" diye söyle.
 
-Kaynak scriptler: `rekaell.js`, `rekaell 2.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`rekaell 2.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ---
 
@@ -540,4 +540,4 @@ Dikkat edilecekler:
 - Düşen blok hiç üretilemediyse (komut başarısız) takip ilk turda biter ve konum boş kalır; yukarıdaki `null` kontrolü bunun içindir.
 - Eşyaları NBT metniyle yazmak yerine gerçek eşyadan üretmek için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
 
-Kaynak scriptler: `sandikbypolat.js`, `potion_rain.js`
+Kaynak scriptler: `sandikbypolat.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)

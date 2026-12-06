@@ -66,6 +66,4 @@ o.setGameMode(3);
 o.setGameMode(Math.floor(st.getNumber("gm_onceki")));
 ```
 
-`lsloospine.js` ve `spectator-auto20s.js` hedefi süreyle izleyici moduna alıp eski moduna döndürür.
-
-Köşe durumları:
+`lsloospine.js` ve [`spectator-auto20s.js`](../../scripts/spectator-auto20s/index.md) hedefi süreyle izleyici moduna alıp eski moduna döndürür.

@@ -22,4 +22,4 @@ Dikkat edilecekler:
 - Değer oyuncudan gelen metin olmamalı; kimlik ya da sıra numarası olsun. Metni durumdan ya da veriden kimliğiyle bul.
 - Eylem adlarını sabit bir öneke bağla ve iki modülün öneki birbirinin başlangıcı olmasın (`posta` ve `postaci` çakışır).
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `athenarpmerkezi.js`, `athenarpmerkezi2.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md), [`test.js`](../../root-scripts/test/index.md), `athenarpmerkezi.js`, `athenarpmerkezi2.js`

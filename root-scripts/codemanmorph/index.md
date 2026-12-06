@@ -1,0 +1,52 @@
+﻿# codemanmorph.js
+
+[← Master](../../wiki.md) · Ham kod: [codemanmorph.js](../../raw/codemanmorph.js)
+
+Zorunlu karakter seçimi: oyuncu beden modelini ve kendi skin adresini seçer; morph kaydedilir, her girişte ve boyut değişiminde geri giydirilir. Forge olayıyla morph çıkarma engellenir.
+
+Mappet API: `createMorph`, `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`, `playSound`, `getParticleType`, `spawnParticles`, `toNBT`, `getMappetEntity`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (2 parça)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (2 parça)
+- [R()](R.md)
+- [rgb()](rgb.md)
+- [ad()](ad.md)
+- [oyuncuAl()](oyuncuAl.md)
+- [temizle()](temizle.md)
+- [mesaj()](mesaj.md)
+- [gs()](gs.md)
+- [mGen()](mGen.md)
+- [kirp()](kirp.md)
+- [yaz()](yaz.md)
+- [kutu()](kutu.md)
+- [cerceve()](cerceve.md)
+- [koseler()](koseler.md)
+- [konum()](konum.md)
+- [tam()](tam.md)
+- [cinsiyetGecerli()](cinsiyetGecerli.md)
+- [cinsiyetYazi()](cinsiyetYazi.md)
+- [modelAdi()](modelAdi.md)
+- [skinURLGecerli()](skinURLGecerli.md)
+- [skinMorph()](skinMorph.md)
+- [oyuncudaMorphVarMi()](oyuncudaMorphVarMi.md)
+- [taslakAl()](taslakAl.md)
+- [cizArka()](cizArka.md)
+- [cizDinamik()](cizDinamik.md)
+- [butonlariAyarla()](butonlariAyarla.md)
+- [onizlemeAyarla()](onizlemeAyarla.md)
+- [karakterMenuAc()](karakterMenuAc.md)
+- [guncelle()](guncelle.md)
+- [menuHandler()](menuHandler.md)
+- [hataGoster()](hataGoster.md)
+- [karakterUygula()](karakterUygula.md)
+- [efekt()](efekt.md)
+- [menu()](menu.md)
+- [morphKontrol()](morphKontrol.md)
+- [morphNbt()](morphNbt.md)
+- [kayitOku()](kayitOku.md)
+- [morphGeriYukle()](morphGeriYukle.md)
+- [demorphEngel()](demorphEngel.md)
+- [boyutDegisti()](boyutDegisti.md)

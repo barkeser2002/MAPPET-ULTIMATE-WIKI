@@ -7,7 +7,7 @@ Varlıkları itme, çekme, sabitleme ve taşıma. Yön hesaplarının temeli [y�
 ## Tarifler
 
 - [Atılma ve fırlatma: setMotion](atilma-ve-firlatma.md) (2 parça): Bakış yönüne atılma, çevredekileri savurma, hız verme kuralları
-- [Çekme ve kanca](cekme-ve-kanca.md) (2 parça): Varlığı bir noktaya çekme, kancayla kendini çekme, görüş hattı kontrolü
+- [Çekme ve kanca](cekme-ve-kanca.md) (3 parça): Varlığı bir noktaya çekme, kancayla kendini çekme, görüş hattı kontrolü
 - [Dondurma: konum ve bakış kilidi](dondurma.md) (2 parça): lockPosition, lockRotation, kilidi açma, takılı kalan kilidi temizleme
 - [Işınlanma](isinlanma.md) (2 parça): setPosition, hedefin arkasına geçme, güvenli nokta, boyut değiştirme
 - [Baktırma: bakışı çevirme ve kilitleme](baktirma.md) (2 parça): setRotations, hedefe döndürme, sürekli zorla bakış

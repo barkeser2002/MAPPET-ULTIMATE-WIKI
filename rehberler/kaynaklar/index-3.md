@@ -2,43 +2,44 @@
 
 [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
+Parça 3/6 · [önceki](index-2.md) · [sonraki](index-4.md)
 
-- `ezo7.js`: Veri saklama, Hareket, Efektler
-- `ezo8.js`: Hareket, Veri saklama, Zamanlama
-- `ezo9.js`: Hareket, Morph, Veri saklama
-- `guas.js`: Komutlar, Hareket, Zamanlama
-- `HasarAlmamaPolat.js`: Bloklar, Zamanlama, Veri saklama
-- `IstanbulBeyefendisi.js`: Veri saklama, Morph, Efektler
-- `kanyamur.js`: Komutlar, Zamanlama
-- `kaosparcalama.js`: Veri saklama, Hareket, Morph
-- `KezarAda.js`: Hareket, Efektler, Komutlar
-- `komut_paneli.js`: Veri saklama, Arayüz, Hedef bulma
-- `koraldeneme.js`: Arayüz
-- `lae.js`: Komutlar, Zamanlama
-- `laecoz.js`: Komutlar
-- `lati.js`: Efektler, Zamanlama, Veri saklama
-- `lokianimasyon.js`: Veri saklama, Morph, Efektler
-- `m3rhaba.js`: Veri saklama, Hareket, Morph
-- `mask.js`: Envanter, Efektler, Arayüz
-- `NolIScritp.js`: Veri saklama, Hareket, Efektler
-- `patlamakuvveti.js`: Efektler, Zamanlama, Bloklar
-- `PhantomDesync.js`: Zamanlama, Efektler, Bloklar
-- `PolatElleme.js`: Zamanlama, Veri saklama, Morph
-- `RadrasyonPatlamasiPolat.js`: Komutlar, Bloklar, Efektler
-- `raxxanguc.js`: Efektler, Zamanlama
-- `RuhDegistirmePolat.js`: Veri saklama, Komutlar, Zamanlama
-- `sakinellemebak.js`: Veri saklama, Hedef bulma, Komutlar
-- `Saydam.js`: rehberdeki yöntemlerden hiçbirini çağırmıyor
-- `sebastian.js`: Veri saklama, Hasar, Zamanlama
-- `seismic.js`: Bloklar, Zamanlama, Hedef bulma
-- `seismic2.js`: Efektler, Zamanlama, Bloklar
-- `sekmeasasiwhiteezoic.js`: Efektler, Zamanlama, Hedef bulma
-- `simbiyort.js`: Komutlar, Hareket, Arayüz
-- `simbiyotkubbe.js`: Arayüz, Efektler, Komutlar
-- `Slot.js`: Zamanlama
-- `soldier.js`: Efektler, Zamanlama, Bloklar
-- `soldierboy.js`: Veri saklama, Efektler, Arayüz
-- `soniclap.js`: Efektler, Zamanlama, Bloklar
-- `sonsuzlukeldiveni.js`: Veri saklama, Efektler, Arayüz
-- `spatial_interference.js`: Grafik, Arayüz, Veri saklama
+- `rekaell 2.js`: [chroma_trail.js](../../root-scripts/chroma_trail/index.md), `rekaell.js` ile aynı
+- `potion_rain.js`: [potion_rain.js](../../root-scripts/potion_rain/index.md), aynı dosya
+- `spectator-auto20s.js`: [spectator-auto20s.js](../../scripts/spectator-auto20s/index.md), aynı dosya
+- `TP.js`: [TP.js](../../scripts/TP/index.md), aynı dosya
+- `holograaaam.js`: [Hologram.js](../../scripts/Hologram/index.md), aynı dosya
+
+## Kopyalar ve sürümler
+
+Bire bir aynı içerik, farklı ad:
+
+- `DeicideUnFreeze.js` = `deicideyes.js`
+- `m3rhaba.js` = `test 2.js`
+- `rekaell.js` = `rekaell 2.js`
+- `zamankontrol.js` = `zamankontrolbyplal.js`
+
+Birkaç satır dışında aynı:
+
+- `nukleerpat.js`, `viltrumpat.js`, `viltrumpat1.js`, `viltrumpat2.js`, `viltrumpat3.js`
+- `havalinis.js`, `havaliyukselme.js`
+- `dashh.js`, `yukalani.js`
+- `HologramByPolat.js`, `benzzhl.js`
+- `ellemeyin.js`, `eldrixkilik.js`
+- `PortalOlusturPolat.js`, `KaranlikPortalPolat.js`
+- `sessizbotgokuwhite.js`, `npcherobrinewhitegoku.js`
+- `portalyeni.js`, `portalgunportal.js`
+- `lokiiluzyon.js`, `raxxaniluzyon.js`
+- `spatial_interference.js`, `eldrixbaglanti.js`
+- `parcala.js`, `jumpscares.js`
+
+Aynı scriptin eski ve yeni sürümleri (eskiden yeniye):
+
+- Mağaza vitrini: `amasyalideneme.js`, `athenaarena2.js`, `athenastore.js`
+- Bilgisayar paneli: `test.js`, `codemanbilgisayar.js`
+- Animasyon paketi: `amasyalianimasyonpaketi.js`, `animasyonamasyali.js`
+- Duruma göre animasyon: `lokianimasyon.js`, `lokipaket.js`
+
+Bir grubun yalnızca bir üyesi haritada görünüyorsa aynı tarifler diğer üyeler için de geçerlidir.
+
+## Tarifte adı geçmeyenler

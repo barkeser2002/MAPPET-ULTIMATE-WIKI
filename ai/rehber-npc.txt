@@ -40,7 +40,7 @@ npc.setMainItem(mappet.createItem("minecraft:iron_sword"));
 npc.setMorph(mappet.createMorph('{Skin:"muhafiz",Name:"blockbuster.player"}'));
 ```
 
-Güvenli doğma noktası (`npcherobrinewhitegoku.js`): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
+Güvenli doğma noktası ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
 
 ```javascript
 function zemin(world, nokta, yukseklik)
@@ -101,7 +101,7 @@ Dikkat edilecekler:
 - NPC'ler dünyayla birlikte kaydedilir. Script yeniden yüklense de dururlar; sahibi çıkan NPC'leri ne yapacağına karar ver (beklet, kaldır).
 - Yüklü olmayan bölgeye NPC üretilemez; noktayı oyuncunun yakınında seç.
 
-Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ---
 
@@ -150,7 +150,7 @@ Durum değiştirme: şablonda birden çok durum tanımlıysa (sakin, öfkeli) sc
 npc.setNpcState("ofkeli");
 ```
 
-Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. `npcherobrinewhitegoku.js` oyunun yol bulucusuna erişir:
+Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md) oyunun yol bulucusuna erişir:
 
 ```javascript
 function yolBulucu(npc)
@@ -204,7 +204,7 @@ Dikkat edilecekler:
 - Yapay zekâ kapalıyken (`setAIEnabled(false)`) NPC ne yürür ne döner; sahne süsü olarak sabit durması için kullanılır.
 - Ayarları üretimden hemen sonra, tek seferde yap. Her tick yeniden yazmak NPC'nin durum paketini yakındaki herkese yeniden gönderir.
 
-Kaynak scriptler: `birak.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: `birak.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ---
 
@@ -410,7 +410,7 @@ Dikkat edilecekler:
 - Dağıtma işlevi yaz: listedeki her kimliği bul, `remove()` çağır, kaydı boşalt.
 - Büyük ordularda (`knullarmy.js`, 40 asker) döngü aralığını uzat ve her turda askerlerin yalnızca bir kısmını işle.
 
-Kaynak scriptler: `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ---
 

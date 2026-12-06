@@ -44,11 +44,11 @@ Olay nesnesinden alınanlar:
 - `c.getWorld()`, `c.getServer()`: dünya ve sunucu.
 - `c.getValue("anahtar")`: tetikleyicinin gönderdiği değer, bkz. tetikleyiciler (bu dosyada).
 
-Tek dosyada birden çok giriş fonksiyonu olabilir. `codemandeath.js` dosyasında `main` ölüm tetikleyicisine, `giris` oyuncu girişine, `cikis` çıkışa bağlanır; tetikleyiciyi kurarken fonksiyon adını yazman yeterlidir. Arayüz açan scriptlerde ikinci fonksiyon genelde `handler` olur, bkz. [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+Tek dosyada birden çok giriş fonksiyonu olabilir. [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) dosyasında `main` ölüm tetikleyicisine, `giris` oyuncu girişine, `cikis` çıkışa bağlanır; tetikleyiciyi kurarken fonksiyon adını yazman yeterlidir. Arayüz açan scriptlerde ikinci fonksiyon genelde `handler` olur, bkz. [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
 
 Subject kontrolünü atlama: aynı script komut bloğundan, NPC'den ya da zamanlanmış bir çağrıdan gelirse `getSubject()` oyuncu olmayabilir ve `p.send` hata verir.
 
-Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, `codemandeath.js`
+Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
 
 ---
 
@@ -86,7 +86,7 @@ Bu kalıpla tek script hem tetikleyiciye hem bir tuşa bağlanabilir: değer var
 
 `c.setValue("anahtar", deger)` ile kendi değerini de koyabilirsin; zamanlanan devam çağrısı aynı değerleri görür, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 
-Kaynak scriptler: `SuperDuyma.js`, `darbeemilimi.js`, `codemandeath.js`, `nukleerpat.js`, `YaziStiliByPolat.js`
+Kaynak scriptler: `SuperDuyma.js`, `darbeemilimi.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `nukleerpat.js`, `YaziStiliByPolat.js`
 
 ---
 
@@ -120,7 +120,7 @@ Pratik sonuçlar:
 
 Scriptler dünya klasöründe `mappet/scripts/` altında durur; panelde script adı yazılırken `.js` uzantısı eklenmez.
 
-Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, `codemanbilgisayar.js`
+Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md)
 
 ---
 
@@ -278,7 +278,7 @@ p.sendTitle("§4§lHapistesin");
 
 - Renk ve biçim `§` kodlarıyla verilir (`§a` yeşil, `§c` kırmızı, `§l` kalın, `§r` sıfırla).
 - Alt başlığı başlıktan önce gönder; başlık paketi ikisini birlikte gösterir.
-- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` (`codemandeath.js`).
+- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)).
 - `c.send("...")` sunucudaki herkese gönderir.
 
 Belirli bir noktanın yakınındakilere duyuru:
@@ -301,4 +301,4 @@ Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz
 
 Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt). Başlık ve aksiyon çubuğunu komutla gönderme yolu [komutla mesaj](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
 
-Kaynak scriptler: `codemandeath.js`, `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
+Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`

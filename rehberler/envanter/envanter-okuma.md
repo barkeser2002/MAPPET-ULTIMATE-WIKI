@@ -26,7 +26,7 @@ for (var i = 0; i < inv.size(); i++)
 
 Temel işlemler: `getStack(i)` okur, `setStack(i, esya)` yazar, `removeStack(i)` yuvayı boşaltıp eşyayı döndürür, `clear()` tümünü siler. `p.getHotbarIndex()` oyuncunun seçili çubuk yuvasını verir.
 
-Belirli bir eşyayı sayma (`codemanmarket.js`):
+Belirli bir eşyayı sayma ([`codemanmarket.js`](../../root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function say(p, id)

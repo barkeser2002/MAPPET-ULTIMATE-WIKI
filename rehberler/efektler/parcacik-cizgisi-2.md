@@ -4,7 +4,7 @@
 
 Parça 2/2 · [önceki](parcacik-cizgisi.md)
 
-Hareketli zincir (`zincirkanca.js`): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
+Hareketli zincir ([`zincirkanca.js`](../../root-scripts/zincirkanca/index.md)): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
 
 ```javascript
 function zincir(world, tur, a, b, kare)
@@ -29,4 +29,4 @@ Dikkat edilecekler:
 - Çok uzun çizgilerde nokta sayısına üst sınır koy (`Math.min(n, 120)`).
 - Çizginin bir duvardan geçip geçmediğini anlamak için bkz. [çekme ve kanca](../hareket/cekme-ve-kanca.md).
 
-Kaynak scriptler: `zincirkanca.js`, `pentagram.js`, `DwayneItem.js`, `itemcal.js`
+Kaynak scriptler: [`zincirkanca.js`](../../root-scripts/zincirkanca/index.md), `pentagram.js`, `DwayneItem.js`, `itemcal.js`

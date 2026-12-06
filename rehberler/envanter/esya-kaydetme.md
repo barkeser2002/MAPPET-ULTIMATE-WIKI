@@ -24,7 +24,7 @@ function esyaya(metin)
 
 Bu metin state'e, JSON listesine ya da ayar dosyasına yazılabilir. Market scriptleri satılan ürünü böyle saklar: yönetici eline aldığı eşyayı "ürün yap" düğmesiyle kaydeder, satın alan kişiye metinden üretilmiş kopyası verilir.
 
-Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır (`yedekenvanterwhitegoku.js`).
+Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır ([`yedekenvanterwhitegoku.js`](../../root-scripts/yedekenvanterwhitegoku/index.md)).
 
 ```javascript
 function parmakIzi(esya)

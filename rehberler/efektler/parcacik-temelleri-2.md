@@ -18,4 +18,4 @@ Dikkat edilecekler:
 - Uzun süren efektlere bitiş koy (tick sayacı ya da state bayrağı), bkz. [süreli etki](../zamanlama/sureli-etki.md).
 - Blok kırılma tozu gibi ek değer isteyen türlerde sona sayı eklenir; örneği `/particle` komutuyla denemek daha kolaydır, bkz. [komut çalıştırma](../sohbet-ve-komut/komut-calistirma.md).
 
-Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, `rekaell.js`
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, [`rekaell.js`](../../root-scripts/chroma_trail/index.md)

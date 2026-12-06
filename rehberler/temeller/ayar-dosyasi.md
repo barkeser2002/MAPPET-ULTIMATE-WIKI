@@ -28,4 +28,4 @@ Pratik sonuçlar:
 
 Scriptler dünya klasöründe `mappet/scripts/` altında durur; panelde script adı yazılırken `.js` uzantısı eklenmez.
 
-Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, `codemanbilgisayar.js`
+Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md)

@@ -2,6 +2,8 @@
 
 [← Arayüz (UI)](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
+Parça 1/2 · [sonraki](onizleme-2.md)
+
 Menüye eşya ikonu ya da canlı morph önizlemesi koymak için iki bileşen var.
 
 Eşya ikonu:
@@ -39,6 +41,4 @@ Seçim değişince önizlemeyi güncelleme:
 ctx.get("onizleme").morph(yeniMorph);
 ```
 
-`codemanmorph.js` karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
-
-Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, `codemanmorph.js`, `amasyalimentalhistory.js`, `amasyalielleme.js`
+[`codemanmorph.js`](../../root-scripts/codemanmorph/index.md) karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).

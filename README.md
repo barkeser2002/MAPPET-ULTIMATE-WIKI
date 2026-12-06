@@ -13,7 +13,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Nasıl yapılır rehberleri | 17 konuda 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler. | [rehberler/index.md](rehberler/index.md) |
 | Teknikler ve kalıplar | Scriptlerden çıkarılmış 16 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare koreografisi, parçacık şekilleri ve diğerleri. | [teknikler/index.md](teknikler/index.md) |
 | Mappet API | 43 sınıf: olay nesnesi, oyuncu, dünya, sunucu, state, NBT, arayüz bileşenleri. Yöntemler imzası ve açıklamasıyla ayrı sayfalarda; hepsinin tek dosyalık özeti [ai/api.txt](ai/api.txt). | [wiki.md](wiki.md#mappet-api-sınıfları) |
-| Scriptler | 114 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
+| Scriptler | 130 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
 | Ham kaynaklar | Scriptlerin bölünmemiş tam dosyaları. | [raw/](raw/) |
 | Güvenlik | Nashorn sınıf süzgecinin engellediği Java sınıfları ve bundan etkilenen scriptler. | [guvenlik/index.md](guvenlik/index.md) |
 
@@ -46,7 +46,7 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 104 tarif, 16 teknik, API özeti, güvenlik. Yaklaşık 420 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 104 tarif, 16 teknik, API özeti, güvenlik. Yaklaşık 440 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
 | `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (17 dosya). |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |

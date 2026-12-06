@@ -4,7 +4,7 @@
 
 Parça 1/3 · [sonraki](bolge-tablosu-2.md)
 
-Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. `codemanbilgisayar.js` başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
+Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md) başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
 
 Çizerken bölge kaydetme: düğme çizen yardımcı aynı anda bölgeyi de tabloya ekler.
 

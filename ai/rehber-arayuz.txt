@@ -72,7 +72,7 @@ Nasıl çalışır:
 - `openUI(ui, true)` ikinci argümanla varsayılan değerleri veriye baştan yazar; böylece hiç dokunulmamış kutu da `getData()` içinde bulunur.
 - Yazı kutusuna her tuş basışında da `handler` çağrılır; bu yüzden işlemi yalnızca buton kimliğine bağla.
 
-Kimlikleri önekle adlandır (`em_0`, `em_1`, `em_kapat`). `codemanemote.js` içindeki gibi `son.indexOf("em_") === 0` kontrolüyle bir grup butonu tek dalda işlersin.
+Kimlikleri önekle adlandır (`em_0`, `em_1`, `em_kapat`). [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) içindeki gibi `son.indexOf("em_") === 0` kontrolüyle bir grup butonu tek dalda işlersin.
 
 Kaynak scriptler: `deneme.js`, `ban_ac.js`, `States-Polat.js`
 
@@ -119,11 +119,11 @@ function main(c)
 }
 ```
 
-`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; `codemankasilma.js` paneli bu yüzden 400x232 tutar.
+`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; [`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md) paneli bu yüzden 400x232 tutar.
 
 Bileşenler eklenme sırasıyla çizilir: önce arka plan katmanını, sonra butonları ekle. Tıklamayı yakalayan bileşen en üstte olmalıdır; `EnventerCalByPolat.js` eşya ikonlarını önce, tıklama alanlarını sonra ekler.
 
-Kaynak scriptler: `codemanemote.js`, `deneme.js`, `amasyalikoordinat.js`, `EnventerCalByPolat.js`
+Kaynak scriptler: [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md), `deneme.js`, `amasyalikoordinat.js`, `EnventerCalByPolat.js`
 
 ---
 
@@ -276,9 +276,9 @@ b.hover("pulse").click("pulse");
 
 `hover` ve `click` yalnızca `pulse` türünü destekler. `animate(tür, süre)` bileşenin açılış animasyonudur; `fade`, `slide_*`, `zoom`, `pulse`, `typewriter`, `progress` türlerini alır.
 
-Geçiş ve animasyon yöntemleri bu Mappet sürümüne özgüdür. Eski sürümde de çalışması gereken scriptte `codemanemote.js` gibi `try { ui.transition("zoom", 160); } catch (e) {}` biçiminde sar.
+Geçiş ve animasyon yöntemleri bu Mappet sürümüne özgüdür. Eski sürümde de çalışması gereken scriptte [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) gibi `try { ui.transition("zoom", 160); } catch (e) {}` biçiminde sar.
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, `codemanemote.js`, `Tetris.js`, `sdaw.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md), `Tetris.js`, `sdaw.js`
 
 ---
 
@@ -406,9 +406,9 @@ Notlar:
 
 - Seçilen ismi handler'dan sonraki adıma taşımak için state'e ya da `mappet.set("anahtar_" + p.getName(), ad)` ile geçici belleğe yaz, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 - Seçimi kullanmadan önce oyuncunun hâlâ çevrimiçi olduğunu `c.getServer().getPlayer(ad)` ile doğrula; `null` dönebilir.
-- Son seçilenleri hatırlamak için `TP.js` içindeki virgülle ayrılmış geçmiş listesi işe yarar, bkz. [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+- Son seçilenleri hatırlamak için [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md) içindeki virgülle ayrılmış geçmiş listesi işe yarar, bkz. [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
-Kaynak scriptler: `amasyalielleme.js`, `KaranlikPortalPolat.js`, `trol.js`, `amasyalikoordinat.js`, `TP.js`
+Kaynak scriptler: `amasyalielleme.js`, `KaranlikPortalPolat.js`, `trol.js`, `amasyalikoordinat.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
 
 ---
 
@@ -516,9 +516,9 @@ Seçim değişince önizlemeyi güncelleme:
 ctx.get("onizleme").morph(yeniMorph);
 ```
 
-`codemanmorph.js` karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
+[`codemanmorph.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md) karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, `codemanmorph.js`, `amasyalimentalhistory.js`, `amasyalielleme.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, [`codemanmorph.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md), `amasyalimentalhistory.js`, `amasyalielleme.js`
 
 ---
 
@@ -553,7 +553,7 @@ function hudKapat(p)
 - `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
 - `closeHUD(ad)` tek sahneyi, `closeAllHUD()` hepsini kapatır.
 
-`codemanskilltree.js` içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
+[`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
 
 HUD ile menü arasındaki fark:
 
@@ -563,4 +563,4 @@ HUD ile menü arasındaki fark:
 
 Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
 
-Kaynak scriptler: `codemanskilltree.js`
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)

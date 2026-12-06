@@ -9,4 +9,4 @@ Parça 2/2 · [önceki](panel-cizimi.md)
 
 Yazıda `§` renk kodları çalışır, `§l` kalın yapar. Uzun metni tuvale sığdırmak için satır kırmayı kendin yapman gerekir; `athenaarena2.js` içindeki `wrap` fonksiyonu kelime kelime böler.
 
-Kaynak scriptler: `codemanemote.js`, `EmoteMenu.js`, `2048.js`, `codemanmarket.js`, `skull.js`
+Kaynak scriptler: [`codemanemote.js`](../../root-scripts/codemanemote/index.md), `EmoteMenu.js`, `2048.js`, [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), `skull.js`
