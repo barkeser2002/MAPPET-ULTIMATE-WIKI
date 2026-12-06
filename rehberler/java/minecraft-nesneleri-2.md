@@ -4,7 +4,7 @@
 
 Parça 2/3 · [önceki](minecraft-nesneleri.md) · [sonraki](minecraft-nesneleri-3.md)
 
-İki adı birden deneme (`npcherobrinewhitegoku.js`): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
+İki adı birden deneme ([`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
 
 ```javascript
 function yolBulucu(npc)

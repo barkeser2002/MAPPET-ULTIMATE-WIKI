@@ -39,4 +39,4 @@ Dikkat edilecekler:
 - Blok kıran patlamalar korunan bölgeleri de bozar. Rol sunucusunda varsayılanı `false, false` yap ve arazi hasarını ayrı bir ayara bağla (`thanosay.js` bunu `cf.arazi` ayarıyla yapar).
 - Saat ve hava tüm dünyayı etkiler; tek oyuncuya özel karanlık için [iksir etkisi](iksir-etkileri.md) (körlük) kullan.
 
-Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, `potion_rain.js`, `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`
+Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, [`potion_rain.js`](../../root-scripts/potion_rain/index.md), `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`

@@ -43,4 +43,4 @@ function bosMu(world, x, y, z)
 
 Boş değilse mesafeyi kısaltarak yeniden dene ya da ışınlamayı iptal et. Bakılan noktaya ışınlanırken isabet noktasını değil, bloğun önündeki boşluğu kullan, bkz. [bakılan blok](../hedefleme/bakilan-blok.md).
 
-Kayıtlı konuma dönme (`codemandeath.js`): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
+Kayıtlı konuma dönme ([`codemandeath.js`](../../root-scripts/codemandeath/index.md)): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.

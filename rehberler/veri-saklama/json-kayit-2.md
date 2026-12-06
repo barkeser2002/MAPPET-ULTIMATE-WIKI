@@ -10,4 +10,4 @@ Parça 2/2 · [önceki](json-kayit.md)
 - Kayıt büyüdükçe her okuma ve yazma pahalanır. Oyuncuya özel veriyi oyuncunun state'ine, ortak veriyi sunucuya böl.
 - Kısa alan adları (`sc`, `hi`, `ph`) sık yazılan kayıtlarda boyutu küçültür; `2048.js` oyun durumunu böyle tutar.
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `athenastore.js`, `2048.js`, `kilik.js`
+Kaynak scriptler: [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](../../root-scripts/codemanmarketyonetimpaneli/index.md), `athenastore.js`, `2048.js`, `kilik.js`

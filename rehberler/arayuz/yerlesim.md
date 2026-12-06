@@ -41,4 +41,4 @@ function main(c)
 }
 ```
 
-`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; `codemankasilma.js` paneli bu yüzden 400x232 tutar.
+`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; [`codemankasilma.js`](../../root-scripts/codemankasilma/index.md) paneli bu yüzden 400x232 tutar.

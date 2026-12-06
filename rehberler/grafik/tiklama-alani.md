@@ -46,7 +46,7 @@ if (String(ctx.getLast()) === "board")
 
 İki kullanım biçimi var:
 
-- Tek büyük alan ve koordinat hesabı. Izgara, harita, serbest çizim için. `codemanskilltree.js` bütün ekrana `rx(0).ry(0).rw(1).rh(1)` ile tek alan koyar ve yetenek düğümlerini tıklanan noktaya göre bulur.
+- Tek büyük alan ve koordinat hesabı. Izgara, harita, serbest çizim için. [`codemanskilltree.js`](../../root-scripts/codemanskilltree/index.md) bütün ekrana `rx(0).ry(0).rw(1).rh(1)` ile tek alan koyar ve yetenek düğümlerini tıklanan noktaya göre bulur.
 - Her öğeye ayrı küçük alan (`id("s" + i)`). Koordinat hesabı gerekmez, `getLast()` hangi öğe olduğunu söyler; ayrıca her alana `tooltip` verilebilir. `EnventerCalByPolat.js` envanter slotlarını böyle kurar.
 
 Notlar:

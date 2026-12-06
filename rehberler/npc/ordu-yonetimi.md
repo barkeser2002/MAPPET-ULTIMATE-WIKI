@@ -2,7 +2,7 @@
 
 [← NPC yönetimi](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/3 · [sonraki](ordu-yonetimi-2.md)
+Parça 1/4 · [sonraki](ordu-yonetimi-2.md)
 
 Bir oyuncuya bağlı NPC birliği yönetmenin temeli kayıttır: birlik, oyuncunun state'inde tek bir JSON nesnesi olarak durur.
 

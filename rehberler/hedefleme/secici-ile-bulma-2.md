@@ -10,4 +10,4 @@ Uyarı: `getEntities("@e")` yüklü bütün varlıkları döndürür. `highperc.
 
 Varlık nesnesini tick'ler arasında saklamak yerine kimliğini sakla. Nesne, varlık öldüğünde ya da bölge bellekten çıktığında geçersiz kalır; kimlikle yeniden bulmak güvenlidir.
 
-Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, `npcherobrinewhitegoku.js`, `deicideye.js`, `ZorlaBakis.js`
+Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md), `deicideye.js`, `ZorlaBakis.js`

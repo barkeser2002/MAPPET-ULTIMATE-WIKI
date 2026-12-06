@@ -45,4 +45,4 @@ Durum değiştirme: şablonda birden çok durum tanımlıysa (sakin, öfkeli) sc
 npc.setNpcState("ofkeli");
 ```
 
-Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. `npcherobrinewhitegoku.js` oyunun yol bulucusuna erişir:
+Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md) oyunun yol bulucusuna erişir:

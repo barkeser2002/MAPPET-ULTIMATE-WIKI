@@ -2,7 +2,7 @@
 
 [← NPC yönetimi](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/3 · [önceki](ordu-yonetimi.md) · [sonraki](ordu-yonetimi-3.md)
+Parça 2/4 · [önceki](ordu-yonetimi.md) · [sonraki](ordu-yonetimi-3.md)
 
 ```javascript
 function tur(event, ad)

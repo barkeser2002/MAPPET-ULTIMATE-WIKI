@@ -6,7 +6,7 @@ Parça 1/2 · [sonraki](esyayla-odeme-2.md)
 
 Marketlerde para birimi iki türlü tutulur: sayı olarak state'te ya da envanterdeki bir eşya olarak (zümrüt, elmas). Eşya para biriminin üstünlüğü oyuncuların onu elden ele verebilmesidir; bedeli her işlemde envanteri saymaktır.
 
-Satın alma işleminin güvenli sırası (`codemanmarket.js`):
+Satın alma işleminin güvenli sırası ([`codemanmarket.js`](../../root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function satinAl(c, p, urun)

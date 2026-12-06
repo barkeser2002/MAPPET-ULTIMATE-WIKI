@@ -35,7 +35,7 @@ function main(c)
 ```
 
 - `getNumber` kayıt yoksa 0 döner; ilk kullanımda `gecen` çok büyük çıkar ve güç çalışır. Ayrıca `has` kontrolü gerekmez.
-- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı (`codemankasilma.js`) gibi uzun süreler için doğru seçim.
+- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı ([`codemankasilma.js`](../../root-scripts/codemankasilma/index.md)) gibi uzun süreler için doğru seçim.
 - Oyun içi süre istiyorsan `p.getWorld().getTotalTime()` kullan (tick sayar, sunucu duraklayınca durur).
 
 Zamanla azalan değer için sayaç döngüsü kurmaya gerek yok; geçen süreden hesapla. `darbeemilimi.js` biriken enerjiyi her 60 saniyede yüzde 10 sızdırır ama bunu yalnızca enerji kullanılacağı an hesaplar:

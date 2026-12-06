@@ -4,6 +4,25 @@
 
 Parça 2/2 · [önceki](olay-tetikleme.md)
 
+```javascript
+var EMOTELAR = [{ ad: "Selam", olay: "emote_selam" }, { ad: "Otur", olay: "emote_otur" }];
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var son = String(p.getUIContext().getLast() || "");
+
+    if (son.indexOf("em_") !== 0) return;
+
+    var e = EMOTELAR[Number(son.substring(3))];
+
+    if (!e || !e.olay) return;
+
+    c.executeCommand("mp event trigger " + p.getName() + " " + e.olay);
+    p.closeUI();
+}
+```
+
 Düğmelerin kimliği `em_0`, `em_1` diye verilir; menünün kurulumu için bkz. [ilk menü](../arayuz/ilk-menu.md).
 
 Diğer işe yarar Mappet komutları:
@@ -21,4 +40,4 @@ Hangi iş nerede yapılmalı:
 - Hesap, döngü, arayüz ve veri işleri scriptte kalmalı.
 - İkisini bağlamak için: scriptten olaya `/mp event trigger`, olaydan scripte komut düğümünde `/mp script exec` ya da tetikleyici düğümü.
 
-Kaynak scriptler: `PolatKol.js`, `codemanemote.js`
+Kaynak scriptler: `PolatKol.js`, [`codemanemote.js`](../../root-scripts/codemanemote/index.md)

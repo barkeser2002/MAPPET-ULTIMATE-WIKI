@@ -46,4 +46,4 @@ Dikkat edilecekler:
 - Ender sandığı ayrı bir envanterdir: `p.getEnderChest()`, 27 yuva.
 - Eşya eklerken yuva aramak yerine `giveItem` kullan; yığınları kendisi birleştirir.
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `codemanmarket.js`, `esyacalma.js`, `deneme3.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), `esyacalma.js`, `deneme3.js`

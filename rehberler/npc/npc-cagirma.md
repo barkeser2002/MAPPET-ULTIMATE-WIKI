@@ -26,7 +26,7 @@ npc.setMainItem(mappet.createItem("minecraft:iron_sword"));
 npc.setMorph(mappet.createMorph('{Skin:"muhafiz",Name:"blockbuster.player"}'));
 ```
 
-Güvenli doğma noktası (`npcherobrinewhitegoku.js`): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
+Güvenli doğma noktası ([`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
 
 ```javascript
 function zemin(world, nokta, yukseklik)

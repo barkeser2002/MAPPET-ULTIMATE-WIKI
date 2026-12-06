@@ -40,5 +40,3 @@ Nereden NBT gelir:
 - Varlık: `varlik.getFullData()` oyunun kaydettiği her şey, `varlik.getEntityData()` modların ek verisi.
 - Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. [düşen sandık](../bloklar/dusen-sandik.md).
 - Arayüz: `ctx.getData()` bileşen değerleri, bkz. [bileşenler](../arayuz/bilesenler.md).
-
-Varlığın türünü öğrenme (`npcherobrinewhitegoku.js`): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.

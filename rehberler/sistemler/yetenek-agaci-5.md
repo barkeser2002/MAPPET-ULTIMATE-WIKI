@@ -23,4 +23,4 @@ Dikkat edilecekler:
 - Morph kullanan sunucuda can etkisini morph'lu oyuncuda dene. Script notuna göre Metamorph, morph değişince azami canı morph'un `Settings.HP` değerinden yeniden kurar. Script bu yüzden oyuncu morph'luyken ek canı morph'un HP değerine yazar, morph yokken değiştirici kullanır; taban ve ek değeri state'te tutar ki ikinci kez eklenmesin.
 - Açılan düğümü sesle ve kısa bir parlamayla kutla; oyuncu harcadığı puanın karşılığını o an görmeli.
 
-Kaynak scriptler: `codemanskilltree.js`
+Kaynak scriptler: [`codemanskilltree.js`](../../root-scripts/codemanskilltree/index.md)

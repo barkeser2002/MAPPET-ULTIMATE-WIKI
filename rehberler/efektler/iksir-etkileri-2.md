@@ -18,4 +18,4 @@ Dikkat edilecekler:
 - Etkiler oyuncu ölünce silinir. Açık kalması gerekenleri `player_respawn` tetikleyicisinde yeniden ver.
 - Parlama (`glowing`) duvar arkasından görünürlük sağlar; yetki gerektiren bir özellik olarak ele al.
 
-Kaynak scriptler: `amasyalihile.js`, `codemandeath.js`, `dashh.js`, `deneme3.js`, `potion_rain.js`
+Kaynak scriptler: `amasyalihile.js`, [`codemandeath.js`](../../root-scripts/codemandeath/index.md), `dashh.js`, `deneme3.js`, [`potion_rain.js`](../../root-scripts/potion_rain/index.md)

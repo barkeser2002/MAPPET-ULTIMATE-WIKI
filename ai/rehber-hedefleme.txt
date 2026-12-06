@@ -428,7 +428,7 @@ var id = String(npc.getUniqueId());       // oluştururken sakla
 var e = c.getServer().getEntity(id);      // yüklü değilse ya da öldüyse null
 ```
 
-NPC ordusu yöneten scriptler (`npcherobrinewhitegoku.js`) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. [ordu yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
+NPC ordusu yöneten scriptler ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. [ordu yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt).
 
 Hedef seçiciyle:
 
@@ -460,4 +460,4 @@ Uyarı: `getEntities("@e")` yüklü bütün varlıkları döndürür. `highperc.
 
 Varlık nesnesini tick'ler arasında saklamak yerine kimliğini sakla. Nesne, varlık öldüğünde ya da bölge bellekten çıktığında geçersiz kalır; kimlikle yeniden bulmak güvenlidir.
 
-Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, `npcherobrinewhitegoku.js`, `deicideye.js`, `ZorlaBakis.js`
+Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), `deicideye.js`, `ZorlaBakis.js`

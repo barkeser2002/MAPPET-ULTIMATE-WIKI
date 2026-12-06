@@ -4,7 +4,7 @@
 
 Parça 1/3 · [sonraki](buyuk-veri-2.md)
 
-Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. `codemanbilgisayar.js` uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
+Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md) uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
 
 ```javascript
 var CHUNK = 12000;

@@ -6,7 +6,7 @@ Parça 1/2 · [sonraki](liste-ve-gecmis-2.md)
 
 Son ışınlanılan oyuncular, son morph'lar, son mesajlar gibi listeler sınırlı uzunlukta tutulur: yeni kayıt başa eklenir, tekrar varsa eskisi çıkarılır, sınırı aşan düşer.
 
-Basit isim listesi için virgülle ayrılmış dizgi yeter (`TP.js`):
+Basit isim listesi için virgülle ayrılmış dizgi yeter ([`TP.js`](../../scripts/TP/index.md)):
 
 ```javascript
 var HISTORY_KEY = "tp_gecmis", MAX_HISTORY = 8;
@@ -61,5 +61,3 @@ function gecmisEkle(st, anahtar, kayit, sinir)
     st.setString(anahtar, JSON.stringify(liste));
 }
 ```
-
-`kilik.js` ve `ResettingEllemeyinBozulur.js` oyuncunun morph'unu belirli aralıklarla okur ve yalnızca değiştiyse geçmişe ekler. `ResettingSword1.js` bu geçmişi sondan başa doğru uygular: oyuncular adım adım önceki görünümlerine döner, bkz. [morph geçmişi](../morph/morph-gecmisi.md).

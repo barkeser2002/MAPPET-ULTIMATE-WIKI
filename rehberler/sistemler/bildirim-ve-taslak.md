@@ -52,6 +52,6 @@ function toastPlanla(c, p, st)
 
 Bildirim türü (`iyi`, `hata`, `bilgi`) rengi belirler. Script son 8 bildirimi ayrı bir listede de tutar ve "bildirim merkezi" olarak gösterir.
 
-Daha basit paneller tek satırlık durum metni kullanır (`codemanmarket.js`): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
+Daha basit paneller tek satırlık durum metni kullanır ([`codemanmarket.js`](../../root-scripts/codemanmarket/index.md)): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
 
 Taslak: oyuncu uzun bir metin yazarken menüyü kapatırsa (yanlışlıkla ESC) emeği kaybolmamalı. Kapanış işlevi yarım metni taslak olarak kaydeder ve oyuncuya söyler.

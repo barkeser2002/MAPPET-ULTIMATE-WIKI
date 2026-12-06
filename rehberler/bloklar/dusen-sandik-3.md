@@ -9,4 +9,4 @@ Parça 3/3 · [önceki](dusen-sandik-2.md)
 - Düşen blok hiç üretilemediyse (komut başarısız) takip ilk turda biter ve konum boş kalır; yukarıdaki `null` kontrolü bunun içindir.
 - Eşyaları NBT metniyle yazmak yerine gerçek eşyadan üretmek için bkz. [eşya kaydetme](../envanter/esya-kaydetme.md).
 
-Kaynak scriptler: `sandikbypolat.js`, `potion_rain.js`
+Kaynak scriptler: `sandikbypolat.js`, [`potion_rain.js`](../../root-scripts/potion_rain/index.md)

@@ -2,7 +2,7 @@
 
 [← Bloklar ve dünya](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](blok-izi-2.md)
+Parça 1/3 · [sonraki](blok-izi-2.md)
 
 Oyuncunun arkasında renkli bir iz bırakıp birkaç saniye sonra eski blokları geri koyan script, geçici blok değişikliğinin dikkat isteyen bütün yanlarını gösterir.
 

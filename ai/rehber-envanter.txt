@@ -106,7 +106,7 @@ Dikkat edilecekler:
 - Aynı eşya nesnesini iki oyuncuya verme; ikincisine `esya.copy()` ver.
 - Ad içindeki renk kodları (`§6`) karşılaştırmayı bozar. Eşyayı adıyla tanıyacaksan renk kodlarını temizle: `ad.replace(/§./g, "")`.
 
-Kaynak scriptler: `deneme.js`, `DwayneItem.js`, `codemanmarket.js`, `itemcal.js`
+Kaynak scriptler: `deneme.js`, `DwayneItem.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `itemcal.js`
 
 ---
 
@@ -136,7 +136,7 @@ for (var i = 0; i < inv.size(); i++)
 
 Temel işlemler: `getStack(i)` okur, `setStack(i, esya)` yazar, `removeStack(i)` yuvayı boşaltıp eşyayı döndürür, `clear()` tümünü siler. `p.getHotbarIndex()` oyuncunun seçili çubuk yuvasını verir.
 
-Belirli bir eşyayı sayma (`codemanmarket.js`):
+Belirli bir eşyayı sayma ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function say(p, id)
@@ -223,7 +223,7 @@ Dikkat edilecekler:
 - Ender sandığı ayrı bir envanterdir: `p.getEnderChest()`, 27 yuva.
 - Eşya eklerken yuva aramak yerine `giveItem` kullan; yığınları kendisi birleştirir.
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `codemanmarket.js`, `esyacalma.js`, `deneme3.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `esyacalma.js`, `deneme3.js`
 
 ---
 
@@ -373,7 +373,7 @@ function esyaya(metin)
 
 Bu metin state'e, JSON listesine ya da ayar dosyasına yazılabilir. Market scriptleri satılan ürünü böyle saklar: yönetici eline aldığı eşyayı "ürün yap" düğmesiyle kaydeder, satın alan kişiye metinden üretilmiş kopyası verilir.
 
-Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır (`yedekenvanterwhitegoku.js`).
+Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır ([`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md)).
 
 ```javascript
 function parmakIzi(esya)
@@ -445,7 +445,7 @@ Dikkat edilecekler:
 - Oyuncu state'i oyuncu verisiyle birlikte saklanır; çok büyük envanterlerde (özel verili onlarca eşya) metin büyür. Sorun olursa her yuvayı ayrı anahtarda tut.
 - Sürüm değişikliğinde kaldırılan bir modun eşyası metinden üretilemez ve boş döner. Geri yüklemede boş dönen dolu kayıtları logla.
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`, `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `DwayneItem.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `DwayneItem.js`
 
 ---
 
@@ -455,7 +455,7 @@ Sayfa: rehberler/envanter/esyayla-odeme.md
 
 Marketlerde para birimi iki türlü tutulur: sayı olarak state'te ya da envanterdeki bir eşya olarak (zümrüt, elmas). Eşya para biriminin üstünlüğü oyuncuların onu elden ele verebilmesidir; bedeli her işlemde envanteri saymaktır.
 
-Satın alma işleminin güvenli sırası (`codemanmarket.js`):
+Satın alma işleminin güvenli sırası ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function satinAl(c, p, urun)
@@ -517,4 +517,4 @@ Dikkat edilecekler:
 - Sayı para birimi için aynı sıra geçerlidir; `dus` yerine state'ten çıkarma yapılır, bkz. [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 - Menünün kurulumu için bkz. [panel iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt).
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `zumrutpazariv2amasyali.js`
+Kaynak scriptler: [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `zumrutpazariv2amasyali.js`

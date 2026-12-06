@@ -14,5 +14,5 @@
 - [Düzen kutuları: column, row, scroll](duzen-kutulari.md) (2 parça): Koordinat hesaplamadan satır ve sütunla menü dizme
 - [Oyuncu seçme listesi ve arama kutusu](oyuncu-secici.md) (2 parça): Çevrimiçi oyuncuları listeleme, arama, seçimi saklama
 - [Sekmeli ve çok sayfalı panel](sekmeli-panel.md) (2 parça): Sayfayı state'te tutup menüyü yeniden kurma
-- [Menüde eşya ve morph önizleme](onizleme.md): ui.item ve ui.morph ile eşya ikonu, dönen karakter önizlemesi
+- [Menüde eşya ve morph önizleme](onizleme.md) (2 parça): ui.item ve ui.morph ile eşya ikonu, dönen karakter önizlemesi
 - [Kalıcı HUD gösterme](hud.md) (2 parça): setupHUD, changeHUDMorph, closeHUD ile ekrana sabit gösterge

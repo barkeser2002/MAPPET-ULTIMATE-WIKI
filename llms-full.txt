@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 114 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 104 "nasıl yapılır" tarifi, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 130 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -90,11 +90,11 @@ Olay nesnesinden alınanlar:
 - `c.getWorld()`, `c.getServer()`: dünya ve sunucu.
 - `c.getValue("anahtar")`: tetikleyicinin gönderdiği değer, bkz. tetikleyiciler (rehberler/temeller/tetikleyiciler.md).
 
-Tek dosyada birden çok giriş fonksiyonu olabilir. `codemandeath.js` dosyasında `main` ölüm tetikleyicisine, `giris` oyuncu girişine, `cikis` çıkışa bağlanır; tetikleyiciyi kurarken fonksiyon adını yazman yeterlidir. Arayüz açan scriptlerde ikinci fonksiyon genelde `handler` olur, bkz. ilk menü (rehberler/arayuz/ilk-menu.md).
+Tek dosyada birden çok giriş fonksiyonu olabilir. [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) dosyasında `main` ölüm tetikleyicisine, `giris` oyuncu girişine, `cikis` çıkışa bağlanır; tetikleyiciyi kurarken fonksiyon adını yazman yeterlidir. Arayüz açan scriptlerde ikinci fonksiyon genelde `handler` olur, bkz. ilk menü (rehberler/arayuz/ilk-menu.md).
 
 Subject kontrolünü atlama: aynı script komut bloğundan, NPC'den ya da zamanlanmış bir çağrıdan gelirse `getSubject()` oyuncu olmayabilir ve `p.send` hata verir.
 
-Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, `codemandeath.js`
+Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
 
 ### Tetikleyiciler ve gönderdikleri değerler
 
@@ -130,7 +130,7 @@ Bu kalıpla tek script hem tetikleyiciye hem bir tuşa bağlanabilir: değer var
 
 `c.setValue("anahtar", deger)` ile kendi değerini de koyabilirsin; zamanlanan devam çağrısı aynı değerleri görür, bkz. döngü kurma (rehberler/zamanlama/dongu-kurma.md).
 
-Kaynak scriptler: `SuperDuyma.js`, `darbeemilimi.js`, `codemandeath.js`, `nukleerpat.js`, `YaziStiliByPolat.js`
+Kaynak scriptler: `SuperDuyma.js`, `darbeemilimi.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `nukleerpat.js`, `YaziStiliByPolat.js`
 
 ### Script ayar dosyası (.js.json)
 
@@ -162,7 +162,7 @@ Pratik sonuçlar:
 
 Scriptler dünya klasöründe `mappet/scripts/` altında durur; panelde script adı yazılırken `.js` uzantısı eklenmez.
 
-Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, `codemanbilgisayar.js`
+Kaynak scriptler: `KafaEyByPolat.js`, `atraindash.js`, `sdaw.js`, [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md)
 
 ### Yetki kontrolü: scripti kim kullanabilir
 
@@ -312,7 +312,7 @@ p.sendTitle("§4§lHapistesin");
 
 - Renk ve biçim `§` kodlarıyla verilir (`§a` yeşil, `§c` kırmızı, `§l` kalın, `§r` sıfırla).
 - Alt başlığı başlıktan önce gönder; başlık paketi ikisini birlikte gösterir.
-- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` (`codemandeath.js`).
+- Başlığı ekrandan silmek için kısa süreyle boşluk gönder: `p.sendTitleDurations(0, 1, 0); p.sendTitle(" ");` ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)).
 - `c.send("...")` sunucudaki herkese gönderir.
 
 Belirli bir noktanın yakınındakilere duyuru:
@@ -335,7 +335,7 @@ Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz
 
 Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md). Başlık ve aksiyon çubuğunu komutla gönderme yolu komutla mesaj (teknikler/komutla-mesaj.md) sayfasında.
 
-Kaynak scriptler: `codemandeath.js`, `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
+Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
 
 ## Konu: Arayüz (UI)
 
@@ -394,7 +394,7 @@ Nasıl çalışır:
 - `openUI(ui, true)` ikinci argümanla varsayılan değerleri veriye baştan yazar; böylece hiç dokunulmamış kutu da `getData()` içinde bulunur.
 - Yazı kutusuna her tuş basışında da `handler` çağrılır; bu yüzden işlemi yalnızca buton kimliğine bağla.
 
-Kimlikleri önekle adlandır (`em_0`, `em_1`, `em_kapat`). `codemanemote.js` içindeki gibi `son.indexOf("em_") === 0` kontrolüyle bir grup butonu tek dalda işlersin.
+Kimlikleri önekle adlandır (`em_0`, `em_1`, `em_kapat`). [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) içindeki gibi `son.indexOf("em_") === 0` kontrolüyle bir grup butonu tek dalda işlersin.
 
 Kaynak scriptler: `deneme.js`, `ban_ac.js`, `States-Polat.js`
 
@@ -439,11 +439,11 @@ function main(c)
 }
 ```
 
-`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; `codemankasilma.js` paneli bu yüzden 400x232 tutar.
+`konum(bileşen, x, y, w, h)` panel içi koordinatı ekran ortasına göre kaymaya çevirir. Panel 480x270 içinde kalırsa otomatik arayüz ölçeğinde 720p ve 1080p ekranlara sığar; [`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md) paneli bu yüzden 400x232 tutar.
 
 Bileşenler eklenme sırasıyla çizilir: önce arka plan katmanını, sonra butonları ekle. Tıklamayı yakalayan bileşen en üstte olmalıdır; `EnventerCalByPolat.js` eşya ikonlarını önce, tıklama alanlarını sonra ekler.
 
-Kaynak scriptler: `codemanemote.js`, `deneme.js`, `amasyalikoordinat.js`, `EnventerCalByPolat.js`
+Kaynak scriptler: [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md), `deneme.js`, `amasyalikoordinat.js`, `EnventerCalByPolat.js`
 
 ### Bileşenler ve değerlerini okuma
 
@@ -590,9 +590,9 @@ b.hover("pulse").click("pulse");
 
 `hover` ve `click` yalnızca `pulse` türünü destekler. `animate(tür, süre)` bileşenin açılış animasyonudur; `fade`, `slide_*`, `zoom`, `pulse`, `typewriter`, `progress` türlerini alır.
 
-Geçiş ve animasyon yöntemleri bu Mappet sürümüne özgüdür. Eski sürümde de çalışması gereken scriptte `codemanemote.js` gibi `try { ui.transition("zoom", 160); } catch (e) {}` biçiminde sar.
+Geçiş ve animasyon yöntemleri bu Mappet sürümüne özgüdür. Eski sürümde de çalışması gereken scriptte [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) gibi `try { ui.transition("zoom", 160); } catch (e) {}` biçiminde sar.
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, `codemanemote.js`, `Tetris.js`, `sdaw.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, `2048.js`, [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md), `Tetris.js`, `sdaw.js`
 
 ### Düzen kutuları: column, row, scroll
 
@@ -716,9 +716,9 @@ Notlar:
 
 - Seçilen ismi handler'dan sonraki adıma taşımak için state'e ya da `mappet.set("anahtar_" + p.getName(), ad)` ile geçici belleğe yaz, bkz. geçici bellek (rehberler/veri-saklama/gecici-bellek.md).
 - Seçimi kullanmadan önce oyuncunun hâlâ çevrimiçi olduğunu `c.getServer().getPlayer(ad)` ile doğrula; `null` dönebilir.
-- Son seçilenleri hatırlamak için `TP.js` içindeki virgülle ayrılmış geçmiş listesi işe yarar, bkz. liste ve geçmiş (rehberler/veri-saklama/liste-ve-gecmis.md).
+- Son seçilenleri hatırlamak için [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md) içindeki virgülle ayrılmış geçmiş listesi işe yarar, bkz. liste ve geçmiş (rehberler/veri-saklama/liste-ve-gecmis.md).
 
-Kaynak scriptler: `amasyalielleme.js`, `KaranlikPortalPolat.js`, `trol.js`, `amasyalikoordinat.js`, `TP.js`
+Kaynak scriptler: `amasyalielleme.js`, `KaranlikPortalPolat.js`, `trol.js`, `amasyalikoordinat.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
 
 ### Sekmeli ve çok sayfalı panel
 
@@ -822,9 +822,9 @@ Seçim değişince önizlemeyi güncelleme:
 ctx.get("onizleme").morph(yeniMorph);
 ```
 
-`codemanmorph.js` karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
+[`codemanmorph.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md) karakter seçme ekranında listeden her seçimde bunu çağırır. Kullanılan kalıplar: mağazada ürün önizleme (`athenastore.js`), kılık değiştirme menüsünde hedefin görünümü (`amasyalielleme.js`).
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, `codemanmorph.js`, `amasyalimentalhistory.js`, `amasyalielleme.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, [`codemanmorph.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md), `amasyalimentalhistory.js`, `amasyalielleme.js`
 
 ### Kalıcı HUD gösterme
 
@@ -857,7 +857,7 @@ function hudKapat(p)
 - `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
 - `closeHUD(ad)` tek sahneyi, `closeAllHUD()` hepsini kapatır.
 
-`codemanskilltree.js` içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
+[`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
 
 HUD ile menü arasındaki fark:
 
@@ -867,7 +867,7 @@ HUD ile menü arasındaki fark:
 
 Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
 
-Kaynak scriptler: `codemanskilltree.js`
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ## Konu: Grafik katmanları ve tuşlar
 
@@ -1037,7 +1037,7 @@ Sık kullanılan parçalar:
 
 Yazıda `§` renk kodları çalışır, `§l` kalın yapar. Uzun metni tuvale sığdırmak için satır kırmayı kendin yapman gerekir; `athenaarena2.js` içindeki `wrap` fonksiyonu kelime kelime böler.
 
-Kaynak scriptler: `codemanemote.js`, `EmoteMenu.js`, `2048.js`, `codemanmarket.js`, `skull.js`
+Kaynak scriptler: [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md), `EmoteMenu.js`, `2048.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `skull.js`
 
 ### Piksel yazı ve piksel resim
 
@@ -1212,7 +1212,7 @@ if (String(ctx.getLast()) === "board")
 
 İki kullanım biçimi var:
 
-- Tek büyük alan ve koordinat hesabı. Izgara, harita, serbest çizim için. `codemanskilltree.js` bütün ekrana `rx(0).ry(0).rw(1).rh(1)` ile tek alan koyar ve yetenek düğümlerini tıklanan noktaya göre bulur.
+- Tek büyük alan ve koordinat hesabı. Izgara, harita, serbest çizim için. [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) bütün ekrana `rx(0).ry(0).rw(1).rh(1)` ile tek alan koyar ve yetenek düğümlerini tıklanan noktaya göre bulur.
 - Her öğeye ayrı küçük alan (`id("s" + i)`). Koordinat hesabı gerekmez, `getLast()` hangi öğe olduğunu söyler; ayrıca her alana `tooltip` verilebilir. `EnventerCalByPolat.js` envanter slotlarını böyle kurar.
 
 Notlar:
@@ -1220,9 +1220,9 @@ Notlar:
 - Tıklama alanını en son ekle; üstünde başka bileşen kalırsa tıklamayı o alır.
 - Sağ tıkla farklı iş yaptırmak için listedeki 4 numaralı değeri (fare tuşu) kullan.
 
-- Çok sayıda öğede gerçek buton daha iyi olabilir: üzerine gelince tepki verir ve dokunmatik ekranda da çalışır. `codemanemote.js` ilk sürümdeki koordinat hesabını bu yüzden butonlarla değiştirmiştir.
+- Çok sayıda öğede gerçek buton daha iyi olabilir: üzerine gelince tepki verir ve dokunmatik ekranda da çalışır. [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) ilk sürümdeki koordinat hesabını bu yüzden butonlarla değiştirmiştir.
 
-Kaynak scriptler: `arcade.js`, `EmoteMenu.js`, `EnventerCalByPolat.js`, `codemanskilltree.js`, `athenaarena2.js`
+Kaynak scriptler: `arcade.js`, `EmoteMenu.js`, `EnventerCalByPolat.js`, [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), `athenaarena2.js`
 
 ### Resim ve ikon çizme
 
@@ -1509,7 +1509,7 @@ function main(c)
 ```
 
 - `getNumber` kayıt yoksa 0 döner; ilk kullanımda `gecen` çok büyük çıkar ve güç çalışır. Ayrıca `has` kontrolü gerekmez.
-- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı (`codemankasilma.js`) gibi uzun süreler için doğru seçim.
+- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı ([`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md)) gibi uzun süreler için doğru seçim.
 - Oyun içi süre istiyorsan `p.getWorld().getTotalTime()` kullan (tick sayar, sunucu duraklayınca durur).
 
 Zamanla azalan değer için sayaç döngüsü kurmaya gerek yok; geçen süreden hesapla. `darbeemilimi.js` biriken enerjiyi her 60 saniyede yüzde 10 sızdırır ama bunu yalnızca enerji kullanılacağı an hesaplar:
@@ -1529,9 +1529,27 @@ p.setCooldown(p.getMainItem(), 60);   // eşya ikonunda 3 saniyelik gri örtü
 
 Bu yalnızca görseldir ve eşya türüne uygulanır; asıl kontrolü yine state ile yap.
 
+Kalıcı olması gerekmeyen kısa beklemeyi state yerine geçici bellekte tutabilirsin. [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md) ve [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md) gücün yeniden hazır olacağı zamanı yazar:
+
+```javascript
+var anahtar = "guc.hazir." + p.getUniqueId();
+var kalan = Number(mappet.get(anahtar)) - Date.now();
+
+if (kalan > 0)
+{
+    p.sendActionBar("§7Hazır değil: §f" + Math.ceil(kalan / 1000) + " sn");
+
+    return;
+}
+
+mappet.set(anahtar, Date.now() + 5000);
+```
+
+Kayıt yokken `Number(null)` 0 verir ve güç çalışır. Bellek sunucu kapanınca silinir, yani bekleme de sıfırlanır; state'e yazılmadığı için `state_changed` tetiklenmez, bkz. geçici bellek (rehberler/veri-saklama/gecici-bellek.md).
+
 Kısa süreli tekrar kilidi (bir vuruş bir kez saysın) için tick sayacı yeter: `denemeke.js` döngüde `bekleme` sayısını 6'dan geriye sayar ve sıfır olmadan yeni vuruşu algılamaz.
 
-Kaynak scriptler: `atraindash.js`, `amasyalielleme.js`, `darbeemilimi.js`, `codemankasilma.js`, `KaranlikKollar.js`
+Kaynak scriptler: `atraindash.js`, `amasyalielleme.js`, `darbeemilimi.js`, [`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md), `KaranlikKollar.js`, [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md), [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)
 
 ### Süreli etki ve geri alma
 
@@ -1599,15 +1617,15 @@ o.setGameMode(3);
 o.setGameMode(Math.floor(st.getNumber("gm_onceki")));
 ```
 
-`lsloospine.js` ve `spectator-auto20s.js` hedefi süreyle izleyici moduna alıp eski moduna döndürür.
+`lsloospine.js` ve [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md) hedefi süreyle izleyici moduna alıp eski moduna döndürür.
 
 Köşe durumları:
 
-- Oyuncu süre dolmadan çıkarsa geri alma ona uygulanmaz. `player_login` tetikleyicisinde işareti kontrol edip temizle (`codemandeath.js` hapis süresini girişte sürdürür).
+- Oyuncu süre dolmadan çıkarsa geri alma ona uygulanmaz. `player_login` tetikleyicisinde işareti kontrol edip temizle ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) hapis süresini girişte sürdürür).
 - Aynı güç süre dolmadan ikinci kez kullanılırsa iki bitiş zamanlanır ve ilki etkiyi erken kaldırır. Bitiş zamanını state'e yaz ve `coz` içinde "süre gerçekten doldu mu" diye bak, ya da jeton (rehberler/zamanlama/ac-kapa.md) kullan.
 - Sunucu yeniden başlarsa zamanlanmış çağrılar kaybolur. Kalıcı etkiler (kilit, oyun modu) için sunucu açılışında çalışan bir temizlik scripti bulundur.
 
-Kaynak scriptler: `sylox.js`, `lsloospine.js`, `spectator-auto20s.js`, `GravitonCrush.js`, `thevoidalan.js`
+Kaynak scriptler: `sylox.js`, `lsloospine.js`, [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md), `GravitonCrush.js`, `thevoidalan.js`
 
 ### Nabız kontrolü: ölen döngüyü yeniden başlatma
 
@@ -1664,9 +1682,9 @@ Ayrıntılar:
 
 - Eşik döngü aralığının iki katı: bir turluk gecikme yanlış alarm vermesin.
 
-Aynı fikrin başka kullanımı: `rekaell.js` blok izi döngüsünün yaşayıp yaşamadığını `isLoopAlive` ile denetler ve ölmüşse yeniden kurar.
+Aynı fikrin başka kullanımı: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) blok izi döngüsünün yaşayıp yaşamadığını `isLoopAlive` ile denetler ve ölmüşse yeniden kurar.
 
-Kaynak scriptler: `Tetris.js`, `atari.js`, `arcade.js`, `rekaell.js`, `zamantasi.js`
+Kaynak scriptler: `Tetris.js`, `atari.js`, `arcade.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), `zamantasi.js`
 
 ### Java Timer ile gerçek zamanlı döngü
 
@@ -1835,7 +1853,7 @@ function veriYaz(c, veri)
 }
 ```
 
-Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. `codemanmarket.js` her slotu `slotNormalize` fonksiyonundan geçirir:
+Okuma her zaman üç şeye hazırlıklı olmalı: kayıt hiç yok, kayıt bozuk, kayıt eski sürümden kalma ve alanları eksik. [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md) her slotu `slotNormalize` fonksiyonundan geçirir:
 
 ```javascript
 function bosSlot(i) { return { slot: i + 1, dolu: false, fiyat: 10, stok: 0, id: "" }; }
@@ -1865,7 +1883,7 @@ Bu fonksiyon eksik alanı varsayılanla doldurur, sayıları sınırlar ve türl
 - Kayıt büyüdükçe her okuma ve yazma pahalanır. Oyuncuya özel veriyi oyuncunun state'ine, ortak veriyi sunucuya böl.
 - Kısa alan adları (`sc`, `hi`, `ph`) sık yazılan kayıtlarda boyutu küçültür; `2048.js` oyun durumunu böyle tutar.
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `athenastore.js`, `2048.js`, `kilik.js`
+Kaynak scriptler: [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `athenastore.js`, `2048.js`, `kilik.js`
 
 ### Geçici bellek: mappet.set ve mappet.get
 
@@ -1940,7 +1958,7 @@ var olum = p.getStates().add("hapis_olum", 1);    // artır ve yeni değeri al
 var dakika = Math.min(10, olum);                  // her ölüm +1 dk, en çok 10
 ```
 
-`codemandeath.js` her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
+[`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) her ölümde sayacı artırır ve hapis süresini bu sayıdan hesaplar.
 
 Sunucu geneli sıralama için her oyuncunun rekorunu sunucu state'inde tek bir JSON nesnesinde tut:
 
@@ -1971,7 +1989,7 @@ function ilkBes(tablo)
 
 Zaman damgalı kayıt (son giriş, son ödül) için `Date.now()` değerini `setNumber` ile yaz. Sayı çok büyük görünse de state ondalık sayı tuttuğu için sığar. Gösterirken `new Date(sayi)` ile tarihe çevir; `athenaarena.js` içindeki `fmtDate` ve `ago` ("3 dk önce") fonksiyonları buna örnektir.
 
-Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, `codemandeath.js`
+Kaynak scriptler: `2048.js`, `Tetris.js`, `atari.js`, `arcade.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
 
 ### Liste ve geçmiş tutma
 
@@ -1979,7 +1997,7 @@ Sayfa: rehberler/veri-saklama/liste-ve-gecmis.md
 
 Son ışınlanılan oyuncular, son morph'lar, son mesajlar gibi listeler sınırlı uzunlukta tutulur: yeni kayıt başa eklenir, tekrar varsa eskisi çıkarılır, sınırı aşan düşer.
 
-Basit isim listesi için virgülle ayrılmış dizgi yeter (`TP.js`):
+Basit isim listesi için virgülle ayrılmış dizgi yeter ([`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)):
 
 ```javascript
 var HISTORY_KEY = "tp_gecmis", MAX_HISTORY = 8;
@@ -2041,13 +2059,13 @@ Sınır koymak şart: sınırsız büyüyen liste her kayıtta biraz daha yavaş
 
 Mesajlaşma gibi çok satırlı kayıtlarda `TelsizByPolat.js` her konuşmayı ayrı anahtarda saklar (anahtar iki numaranın birleşimidir) ve ekranda yalnızca son satırları gösterir; kaydırma çubuğu eski satırlara ulaşır.
 
-Kaynak scriptler: `TP.js`, `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`, `TelsizByPolat.js`
+Kaynak scriptler: [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md), `kilik.js`, `ResettingEllemeyinBozulur.js`, `ResettingSword1.js`, `TelsizByPolat.js`
 
 ### Oyuncunun kalıcı NBT verisine yazma
 
 Sayfa: rehberler/veri-saklama/oyuncu-nbt.md
 
-State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. `yedekenvanterwhitegoku.js` ikinci envanteri (çanta) burada tutar.
+State dışında ikinci bir kalıcı depo, oyuncu varlığının kendi NBT verisidir. Forge, `PlayerPersisted` adlı etiketi oyuncu öldüğünde ve boyut değiştirdiğinde korur. [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md) ikinci envanteri (çanta) burada tutar.
 
 ```javascript
 var KEY = "yedek_canta";
@@ -2101,7 +2119,7 @@ Ayrıca oyuncu bir slotu seçtiği an o eşyanın "parmak izi" (NBT dizgisi) sak
 
 State mi, NBT mi: çoğu veri için state (rehberler/veri-saklama/state-temelleri.md) daha basit ve panelden görülebilir. Varlık NBT'si, verinin başka modlar ya da komutlarla (`/entitydata`) da okunması gerektiğinde ya da state temizlense bile kalması istendiğinde tercih edilir.
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md)
 
 ### Dosyaya yazma ve şematik
 
@@ -2559,7 +2577,7 @@ var id = String(npc.getUniqueId());       // oluştururken sakla
 var e = c.getServer().getEntity(id);      // yüklü değilse ya da öldüyse null
 ```
 
-NPC ordusu yöneten scriptler (`npcherobrinewhitegoku.js`) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. ordu yönetimi (rehberler/npc/ordu-yonetimi.md).
+NPC ordusu yöneten scriptler ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. ordu yönetimi (rehberler/npc/ordu-yonetimi.md).
 
 Hedef seçiciyle:
 
@@ -2591,7 +2609,7 @@ Uyarı: `getEntities("@e")` yüklü bütün varlıkları döndürür. `highperc.
 
 Varlık nesnesini tick'ler arasında saklamak yerine kimliğini sakla. Nesne, varlık öldüğünde ya da bölge bellekten çıktığında geçersiz kalır; kimlikle yeniden bulmak güvenlidir.
 
-Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, `npcherobrinewhitegoku.js`, `deicideye.js`, `ZorlaBakis.js`
+Kaynak scriptler: `sandikbypolat.js`, `highperc.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), `deicideye.js`, `ZorlaBakis.js`
 
 ## Konu: Hareket ve konum
 
@@ -2660,8 +2678,9 @@ Dikkat edilecekler:
 - Yerdeki varlığa yalnızca yatay hız verirsen sürtünme hemen yutar. Dikeye 0.2 ile 0.6 arası ekle.
 - Yukarı fırlatma `setMotion(0, 1.2, 0)` gibi tek satırdır. Havada asılı tutmak için her tick'te hızı yeniden yazman gerekir, bkz. döngü kurma (rehberler/zamanlama/dongu-kurma.md).
 - Atılmayı spam'e karşı bekleme süresi (rehberler/zamanlama/bekleme-suresi.md) ile sınırla.
+- Zıplamayı bakışa göre ayarlayabilirsin: [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md) `getLook().y` değerini 0 ile 1 arasına sıkıştırır; oyuncu yukarı baktıkça ileri hızı azaltıp dikey hızı artırır, yalnızca yerdeyken çalışır ve inene kadar her tick `setFallDistance(0)` çağırır.
 
-Kaynak scriptler: `atraindash.js`, `dashh.js`, `yukalani.js`, `denemeke.js`
+Kaynak scriptler: `atraindash.js`, `dashh.js`, `yukalani.js`, `denemeke.js`, [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md)
 
 ### Çekme ve kanca
 
@@ -2690,7 +2709,7 @@ function cek(varlik, cx, cy, cz)
 
 `cekim_kuyusu.js` bunu bir merkezin 20 blok çevresindeki canlılara 4 tick'te bir uygular; merkeze 1.6 bloktan yakın olanlara her turda ezilme hasarı verir. Döngü iskeleti için bkz. döngü kurma (rehberler/zamanlama/dongu-kurma.md), çevre taraması için yarıçap taraması (rehberler/hedefleme/yaricap-taramasi.md).
 
-Kanca (`zincirkanca.js`) bakılan oyuncuyu kullanana doğru çeker. Hedef rayTrace (rehberler/hedefleme/bakilan-varlik.md) ile seçilir, sonra her tick şu adım çalışır:
+Kanca ([`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)) bakılan oyuncuyu kullanana doğru çeker. Hedef rayTrace (rehberler/hedefleme/bakilan-varlik.md) ile seçilir, sonra her tick şu adım çalışır:
 
 ```javascript
 function kancaAdimi(cekilen, ceken)
@@ -2744,7 +2763,7 @@ Kaynak script hızın oyuncuya ulaşması için `p.getMinecraftPlayer().field_70
 
 Zinciri göstermek için iki nokta arasına birkaç tick'te bir parçacık dizilir, bkz. parçacık çizgisi (rehberler/efektler/parcacik-cizgisi.md).
 
-Kaynak scriptler: `cekim_kuyusu.js`, `zincirkanca.js`
+Kaynak scriptler: `cekim_kuyusu.js`, [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)
 
 ### Dondurma: konum ve bakış kilidi
 
@@ -2858,7 +2877,7 @@ function bosMu(world, x, y, z)
 
 Boş değilse mesafeyi kısaltarak yeniden dene ya da ışınlamayı iptal et. Bakılan noktaya ışınlanırken isabet noktasını değil, bloğun önündeki boşluğu kullan, bkz. bakılan blok (rehberler/hedefleme/bakilan-blok.md).
 
-Kayıtlı konuma dönme (`codemandeath.js`): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
+Kayıtlı konuma dönme ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
 
 ```javascript
 function kaydet(p)
@@ -2898,7 +2917,7 @@ Dikkat edilecekler:
 - Işınlanmayı göstermek için eski ve yeni noktada parçacık ve ses çal, bkz. efekt rehberleri.
 - Yumuşak taşıma gerekiyorsa `varlik.moveTo("quad_out", 30, x, y, z, false)` varlığı verilen tick sayısında kaydırarak götürür.
 
-Kaynak scriptler: `arkayatp.js`, `codemandeath.js`, `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, `TP.js`
+Kaynak scriptler: `arkayatp.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
 
 ### Baktırma: bakışı çevirme ve kilitleme
 
@@ -3563,9 +3582,9 @@ Dikkat edilecekler:
 - Eşikleri sabit olarak en üste koy ve bir test modu ekle: her durumu sırayla birkaç saniye oynatan bir işlev pozları ayarlarken çok zaman kazandırır.
 - Her tick `setMorph` çağırmak ağ yükünü artırır. Poz değişmediyse dokunma.
 
-- Emote gibi oyuncunun elle başlattığı animasyonlar için bkz. olay tetikleme (rehberler/sohbet-ve-komut/olay-tetikleme.md); `codemanemote.js` bir menüden Mappet olayı başlatır.
+- Emote gibi oyuncunun elle başlattığı animasyonlar için bkz. olay tetikleme (rehberler/sohbet-ve-komut/olay-tetikleme.md); [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md) bir menüden Mappet olayı başlatır.
 
-Kaynak scriptler: `lokipaket.js`, `codemanemote.js`
+Kaynak scriptler: `lokipaket.js`, [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md)
 
 ## Konu: Efektler: parçacık, ses, iksir
 
@@ -3625,7 +3644,7 @@ Dikkat edilecekler:
 - Uzun süren efektlere bitiş koy (tick sayacı ya da state bayrağı), bkz. süreli etki (rehberler/zamanlama/sureli-etki.md).
 - Blok kırılma tozu gibi ek değer isteyen türlerde sona sayı eklenir; örneği `/particle` komutuyla denemek daha kolaydır, bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md).
 
-Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, `rekaell.js`
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, `havalinis.js`, `cekim_kuyusu.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ### Parçacık çizgisi ve zincir
 
@@ -3683,7 +3702,7 @@ function yildiz(world, tur, cx, cy, cz, r, donus)
 
 `donus` değerini her tick biraz artırırsan (`tick * 0.025`) şekil yerde döner. Çevresindeki halkalar için bkz. parçacık şekilleri (teknikler/parcacik-sekilleri.md).
 
-Hareketli zincir (`zincirkanca.js`): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
+Hareketli zincir ([`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)): iki ucu da hareket eden bir çizgiyi her tick yeniden çizmek pahalıdır. Script üç tick'te bir çizer ve noktaları kare sayısına göre kaydırır, böylece zincir akıyormuş gibi görünür:
 
 ```javascript
 function zincir(world, tur, a, b, kare)
@@ -3708,7 +3727,7 @@ Dikkat edilecekler:
 - Çok uzun çizgilerde nokta sayısına üst sınır koy (`Math.min(n, 120)`).
 - Çizginin bir duvardan geçip geçmediğini anlamak için bkz. çekme ve kanca (rehberler/hareket/cekme-ve-kanca.md).
 
-Kaynak scriptler: `zincirkanca.js`, `pentagram.js`, `DwayneItem.js`, `itemcal.js`
+Kaynak scriptler: [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), `pentagram.js`, `DwayneItem.js`, `itemcal.js`
 
 ### Gökkuşağı ve renk geçişi
 
@@ -3783,7 +3802,7 @@ Dikkat edilecekler:
 - Toz kısa ömürlüdür; kalıcı görünen şekil için her 2 ya da 3 tick'te bir yeniden çiz.
 - Arayüzde renk üretimi ayrı bir konudur (ARGB tam sayıları), bkz. renk yardımcıları (rehberler/grafik/renk-yardimcilari.md).
 
-Kaynak scriptler: `bifrost.js`, `rekaell.js`, `pentagram.js`
+Kaynak scriptler: `bifrost.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), `pentagram.js`
 
 ### Ses çalma
 
@@ -3804,9 +3823,9 @@ p.playStaticSound("minecraft:block.note.pling", 0.6, 1.6);
 
 Son iki sayı ses düzeyi ve perdedir. Düzey 1'in üstü sesi yükseltmez, duyulma mesafesini artırır. Perde 0.5 ile 2 arasıdır: düşük perde kalın ve yavaş, yüksek perde ince ve hızlı.
 
-Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. `rekaell.js` açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
+Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
 
-Arayüz sesleri için sarmalayıcı (`codemanbilgisayar.js`):
+Arayüz sesleri için sarmalayıcı ([`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md)):
 
 ```javascript
 function ses(p, id, duzey, perde)
@@ -3821,7 +3840,7 @@ function ses(p, id, duzey, perde)
 ses(p, "minecraft:ui.button.click");
 ```
 
-Sürekli ortam sesi ve durdurma (`codemanskilltree.js`): menü açılınca ses başlar, kapanınca durdurulur.
+Sürekli ortam sesi ve durdurma ([`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)): menü açılınca ses başlar, kapanınca durdurulur.
 
 ```javascript
 var ORTAM = "minecraft:block.portal.ambient", KATEGORI = "ambient";
@@ -3840,7 +3859,7 @@ Dikkat edilecekler:
 - Kaynak paketiyle eklenen özel sesler de aynı yolla çalınır (`modadi:ses.adi`).
 - Komutla çalmak (`/playsound`) seçiciyle birçok oyuncuya aynı anda ses yollamak için pratiktir, bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md).
 
-Kaynak scriptler: `bifrost.js`, `pentagram.js`, `codemanbilgisayar.js`, `codemanskilltree.js`, `rekaell.js`, `spectator-auto20s.js`
+Kaynak scriptler: `bifrost.js`, `pentagram.js`, [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md)
 
 ### İksir etkileri
 
@@ -3909,7 +3928,7 @@ Dikkat edilecekler:
 - Etkiler oyuncu ölünce silinir. Açık kalması gerekenleri `player_respawn` tetikleyicisinde yeniden ver.
 - Parlama (`glowing`) duvar arkasından görünürlük sağlar; yetki gerektiren bir özellik olarak ele al.
 
-Kaynak scriptler: `amasyalihile.js`, `codemandeath.js`, `dashh.js`, `deneme3.js`, `potion_rain.js`
+Kaynak scriptler: `amasyalihile.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `dashh.js`, `deneme3.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)
 
 ### Patlama, yıldırım ve hava
 
@@ -3991,7 +4010,7 @@ Dikkat edilecekler:
 - Blok kıran patlamalar korunan bölgeleri de bozar. Rol sunucusunda varsayılanı `false, false` yap ve arazi hasarını ayrı bir ayara bağla (`thanosay.js` bunu `cf.arazi` ayarıyla yapar).
 - Saat ve hava tüm dünyayı etkiler; tek oyuncuya özel karanlık için iksir etkisi (rehberler/efektler/iksir-etkileri.md) (körlük) kullan.
 
-Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, `potion_rain.js`, `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`
+Kaynak scriptler: `patla.js`, `guctasi.js`, `thanosay.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md), `havalinis.js`, `animasyonamasyali.js`, `yagmur.js`
 
 ## Konu: Sohbet ve komutlar
 
@@ -4367,7 +4386,7 @@ Sayaç yalnızca komut başarılıysa artar. Bu sıra önemli: önce artırıp s
 
 Seçici yerine oyuncunun adını yazmak (`p.getName()`) olayın tam olarak scripti çalıştıran kişide başlamasını sağlar; `@p` en yakın oyuncuyu seçer ve kalabalıkta başkasına denk gelebilir.
 
-Menüden olay tetikleme (`codemanemote.js`): emote listesi bir tabloda durur, her satır bir düğme olur, düğmeye basılınca o satırın olayı tetiklenir ve menü kapanır.
+Menüden olay tetikleme ([`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md)): emote listesi bir tabloda durur, her satır bir düğme olur, düğmeye basılınca o satırın olayı tetiklenir ve menü kapanır.
 
 ```javascript
 var EMOTELAR = [{ ad: "Selam", olay: "emote_selam" }, { ad: "Otur", olay: "emote_otur" }];
@@ -4405,7 +4424,7 @@ Hangi iş nerede yapılmalı:
 - Hesap, döngü, arayüz ve veri işleri scriptte kalmalı.
 - İkisini bağlamak için: scriptten olaya `/mp event trigger`, olaydan scripte komut düğümünde `/mp script exec` ya da tetikleyici düğümü.
 
-Kaynak scriptler: `PolatKol.js`, `codemanemote.js`
+Kaynak scriptler: `PolatKol.js`, [`codemanemote.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md)
 
 ## Konu: Bloklar ve dünya
 
@@ -4801,7 +4820,7 @@ function blockBreak(c)
 }
 ```
 
-Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. `rekaell.js` bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
+Çökme koruması: bellekteki liste sunucu kapanınca kaybolur, bloklar dünyada kalır. [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) bekleyen kayıtları metne çevirip sunucu state'ine de yazar ve iki noktada geri yükler:
 
 - Sunucu açıldıktan sonraki ilk çalıştırmada, önceki oturumdan kalan tüm izler geri konur.
 - Oyuncu girişinde (`player_login` tetikleyicisi), o oyuncudan kalan izler geri konur.
@@ -4815,7 +4834,7 @@ Dikkat edilecekler:
 - Basılı tutulan sağ tık scripti saniyede birkaç kez çağırır. Son çağrı zamanını saklayıp 200 milisaniyeden yakın çağrıları yok say, bkz. bekleme süresi (rehberler/zamanlama/bekleme-suresi.md).
 - Kapatınca izi hemen silme; kuyruk kendi süresinde toplansın. Oyuncuya "kuyruk 12 sn içinde toplanır" diye söyle.
 
-Kaynak scriptler: `rekaell.js`, `rekaell 2.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`rekaell 2.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ### Düşen sandık ve içi dolu blok
 
@@ -4926,7 +4945,7 @@ Dikkat edilecekler:
 - Düşen blok hiç üretilemediyse (komut başarısız) takip ilk turda biter ve konum boş kalır; yukarıdaki `null` kontrolü bunun içindir.
 - Eşyaları NBT metniyle yazmak yerine gerçek eşyadan üretmek için bkz. eşya kaydetme (rehberler/envanter/esya-kaydetme.md).
 
-Kaynak scriptler: `sandikbypolat.js`, `potion_rain.js`
+Kaynak scriptler: `sandikbypolat.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)
 
 ## Konu: Eşya ve envanter
 
@@ -5024,7 +5043,7 @@ Dikkat edilecekler:
 - Aynı eşya nesnesini iki oyuncuya verme; ikincisine `esya.copy()` ver.
 - Ad içindeki renk kodları (`§6`) karşılaştırmayı bozar. Eşyayı adıyla tanıyacaksan renk kodlarını temizle: `ad.replace(/§./g, "")`.
 
-Kaynak scriptler: `deneme.js`, `DwayneItem.js`, `codemanmarket.js`, `itemcal.js`
+Kaynak scriptler: `deneme.js`, `DwayneItem.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `itemcal.js`
 
 ### Envanteri okuma ve değiştirme
 
@@ -5052,7 +5071,7 @@ for (var i = 0; i < inv.size(); i++)
 
 Temel işlemler: `getStack(i)` okur, `setStack(i, esya)` yazar, `removeStack(i)` yuvayı boşaltıp eşyayı döndürür, `clear()` tümünü siler. `p.getHotbarIndex()` oyuncunun seçili çubuk yuvasını verir.
 
-Belirli bir eşyayı sayma (`codemanmarket.js`):
+Belirli bir eşyayı sayma ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function say(p, id)
@@ -5139,7 +5158,7 @@ Dikkat edilecekler:
 - Ender sandığı ayrı bir envanterdir: `p.getEnderChest()`, 27 yuva.
 - Eşya eklerken yuva aramak yerine `giveItem` kullan; yığınları kendisi birleştirir.
 
-Kaynak scriptler: `EnventerCalByPolat.js`, `codemanmarket.js`, `esyacalma.js`, `deneme3.js`
+Kaynak scriptler: `EnventerCalByPolat.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `esyacalma.js`, `deneme3.js`
 
 ### Envanter arayüzü: başkasının eşyalarını gösterme
 
@@ -5285,7 +5304,7 @@ function esyaya(metin)
 
 Bu metin state'e, JSON listesine ya da ayar dosyasına yazılabilir. Market scriptleri satılan ürünü böyle saklar: yönetici eline aldığı eşyayı "ürün yap" düğmesiyle kaydeder, satın alan kişiye metinden üretilmiş kopyası verilir.
 
-Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır (`yedekenvanterwhitegoku.js`).
+Parmak izi: iki eşyanın tam olarak aynı olup olmadığını anlamanın yolu metinlerini karşılaştırmaktır ([`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md)).
 
 ```javascript
 function parmakIzi(esya)
@@ -5357,7 +5376,7 @@ Dikkat edilecekler:
 - Oyuncu state'i oyuncu verisiyle birlikte saklanır; çok büyük envanterlerde (özel verili onlarca eşya) metin büyür. Sorun olursa her yuvayı ayrı anahtarda tut.
 - Sürüm değişikliğinde kaldırılan bir modun eşyası metinden üretilemez ve boş döner. Geri yüklemede boş dönen dolu kayıtları logla.
 
-Kaynak scriptler: `yedekenvanterwhitegoku.js`, `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `DwayneItem.js`
+Kaynak scriptler: [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `DwayneItem.js`
 
 ### Eşyayla ödeme ve satın alma
 
@@ -5365,7 +5384,7 @@ Sayfa: rehberler/envanter/esyayla-odeme.md
 
 Marketlerde para birimi iki türlü tutulur: sayı olarak state'te ya da envanterdeki bir eşya olarak (zümrüt, elmas). Eşya para biriminin üstünlüğü oyuncuların onu elden ele verebilmesidir; bedeli her işlemde envanteri saymaktır.
 
-Satın alma işleminin güvenli sırası (`codemanmarket.js`):
+Satın alma işleminin güvenli sırası ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)):
 
 ```javascript
 function satinAl(c, p, urun)
@@ -5427,7 +5446,7 @@ Dikkat edilecekler:
 - Sayı para birimi için aynı sıra geçerlidir; `dus` yerine state'ten çıkarma yapılır, bkz. state temelleri (rehberler/veri-saklama/state-temelleri.md).
 - Menünün kurulumu için bkz. panel iskeleti (rehberler/sistemler/panel-iskeleti.md).
 
-Kaynak scriptler: `codemanmarket.js`, `codemanmarketyonetimpaneli.js`, `zumrutpazariv2amasyali.js`
+Kaynak scriptler: [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `zumrutpazariv2amasyali.js`
 
 ## Konu: Hasar, can ve ölüm
 
@@ -5589,7 +5608,7 @@ Dikkat edilecekler:
 - Süresiz dokunulmazlık yerine süreli ver ve bitişini state'te tut, bkz. süreli etki (rehberler/zamanlama/sureli-etki.md).
 - Blok kırılmasını engellemek aynı kalıptır: `block_break` tetikleyicisi ve `c.cancel()`, bkz. geçici blok izi (rehberler/bloklar/blok-izi.md).
 
-Kaynak scriptler: `darbeemilimi.js`, `rekaell.js`
+Kaynak scriptler: `darbeemilimi.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ### Darbe biriktirme: alınan hasarı güce çevirme
 
@@ -5796,7 +5815,7 @@ function canlaninca(c)
 }
 ```
 
-`codemandeath.js` ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
+[`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
 
 - `main`, `player_death`: süreyi hesaplar, dönüş noktasını kaydeder, hapsi başlatır.
 - `cikis`, `player_logout`: kalan süreyi kaydeder.
@@ -5870,7 +5889,7 @@ Dikkat edilecekler:
 - Hapis sırasında oyuncunun konumunu sabit tutmak için bkz. dondurma (rehberler/hareket/dondurma.md); körlük için iksir etkileri (rehberler/efektler/iksir-etkileri.md).
 - Ölümde eşyaları korumak için bkz. eşya kaydetme (rehberler/envanter/esya-kaydetme.md).
 
-Kaynak scriptler: `codemandeath.js`
+Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
 
 ## Konu: NPC yönetimi
 
@@ -5902,7 +5921,7 @@ npc.setMainItem(mappet.createItem("minecraft:iron_sword"));
 npc.setMorph(mappet.createMorph('{Skin:"muhafiz",Name:"blockbuster.player"}'));
 ```
 
-Güvenli doğma noktası (`npcherobrinewhitegoku.js`): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
+Güvenli doğma noktası ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): hesaplanan nokta duvarın içi ya da boşluk olabilir. Script çevredeki birkaç yüksekliği dener ve altı katı, kendisi ve üstü boş olan ilk noktayı seçer:
 
 ```javascript
 function zemin(world, nokta, yukseklik)
@@ -5963,7 +5982,7 @@ Dikkat edilecekler:
 - NPC'ler dünyayla birlikte kaydedilir. Script yeniden yüklense de dururlar; sahibi çıkan NPC'leri ne yapacağına karar ver (beklet, kaldır).
 - Yüklü olmayan bölgeye NPC üretilemez; noktayı oyuncunun yakınında seç.
 
-Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: `lokiiluzyon.js`, `raxxaniluzyon.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ### NPC davranışını ayarlama
 
@@ -6010,7 +6029,7 @@ Durum değiştirme: şablonda birden çok durum tanımlıysa (sakin, öfkeli) sc
 npc.setNpcState("ofkeli");
 ```
 
-Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. `npcherobrinewhitegoku.js` oyunun yol bulucusuna erişir:
+Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md) oyunun yol bulucusuna erişir:
 
 ```javascript
 function yolBulucu(npc)
@@ -6064,7 +6083,7 @@ Dikkat edilecekler:
 - Yapay zekâ kapalıyken (`setAIEnabled(false)`) NPC ne yürür ne döner; sahne süsü olarak sabit durması için kullanılır.
 - Ayarları üretimden hemen sonra, tek seferde yap. Her tick yeniden yazmak NPC'nin durum paketini yakındaki herkese yeniden gönderir.
 
-Kaynak scriptler: `birak.js`, `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: `birak.js`, [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ### Koruma NPC'lerini sohbetten yönetme
 
@@ -6266,7 +6285,7 @@ Dikkat edilecekler:
 - Dağıtma işlevi yaz: listedeki her kimliği bul, `remove()` çağır, kaydı boşalt.
 - Büyük ordularda (`knullarmy.js`, 40 asker) döngü aralığını uzat ve her turda askerlerin yalnızca bir kısmını işle.
 
-Kaynak scriptler: `npcherobrinewhitegoku.js`, `sessizbotgokuwhite.js`, `knullarmy.js`
+Kaynak scriptler: [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), [`sessizbotgokuwhite.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md), `knullarmy.js`
 
 ### Süreli illüzyon: kendini kopyalayan NPC
 
@@ -7017,7 +7036,7 @@ Tür dönüşümleri en çok hata çıkan yerdir:
 - Java dizisi isteyen yöntemlere JavaScript dizisi verme: `Java.to([1.0, 2.0, 3.0], "double[]")`.
 - `null` ve `undefined` ayrıdır. Java yöntemi `null` döndürür, eksik JavaScript alanı `undefined` verir. İkisini birden sınamak için `v == null` (çift eşittir) ya da açık yaz: `v === null || v === undefined`.
 
-Benzersiz kimlik üretme (`phaseherobrinewhitegoku.js`): döngü kimliği ya da oturum kimliği için rastgele sayı yerine UUID kullanılır; çakışma olasılığı yoktur.
+Benzersiz kimlik üretme ([`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md)): döngü kimliği ya da oturum kimliği için rastgele sayı yerine UUID kullanılır; çakışma olasılığı yoktur.
 
 ```javascript
 var token = String(Java.type("java.util.UUID").randomUUID());
@@ -7029,7 +7048,7 @@ Dikkat edilecekler:
 - API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
 - Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
 
-Kaynak scriptler: `rekaell.js`, `phaseherobrinewhitegoku.js`, `portalgunwhiteezoic.js`, `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md), [`portalgunwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/portalgunwhiteezoic/index.md), `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
 
 ### Java koleksiyonları: scriptler arası ortak tablo
 
@@ -7072,7 +7091,7 @@ if (sahipler.get("0:10:64:-5") != null) { /* dolu */ }
 sahipler.remove("0:10:64:-5");
 ```
 
-`rekaell.js` hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
+[`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
 
 Neden JavaScript nesnesi değil: `mappet.set` ile saklanan düz JavaScript nesnesi (`{}`) başka bir scriptten okunduğunda beklenmedik davranabilir, çünkü her script kendi ortamında çalışır. Java nesneleri ortamdan bağımsızdır. Aynı script içinde kalıyorsa ve script tekil ayarlıysa en üstte tanımlı bir JavaScript nesnesi de iş görür, bkz. geçici bellek (rehberler/veri-saklama/gecici-bellek.md).
 
@@ -7113,7 +7132,7 @@ Dikkat edilecekler:
 - `get` olmayan anahtar için `null` döndürür; `undefined` değil. Sınarken `!= null` kullan.
 - Tabloya oyuncu ya da varlık nesnesi koyma. Oyuncu çıkınca nesne geçersizleşir ama tabloda kalır. Ad ya da kimlik sakla, gerektiğinde yeniden bul.
 
-Kaynak scriptler: `rekaell.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`
+Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)
 
 ### Minecraft nesnelerine doğrudan erişim
 
@@ -7155,7 +7174,7 @@ function etkiyiSil(p)
 
 Her doğrudan erişimi `try/catch` içine al ve mümkünse API ile bir yedek yol yaz.
 
-İki adı birden deneme (`npcherobrinewhitegoku.js`): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
+İki adı birden deneme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): script hem sunucuda hem geliştirme ortamında çalışsın diye önce okunur ada bakar, yoksa karışık ada düşer.
 
 ```javascript
 function yolBulucu(npc)
@@ -7191,7 +7210,7 @@ Dikkat edilecekler:
 - Yansıma (`getClass()`, `getDeclaredField`) süzgeç tarafından engellenir. Alan adını bulmak için yansıma kullanan scriptler çalışmaz; adı sabit yaz.
 - Sunucu nesnesine inmek (`getMinecraftServer()`) ana iş parçacığına iş göndermek için kullanılır, bkz. Java Timer (rehberler/zamanlama/java-timer.md).
 
-Kaynak scriptler: `denemeke.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`, `sez2.js`, `NPCPolat.js`
+Kaynak scriptler: `denemeke.js`, [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md), `sez2.js`, `NPCPolat.js`
 
 ### NBT okuma ve yazma
 
@@ -7234,7 +7253,7 @@ Nereden NBT gelir:
 - Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. düşen sandık (rehberler/bloklar/dusen-sandik.md).
 - Arayüz: `ctx.getData()` bileşen değerleri, bkz. bileşenler (rehberler/arayuz/bilesenler.md).
 
-Varlığın türünü öğrenme (`npcherobrinewhitegoku.js`): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
 
 ```javascript
 function varlikTuru(e)
@@ -7281,11 +7300,10 @@ Dikkat edilecekler:
 
 - NBT'de tür önemlidir. `setInt` ile yazılan değeri `getString` ile okursan boş gelir. Elle yazılan metinde türü son ek belirler: `1b` bayt, `1s` kısa, `1L` uzun, `1.0f` ondalık, `1.0d` çift duyarlıklı.
 - `createCompoundFromJS` sayıları türüne kendisi karar vererek çevirir. Oyunun belirli bir tür beklediği alanlarda (bayt, kısa) metinden üretmek daha güvenlidir.
-
 - Olmayan alanı okumak hata vermez, türün boş değerini verir (boş metin, 0, yanlış). Varlığını `has` ile sına.
 - Elle NBT ayrıştırmanın (metni parçalayıp okuma) inceliği SNBT ayrıştırma (teknikler/snbt-ayristirma.md) sayfasında.
 
-Kaynak scriptler: `NPCPolat.js`, `yedekenvanterwhitegoku.js`, `codemanmarketyonetimpaneli.js`, `lokipaket.js`, `hologram2.js`
+Kaynak scriptler: `NPCPolat.js`, [`yedekenvanterwhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md), [`codemanmarketyonetimpaneli.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md), `lokipaket.js`, `hologram2.js`
 
 ## Konu: Büyük sistemler
 
@@ -7393,11 +7411,11 @@ Eylem işlevleri çizim yapmaz, yalnızca durumu değiştirir ve neyin yenilenme
 
 Dikkat edilecekler:
 
-- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. `codemanbilgisayar.js` kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
+- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
 - Kapanışta yarım işleri toparla (taslak kaydet, seçimleri sıfırla), bkz. bildirim ve taslak (rehberler/sistemler/bildirim-ve-taslak.md).
 - Kalıcı veriyi her işleyici çağrısında yeniden okumak pahalıysa bellekte bir kopya tut ve yalnızca değiştiğinde yaz.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `codemanmarket.js`, `athenastore.js`, `athenarpmerkezi.js`, `codemanskilltree.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `athenastore.js`, `athenarpmerkezi.js`, [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ### Eylem metinleri: girdiyi yönlendirme
 
@@ -7510,13 +7528,13 @@ Dikkat edilecekler:
 - Değer oyuncudan gelen metin olmamalı; kimlik ya da sıra numarası olsun. Metni durumdan ya da veriden kimliğiyle bul.
 - Eylem adlarını sabit bir öneke bağla ve iki modülün öneki birbirinin başlangıcı olmasın (`posta` ve `postaci` çakışır).
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `athenarpmerkezi.js`, `athenarpmerkezi2.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md), `athenarpmerkezi.js`, `athenarpmerkezi2.js`
 
 ### Bölge tablosu: tek tıklama alanıyla bütün panel
 
 Sayfa: rehberler/sistemler/bolge-tablosu.md
 
-Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. `codemanbilgisayar.js` başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
+Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
 
 Çizerken bölge kaydetme: düğme çizen yardımcı aynı anda bölgeyi de tabloya ekler.
 
@@ -7604,7 +7622,7 @@ Bu yolun bedeli:
 
 Tıklama alanının kurulumu ve veri biçimi tıklama alanı (rehberler/grafik/tiklama-alani.md) sayfasında.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md)
 
 ### Bildirim, taslak ve canlı metin
 
@@ -7658,7 +7676,7 @@ function toastPlanla(c, p, st)
 
 Bildirim türü (`iyi`, `hata`, `bilgi`) rengi belirler. Script son 8 bildirimi ayrı bir listede de tutar ve "bildirim merkezi" olarak gösterir.
 
-Daha basit paneller tek satırlık durum metni kullanır (`codemanmarket.js`): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
+Daha basit paneller tek satırlık durum metni kullanır ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
 
 Taslak: oyuncu uzun bir metin yazarken menüyü kapatırsa (yanlışlıkla ESC) emeği kaybolmamalı. Kapanış işlevi yarım metni taslak olarak kaydeder ve oyuncuya söyler.
 
@@ -7715,13 +7733,13 @@ Dikkat edilecekler:
 
 - Bildirim süresini çok kısa tutma; 4 ile 5 saniye okunabilir bir süredir (yukarıda 92 tick).
 
-Kaynak scriptler: `codemanbilgisayar.js`, `athenastore.js`, `codemanmarket.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), `athenastore.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)
 
 ### Büyük veriyi saklama
 
 Sayfa: rehberler/sistemler/buyuk-veri.md
 
-Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. `codemanbilgisayar.js` uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
+Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
 
 ```javascript
 var CHUNK = 12000;
@@ -7785,9 +7803,9 @@ function yukle(st, k, varsayilan)
 function kaydet(st, k, nesne) { setStr(st, k, JSON.stringify(nesne)); }
 ```
 
-Nerede saklanır: oyuncuya ait veri için doğal yer oyuncunun state'idir. `codemanbilgisayar.js` ve `codemandeath.js` bunun yerine sunucu state'ini kullanır ve anahtara oyuncunun adını ya da kimliğini (UUID) ekler. Notlarında neden olarak Mohist sunucuda boyut değişiminde ya da ölümde oyuncu state'inin kaybolabildiği yazıyor. Sunucu state'inin bir üstünlüğü daha var: oyuncu çevrimdışıyken de okunup yazılabilir (posta gönderme gibi).
+Nerede saklanır: oyuncuya ait veri için doğal yer oyuncunun state'idir. `codemanbilgisayar.js` ve [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) bunun yerine sunucu state'ini kullanır ve anahtara oyuncunun adını ya da kimliğini (UUID) ekler. Notlarında neden olarak Mohist sunucuda boyut değişiminde ya da ölümde oyuncu state'inin kaybolabildiği yazıyor. Sunucu state'inin bir üstünlüğü daha var: oyuncu çevrimdışıyken de okunup yazılabilir (posta gönderme gibi).
 
-`codemanskilltree.js` orta yolu seçer: veri oyuncunun state'inde durur, her değişiklikte sunucu state'ine kimlikle bir yedek yazılır ve oyuncunun state'i boş bulunursa yedekten geri yüklenir.
+[`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) orta yolu seçer: veri oyuncunun state'inde durur, her değişiklikte sunucu state'ine kimlikle bir yedek yazılır ve oyuncunun state'i boş bulunursa yedekten geri yüklenir.
 
 ```javascript
 function yedekYaz(c, p, v)
@@ -7814,7 +7832,6 @@ Adı küçük harfe çevirmek, aynı oyuncunun adı farklı yazıldığında (ko
 Sürüm geçişi: script güncellenip veri biçimi değişince eski kayıtlar bozulmamalı. İki yol birlikte kullanılır:
 
 - Eski anahtar adlarını koru. Yeni sürüm aynı adları okur.
-
 - Biçim değiştiyse yüklerken dönüştür: eksik alanlara varsayılan ver, eski alanı yenisine taşı ve bir kez yeni biçimde yaz.
 
 ```javascript
@@ -7838,7 +7855,7 @@ Dikkat edilecekler:
 - Aynı kaydı iki oyuncu aynı anda değiştirebiliyorsa (ortak pano, market stoğu) her işlemde yeniden oku, değiştir, hemen yaz. Bellekte uzun süre tutulan kopya diğerinin değişikliğini ezer.
 - Çevrimdışı oyuncuya toplu işlem (herkesi sıfırla) için sayaç kullan. `codemanskilltree.js` sunucu state'indeki sayacı bir artırır; her oyuncunun state'inde kendi sayacı durur ve girişte küçük kalmışsa kaydı sıfırlanır. Yedek de sayaç değeriyle yazılır, eski sayaçlı yedek geri yüklenmez.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `codemandeath.js`, `codemanskilltree.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ### Yetenek ağacı
 
@@ -8057,7 +8074,7 @@ Dikkat edilecekler:
 - Morph kullanan sunucuda can etkisini morph'lu oyuncuda dene. Script notuna göre Metamorph, morph değişince azami canı morph'un `Settings.HP` değerinden yeniden kurar. Script bu yüzden oyuncu morph'luyken ek canı morph'un HP değerine yazar, morph yokken değiştirici kullanır; taban ve ek değeri state'te tutar ki ikinci kez eklenmesin.
 - Açılan düğümü sesle ve kısa bir parlamayla kutla; oyuncu harcadığı puanın karşılığını o an görmeli.
 
-Kaynak scriptler: `codemanskilltree.js`
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ### Mağaza vitrini: ürün listesi, favoriler, talep
 

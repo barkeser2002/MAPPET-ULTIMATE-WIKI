@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 1/2 · [sonraki](index-2.md)
+Parça 1/3 · [sonraki](index-2.md)
 
 Bu bölüm sunucu için yazılmış 210 scriptten çıkarılan 104 tarifi konu konu toplar. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve o işin geçtiği kaynak scriptler.
 

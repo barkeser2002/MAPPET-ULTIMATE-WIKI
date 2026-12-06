@@ -175,13 +175,21 @@ Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki 
 - voidlarparcalama.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarparcalama.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarparcalama/index.md
 - voidlarspine.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/SUNUCU-SKR%C4%B0PTLER/voidlarspine.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/voidlarspine/index.md
 
-## Kök scriptler (16)
+## Kök scriptler (32)
 
 Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.
 
 - Darklord.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/Darklord.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/Darklord/index.md
 - bariskeser_skills.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/bariskeser_skills.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/bariskeser_skills/index.md
 - chroma_trail.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/chroma_trail.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md
+- codemanbilgisayar.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanbilgisayar.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md
+- codemandeath.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemandeath.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md
+- codemanemote.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanemote.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanemote/index.md
+- codemankasilma.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemankasilma.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md
+- codemanmarket.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanmarket.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md
+- codemanmarketyonetimpaneli.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanmarketyonetimpaneli.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarketyonetimpaneli/index.md
+- codemanmorph.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanmorph.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md
+- codemanskilltree.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/codemanskilltree.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md
 - dovus.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/dovus.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/index.md
 - ezoic_radyasyon.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ezoic_radyasyon.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/ezoic_radyasyon/index.md
 - fix_morphs.py: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/fix_morphs.py · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/fix_morphs/index.md
@@ -192,9 +200,17 @@ Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki 
 - kilikdegistirme.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/kilikdegistirme.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/kilikdegistirme/index.md
 - klon_siluet.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/klon_siluet.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/klon_siluet/index.md
 - npc.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/npc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npc/index.md
+- npcherobrinewhitegoku.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/npcherobrinewhitegoku.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md
+- phaseherobrinewhitegoku.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/phaseherobrinewhitegoku.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md
+- portalgunwhiteezoic.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/portalgunwhiteezoic.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/portalgunwhiteezoic/index.md
 - potion_rain.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/potion_rain.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md
 - radiation_explosion.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/radiation_explosion.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/radiation_explosion/index.md
+- sekmeasasiwhiteezoic.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/sekmeasasiwhiteezoic.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md
+- sessizbotgokuwhite.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/sessizbotgokuwhite.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sessizbotgokuwhite/index.md
 - spectator_timer.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/spectator_timer.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/spectator_timer/index.md
+- test.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/test.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md
+- yedekenvanterwhitegoku.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/yedekenvanterwhitegoku.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/yedekenvanterwhitegoku/index.md
+- zincirkanca.js: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/zincirkanca.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md
 
 ## Diğer sayfalar
 

@@ -1,6 +1,6 @@
 ﻿# Script haritası: havalinis.js … jumpscares.js
 
-[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 12/21 · [önceki](harita-11.md) · [sonraki](harita-13.md)
+[← Kaynaklar](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md) · Sayfa 12/22 · [önceki](harita-11.md) · [sonraki](harita-13.md)
 
 - `havalinis.js`: [Parçacık temelleri](../efektler/parcacik-temelleri.md), [Patlama, yıldırım ve hava](../efektler/patlama-ve-yildirim.md), [Blok okuma ve koyma](../bloklar/blok-okuma-ve-koyma.md), [Kır ve onar](../bloklar/kir-ve-onar.md), [Hasar verme ve iyileştirme](../hasar/hasar-verme.md)
 - `havaliyukselme.js`: [Kır ve onar](../bloklar/kir-ve-onar.md)

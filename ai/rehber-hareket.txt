@@ -78,8 +78,9 @@ Dikkat edilecekler:
 - Yerdeki varlığa yalnızca yatay hız verirsen sürtünme hemen yutar. Dikeye 0.2 ile 0.6 arası ekle.
 - Yukarı fırlatma `setMotion(0, 1.2, 0)` gibi tek satırdır. Havada asılı tutmak için her tick'te hızı yeniden yazman gerekir, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 - Atılmayı spam'e karşı [bekleme süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) ile sınırla.
+- Zıplamayı bakışa göre ayarlayabilirsin: [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md) `getLook().y` değerini 0 ile 1 arasına sıkıştırır; oyuncu yukarı baktıkça ileri hızı azaltıp dikey hızı artırır, yalnızca yerdeyken çalışır ve inene kadar her tick `setFallDistance(0)` çağırır.
 
-Kaynak scriptler: `atraindash.js`, `dashh.js`, `yukalani.js`, `denemeke.js`
+Kaynak scriptler: `atraindash.js`, `dashh.js`, `yukalani.js`, `denemeke.js`, [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md)
 
 ---
 
@@ -110,7 +111,7 @@ function cek(varlik, cx, cy, cz)
 
 `cekim_kuyusu.js` bunu bir merkezin 20 blok çevresindeki canlılara 4 tick'te bir uygular; merkeze 1.6 bloktan yakın olanlara her turda ezilme hasarı verir. Döngü iskeleti için bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), çevre taraması için [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
 
-Kanca (`zincirkanca.js`) bakılan oyuncuyu kullanana doğru çeker. Hedef [rayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) ile seçilir, sonra her tick şu adım çalışır:
+Kanca ([`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)) bakılan oyuncuyu kullanana doğru çeker. Hedef [rayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) ile seçilir, sonra her tick şu adım çalışır:
 
 ```javascript
 function kancaAdimi(cekilen, ceken)
@@ -164,7 +165,7 @@ Kaynak script hızın oyuncuya ulaşması için `p.getMinecraftPlayer().field_70
 
 Zinciri göstermek için iki nokta arasına birkaç tick'te bir parçacık dizilir, bkz. [parçacık çizgisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
 
-Kaynak scriptler: `cekim_kuyusu.js`, `zincirkanca.js`
+Kaynak scriptler: `cekim_kuyusu.js`, [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)
 
 ---
 
@@ -282,7 +283,7 @@ function bosMu(world, x, y, z)
 
 Boş değilse mesafeyi kısaltarak yeniden dene ya da ışınlamayı iptal et. Bakılan noktaya ışınlanırken isabet noktasını değil, bloğun önündeki boşluğu kullan, bkz. [bakılan blok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt).
 
-Kayıtlı konuma dönme (`codemandeath.js`): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
+Kayıtlı konuma dönme ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)): konumu state'e yaz, dönerken hızı ve düşme mesafesini sıfırla.
 
 ```javascript
 function kaydet(p)
@@ -322,7 +323,7 @@ Dikkat edilecekler:
 - Işınlanmayı göstermek için eski ve yeni noktada parçacık ve ses çal, bkz. [efekt rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
 - Yumuşak taşıma gerekiyorsa `varlik.moveTo("quad_out", 30, x, y, z, false)` varlığı verilen tick sayısında kaydırarak götürür.
 
-Kaynak scriptler: `arkayatp.js`, `codemandeath.js`, `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, `TP.js`
+Kaynak scriptler: `arkayatp.js`, [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, [`TP.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/TP/index.md)
 
 ---
 

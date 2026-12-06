@@ -25,7 +25,7 @@ var id = String(npc.getUniqueId());       // oluştururken sakla
 var e = c.getServer().getEntity(id);      // yüklü değilse ya da öldüyse null
 ```
 
-NPC ordusu yöneten scriptler (`npcherobrinewhitegoku.js`) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. [ordu yönetimi](../npc/ordu-yonetimi.md).
+NPC ordusu yöneten scriptler ([`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)) askerlerin kimliklerini JSON listesinde tutar ve her turda `getEntity` ile bulur; bulunamayan kimlik listeden düşer, bkz. [ordu yönetimi](../npc/ordu-yonetimi.md).
 
 Hedef seçiciyle:
 

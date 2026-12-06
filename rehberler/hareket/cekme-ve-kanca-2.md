@@ -2,7 +2,33 @@
 
 [← Hareket ve konum](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/2 · [önceki](cekme-ve-kanca.md)
+Parça 2/3 · [önceki](cekme-ve-kanca.md) · [sonraki](cekme-ve-kanca-3.md)
+
+```javascript
+function kancaAdimi(cekilen, ceken)
+{
+    var a = ceken.getPosition(), b = cekilen.getPosition();
+    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    var yatay = Math.sqrt(dx * dx + dz * dz);
+
+    if (yatay <= 1.8 && Math.abs(dy) <= 0.95)
+    {
+        cekilen.setMotion(0, 0, 0);
+        return false;                       // vardı, döngüyü bitir
+    }
+
+    // uzaktayken hızlı, yaklaşınca yavaş
+    var hiz = Math.min(0.95, Math.max(0.25, (yatay - 1.2) * 0.2));
+    var vy = Math.max(-0.35, Math.min(0.72, dy * 0.26 + 0.08));
+
+    if (cekilen.isOnGround()) vy = Math.max(0.15, vy);    // yerden kaldır, sürtünme yutmasın
+
+    cekilen.setMotion(dx / yatay * hiz, vy, dz / yatay * hiz);
+    cekilen.setFallDistance(0);
+
+    return true;
+}
+```
 
 Görüş hattı: zincirin ya da çekimin duvardan geçmemesi için iki nokta arasına blok ışını at. Bu biçim dünyadan çağrılır ve altı koordinat alır:
 
@@ -23,11 +49,3 @@ Scriptin döngüyü bitirdiği diğer durumlar iyi bir kontrol listesidir:
 - Çekilen oyuncu eğildi (kurtulma yolu olarak bırakılmış).
 - Mesafe menzili aştı ya da süre doldu (40 tick).
 - Çekilen 6 tick boyunca neredeyse hiç ilerlemedi (bir yere takıldı).
-
-Aynı hedefe iki zincir atılmasın diye hedefin kimliğiyle bir kilit anahtarı [geçici belleğe](../veri-saklama/gecici-bellek.md) yazılır.
-
-Kaynak script hızın oyuncuya ulaşması için `p.getMinecraftPlayer().field_70133_I = true` satırını da yazar (hız değişti bayrağı). Bu wiki'deki Mappet sürümünde oyuncuya `setMotion` zaten hız paketi yollar; oyuncu olmayan varlıklarda aynı etkiyi `addMotion` verir. Alan adlarıyla uğraşmak gerekirse bkz. [Java sınıfları](../java/java-type.md).
-
-Zinciri göstermek için iki nokta arasına birkaç tick'te bir parçacık dizilir, bkz. [parçacık çizgisi](../efektler/parcacik-cizgisi.md).
-
-Kaynak scriptler: `cekim_kuyusu.js`, `zincirkanca.js`

@@ -257,7 +257,7 @@ function main(c)
 ```
 
 - `getNumber` kayıt yoksa 0 döner; ilk kullanımda `gecen` çok büyük çıkar ve güç çalışır. Ayrıca `has` kontrolü gerekmez.
-- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı (`codemankasilma.js`) gibi uzun süreler için doğru seçim.
+- `Date.now()` gerçek saattir; sunucu kapalıyken de ilerler. Günlük ödül, 5 dakikalık kaynak dağıtımı ([`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md)) gibi uzun süreler için doğru seçim.
 - Oyun içi süre istiyorsan `p.getWorld().getTotalTime()` kullan (tick sayar, sunucu duraklayınca durur).
 
 Zamanla azalan değer için sayaç döngüsü kurmaya gerek yok; geçen süreden hesapla. `darbeemilimi.js` biriken enerjiyi her 60 saniyede yüzde 10 sızdırır ama bunu yalnızca enerji kullanılacağı an hesaplar:
@@ -277,9 +277,27 @@ p.setCooldown(p.getMainItem(), 60);   // eşya ikonunda 3 saniyelik gri örtü
 
 Bu yalnızca görseldir ve eşya türüne uygulanır; asıl kontrolü yine state ile yap.
 
+Kalıcı olması gerekmeyen kısa beklemeyi state yerine geçici bellekte tutabilirsin. [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md) ve [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md) gücün yeniden hazır olacağı zamanı yazar:
+
+```javascript
+var anahtar = "guc.hazir." + p.getUniqueId();
+var kalan = Number(mappet.get(anahtar)) - Date.now();
+
+if (kalan > 0)
+{
+    p.sendActionBar("§7Hazır değil: §f" + Math.ceil(kalan / 1000) + " sn");
+
+    return;
+}
+
+mappet.set(anahtar, Date.now() + 5000);
+```
+
+Kayıt yokken `Number(null)` 0 verir ve güç çalışır. Bellek sunucu kapanınca silinir, yani bekleme de sıfırlanır; state'e yazılmadığı için `state_changed` tetiklenmez, bkz. [geçici bellek](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
 Kısa süreli tekrar kilidi (bir vuruş bir kez saysın) için tick sayacı yeter: `denemeke.js` döngüde `bekleme` sayısını 6'dan geriye sayar ve sıfır olmadan yeni vuruşu algılamaz.
 
-Kaynak scriptler: `atraindash.js`, `amasyalielleme.js`, `darbeemilimi.js`, `codemankasilma.js`, `KaranlikKollar.js`
+Kaynak scriptler: `atraindash.js`, `amasyalielleme.js`, `darbeemilimi.js`, [`codemankasilma.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemankasilma/index.md), `KaranlikKollar.js`, [`sekmeasasiwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/sekmeasasiwhiteezoic/index.md), [`zincirkanca.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/zincirkanca/index.md)
 
 ---
 
@@ -349,15 +367,15 @@ o.setGameMode(3);
 o.setGameMode(Math.floor(st.getNumber("gm_onceki")));
 ```
 
-`lsloospine.js` ve `spectator-auto20s.js` hedefi süreyle izleyici moduna alıp eski moduna döndürür.
+`lsloospine.js` ve [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md) hedefi süreyle izleyici moduna alıp eski moduna döndürür.
 
 Köşe durumları:
 
-- Oyuncu süre dolmadan çıkarsa geri alma ona uygulanmaz. `player_login` tetikleyicisinde işareti kontrol edip temizle (`codemandeath.js` hapis süresini girişte sürdürür).
+- Oyuncu süre dolmadan çıkarsa geri alma ona uygulanmaz. `player_login` tetikleyicisinde işareti kontrol edip temizle ([`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) hapis süresini girişte sürdürür).
 - Aynı güç süre dolmadan ikinci kez kullanılırsa iki bitiş zamanlanır ve ilki etkiyi erken kaldırır. Bitiş zamanını state'e yaz ve `coz` içinde "süre gerçekten doldu mu" diye bak, ya da jeton (bu dosyada) kullan.
 - Sunucu yeniden başlarsa zamanlanmış çağrılar kaybolur. Kalıcı etkiler (kilit, oyun modu) için sunucu açılışında çalışan bir temizlik scripti bulundur.
 
-Kaynak scriptler: `sylox.js`, `lsloospine.js`, `spectator-auto20s.js`, `GravitonCrush.js`, `thevoidalan.js`
+Kaynak scriptler: `sylox.js`, `lsloospine.js`, [`spectator-auto20s.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md), `GravitonCrush.js`, `thevoidalan.js`
 
 ---
 
@@ -416,9 +434,9 @@ Ayrıntılar:
 
 - Eşik döngü aralığının iki katı: bir turluk gecikme yanlış alarm vermesin.
 
-Aynı fikrin başka kullanımı: `rekaell.js` blok izi döngüsünün yaşayıp yaşamadığını `isLoopAlive` ile denetler ve ölmüşse yeniden kurar.
+Aynı fikrin başka kullanımı: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md) blok izi döngüsünün yaşayıp yaşamadığını `isLoopAlive` ile denetler ve ölmüşse yeniden kurar.
 
-Kaynak scriptler: `Tetris.js`, `atari.js`, `arcade.js`, `rekaell.js`, `zamantasi.js`
+Kaynak scriptler: `Tetris.js`, `atari.js`, `arcade.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), `zamantasi.js`
 
 ---
 

@@ -41,7 +41,7 @@ if (sahipler.get("0:10:64:-5") != null) { /* dolu */ }
 sahipler.remove("0:10:64:-5");
 ```
 
-`rekaell.js` hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
+[`rekaell.js`](../../root-scripts/chroma_trail/index.md) hangi bloğun hangi oyuncunun izine ait olduğunu böyle tutar: binlerce kayıt olabilir ve her tick birkaçı eklenip silinir; JSON'a çevirmek çok pahalı olurdu.
 
 Neden JavaScript nesnesi değil: `mappet.set` ile saklanan düz JavaScript nesnesi (`{}`) başka bir scriptten okunduğunda beklenmedik davranabilir, çünkü her script kendi ortamında çalışır. Java nesneleri ortamdan bağımsızdır. Aynı script içinde kalıyorsa ve script tekil ayarlıysa en üstte tanımlı bir JavaScript nesnesi de iş görür, bkz. [geçici bellek](../veri-saklama/gecici-bellek.md).
 

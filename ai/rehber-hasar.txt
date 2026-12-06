@@ -172,7 +172,7 @@ Dikkat edilecekler:
 - Süresiz dokunulmazlık yerine süreli ver ve bitişini state'te tut, bkz. [süreli etki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 - Blok kırılmasını engellemek aynı kalıptır: `block_break` tetikleyicisi ve `c.cancel()`, bkz. [geçici blok izi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
 
-Kaynak scriptler: `darbeemilimi.js`, `rekaell.js`
+Kaynak scriptler: `darbeemilimi.js`, [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md)
 
 ---
 
@@ -385,7 +385,7 @@ function canlaninca(c)
 }
 ```
 
-`codemandeath.js` ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
+[`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) ölen oyuncuyu bir süre "hapse" alır: öldüğü yerin 1000 blok üstünde, kör halde bekletir; süre dolunca geri bırakır. İlk ölüm 1 dakika, her ölüm 1 dakika fazlası, en çok 10 dakika. İşlevleri şu tetikleyicilere bağlanır:
 
 - `main`, `player_death`: süreyi hesaplar, dönüş noktasını kaydeder, hapsi başlatır.
 - `cikis`, `player_logout`: kalan süreyi kaydeder.
@@ -459,4 +459,4 @@ Dikkat edilecekler:
 - Hapis sırasında oyuncunun konumunu sabit tutmak için bkz. [dondurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt); körlük için [iksir etkileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt).
 - Ölümde eşyaları korumak için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
 
-Kaynak scriptler: `codemandeath.js`
+Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)

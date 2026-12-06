@@ -30,4 +30,4 @@ Dikkat edilecekler:
 - Aynı eşya nesnesini iki oyuncuya verme; ikincisine `esya.copy()` ver.
 - Ad içindeki renk kodları (`§6`) karşılaştırmayı bozar. Eşyayı adıyla tanıyacaksan renk kodlarını temizle: `ad.replace(/§./g, "")`.
 
-Kaynak scriptler: `deneme.js`, `DwayneItem.js`, `codemanmarket.js`, `itemcal.js`
+Kaynak scriptler: `deneme.js`, `DwayneItem.js`, [`codemanmarket.js`](../../root-scripts/codemanmarket/index.md), `itemcal.js`

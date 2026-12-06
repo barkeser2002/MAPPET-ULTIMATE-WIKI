@@ -118,11 +118,11 @@ Eylem işlevleri çizim yapmaz, yalnızca durumu değiştirir ve neyin yenilenme
 
 Dikkat edilecekler:
 
-- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. `codemanbilgisayar.js` kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+- Bu boyuttaki scriptte "tekil" ayarını aç; yoksa her tıklamada bütün dosya yeniden derlenir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) kurulum notunda bunu en büyük hız kazancı olarak belirtir, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 - Kapanışta yarım işleri toparla (taslak kaydet, seçimleri sıfırla), bkz. bildirim ve taslak (bu dosyada).
 - Kalıcı veriyi her işleyici çağrısında yeniden okumak pahalıysa bellekte bir kopya tut ve yalnızca değiştiğinde yaz.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `codemanmarket.js`, `athenastore.js`, `athenarpmerkezi.js`, `codemanskilltree.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `athenastore.js`, `athenarpmerkezi.js`, [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ---
 
@@ -237,7 +237,7 @@ Dikkat edilecekler:
 - Değer oyuncudan gelen metin olmamalı; kimlik ya da sıra numarası olsun. Metni durumdan ya da veriden kimliğiyle bul.
 - Eylem adlarını sabit bir öneke bağla ve iki modülün öneki birbirinin başlangıcı olmasın (`posta` ve `postaci` çakışır).
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `athenarpmerkezi.js`, `athenarpmerkezi2.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md), `athenarpmerkezi.js`, `athenarpmerkezi2.js`
 
 ---
 
@@ -245,7 +245,7 @@ Kaynak scriptler: `codemanbilgisayar.js`, `test.js`, `athenarpmerkezi.js`, `athe
 
 Sayfa: rehberler/sistemler/bolge-tablosu.md
 
-Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. `codemanbilgisayar.js` başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
+Yüzlerce düğmeyi ayrı bileşen olarak kurmak hem yavaştır hem de her yeniden çizimde hepsinin güncellenmesini gerektirir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) başka bir yol izler: bütün panel grafik katmanlarına çizilir, üstünde tek bir tıklama alanı durur ve hangi dikdörtgenin hangi eylem olduğu ayrı bir tabloda tutulur.
 
 Çizerken bölge kaydetme: düğme çizen yardımcı aynı anda bölgeyi de tabloya ekler.
 
@@ -333,7 +333,7 @@ Bu yolun bedeli:
 
 Tıklama alanının kurulumu ve veri biçimi [tıklama alanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt) sayfasında.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md)
 
 ---
 
@@ -389,7 +389,7 @@ function toastPlanla(c, p, st)
 
 Bildirim türü (`iyi`, `hata`, `bilgi`) rengi belirler. Script son 8 bildirimi ayrı bir listede de tutar ve "bildirim merkezi" olarak gösterir.
 
-Daha basit paneller tek satırlık durum metni kullanır (`codemanmarket.js`): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
+Daha basit paneller tek satırlık durum metni kullanır ([`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)): her işlem bir metin döndürür, metin oyuncuya özel bir tabloda tutulur ve panelin altında gösterilir. Kaybolması gerekmez; bir sonraki işlem üstüne yazar.
 
 Taslak: oyuncu uzun bir metin yazarken menüyü kapatırsa (yanlışlıkla ESC) emeği kaybolmamalı. Kapanış işlevi yarım metni taslak olarak kaydeder ve oyuncuya söyler.
 
@@ -446,7 +446,7 @@ Dikkat edilecekler:
 
 - Bildirim süresini çok kısa tutma; 4 ile 5 saniye okunabilir bir süredir (yukarıda 92 tick).
 
-Kaynak scriptler: `codemanbilgisayar.js`, `athenastore.js`, `codemanmarket.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), `athenastore.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)
 
 ---
 
@@ -454,7 +454,7 @@ Kaynak scriptler: `codemanbilgisayar.js`, `athenastore.js`, `codemanmarket.js`
 
 Sayfa: rehberler/sistemler/buyuk-veri.md
 
-Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. `codemanbilgisayar.js` uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
+Posta kutusu, dosyalar, çizimler gibi veriler tek bir state değerine sığmayacak kadar büyüyebilir. [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md) uzun metni sabit boyutlu parçalara böler ve parça sayısını ayrı bir anahtarda tutar.
 
 ```javascript
 var CHUNK = 12000;
@@ -518,9 +518,9 @@ function yukle(st, k, varsayilan)
 function kaydet(st, k, nesne) { setStr(st, k, JSON.stringify(nesne)); }
 ```
 
-Nerede saklanır: oyuncuya ait veri için doğal yer oyuncunun state'idir. `codemanbilgisayar.js` ve `codemandeath.js` bunun yerine sunucu state'ini kullanır ve anahtara oyuncunun adını ya da kimliğini (UUID) ekler. Notlarında neden olarak Mohist sunucuda boyut değişiminde ya da ölümde oyuncu state'inin kaybolabildiği yazıyor. Sunucu state'inin bir üstünlüğü daha var: oyuncu çevrimdışıyken de okunup yazılabilir (posta gönderme gibi).
+Nerede saklanır: oyuncuya ait veri için doğal yer oyuncunun state'idir. `codemanbilgisayar.js` ve [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md) bunun yerine sunucu state'ini kullanır ve anahtara oyuncunun adını ya da kimliğini (UUID) ekler. Notlarında neden olarak Mohist sunucuda boyut değişiminde ya da ölümde oyuncu state'inin kaybolabildiği yazıyor. Sunucu state'inin bir üstünlüğü daha var: oyuncu çevrimdışıyken de okunup yazılabilir (posta gönderme gibi).
 
-`codemanskilltree.js` orta yolu seçer: veri oyuncunun state'inde durur, her değişiklikte sunucu state'ine kimlikle bir yedek yazılır ve oyuncunun state'i boş bulunursa yedekten geri yüklenir.
+[`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) orta yolu seçer: veri oyuncunun state'inde durur, her değişiklikte sunucu state'ine kimlikle bir yedek yazılır ve oyuncunun state'i boş bulunursa yedekten geri yüklenir.
 
 ```javascript
 function yedekYaz(c, p, v)
@@ -547,7 +547,6 @@ Adı küçük harfe çevirmek, aynı oyuncunun adı farklı yazıldığında (ko
 Sürüm geçişi: script güncellenip veri biçimi değişince eski kayıtlar bozulmamalı. İki yol birlikte kullanılır:
 
 - Eski anahtar adlarını koru. Yeni sürüm aynı adları okur.
-
 - Biçim değiştiyse yüklerken dönüştür: eksik alanlara varsayılan ver, eski alanı yenisine taşı ve bir kez yeni biçimde yaz.
 
 ```javascript
@@ -571,7 +570,7 @@ Dikkat edilecekler:
 - Aynı kaydı iki oyuncu aynı anda değiştirebiliyorsa (ortak pano, market stoğu) her işlemde yeniden oku, değiştir, hemen yaz. Bellekte uzun süre tutulan kopya diğerinin değişikliğini ezer.
 - Çevrimdışı oyuncuya toplu işlem (herkesi sıfırla) için sayaç kullan. `codemanskilltree.js` sunucu state'indeki sayacı bir artırır; her oyuncunun state'inde kendi sayacı durur ve girişte küçük kalmışsa kaydı sıfırlanır. Yedek de sayaç değeriyle yazılır, eski sayaçlı yedek geri yüklenmez.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `codemandeath.js`, `codemanskilltree.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ---
 
@@ -792,7 +791,7 @@ Dikkat edilecekler:
 - Morph kullanan sunucuda can etkisini morph'lu oyuncuda dene. Script notuna göre Metamorph, morph değişince azami canı morph'un `Settings.HP` değerinden yeniden kurar. Script bu yüzden oyuncu morph'luyken ek canı morph'un HP değerine yazar, morph yokken değiştirici kullanır; taban ve ek değeri state'te tutar ki ikinci kez eklenmesin.
 - Açılan düğümü sesle ve kısa bir parlamayla kutla; oyuncu harcadığı puanın karşılığını o an görmeli.
 
-Kaynak scriptler: `codemanskilltree.js`
+Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
 ---
 

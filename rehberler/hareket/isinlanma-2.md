@@ -42,4 +42,4 @@ Dikkat edilecekler:
 - Işınlanmayı göstermek için eski ve yeni noktada parçacık ve ses çal, bkz. [efekt rehberleri](../efektler/index.md).
 - Yumuşak taşıma gerekiyorsa `varlik.moveTo("quad_out", 30, x, y, z, false)` varlığı verilen tick sayısında kaydırarak götürür.
 
-Kaynak scriptler: `arkayatp.js`, `codemandeath.js`, `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, `TP.js`
+Kaynak scriptler: `arkayatp.js`, [`codemandeath.js`](../../root-scripts/codemandeath/index.md), `KaranlikPortalPolat.js`, `PortalOlusturPolat.js`, [`TP.js`](../../scripts/TP/index.md)

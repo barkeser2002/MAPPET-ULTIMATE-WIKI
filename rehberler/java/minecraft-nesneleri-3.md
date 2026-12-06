@@ -7,4 +7,4 @@ Parça 3/3 · [önceki](minecraft-nesneleri-2.md)
 - Yansıma (`getClass()`, `getDeclaredField`) süzgeç tarafından engellenir. Alan adını bulmak için yansıma kullanan scriptler çalışmaz; adı sabit yaz.
 - Sunucu nesnesine inmek (`getMinecraftServer()`) ana iş parçacığına iş göndermek için kullanılır, bkz. [Java Timer](../zamanlama/java-timer.md).
 
-Kaynak scriptler: `denemeke.js`, `zincirkanca.js`, `npcherobrinewhitegoku.js`, `sez2.js`, `NPCPolat.js`
+Kaynak scriptler: `denemeke.js`, [`zincirkanca.js`](../../root-scripts/zincirkanca/index.md), [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md), `sez2.js`, `NPCPolat.js`

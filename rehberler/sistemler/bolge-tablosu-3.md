@@ -14,4 +14,4 @@ Bu yolun bedeli:
 
 Tıklama alanının kurulumu ve veri biçimi [tıklama alanı](../grafik/tiklama-alani.md) sayfasında.
 
-Kaynak scriptler: `codemanbilgisayar.js`, `test.js`
+Kaynak scriptler: [`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md), [`test.js`](../../root-scripts/test/index.md)

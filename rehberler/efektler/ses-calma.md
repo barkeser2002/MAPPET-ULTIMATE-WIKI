@@ -19,9 +19,9 @@ p.playStaticSound("minecraft:block.note.pling", 0.6, 1.6);
 
 Son iki sayı ses düzeyi ve perdedir. Düzey 1'in üstü sesi yükseltmez, duyulma mesafesini artırır. Perde 0.5 ile 2 arasıdır: düşük perde kalın ve yavaş, yüksek perde ince ve hızlı.
 
-Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. `rekaell.js` açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
+Aynı sesi farklı perdeyle çalmak ucuz bir çeşitlilik sağlar. [`rekaell.js`](../../root-scripts/chroma_trail/index.md) açarken `1.6`, kapatırken `0.7` perdeyle aynı notayı çalar; oyuncu ekrana bakmadan durumu anlar.
 
-Arayüz sesleri için sarmalayıcı (`codemanbilgisayar.js`):
+Arayüz sesleri için sarmalayıcı ([`codemanbilgisayar.js`](../../root-scripts/codemanbilgisayar/index.md)):
 
 ```javascript
 function ses(p, id, duzey, perde)
@@ -36,7 +36,7 @@ function ses(p, id, duzey, perde)
 ses(p, "minecraft:ui.button.click");
 ```
 
-Sürekli ortam sesi ve durdurma (`codemanskilltree.js`): menü açılınca ses başlar, kapanınca durdurulur.
+Sürekli ortam sesi ve durdurma ([`codemanskilltree.js`](../../root-scripts/codemanskilltree/index.md)): menü açılınca ses başlar, kapanınca durdurulur.
 
 ```javascript
 var ORTAM = "minecraft:block.portal.ambient", KATEGORI = "ambient";
@@ -44,7 +44,3 @@ var ORTAM = "minecraft:block.portal.ambient", KATEGORI = "ambient";
 function ortamBaslat(p) { p.playStaticSound(ORTAM, KATEGORI, 0.5, 1.0); }
 function ortamDurdur(p) { try { p.stopSound(ORTAM, KATEGORI); } catch (e) {} }
 ```
-
-Kategori verilen biçimde çalıp aynı kategoriyle durdur; kategori tutmazsa ses kesilmez. Kategoriler oyunun ses ayarlarındaki başlıklardır: `master`, `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`.
-
-Dikkat edilecekler:
