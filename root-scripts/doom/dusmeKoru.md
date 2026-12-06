@@ -1,4 +1,4 @@
-﻿# doom.js — dusmeKoru() (satır 1711)
+﻿# doom.js — dusmeKoru() (satır 1737)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

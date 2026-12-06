@@ -1,4 +1,4 @@
-﻿# doom.js — calis() (satır 912)
+﻿# doom.js — calis() (satır 929)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

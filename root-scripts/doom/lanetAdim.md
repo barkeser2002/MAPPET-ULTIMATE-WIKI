@@ -1,4 +1,4 @@
-﻿# doom.js — lanetAdim() (satır 2990)
+﻿# doom.js — lanetAdim() (satır 3016)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

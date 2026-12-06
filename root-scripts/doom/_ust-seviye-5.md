@@ -5,6 +5,17 @@
 Parça 5/9 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
 
 ```javascript
+                      "minecraft:command_block", "minecraft:structure_block"],
+    // --- CURSE ---
+    lanetYaricap:    5,
+    lanetSure:       160,        // tick
+    lanetHasar:      2,          // her 10 tick'te
+    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
+    // --- JUDGMENT ---
+    ultiHasar:       80,
+    ultiAlan:        7,          // patlama yaricapi
+    ultiAlanHasar:   14
+};
 // fn: yetenegi calistiran fonksiyonun adi | harf: HUD'da gorunecek tus etiketi (bos = gosterme)
 // tur: "T" Tech, "M" Magic, "TM" ikisi | bedel: kullanirken dusen enerji | bekleme: tick
 // surekli: ilk cagri baslatir, ikinci cagri (ya da tusu birakmak) bitirir | acKapa: bir cagri acar, bir cagri kapatir
@@ -19,7 +30,4 @@ var YET = [
       bilgi: "Enerji kalkani: %80 az hasar, yaklasani iter. Tech bitince kirilir." },
     { id: "bot",    fn: "doombot",    harf: "", ad: "Doombot",     kisa: "Doombot",  tur: "T",  bedel: 30, bekleme: 300,
       bilgi: "Seri numarali kopyalarin 90 saniye boyunca senin icin savasir. Geri cagirma: botGeri." },
-    { id: "tk",     fn: "telekinezi", harf: "", ad: "Telekinesis", kisa: "Telekin.", tur: "M",  bedel: 6,  bekleme: 10, acKapa: true,
-      bilgi: "Baktigin varliklari imlecine hapseder. Fare tekerlegi: yaklastir / uzaklastir. Firlatma: firlat." },
-    { id: "portal", fn: "portal",     harf: "", ad: "Portal",      kisa: "Portal",   tur: "M",  bedel: 10, bekleme: 6,
 ```

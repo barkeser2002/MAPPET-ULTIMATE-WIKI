@@ -5,6 +5,15 @@
 Parça 4/9 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
 
 ```javascript
+    blastHasar:      [8, 26],    // en az, en cok (sarja gore)
+    blastYaricap:    [2.5, 5.0],
+    blastHiz:        1.5,        // blok / tick
+    blastBlokKir:    false,      // true: gercek patlama, bloklari kirar
+    // --- FORCE FIELD ---
+    kalkanBedel:     6.0,        // saniyede Tech
+    kalkanYaricap:   2.2,
+    kalkanItme:      0.9,
+    kalkanKirilma:   100,        // Tech bitince kac tick kullanilamaz
     // --- TELEKINESIS ---
     tkBedel:         2.5,        // saniyede Magic
     tkEnCok:         8,          // ayni anda en cok kac varlik
@@ -33,15 +42,4 @@ Parça 4/9 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
     isinOnarSn:      12,         // kirilan bloklar kac saniye sonra geri gelir (0 = kalici)
     isinKirma:       ["minecraft:bedrock", "minecraft:obsidian", "minecraft:barrier",
                       "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:portal",
-                      "minecraft:command_block", "minecraft:structure_block"],
-    // --- CURSE ---
-    lanetYaricap:    5,
-    lanetSure:       160,        // tick
-    lanetHasar:      2,          // her 10 tick'te
-    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
-    // --- JUDGMENT ---
-    ultiHasar:       80,
-    ultiAlan:        7,          // patlama yaricapi
-    ultiAlanHasar:   14
-};
 ```

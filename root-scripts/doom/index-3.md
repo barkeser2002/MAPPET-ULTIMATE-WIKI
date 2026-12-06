@@ -2,6 +2,7 @@
 
 [← index](index.md) · [← Master](../../wiki.md)
 
+- [gorusVar()](gorusVar.md)
 - [nisanYon()](nisanYon.md)
 - [simsek()](simsek.md)
 - [yawAl()](yawAl.md)

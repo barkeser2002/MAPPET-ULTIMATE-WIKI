@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 112 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 11 kopya kâğıdı, 16 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 112 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 11 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -95,7 +95,7 @@ Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir i�
 
 ## Teknikler
 
-- [Teknikler ve kalıplar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt): 16 not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
+- [Teknikler ve kalıplar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt): 17 not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
 
 ## API
 

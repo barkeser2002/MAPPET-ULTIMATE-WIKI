@@ -1,4 +1,4 @@
-﻿# doom.js — yIsin() (satır 3035)
+﻿# doom.js — yIsin() (satır 3061)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

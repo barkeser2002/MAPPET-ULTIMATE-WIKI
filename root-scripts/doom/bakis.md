@@ -1,4 +1,4 @@
-﻿# doom.js — bakis() (satır 241)
+﻿# doom.js — bakis() (satır 245)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

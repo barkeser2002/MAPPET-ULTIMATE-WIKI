@@ -1,4 +1,4 @@
-﻿# doom.js — botSupur() (satır 2542)
+﻿# doom.js — botSupur() (satır 2568)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

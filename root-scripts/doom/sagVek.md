@@ -1,4 +1,4 @@
-﻿# doom.js — sagVek() (satır 253)
+﻿# doom.js — sagVek() (satır 257)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

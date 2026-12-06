@@ -1,4 +1,4 @@
-﻿# doom.js — yPortal() (satır 2682)
+﻿# doom.js — yPortal() (satır 2708)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

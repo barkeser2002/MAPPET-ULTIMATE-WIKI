@@ -25,6 +25,7 @@
 - [hudGuncelle()](hudGuncelle.md)
 - [baslat()](baslat.md)
 - [durdur()](durdur.md)
+- [tusBypass()](tusBypass.md)
 - [herSeyiBirak()](herSeyiBirak.md)
 - [cekirdek()](cekirdek.md)
 - [calis()](calis.md)
@@ -75,6 +76,5 @@
 - [listede()](listede.md)
 - [enYakin()](enYakin.md)
 - [it()](it.md)
-- [gorusVar()](gorusVar.md)
 
 [sonraki → index-3](index-3.md)

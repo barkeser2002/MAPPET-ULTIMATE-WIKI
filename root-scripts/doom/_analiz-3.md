@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 3/5 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
+Parça 3/6 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
 
 HUD'da ve panelde tuş harfi görünsün istenirse `YET` tablosundaki `harf` alanına bağlanan tuş yazılır. Boş bırakılırsa yalnızca yetenek adı görünür.
 
@@ -13,6 +13,7 @@ Hepsi üst seviyedeki `CFG` nesnesindedir ([üst seviye](_ust-seviye.md)).
 - `techMax`, `magicMax`, `techYenile`, `magicYenile`, `yenileBekleme`: havuz boyutu, saniyedeki yenilenme ve harcamadan sonra yenilenmenin başlaması için geçen tick.
 - `hudSahne`, `hudIndex`, `hudGenislik`, `hudAralik`, `hudZemin`: HUD sahnesi ve görünümü. `hudSahne` boşsa HUD sahnesi kullanılmaz.
 - `partikul`, `ses`, `oyuncuyaHasar`, `seriVurus`, `menzil`: genel davranış.
+- `tusBypass`: mod açıkken tetikleyici tuşlarının Minecraft işlevini kapatır (yeni Mappet ister, aşağıya bak).
 - `ucusHiz`, `ucusBedel`: üç hız kademesi ve saniyelik Tech bedeli.
 - `isinBlokKir`, `isinOnarSn`, `isinKirma`: Death Ray'in blok kırması, kırılan blokların geri gelme süresi ve kırılmayan bloklar.
 - `botSablon`, `botSayi`, `botSure`, `botCan`, `botHasar`: Doombot.

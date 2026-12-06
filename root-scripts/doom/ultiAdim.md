@@ -1,4 +1,4 @@
-﻿# doom.js — ultiAdim() (satır 3250)
+﻿# doom.js — ultiAdim() (satır 3276)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

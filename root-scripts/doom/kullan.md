@@ -1,4 +1,4 @@
-﻿# doom.js — kullan() (satır 1054)
+﻿# doom.js — kullan() (satır 1071)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

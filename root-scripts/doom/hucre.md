@@ -1,4 +1,4 @@
-﻿# doom.js — hucre() (satır 636)
+﻿# doom.js — hucre() (satır 640)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — panelKatman() (satır 3376)
+﻿# doom.js — panelKatman() (satır 3402)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

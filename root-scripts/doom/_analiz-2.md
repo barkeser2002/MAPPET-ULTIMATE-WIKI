@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 2/5 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
+Parça 2/6 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
 
 - [modAc()](modAc.md) yalnızca açar, [modKapat()](modKapat.md) yalnızca kapatır.
 - [panel()](panel.md): ayar paneli.

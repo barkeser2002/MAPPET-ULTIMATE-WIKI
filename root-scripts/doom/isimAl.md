@@ -1,4 +1,4 @@
-﻿# doom.js — isimAl() (satır 278)
+﻿# doom.js — isimAl() (satır 282)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

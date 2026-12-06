@@ -38,6 +38,9 @@
 //  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
 //
 //  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
+//  Not: Mappet'te setHotkeyOverride varsa (tus bypass), mod acikken sunucu ayarlarindaki tus tetikleyicilerinin
+//       tuslari yalnizca tetikleyiciye gider: E envanteri acmaz, Q esya atmaz. Listedeki BUTUN tuslar bastirilir.
+//       Eski Mappet'te bu adim sessizce atlanir. Istemiyorsan CFG.tusBypass = false yap.
 //  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
 //       istemiyorsan CFG.isinBlokKir = false yap.
 // ============================================================================
@@ -70,6 +73,7 @@ var CFG = {
     oyuncuyaHasar:   true,       // false: yetenekler oyunculara hasar vermez
     seriVurus:       true,       // seri yeteneklerde (bolt, isin, lanet) vanilla'nin yarim saniyelik hasar bagisikligini sifirla
     menzil:          40,         // isin, mermi ve bakis hedefi icin en uzak mesafe
+    tusBypass:       true,       // mod acikken tetikleyici tuslari yalnizca yeteneklere gitsin (Mappet setHotkeyOverride ister)
 
     // --- UCUS ---
     ucusHiz:         [0.05, 0.11, 0.2],   // kademe 0, 1, 2 ucus hizi (0.05 = normal)
@@ -788,6 +792,7 @@ function baslat(c, p)
     try { ucusArtigi(c, p); } catch (e2) {}
 
     botSupur(p, r);
+    tusBypass(p, true);
     hudAc(p, r);
     cekirdek(c, p, r.id, r.jeton);
 
@@ -806,7 +811,18 @@ function durdur(c, p, r)
 
     try { p.getStates().setNumber("doom_acik", 0); } catch (err) {}
 
+    tusBypass(p, false);
     hudKapat(p, r);
+}
+
+// Mappet'in tus bypass'i: acikken sunucu ayarlarindaki tus tetikleyicilerinin tuslari
+// yalnizca tetikleyiciye gider (envanter, esya atma vb. calismaz). Eski Mappet'te metot yoktur, sessizce gecilir.
+// Kapatma cagrisi CFG.tusBypass false olsa da gider: ayar sonradan kapatilirsa acik kalan bypass temizlenir.
+function tusBypass(p, acik)
+{
+    if (!CFG.tusBypass && acik) return;
+
+    try { p.setHotkeyOverride(acik); } catch (err) {}
 }
 
 // Surmekte olan her seyi keser. tam = true ise portal, lanet ve botlar da gider.
@@ -867,6 +883,7 @@ function cekirdek(c, p, id, jeton)
         {
             herSeyiBirak(p, r, true);
             r.jeton = 0;
+            tusBypass(p, false);
             hudKapat(p, r);
 
             return;
@@ -1205,12 +1222,21 @@ function giris(c)
     {
         ucusArtigi(c, p);
 
-        if (!modAcik(p) || !yetkili(p)) return;
+        if (!modAcik(p) || !yetkili(p))
+        {
+            tusBypass(p, false);
+
+            return;
+        }
 
         var r = rtAl(p);
 
         if (!donguCanli(r)) baslat(c, p);
-        else hudAc(p, r);
+        else
+        {
+            tusBypass(p, true);
+            hudAc(p, r);
+        }
     }
     catch (err) { hataYaz("giris", err); }
 }

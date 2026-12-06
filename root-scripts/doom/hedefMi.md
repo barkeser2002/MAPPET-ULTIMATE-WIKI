@@ -1,4 +1,4 @@
-﻿# doom.js — hedefMi() (satır 1289)
+﻿# doom.js — hedefMi() (satır 1315)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

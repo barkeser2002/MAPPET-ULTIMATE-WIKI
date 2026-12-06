@@ -1,4 +1,4 @@
-﻿# doom.js — botGeriCagir() (satır 2460)
+﻿# doom.js — botGeriCagir() (satır 2486)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

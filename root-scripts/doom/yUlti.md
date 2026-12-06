@@ -1,4 +1,4 @@
-﻿# doom.js — yUlti() (satır 3186)
+﻿# doom.js — yUlti() (satır 3212)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

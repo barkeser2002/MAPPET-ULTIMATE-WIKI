@@ -1,4 +1,4 @@
-﻿# doom.js — iksir() (satır 1532)
+﻿# doom.js — iksir() (satır 1558)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

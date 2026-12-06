@@ -13,7 +13,7 @@ Mappet API: `getLogger`, `getParticleType`, `spawnParticles`, `playSound`, `getS
 Rehberler: ilgili tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
 
 ## Parçalar
-- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (5 parça)
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (6 parça)
 - [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (9 parça)
 - [sayi()](sayi.md)
 - [sinirla()](sinirla.md)

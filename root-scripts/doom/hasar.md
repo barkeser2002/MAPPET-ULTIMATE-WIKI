@@ -1,4 +1,4 @@
-﻿# doom.js — hasar() (satır 1219)
+﻿# doom.js — hasar() (satır 1245)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
