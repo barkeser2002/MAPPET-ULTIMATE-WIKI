@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.tx
 İstediğim: sağ tıklayınca baktığım oyuncuyu 5 saniye donduran bir eşya scripti.
 ```
 
-Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indirip sohbete yükle. Kopyalama düğmeli web sayfası: <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/>
+Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indirip sohbete yükle. Depo ayarlarında GitHub Pages açıkken aynı giriş, kopyalama düğmeli bir web sayfası olarak <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/> adresinde de yayınlanır.
 
 | Dosya | Ne işe yarar |
 |---|---|
