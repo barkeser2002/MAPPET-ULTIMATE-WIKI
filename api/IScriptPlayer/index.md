@@ -38,6 +38,7 @@ This interface represents a player entity.
 - [`resetCooldown`](resetCooldown.md)
 - [`resetFlySpeed`](resetFlySpeed.md)
 - [`resetWalkSpeed`](resetWalkSpeed.md)
+- [`send`](send.md)
 - [`sendActionBar`](sendActionBar.md)
 - [`sendRaw`](sendRaw.md)
 - [`sendSubtitle`](sendSubtitle.md)

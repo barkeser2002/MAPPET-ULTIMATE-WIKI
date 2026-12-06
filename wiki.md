@@ -3,6 +3,7 @@
 Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `api/<Sınıf>/index.md` → sınıfın yöntem listesi; `api/<Sınıf>/<yöntem>.md` → imza + açıklama
 - `scripts/<script>/index.md` ve `root-scripts/<script>/index.md` → scriptin parçaları; her fonksiyon ayrı dosya (kod örneği)
+- `teknikler/<konu>.md` → scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar (kısa açıklama + örnek fonksiyon bağlantıları)
 - `raw/` → orijinal tam kaynak dosyalar
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
 
@@ -10,6 +11,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - [Mappet API sınıfları](#mappet-api-sınıfları)
 - [Sunucu scriptleri](#sunucu-scriptleri)
 - [Kök scriptler](#kök-scriptler)
+- [Teknikler ve kalıplar](#teknikler-ve-kalıplar)
 - [Güvenlik: çalışmayacak sınıflar](#güvenlik-çalışmayacak-sınıflar)
 - [Modeller](#modeller)
 
@@ -21,22 +23,22 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 | `IMappetLogger` | This interface represents Mappet logger. | 4 | [api/IMappetLogger/](api/IMappetLogger/index.md) |
 | `IMappetQuests` | This interface represents Mappet player's quests. | 6 | [api/IMappetQuests/](api/IMappetQuests/index.md) |
 | `IMappetSchematic` | All Methods Instance Methods Abstract Methods | 4 | [api/IMappetSchematic/](api/IMappetSchematic/index.md) |
-| `IMappetStates` | This interface represents Mappet states. Server (IScriptServer), players (IScriptPlayer) and NPCs (IScriptNpc) can | 11 | [api/IMappetStates/](api/IMappetStates/index.md) |
+| `IMappetStates` | This interface represents Mappet states. Server (IScriptServer), players (IScriptPlayer) and NPCs (IScriptNpc) can | 12 | [api/IMappetStates/](api/IMappetStates/index.md) |
 | `IMappetUIBuilder` | This is user interface builder interface. You can create GUIs with this thing. | 15 | [api/IMappetUIBuilder/](api/IMappetUIBuilder/index.md) |
 | `IMappetUIContext` | This interface represents an UI context, which is an object that stores UI data when player has opened custom GUI | 6 | [api/IMappetUIContext/](api/IMappetUIContext/index.md) |
 | `INBT` | All Methods Instance Methods Abstract Methods | 8 | [api/INBT/](api/INBT/index.md) |
 | `INBTCompound` | Interface that represents an NBT compound tag | 30 | [api/INBTCompound/](api/INBTCompound/index.md) |
 | `INBTList` | Interface that represents an NBT list tag | 33 | [api/INBTList/](api/INBTList/index.md) |
 | `IScriptBlockState` | This interface represents a block state that can be used to compare or place into the world. You can use | 8 | [api/IScriptBlockState/](api/IScriptBlockState/index.md) |
-| `IScriptEntity` | IScriptEntityItem, IScriptNpc, IScriptPlayer | 66 | [api/IScriptEntity/](api/IScriptEntity/index.md) |
+| `IScriptEntity` | IScriptEntityItem, IScriptNpc, IScriptPlayer | 78 | [api/IScriptEntity/](api/IScriptEntity/index.md) |
 | `IScriptEntityItem` | This interface represents an item entity. | 16 | [api/IScriptEntityItem/](api/IScriptEntityItem/index.md) |
-| `IScriptEvent` | This interface represent the event, the only argument that was passed into script's function. It contains many | 14 | [api/IScriptEvent/](api/IScriptEvent/index.md) |
+| `IScriptEvent` | This interface represent the event, the only argument that was passed into script's function. It contains many | 15 | [api/IScriptEvent/](api/IScriptEvent/index.md) |
 | `IScriptFactory` | Scripting API factory that allows to initialize/create different stuff. | 27 | [api/IScriptFactory/](api/IScriptFactory/index.md) |
 | `IScriptInventory` | See IScriptPlayer.getInventory() and IScriptWorld.getInventory(int, int, int) for ways to get inventories from player | 9 | [api/IScriptInventory/](api/IScriptInventory/index.md) |
 | `IScriptItem` | All Methods Instance Methods Abstract Methods | 3 | [api/IScriptItem/](api/IScriptItem/index.md) |
 | `IScriptItemStack` | All Methods Instance Methods Abstract Methods | 35 | [api/IScriptItemStack/](api/IScriptItemStack/index.md) |
 | `IScriptNpc` | All Methods Instance Methods Abstract Methods | 8 | [api/IScriptNpc/](api/IScriptNpc/index.md) |
-| `IScriptPlayer` | This interface represents a player entity. | 48 | [api/IScriptPlayer/](api/IScriptPlayer/index.md) |
+| `IScriptPlayer` | This interface represents a player entity. | 49 | [api/IScriptPlayer/](api/IScriptPlayer/index.md) |
 | `IScriptRayTrace` | This interface represents a ray tracing result. | 6 | [api/IScriptRayTrace/](api/IScriptRayTrace/index.md) |
 | `IScriptServer` | This interface represent the server passed in the event. | 10 | [api/IScriptServer/](api/IScriptServer/index.md) |
 | `IScriptTileEntity` | This interface represents Minecraft tile entities, which are special kind of entities that exist within blocks (like crafting tables, chests | 6 | [api/IScriptTileEntity/](api/IScriptTileEntity/index.md) |
@@ -171,6 +173,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 | `Darklord.js` | DarkBlood.js Chat: !BloodBound_eye, !CrimsonShade_eye, !BloodBearer_eye Scripted item right click: opens Dark Blood tele | get, set, createUI, createBlockState, getBlock, hasTileEntity, getTileEntity, setTileEntity | evet | 175 | [root-scripts/Darklord/](root-scripts/Darklord/index.md) |
 | `bariskeser_skills.js` | BARIŞ KESER — 20 YETENEK KASTERİ  (Mappet 1.12.2) Gojo tarzı tıklanabilir menü, ama tamamen Barış Keser temalı. KULLANIM | createUI, createMorph, getParticleType, getPotion, playSound, createBlockState | evet | 99 | [root-scripts/bariskeser_skills/](root-scripts/bariskeser_skills/index.md) |
 | `chroma_trail.js` | CHROMA IZ — ayak alti blok izi (Mappet 1.12.2) Sag tik          : Izi ac / kapat Egilerek sag tik : Ayar menusu (blok, m | get, set, createBlockState, getLogger, createUI | evet | 35 | [root-scripts/chroma_trail/](root-scripts/chroma_trail/index.md) |
+| `dovus.js` | EZOIC — EPİK DÖVÜŞ ANİMASYONU  (Mappet 1.12.2 Script) KULLANIM: 1) Bir oyuncuya BAK (veya item'in "Interact With Entity" | getLogger, getParticleType, spawnParticles, playSound, getPotion, createMorph, getBlock, getEntities | evet | 68 | [root-scripts/dovus/](root-scripts/dovus/index.md) |
 | `ezoic_radyasyon.js` | EZOIC RADYASYON — 5 ability'lik unified script (Mappet 1.12.2) Hepsi 3 saniyelik (60 tick) shared CHARGING ile başlar. 1 | getParticleType, spawnParticles, createCompound, createBlockState, createMorph, displayMorph, playSound, getPotion | - | 18 | [root-scripts/ezoic_radyasyon/](root-scripts/ezoic_radyasyon/index.md) |
 | `fix_morphs.py` | with open(r"C:\Users\bkese\Desktop\mappet-arsiv\gojo_skills.js", encoding="utf-8-sig") as f: c = f.read() subs = { 'Name |  | - | 1 | [root-scripts/fix_morphs/](root-scripts/fix_morphs/index.md) |
 | `gojo_skills.js` | GOJO SATORU — UNIFIED LIMITLESS CASTER (Mappet 1.12.2) Tek Mappet item ile Gojo'nun tüm tekniklerini kullan. • Sağ tık - | createUI, getParticleType, spawnParticles, createMorph, displayMorph, playSound, createBlockState, getBlock | - | 18 | [root-scripts/gojo_skills/](root-scripts/gojo_skills/index.md) |
@@ -183,6 +186,29 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 | `potion_rain.js` | TROL YAGMURU — gokten iksir, Pepsi, ors, tavuk, skin... (Mappet 1.12.2) Sag tik          : Secili turu yagdir Egilerek s | get, set, getParticleType, createCompound, playSound, createUI, createMorph | - | 7 | [root-scripts/potion_rain/](root-scripts/potion_rain/index.md) |
 | `radiation_explosion.js` | RADYASYON PATLAMASI  (Mappet 1.12.2) - Merkezden dalga dalga (fill DEĞİL, efektli) bloklar patlayarak yok olur - 50 blok | getParticleType, createBlockState, playSound, spawnParticles, getEntities, getBlock, hasTileEntity, getTileEntity | - | 10 | [root-scripts/radiation_explosion/](root-scripts/radiation_explosion/index.md) |
 | `spectator_timer.js` | KAYBOL — Spectator timer (Mappet 1.12.2) Sag tik        : Ayar menusunu ac (sure sec + basla) Egilerek sag tik: Kaydet e | getParticleType, spawnParticles, createUI | - | 8 | [root-scripts/spectator_timer/](root-scripts/spectator_timer/index.md) |
+
+## Teknikler ve kalıplar
+
+Scriptlerden çıkarılmış, başka scriptlerde yeniden kullanılabilecek kalıplar. İlk kaynak: [`dovus.js`](root-scripts/dovus/index.md) ([analiz](root-scripts/dovus/_analiz.md)). Dizin: [teknikler/index.md](teknikler/index.md)
+
+| Teknik | Ne işe yarar | Sayfa |
+|---|---|---|
+| Kendini yeniden zamanlayan tick döngüsü | Birkaç saniye süren sahne ve efektler için tick döngüsü | [teknikler/tick-dongusu](teknikler/tick-dongusu.md) |
+| State ile kilit ve jetonla iptal | Sahneyi dışarıdan durdurma, çifte başlatmayı engelleme | [teknikler/iptal-jetonu](teknikler/iptal-jetonu.md) |
+| Oyuncuyu sahnede yönetme | Oyuncuyu her tick konum ve yönle sürme, koruma, geri alma | [teknikler/oyuncu-yonetme](teknikler/oyuncu-yonetme.md) |
+| Sahne ekseni ve alana göre ölçekleme | Hareketi iki varlık arası eksene göre yazma; alan ve zemin | [teknikler/sahne-ekseni](teknikler/sahne-ekseni.md) |
+| Bakılan oyuncuyu seçme | Bakış doğrusuna en yakın oyuncuyu hedef alma | [teknikler/bakis-hedefi](teknikler/bakis-hedefi.md) |
+| Anahtar kare koreografisi | Konum, yükseklik, yön ve poz için anahtar kareler | [teknikler/anahtar-kare](teknikler/anahtar-kare.md) |
+| Zaman çizelgesi: olaylar ve pencereler | Efektleri tick'e bağlayan olay ve pencere listeleri | [teknikler/zaman-cizelgesi](teknikler/zaman-cizelgesi.md) |
+| CustomPose ile canlı poz animasyonu | CustomPose bloğunu her tick yeniden yazarak poz verme | [teknikler/custompose-animasyon](teknikler/custompose-animasyon.md) |
+| Poz kütüphanesi ve modülatörler | Parametreli poz tablosu ve salınım modülatörleri | [teknikler/poz-kutuphanesi](teknikler/poz-kutuphanesi.md) |
+| SNBT metnini elle ayrıştırma | Morph SNBT metninden bir bloğu çıkarıp gerisini koruma | [teknikler/snbt-ayristirma](teknikler/snbt-ayristirma.md) |
+| Morph'u yedekleme ve geri yükleme | Morph'u metin olarak saklama, sonunda geri verme | [teknikler/morph-yedekle](teknikler/morph-yedekle.md) |
+| Parçacık şekilleri | Halka, dik halka, küre, çizgi, çatlak | [teknikler/parcacik-sekilleri](teknikler/parcacik-sekilleri.md) |
+| Renkli toz ve parçacık türleri | reddust ile renkli nokta; kullanılan tür listesi | [teknikler/renkli-toz](teknikler/renkli-toz.md) |
+| Ekran sarsıntısı | Konum ve bakışı titreterek kamera sarsıntısı | [teknikler/ekran-sarsintisi](teknikler/ekran-sarsintisi.md) |
+| Başlık, aksiyon çubuğu ve alan içi sohbet | tellraw ve title ile replik, başlık, aksiyon çubuğu | [teknikler/komutla-mesaj](teknikler/komutla-mesaj.md) |
+| Savunmacı API çağrıları | try/catch sarmalayıcı, typeof denetimi, yedek zinciri | [teknikler/savunmaci-cagri](teknikler/savunmaci-cagri.md) |
 
 ## Güvenlik: çalışmayacak sınıflar
 
@@ -208,6 +234,9 @@ Yama uygulanırsa `Java.type` ile şu sınıflar engellenir (ClassNotFoundExcept
 
 ### Not
 Yama Kotlin (kts) ve Python (py) motorlarını kapsamıyor.
+
+### dovus.js notu
+`dovus.js` (kök script) `Java.type("net.minecraft.nbt.NBTTagCompound")` çağrısını yalnızca morph NBT'sini okurken yedek yol olarak, try/catch içinde yapar; `net.minecraft.nbt.*` yukarıdaki engel listesinde yok. `nowMs()` yardımcısı `java.lang.System`'e (engel listesinde) dokunur ama hata olursa `Date.now()`'a düşer ve scriptte hiç çağrılmaz.
 
 Ayrıntı: [guvenlik/index.md](guvenlik/index.md)
 
