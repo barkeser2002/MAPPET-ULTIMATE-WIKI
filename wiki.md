@@ -4,16 +4,42 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `api/<Sınıf>/index.md` → sınıfın yöntem listesi; `api/<Sınıf>/<yöntem>.md` → imza + açıklama
 - `scripts/<script>/index.md` ve `root-scripts/<script>/index.md` → scriptin parçaları; her fonksiyon ayrı dosya (kod örneği)
 - `teknikler/<konu>.md` → scriptlerden çıkarılmış, yeniden kullanılabilir kalıplar (kısa açıklama + örnek fonksiyon bağlantıları)
+- `rehberler/<konu>/<tarif>.md` → "nasıl yapılır" tarifleri: konu konu, kısa kod örnekleriyle; dizin `rehberler/index.md`
 - `raw/` → orijinal tam kaynak dosyalar
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
 
 ## İçindekiler
+- [Nasıl yapılır rehberleri](#nasıl-yapılır-rehberleri)
 - [Mappet API sınıfları](#mappet-api-sınıfları)
 - [Sunucu scriptleri](#sunucu-scriptleri)
 - [Kök scriptler](#kök-scriptler)
 - [Teknikler ve kalıplar](#teknikler-ve-kalıplar)
 - [Güvenlik: çalışmayacak sınıflar](#güvenlik-çalışmayacak-sınıflar)
 - [Modeller](#modeller)
+
+## Nasıl yapılır rehberleri
+
+Sunucunun scriptlerinden çıkarılan 104 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
+
+| Konu | Neler var | Tarif | Sayfa |
+|---|---|---|---|
+| Temeller | Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları | 7 | [rehberler/temeller/](rehberler/temeller/index.md) |
+| Arayüz (UI) | Menü açma, bileşenler, handler, canlı güncelleme, HUD | 10 | [rehberler/arayuz/](rehberler/arayuz/index.md) |
+| Grafik katmanları ve tuşlar | Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı | 7 | [rehberler/grafik/](rehberler/grafik/index.md) |
+| Zamanlama ve döngüler | scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer | 7 | [rehberler/zamanlama/](rehberler/zamanlama/index.md) |
+| Veri saklama: state ve JSON | Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi | 7 | [rehberler/veri-saklama/](rehberler/veri-saklama/index.md) |
+| Hedef bulma | Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları | 6 | [rehberler/hedefleme/](rehberler/hedefleme/index.md) |
+| Hareket ve konum | Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş | 6 | [rehberler/hareket/](rehberler/hareket/index.md) |
+| Morph ve görünüm | Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon | 6 | [rehberler/morph/](rehberler/morph/index.md) |
+| Efektler: parçacık, ses, iksir | Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım | 6 | [rehberler/efektler/](rehberler/efektler/index.md) |
+| Sohbet ve komutlar | Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma | 5 | [rehberler/sohbet-ve-komut/](rehberler/sohbet-ve-komut/index.md) |
+| Bloklar ve dünya | Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık | 6 | [rehberler/bloklar/](rehberler/bloklar/index.md) |
+| Eşya ve envanter | Eşya oluşturma, envanter okuma, envanter arayüzü, eşya kaydetme, eşyayla ödeme | 5 | [rehberler/envanter/](rehberler/envanter/index.md) |
+| Hasar, can ve ölüm | Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış | 5 | [rehberler/hasar/](rehberler/hasar/index.md) |
+| NPC yönetimi | NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon | 5 | [rehberler/npc/](rehberler/npc/index.md) |
+| Mini oyunlar | Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu | 5 | [rehberler/oyunlar/](rehberler/oyunlar/index.md) |
+| Java sınıfları ve oyun içi nesneler | Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar | 4 | [rehberler/java/](rehberler/java/index.md) |
+| Büyük sistemler | Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini | 7 | [rehberler/sistemler/](rehberler/sistemler/index.md) |
 
 ## Mappet API sınıfları
 
