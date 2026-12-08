@@ -16,7 +16,7 @@ Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 5. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
 6. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
 === TAM ===
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), {{KOPYA_SAYISI}} kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md` ve `sss/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar ({{CALISMA_SAYISI}} sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), {{KOPYA_SAYISI}} kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar ({{CALISMA_SAYISI}} sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
 
 ## Asistan için talimat
 
@@ -84,6 +84,10 @@ Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} t
 - [Kopya kâğıtları]({{BASE}}/ai/kopya-kagidi.txt): {{KOPYA_SAYISI}} özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
 - [Sık sorulanlar ve sözlük]({{BASE}}/ai/sss.txt): belirtiden çözüme {{SSS_SAYISI}} konu, hata mesajlarının anlamı ve terim sözlüğü. Kullanıcı "çalışmıyor" dediğinde önce buraya bak.
 
+## Yeni sürüm
+
+- [Yeni sürüm deneme rehberi]({{BASE}}/ai/yeni-surum.txt): {{YENI_SAYISI}} sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur ve API özetinde geçmez; kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.
+
 ## Teknikler
 
 - [Teknikler ve kalıplar]({{BASE}}/ai/teknikler.txt): {{TEKNIK_SAYISI}} not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
@@ -107,5 +111,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları ve sık sorulanlar tek dosyada, yaklaşık {{TAM_KB}} KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık {{TAM_KB}} KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu]({{GITHUB}}): wiki'nin kaynağı.
