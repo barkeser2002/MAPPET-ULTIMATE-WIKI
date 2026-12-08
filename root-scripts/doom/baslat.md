@@ -1,4 +1,4 @@
-﻿# doom.js — baslat() (satır 773)
+﻿# doom.js — baslat() (satır 916)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

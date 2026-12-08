@@ -1,4 +1,4 @@
-﻿# doom.js — sinirla() (satır 203)
+﻿# doom.js — sinirla() (satır 272)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

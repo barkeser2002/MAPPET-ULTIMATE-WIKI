@@ -1,4 +1,4 @@
-﻿# doom.js — tusBypass() (satır 821)
+﻿# doom.js — tusBypass() (satır 964)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — cekirdek() (satır 859)
+﻿# doom.js — cekirdek() (satır 1002)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

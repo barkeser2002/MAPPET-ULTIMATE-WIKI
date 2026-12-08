@@ -1,4 +1,4 @@
-﻿# doom.js — yBlast() (satır 2015)
+﻿# doom.js — yBlast() (satır 2184)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

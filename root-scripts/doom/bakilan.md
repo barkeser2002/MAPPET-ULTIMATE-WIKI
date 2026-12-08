@@ -1,4 +1,4 @@
-﻿# doom.js — bakilan() (satır 1531)
+﻿# doom.js — bakilan() (satır 1700)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

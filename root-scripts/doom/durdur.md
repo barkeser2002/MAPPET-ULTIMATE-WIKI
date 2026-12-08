@@ -1,4 +1,4 @@
-﻿# doom.js — durdur() (satır 802)
+﻿# doom.js — durdur() (satır 945)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

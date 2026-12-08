@@ -2,44 +2,39 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 4/9 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
+Parça 4/11 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
 
 ```javascript
-    blastHasar:      [8, 26],    // en az, en cok (sarja gore)
-    blastYaricap:    [2.5, 5.0],
-    blastHiz:        1.5,        // blok / tick
-    blastBlokKir:    false,      // true: gercek patlama, bloklari kirar
-    // --- FORCE FIELD ---
-    kalkanBedel:     6.0,        // saniyede Tech
-    kalkanYaricap:   2.2,
-    kalkanItme:      0.9,
-    kalkanKirilma:   100,        // Tech bitince kac tick kullanilamaz
-    // --- TELEKINESIS ---
-    tkBedel:         2.5,        // saniyede Magic
-    tkEnCok:         8,          // ayni anda en cok kac varlik
-    tkAci:           20,         // bakis konisi (derece)
-    tkMenzil:        26,
-    tkAdim:          1.5,        // tekerlek basina mesafe
-    // --- DOOMBOT ---
-    botSablon:       "doombot",  // yoksa "illusion" denenir
-    botDurum:        "default",
-    botSayi:         3,
-    botSure:         1800,       // tick (90 sn)
-    botCan:          60,
-    botHasar:        6,
-    botHiz:          1.25,
-    // --- PORTAL ---
-    portalYaricap:   1.25,
-    portalUzak:      3.5,        // onune kac blok uzaga acilir
-    portalBagisik:   20,         // gecen varlik kac tick tekrar gecemez
-    // --- MYSTIC BOLT ---
-    boltHasar:       5,
-    boltAralik:      3,          // acikken kac tick'te bir atar
-    // --- DEATH RAY ---
-    isinBedel:       1.0,        // tick basina Tech VE Magic (100 enerji = 5 saniye)
-    isinHasar:       7,          // her 5 tick'te
-    isinBlokKir:     true,       // isin bloklari parcalar
-    isinOnarSn:      12,         // kirilan bloklar kac saniye sonra geri gelir (0 = kalici)
-    isinKirma:       ["minecraft:bedrock", "minecraft:obsidian", "minecraft:barrier",
-                      "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:portal",
+    hudSahne:        "doom_hud",      // resimli HUD: world/mappet/huds/doom_hud.json ; "" = kullanma
+    hudSahneYazi:    "doom_hud_yazi", // yedek HUD (yalnizca yazi): resimler hazir degilse ya da hudGrafik = false
+    hudGrafik:       true,            // false: hep yazili HUD
+    hudIndex:        0,          // sahnedeki yazi morph'unun sirasi (resimli sahnede 1 plaka, 2 Tech, 3 Magic cubugu)
+    hudGenislik:     160,        // yazi alaninin genisligi (piksel)
+    hudAralik:       4,          // HUD kac tick'te bir yenilenir
+    hudZemin:        0xb0081c12, // yazili HUD zemini (ARGB)
+    hudZeminGrafik:  0xc8081610, // resimli HUD'da plakanin altindaki yazi alaninin zemini (ARGB)
+    doku:            "doom/",    // resimlerin doku kutuphanesindeki klasoru (world/mappet/textures/doom/)
+    // --- TUSLAR ---
+    // fonksiyon adi -> tus. Harf (A-Z), rakam (0-9) ya da LWJGL tus kodu (sayi). "" = bu fonksiyona tus yok.
+    // Her tus sunucu ayarlarindaki tus tetikleyicisi listesinde de olmali (script = doom, fonksiyon = tus).
+    tuslar: {
+        main:       "G",    // mod ac / kapa, SHIFT ile ayar paneli
+        ucus:       "Y",
+        hiz:        "U",
+        blink:      "R",
+        shock:      "F",
+        blast:      "Q",    // toggle
+        kalkan:     "E",
+        doombot:    "V",    // SHIFT ile botlari geri cagirir
+        telekinezi: "C",    // SHIFT basiliyken birakirsan firlatir
+        portal:     "B",
+        bolt:       "Z",    // toggle
+        lanet:      "N",
+        isin:       "X",    // toggle
+        ulti:       "H"
+    },
+    // --- GENEL ---
+    partikul:        true,
+    ses:             true,
+    oyuncuyaHasar:   true,       // false: yetenekler oyunculara hasar vermez
 ```

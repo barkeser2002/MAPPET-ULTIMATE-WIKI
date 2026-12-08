@@ -1,4 +1,4 @@
-﻿# doom.js — botMu() (satır 1305)
+﻿# doom.js — botMu() (satır 1474)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

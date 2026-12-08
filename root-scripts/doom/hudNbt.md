@@ -1,9 +1,9 @@
-﻿# doom.js — hudNbt() (satır 693)
+﻿# doom.js — hudNbt() (satır 779)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
 ```javascript
-function hudNbt(metin)
+function hudNbt(metin, grafik)
 {
     var t = mappet.createCompound();
 
@@ -18,7 +18,7 @@ function hudNbt(metin)
     t.setFloat("ShadowY", 1);
     t.setInt("ShadowColor", 0);
     t.setBoolean("Lighting", false);
-    t.setInt("Background", CFG.hudZemin | 0);
+    t.setInt("Background", (grafik ? CFG.hudZeminGrafik : CFG.hudZemin) | 0);
     t.setFloat("Offset", 4);
 
     return t;

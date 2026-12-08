@@ -1,4 +1,4 @@
-﻿# doom.js — yLanet() (satır 2977)
+﻿# doom.js — yLanet() (satır 3146)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -2,24 +2,15 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/6 · [önceki](_analiz-4.md) · [sonraki](_analiz-6.md)
+Parça 5/7 · [önceki](_analiz-4.md) · [sonraki](_analiz-6.md)
 
-- Seri vuruş için [vur()](vur.md) varlığın hasar bağışıklığı sayacını (`field_70172_ad`) sıfırlar. Bu alan adı sunucu sürümüne bağlıdır; sorun çıkarsa `CFG.seriVurus = false` yapılır.
-- Fare tekerleği için tetikleyici yoktur. Telekinezi, hotbar yuvasının değişmesini okuyup yuvayı geri koyarak tekerleği yakalar.
-- Tuş bypass: [tusBypass()](tusBypass.md) mod açılınca `p.setHotkeyOverride(true)`, kapanınca `false` çağırır. Bu metot yalnızca yeni Mappet'te (PR 38) vardır; bugünkü Mappet'te çağrı sessizce atlanır ve E ya da Q gibi bir tuşa bağlanan yeteneğin yanında o tuşun oyundaki işlevi de çalışır. Ayrıntı: [Tuş bypass](../../teknikler/tus-bypass.md).
-- 1.12.2'de `block.beacon.*` sesleri yoktur; script yalnızca o sürümde bulunan sesleri kullanır.
+6. HUD: [hudAc()](hudAc.md) resimler hazırsa ([dokuHazir()](dokuHazir.md), `mappet.isTextureReady`) resimli `doom_hud` sahnesini, değilse yazılı `doom_hud_yazi` sahnesini açar. Resimli sahnede 0. sıra yazı alanı (`label`), 1. sıra plaka, 2. ve 3. sıra Tech ve Magic çubuklarıdır (`blockbuster.image`, `mp.tex:doom/...`). [hudCubuk()](hudCubuk.md) çubuğu `Pose` ile soldan sabit daraltır ve yalnızca yüzde değişince `changeHUDMorph` yollar. Sahne açılamazsa aksiyon çubuğuna döner.
+7. Ayar paneli [panelAc()](panelAc.md) ile açılır; tıklamalar [panelHandler()](panelHandler.md) içinde işlenir ve yalnızca değişen katmanlar güncellenir.
+8. [durdur()](durdur.md) süren her şeyi [herSeyiBirak()](herSeyiBirak.md) ile keser, durumu 0 yapar, tuş bypass'ını kapatır ve HUD'u kapatır.
 
-## İlgili rehberler
-- [Kalıcı HUD gösterme](../../rehberler/arayuz/hud.md)
-- [Açık menüyü canlı güncelleme](../../rehberler/arayuz/canli-guncelleme.md)
-- [Döngü kurma: kendini yeniden zamanlama](../../rehberler/zamanlama/dongu-kurma.md)
-- [Nabız kontrolü: ölen döngüyü yeniden başlatma](../../rehberler/zamanlama/nabiz-kontrolu.md)
-- [Bekleme süresi (cooldown)](../../rehberler/zamanlama/bekleme-suresi.md)
-- [Aç/kapa döngüsü ve jeton](../../rehberler/zamanlama/ac-kapa.md)
-- [Hız, uçuş ve oyun modu](../../rehberler/hareket/hiz-ve-ucus.md)
-- [Işınlanma](../../rehberler/hareket/isinlanma.md)
-- [Bakılan varlığı bulma: rayTrace](../../rehberler/hedefleme/bakilan-varlik.md)
-- [Bakış konisi: açıyla hedef seçme](../../rehberler/hedefleme/bakis-konisi.md)
-- [Parçacık çizgisi ve zincir](../../rehberler/efektler/parcacik-cizgisi.md)
-- [Kır ve onar: geçici yıkım](../../rehberler/bloklar/kir-ve-onar.md)
-- [NPC çağırma ve kaldırma](../../rehberler/npc/npc-cagirma.md)
+## Dikkat
+- Script yeniden yüklenirse ya da `Unique` kapalıysa iki döngü birden çalışmaz: eski döngü `doom_jeton` değerinin değiştiğini görünce çekilir.
+- `setFlyingEnabled` uçuş iznini oyuncu verisine kaydeder. Uçarken çıkan oyuncu için `doom_ucus` durumu yazılır ve [ucusArtigi()](ucusArtigi.md) girişte izni geri alır.
+- Mod havadayken kapanırsa [dusmeKoru()](dusmeKoru.md) oyuncu yere inene kadar düşme hasarını sıfırlar.
+- Death Ray'in kırdığı bloklar `isinOnarSn` saniye sonra geri konur ([blokKir()](blokKir.md), [onarAdim()](onarAdim.md)). Sunucu o arada kapanırsa bloklar kırık kalır; istenmiyorsa `CFG.isinBlokKir = false` yapılır.
+- NPC'de `follow()` morph'u ve en yüksek canı şablona döndürür. Bu yüzden [botUret()](botUret.md) önce `follow`, sonra `setMorph` ve `setMaxHp` çağırır.

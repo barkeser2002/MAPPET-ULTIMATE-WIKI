@@ -1,4 +1,4 @@
-﻿# doom.js — nokta() (satır 208)
+﻿# doom.js — nokta() (satır 277)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

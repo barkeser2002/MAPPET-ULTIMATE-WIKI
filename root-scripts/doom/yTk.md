@@ -1,4 +1,4 @@
-﻿# doom.js — yTk() (satır 2230)
+﻿# doom.js — yTk() (satır 2399)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

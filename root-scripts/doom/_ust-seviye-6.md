@@ -2,35 +2,37 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 6/9 · [önceki](_ust-seviye-5.md) · [sonraki](_ust-seviye-7.md)
+Parça 6/11 · [önceki](_ust-seviye-5.md) · [sonraki](_ust-seviye-7.md)
 
 ```javascript
-    { id: "tk",     fn: "telekinezi", harf: "", ad: "Telekinesis", kisa: "Telekin.", tur: "M",  bedel: 6,  bekleme: 10, acKapa: true,
-      bilgi: "Baktigin varliklari imlecine hapseder. Fare tekerlegi: yaklastir / uzaklastir. Firlatma: firlat." },
-    { id: "portal", fn: "portal",     harf: "", ad: "Portal",      kisa: "Portal",   tur: "M",  bedel: 10, bekleme: 6,
-      bilgi: "1. cagri A, 2. cagri B, 3. cagri ikisini kapatir. Mermi ve isin de gecer." },
-    { id: "bolt",   fn: "bolt",       harf: "", ad: "Mystic Bolt", kisa: "M. Bolt",  tur: "M",  bedel: 4,  bekleme: 3,  surekli: true,
-      bilgi: "Acikken seri buyu mermisi atar. Cok Magic tuketir." },
-    { id: "lanet",  fn: "lanet",      harf: "", ad: "Curse",       kisa: "Curse",    tur: "M",  bedel: 20, bekleme: 240,
-      bilgi: "Baktigin zemine lanet cemberi cizer: icindekiler yavaslar, hasar alir." },
-    { id: "isin",   fn: "isin",       harf: "", ad: "Death Ray",   kisa: "D. Ray",   tur: "TM", bedel: 6,  bekleme: 20, surekli: true,
-      bilgi: "Acikken varliklarin icinden gecen, blok parcalayan isin atar." },
-    { id: "ulti",   fn: "ulti",       harf: "", ad: "Judgment",    kisa: "Judgment", tur: "TM", bedel: 80, bekleme: 1200,
-      bilgi: "Ulti: hedefi zincire vurur, botlar toplanir, hukum iner." }
-];
-// Renkler (reddust icin 0-1; kirmizi asla tam 0 olmaz)
-var RENK = {
-    yesil:   [0.05, 1.0, 0.45],
-    acik:    [0.55, 1.0, 0.8],
-    turkuaz: [0.01, 0.9, 0.85],
-    mavi:    [0.15, 0.6, 1.0],
-    beyaz:   [1.0, 1.0, 1.0],
-    koyu:    [0.02, 0.4, 0.2],
-    gri:     [0.55, 0.6, 0.6]
+    portalYaricap:   1.25,
+    portalUzak:      3.5,        // onune kac blok uzaga acilir
+    portalBagisik:   20,         // gecen varlik kac tick tekrar gecemez
+    // --- MYSTIC BOLT ---
+    boltHasar:       5,
+    boltAralik:      3,          // acikken kac tick'te bir atar
+    // --- DEATH RAY ---
+    isinBedel:       1.0,        // tick basina Tech VE Magic (100 enerji = 5 saniye)
+    isinHasar:       7,          // her 5 tick'te
+    isinBlokKir:     true,       // isin bloklari parcalar
+    isinOnarSn:      12,         // kirilan bloklar kac saniye sonra geri gelir (0 = kalici)
+    isinKirma:       ["minecraft:bedrock", "minecraft:obsidian", "minecraft:barrier",
+                      "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:portal",
+                      "minecraft:command_block", "minecraft:structure_block"],
+    // --- CURSE ---
+    lanetYaricap:    5,
+    lanetSure:       160,        // tick
+    lanetHasar:      2,          // her 10 tick'te
+    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
+    // --- JUDGMENT ---
+    ultiHasar:       80,
+    ultiAlan:        7,          // patlama yaricapi
+    ultiAlanHasar:   14
 };
-// Anlik durum: uuid -> nesne. Sunucu kapaninca silinir (enerji dolu baslar).
-var RT = {};
-var PT = {};
-// ============================================================================
-//  KUCUK YARDIMCILAR
+// fn: yetenegi calistiran fonksiyonun adi | harf: HUD'da gorunecek tus etiketi (bos = gosterme)
+// tur: "T" Tech, "M" Magic, "TM" ikisi | bedel: kullanirken dusen enerji | bekleme: tick
+// surekli: ilk cagri baslatir, ikinci cagri (ya da tusu birakmak) bitirir | acKapa: bir cagri acar, bir cagri kapatir
+var YET = [
+    { id: "blink",  fn: "blink",      harf: "", ad: "Blink",       kisa: "Blink",    tur: "M",  bedel: 10, bekleme: 8,
+      bilgi: "Baktigin yere aninda isinlanirsin. Portala bakarsan icinden gecersin." },
 ```

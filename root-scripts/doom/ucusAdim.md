@@ -1,4 +1,4 @@
-﻿# doom.js — ucusAdim() (satır 1846)
+﻿# doom.js — ucusAdim() (satır 2015)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

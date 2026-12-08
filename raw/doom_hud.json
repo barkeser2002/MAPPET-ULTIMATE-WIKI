@@ -13,7 +13,7 @@
                 "ShadowY": 1.0f,
                 "ShadowColor": 0,
                 "Lighting": 0b,
-                "Background": -1341645806,
+                "Background": -938994160,
                 "Offset": 4.0f
             },
             "Ortho": 1b,
@@ -21,14 +21,95 @@
             "OrthoY": 1.0f,
             "Expire": 0,
             "Translate": [
-                8.0f,
-                -8.0f,
+                10.0f,
+                -58.0f,
                 0.0f
             ],
             "Scale": [
                 48.0f,
                 48.0f,
                 48.0f
+            ],
+            "Rotate": [
+                0.0f,
+                0.0f,
+                0.0f
+            ]
+        },
+        {
+            "Morph": {
+                "Name": "blockbuster.image",
+                "Texture": "mp.tex:doom/hud_plaka.png",
+                "Shaded": 0b,
+                "Lighting": 0b
+            },
+            "Ortho": 1b,
+            "OrthoX": 0.0f,
+            "OrthoY": 1.0f,
+            "Expire": 0,
+            "Translate": [
+                90.0f,
+                -29.0f,
+                -2.0f
+            ],
+            "Scale": [
+                168.0f,
+                168.0f,
+                1.0f
+            ],
+            "Rotate": [
+                0.0f,
+                0.0f,
+                0.0f
+            ]
+        },
+        {
+            "Morph": {
+                "Name": "blockbuster.image",
+                "Texture": "mp.tex:doom/cubuk_tech.png",
+                "Shaded": 0b,
+                "Lighting": 0b
+            },
+            "Ortho": 1b,
+            "OrthoX": 0.0f,
+            "OrthoY": 1.0f,
+            "Expire": 0,
+            "Translate": [
+                126.0f,
+                -28.0f,
+                -1.0f
+            ],
+            "Scale": [
+                92.0f,
+                92.0f,
+                1.0f
+            ],
+            "Rotate": [
+                0.0f,
+                0.0f,
+                0.0f
+            ]
+        },
+        {
+            "Morph": {
+                "Name": "blockbuster.image",
+                "Texture": "mp.tex:doom/cubuk_magic.png",
+                "Shaded": 0b,
+                "Lighting": 0b
+            },
+            "Ortho": 1b,
+            "OrthoX": 0.0f,
+            "OrthoY": 1.0f,
+            "Expire": 0,
+            "Translate": [
+                126.0f,
+                -41.0f,
+                -1.0f
+            ],
+            "Scale": [
+                92.0f,
+                92.0f,
+                1.0f
             ],
             "Rotate": [
                 0.0f,

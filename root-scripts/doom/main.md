@@ -1,9 +1,8 @@
-﻿# doom.js — main() (satır 1001)
+﻿# doom.js — main() (satır 1170)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
 ```javascript
-// Mod ac / kapa. SHIFT basiliyken cagrilirsa ayar panelini acar.
 function main(c)
 {
     var p = c.getSubject();

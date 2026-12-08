@@ -2,8 +2,19 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 2/6 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
+Parça 2/7 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
 
+4. Doombot için panoda `doombot` adlı bir NPC şablonu olmalıdır (`default` durumu, yapay zekâ açık). Yoksa `illusion` şablonu denenir.
+
+## Tuşlar
+Varsayılanlar (`CFG.tuslar`): G mod aç / kapa (Shift+G ayar paneli), Y uçuş, U uçuş hızı, R Blink, F Shock, Q Blast (basılı tut), E Force Field, V Doombot (Shift+V botları geri çağırır), C Telekinesis, B Portal, Z Mystic Bolt (basılı tut), N Curse, X Death Ray (basılı tut), H Judgment.
+
+- [tus()](tus.md) basılan tuşun kodunu (`key`) `TUS_FN` tablosunda bulur ve o yeteneğin fonksiyonunu çağırır. Tablo yüklemede `CFG.tuslar` ile `TUS_KOD`'dan kurulur; HUD ve paneldeki tuş harfleri de buradan gelir.
+- Mod kapalıyken G dışındaki tuşlar hiçbir şey yapmaz ve Minecraft'taki işlerini yapar. Mod açıkken tuş bypass'ı açıktır: E envanteri açmaz, Q eşya atmaz.
+- Tuş değiştirmek için hem `CFG.tuslar`'ı hem sunucu ayarlarındaki kaydı aynı tuşa çek.
+
+## Bağlanacak fonksiyonlar
+- [main()](main.md): modu açar ya da kapatır. Eğilerek çağrılırsa ayar panelini açar.
 - [modAc()](modAc.md) yalnızca açar, [modKapat()](modKapat.md) yalnızca kapatır.
 - [panel()](panel.md): ayar paneli.
 - [ucus()](ucus.md): uçuşu açar ya da kapatır. Saniyede Tech harcar.
@@ -12,12 +23,3 @@ Parça 2/6 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
 - [shock()](shock.md): Shock, hedefe elektrik verir ve yakındakilere seker. Tech 12, bekleme 16 tick.
 - [blast()](blast.md): Blast, şarj edilip fırlatılan patlayan top. Tech 20, bekleme 30 tick. Sürekli.
 - [kalkan()](kalkan.md): Force Field, hasarı azaltan ve yaklaşanı iten kalkan. Aç ya da kapa, açıkken saniyede Tech harcar.
-- [doombot()](doombot.md): Doombot, 90 saniye savaşan kopyalar. Tech 30, bekleme 300 tick. [botGeri()](botGeri.md) botları geri çağırır.
-- [telekinezi()](telekinezi.md): Telekinesis, bakılan varlıkları imlece hapseder. Aç ya da kapa. [firlat()](firlat.md) tutulanları bakılan yöne fırlatır.
-- [portal()](portal.md): Portal. Birinci çağrı A, ikinci çağrı B, üçüncü çağrı ikisini kapatır. Magic 10.
-- [bolt()](bolt.md): Mystic Bolt, seri büyü mermisi. Mermi başına Magic 4. Sürekli.
-- [lanet()](lanet.md): Curse, yavaşlatan ve hasar veren lanet çemberi. Magic 20, bekleme 240 tick.
-- [isin()](isin.md): Death Ray, varlıkların içinden geçen ve blok parçalayan ışın. Tech ve Magic birlikte. Sürekli.
-- [ulti()](ulti.md): Judgment. Tech ve Magic 80, bekleme 1200 tick.
-
-Sürekli yetenekler (blast, bolt, isin) ilk çağrıda başlar, ikinci çağrıda biter. Tuş tetikleyicisine bağlanırsa kaydın "toggle" kutusu işaretlenir: tetikleyici `down` değerini 1 ve 0 olarak yollar, [basildi()](basildi.md) bunu okur ve yetenek tuşa basılı tutuldukça çalışır.

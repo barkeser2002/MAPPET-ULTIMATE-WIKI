@@ -2,30 +2,30 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 2/9 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
+Parça 2/11 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
 
 ```javascript
-//      Bunlari tus tetikleyicisine baglarsan kaydin "toggle" kutusunu isaretle: tusa basili tuttukca calisir,
-//      birakinca biter (tetikleyici "down" degerini 1 / 0 olarak yollar, script bunu kendisi okur).
+//        C  Telekinesis    (SHIFT basiliyken birakirsan firlatir; fare tekerlegi yaklastirir / uzaklastirir)
+//        B  Portal (A, B, kapat)    Z  Mystic Bolt [basili tut]    N  Curse
+//        X  Death Ray      [basili tut]    H  Judgment
 //
-//      HUD'da ve panelde tus harfi gormek istersen YET tablosundaki "harf" alanina bagladigin tusu yaz
-//      (ornek: harf: "V"). Bos birakirsan yalnizca yetenek adi gorunur.
+//      Mod acikken bu tuslarin Minecraft'taki isi calismaz (E envanteri acmaz, Q esya atmaz, F el degistirmez).
+//      Mod kapaliyken G disindaki tuslar Doom'a hicbir sey yaptirmaz ve Minecraft'taki islerini yapar.
+//      Oyuncu Mappet ayarlarinda "Sunucu tuslarimi devralabilsin" secenegini kapatirsa yetenekler yine calisir,
+//      yalnizca tuslarin Minecraft isi de calisir.
+//
+//   3) Tus yerine baska tetikleyici de kullanilabilir: her yetenek ayri bir fonksiyondur (script = doom):
+//        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
+//        modAc       yalnizca ac               modKapat    yalnizca kapat
+//        panel       ayar paneli
+//        ucus        ucus ac / kapa            hiz         ucus hiz kademesi (1, 2, 3, sonra yine 1)
+//        blink       Blink                     shock       Shock
+//        blast       Blast        [surekli]    kalkan      Force Field  (ac / kapa)
+//        doombot     Doombot                   botGeri     botlari geri cagir
+//        telekinezi  Telekinesis  (ac / kapa)  firlat      tutulanlari baktigin yone firlat
+//        portal      Portal  (A, B, kapat)     bolt        Mystic Bolt  [surekli]
+//        lanet       Curse                     isin        Death Ray    [surekli]
+//        ulti        Judgment
+//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (tetikleyici "down" 1 / 0 yollarsa basili tutma).
 //   4) (Onerilir)      player_login + player_respawn -> doom / giris : mod aciksa dongu ve HUD geri gelir,
-//                      ucarken cikan oyuncuda kalan ucus izni giriste geri alinir
-//      (Istege bagli)  entity_damaged -> doom / hasar                : kalkan vurani geri iter
-//   5) Doombot icin panoda "doombot" adli bir NPC sablonu olmali ("default" durumu, yapay zeka acik).
-//      Yoksa "illusion" sablonu denenir; o sablonda kendini silen tick scripti varsa botlar erken kaybolur.
-//
-//  Telekinezide fare tekerlegi (hotbar yuvasi degisimi) tutulanlari yaklastirir / uzaklastirir.
-//  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
-//
-//  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
-//  Not: Mappet'te setHotkeyOverride varsa (tus bypass), mod acikken sunucu ayarlarindaki tus tetikleyicilerinin
-//       tuslari yalnizca tetikleyiciye gider: E envanteri acmaz, Q esya atmaz. Listedeki BUTUN tuslar bastirilir.
-//       Eski Mappet'te bu adim sessizce atlanir. Istemiyorsan CFG.tusBypass = false yap.
-//  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
-//       istemiyorsan CFG.isinBlokKir = false yap.
-// ============================================================================
-var CFG = {
-    baslik:          "DOOM",
 ```

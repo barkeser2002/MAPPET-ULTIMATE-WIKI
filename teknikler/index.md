@@ -20,4 +20,4 @@ Scriptlerden çıkarılmış kalıplar. Kaynak: [dovus.js](../root-scripts/dovus
 - [Ekran sarsıntısı](ekran-sarsintisi.md): Konum ve bakışı titreterek kamera sarsıntısı
 - [Başlık, aksiyon çubuğu ve alan içi sohbet](komutla-mesaj.md): tellraw ve title ile replik, başlık, aksiyon çubuğu
 - [Savunmacı API çağrıları](savunmaci-cagri.md): try/catch sarmalayıcı, typeof denetimi, yedek zinciri
-- [Tuş bypass](tus-bypass.md): Tuşun Minecraft işlevini kapatma (yeni Mappet)
+- [Tuş bypass](tus-bypass.md): Tuşun Minecraft işlevini kapatma (Aralık 2026 Mappet)

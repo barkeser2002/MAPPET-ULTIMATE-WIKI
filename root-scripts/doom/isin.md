@@ -1,4 +1,4 @@
-﻿# doom.js — isin() (satır 1116)
+﻿# doom.js — isin() (satır 1285)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — ucusKapat() (satır 1825)
+﻿# doom.js — ucusKapat() (satır 1994)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

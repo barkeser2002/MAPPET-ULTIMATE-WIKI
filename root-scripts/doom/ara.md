@@ -1,4 +1,4 @@
-﻿# doom.js — ara() (satır 206)
+﻿# doom.js — ara() (satır 275)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

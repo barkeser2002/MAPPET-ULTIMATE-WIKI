@@ -1,4 +1,4 @@
-﻿# doom.js — cizgi() (satır 357)
+﻿# doom.js — cizgi() (satır 426)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

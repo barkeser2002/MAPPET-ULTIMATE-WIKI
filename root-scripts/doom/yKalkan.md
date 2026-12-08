@@ -1,4 +1,4 @@
-﻿# doom.js — yKalkan() (satır 2133)
+﻿# doom.js — yKalkan() (satır 2302)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

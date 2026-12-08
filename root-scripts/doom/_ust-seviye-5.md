@@ -2,32 +2,46 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/9 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
+Parça 5/11 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
 
 ```javascript
-                      "minecraft:command_block", "minecraft:structure_block"],
-    // --- CURSE ---
-    lanetYaricap:    5,
-    lanetSure:       160,        // tick
-    lanetHasar:      2,          // her 10 tick'te
-    lanetYavas:      3,          // yavaslik seviyesi (0 = I)
-    // --- JUDGMENT ---
-    ultiHasar:       80,
-    ultiAlan:        7,          // patlama yaricapi
-    ultiAlanHasar:   14
-};
-// fn: yetenegi calistiran fonksiyonun adi | harf: HUD'da gorunecek tus etiketi (bos = gosterme)
-// tur: "T" Tech, "M" Magic, "TM" ikisi | bedel: kullanirken dusen enerji | bekleme: tick
-// surekli: ilk cagri baslatir, ikinci cagri (ya da tusu birakmak) bitirir | acKapa: bir cagri acar, bir cagri kapatir
-var YET = [
-    { id: "blink",  fn: "blink",      harf: "", ad: "Blink",       kisa: "Blink",    tur: "M",  bedel: 10, bekleme: 8,
-      bilgi: "Baktigin yere aninda isinlanirsin. Portala bakarsan icinden gecersin." },
-    { id: "shock",  fn: "shock",      harf: "", ad: "Shock",       kisa: "Shock",    tur: "T",  bedel: 12, bekleme: 16,
-      bilgi: "Baktigin hedefe elektrik verir, yakindakilere seker." },
-    { id: "blast",  fn: "blast",      harf: "", ad: "Blast",       kisa: "Blast",    tur: "T",  bedel: 20, bekleme: 30, surekli: true,
-      bilgi: "Ilk cagri: elinde enerji birikir. Ikinci cagri ya da tusu birakmak: patlayan top firlar." },
-    { id: "kalkan", fn: "kalkan",     harf: "", ad: "Force Field", kisa: "F. Field", tur: "T",  bedel: 5,  bekleme: 10, acKapa: true,
-      bilgi: "Enerji kalkani: %80 az hasar, yaklasani iter. Tech bitince kirilir." },
-    { id: "bot",    fn: "doombot",    harf: "", ad: "Doombot",     kisa: "Doombot",  tur: "T",  bedel: 30, bekleme: 300,
-      bilgi: "Seri numarali kopyalarin 90 saniye boyunca senin icin savasir. Geri cagirma: botGeri." },
+    seriVurus:       true,       // seri yeteneklerde (bolt, isin, lanet) vanilla'nin yarim saniyelik hasar bagisikligini sifirla
+    menzil:          40,         // isin, mermi ve bakis hedefi icin en uzak mesafe
+    tusBypass:       true,       // mod acikken tetikleyici tuslari yalnizca yeteneklere gitsin (Mappet setHotkeyOverride ister)
+    // --- UCUS ---
+    ucusHiz:         [0.05, 0.11, 0.2],   // kademe 0, 1, 2 ucus hizi (0.05 = normal)
+    ucusBedel:       [0.6, 1.4, 2.6],     // saniyede Tech
+    // --- BLINK ---
+    blinkMenzil:     28,
+    // --- SHOCK ---
+    sokHasar:        14,
+    sokSekme:        4,          // kac hedefe seker
+    sokSekmeMenzil:  6,
+    sokAzalma:       0.75,       // her sekmede hasar carpani
+    // --- BLAST ---
+    blastSarj:       40,         // tam sarj icin tick
+    blastHasar:      [8, 26],    // en az, en cok (sarja gore)
+    blastYaricap:    [2.5, 5.0],
+    blastHiz:        1.5,        // blok / tick
+    blastBlokKir:    false,      // true: gercek patlama, bloklari kirar
+    // --- FORCE FIELD ---
+    kalkanBedel:     6.0,        // saniyede Tech
+    kalkanYaricap:   2.2,
+    kalkanItme:      0.9,
+    kalkanKirilma:   100,        // Tech bitince kac tick kullanilamaz
+    // --- TELEKINESIS ---
+    tkBedel:         2.5,        // saniyede Magic
+    tkEnCok:         8,          // ayni anda en cok kac varlik
+    tkAci:           20,         // bakis konisi (derece)
+    tkMenzil:        26,
+    tkAdim:          1.5,        // tekerlek basina mesafe
+    // --- DOOMBOT ---
+    botSablon:       "doombot",  // yoksa "illusion" denenir
+    botDurum:        "default",
+    botSayi:         3,
+    botSure:         1800,       // tick (90 sn)
+    botCan:          60,
+    botHasar:        6,
+    botHiz:          1.25,
+    // --- PORTAL ---
 ```
