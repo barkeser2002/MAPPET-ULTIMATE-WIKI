@@ -1,0 +1,256 @@
+# Mappet yeni sürüm başvurusu: Nashorn script motoru
+
+> MAPPET ULTIMATE WIKI içindeki "Nashorn script motoru" bölümü (2 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Motorun genel işleyişi her sürümde aynıdır; ayarlar, require() ve script bütünlüğü gibi kısımlar yalnızca yeni Mappet sürümündedir. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Mappet scriptleri sunucuda Nashorn (Java'nın JavaScript motoru) ile çalışır. Bu bölüm motoru ve script dosyasını anlatır. Aralık 2026'da eklenen metotlar: [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Genel Mappet'in metotları: [Mappet API sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md).
+
+Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Ayarlar, `require()` ve script bütünlüğü gibi kısımlar yalnızca yeni Mappet sürümünde vardır.
+
+## Bu paketteki konular
+
+- Script motoru: Nashorn'a giriş
+- Script dosyası ve panel ayarları
+
+---
+
+## Script motoru: Nashorn'a giriş
+
+Sayfa: nashorn/motor.md
+
+Mappet'teki scriptler JavaScript olarak Java'nın kendi Nashorn motorunda çalışır. Harita yapımcısı script yazar ve tetikleyicilerden çağırır; sunucu sahibi komutla çalıştırır ya da hata kayıtlarına bakar. Bu bölüm motorun nasıl kurulduğunu, scriptin hangi bağlamda yaşadığını ve hata durumunda ne olduğunu anlatır. Metot listesi için [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) ve [Mappet API sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md) sayfalarına bakın.
+
+#### Scriptler nerede saklanır
+
+- Tüm scriptler dünya klasörü içindeki `scripts` klasöründe tutulur (`Mappet.java:689`: `new File(mappetWorldFolder, "scripts")`).
+- Bir script kaydedildiğinde kodu `<id>.js` dosyasına yazılır. Kodun kendisi NBT'ye yazılmaz (`ScriptManager.save`, kod dosyaya gider).
+- Uzantısız bir id (`ana`) otomatik olarak `ana.js` olur. Noktalı bir id (`ana.js`, `yardimci.txt`) kendi uzantısını taşır.
+- Uzantı motoru seçer. `js` ve bilinmeyen uzantılar Nashorn'a gider. `.kts` (Kotlin) ve `.py` (Jython) motorları güvenlik nedeniyle kapalıdır; bu uzantılı dosya çalışmaz (`ScriptUtils.getEngineByExtension`).
+- Yani pratikte tek desteklenen dil JavaScript'tir.
+
+#### Script biçimi: `main(c)` ve diğer fonksiyonlar
+
+Bir script, adı verilen fonksiyonlardan oluşan bir dosyadır:
+
+```js
+function main(c)
+{
+    c.getPlayer().send("Merhaba!");
+}
+
+function kapiAc(c)
+{
+    // başka bir tetikleyici bu fonksiyonu adıyla çağırabilir
+}
+```
+
+- Fonksiyon adı verilmezse `main` çalışır (`Script.execute`: boş ad `main` yapılır).
+- Fonksiyona verilen tek parametre `c` (`ScriptEvent`) nesnesidir. Kendi argümanları yoktur; veri `c` üzerinden gelir.
+- Scriptin içinde yazılan top-level kod (fonksiyon dışı) her çalıştırmada, motor ilk kez kurulurken bir kez işlenir.
+
+#### Çalıştırma yolları
+
+| Yol | Nasıl | Ne çalışır | Kaynak |
+|---|---|---|---|
+| Tetikleyici script bloğu (adlı) | Tetikleyicide script id ve fonksiyon adı (boşsa `main`) | `Mappet.scripts.execute(id, fonksiyon, veri)` | `ScriptTriggerBlock.java:82` |
+| Satır içi (inline) script | Tetikleyici bloğunda `inline` açık; kod bloğun içinde | Kod bir kez `eval` edilir; fonksiyon çağrılmaz | `ScriptTriggerBlock.java:53-72` |
+| `/mp script exec` | `/mp script exec <hedef> <id> [fonksiyon] [veri]` | Adlı script, verilen fonksiyon | `CommandScriptExec.java:43-60` |
+| `/mp script eval` (REPL) | Oyuncu komut satırından kod yazar | Oyuncuya özel kalıcı motor | `ScriptManager.executeRepl` |
+| Zamanlanmış çağrı | Script `c.scheduleScript(gecikme)` ya da `c.scheduleScript(fonksiyon, gecikme)` ile iş ekler | `ScriptExecutionFork`: adlı script ya da JS fonksiyonu, gecikme tick olarak | `IScriptEvent.java:142`, `ScriptExecutionFork.java:101` |
+
+Inline script ile adlı script arasındaki fark: inline kodda fonksiyon yoktur, bloğun içindeki kod doğrudan çalışır. Adlı scriptin fonksiyonları ise dosyadan okunur ve ismiyle çağrılır.
+
+#### Global değişkenler
+
+Motor her çalıştırmada bazı globaller koyar:
+
+| Ad | Ne | Nerede |
+|---|---|---|
+| `mappet` | Mappet API fabrikası (`ScriptFactory`) | Her script başlatılırken (`Script.start`), REPL ve inline eval'de |
+| `context` | Veri bağlamı (`DataContext`) | Adlı script çalışırken (`Script.execute`) |
+| `c` | Olay nesnesi (`ScriptEvent`) | Fonksiyon parametresi olarak; inline ve REPL'de de global |
+| `s` | `c.getSubject()` kısayolu | Yalnız REPL'de |
+| `__repl__` | REPL çıktı nesnesi (`print` buraya yönlenir) | Yalnız REPL'de |
+
+- Mod geliştiricileri `RegisterScriptVariablesEvent.register(anahtar, değer)` ile kendi globallerini ekleyebilir. Bu olay her script başlatılmadan önce yayınlanır (`Script.registerScriptVariables`).
+- Motor, `engine` ve `context` globallerini `ScriptSanitizer` içinde kilitler; script bunları değiştiremez.
+
+#### Yaşam süresi: global değişkenler korunur mu?
+
+Bu konu iki tür script arasında farklıdır. Ayar `Unique` bayrağıyla yapılır.
+
+- **Unique script (tekil):** Motor bir kez kurulur ve `ScriptManager.uniqueScripts` içinde tutulur. Top-level `var` değişkenleri ve fonksiyonlar çağrılar arasında kalır. Bir sonraki çağrıda motor yeniden kurulmaz.
+- **Unique olmayan script:** Her çağrıda dosyadan yeniden yüklenir ve yeni bir motor kurulur. Önceki çağrıdaki değişkenler kalmaz.
+- Tekil bir script şu durumlarda sıfırlanır: `/mp script reload`, scriptin kaydedilmesi, sunucunun yeniden başlaması ve (`scripts.reload_on_change` açıksa) dosyanın dışarıdan değiştirilmesi.
+- **Global kütüphane** (`GlobalLibrary`) bayrağı olan script, diğer tüm scriptlerin başına eklenir. Scriptin kendi `Libraries` listesi ise yalnız o scripte ek kütüphane ekler. Kütüphane değişince tüm scriptler yeniden başlar.
+- `require('ad')` yalnız metin sabiti ile çağrılabilir ve `scripts.allow_require` ayarıyla açılır/kapanır (ayar okunamıyorsa açık kabul edilir). Modül, script başlamadan önce dosyadan okunur ve scriptin başına eklenir.
+- REPL motoru oyuncuya özeldir: oyuncu çıkana kadar değişkenler kalır (`clearRepl`). Sunucu konsolu (`server`) için ayrı bir motor vardır.
+
+#### ES5 sınırları ve `Java.type`
+
+- Scriptler ES5 tarzında yazılmalıdır: `var`, `function`. Ok fonksiyonu, şablon dizesi ve sınıf sözdizimi kullanılmamalıdır.
+- Not: motor `--language=es6` ve `-scripting` seçenekleriyle açılır (`ScriptSanitizer.java:23`). Yani ES6 sözdizimi motorda kabul edilebilir. Bu bölümdeki örnekler yine de ES5 kalır; ES6'nın sunucuda gerçekten çalıştığı doğrulanmadı.
+- `Java.type('sinif')` ile Java sınıfına erişim vardır, ama `MappetClassFilter` varsayılan olarak yasaklar:
+  - Yalnız izin listesindeki sınıflar açılır (`String`, `Math`, sayı tipleri, bazı istisnalar, `java.io.File`, belirli oyun paketi sınıfları ve `java.util.*` bölümü).
+  - Liste dışı bir sınıf denenirse hata verir ve sunucu konsoluna `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı yazılır.
+  - Mappet'in kendi API'si (`mappet`, `c`) binding olarak verildiği için bu filtreden etkilenmez.
+- Shell benzeri globaller (`load`, `exit`, `$EXEC`, `readFully` gibi) motordan kaldırılır (`ScriptSanitizer.sanitize`).
+- Her çalıştırma `MappetSecurityJail` ile sarılır. Kaydetme, başlatma, REPL ve inline kodda zararlı imza taraması yapılır (`MappetScriptGuard.scan`).
+
+```js
+function main(c)
+{
+    // Doğru: ES5 ve izin verilen sınıf
+    var sayi = Java.type('java.lang.Math').random();
+    c.getPlayer().send("Rastgele: " + sayi);
+}
+```
+
+#### Hata olunca ne olur
+
+1. Script hatası `ScriptException` olarak yakalanır. Satır numarası, kütüphane ve script adına göre yeniden eşlenir (`Script.processScriptException`). Mesaj `... (in ana)` biçiminde görünür.
+2. Hata sunucu konsoluna ve Mappet günlüğüne yazılır. Aynı script çok hata verirse, 10 saniyede bir özet satırı yazılır.
+3. Ops (operatör) yetkisi olan oyunculara sohbet bildirimi gider. Aynı script için bildirim en fazla 5 dakikada bir gelir (`ERROR_NOTIFY_INTERVAL_MS`).
+4. `scripts.disable_after_errors` eşiğine 60 saniye içinde ulaşılırsa script durdurulur. Bu durumda ops'a ayrı bir bildirim gider. Durdurulan script çalışmaz, çağrıları da hata verir.
+5. Durdurma bellekte tutulur: sunucu yeniden başlarsa tüm scriptler yeniden çalışır. `/mp script disable <id>` ve `/mp script enable <id>` ile elle yönetilir.
+6. `/mp script exec` ve `/mp script eval` komutunu çalıştıran oyuncuya hata satır ve sütun numarasıyla gösterilir.
+7. Satır içi tetikleyici hataları `(inline-trigger)` adıyla kaydedilir. Zamanlanmış fonksiyon hataları, onu zamanlayan scriptin adıyla kaydedilir.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Satır içi kod her tetiklemede yeni motorla çalışır; değişken tutmaz. Kalıcı veri için adlı bir script kullanın.
+- `c.getStorage()` yalnız kayıtlı (adlı) scriptlerde çalışır. Satır içi kodda ve REPL'de `IllegalStateException` fırlatır.
+- Java sınıfı ihtiyacı olan bir script, izin listesine eklenmesini sunucu sahibinden istemelidir; scriptin içinden izin alınamaz.
+
+---
+
+## Script dosyası ve panel ayarları
+
+Sayfa: nashorn/script-dosyasi.md
+
+Script dosyası, `.js` uzantılı bir kod dosyasıdır ve tetikleyicilerden, komutlardan ya da başka scriptlerden çalıştırılır. Harita yapımcısı kodu panelde yazar, kütüphane ve ayarları aynı panelden yönetir. Sunucu sahibi `/mp script` komutlarıyla scriptleri çalıştırıp yeniden yükleyebilir.
+
+#### Nasıl kullanılır
+
+1. Dashboard'da **Scriptler** panelini aç ve sol listeden bir script seç, ya da yeni script ekle (uzantı verilmezse `.js` eklenir).
+2. Kodu editöre yaz. Yeni script `function main(c) { ... }` iskeletiyle açılır.
+3. Sağ alttaki **Script ayarları** kartında (eski görünümde listenin altında) iki anahtarı ayarla:
+   - **Benzersiz** (`unique`)
+   - **Genel kütüphane** (`globalLibrary`)
+4. Kütüphane listesini açmak için araç çubuğundaki **Kütüphaneleri yönet...** (`Icons.MORE`) düğmesine bas. Ekranda başlığı "Script kütüphaneleri" olan bir liste açılır. Sağ tık menüsünden **Kütüphane ekle...** ile başka bir script seçilir ya da **Bu kütüphaneyi kaldır** ile çıkarılır.
+5. Kodu **Ctrl + S** ya da **Kaydet** düğmesiyle kaydet. Editörde yazılı ama kaydedilmemiş değişiklik varsa panel bunu gösterir.
+6. Scripti denemek için araç çubuğundaki **Scripti çalıştır (main fonksiyonu)** (`Icons.PLAY`) düğmesine bas. Panel önce kaydeder, sonra sunucuya `/mp script exec <oyuncu-uuid> <script-id>` gönderir. Sunucu scripti `main` fonksiyonuyla çalıştırır.
+
+#### Script alanları
+
+| Alan | Tür | Varsayılan | NBT anahtarı | Anlamı |
+|---|---|---|---|---|
+| `code` | String | `""` (yeni scriptte iskelet) | `Code` (UTF-8 bayt dizisi) | Kaynak kod. Dosyada tutulur, NBT'ye yalnız kaydedilirken yazılır. |
+| `unique` | boolean | `true` | `Unique` | Script bellekte tutulup her çalıştırmada aynı motorla devam eder. `false` ise her çağrıda dosya yeniden okunur ve yeni bir motor kurulur. |
+| `globalLibrary` | boolean | `false` | `GlobalLibrary` | Script her şeyden önce yüklenen "genel kütüphane" olur ve diğer bütün scriptlerin başına eklenir. |
+| `libraries` | liste (String) | boş liste | `Libraries` (String listesi) | Bu scriptin başına eklenecek script id'leri, verilen sırayla. |
+
+Tüm script alanları varsayılan olarak `unique = true` ve `globalLibrary = false`'tur. Yeni scriptler panelde tek `unique` anahtarıyla başlar.
+
+#### Yükleme sırası (sunucu açılışı)
+
+Sunucu açılırken `ScriptManager.initiateAllScripts()` tüm scriptleri okur ve benzersiz olanları şu sırayla başlatır (`ScriptLoadOrder.order`):
+
+1. Önce `globalLibrary = true` olan scriptler, id'ye göre alfabetik.
+2. Sonra diğer scriptler, id'ye göre alfabetik.
+
+Bu sıra her açılışta aynıdır. Genel kütüphane başlatılmadan önce başka bir script başlarsa, o script kütüphaneyi kaçırabilir. Bu yüzden genel kütüphaneler önce gelir.
+
+#### Kütüphane mantığı
+
+Bir script ilk kez başlarken (`Script.start`) kodu şu sırayla birleştirir:
+
+1. Tüm **genel kütüphaneler** (`globalLibraries`, id sırası).
+2. Scriptin **kendi `libraries` listesi**, verilen sırayla.
+3. Scriptin kendi kodu, en sonda.
+
+Her kütüphane, dosyası okunup kodun başına eklenir. Aynı kütüphane iki kez eklenmez, scriptin kendi id'si de atlanır. Bir kütüphane dosyası okunamazsa konsola `Script library <id>.js failed to load...` yazılır ve birleştirme devam eder.
+
+Hata satırı doğru yere gösterilir. Hata birleşik kodun bir satırında çıkarsa, satır numarası ait olduğu kütüphanenin ya da scriptin satırına çevrilir. Panelde hata, kütüphanedeyse "başka script" bildirimiyle gösterilir.
+
+#### Kütüphane ile `require()` farkı
+
+| | Kütüphane | `require('ad')` |
+|---|---|---|
+| Ne ekler | Dosyanın tamamını, script başına, sırayla | Yalnız `module.exports` ile dışa verilen kısmı |
+| Nasıl seçilir | Panelde (`libraries` listesi) ya da genel kütüphane olarak | Kodda metin sabitiyle: `require('lib/util')` |
+| Kapsam | Ortak global alan; kütüphanedeki her tanım scriptte görünür | Modül kendi kapsamında çalışır, yalnız dönen değer scripte gelir |
+| Önbellek | Yok, her başlatmada birleştirilir | Modül bir kez çalıştırılır, sonra önbellekten döner |
+| Açıklama | Eski ve basit yöntem | `scripts.allow_require` açıksa (varsayılan açık) ayrı bir ön işlemle çalışır |
+
+`require()` yalnız `.js` scriptleri modül olarak alır. Ad, script klasörünün kökündeki id'dir: `lib/util`, `lib/util.js` ve `./lib/util.js` aynı modüldür. Ad çalışma anında oluşturulursa (değişken, birleştirme) "bulunamadı" hatası verir. Script başına en fazla 64 modül kullanılabilir. Değişen modüller için `/mp script reload` gerekir.
+
+#### Satır içi script ile dosya script farkı
+
+Tetikleyici bloğunun (`ScriptTriggerBlock`) iki biçimi vardır:
+
+| | Dosya script | Satır içi (`inline = true`) |
+|---|---|---|
+| Kod nerede | Script panelinde ayrı bir dosyada | Tetikleyicinin içindeki `code` alanında |
+| Nasıl çalışır | `function` alanındaki fonksiyon (boşsa `main`) çağrılır | Kod doğrudan, üst düzeyde değerlendirilir (`eval`) |
+| Ortam | Kütüphaneler, `require` ve script motoru tam olarak kurulur | Ayrı bir motor; genel kütüphaneler ve `libraries` **yüklenmez**, `require` çalışmaz |
+| Olay nesnesi | `c` (IScriptEvent) fonksiyona parametre olarak gelir | `c` global olarak atanır |
+| Hata | Script id'si ve satır numarası ile loglanır | `(inline-trigger)` adıyla loglanır |
+| Ayar kaydı | Dosyada | Tetikleyici verisinde (`Code`) |
+
+Kısa kod için satır içi, paylaşılan veya birden çok yerde kullanılan kod için dosya scripti kullanılmalıdır.
+
+#### Kodu kaydetme ve yeniden yükleme
+
+- **Kaydetme:** Ctrl + S ya da **Kaydet**. Kayıt scripti dosyaya yazar, eski dosyayı yedekler (`AtomicFiles.writeKeepingBackup`), hata kaydını temizler ve scripti yeniden yükler. Boş kod kaydedilmez, dosya değişmez.
+- **Güvenlik taraması:** Kayıt sırasında kod zararlı imza taramasından geçer. Zararlı imza varsa kayıt reddedilir, konsola `KAYIT REDDEDILDI` yazılır.
+- **Diskte değişiklik:** `scripts.reload_on_change` açıksa, panel dışında değiştirilen benzersiz bir script bir sonraki çalışmada otomatik yeniden yüklenir. Dosyalara en çok saniyede bir bakılır. Kütüphaneler bu yolla yenilenmez; onlar için `/mp script reload` gerekir.
+- **Elle yeniden yükleme:** `/mp script reload <id>` tek scripti, `/mp script reload *` bütün scriptleri yeniden yükler. Genel kütüphane yeniden yüklenirse bütün scriptler yeniden başlatılır.
+
+- **Durdurma:** Hata sayısı `scripts.disable_after_errors` eşiğini aşarsa script durdurulur. `/mp script enable <id>` ile yeniden açılır. Durdurma sunucu yeniden başlayınca sıfırlanır.
+
+#### Ayarlar ve komutlar
+
+| Ayar (McLib yolu) | Tür | Varsayılan | Taraf | Anlamı |
+|---|---|---|---|---|
+| `scripts.allow_require` | boolean | açık | sunucu | `require()` kullanımına izin verir. |
+| `scripts.reload_on_change` | boolean | açık | sunucu | Diskte değişen benzersiz scriptleri otomatik yeniden yükler. |
+| `scripts.disable_after_errors` | int | `0` | sunucu | Bir dakikada bu kadar hata verirse scripti durdurur. `0` hiçbirini durdurmaz. |
+
+| Komut | Ne yapar |
+|---|---|
+| `/mp script exec <uuid> <id>` | Scripti `main` ile çalıştırır (panelin çalıştır düğmesi bunu gönderir). |
+| `/mp script reload <id\|*>` | Önbellekteki kodu atar, dosyayı diskten yeniden okur. |
+| `/mp script enable <id>` | Durdurulmuş scripti yeniden açar. |
+
+#### Örnek
+
+Ortak bir yardımcıyı genel kütüphane yap, sonra bir scripti onu kullanacak şekilde yaz:
+
+```js
+// Script: lib_utils (Genel kütüphane işaretli)
+function iki_kat(sayi)
+{
+    return sayi * 2;
+}
+```
+
+```js
+// Script: greet (Benzersiz işaretli, kütüphane listesi boş)
+// lib_utils genel kütüphane olduğu için kodun başına otomatik eklenir;
+// iki_kat burada doğrudan çağrılabilir.
+function main(c)
+{
+    var s = c.getSubject();
+    var sonuc = iki_kat(21);
+}
+```
+
+Aynı yardımcıyı yalnız bu script için kullanmak istersen `lib_utils`'i genel yapma; panelde **Kütüphaneleri yönet...** ile `greet`'in `libraries` listesine ekle. Böylece yalnız o script onu alır.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Genel kütüphane olmayan bir kütüphane her script başlatıldığında birleştirilir; çok büyük kütüphaneler her script başlangıcını yavaşlatır.
+- `unique = false` scriptte her çağrı yeni motor kurar. Sık çağrılan yerlerde bu pahalıdır; yalnız gerektiğinde kullanılmalıdır.
+- Genel kütüphane değiştirilince bütün scriptler yeniden yüklenir.
+- Satır içi scriptte kütüphane ve `require()` yoktur. Ortak kod gerekiyorsa dosya script kullanılmalıdır.
+- Çalıştır düğmesi scripti önce kaydeder; panelde kaydedilmemiş değişiklik varsa Ctrl + S ile kaydetmek en güvenli yoldur.

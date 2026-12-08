@@ -9,6 +9,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `kopya-kagidi/<sayfa>.md` → çağrı tabloları, ad listeleri, hazır küçük fonksiyonlar
 - `sss/<konu>.md` → belirtiden çözüme sık sorulanlar; `sozluk/index.md` → terimler
 - `yeni-surum/<sayfa>.md` → yeni Mappet sürümünün özelliklerini oyunda deneme rehberi; dizin `yeni-surum/index.md`
+- `yenilikler/<bölüm>/<konu>.md` → yeni sürümün koddan yazılmış ayrıntılı başvurusu; dizin `yenilikler/index.md`. `nashorn/<konu>.md` → Nashorn script motoru
 - `raw/` → orijinal tam kaynak dosyalar
 - `llms.txt`, `llms-full.txt`, `ai/` → aynı içeriğin yapay zekâ asistanları için derlenmiş hâli (tek istekte okunan büyük dosyalar); asistana [llms.txt](llms.txt) bağlantısını ver, ayrıntı [README.md](README.md) içinde
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
@@ -25,6 +26,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - [Teknikler ve kalıplar](#teknikler-ve-kalıplar)
 - [Güvenlik: çalışmayacak sınıflar](#güvenlik-çalışmayacak-sınıflar)
 - [Yeni sürüm: deneme rehberi](#yeni-sürüm-deneme-rehberi)
+- [Yeni sürüm başvurusu (Aralık 2026)](#yeni-sürüm-başvurusu-aralık-2026)
 - [Modeller](#modeller)
 
 ## Nasıl yapılır rehberleri
@@ -360,6 +362,57 @@ Yeni Mappet sürümündeki (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, ür
 | [Güvenlik paneli sekmeleri](yeni-surum/guvenlik-paneli.md) | Üst çubuktaki sekmeler, ekle/sil, enforce kipi |
 | [Paket dışa/içe aktarma ve script bütünlüğü](yeni-surum/paketler.md) | `/mp pack export/import`, onaysız script'ler, `/mp script dts` |
 | [Kontrol listesi ve bilinen açıklar](yeni-surum/kontrol-listesi.md) | İşaretlenecek maddeler, bilinen hatalar, sorun bildirme |
+
+## Yeni sürüm başvurusu (Aralık 2026)
+
+Yeni Mappet sürümünde Aralık 2026'da eklenen ve değişen her şey, Mappet kaynak kodundan (v1.2.483) metot metot ve ayar ayar yazıldı; oyunda denenmedi. Deneme rehberi aynı konuları oyunda adım adım gösterir, bu bölüm ayrıntıyı verir. Bu özellikler genel Mappet'te yoktur; Nashorn bölümündeki motor anlatımı ise her sürüm için geçerlidir. 44 konu, 246 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
+
+| Bölüm | Konu | Parça |
+|---|---|---|
+| [Script yenilikleri](yenilikler/script/index.md) | [Script ile ses çalma (playAudio, playStaticAudio)](yenilikler/script/ses-calma.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Çalan sesi script ile kontrol](yenilikler/script/ses-kontrol.md) | 6 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script ile ses hazırlama ve hata okuma (loadAudio, isAudioReady, getAudioError)](yenilikler/script/ses-hazirlama.md) | 6 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Tuş bypass (hotkey override)](yenilikler/script/tus-bypass.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script kalıcı depolama (script storage)](yenilikler/script/depolama.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Süreli durumlar (timed states)](yenilikler/script/sureli-durumlar.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Tetikleyici: player_command (oyuncu komut çalıştırdı)](yenilikler/script/player-command.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Oyuncu boyut değiştirdi tetikleyicisi (`player_dimension_change`)](yenilikler/script/player-dimension-change.md) | 3 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script modülleri: `require()`](yenilikler/script/require.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script'ten HTTP (c.httpGet, c.httpPost)](yenilikler/script/http.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Zamanlanmış script çağrıları](yenilikler/script/zamanlama.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [TypeScript tanım dosyası (mappet.d.ts)](yenilikler/script/dts.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Doku kütüphanesi ve script doku API'si](yenilikler/script/dokular.md) | 7 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Toplu blok işlemleri (fill, fillTileEntities, replaceBlocks) ve hacim sınırı](yenilikler/script/toplu-blok.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [İlerleme çubuğu (progress bar) bileşeni](yenilikler/script/ui-ilerleme.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script arayüzü ses bileşeni (sound)](yenilikler/script/ui-ses.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script UI: bildirim (notify) ve kaydırma (scrollTo / scrollToEnd)](yenilikler/script/ui-bildirim-kaydirma.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Arayüz editörü paneli (GuiUIPanel)](yenilikler/script/ui-editoru.md) | 7 |
+| [Script yenilikleri](yenilikler/script/index.md) | [/mp script komutları](yenilikler/script/mp-script-komutlari.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script bütünlüğü ve onay (Script Integrity)](yenilikler/script/script-butunlugu.md) | 4 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Script sandbox (hangi sınıflara erişilir, dosya hapishanesi, komut koruması)](yenilikler/script/sandbox.md) | 9 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Varlık, oyuncu ve NPC script API'si: Aralık 2026 değişiklikleri](yenilikler/script/varlik-degisiklikleri.md) | 5 |
+| [Script yenilikleri](yenilikler/script/index.md) | [Diğer script API değişiklikleri (Aralık 2026)](yenilikler/script/diger-degisiklikler.md) | 5 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Yeni görünüm (Stil A)](yenilikler/arayuz/yeni-gorunum.md) | 6 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Sunucu ayarları, Loglar, Bölgeler ve Koşul modelleri paneli (Aralık 2026 yenilemesi)](yenilikler/arayuz/ayarlar-loglar-bolgeler.md) | 7 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Görev paneli ve görev takipçisi (HUD)](yenilikler/arayuz/gorevler-takipci.md) | 5 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [NPC paneli, NPC araç ve durum ekranları, fraksiyon paneli, durum düzenleyici (Aralık yeni görünümü)](yenilikler/arayuz/npc-fraksiyon-durumlar.md) | 6 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Diyalog ekranı (GuiInteractionScreen): yazı efekti, tuşlar, yanıtlar](yenilikler/arayuz/diyalog-ekrani.md) | 5 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Üretim masası tarif kategorileri](yenilikler/arayuz/uretim-kategorileri.md) | 4 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Düğüm (node) editörleri: olay, fonksiyon ve diyalog](yenilikler/arayuz/dugum-editorleri.md) | 5 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Tetikleyici ve koşul editörleri](yenilikler/arayuz/tetikleyici-kosul-editorleri.md) | 9 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Script editöründe otomatik tamamlama](yenilikler/arayuz/otomatik-tamamlama.md) | 7 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Script editörü: bul / değiştir ve satıra git](yenilikler/arayuz/bul-degistir.md) | 6 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Script REPL, kütüphane ve belge pencereleri](yenilikler/arayuz/repl-belgeler.md) | 7 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [HUD sahneleri](yenilikler/arayuz/hud-sahneleri.md) | 4 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Blok ekranları (tetikleyici, yayıcı, bölge, koşul modeli, özel işlevsellik, özel blok)](yenilikler/arayuz/blok-ekranlari.md) | 8 |
+| [Arayüz ve paneller](yenilikler/arayuz/index.md) | [Panelde kaydetme, yedekler ve bozuk dosya kurtarma](yenilikler/arayuz/kaydetme-yedekler.md) | 8 |
+| [İçerik paketi ve güvenlik](yenilikler/paket-guvenlik/index.md) | [İçerik paketi: /mp pack export ve /mp pack import](yenilikler/paket-guvenlik/icerik-paketi.md) | 4 |
+| [İçerik paketi ve güvenlik](yenilikler/paket-guvenlik/index.md) | [Güvenlik sertleştirme ayarları (Hardening) ve hazır ayarlar (Presets)](yenilikler/paket-guvenlik/sertlestirme.md) | 7 |
+| [İçerik paketi ve güvenlik](yenilikler/paket-guvenlik/index.md) | [Güvenlik paneli, izinler ve oturum onayı](yenilikler/paket-guvenlik/guvenlik-paneli.md) | 9 |
+| [İçerik paketi ve güvenlik](yenilikler/paket-guvenlik/index.md) | [Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)](yenilikler/paket-guvenlik/dogrulanmis-client.md) | 7 |
+| [İçerik paketi ve güvenlik](yenilikler/paket-guvenlik/index.md) | [Lisans sistemi (sunucu sahibi)](yenilikler/paket-guvenlik/lisans.md) | 5 |
+| [Nashorn script motoru](nashorn/index.md) | [Script motoru: Nashorn'a giriş](nashorn/motor.md) | 5 |
+| [Nashorn script motoru](nashorn/index.md) | [Script dosyası ve panel ayarları](nashorn/script-dosyasi.md) | 6 |
 
 ## Modeller
 

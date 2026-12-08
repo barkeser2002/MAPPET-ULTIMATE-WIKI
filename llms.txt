@@ -97,6 +97,13 @@ Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir i�
 
 - [Yeni sürüm deneme rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt): 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur ve API özetinde geçmez; kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.
 
+Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot, ayar ayar yazılmış hâli (oyunda denenmedi, llms-full.txt'de yok). Bir yöntemin imzası, sınırı ya da ayarı sorulduğunda buradan bak; deneme rehberiyle çelişirse bu bölüm koda daha yakındır.
+
+- [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt): 23 konu. Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: Nashorn script motoru.
+- [Arayüz ve paneller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt): 14 konu. Panelin yeni görünümü (Stil A), panellerin nasıl çalıştığı, oyuncunun gördüğü ekranlar ve script editörü.
+- [İçerik paketi ve güvenlik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt): 5 konu. `/mp pack`, güvenlik sertleştirme ayarları, güvenlik paneli ve izinler, doğrulanmış client ve lisans. Hedef okur çoğunlukla sunucu sahibidir.
+- [Nashorn script motoru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt): 2 konu. Mappet scriptleri sunucuda Nashorn (Java'nın JavaScript motoru) ile çalışır. Bu bölüm motoru ve script dosyasını anlatır. Aralık 2026'da eklenen metotlar: Script yenilikleri. Genel Mappet'in metotları: Mappet API sınıfları.
+
 ## Teknikler
 
 - [Teknikler ve kalıplar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt): 17 not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
@@ -162,5 +169,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 550 KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 550 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

@@ -1,0 +1,21 @@
+﻿# Arayüz editörü paneli (GuiUIPanel)
+
+[← Script yenilikleri](index.md) · [← Master](../../wiki.md)
+
+Parça 2/7 · [önceki](ui-editoru.md) · [sonraki](ui-editoru-3.md)
+
+6. Canlı önizleme: sol üstteki alan (`previewPanel`) ekranın istemci tarafı çizimini gösterir (`refreshPreview()`). Önizleme kırpılmış bir düzenleyici görünümüdür; oyunda gerçek davranışı göstermez. Gerçek test için **Oyunda aç** (`Icons.PLAY`) kullan.
+7. Kaydet: düzenlemeler panel içinde anında veri modeline yazılır. Sunucuya gönderme `GuiMappetDashboardPanel.saveChanges()` ile yapılır. Ctrl+S (`saveNow`) hemen kaydeder. Başka girdiye geçmek, paneli değiştirmek ve dashboard'u kapatmak da kaydeder.
+8. **Oyunda aç** önce kaydeder, sonra oyuncunun sohbetine `/mp ui open <oyuncu> <ekranId>` komutunu gönderir (`preview()`). Komutun yetki gereksinimi kodda kontrol edilmedi.
+
+### Araç çubuğu (üstten alta, sağ kenarda)
+
+| Simge | Tooltip anahtarı (tr_TR) | Ne yapar |
+|---|---|---|
+| Oynat (`PLAY`) | `ui_editor.open_in_game` = Oyunda aç | Kaydet + `/mp ui open` |
+| Kopyala (`COPY`) | `ui_editor.copy_generated_ui_script` = Üretilen arayüz scriptini kopyala | `UIScriptExporter.export` çıktısını panoya koyar |
+| Yapıştır (`PASTE`) | `ui_editor.import_ui_script_from_clipboard` = Panodan arayüz scripti içe aktar | Panodaki scripti içe aktarır |
+| Kitaplık (`DUPE`) | `ui_editor.open_prefab_library` = Hazır yapı kitaplığını aç | Hazır ekran ayarı menüsü |
+| Geri al (`LEFTLOAD`) | `ui_editor.undo` = Geri al | Geçmişten bir önceki durum |
+| Yinele (`RIGHTLOAD`) | `ui_editor.redo` = Yinele | İleri al |
+| Ekle / Kaldır / Yukarı / Aşağı | bkz. yukarıdaki adım 2 ve 4 | Bileşen ağacı düzenleme |
