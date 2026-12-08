@@ -1,0 +1,730 @@
+# Mappet yeni sürüm başvurusu: İçerik paketi ve güvenlik
+
+> MAPPET ULTIMATE WIKI içindeki "İçerik paketi ve güvenlik" bölümü (5 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+`/mp pack`, güvenlik sertleştirme ayarları, güvenlik paneli ve izinler, doğrulanmış client ve lisans. Hedef okur çoğunlukla sunucu sahibidir.
+
+## Bu paketteki konular
+
+- İçerik paketi: /mp pack export ve /mp pack import
+- Güvenlik sertleştirme ayarları (Hardening) ve hazır ayarlar (Presets)
+- Güvenlik paneli, izinler ve oturum onayı
+- Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)
+- Lisans sistemi (sunucu sahibi)
+
+---
+
+## İçerik paketi: /mp pack export ve /mp pack import
+
+Sayfa: yenilikler/paket-guvenlik/icerik-paketi.md
+
+Bir dünyanın görev, diyalog, script vb. içeriğini tek bir zip dosyasına paketler ve başka bir dünyaya aktarır. Kullanan: sunucu sahibi (yalnız sunucu konsolundan). Oyun içinden ya da panelden kullanılmaz.
+
+#### Nasıl kullanılır
+
+1. Sunucu konsolunda dünya çalışırken dışa aktar:
+   `/mp pack export <ad> [türler...]`
+   Dosya `<dünya>/mappet-packs/<ad>.zip` olarak yazılır. Aynı ad varsa üzerine yazılır.
+2. Zip'i başka dünyanın `<dünya>/mappet-packs/` klasörüne kopyala.
+3. Hedef dünyada sunucu konsolundan içe aktar:
+   `/mp pack import <ad> [overwrite]`
+4. İçe aktarılan script'ler onaysız gelir. Konsoldan onayla (bkz. "Sınırlar"). Onaylanana kadar (varsayılan `log` kipinde) çalışır ve bildirilir; `enforce` kipinde çalışmaz.
+
+Ad kuralı: yalnız `A-Z a-z 0-9 _ - .`, en fazla 64 karakter, `.` ile başlayamaz, klasör olamaz. `.zip` ile bitiyorsa olduğu gibi kullanılır, değilse `.zip` eklenir.
+
+#### Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `/mp pack export <ad> [türler...]` | Seçili türleri (boşsa hepsini) zip'e yazar |
+| `/mp pack import <ad> [overwrite]` | Zip'i açar ve içeriği dünyaya yazar |
+
+Sözdizimi kaynağı: `CommandPackExport.getSyntax()` ve `CommandPackImport.getSyntax()`.
+
+##### export argümanları
+
+| Argüman | Zorunlu | Açıklama |
+|---|---|---|
+| `<ad>` | evet | Paket adı (yukarıdaki kural) |
+| `[türler...]` | hayır | Boşsa tüm türler. Birden çok tür boşlukla yazılır. Bilinmeyen tür: `pack.bad_type` hatası, hiçbir şey yazılmaz |
+
+Geçerli türler (`ContentPack.TYPES`, bu sırayla): `quests`, `chains`, `dialogues`, `events`, `functions`, `npcs`, `factions`, `crafting`, `data`, `huds`, `uis`, `scripts`.
+
+Tab tamamlama: 2. argümandan itibaren tür adlarını önerir.
+
+##### import argümanları
+
+| Argüman | Zorunlu | Açıklama |
+|---|---|---|
+| `<ad>` | evet | `<dünya>/mappet-packs/<ad>.zip` dosyası. Yoksa `pack.missing` |
+| `overwrite` | hayır | Yalnız tam olarak `overwrite` yazılırsa üzerine yazar. Başka bir değer sessizce yok sayılır |
+
+#### Dosya yerleri
+
+| Ne | Nerede |
+|---|---|
+| Paket zip'i (export yazar, import okur) | `<dünya>/mappet-packs/<ad>.zip` |
+| İçe aktarılan dosyalar | `<dünya>/mappet/<tür>/...` (yani `Mappet.worldFolder`, MOD_ID = `mappet`) |
+
+Örnek: zip içinde `quests/giris/bolum1.json` varsa hedef `<dünya>/mappet/quests/giris/bolum1.json` olur.
+
+#### Zip içeriği
+
+- Kök dizinde `pack.json` vardır. İçeriği: `{"format":1,"types":[...]}` (export'un seçtiği türler). Import bu dosyayı atlar; içeriğine bakmaz.
+- Diğer girdiler: `<tür>/<alt klasörler>/<dosya>` biçiminde. Klasör yapısı korunur, dosyalar ad sırasıyla yazılır.
+- Dahil olan dosyalar:
+  - `.json` (her tür için)
+  - `.js` (yalnız `scripts/` altında)
+- Dahil olmayanlar: yedekler (`.bak`, `.corrupt-` içeren adlar), nokta ile başlayan dosya ve klasörler, başka uzantılar, ayarlar, state'ler ve script depoları (bunlar `TYPES` içinde değil).
+
+#### Çakışma: var olan dosya ne olur
+
+| Durum | Sonuç |
+|---|---|
+| Hedefte aynı yolda dosya var, `overwrite` yok | Dosya korunur, değişmez. Sayaçta "korundu" olarak sayılır |
+| Hedefte aynı yolda dosya var, `overwrite` var | Dosya paketteki sürümle değiştirilir |
+| Hedefte yok | Yazılır |
+
+Birleştirme (merge) yoktur: dosya ya tamamen korunur ya tamamen değişir.
+
+#### Script'lerin onayı
+
+- İçe aktarılan her `scripts/...` dosyası yazılır ve script id'si olarak listelenir (`scripts/a/b.js` → `a/b`). Bu id'ler `Mappet.scripts.reload(id)` ile yeniden yüklenir.
+- Yazılan script'ler integrity listesinde ONAYLANMAZ. Kod yorumu: "dosya değişti ya da yeni". Denetim kaydına `SCRIPT` olarak "left unapproved" yazılır.
+- Kipe göre davranış (`ScriptIntegrityGate`):
+
+| Kip | Onaysız script |
+|---|---|
+| `off` | Denetim yok |
+| `log` (varsayılan) | Çalışır, bildirilir |
+| `enforce` | Çalışmaz, onaylanana kadar |
+
+- Konsolda onay:
+  - `/mp security approve <script>`: tek script (id, örn. `a/b`)
+  - `/mp security approve all`: diskteki TÜM script'leri onaylar. Import edilmemiş script'ler de onaylanır. Dikkat.
+- Import sonunda konsola her onaysız script için `/mp security approve <id>` ipucu yazılır.
+- Kip ayarı: `config/mappet_security.json > Hardening > ScriptIntegrity` (`off` | `log` | `enforce`). `/mp security set` ile anında değişir (kod yorumu).
+
+#### ContentPack biçimi (özet)
+
+| Alan | Değer |
+|---|---|
+| Biçim | zip (`ZipOutputStream` / `ZipInputStream`) |
+| Manifest | `pack.json`, `format` = 1, `types` = seçili türler |
+| Girdi yolu | `<tür>/.../<dosya>.json`, `scripts/.../<dosya>.js` (ya da `.json`) |
+| Tek girdi üst sınırı | 8 MiB (`MAX_ENTRY_BYTES`) |
+| Toplam üst sınır | 64 MiB (`MAX_TOTAL_BYTES`) |
+| Girdi sayısı üst sınırı | 10000 (`MAX_ENTRIES`) |
+
+Import sonucu üç sayaçla raporlanır: yazılan (`written`), korunan (`skipped`), reddedilen (`rejected`). Reddedilen girdiler sebebiyle konsola yazılır:
+
+| Sebep | Metin |
+|---|---|
+| Geçersiz yol / izinsiz tür / izinsiz uzantı | `(not a content file)` |
+| Çok büyük girdi ya da toplam üst sınır | `(too big)` |
+| Girdi sayısı aşıldı | `(too many entries)`, import burada durur |
+
+Yol güvenliği: `..`, `.`, boş parça, mutlak yol, nokta ile başlayan parça ve `\0` reddedilir. Hedef yol `PathGuard.resolve` ile veri klasörünün içinde kalır.
+
+#### Panel karşılığı
+
+Yok. `network/server/content/` ve `network/client/content/` altındaki sınıflar panelin içerik düzenleme/senkron paketleridir (`PacketContent*`). Pack ya da zip ile ilgili kod içermezler. Pack yalnız konsol komutudur.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Yalnız sunucu konsolundan çalışır. Oyuncu ya da komut bloğu yetkisiyle çalışmaz (`security.console_only`).
+- Dünya yüklü değilse `pack.no_world`.
+- `export` mevcut zip'in üzerine sessizce yazar.
+- Import yalnız `scripts/` için yeniden yükleme çağırır. Diğer türler için komut bir reload çağırmaz. Bu türlerin çalışan oyunda nasıl alındığı kodda bu komut içinde görünmez (doğrulanmadı).
+- Import `pack.json` içindeki `types` alanını kullanmaz.
+- Import sırasında yazılan dosyalar hemen gelir; yarım kalan bir import (ör. 10000 girdi aşımı) önceki girdileri geri almaz.
+- Export tüm dosyaları belleğe alır (`ByteArrayOutputStream`). Çok büyük içerikte bellek tüketir ve sonra import'ta 64 MiB sınırına takılabilir.
+- `overwrite` ile hedefteki script'ler de değişir ve onaysız döner. Onay gerekir.
+- Dil dosyasındaki yardım metni (`mappet.commands.mp.pack.import`, en_US ve tr_TR) "içe aktarılan script'ler onaylanır" diyor. Kod bunun tersini yapar (onaylanmaz). Kod esas alındı; metin düzeltilmeli.
+
+---
+
+## Güvenlik sertleştirme ayarları (Hardening) ve hazır ayarlar (Presets)
+
+Sayfa: yenilikler/paket-guvenlik/sertlestirme.md
+
+Sunucunun güvenlik kipleri (script hapsi, komut filtresi, oturum onayı, istemci bağlantısı vb.) `config/mappet_security.json` dosyasındaki `Hardening` bölümünde durur. Sunucu sahibi bu ayarları sunucu konsolundan `/mp security set` ile değiştirir. Panel için hazır izin paketleri (`Presets`) aynı dosyanın `Presets` bölümünden gelir. Oyun içi op'lar bu ayarları değiştiremez.
+
+#### Dosya ve kipler
+
+- Dosya: `config/mappet_security.json` (`Mappet.java`: `new MappetSecurity(new File(configFolder, "mappet_security.json"))`). Yedekler kayıt öncesi `mappet_security_backups/` klasörüne kopyalanır.
+- Her anahtar üç kipten birini alır (`HardeningModes.allowed`): **`off`** (kapalı), **`log`** (yalnız kaydeder, engellemez), **`enforce`** (engeller). Bazı anahtarların farklı değer kümesi vardır (aşağıdaki tabloya bak).
+- Okuma kuralları (dosyadan):
+  - `SessionTrust`, `PacketRateLimit`, `JailPermissions`, `ScriptNetwork`, `ScriptTemp`, `ScriptIntegrity`: tanınmayan ya da yazım hatalı değer **`log`** sayılır (`SessionTrustRule.normalizeMode`). Yazım hatası kimseyi kilitlemez.
+  - `ScriptSandbox`, `CommandGuard`: tanınmayan değer **`enforce`** sayılır (`strictMode`). Güvenli taraf.
+  - `ClientLink`: `off` dışındaki her değer `on` sayılır (`LinkSettings.normalizeSwitch`).
+  - `TrustUuids`: `true` ve `false` dışındaki her değer `auto` sayılır.
+- Konsoldan yazılan değer ise yazım hatasıyla değişmez: geçersizse `security.bad_value` hatası verilir ve hiçbir şey değişmez (`HardeningModes.normalize` null döner).
+
+- `CommandGuard` ve `ScriptSandbox` kipi okunurken Mappet güvenliği yüklenmediyse eski mclib anahtarları (`security.script_sandbox`, `security.script_command_guard` ve `_log_only`) kullanılır (`SecurityHardening.legacySandbox/legacyCommandGuard`). Bu eski anahtarlar ilk açılışta dosyaya bir kez kopyalanır, sonra yok sayılır (`adoptLegacy`).
+
+#### Hardening anahtarları
+
+| Anahtar (dosyada) | Varsayılan | Kip / değerler | Ne yapar | Konsoldan | Yeniden başlatma |
+|---|---|---|---|---|---|
+| `SessionTrust` | `log` | off / log / enforce | Oturum onayı. Girişi eklentiyle onaylanmamış istek `enforce`'ta reddedilir, `log`'da yalnız "reddedilirdi" diye kaydedilir. | evet | hayır |
+| `PacketRateLimit` | `log` | off / log / enforce | Paket hız sınırı. İlk sürüm yalnız ölçer: sınırı aşan paket işlenir, saatte bir `[Mappet-Rate]` raporu yazılır. | evet | hayır |
+| `ScriptSandbox` | `enforce` | off / log / enforce | Script dosya hapsi (script'in erişebileceği dosya kökleri). | evet | **evet** |
+| `CommandGuard` | `enforce` | off / log / enforce | Script komut filtresi (tehlikeli komutları süzer). | evet | hayır |
+| `JailPermissions` | `log` | off / log / enforce | Hapsi bozan izinler: güvenlik yöneticisi, standart akışlar, sunucu soketi dinleme ve `scripts` klasörüne yazma. | evet | hayır |
+| `ScriptNetwork` | `log` | off / log / enforce | Script thread'inden ağ bağlantısı ve ad çözümü. | evet | hayır |
+| `ScriptTemp` | `log` | off / log / enforce | Script'in sistem geçici klasörüne yazması ve oradan silmesi. | evet | hayır |
+| `ScriptIntegrity` | `log` | off / log / enforce | Script bütünlük listesi: panel dışından değişen ya da eklenen script. `log` çalıştırır ve bildirir; `enforce` onaylanana kadar çalıştırmaz. | evet | hayır |
+| `ClientLink` | `on` | on / off | Dedike sunucuda istemciyle güvenli bağlantı (el sıkışma). `off` iken el sıkışma hiç başlamaz. Yaptırım yoktur. | evet | **evet** |
+| `ClientRecheck` | `300` | 0 veya 60..3600 (saniye) | Güvenli bağlantıda el sıkışmanın tekrar yoklama aralığı. `0` kapatır. | evet | **evet** |
+| `ServerAddresses` | boş liste | host:port listesi | Oyuncuların bağlandığı adresler. Boş değilse başka adres üzerinden gelen bağlantı bildirilir. | **hayır** (yalnız dosya) | — |
+| `TrustUuids` | `auto` | auto / true / false | UUID'lerin kimliği kanıtlayıp kanıtlamadığı. `auto` sunucunun online-mode değerine bakar. BungeeCord arkasında elle `true`. Güvenilirken owner ve kullanıcı kayıtları ilk girişte UUID'ye sabitlenir. | evet | hayır |
+
+Notlar:
+- "Yeniden başlatma" sütunu `HardeningModes.RESTART` kümesinden gelir: `ScriptSandbox`, `ClientLink`, `ClientRecheck`. Bu üçü sunucu açılırken bir kez okunur; konsoldan değiştirilince yeni değer yeniden başlatmadan sonra geçerli olur ve komut bunu ayrıca bildirir (`security.hardening_restart`).
+- Diğerleri her denetimde okunur (`SecurityHardening.jailMode` dahil), konsoldan değiştirince hemen geçerli olur.
+- `ServerAddresses` `HardeningModes.KEYS` listesinde yoktur; `/mp security set` ile değiştirilemez.
+
+#### Komut: `/mp security set`
+
+Sözdizimi (`CommandSecuritySet.getSyntax`):
+
+```
+/mp security set <key> [value]
+```
+
+- Yalnız **sunucu konsolunda** çalışır. Oyuncu, komut bloğu ve RCON reddedilir (`security.console_only`).
+- `<key>` büyük-küçük harf duyarsızdır (`canonicalKey`). Bilinmeyen anahtar `security.unknown_key` hatası verir ve tüm anahtarları listeler.
+- `[value]` verilmezse anahtarın geçerli değerini ve kabul edilen değerleri gösterir (`security.hardening_current`).
+- `[value]` verilirse dosyaya yazar, denetim kaydına (`CONSOLE`) `Hardening > <anahtar>: eski -> yeni` satırını ekler ve bildirir (`security.hardening_set`).
+- Geçersiz değer `security.bad_value` hatası verir, hiçbir şey değişmez.
+- Sekme tamamlama: anahtar adları ve (`ClientRecheck` hariç) kabul edilen değerler önerilir.
+
+Örnekler:
+
+```
+/mp security set ScriptSandbox
+/mp security set ScriptSandbox enforce
+/mp security set CommandGuard log
+/mp security set ClientRecheck 600
+/mp security set TrustUuids true
+```
+
+Kabul edilen değer özeti (`HardeningModes.allowed`):
+
+| Anahtar | Kabul edilen |
+|---|---|
+| `ClientLink` | `on \| off` |
+| `ClientRecheck` | `0 \| 60..3600` |
+| `TrustUuids` | `auto \| true \| false` |
+| diğer tüm kipli anahtarlar | `off \| log \| enforce` |
+
+Komut yardımı (`mappet.commands.mp.security.set`, en_US): "Operators cannot change these from the game." Yani bu ayarlar oyun içinden değiştirilemez.
+
+#### Presets (hazır izin paketleri)
+
+Bu bölüm güvenlik paneli (GUI) için hazır izin setleridir. Konsol komutu yoktur.
+
+- Dosyadaki yer: `mappet_security.json > Presets`. Biçim: `[{"Name": "...", "Permissions": ["...", "..."]}, ...]`.
+- Bölüm yoksa üç varsayılan preset kullanılır (`SecurityPresets.defaults`): `admin`, `content`, `audit`. Bölüm yoksa dosyaya bir kez yazılır.
+- Ayar kuralları (`SecurityPresets.load` / `normalizeName`):
+  - Ad: küçük harf, yalnız `a-z 0-9 _ -`, en çok 32 karakter. `clear` adı ayrılmıştır. Geçersiz ad atlanır ve konsola uyarı yazılır.
+  - En çok 32 preset. Fazlası atlanır.
+  - Aynı ad ikinci kez gelirse ilk tanım kalır.
+  - Bilinmeyen izin kimliği ya da presetle verilemeyen izin atlanır. Parola yönetimi (`security_manage_password`) ve kullanıcı yönetimi (`security_manage_users`) presetle verilemez.
+  - Tekrarlı izinler tek sayılır.
+- Presetler panelde düğme olarak görünür, sürükleme ya da kaydetme yoktur. Panel: `admin`, `content`, `audit` düğmeleri ve `clear` (temizle) düğmesi (`GuiSecurityPanel`: `grantAdmin`, `grantContent`, `grantAudit`, `clearPermissions`). Panelde ayrıca tüm kayıtlı presetleri listeleyen bir menü vardır (`applyPreset(name)`).
+- Uygulama (`MappetSecurity.applyPreset`): kullanıcının mevcut izinleri temizlenir ve yalnız preset çözümündeki izinler verilir. `all_access` (tüm izinler) parola ve kullanıcı yönetimi dışındaki her izni açar; tümü varsa `all_access` de işaretlenir. Denetim kaydına `Applied preset '<ad>' to <kullanıcı>.` yazılır.
+
+Varsayılan presetler (`SecurityPresets.defaults`):
+
+| Preset | İzinler |
+|---|---|
+| `admin` | `all_access`, `admin` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `dimensions`, `blocks`, `item_scripts` |
+| `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
+
+Örnek `Presets` bölümü:
+
+```json
+"Presets": [
+  { "Name": "builder", "Permissions": ["dashboard", "quests", "dialogues", "npcs"] }
+]
+```
+
+> Not: Bu JSON yalnız biçim örneğidir. Dosya NBT-benzeri JSON olarak yazılır ve izin kimlikleri `SecurityPermission` içindeki kimliklerle eşleşmelidir.
+
+#### Arayüz nasıl çalışır
+
+Hardening anahtarları panelde görünmez ve değiştirilemez. Presetler panelden seçilir, ama tanımlarını yalnız dosya değiştirir. Panel yalnız kullanıcı izinlerini değiştirir.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Sunucu açıkken dosyayı elle düzenlemek güvenli değildir: güvenlik her kayıt yaptığında (`save`) dosyanın tamamı bellekteki değerlerle yeniden yazılır. Elle yapılan değişiklik kaybolabilir. Değişikliği ya sunucu kapalıyken yapın ya da `/mp security set` kullanın.
+- Dosya açılışta bozuk JSON ise güvenlik ayarları varsayılanla çalışır ve dosya **değiştirilmez** (`unreadable`). Konsolda hata yazılır. Dosyayı düzeltip yeniden başlatın.
+- Yeni sürümle eklenen anahtar dosyada yoksa, dosya açılışta bir kez tamamlanır (`hardeningIncomplete`).
+- `ScriptSandbox` ve `CommandGuard` `off` ya da `log` iken açılışta uyarı yazılır (`warnIfWeakened`) ve denetim kaydına girer.
+
+- Preset değişikliği hemen kullanıcıya uygulanmaz; yalnız panelden yeni uygulama bu presetleri kullanır.
+
+---
+
+## Güvenlik paneli, izinler ve oturum onayı
+
+Sayfa: yenilikler/paket-guvenlik/guvenlik-paneli.md
+
+Güvenlik paneli, Mappet kontrol panelinin (dashboard) içindeki "Güvenlik" bölümüdür. Sunucu sahibi (owner) ve yetkili kullanıcılar, kimin neye erişebileceğini buradan yönetir. Hedef kitle: sunucu sahibi ve yöneticiler. Ayarlar `config/mappet_security.json` dosyasında tutulur.
+
+#### Nasıl kullanılır
+
+- Panele erişim: kullanıcının `dashboard` izni olmalı (owner her zaman girer). Kara listedeki kullanıcı panele giremez.
+- Güvenlik sekmesine ancak `security_access` izni olan (ya da `admin`) kullanıcı erişir. Kullanıcı listesi ve yetki değiştirme için `security_manage_users` (ya da `admin`) gerekir.
+- Sekmeler (`mappet.gui.security.*`):
+
+| Sekme | Anahtar | İçerik |
+|---|---|---|
+| Genel bakış | `overview` | Durum, erişim, sahip ve sahip UUID'si, anahtar, yapılandırma dosyası, denetim dosyaları |
+| Kullanıcılar | `users` | Sol: kullanıcı listesi. Sağ: ayrıntılar (oturum, client, son işlem, notlar, verilen yetkiler) |
+| Yetkiler | `permissions` | Sol: kullanıcı listesi. Sağ: yetki kutuları ve hazır ayarlar |
+| Denetim | `audit` | Filtre, arama, dışa aktarma, sayfalama |
+| Sağlık | `health` | Durum ve bütünlük raporu |
+| Kılavuz | `guide` | Kurulum adımları |
+
+- `incidents`, `matrix` ve `recent` sekmeleri kodda vardır ama gizlidir (`setVisible(false)`); panelde görünmez.
+
+#### Düzen
+
+- **Yeni görünüm** (`GuiMappetDashboard.isNewLookEnabled()` açıksa): üstte 24 px'lik çubuk. Sol tarafta yol (`Güvenlik > Sekme > Kullanıcı`, `SecurityLook.breadcrumb`). Sağda sekmeler, ardından yenile ve kaydet düğmeleri. Kullanıcı listesi sol kolonda; sağda düz kartlar ve başlıklar.
+- **Eski görünüm**: başlık ve alt yazı solda üstte; sağ üstte yenile, kaydet, `+` (kullanıcı ekle) ve `-` (seçili kullanıcıyı kaldır) simgeleri; sekme seçici (`GuiCirculateElement`) altta.
+- Kullanıcı satırının sağındaki renkli kare rolü gösterir (`SecurityLook.roleColor`): kara liste kırmızı, owner altın, tam yetki mor, yönetici mavi, yalnız denetim turkuaz. Kara liste en önce gelir, sonra owner, tam yetki, yönetici, denetim sırasıyla.
+
+#### Yetkiler sekmesi
+
+- Sol kolon: kullanıcı listesi. Bir kullanıcı seçilince sağda yetki kutuları açılır.
+- Sağ bölme, yetki gruplarına ayrılır (başlık anahtarı → yetkiler):
+  - `quick_roles`: tüm yetkiler, yönetici
+  - `core_access`: panel erişimi, güvenlik menüsü, denetim görme, loglar
+  - `builders_runtime`: arayüz düzenleyici, HUD, scriptler, fonksiyonlar, bloklar, scriptli eşyalar
+  - `story_world`: diyaloglar, bölgeler, koşul modelleri, NPC'ler, fraksiyonlar, görev zincirleri
+  - `content_editors`: sunucu ayarları, üretim, görevler, olaylar, sesler, dokular, boyutlar
+
+- Üst sağdaki düğmeler (yalnız `canManageUsers` ise çalışır):
+  - Yer imi simgesi: `admin` hazır ayarı (yalnızca `admin` adlı preset varsa görünür)
+  - Dosya simgesi: `content` hazır ayarı
+  - Kilit simgesi: `audit` hazır ayarı
+  - Çarpı: "Tüm özel yetkileri temizle" (`clear`)
+  - Üç nokta (`MORE`): `mappet_security.json` içindeki TÜM hazır ayarların açılır menüsü
+- Kara liste anahtarı: "Panele erişimi engelle (kara liste)". Hazır ayar uygulanınca kara liste kaldırılır.
+- Kullanıcı notu: "Kullanıcı notlarını düzenle" istemi.
+
+#### Hazır ayar seçimi
+
+- Hazır ayarın yaptığı şey: kullanıcının tüm yetkileri silinir, yalnız o ayarın yetkileri verilir (`SecurityPresets` içinde `resolve`).
+- Varsayılan üç preset (`mappet_security.json` > `Presets` bölümü yoksa, `SecurityPresets.defaults()`):
+
+| Ad | Yetkiler |
+|---|---|
+| `admin` | `all_access`, `admin` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `dimensions`, `blocks`, `item_scripts` |
+| `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
+
+- Ad kuralı (`SecurityPresets.normalizeName`): küçük harf, yalnız `a-z 0-9 _ -`, en çok 32 karakter. `clear` ayrılmıştır, preset adı olamaz.
+- En çok 32 preset. Fazlası ve geçersiz adlar atlanır, konsola bir satır yazılır.
+- Preset dosyadan okunur, panelden değiştirilemez. Dosyayı sunucu kapalıyken düzenlersiniz.
+- Owner'a preset uygulanmaz (owner'ın yetkileri değişmez).
+
+#### Kaydetme
+
+- Panelde yapılan değişiklikler yerelde bekler. Kaydet simgesi (`SAVE`) `PacketSecuritySave` gönderir; sunucu yeni anlık görüntüyle cevap verir.
+- Sunucu kaydı şu durumlarda kabul eder (`ServerHandlerSecuritySave`):
+  - güvenlik kapalı ve oyuncu op ise
+  - sahip atanmamış ve oyuncu op ise
+  - oyuncu owner ise
+  - oyuncunun `admin` izni varsa
+- Oturum onaylanmamışsa (`SessionTrustGate`) kayıt reddedilir ve denetime yazılır.
+- Panelde "owner değişikliği" yapılmaz. Owner'ı yalnızca `/mp security owner` değiştirir (aşağıya bakın).
+
+#### Script API
+
+Yok. Bu konu panel ve izinlerdir; script metodu yoktur.
+
+#### Ayarlar ve komutlar
+
+| Ad | Yer | Tür | Varsayılan | Aralık / değerler | Kim |
+|---|---|---|---|---|---|
+| `Hardening > SessionTrust` | `mappet_security.json` | off/log/enforce | `log` | `off`, `log`, `enforce` | sunucu (dosya ya da `/mp security set SessionTrust`) |
+| `Hardening > PacketRateLimit` | `mappet_security.json` | off/log/enforce | `log` | aynı | sunucu |
+| `Hardening > ClientLink` | `mappet_security.json` | on/off | `on` | `on`, `off` | sunucu |
+| `Hardening > ClientRecheck` | `mappet_security.json` | saniye | `MappetSecurity.clientRecheck` (`LinkSettings.DEFAULT_RECHECK`) | 0 kapatır, 60–3600 | sunucu |
+| `Hardening > TrustUuids` | `mappet_security.json` | auto/true/false | `auto` | `auto`, `true`, `false` | sunucu |
+| `Hardening > ScriptSandbox` | `mappet_security.json` | off/log/enforce | `enforce` | aynı | sunucu |
+| `Hardening > CommandGuard` | `mappet_security.json` | off/log/enforce | `enforce` | aynı | sunucu |
+| `Hardening > JailPermissions`, `ScriptNetwork`, `ScriptTemp`, `ScriptIntegrity` | `mappet_security.json` | off/log/enforce | `log` | aynı | sunucu |
+| `Presets` | `mappet_security.json` | nesne | üç varsayılan preset | en çok 32 preset | sunucu (dosya) |
+
+Bu ayarlar McLib ayar ekranında değildir. Panelden de değiştirilemez; `SessionTrust`, `ClientLink`, `ClientRecheck` ve `TrustUuids` istemciye gönderilmez.
+
+| Komut | Kim çalıştırır | Açıklama |
+|---|---|---|
+| `/mp security owner` | yalnız sunucu konsolu | Mevcut owner adını, sabitli UUID'yi ve `TrustUuids` değerini gösterir |
+| `/mp security owner <oyuncu>` | yalnız sunucu konsolu | Oyuncuyu owner yapar. Çevrimiçiyse ve UUID'ler güvenilirse UUID'sine sabitler. Önceki owner'a yalnız panel erişimi kalır |
+| `/mp security set <anahtar> [değer]` | yalnız sunucu konsolu | Hardening ayarını gösterir ya da değiştirir |
+
+`CommandSecurityOwner` konsol dışındaki göndericileri (oyuncu, komut bloğu, RCON) reddeder: `security.console_only`. Mappet kurulu değilse `security.unavailable`.
+
+#### Panel parolasının kaldırılması
+
+- Panel parolası kaldırıldı. `security_manage_password` ("Parolayı yönet") izni artık hiçbir şey açmaz.
+- İzin enum'da kalır çünkü kayıtlı `mappet_security.json` dosyaları onu adıyla okur ve AthenaGuard `values()` / `byId` kullanır.
+- `grantAll` izni vermez, panelde gösterilmez, presetle verilmez.
+- `PacketRequestSecurityData.password` alanı yalnız paket biçimi değişmesin diye durur; sunucu yok sayar.
+- `SecurityUtils.canOpenDashboard(player, password)` parolayı kullanmaz. Panel açma kararı oturum onayı, kara liste ve `dashboard` iznine bağlıdır.
+
+#### Yetki listesi (SecurityPermission)
+
+Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni eklenen: `textures`. Emekli: `security_manage_password`.
+
+| Sabit | id | Türkçe etiket | Not |
+|---|---|---|---|
+| `ALL_ACCESS` | `all_access` | Tüm yetkiler | tüm yetkileri verir |
+| `ADMIN` | `admin` | Yönetici | üç güvenlik izni dahil; yalnız owner verip geri alabilir |
+| `DASHBOARD` | `dashboard` | Panel erişimi | panele girmek |
+| `SETTINGS` | `settings` | Sunucu ayarları | |
+| `CRAFTING` | `crafting` | Üretim | üretim masası |
+| `QUESTS` | `quests` | Görevler | |
+| `EVENTS` | `events` | Olaylar | |
+| `FUNCTIONS` | `functions` | Fonksiyonlar | |
+| `DIALOGUES` | `dialogues` | Diyaloglar | |
+| `REGIONS` | `regions` | Bölgeler | |
+| `CONDITION_MODELS` | `condition_models` | Koşul modelleri | |
+| `NPCS` | `npcs` | NPC'ler | |
+| `FACTIONS` | `factions` | Fraksiyonlar | |
+| `CHAINS` | `chains` | Görev zincirleri | |
+| `UIS` | `uis` | Arayüz düzenleyici | |
+| `SCRIPTS` | `scripts` | Scriptler | |
+| `HUDS` | `huds` | HUD'lar | |
+| `SOUNDS` | `sounds` | Sesler | |
+| `DIMENSIONS` | `dimensions` | Boyutlar | |
+| `LOGS` | `logs` | Loglar | |
+| `BLOCKS` | `blocks` | Tetikleyici ve blok düzenleyicileri | |
+| `ITEM_SCRIPTS` | `item_scripts` | Scriptli eşyalar | |
+| `SECURITY_ACCESS` | `security_access` | Güvenlik menüsü | yönetici izni bunu da kapsar |
+| `SECURITY_MANAGE_USERS` | `security_manage_users` | Güvenlik kullanıcılarını yönet | yönetici izni bunu da kapsar |
+| `SECURITY_VIEW_AUDIT` | `security_view_audit` | Denetim kaydını gör | yönetici izni bunu da kapsar |
+| `SECURITY_MANAGE_PASSWORD` | `security_manage_password` | Parolayı yönet | **EMEKLİ**: hiçbir şey açmaz, panelde ve presetlerde yok |
+| `TEXTURES` | `textures` | Dokular | **YENİ** (Aralık): `ADDED_LATER` kümesinde |
+
+- `TEXTURES` sonda eklendi ve `ADDED_LATER` kümesine girdi. Daha önce "tüm yetkiler" ile kaydedilmiş kullanıcılar, dosya okunduğunda bu izni otomatik alır (`lacksOnlyAddedLater`).
+- `content` presetinde `textures` vardır.
+- Yönetici (`admin`) izni, `SECURITY_ACCESS`, `SECURITY_MANAGE_USERS` ve `SECURITY_VIEW_AUDIT` izinlerini de kapsar (`MappetSecurity.isAdminPermission`).
+
+#### Oturum onayı köprüsü (SessionTrust, AthenaGuard ile)
+
+- Giriş eklentisi (AthenaGuard) sunucuda kendini `SessionTrust.register(BiFunction<String, String, Integer>)` ile kaydeder. Bağlantı JDK tipleriyle reflection üzerinden kurulur. Metot adı ve bayrak değerleri sözleşmedir.
+- Sağlayıcıya (oyuncu adı, IP) bayrakların toplamı döner:
+
+| Bayrak | Değer | Anlamı |
+|---|---|---|
+| `AUTHENTICATED` | 1 | Parola girildi |
+| `IP_OK` | 2 | Adres beklenen adres |
+| `SECOND_FACTOR` | 4 | İkinci adım onaylandı |
+| `TRUSTED` | 8 | **Mappet'in baktığı tek bayrak**: oturum yetkileri kullanabilir |
+
+- Sağlayıcı yoksa, hata verirse ya da `null` dönerse `flags` 0 döner: onaysız sayılır.
+- Kayıt geri alınmaz. Eklenti kapanırsa köprü kayıtlı kalır, hiçbir bayrak vermez: yetkili işlemler kapanır.
+- Kip (`Hardening > SessionTrust`, varsayılan `log`):
+  - `off`: kontrol yapılmaz
+  - `log`: onaysız oturum işlenir, "reddedilirdi" diye kaydedilir
+  - `enforce`: onaysız oturumun yetkili işlemi reddedilir
+- Hiç kayıt olmamışsa (`registered` false) davranış eski haliyle aynıdır.
+
+- `SessionTrustGate.tick`: kayıtlıyken ve kip `enforce` iken periyodik çalışır. Onayı düşen oyuncunun açık panelini kapatır, onayı gelene güncel yetkilerini gönderir.
+
+#### Oyuncu denetim kaydı (PlayerAuditLog)
+
+- `MappetSecurity.audit(actor, action)` kayıt ekler. Bellekte en çok 256 kayıt tutulur.
+- Dosyaya yazım `<sunucu>/logs/mappet-security/<oyuncu>/<yyyy-MM-dd>.log` yoluna yapılır (`Mappet.java`: `setAuditLogFolder`).
+- Klasör adı: harf, rakam, `_` ve `-` dışındaki karakterler `_` olur; en çok 40 karakter; boş ise `_isimsiz`; Windows aygıt adları `_` ile başlar.
+- Satır: `[yyyy-MM-dd HH:mm:ss] [aktör] işlem`. Metin tek satıra indirilir, kontrol karakterleri boşluk olur, en çok 512 karakter.
+- Günlük dosya sınırı: 8 MB. Dolunca o günün kalan kayıtları yazılmaz; konsola bir kez uyarı yazılır.
+- Yazım ayrı bir tek iş parçacığında yapılır. Sunucu kapanırken `flushAuditLog()` bekler (3 sn).
+- Aynı aktörün aynı işlemi art arda tekrarı bellekte atlanır.
+
+#### OpNotifier
+
+- `OpNotifier.notifyOps(MinecraftServer, ITextComponent)` çevrimiçi op'lara sohbet mesajı gönderir. Sunucu iş parçacığında (`addScheduledTask`) çalışır.
+- Kullanıldığı yerler:
+  - `Mappet.java`: veri kurtarıldı bildirimi (`mappet.info.data.recovered`)
+  - `ScriptManager.java`: script hatası (`mappet.info.scripts.error_notice`) ve script devre dışı (`mappet.info.scripts.disabled_notice`) bildirimleri
+
+#### Nasıl kullanılır: kurulum adımları
+
+1. Sunucuyu açın. `config/mappet_security.json` oluşur.
+2. Owner'ı konsoldan belirleyin: `/mp security owner <oyuncu>`. Owner'ın UUID'si, UUID'ler güvenilirse (`TrustUuids`) ilk girişinde sabitlenir (`MappetSecurity.pinOnLogin`).
+3. Owner panele girer, Kullanıcılar sekmesinden kişi ekler (`+`).
+4. Yetkiler sekmesinde hazır ayar ya da kutularla yetki verir. Kaydet (`SAVE`) ile kaydeder.
+5. Gerekirse `Hardening > SessionTrust` değerini `enforce` yapın. Bu, AthenaGuard gibi bir giriş eklentisi kuruluysa anlamlıdır.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Owner'ı panelden değiştiremezsiniz. Kilitlenirseniz tek çıkış sunucu konsolu komutudur.
+- Kara liste, hazır ayar uygulanınca kaldırılır.
+- Presetler dosyadan okunur. Panelden yeni preset oluşturulamaz.
+- `SessionTrust` kayıtlıyken eklenti kapanırsa yetkili işlemler kapanır; bu kasıtlıdır.
+- `ClientLink` kapalıysa client el sıkışması hiç başlamaz; panelde client satırı da görünmez.
+- Denetim dosyaları günlük 8 MB ile sınırlıdır; sınır dolunca o gün yazılmaz.
+
+---
+
+## Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)
+
+Sayfa: yenilikler/paket-guvenlik/dogrulanmis-client.md
+
+Dedicated sunucuda, oyuncunun Mappet client'ının sunucunun jar'ıyla aynı olup olmadığını ve sunucuya gerçekten bağlı olduğunu doğrulayan güvenli bağlantıdır. Sunucu sahibi için bir bilgi kaynağıdır: kimi bildirir, kimseyi atmaz. Kullanıcı tarafında ise istemci, bağlandığı sunucunun kimliğini kayıtla karşılaştırır. Harita yapımcısı bu özelliği doğrudan kullanmaz; sunucu sahibi ayarlar ve konsolu/günlüğü izler.
+
+#### Ne yapar
+
+| Adım | Ne olur |
+|---|---|
+| Giriş | Oyuncu sunucuya girince sunucu bir el sıkışma mesajı (challenge) gönderir. |
+| El sıkışma | İki taraf sunucu kimliği (RSA-2048 `server_identity.key`), geçici anahtar ve nonce'larla ortak bir oturum anahtarı kurar. Kip: ECDH (P-256, her iki taraf destekliyorsa) yoksa RSA. |
+| Sunucu kimliği | Client, sunucu anahtarının parmak izini `known_servers.json` içindeki adres kaydıyla karşılaştırır (client tarafı). |
+| Jar özeti | Client kendi Mappet jar'ının SHA-256 özetini gönderir; sunucu kendi jar'ıyla karşılaştırır. |
+| Cihaz kimliği | Client cihaz anahtarını (`~/.mappet/identity.key`) ile imzalar; sunucu parmak izini `known_devices.json`'a yazar. |
+| Adres | Client'in bağlandığı adres el sıkışmanın içindedir; sunucunun kendi adreslerinden biri değilse uyarı üretilir. |
+| Oturum anahtarı | Başarılı el sıkışmadan sonra oyuncuya özel bir oturum (`SessionSeal`) açılır. |
+| Ses/doku mühürleme | Sunucu ses ve doku dosya listesi sayfalarını oturum anahtarıyla mühürler (`SecureSession.seal`). Client mühürü doğrular; uymazsa yalnızca günlüğe yazar ve sayfayı yine kullanır. |
+| Yoklama | Oturum boyunca belirli aralıkla (ClientRecheck) yeni nonce'lu bir yoklama gider; client oturum anahtarından üretilen yanıtı döner. |
+| Çıkış | Oyuncu çıkınca oturum, dogrulama kaydı ve zamanlama bellekten silinir. Kalıcı "doğrulandı" kaydı tutulmaz. |
+
+#### Yaptırım yok (yalnız log) ilkesi
+
+- Başarısız el sıkışma, jar uyuşmazlığı, yeni cihaz, yabancı adres ve yanıtsızlık **oyuncuyu atmaz, işlemi engellemez**.
+- Her olay: konsola `[Mappet-Link] <oyuncu>: ...` satırı ve `ClientVerification.report` ile dinleyiciye bildirim olarak gider.
+- Yanıt vermeyen oyuncuya oturum başına bir kez bildirim yapılır (`LinkServer` içinde `Entry.reported`).
+- Client tarafında uyuşmazlık da yalnız oyuncuya mesaj olarak gösterilir; oturum açılmaz ama oyun devam eder.
+- Oturum ve bildirim durumu yalnızca bellektedir.
+
+#### Nasıl kullanılır (sunucu sahibi)
+
+1. Sunucu dedicated olarak çalışmalıdır (`SecureLinkServer.start`, `dedicated` değilse kapalı kalır).
+2. Ayarları `config/mappet_security.json` içindeki `Hardening` bölümünden değiştirin (aşağıdaki tablo). Sunucu kapalıyken düzenlemek en güvenli yoldur.
+3. Açılışta konsolda şu satırlar görülür:
+   - `[Mappet-Link] Guvenli baglanti acik. Sunucu parmak izi: ...` (kimlik hazır)
+   - `[Mappet-Link] Guvenli baglanti kapali (...)` (kapalıysa sebebi yazar)
+   - `[Mappet-Link] Sunucu kendi Mappet jar'ini bulamadi; ...` (geliştirme ortamında, jar karşılaştırması yapılmaz)
+4. Oyuncu bağlandığında konsolda `[Mappet-Link] <ad>: guvenli baglanti kuruldu (ECDH|RSA, cihaz ..., adres ...)` görünür.
+5. Olaylar için bir dinleyici kaydedebilirsiniz (aşağıda "Dış eklentiye dinleyici").
+
+#### Ayarlar ve komutlar
+
+Ayarlar `config/mappet_security.json` > `Hardening` altındadır. Bu üç anahtar McLib ayar ekranında **değildir**.
+
+| Yol | Tür | Varsayılan | Aralık / değerler | Nerede | Not |
+|---|---|---|---|---|---|
+| `Hardening > ClientLink` | metin | `on` | `on`, `off` (yalnız `off` kapatır; başka her değer `on` sayılır) | sunucu | Değişiklik yeniden başlatmada geçerli. Client'a gönderilmez, panelden değiştirilemez. |
+| `Hardening > ClientRecheck` | tam sayı | `300` | `0` (kapatır) veya `60`–`3600` saniye; aralık dışı değerler kıstırılır | sunucu | Yeniden başlatmada geçerli. |
+| `Hardening > ServerAddresses` | metin listesi | boş | `host:port` biçimi; tekrarlar ve geçersizler atılır | sunucu | Yalnız dosyadan; konsol anahtarı değildir. Boşsa adres karşılaştırması yapılmaz. |
+
+Konsoldan (`/mp security set`, yalnız sunucu konsolu) değiştirilebilen anahtar: `ClientLink` ve `ClientRecheck` (`HardeningModes.KEYS` içinde). Değer kontrolü:
+
+- `ClientLink`: `on | off`
+- `ClientRecheck`: `0 | 60..3600`
+- Her ikisi de yeniden başlatma gerektirir (`HardeningModes.needsRestart`).
+- `ServerAddresses` `KEYS` listesinde yoktur; konsoldan değişmez.
+
+Sabitler:
+
+| Sabit | Değer | Yer |
+|---|---|---|
+| El sıkışma/yoklama yanıt süresi | 30 sn | `SecureLinkServer.TIMEOUT_SECONDS` |
+| Client'ın "sessiz sunucu" uyarı süresi | 45 sn | `LinkClient.SILENT_AFTER` (45000 ms) |
+| Yoklama aralığı varsayılanı | 300 sn | `LinkSettings.DEFAULT_RECHECK` |
+
+#### Yeniden denetim takvimi (RecheckSchedule)
+
+- İlk el sıkışma tamamlanınca oyuncu izlemeye alınır; ilk yoklama **bir aralık sonra** gelir.
+- Yoklama zamanı gelince sunucu rastgele 32 baytlık nonce üretir ve paket gönderir; client yanıt verir; yanıt doğrulanırsa bir sonraki yoklama yine bir aralık sonra planlanır.
+- Yanıt süresi (30 sn) dolarsa oyuncuya bir kez bildirim gider, bir aralık sonra yeniden yoklanır. Bu kez de yanıt gelmezse yalnız log yazılır (bildirim tekrarlanmaz).
+- `ClientRecheck = 0` ise zamanlama hiç başlamaz.
+- Oyuncu çıkınca izleme silinir.
+
+#### İstemcide bilinen sunucular (KnownServers)
+
+- Dosya: `config/mappet/known_servers.json` (client'ın yapılandırma klasörü). İçerik: `adres -> parmak izi` (JSON).
+- Adres biçimi: `host:port`, küçük harf. Port yoksa `25565`. IPv6 her zaman köşeli parantezli (`[::1]:25565`).
+- Bağlanırken:
+  - Kayıt yoksa (`FIRST_SEEN`): parmak izi kaydedilir ve oturum açılır. Oyuncuya "ilk güvenli bağlantı" mesajı gider.
+  - Kayıt aynıysa (`MATCH`): oturum `VERIFIED`.
+  - Kayıt farklıysa (`MISMATCH`): oturum **açılmaz**; oyuncuya kayıtlı ve şimdiki parmak izinin ilk 16 karakteri gösterilir. Sunucu sahibi anahtarı değiştirdiyse ilgili satırı silip yeniden bağlanmak yeterlidir.
+  - Adres çözülemezse (`UNCHECKED`): oturum açılır ama sunucu doğrulanmış sayılmaz; hiçbir şey kaydedilmez.
+- Dosyaya her bağlanmada yeniden okunur; oyun açıkken elle silinen kayıt sonraki bağlantıda geçerli olur.
+
+#### Sunucuda bilinen cihazlar (KnownDevices)
+
+- Dosya: `config/mappet/known_devices.json` (sunucu). İçerik: `oyuncu adı -> cihaz parmak izleri` (en yeni başta).
+- İsim başına en fazla **3** cihaz tutulur (`KnownDevices.MAX_PER_NAME`).
+- Sonuç üç türdür:
+  - `FIRST`: bu isim için ilk kayıt (sessiz).
+  - `KNOWN`: bu cihaz daha önce görüldü (sessiz).
+  - `NEW`: isim için kayıtlı başka cihazlar var, bu yeni (`[Mappet-Link]` bildirimi ve "yeni cihaz" olayı).
+- Yalnızca bildirim içindir; hiçbir girişi engellemez. Yazılamazsa log yazar, oturum yine açılır.
+
+#### Anahtar dosyalarının yerleri
+
+| Dosya | Taraf | Konum | Ne için |
+|---|---|---|---|
+| `server_identity.key` | sunucu | `config/mappet/` | Sunucu kimliği (RSA-2048). Parmak izi açılışta konsola yazılır. Bozuk dosya sessizce yenilenmez; hata verir ve bu açılışta güvenli bağlantı kapalı kalır. |
+| `known_devices.json` | sunucu | `config/mappet/` | Görülen cihaz parmak izleri. |
+| `identity.key` | client | `~/.mappet/` (kullanıcının ev klasörü) | Cihaz anahtarı (EC P-256; ECDH yoksa RSA-2048). Yalnızca "yeni cihaz" bildirimi için. Okunamazsa cihazsız devam eder. |
+| `known_servers.json` | client | `config/mappet/` | İstemcinin tanıdığı sunucular. |
+
+Anahtar dosyaları metin biçimindedir (`algorithm:`, `private:`, `public:`, Base64). Sunucu kimliği ve cihaz anahtarı yedeklenebilir; silinirse yeni kimlik oluşur ve tüm istemciler "sunucu değişti" uyarısı görür.
+
+#### Dış eklentiye dinleyici (ClientVerification.setListener)
+
+- Sınıf: `mchorse.mappet.api.security.ClientVerification` (`public final class`).
+- İmza: `public static void setListener(BiConsumer<String, String> listener)`
+- Parametreler: `(oyuncu adı, mesaj)`. Mesaj Türkçe, düz metindir.
+- Son kayıt geçerlidir; `null` kaydı siler.
+- Dinleyici hata fırlatırsa sessizce yutulur; oyun etkilenmez.
+- Bildirilen olaylar: yeni cihaz, jar uyuşmazlığı, yanıt yok (el sıkışma ya da yoklama), geçersiz el sıkışma, aynı adın harf farklı oyuncusu, yabancı adres.
+- Bu sınıfın adı ve `setListener(BiConsumer<String, String>)` imzası bir sözleşmedir (`AthenaGuardContractTest` bunu kontrol eder); değiştirilmemelidir.
+- Ek sorgular: `isVerified(String)`, `jarDigest(String)`, `deviceFingerprint(String)` bilgi amaçlıdır ve yalnızca o anki oturum için geçerlidir.
+
+```java
+// Dış eklenti (Java) — dinleyici kaydı
+ClientVerification.setListener((name, message) ->
+{
+    // Örnek: mesajı kendi kanalınıza iletin; yaptırım burada uygulanmaz
+    System.out.println("[Denetim] " + name + ": " + message);
+});
+```
+
+#### Arayüz nasıl çalışır
+
+Bu konuda oyun içi bir ekran yoktur. Panelde (sunucu paneli) çevrimiçi oyuncuların doğrulama durumu (`SecureLinkServer.clients`) satır olarak gösterilebilir; güvenli bağlantı kapalıysa satır gösterilmez. Gösterilen alanlar: `Verified`, `Jar` (0 bilinmiyor, 1 aynı, 2 farklı) ve `Device` (cihaz parmak izinin ilk 12 karakteri). Panelden hiçbir ayar değiştirilemez.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Doğrulama bir yaptırım değildir; yalnızca bilgi verir. Sunucu sahibi bu bilgiyle kendi kararını verir.
+- Güvenlik garantisi yalnızca dedicated sunucuda ve `ClientLink = on` iken vardır. Entegre (tek oyunculu) sunucuda hiç çalışmaz.
+- `Mappet jar'ı sunucudakiyle aynı değil` uyarısı, sunucunun kendi jar'ını bulamadığı durumda (`dev`) üretilmez.
+- Sunucu ve client aynı jar'ı kullanmalıdır; jar sürümleri farklıysa her bağlantıda uyarı çıkar.
+- Adres karşılaştırması yalnızca `ServerAddresses` doluyken yapılır. Boşsa yabancı adres uyarısı çıkmaz.
+- Client'ın bağlandığı adres, sunucu sahibinin verdiği adreslerle tam eşleşmelidir (`host:port`); NAT, ters vekil ya da farklı alan adı varsa yanlış uyarı çıkabilir.
+- Ses ve doku mühür uyuşmazlığı oyunu durdurmaz; client yine de dosyayı kullanır, yalnız günlüğe yazar.
+- Sunucu kimliği değişirse tüm istemcilerde `MISMATCH` uyarısı çıkar; bu kasıtlıdır, araya girme ile yeni sunucu kurulumu ayırt edilemez.
+- Client'ın kayıt dosyası silinirse ilk bağlantı yine `FIRST_SEEN` olur; bu yüzden kayıt silmek bir koruma sağlamaz.
+- Cihaz kaydı yalnızca bilgi içindir: aynı oyuncu başka bir cihazdan girerse "yeni cihaz" çıkar, ama engel yoktur.
+
+---
+
+## Lisans sistemi (sunucu sahibi)
+
+Sayfa: yenilikler/paket-guvenlik/lisans.md
+
+Mappet'i adanmış (dedicated) sunucuda çalıştıran sunucu sahibi, lisans anahtarını `config/mappet_license.json` dosyasına girer. Sunucu açılışta anahtarı lisans sunucusuna doğrular. Harita yapımcısı ve oyuncu için lisans ayrıca bir işlem gerektirmez.
+
+#### Nasıl kullanılır
+
+1. Sunucuyu bir kez başlatın. Dosya yoksa `config/mappet_license.json` varsayılan değerlerle oluşturulur (`license_key` boş).
+2. `config/mappet_license.json` içinde `license_key` alanına lisans anahtarını yazın.
+3. İsteğe bağlı: sunucunuzun genel adresini `server_address` alanına yazın. Lisans IP'ye bağlıysa gereklidir (aşağıdaki tabloya bakın).
+4. Sunucuyu yeniden başlatın.
+5. Açılışta konsolda hata yoksa lisans kabul edilmiştir. Konsolda `[Mappet-License] license ok (...)` satırı görünür.
+6. Doğrulama başarılı olursa `config/.mappet-license/` klasöründe `install.id` ve `cache.dat` yazılır. Bu klasörü silmeyin, silmek makine kimliğini ve çevrimdışı önbelleği sıfırlar.
+
+Anahtar boşsa sunucu açılmaz.
+
+#### Script API
+
+Yoktur. Lisans sistemi script tarafına açık değildir.
+
+#### Ayarlar ve komutlar
+
+Ayar ekranında (McLib) değil, `config/mappet_license.json` dosyasında. Tüm alanlar sunucuda okunur; istemcide yalnızca `license_key` ve `server_address` dolaylı kullanılır.
+
+| Anahtar | Tür | Varsayılan | Aralık / not |
+|---------|-----|-----------|--------------|
+| `enabled` | boolean | `true` | Okunur ama sunucuda etkisi yoktur. `false` yazılsa bile kontrol yapılır ve bir not satırı yazdırılır |
+| `license_key` | metin | `""` | Boşsa sunucu açılmaz |
+| `server_address` | metin | `""` | Boşsa yalnızca makine kimliğiyle doğrulanır. Doluysa istekte `server_ip` olarak gönderilir ve yanıttaki `server_ip` ile eşleşmelidir |
+| `grace_days` | sayı | `7` | Çevrimdışı kullanım süresi (gün). Kodda en fazla `30` ile sınırlanır. `0` veya daha küçük değer çevrimdışı kullanımı kapatır |
+
+Komut yoktur.
+
+#### Sunucu ve tek oyunculuk ve istemci
+
+| Kurulum | Kontrol edilir mi |
+|---------|-------------------|
+| Adanmış sunucu (`isDedicatedServer()`) | Evet. `Mappet.serverStarting` içinde, diğer her şeyden önce. Red olursa sunucu `FMLCommonHandler.exitJava(1, false)` ile kapanır |
+| Tek oyunculu / entegre sunucu | Hayır. Sunucu başlangıç kontrolü yalnızca adanmış sunucuda çalışır |
+| Oyuncu, çok oyunculu sunucuya bağlanır (istemci modu) | `ClientLicenseHandler` çalışır, ama yalnızca yerel kanal olmayan bağlantılarda. Oyuncunun kendi `license_key` değeri yoksa kontrol atlanır ve bağlantı serbest kalır. Anahtarı olan istemci için kontrol yapılır |
+| Oyuncu, yerel (local channel) bağlantı | Hayır |
+
+İstemcide bazı durumlar yalnızca konsola `would reject: ...` olarak yazılır, bazıları bağlantıyı keser; hangisinin hangisi olduğu aşağıdaki "Lisans geçersizse ne olur" tablosunun İstemci sütunundadır.
+
+- Red olursa oyuncu bağlantısı şu metinle kesilir: `Mappet lisansi bu sunucuda gecerli degil (<neden>).`
+
+#### Lisans geçersizse ne olur (kipler)
+
+| Durum | Sunucu (adanmış) | İstemci |
+|-------|------------------|---------|
+| Anahtar yok | Açılmaz (`no_license_key`) | Kontrol yok, bağlanır |
+| Kesin red (`invalid_license`, `license_revoked`, vb.) | Açılmaz | Bağlantı kesilir |
+| Ağ hatası, sunucu yanıt vermiyor | Önbellek varsa ve `grace_days` içindeyse açılır (aşağıya bakın); yoksa açılmaz | Önbellekle aynı kural |
+| Kimlik/anahtar/süre uyuşmazlığı (imzalı yanıt) | Açılmaz | Yalnızca konsola yazılır |
+| Önbellek sahte veya bozuk | Açılmaz (`offline_bad_cache`) | Bağlanmaz |
+
+Lisans sunucusuna ulaşılamazsa sunucu, son başarılı çevrimiçi doğrulamadan sonra en çok `grace_days` gün (üst sınır 30) önbellekle açılır. Her başarılı çevrimiçi doğrulama önbelleği yeniler. Sistem saati geri alınırsa çevrimdışı açılış yapılmaz.
+
+#### Önbellek süresi (özet)
+
+| Ayar | Değer |
+|------|-------|
+| `grace_days` varsayılanı | 7 gün |
+| Üst sınır (kodda) | 30 gün |
+| Saat sapması toleransı | 1 saat |
+| Önbellek dosyası | `config/.mappet-license/cache.dat` |
+
+#### Hata mesajları
+
+Sunucu açılmazsa konsolda şu satır görünür:
+`[Mappet] License check failed (<neden>: <açıklama>) - refusing to start. Configure config/mappet_license.json.`
+
+Her karar `[Mappet-License]` önekiyle yazılır. `reject: <neden>` karar veren red, `would reject: <neden>` yalnızca rapor eden (istemci) redtir. Değerler (anahtar, kimlik) satırlara yazılmaz.
+
+| Neden kodu | Anlamı |
+|------------|--------|
+| `no_license_key` | `config/mappet_license.json` içinde `license_key` yok |
+| `no_response` | Lisans sunucusu yanıt vermedi |
+| `bad_signature` / `bad_encoding` | Yanıt lisans anahtarıyla imzalı değil |
+| `nonce_mismatch` | Yanıt başka bir isteğe ait |
+| `server_mismatch` / `offline_server_mismatch` | Lisans başka bir `server_address` için |
+| `key_mismatch`, `hwid_mismatch`, `key_missing`, `hwid_missing` | Yanıt başka anahtar/makine için ya da eksik |
+| `expired` | Lisans süresi dolmuş |
+| `invalid_license` | Lisans sunucusu bu anahtarı tanımıyor |
+| `license_revoked` / `license_suspended` / `license_expired` | Lisans iptal / askıda / süresi dolmuş |
+| `ip_not_allowed` | Lisans bu `server_address` için izinli değil |
+| `server_ip_required` | Lisans sunucusu `server_address` istiyor |
+| `hwid_required` | Makine kimliği gerekli |
+| `activation_limit` | Lisans çok fazla makinede etkin |
+| `bad_request` | İstek biçimi reddedildi |
+| `offline_no_cache` | Lisans sunucusu ulaşılamıyor ve önbellek yok |
+| `offline_bad_cache` | Önbellek bozuk |
+| `offline_grace_expired` | `grace_days` aşıldı |
+| `offline_clock_rollback` | Sistem saati son başlangıçtan geri |
+| `offline_clock_behind_issue` | Sistem saati önbellekteki yanıttan geri |
+| `offline_no_issued_at` | Önbellekte `issued_at` yok |
+
+`offline_` önekli nedenler konsolda "(offline, from the cached answer)" ekiyle açıklanır.
+
+#### Sınırlar ve dikkat edilecekler
+
+- Sunucu sahibi, anahtarı girmeden sunucuyu açamaz. Yeni kurulumda ilk açılış her zaman başarısız olur. Bu beklenen davranıştır.
+- `config/.mappet-license/` klasörünü silmek makine kimliğini değiştirir (yeni `install.id` oluşmaz; kimlik yeniden hesaplanır). Silme, etkinleştirme sınırını aşabilir.
+- Donanım veya ağ değişikliği, `install.id` henüz yazılmadıysa kimliği değiştirir. `install.id` yazıldıktan sonra değişmez.
+- `enabled: false` sunucuda işe yaramaz. Konsola bir not yazılır.
+- Dosya okunamazsa (`mappet_license.json` bozuk) varsayılanlar kullanılır: `enabled` true, `license_key` boş. Yani sunucu anahtarsız kalır ve açılmaz.
+- Lisans sunucusuna ulaşmak için sunucudan dış HTTPS erişimi gerekir.

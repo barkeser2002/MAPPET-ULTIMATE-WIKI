@@ -13,6 +13,8 @@ okuyabileceği dosyalara toplar:
     ai/kopya-kagidi.txt bütün kopya kâğıtları
     ai/sss.txt          sık sorulanlar ve sözlük
     ai/yeni-surum.txt   yeni Mappet sürümünün deneme rehberi
+    ai/yenilikler-<bölüm>.txt  yeni sürüm başvurusunun bir bölümü (script, arayüz, paket-guvenlik)
+    ai/nashorn.txt      Nashorn script motoru
     ai/teknikler.txt    bütün teknik notları
     ai/api.txt          bütün API sınıflarının imza özeti
     ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
@@ -25,7 +27,7 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
 İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
-yeni-surum/ ve wiki.md içeriğinden her şeyi yeniden kurar;
+yeni-surum/, yenilikler/, nashorn/ ve wiki.md içeriğinden her şeyi yeniden kurar;
 API dosyalarına dokunmaz. İkinci biçim API dosyalarını da Javadoc metin
 dökümlerinden (her sınıf için bir .txt) baştan üretir.
 
@@ -188,6 +190,11 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
         if kip == 'tam':
             return None, '' if p[1].startswith('index') else parca_koku(yol)
         return (None, 'bu dosyada') if paket == bu else (url(paket), '')
+    if p[0] == 'yenilikler' and len(p) == 3 and var_mi('yenilikler/%s/index.md' % p[1]):
+        paket = 'ai/yenilikler-%s.txt' % p[1]
+        return (None, 'bu dosyada') if paket == bu else (url(paket), '')
+    if p[0] == 'nashorn' and len(p) == 2 and var_mi('nashorn/index.md'):
+        return (None, 'bu dosyada') if bu == 'ai/nashorn.txt' else (url('ai/nashorn.txt'), '')
     if p[0] == 'teknikler':
         if kip == 'tam':
             return None, '' if p[-1].startswith('index') else parca_koku(yol)
@@ -403,6 +410,35 @@ def yeni_surum_bolumu(kip, seviye):
     b = [baglantilari_cevir(giris, 'yeni-surum', kip, bu)]
     b += [sayfa_metni('yeni-surum/' + dosya, kip, seviye, bu, 'Yeni sürüm: ') for _, dosya, _ in sayfalar]
     return '\n\n'.join(b), len(sayfalar)
+
+
+# Yeni sürüm başvurusu (Aralık 2026): yenilikler/<bölüm>/ ve nashorn/.
+# llms-full.txt'ye girmez (yaklaşık 400 KB); her bölüm kendi paketindedir.
+YENILIK_BOLUMLERI = [
+    ('yenilikler/script', 'ai/yenilikler-script.txt', 'Script yenilikleri'),
+    ('yenilikler/arayuz', 'ai/yenilikler-arayuz.txt', 'Arayüz ve paneller'),
+    ('yenilikler/paket-guvenlik', 'ai/yenilikler-paket-guvenlik.txt', 'İçerik paketi ve güvenlik'),
+    ('nashorn', 'ai/nashorn.txt', 'Nashorn script motoru'),
+]
+
+
+def yenilik_paketi(dizin, bu, baslik):
+    """Bir başvuru bölümü -> (metin, konu sayısı); yoksa ('', 0)"""
+    if not var_mi(dizin + '/index.md'):
+        return '', 0
+    giris, sayfalar = dizin_icerigi(dizin)
+    b = ['# Mappet yeni sürüm başvurusu: %s' % baslik, '',
+         '> MAPPET ULTIMATE WIKI içindeki "%s" bölümü (%d konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, '
+         'oyunda denenmedi. %s Giriş sayfası ve diğer paketler: %s'
+         % (baslik, len(sayfalar), 'Motorun genel işleyişi her sürümde aynıdır; ayarlar, require() ve script bütünlüğü '
+            'gibi kısımlar yalnızca yeni Mappet sürümündedir.' if dizin == 'nashorn' else 'Buradaki yöntemler, ayarlar ve '
+            'komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet\'te yoktur.', url('llms.txt')),
+         '', baglantilari_cevir(giris, dizin, 'paket', bu), '', '## Bu paketteki konular', '']
+    for s_baslik, _, s_aciklama in sayfalar:
+        b.append('- %s%s' % (s_baslik, ': ' + s_aciklama if s_aciklama else ''))
+    for _, dosya, _ in sayfalar:
+        b += ['', '---', '', sayfa_metni('%s/%s' % (dizin, dosya), 'paket', 2, bu)]
+    return '\n'.join(b), len(sayfalar)
 
 
 # --------------------------------------------------------------------------
@@ -729,6 +765,9 @@ def dizin_uret():
         b.append('- Sık sorulanlar ve sözlük: %s' % url('ai/sss.txt'))
     if var_mi('yeni-surum/index.md'):
         b.append('- Yeni sürüm deneme rehberi (yalnızca yeni Mappet sürümü): %s' % url('ai/yeni-surum.txt'))
+    for dizin, paket, baslik in YENILIK_BOLUMLERI:
+        if var_mi(dizin + '/index.md'):
+            b.append('- Yeni sürüm başvurusu, %s (yalnızca yeni Mappet sürümü): %s' % (baslik, url(paket)))
     b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
     b.append('- API özeti: %s' % url('ai/api.txt'))
     b += ['', '## API sınıfları (örnekli tam belge)', '']
@@ -889,6 +928,15 @@ def main():
             'tek dosyada: yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, üretim ve güvenlik değişiklikleri. '
             'Buradaki yöntemler ve komutlar genel Mappet\'te yoktur. Giriş sayfası ve diğer paketler: %s\n\n%s'
             % (yeni_sayisi, url('llms.txt'), yeni))
+    yenilik_maddeleri = []
+    for dizin, paket, baslik in YENILIK_BOLUMLERI:
+        metin, n = yenilik_paketi(dizin, paket, baslik)
+        if n:
+            yaz(paket, metin)
+            _, ilk = birlestir(dizin + '/index.md')
+            aciklama = ilk.split('\n\n')[0].strip()
+            aciklama = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', aciklama)
+            yenilik_maddeleri.append('- [%s](%s): %d konu. %s' % (baslik, url(paket), n, aciklama))
     sunucu_script, kok_script = dizin_uret()
 
     degerler = {
@@ -898,6 +946,7 @@ def main():
         'REHBERLER': '\n'.join(rehber_maddeleri),
         'CALISMA_SAYISI': calisma_sayisi, 'CALISMALAR': '\n'.join(calisma_maddeleri),
         'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi, 'YENI_SAYISI': yeni_sayisi,
+        'YENILIKLER': '\n'.join(yenilik_maddeleri),
         'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
     }
     bas = sablon_doldur(sablon_bolumu('BAS'), degerler)

@@ -33,6 +33,10 @@
 - Kopya kâğıtları: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt
 - Sık sorulanlar ve sözlük: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt
 - Yeni sürüm deneme rehberi (yalnızca yeni Mappet sürümü): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt
+- Yeni sürüm başvurusu, Script yenilikleri (yalnızca yeni Mappet sürümü): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt
+- Yeni sürüm başvurusu, Arayüz ve paneller (yalnızca yeni Mappet sürümü): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt
+- Yeni sürüm başvurusu, İçerik paketi ve güvenlik (yalnızca yeni Mappet sürümü): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt
+- Yeni sürüm başvurusu, Nashorn script motoru (yalnızca yeni Mappet sürümü): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt
 - Teknikler ve kalıplar: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt
 - API özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt
 

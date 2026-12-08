@@ -88,6 +88,10 @@ Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} t
 
 - [Yeni sürüm deneme rehberi]({{BASE}}/ai/yeni-surum.txt): {{YENI_SAYISI}} sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur ve API özetinde geçmez; kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.
 
+Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot, ayar ayar yazılmış hâli (oyunda denenmedi, llms-full.txt'de yok). Bir yöntemin imzası, sınırı ya da ayarı sorulduğunda buradan bak; deneme rehberiyle çelişirse bu bölüm koda daha yakındır.
+
+{{YENILIKLER}}
+
 ## Teknikler
 
 - [Teknikler ve kalıplar]({{BASE}}/ai/teknikler.txt): {{TEKNIK_SAYISI}} not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
@@ -111,5 +115,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık {{TAM_KB}} KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada]({{BASE}}/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık {{TAM_KB}} KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu]({{GITHUB}}): wiki'nin kaynağı.
