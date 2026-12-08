@@ -1,4 +1,4 @@
-﻿# doom.js — mermiAdim() (satır 2084)
+﻿# doom.js — mermiAdim() (satır 2253)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

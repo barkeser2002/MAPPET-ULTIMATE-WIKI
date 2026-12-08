@@ -2,36 +2,39 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 9/9 · [önceki](_ust-seviye-8.md)
+Parça 9/11 · [önceki](_ust-seviye-8.md) · [sonraki](_ust-seviye-10.md)
 
 ```javascript
-//  MYSTIC BOLT  (fonksiyon: bolt; acikken seri atis)
+var RT = {};
+var PT = {};
+// ============================================================================
+//  KUCUK YARDIMCILAR
 // ============================================================================
 // ============================================================================
-//  CURSE  (fonksiyon: lanet)
+//  PARCACIK ve SES
+// ============================================================================
+// Yere yatik duzlem
+var YATAY_U = { x: 1, y: 0, z: 0 };
+var YATAY_V = { x: 0, y: 0, z: 1 };
+var YUKARI  = { x: 0, y: 1, z: 0 };
+// ============================================================================
+//  YETKI, DURUM, ENERJI
 // ============================================================================
 // ============================================================================
-//  DEATH RAY  (fonksiyon: isin)
+//  HUD
+// ============================================================================
+// Minecraft varsayilan yazi tipinde dar harfler (digerleri 6 piksel ilerler)
+var DAR = { "i": 2, "l": 3, "t": 4, "I": 4, "f": 5, "k": 5, " ": 4, ".": 2, ",": 2, ":": 2, "!": 2, "|": 2,
+            "'": 3, "(": 5, ")": 5, "<": 5, ">": 5, "*": 5 };
+// ============================================================================
+//  CEKIRDEK DONGU
 // ============================================================================
 // ============================================================================
-//  JUDGMENT  (fonksiyon: ulti)
+//  GIRIS NOKTALARI
 // ============================================================================
-// Yetenek kimligi -> islev. Imza: (c, oyuncu, durum, yetenek, tusAsagiMi)
-var YF = {
-    blink: yBlink,
-    shock: yShock,
-    blast: yBlast,
-    kalkan: yKalkan,
-    bot: yBot,
-    tk: yTk,
-    portal: yPortal,
-    bolt: yBolt,
-    lanet: yLanet,
-    isin: yIsin,
-    ulti: yUlti
-};
 // ============================================================================
-//  AYAR PANELI  (fonksiyon: panel)
+//  HEDEF BULMA ve YOL IZLEME
 // ============================================================================
-var PANEL = { W: 320, H: 248, kartX: 10, kartY: 50, kartW: 148, kartH: 18, kartAra: 20, dugmeY: 224 };
+// ============================================================================
+//  YETENEKLERIN ORTAK YARDIMCILARI
 ```

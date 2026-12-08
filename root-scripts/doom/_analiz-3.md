@@ -2,24 +2,24 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 3/6 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
+Parça 3/7 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
 
-HUD'da ve panelde tuş harfi görünsün istenirse `YET` tablosundaki `harf` alanına bağlanan tuş yazılır. Boş bırakılırsa yalnızca yetenek adı görünür.
+- [doombot()](doombot.md): Doombot, 90 saniye savaşan kopyalar. Tech 30, bekleme 300 tick. [botGeri()](botGeri.md) botları geri çağırır.
+- [telekinezi()](telekinezi.md): Telekinesis, bakılan varlıkları imlece hapseder. Aç ya da kapa. [firlat()](firlat.md) tutulanları bakılan yöne fırlatır.
+- [portal()](portal.md): Portal. Birinci çağrı A, ikinci çağrı B, üçüncü çağrı ikisini kapatır. Magic 10.
+- [bolt()](bolt.md): Mystic Bolt, seri büyü mermisi. Mermi başına Magic 4. Sürekli.
+- [lanet()](lanet.md): Curse, yavaşlatan ve hasar veren lanet çemberi. Magic 20, bekleme 240 tick.
+- [isin()](isin.md): Death Ray, varlıkların içinden geçen ve blok parçalayan ışın. Tech ve Magic birlikte. Sürekli.
+- [ulti()](ulti.md): Judgment. Tech ve Magic 80, bekleme 1200 tick.
+
+Sürekli yetenekler (blast, bolt, isin) ilk çağrıda başlar, ikinci çağrıda biter. Tuş kaydında "toggle" işaretliyse tetikleyici `down` değerini 1 ve 0 olarak yollar, [basildi()](basildi.md) bunu okur ve yetenek tuşa basılı tutuldukça çalışır.
 
 ## Ayarlar
 Hepsi üst seviyedeki `CFG` nesnesindedir ([üst seviye](_ust-seviye.md)).
 
 - `herkesKullansin`, `yetkililer`: kimin kullanabileceği.
 - `techMax`, `magicMax`, `techYenile`, `magicYenile`, `yenileBekleme`: havuz boyutu, saniyedeki yenilenme ve harcamadan sonra yenilenmenin başlaması için geçen tick.
-- `hudSahne`, `hudIndex`, `hudGenislik`, `hudAralik`, `hudZemin`: HUD sahnesi ve görünümü. `hudSahne` boşsa HUD sahnesi kullanılmaz.
+- `hudSahne`, `hudSahneYazi`, `hudGrafik`, `hudIndex`, `hudGenislik`, `hudAralik`, `hudZemin`, `hudZeminGrafik`: resimli ve yazılı HUD sahneleri ve görünümü.
+- `doku`: resimlerin doku kütüphanesindeki klasörü (`doom/`).
+- `tuslar`: fonksiyon adı ile tuş (harf, rakam ya da LWJGL kodu).
 - `partikul`, `ses`, `oyuncuyaHasar`, `seriVurus`, `menzil`: genel davranış.
-- `tusBypass`: mod açıkken tetikleyici tuşlarının Minecraft işlevini kapatır (yeni Mappet ister, aşağıya bak).
-- `ucusHiz`, `ucusBedel`: üç hız kademesi ve saniyelik Tech bedeli.
-- `isinBlokKir`, `isinOnarSn`, `isinKirma`: Death Ray'in blok kırması, kırılan blokların geri gelme süresi ve kırılmayan bloklar.
-- `botSablon`, `botSayi`, `botSure`, `botCan`, `botHasar`: Doombot.
-- Öteki yeteneklerin hasar, menzil ve süre değerleri kendi başlıkları altındadır.
-
-## Nasıl çalışır
-1. [baslat()](baslat.md) `doom_acik` durumunu 1 yapar, rastgele bir jeton üretip hem oyuncunun `RT` kaydına hem `doom_jeton` durumuna yazar ve döngüyü kurar.
-2. [cekirdek()](cekirdek.md) `c.scheduleScript(1, ...)` ile kendini her tick yeniden planlar. On tick'te bir oyuncuyu adıyla yeniden bulur; oyuncu çıkmışsa, mod kapanmışsa ya da `doom_jeton` başka bir döngüye geçmişse çekilir.
-3. [adim()](adim.md) her tick enerjiyi yeniler, her yeteneğin `...Adim` fonksiyonunu [calis()](calis.md) içinden çağırır ve HUD'u günceller. Bir yeteneğin hatası ötekileri durdurmaz.

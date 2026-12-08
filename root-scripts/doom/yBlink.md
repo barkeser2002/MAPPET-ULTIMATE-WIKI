@@ -1,4 +1,4 @@
-﻿# doom.js — yBlink() (satır 1894)
+﻿# doom.js — yBlink() (satır 2063)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

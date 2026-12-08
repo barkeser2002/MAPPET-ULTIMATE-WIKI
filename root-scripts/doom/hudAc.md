@@ -1,4 +1,4 @@
-﻿# doom.js — hudAc() (satır 714)
+﻿# doom.js — hudAc() (satır 814)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -7,15 +7,32 @@ function hudAc(p, r)
 {
     r.hudAcik = false;
     r.hudSon = "";
+    r.hudSahne = "";
+    r.hudGrafik = false;
+    r.hudCubuk = [-1, -1];
 
-    if (!CFG.hudSahne || !hudIstek(p)) return;
+    if (!hudIstek(p)) return;
 
-    try { r.hudAcik = p.setupHUD(CFG.hudSahne) !== false; } catch (err) { r.hudAcik = false; }
+    var adaylar = [];
 
-    if (!r.hudAcik && !r.hudDeneme)
+    if (CFG.hudGrafik && CFG.hudSahne && dokuHazir()) adaylar.push([CFG.hudSahne, true]);
+    if (CFG.hudSahneYazi) adaylar.push([CFG.hudSahneYazi, false]);
+
+    for (var i = 0; i < adaylar.length && !r.hudAcik; i++)
+    {
+        try { r.hudAcik = p.setupHUD(adaylar[i][0]) !== false; } catch (err) { r.hudAcik = false; }
+
+        if (r.hudAcik)
+        {
+            r.hudSahne = adaylar[i][0];
+            r.hudGrafik = adaylar[i][1];
+        }
+    }
+
+    if (!r.hudAcik && adaylar.length && !r.hudDeneme)
     {
         r.hudDeneme = true;
-        p.send(CFG.onek + "HUD sahnesi '" + CFG.hudSahne + "' bulunamadi; enerji aksiyon cubugunda gosterilecek.");
+        p.send(CFG.onek + "HUD sahnesi bulunamadi (world/mappet/huds/); enerji aksiyon cubugunda gosterilecek.");
     }
 }
 ```

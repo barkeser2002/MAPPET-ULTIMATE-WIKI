@@ -1,4 +1,4 @@
-﻿# doom.js — hudGuncelle() (satır 741)
+﻿# doom.js — hudGuncelle() (satır 876)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -7,13 +7,21 @@ function hudGuncelle(p, r)
 {
     if (r.hudAcik)
     {
-        var metin = hudMetin(r);
+        try
+        {
+            if (r.hudGrafik)
+            {
+                hudCubuk(p, r, 0, r.tech / CFG.techMax);
+                hudCubuk(p, r, 1, r.magic / CFG.magicMax);
+            }
 
-        if (metin === r.hudSon) return;
+            var metin = r.hudGrafik ? hudMetinGrafik(r) : hudMetin(r);
 
-        r.hudSon = metin;
+            if (metin === r.hudSon) return;
 
-        try { p.changeHUDMorph(CFG.hudSahne, CFG.hudIndex, hudNbt(metin)); }
+            r.hudSon = metin;
+            p.changeHUDMorph(r.hudSahne, CFG.hudIndex, hudNbt(metin, r.hudGrafik));
+        }
         catch (err) { hataYaz("hud", err); r.hudAcik = false; }
 
         return;

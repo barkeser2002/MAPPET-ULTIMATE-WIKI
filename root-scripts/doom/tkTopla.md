@@ -1,4 +1,4 @@
-﻿# doom.js — tkTopla() (satır 2269)
+﻿# doom.js — tkTopla() (satır 2438)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

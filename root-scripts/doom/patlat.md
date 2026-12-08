@@ -1,4 +1,4 @@
-﻿# doom.js — patlat() (satır 2108)
+﻿# doom.js — patlat() (satır 2277)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

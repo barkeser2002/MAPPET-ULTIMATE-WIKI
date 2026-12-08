@@ -1,4 +1,4 @@
-﻿# doom.js — ozel() (satır 1081)
+﻿# doom.js — ozel() (satır 1250)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

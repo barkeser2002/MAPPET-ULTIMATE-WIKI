@@ -1,4 +1,4 @@
-﻿# doom.js — sayi() (satır 196)
+﻿# doom.js — sayi() (satır 265)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

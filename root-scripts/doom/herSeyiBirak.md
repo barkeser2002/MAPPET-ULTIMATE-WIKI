@@ -1,4 +1,4 @@
-﻿# doom.js — herSeyiBirak() (satır 829)
+﻿# doom.js — herSeyiBirak() (satır 972)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — hudIstek() (satır 499)
+﻿# doom.js — hudIstek() (satır 568)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

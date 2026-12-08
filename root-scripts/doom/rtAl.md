@@ -1,4 +1,4 @@
-﻿# doom.js — rtAl() (satır 455)
+﻿# doom.js — rtAl() (satır 524)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

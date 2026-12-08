@@ -1,4 +1,4 @@
-﻿# doom.js — govde() (satır 224)
+﻿# doom.js — govde() (satır 293)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

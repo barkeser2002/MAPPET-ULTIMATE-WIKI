@@ -1,4 +1,4 @@
-﻿# doom.js — panelKartlar() (satır 3466)
+﻿# doom.js — panelKartlar() (satır 3636)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -28,17 +28,19 @@ function panelKartlar(g, r)
             g.rect(x + w - 1, yy, 1, h, 0xff2bff88);
         }
 
-        // Tus etiketi yazilmissa harf kutusu, yazilmamissa enerji renginde ince serit
+        // Ikon (doku kutuphanesinden; resim yoksa enerji renginde kutu gorunur), yaninda tus etiketi
+        g.rect(x + 2, yy + 2, 14, 14, kutu);
+        g.image(doku("ikon_" + y.id + ".png"), x + 2, yy + 2, 14, 14, 14, 14);
+
         if (y.harf)
         {
-            g.rect(x + 2, yy + 2, 14, 14, kutu);
-            g.text("\u00a7l" + y.harf, x + 9, yy + 5, 0xffffff, 0.5, 0);
-            g.text(y.ad, x + 21, yy + 5, 0xffffff);
+            g.rect(x + 19, yy + 3, 12, 12, 0xff000000);
+            g.text("\u00a7l" + y.harf, x + 25, yy + 5, 0xffffff, 0.5, 0);
+            g.text(y.ad, x + 35, yy + 5, 0xffffff);
         }
         else
         {
-            g.rect(x + 2, yy + 2, 3, 14, kutu);
-            g.text(y.ad, x + 10, yy + 5, 0xffffff);
+            g.text(y.ad, x + 21, yy + 5, 0xffffff);
         }
 
         g.text(turRenk(y.tur) + y.bedel, x + w - 5, yy + 5, 0xffffff, 1, 0);

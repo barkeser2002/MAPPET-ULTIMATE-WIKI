@@ -1,4 +1,4 @@
-﻿# doom.js — tkAdim() (satır 2309)
+﻿# doom.js — tkAdim() (satır 2478)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

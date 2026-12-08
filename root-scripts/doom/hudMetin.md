@@ -1,4 +1,4 @@
-﻿# doom.js — hudMetin() (satır 662)
+﻿# doom.js — hudMetin() (satır 731)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -6,7 +6,6 @@
 function hudMetin(r)
 {
     var W = CFG.hudGenislik;
-    var yari = Math.floor(W / 2);
     var s = [];
     var bas = "\u00a72\u00a7l" + CFG.baslik + "\u00a7r";
 
@@ -22,15 +21,6 @@ function hudMetin(r)
     s.push(m1 + bosluk(W - genislik(m1) - genislik(m2)) + m2);
     s.push(cubuk(r.magic / CFG.magicMax, "\u00a7a", W));
 
-    for (var i = 0; i < YET.length; i += 2)
-    {
-        var sol = hucre(r, YET[i]);
-
-        if (i + 1 < YET.length) sol += bosluk(yari - genislik(sol)) + hucre(r, YET[i + 1]);
-
-        s.push(sol);
-    }
-
-    return s.join("\n");
+    return s.concat(yetenekSatirlari(r)).join("\n");
 }
 ```

@@ -1,15 +1,35 @@
 // ============================================================================
 //  DOOM - zirh (Tech) + buyu (Magic) guc seti  |  Mappet 1.12.2, Nashorn ES5
 // ----------------------------------------------------------------------------
-//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte HUD ve ayar paneli.
-//  Scriptin icinde tus kodu YOKTUR: her sey ayri bir fonksiyondur, hangi tetikleyiciye baglayacagini sen secersin.
+//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte resimli HUD ve ayar paneli.
+//  Guncel Mappet (1.3 ve sonrasi) icin: tus atamalari, tus bypass'i (setHotkeyOverride) ve doku kutuphanesi (mp.tex).
 //
-//  KURULUM
-//   1) doom.js + doom.js.json        -> world/mappet/scripts/
-//   2) doom_hud.json                 -> world/mappet/huds/       (yoksa enerji aksiyon cubugunda gorunur)
-//   3) Asagidaki fonksiyonlari istedigin tetikleyiciye bagla (tus tetikleyicisi, esya, NPC, bolge, komut...):
-//      tetikleyiciye "Script" blogu koy, script = doom, fonksiyon = asagidaki adlardan biri.
+//  KURULUM  (ayrintisi paketteki KURULUM.txt'de)
+//   1) Paketteki "mappet" klasorunu dunyanin klasorune kopyala:
+//        mappet/scripts/doom.js + doom.js.json        (doom.js.json icinde Unique = 1b olmali)
+//        mappet/huds/doom_hud.json                     resimli HUD
+//        mappet/huds/doom_hud_yazi.json                yedek HUD (yalnizca yazi; resimler hazir degilse kullanilir)
+//        mappet/textures/doom/*.png                    HUD, panel ve ikon resimleri
+//      Sonra sunucu konsolunda: /mp textures refresh
+//   2) Tus atamalari: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine asagidaki her tus
+//      icin bir kayit ekle: tetikleyici = Script, script = doom, fonksiyon = tus.
+//      Q, Z ve X kayitlarinda "Ac/kapat modu" (toggle) isaretli olmali: basili tuttukca calisir, birakinca biter.
+//      Hazir liste: paketteki doom_tuslar.json (sunucu kapaliyken settings.json'a eklenir, bkz. KURULUM.txt).
 //
+//      Varsayilan tuslar (CFG.tuslar'dan degistir, sunucu ayarlarindaki listeyi de ayni tusa cek):
+//        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
+//        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
+//        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
+//        C  Telekinesis    (SHIFT basiliyken birakirsan firlatir; fare tekerlegi yaklastirir / uzaklastirir)
+//        B  Portal (A, B, kapat)    Z  Mystic Bolt [basili tut]    N  Curse
+//        X  Death Ray      [basili tut]    H  Judgment
+//
+//      Mod acikken bu tuslarin Minecraft'taki isi calismaz (E envanteri acmaz, Q esya atmaz, F el degistirmez).
+//      Mod kapaliyken G disindaki tuslar Doom'a hicbir sey yaptirmaz ve Minecraft'taki islerini yapar.
+//      Oyuncu Mappet ayarlarinda "Sunucu tuslarimi devralabilsin" secenegini kapatirsa yetenekler yine calisir,
+//      yalnizca tuslarin Minecraft isi de calisir.
+//
+//   3) Tus yerine baska tetikleyici de kullanilabilir: her yetenek ayri bir fonksiyondur (script = doom):
 //        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
 //        modAc       yalnizca ac               modKapat    yalnizca kapat
 //        panel       ayar paneli
@@ -21,13 +41,7 @@
 //        portal      Portal  (A, B, kapat)     bolt        Mystic Bolt  [surekli]
 //        lanet       Curse                     isin        Death Ray    [surekli]
 //        ulti        Judgment
-//
-//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (blast'ta ikinci cagri topu firlatir).
-//      Bunlari tus tetikleyicisine baglarsan kaydin "toggle" kutusunu isaretle: tusa basili tuttukca calisir,
-//      birakinca biter (tetikleyici "down" degerini 1 / 0 olarak yollar, script bunu kendisi okur).
-//
-//      HUD'da ve panelde tus harfi gormek istersen YET tablosundaki "harf" alanina bagladigin tusu yaz
-//      (ornek: harf: "V"). Bos birakirsan yalnizca yetenek adi gorunur.
+//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (tetikleyici "down" 1 / 0 yollarsa basili tutma).
 //   4) (Onerilir)      player_login + player_respawn -> doom / giris : mod aciksa dongu ve HUD geri gelir,
 //                      ucarken cikan oyuncuda kalan ucus izni giriste geri alinir
 //      (Istege bagli)  entity_damaged -> doom / hasar                : kalkan vurani geri iter
@@ -38,9 +52,9 @@
 //  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
 //
 //  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
-//  Not: Mappet'te setHotkeyOverride varsa (tus bypass), mod acikken sunucu ayarlarindaki tus tetikleyicilerinin
-//       tuslari yalnizca tetikleyiciye gider: E envanteri acmaz, Q esya atmaz. Listedeki BUTUN tuslar bastirilir.
-//       Eski Mappet'te bu adim sessizce atlanir. Istemiyorsan CFG.tusBypass = false yap.
+//  Not: Tus bypass'i (setHotkeyOverride) mod acikken sunucu ayarlarindaki BUTUN tus tetikleyicilerinin tuslarini
+//       bastirir, baska scriptlere ait olanlari da. Istemiyorsan CFG.tusBypass = false yap.
+//       Eski Mappet'te bu adim ve resimler sessizce atlanir; HUD yazili haliyle acilir.
 //  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
 //       istemiyorsan CFG.isinBlokKir = false yap.
 // ============================================================================
@@ -61,11 +75,35 @@ var CFG = {
     yenileBekleme:   30,         // harcadiktan kac tick sonra yenilenme baslar
 
     // --- HUD ---
-    hudSahne:        "doom_hud", // world/mappet/huds/doom_hud.json ; "" = HUD sahnesi kullanma
-    hudIndex:        0,          // sahnedeki yazi morph'unun sirasi
-    hudGenislik:     160,        // panel genisligi (piksel)
+    hudSahne:        "doom_hud",      // resimli HUD: world/mappet/huds/doom_hud.json ; "" = kullanma
+    hudSahneYazi:    "doom_hud_yazi", // yedek HUD (yalnizca yazi): resimler hazir degilse ya da hudGrafik = false
+    hudGrafik:       true,            // false: hep yazili HUD
+    hudIndex:        0,          // sahnedeki yazi morph'unun sirasi (resimli sahnede 1 plaka, 2 Tech, 3 Magic cubugu)
+    hudGenislik:     160,        // yazi alaninin genisligi (piksel)
     hudAralik:       4,          // HUD kac tick'te bir yenilenir
-    hudZemin:        0xb0081c12, // panel zemini (ARGB)
+    hudZemin:        0xb0081c12, // yazili HUD zemini (ARGB)
+    hudZeminGrafik:  0xc8081610, // resimli HUD'da plakanin altindaki yazi alaninin zemini (ARGB)
+    doku:            "doom/",    // resimlerin doku kutuphanesindeki klasoru (world/mappet/textures/doom/)
+
+    // --- TUSLAR ---
+    // fonksiyon adi -> tus. Harf (A-Z), rakam (0-9) ya da LWJGL tus kodu (sayi). "" = bu fonksiyona tus yok.
+    // Her tus sunucu ayarlarindaki tus tetikleyicisi listesinde de olmali (script = doom, fonksiyon = tus).
+    tuslar: {
+        main:       "G",    // mod ac / kapa, SHIFT ile ayar paneli
+        ucus:       "Y",
+        hiz:        "U",
+        blink:      "R",
+        shock:      "F",
+        blast:      "Q",    // toggle
+        kalkan:     "E",
+        doombot:    "V",    // SHIFT ile botlari geri cagirir
+        telekinezi: "C",    // SHIFT basiliyken birakirsan firlatir
+        portal:     "B",
+        bolt:       "Z",    // toggle
+        lanet:      "N",
+        isin:       "X",    // toggle
+        ulti:       "H"
+    },
 
     // --- GENEL ---
     partikul:        true,
@@ -174,6 +212,37 @@ var YET = [
     { id: "ulti",   fn: "ulti",       harf: "", ad: "Judgment",    kisa: "Judgment", tur: "TM", bedel: 80, bekleme: 1200,
       bilgi: "Ulti: hedefi zincire vurur, botlar toplanir, hukum iner." }
 ];
+
+// LWJGL tus kodlari (Mappet tus tetikleyicisi c.getValue("key") ile bunu yollar)
+var TUS_KOD = {
+    A: 30, B: 48, C: 46, D: 32, E: 18, F: 33, G: 34, H: 35, I: 23, J: 36, K: 37, L: 38, M: 50,
+    N: 49, O: 24, P: 25, Q: 16, R: 19, S: 31, T: 20, U: 22, V: 47, W: 17, X: 45, Y: 21, Z: 44,
+    "1": 2, "2": 3, "3": 4, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "9": 10, "0": 11
+};
+
+// tus kodu -> fonksiyon adi (CFG.tuslar'dan kurulur)
+var TUS_FN = {};
+
+(function ()
+{
+    for (var fn in CFG.tuslar)
+    {
+        if (!CFG.tuslar.hasOwnProperty(fn)) continue;
+
+        var t = CFG.tuslar[fn];
+        var kod = typeof t === "number" ? t : TUS_KOD[String(t).toUpperCase()];
+
+        if (kod === undefined) continue;
+
+        TUS_FN[kod] = fn;
+
+        // HUD ve panelde gorunecek tus etiketi (YET'te elle yazilmissa o kalir)
+        for (var i = 0; i < YET.length; i++)
+        {
+            if (YET[i].fn === fn && !YET[i].harf) YET[i].harf = typeof t === "number" ? "#" + t : String(t).toUpperCase();
+        }
+    }
+})();
 
 // Renkler (reddust icin 0-1; kirmizi asla tam 0 olmaz)
 var RENK = {
@@ -662,7 +731,6 @@ function hucre(r, y)
 function hudMetin(r)
 {
     var W = CFG.hudGenislik;
-    var yari = Math.floor(W / 2);
     var s = [];
     var bas = "\u00a72\u00a7l" + CFG.baslik + "\u00a7r";
 
@@ -678,6 +746,24 @@ function hudMetin(r)
     s.push(m1 + bosluk(W - genislik(m1) - genislik(m2)) + m2);
     s.push(cubuk(r.magic / CFG.magicMax, "\u00a7a", W));
 
+    return s.concat(yetenekSatirlari(r)).join("\n");
+}
+
+// Resimli HUD'da yazi alani: baslik ve cubuklar plakada, burada sayilar, ucus ve yetenekler
+function hudMetinGrafik(r)
+{
+    var bas = "\u00a7bTech \u00a7f" + Math.floor(r.tech) + "  \u00a7aMagic \u00a7f" + Math.floor(r.magic);
+
+    if (r.ucus) bas += "  \u00a77Ucus \u00a7b" + (r.ucusKademe + 1) + "/3";
+
+    return [bas].concat(yetenekSatirlari(r)).join("\n");
+}
+
+function yetenekSatirlari(r)
+{
+    var yari = Math.floor(CFG.hudGenislik / 2);
+    var s = [];
+
     for (var i = 0; i < YET.length; i += 2)
     {
         var sol = hucre(r, YET[i]);
@@ -687,10 +773,10 @@ function hudMetin(r)
         s.push(sol);
     }
 
-    return s.join("\n");
+    return s;
 }
 
-function hudNbt(metin)
+function hudNbt(metin, grafik)
 {
     var t = mappet.createCompound();
 
@@ -705,50 +791,107 @@ function hudNbt(metin)
     t.setFloat("ShadowY", 1);
     t.setInt("ShadowColor", 0);
     t.setBoolean("Lighting", false);
-    t.setInt("Background", CFG.hudZemin | 0);
+    t.setInt("Background", (grafik ? CFG.hudZeminGrafik : CFG.hudZemin) | 0);
     t.setFloat("Offset", 4);
 
     return t;
+}
+
+// Doku kutuphanesindeki adres (mp.tex:doom/...). Eski Mappet'te mappet.texture yoktur.
+function doku(ad)
+{
+    var id = CFG.doku + ad;
+
+    try { return String(mappet.texture(id)); } catch (err) { return "mp.tex:" + id; }
+}
+
+// Resimler sunucunun doku kutuphanesinde hazir mi (eski Mappet'te hep false)
+function dokuHazir()
+{
+    try { return !!mappet.isTextureReady(CFG.doku + "hud_plaka.png"); } catch (err) { return false; }
 }
 
 function hudAc(p, r)
 {
     r.hudAcik = false;
     r.hudSon = "";
+    r.hudSahne = "";
+    r.hudGrafik = false;
+    r.hudCubuk = [-1, -1];
 
-    if (!CFG.hudSahne || !hudIstek(p)) return;
+    if (!hudIstek(p)) return;
 
-    try { r.hudAcik = p.setupHUD(CFG.hudSahne) !== false; } catch (err) { r.hudAcik = false; }
+    var adaylar = [];
 
-    if (!r.hudAcik && !r.hudDeneme)
+    if (CFG.hudGrafik && CFG.hudSahne && dokuHazir()) adaylar.push([CFG.hudSahne, true]);
+    if (CFG.hudSahneYazi) adaylar.push([CFG.hudSahneYazi, false]);
+
+    for (var i = 0; i < adaylar.length && !r.hudAcik; i++)
+    {
+        try { r.hudAcik = p.setupHUD(adaylar[i][0]) !== false; } catch (err) { r.hudAcik = false; }
+
+        if (r.hudAcik)
+        {
+            r.hudSahne = adaylar[i][0];
+            r.hudGrafik = adaylar[i][1];
+        }
+    }
+
+    if (!r.hudAcik && adaylar.length && !r.hudDeneme)
     {
         r.hudDeneme = true;
-        p.send(CFG.onek + "HUD sahnesi '" + CFG.hudSahne + "' bulunamadi; enerji aksiyon cubugunda gosterilecek.");
+        p.send(CFG.onek + "HUD sahnesi bulunamadi (world/mappet/huds/); enerji aksiyon cubugunda gosterilecek.");
     }
 }
 
 function hudKapat(p, r)
 {
-    if (r.hudAcik)
+    if (r.hudAcik && r.hudSahne)
     {
-        try { p.closeHUD(CFG.hudSahne); } catch (err) {}
+        try { p.closeHUD(r.hudSahne); } catch (err) {}
     }
 
     r.hudAcik = false;
     r.hudSon = "";
 }
 
+// Resimli HUD'daki enerji cubugu: resim soldan sabit kalir, Pose ile yatayda daraltilir.
+// i: 0 Tech (sahnede 2. sira), 1 Magic (3. sira). Yalnizca yuzde degisince gonderilir.
+function hudCubuk(p, r, i, oran)
+{
+    var q = Math.round(sinirla(oran, 0, 1) * 100);
+
+    if (r.hudCubuk[i] === q) return;
+
+    r.hudCubuk[i] = q;
+
+    var f = q / 100;
+    var snbt = '{Name:"blockbuster.image",Texture:"' + doku(i === 0 ? "cubuk_tech.png" : "cubuk_magic.png") + '",Shaded:0b,Lighting:0b';
+
+    if (q < 100) snbt += ",Pose:{P:[" + (-(1 - f) / 2).toFixed(4) + "f,0.0f,0.0f],S:[" + f.toFixed(4) + "f,1.0f,1.0f]}";
+
+    p.changeHUDMorph(r.hudSahne, CFG.hudIndex + 2 + i, mappet.createCompound(snbt + "}"));
+}
+
 function hudGuncelle(p, r)
 {
     if (r.hudAcik)
     {
-        var metin = hudMetin(r);
+        try
+        {
+            if (r.hudGrafik)
+            {
+                hudCubuk(p, r, 0, r.tech / CFG.techMax);
+                hudCubuk(p, r, 1, r.magic / CFG.magicMax);
+            }
 
-        if (metin === r.hudSon) return;
+            var metin = r.hudGrafik ? hudMetinGrafik(r) : hudMetin(r);
 
-        r.hudSon = metin;
+            if (metin === r.hudSon) return;
 
-        try { p.changeHUDMorph(CFG.hudSahne, CFG.hudIndex, hudNbt(metin)); }
+            r.hudSon = metin;
+            p.changeHUDMorph(r.hudSahne, CFG.hudIndex, hudNbt(metin, r.hudGrafik));
+        }
         catch (err) { hataYaz("hud", err); r.hudAcik = false; }
 
         return;
@@ -998,6 +1141,32 @@ function basildi(c)
 }
 
 // Mod ac / kapa. SHIFT basiliyken cagrilirsa ayar panelini acar.
+// Tus tetikleyicisi: sunucu ayarlarindaki her Doom tusu bu fonksiyonu cagirir (script = doom, fonksiyon = tus).
+// Hangi tusun hangi yetenek oldugu CFG.tuslar'dadir. Mod kapaliyken G disindaki tuslar Minecraft'a aittir.
+function tus(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var kod = -1;
+
+    try { kod = sayi(c.getValue("key"), -1); } catch (err) { kod = -1; }
+
+    var fn = TUS_FN[kod];
+
+    if (!fn) return;
+    if (fn !== "main" && fn !== "modAc" && fn !== "panel" && !modAcik(p)) return;
+
+    var f = {
+        main: main, modAc: modAc, modKapat: modKapat, panel: panel, ucus: ucus, hiz: hiz,
+        blink: blink, shock: shock, blast: blast, kalkan: kalkan, doombot: doombot, botGeri: botGeri,
+        telekinezi: telekinezi, firlat: firlat, portal: portal, bolt: bolt, lanet: lanet, isin: isin, ulti: ulti
+    }[fn];
+
+    if (f) f(c);
+}
+
 function main(c)
 {
     var p = c.getSubject();
@@ -3435,7 +3604,8 @@ function panelZemin(g)
     g.rect(0, 0, W, H, 0xee06120c);
     g.gradient(0, 0, W, 22, 0xff0f5a30, 0xff083a20);
     g.rect(0, 22, W, 1, 0xff2bff88);
-    g.text("\u00a7l" + CFG.baslik, 10, 7, 0xffffff);
+    g.image(doku("amblem.png"), 4, 2, 18, 18, 18, 18);
+    g.text("\u00a7l" + CFG.baslik, 26, 7, 0xffffff);
     g.text("\u00a78Karta tikla", 250, PANEL.dugmeY + 6, 0xffffff);
 }
 
@@ -3488,17 +3658,19 @@ function panelKartlar(g, r)
             g.rect(x + w - 1, yy, 1, h, 0xff2bff88);
         }
 
-        // Tus etiketi yazilmissa harf kutusu, yazilmamissa enerji renginde ince serit
+        // Ikon (doku kutuphanesinden; resim yoksa enerji renginde kutu gorunur), yaninda tus etiketi
+        g.rect(x + 2, yy + 2, 14, 14, kutu);
+        g.image(doku("ikon_" + y.id + ".png"), x + 2, yy + 2, 14, 14, 14, 14);
+
         if (y.harf)
         {
-            g.rect(x + 2, yy + 2, 14, 14, kutu);
-            g.text("\u00a7l" + y.harf, x + 9, yy + 5, 0xffffff, 0.5, 0);
-            g.text(y.ad, x + 21, yy + 5, 0xffffff);
+            g.rect(x + 19, yy + 3, 12, 12, 0xff000000);
+            g.text("\u00a7l" + y.harf, x + 25, yy + 5, 0xffffff, 0.5, 0);
+            g.text(y.ad, x + 35, yy + 5, 0xffffff);
         }
         else
         {
-            g.rect(x + 2, yy + 2, 3, 14, kutu);
-            g.text(y.ad, x + 10, yy + 5, 0xffffff);
+            g.text(y.ad, x + 21, yy + 5, 0xffffff);
         }
 
         g.text(turRenk(y.tur) + y.bedel, x + w - 5, yy + 5, 0xffffff, 1, 0);
@@ -3513,16 +3685,17 @@ function panelDetay(g, r)
     var y = YET[sinirla(r.secili, 0, YET.length - 1)];
     var tip = y.surekli ? " \u00a78| \u00a7esurekli" : (y.acKapa ? " \u00a78| \u00a7eac / kapa" : "");
     var kisaTur = y.tur === "T" ? "Tech" : (y.tur === "M" ? "Magic" : "Tech + Magic");
-    var satir = sar(y.bilgi, W - 32);
+    var satir = sar(y.bilgi, W - 70);
 
     g.removeAll();
     g.rect(10, 174, W - 20, 46, 0xff0a1c13);
     g.rect(10, 174, 2, 46, 0xff2bff88);
-    g.text(turRenk(y.tur) + "\u00a7l" + y.ad, 17, 178, 0xffffff);
-    g.text("\u00a78fonksiyon: \u00a7f" + y.fn, W - 15, 178, 0xffffff, 1, 0);
-    g.text(turRenk(y.tur) + y.bedel + " " + kisaTur + " \u00a78| \u00a77bekleme " + sureYaz(y.bekleme) + tip, 17, 189, 0xffffff);
+    g.image(doku("ikon_" + y.id + ".png"), 16, 181, 32, 32, 32, 32);
+    g.text(turRenk(y.tur) + "\u00a7l" + y.ad, 54, 178, 0xffffff);
+    g.text((y.harf ? "\u00a78tus: \u00a7e" + y.harf + "  " : "") + "\u00a78fonksiyon: \u00a7f" + y.fn, W - 15, 178, 0xffffff, 1, 0);
+    g.text(turRenk(y.tur) + y.bedel + " " + kisaTur + " \u00a78| \u00a77bekleme " + sureYaz(y.bekleme) + tip, 54, 189, 0xffffff);
 
-    for (var i = 0; i < satir.length && i < 2; i++) g.text("\u00a77" + satir[i], 17, 200 + i * 10, 0xffffff);
+    for (var i = 0; i < satir.length && i < 2; i++) g.text("\u00a77" + satir[i], 54, 200 + i * 10, 0xffffff);
 }
 
 function panelAc(c, p)

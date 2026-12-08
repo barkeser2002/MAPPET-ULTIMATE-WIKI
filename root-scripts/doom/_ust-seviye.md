@@ -2,32 +2,29 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 1/9 · [sonraki](_ust-seviye-2.md)
+Parça 1/11 · [sonraki](_ust-seviye-2.md)
 
 ```javascript
 // ============================================================================
 //  DOOM - zirh (Tech) + buyu (Magic) guc seti  |  Mappet 1.12.2, Nashorn ES5
 // ----------------------------------------------------------------------------
-//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte HUD ve ayar paneli.
-//  Scriptin icinde tus kodu YOKTUR: her sey ayri bir fonksiyondur, hangi tetikleyiciye baglayacagini sen secersin.
+//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte resimli HUD ve ayar paneli.
+//  Guncel Mappet (1.3 ve sonrasi) icin: tus atamalari, tus bypass'i (setHotkeyOverride) ve doku kutuphanesi (mp.tex).
 //
-//  KURULUM
-//   1) doom.js + doom.js.json        -> world/mappet/scripts/
-//   2) doom_hud.json                 -> world/mappet/huds/       (yoksa enerji aksiyon cubugunda gorunur)
-//   3) Asagidaki fonksiyonlari istedigin tetikleyiciye bagla (tus tetikleyicisi, esya, NPC, bolge, komut...):
-//      tetikleyiciye "Script" blogu koy, script = doom, fonksiyon = asagidaki adlardan biri.
+//  KURULUM  (ayrintisi paketteki KURULUM.txt'de)
+//   1) Paketteki "mappet" klasorunu dunyanin klasorune kopyala:
+//        mappet/scripts/doom.js + doom.js.json        (doom.js.json icinde Unique = 1b olmali)
+//        mappet/huds/doom_hud.json                     resimli HUD
+//        mappet/huds/doom_hud_yazi.json                yedek HUD (yalnizca yazi; resimler hazir degilse kullanilir)
+//        mappet/textures/doom/*.png                    HUD, panel ve ikon resimleri
+//      Sonra sunucu konsolunda: /mp textures refresh
+//   2) Tus atamalari: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine asagidaki her tus
+//      icin bir kayit ekle: tetikleyici = Script, script = doom, fonksiyon = tus.
+//      Q, Z ve X kayitlarinda "Ac/kapat modu" (toggle) isaretli olmali: basili tuttukca calisir, birakinca biter.
+//      Hazir liste: paketteki doom_tuslar.json (sunucu kapaliyken settings.json'a eklenir, bkz. KURULUM.txt).
 //
-//        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
-//        modAc       yalnizca ac               modKapat    yalnizca kapat
-//        panel       ayar paneli
-//        ucus        ucus ac / kapa            hiz         ucus hiz kademesi (1, 2, 3, sonra yine 1)
-//        blink       Blink                     shock       Shock
-//        blast       Blast        [surekli]    kalkan      Force Field  (ac / kapa)
-//        doombot     Doombot                   botGeri     botlari geri cagir
-//        telekinezi  Telekinesis  (ac / kapa)  firlat      tutulanlari baktigin yone firlat
-//        portal      Portal  (A, B, kapat)     bolt        Mystic Bolt  [surekli]
-//        lanet       Curse                     isin        Death Ray    [surekli]
-//        ulti        Judgment
-//
-//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (blast'ta ikinci cagri topu firlatir).
+//      Varsayilan tuslar (CFG.tuslar'dan degistir, sunucu ayarlarindaki listeyi de ayni tusa cek):
+//        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
+//        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
+//        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
 ```

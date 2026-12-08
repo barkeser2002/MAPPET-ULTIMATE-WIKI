@@ -1,4 +1,4 @@
-﻿# doom.js — bildir() (satır 297)
+﻿# doom.js — bildir() (satır 366)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

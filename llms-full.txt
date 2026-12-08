@@ -9121,7 +9121,7 @@ function gn(s, k) { try { var v = Number(s.getNumber(k)); return isNaN(v) ? 0 : 
 
 Sayfa: teknikler/tus-bypass.md
 
-**Yeni Mappet ister.** `setHotkeyOverride` ve `isHotkeyOverride` bugünkü Mappet'te yoktur; Mappet deposundaki PR 38 ile gelir. O sürüm hem sunucuya hem oyunculara kurulmadan çalışmaz. Eski Mappet'te çağrıyı `try` içine al, script hata vermeden devam eder.
+**Aralık 2026 Mappet sürümü ister.** `setHotkeyOverride` ve `isHotkeyOverride` genel Mappet'te yoktur; bu sunucunun Mappet'inde vardır ([başvuru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)). Eski Mappet'te çağrıyı `try` içine al, script hata vermeden devam eder.
 
 #### Ne işe yarar
 Normalde bir tuş tetikleyicisi (Sunucu ayarları > Tuş tetikleyicileri) çalışırken o tuşun Minecraft'taki işi de çalışır: E envanteri açar, Q eşya atar. Bypass açıkken listedeki tuşlar yalnızca tetikleyiciye gider.

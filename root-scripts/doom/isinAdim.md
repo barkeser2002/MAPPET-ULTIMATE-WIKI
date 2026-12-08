@@ -1,4 +1,4 @@
-﻿# doom.js — isinAdim() (satır 3151)
+﻿# doom.js — isinAdim() (satır 3320)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

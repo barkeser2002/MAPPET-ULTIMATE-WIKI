@@ -1,4 +1,4 @@
-﻿# doom.js — ucusTus() (satır 1769)
+﻿# doom.js — ucusTus() (satır 1938)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

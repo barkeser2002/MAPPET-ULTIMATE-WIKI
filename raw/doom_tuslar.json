@@ -1,0 +1,242 @@
+{
+    "Hotkeys": [
+        {
+            "Keycode": 34,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 21,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 22,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 19,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 33,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 16,
+            "Toggle": 1b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 18,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 47,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 46,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 48,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 44,
+            "Toggle": 1b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 49,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 45,
+            "Toggle": 1b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        },
+        {
+            "Keycode": 35,
+            "Toggle": 0b,
+            "Trigger": {
+                "Blocks": [
+                    {
+                        "Frequency": 1,
+                        "CustomData": "",
+                        "Script": "doom",
+                        "Function": "tus",
+                        "Inline": 0b,
+                        "Code": "",
+                        "Type": "script"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-﻿# doom.js — yShock() (satır 1964)
+﻿# doom.js — yShock() (satır 2133)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

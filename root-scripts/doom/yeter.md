@@ -1,4 +1,4 @@
-﻿# doom.js — yeter() (satır 510)
+﻿# doom.js — yeter() (satır 579)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

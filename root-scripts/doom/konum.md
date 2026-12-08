@@ -1,4 +1,4 @@
-﻿# doom.js — konum() (satır 211)
+﻿# doom.js — konum() (satır 280)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
