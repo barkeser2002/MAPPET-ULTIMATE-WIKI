@@ -8,6 +8,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - `calismalar/<bölüm>/<çalışma>.md` → çözümlü alıştırmalar: başlangıç, orta, ileri, projeler, hata avı, kod okuma; dizin `calismalar/index.md`
 - `kopya-kagidi/<sayfa>.md` → çağrı tabloları, ad listeleri, hazır küçük fonksiyonlar
 - `sss/<konu>.md` → belirtiden çözüme sık sorulanlar; `sozluk/index.md` → terimler
+- `yeni-surum/<sayfa>.md` → yeni Mappet sürümünün özelliklerini oyunda deneme rehberi; dizin `yeni-surum/index.md`
 - `raw/` → orijinal tam kaynak dosyalar
 - `llms.txt`, `llms-full.txt`, `ai/` → aynı içeriğin yapay zekâ asistanları için derlenmiş hâli (tek istekte okunan büyük dosyalar); asistana [llms.txt](llms.txt) bağlantısını ver, ayrıntı [README.md](README.md) içinde
 - Alt dosyaların hepsi 2 KB altındadır; uzun olanlar `-2`, `-3` parçalarına bölünmüştür.
@@ -23,6 +24,7 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 - [Kök scriptler](#kök-scriptler)
 - [Teknikler ve kalıplar](#teknikler-ve-kalıplar)
 - [Güvenlik: çalışmayacak sınıflar](#güvenlik-çalışmayacak-sınıflar)
+- [Yeni sürüm: deneme rehberi](#yeni-sürüm-deneme-rehberi)
 - [Modeller](#modeller)
 
 ## Nasıl yapılır rehberleri
@@ -341,6 +343,23 @@ Yama Kotlin (kts) ve Python (py) motorlarını kapsamıyor.
 `dovus.js` (kök script) `Java.type("net.minecraft.nbt.NBTTagCompound")` çağrısını yalnızca morph NBT'sini okurken yedek yol olarak, try/catch içinde yapar; `net.minecraft.nbt.*` yukarıdaki engel listesinde yok. `nowMs()` yardımcısı `java.lang.System`'e (engel listesinde) dokunur ama hata olursa `Date.now()`'a düşer ve scriptte hiç çağrılmaz.
 
 Ayrıntı: [guvenlik/index.md](guvenlik/index.md)
+
+## Yeni sürüm: deneme rehberi
+
+Yeni Mappet sürümündeki (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, üretim ve güvenlik değişikliklerini oyunda sırayla denemek için 10 sayfa. Bu özellikler genel Mappet'te yoktur; wiki'nin geri kalanı genel Mappet'i anlatır. Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı, oyunda denenmedi. Dizin: [yeni-surum/index.md](yeni-surum/index.md)
+
+| Sayfa | Ne var |
+|---|---|
+| [Hazırlık ve ayarlar](yeni-surum/hazirlik.md) | Sürüm, yedek, `gui.new_look` ve `gui.dialogue_typewriter`, ses ve doku sınırları |
+| [Yeni arayüz (Stil A)](yeni-surum/arayuz.md) | Sol gezinme ve grupları, yol çubuğu, kayıt durumu |
+| [Ses paneli ve sunucu senkronu](yeni-surum/ses-paneli.md) | Üç sekme, Dosya seç ile yükleme, senkron çubuğu |
+| [Scriptte ses: playAudio ve hata kontrolü](yeni-surum/script-ses.md) | `playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError` |
+| [Doku kütüphanesi (mp.tex)](yeni-surum/dokular.md) | Dokular paneli, `mp.tex:` adresi, sınırlar, scriptten doku |
+| [Diyalog yazı efekti](yeni-surum/diyalog.md) | Harf harf metin, Boşluk ile tamamlama, 1-9 ile yanıt |
+| [Üretim masası kategorileri](yeni-surum/uretim-kategorileri.md) | Tarif kategorisi ve masadaki sekmeler |
+| [Güvenlik paneli sekmeleri](yeni-surum/guvenlik-paneli.md) | Üst çubuktaki sekmeler, ekle/sil, enforce kipi |
+| [Paket dışa/içe aktarma ve script bütünlüğü](yeni-surum/paketler.md) | `/mp pack export/import`, onaysız script'ler, `/mp script dts` |
+| [Kontrol listesi ve bilinen açıklar](yeni-surum/kontrol-listesi.md) | İşaretlenecek maddeler, bilinen hatalar, sorun bildirme |
 
 ## Modeller
 

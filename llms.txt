@@ -93,6 +93,10 @@ Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir i�
 - [Kopya kâğıtları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt): 11 özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
 - [Sık sorulanlar ve sözlük](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt): belirtiden çözüme 7 konu, hata mesajlarının anlamı ve terim sözlüğü. Kullanıcı "çalışmıyor" dediğinde önce buraya bak.
 
+## Yeni sürüm
+
+- [Yeni sürüm deneme rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt): 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur ve API özetinde geçmez; kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.
+
 ## Teknikler
 
 - [Teknikler ve kalıplar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt): 17 not. Tick döngüsü, iptal jetonu, anahtar kare koreografisi, zaman çizelgesi, CustomPose animasyonu, parçacık şekilleri, ekran sarsıntısı, savunmacı API çağrıları.
@@ -158,5 +162,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları ve sık sorulanlar tek dosyada, yaklaşık 530 KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 550 KB (çalışmalar hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

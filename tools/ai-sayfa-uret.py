@@ -12,6 +12,7 @@ okuyabileceği dosyalara toplar:
     ai/calisma-<bölüm>.txt  bir bölümün bütün çözümlü çalışmaları
     ai/kopya-kagidi.txt bütün kopya kâğıtları
     ai/sss.txt          sık sorulanlar ve sözlük
+    ai/yeni-surum.txt   yeni Mappet sürümünün deneme rehberi
     ai/teknikler.txt    bütün teknik notları
     ai/api.txt          bütün API sınıflarının imza özeti
     ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
@@ -23,8 +24,8 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
-İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/ ve
-wiki.md içeriğinden her şeyi yeniden kurar;
+İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
+yeni-surum/ ve wiki.md içeriğinden her şeyi yeniden kurar;
 API dosyalarına dokunmaz. İkinci biçim API dosyalarını da Javadoc metin
 dökümlerinden (her sınıf için bir .txt) baştan üretir.
 
@@ -152,7 +153,8 @@ def parca_koku(yol):
     return yol
 
 
-OZET_PAKETLERI = {'kopya-kagidi': 'ai/kopya-kagidi.txt', 'sss': 'ai/sss.txt', 'sozluk': 'ai/sss.txt'}
+OZET_PAKETLERI = {'kopya-kagidi': 'ai/kopya-kagidi.txt', 'sss': 'ai/sss.txt', 'sozluk': 'ai/sss.txt',
+                  'yeni-surum': 'ai/yeni-surum.txt'}
 BAGLANTI = re.compile(r'\[([^\]\n]+)\]\(([^)\s]+)\)')
 KOD_PARCASI = re.compile(r'`[^`\n]*`')
 
@@ -389,6 +391,17 @@ def sss_bolumu(kip, seviye):
     b += [sayfa_metni('sss/' + dosya, kip, seviye, bu, 'SSS: ') for _, dosya, _ in sayfalar]
     if var_mi('sozluk/index.md'):
         b.append(sayfa_metni('sozluk/index.md', kip, seviye, bu))
+    return '\n\n'.join(b), len(sayfalar)
+
+
+def yeni_surum_bolumu(kip, seviye):
+    """Yeni Mappet sürümünün deneme rehberi -> (metin, sayfa sayısı); yoksa ('', 0)"""
+    if not var_mi('yeni-surum/index.md'):
+        return '', 0
+    giris, sayfalar = dizin_icerigi('yeni-surum')
+    bu = 'ai/yeni-surum.txt'
+    b = [baglantilari_cevir(giris, 'yeni-surum', kip, bu)]
+    b += [sayfa_metni('yeni-surum/' + dosya, kip, seviye, bu, 'Yeni sürüm: ') for _, dosya, _ in sayfalar]
     return '\n\n'.join(b), len(sayfalar)
 
 
@@ -714,6 +727,8 @@ def dizin_uret():
         b.append('- Kopya kâğıtları: %s' % url('ai/kopya-kagidi.txt'))
     if var_mi('sss/index.md'):
         b.append('- Sık sorulanlar ve sözlük: %s' % url('ai/sss.txt'))
+    if var_mi('yeni-surum/index.md'):
+        b.append('- Yeni sürüm deneme rehberi (yalnızca yeni Mappet sürümü): %s' % url('ai/yeni-surum.txt'))
     b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
     b.append('- API özeti: %s' % url('ai/api.txt'))
     b += ['', '## API sınıfları (örnekli tam belge)', '']
@@ -868,6 +883,12 @@ def main():
         yaz('ai/sss.txt', '# Mappet sık sorulanlar ve sözlük\n\n> MAPPET ULTIMATE WIKI içindeki sık sorulanlar (%d konu) ve terim '
             'sözlüğü tek dosyada: belirtiden çözüme kısa cevaplar ve hata mesajlarının anlamı. Giriş sayfası ve diğer paketler: %s\n\n%s'
             % (sss_sayisi, url('llms.txt'), sss))
+    yeni, yeni_sayisi = yeni_surum_bolumu('paket', 2)
+    if yeni_sayisi:
+        yaz('ai/yeni-surum.txt', '# Mappet yeni sürüm deneme rehberi\n\n> MAPPET ULTIMATE WIKI içindeki yeni sürüm rehberi (%d sayfa) '
+            'tek dosyada: yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, üretim ve güvenlik değişiklikleri. '
+            'Buradaki yöntemler ve komutlar genel Mappet\'te yoktur. Giriş sayfası ve diğer paketler: %s\n\n%s'
+            % (yeni_sayisi, url('llms.txt'), yeni))
     sunucu_script, kok_script = dizin_uret()
 
     degerler = {
@@ -876,7 +897,7 @@ def main():
         'API_SINIF': api_sinif, 'API_YONTEM': api_yontem, 'SCRIPT_SAYISI': sunucu_script + kok_script,
         'REHBERLER': '\n'.join(rehber_maddeleri),
         'CALISMA_SAYISI': calisma_sayisi, 'CALISMALAR': '\n'.join(calisma_maddeleri),
-        'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi,
+        'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi, 'YENI_SAYISI': yeni_sayisi,
         'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
     }
     bas = sablon_doldur(sablon_bolumu('BAS'), degerler)
@@ -898,6 +919,8 @@ def main():
         b += ['---', '# Bölüm 5: Kopya kâğıtları', kopya_bolumu('tam', 2)[0]]
     if sss_sayisi:
         b += ['---', '# Bölüm 6: Sık sorulanlar ve sözlük', sss_bolumu('tam', 2)[0]]
+    if yeni_sayisi:
+        b += ['---', '# Bölüm 7: Yeni sürüm deneme rehberi (yalnızca yeni Mappet sürümü)', yeni_surum_bolumu('tam', 2)[0]]
     tam = yaz('llms-full.txt', '\n\n'.join(b))
 
     # --- llms.txt
@@ -915,9 +938,10 @@ def main():
     api_boyut = [b for y, b in yazilanlar if y.startswith('ai/api/')]
     if api_boyut:
         print('%8.1f KB  ai/api/*.txt (%d dosya)' % (sum(api_boyut) / 1024.0, len(api_boyut)))
-    print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d teknik, %d API sınıfı, %d yöntem, %d script'
-          % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, teknik_sayisi, api_sinif, api_yontem,
-             sunucu_script + kok_script))
+    print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d yeni sürüm sayfası, %d teknik, '
+          '%d API sınıfı, %d yöntem, %d script'
+          % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, yeni_sayisi, teknik_sayisi, api_sinif,
+             api_yontem, sunucu_script + kok_script))
 
 
 if __name__ == '__main__':

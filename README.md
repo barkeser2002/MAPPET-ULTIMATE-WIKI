@@ -19,6 +19,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Scriptler | 131 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
 | Ham kaynaklar | Scriptlerin bölünmemiş tam dosyaları. | [raw/](raw/) |
 | Güvenlik | Nashorn sınıf süzgecinin engellediği Java sınıfları ve bundan etkilenen scriptler. | [guvenlik/index.md](guvenlik/index.md) |
+| Yeni sürüm deneme rehberi | Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, üretim ve güvenlik değişikliklerini oyunda sırayla denemek için 10 sayfa. Bu özellikler genel Mappet'te yoktur. | [yeni-surum/index.md](yeni-surum/index.md) |
 
 ## Nereden başlamalı
 
@@ -28,6 +29,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 - Yeteneği bir eşyaya bağlayacaksan: [Scriptli eşyalar](rehberler/esya-tetikleyici/index.md).
 - Okuduğunu denemek istiyorsan: [Çalışmalar](calismalar/index.md), B1'den başlayarak. Yazarken [kopya kâğıtlarını](kopya-kagidi/index.md) açık tut.
 - Scriptin çalışmıyorsa: [Sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
+- Yeni Mappet sürümünü deneyeceksen: [Yeni sürüm deneme rehberi](yeni-surum/index.md), ardından [kontrol listesi](yeni-surum/kontrol-listesi.md).
 - Bir yöntemin imzasını arıyorsan: [wiki.md](wiki.md) içindeki API tablosu ya da tek dosyalık özet [ai/api.txt](ai/api.txt).
 
 ## Yapay zekâ ile kullanma
@@ -52,18 +54,19 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 112 tarif, 16 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar ve sözlük (çalışmalar hariç). Yaklaşık 530 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 112 tarif, 16 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar hariç). Yaklaşık 550 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
 | `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (18 dosya). |
 | `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (6 dosya). |
 | [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |
 | [ai/sss.txt](ai/sss.txt) | Sık sorulanlar ve sözlük. |
+| [ai/yeni-surum.txt](ai/yeni-surum.txt) | Yeni Mappet sürümünün deneme rehberi; yöntemleri genel Mappet'te yoktur. |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
 | `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin ve bölümlerin mutlak adresli dizini. |
 | [index.html](index.html) | GitHub Pages için giriş sayfası. |
 
-Bu dosyalar elle düzenlenmez. Rehberler, çalışmalar, kopya kâğıtları, sık sorulanlar, sözlük ya da teknikler değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
+Bu dosyalar elle düzenlenmez. Rehberler, çalışmalar, kopya kâğıtları, sık sorulanlar, sözlük, teknikler ya da yeni sürüm rehberi değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
 
 ```
 python tools/ai-sayfa-uret.py
@@ -86,6 +89,7 @@ scripts/           sunucu scriptleri, fonksiyon fonksiyon
 root-scripts/      kök scriptler, fonksiyon fonksiyon
 raw/               scriptlerin tam kaynak dosyaları
 guvenlik/          çalışmayan Java sınıfları
+yeni-surum/        yeni Mappet sürümünün özelliklerini deneme rehberi
 modeller/          model dosyalarının listesi
 llms.txt, llms-full.txt, ai/, index.html   yapay zekâ için üretilen dosyalar
 tools/             üretici script ve şablonları
