@@ -1,4 +1,4 @@
-﻿# doom.js — buyuCemberi() (satır 466)
+﻿# doom.js — buyuCemberi() (satır 645)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

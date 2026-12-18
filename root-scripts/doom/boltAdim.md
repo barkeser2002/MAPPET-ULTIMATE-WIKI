@@ -1,4 +1,4 @@
-﻿# doom.js — boltAdim() (satır 3104)
+﻿# doom.js — boltAdim() (satır 3788)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -39,6 +39,6 @@ function boltAdim(c, p, r, w)
         par(w, "magicCrit", iz.son.x, iz.son.y, iz.son.z, 5, 0.15, 0.15, 0.15, 0.1);
     }
 
-    ses(w, "entity.shulker.shoot", bas, 0.45, 1.5 + rnd(0, 0.4));
+    efekt(w, "bolt", bas, 0.6, 0.9 + rnd(0, 0.3));
 }
 ```

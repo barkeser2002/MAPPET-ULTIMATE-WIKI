@@ -1,4 +1,4 @@
-﻿# doom.js — portalGecis() (satır 1622)
+﻿# doom.js — portalGecis() (satır 2297)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

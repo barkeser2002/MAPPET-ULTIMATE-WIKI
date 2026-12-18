@@ -1,4 +1,4 @@
-﻿# doom.js — yetAktif() (satır 625)
+﻿# doom.js — yetAktif() (satır 805)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

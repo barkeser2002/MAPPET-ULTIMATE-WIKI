@@ -1,4 +1,4 @@
-﻿# doom.js — botAdim() (satır 2808)
+﻿# doom.js — botAdim() (satır 3493)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

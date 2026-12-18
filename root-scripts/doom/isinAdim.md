@@ -1,4 +1,4 @@
-﻿# doom.js — isinAdim() (satır 3320)
+﻿# doom.js — isinAdim() (satır 4004)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -58,6 +58,6 @@ function isinAdim(c, p, r, w)
         if (kirildi && gecen % 4 === 0) ses(w, "block.lava.extinguish", iz.son, 0.5, 1.3);
     }
 
-    if (gecen > 0 && gecen % 40 === 0) ses(w, "entity.guardian.attack", bas, 1.0, 0.6);
+    if (gecen > 0 && gecen % 40 === 0 && !donguVar(r, "isin_dongu")) ses(w, "entity.guardian.attack", bas, 1.0, 0.6);
 }
 ```

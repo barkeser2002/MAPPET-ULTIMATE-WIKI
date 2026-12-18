@@ -1,4 +1,4 @@
-﻿# doom.js — portalKapat() (satır 2936)
+﻿# doom.js — portalKapat() (satır 3620)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -12,7 +12,7 @@ function portalKapat(r, w)
         if (!L[i] || !w) continue;
 
         kure(w, RENK.acik, L[i], CFG.portalYaricap, 20);
-        ses(w, "block.fire.extinguish", L[i], 0.6, 1.4);
+        efekt(w, "portal_kapa", L[i]);
     }
 
     r.portalA = null;

@@ -1,4 +1,4 @@
-﻿# doom.js — yetkili() (satır 503)
+﻿# doom.js — yetkili() (satır 682)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

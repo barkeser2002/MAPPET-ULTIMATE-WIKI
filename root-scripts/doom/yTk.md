@@ -1,4 +1,4 @@
-﻿# doom.js — yTk() (satır 2399)
+﻿# doom.js — yTk() (satır 3078)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -37,7 +37,8 @@ function yTk(c, p, r, y, asagi)
     harca(r, y.tur, y.bedel);
     r.tk = { liste: liste, mesafe: sinirla(top / liste.length, 3, CFG.tkMenzil), slot: slot };
 
-    ses(w, "entity.illusion_illager.cast_spell", elKonum(p, 0), 0.9, 1.2);
+    efekt(w, "tk_ac", elKonum(p, 0));
+    dongu(p, r, "tk_dongu", 0.45);
     bildir(p, "\u00a7a" + liste.length + " \u00a77varlik tutuldu \u00a78| \u00a77Tekerlek: mesafe");
 }
 ```

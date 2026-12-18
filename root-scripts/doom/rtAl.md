@@ -1,4 +1,4 @@
-﻿# doom.js — rtAl() (satır 524)
+﻿# doom.js — rtAl() (satır 703)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -27,6 +27,7 @@ function rtAl(p)
             botlar: [],
             ulti: null,
             sonHedef: null,
+            sesler: {},
             secili: 0, panel: false, olu: false
         };
 

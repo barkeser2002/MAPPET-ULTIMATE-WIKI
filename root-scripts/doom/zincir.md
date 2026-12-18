@@ -1,4 +1,4 @@
-﻿# doom.js — zincir() (satır 3433)
+﻿# doom.js — zincir() (satır 4116)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

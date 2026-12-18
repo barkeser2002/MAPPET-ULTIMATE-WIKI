@@ -1,4 +1,4 @@
-﻿# doom.js — hudAc() (satır 814)
+﻿# doom.js — hudAc() (satır 994)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

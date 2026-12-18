@@ -1,4 +1,4 @@
-﻿# doom.js — portalCiz() (satır 2953)
+﻿# doom.js — portalCiz() (satır 3637)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

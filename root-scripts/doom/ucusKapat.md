@@ -1,4 +1,4 @@
-﻿# doom.js — ucusKapat() (satır 1994)
+﻿# doom.js — ucusKapat() (satır 2670)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -9,6 +9,7 @@ function ucusKapat(p, r)
 
     r.ucus = false;
     r.ucusKademe = 0;
+    donguDur(p, r, "ucus_dongu", 10);
 
     try { gm = Number(p.getGameMode()); } catch (err) {}
     try { p.resetFlySpeed(); } catch (e2) {}

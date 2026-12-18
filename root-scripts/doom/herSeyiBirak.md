@@ -1,4 +1,4 @@
-﻿# doom.js — herSeyiBirak() (satır 972)
+﻿# doom.js — herSeyiBirak() (satır 1155)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -19,6 +19,7 @@ function herSeyiBirak(p, r, tam)
     r.bolt = false;
     r.isin = false;
     r.mermiler = [];
+    donguHepsiDur(p, r);
 
     if (!tam) return;
 

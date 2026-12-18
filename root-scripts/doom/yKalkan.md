@@ -1,4 +1,4 @@
-﻿# doom.js — yKalkan() (satır 2302)
+﻿# doom.js — yKalkan() (satır 2980)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -14,7 +14,7 @@ function yKalkan(c, p, r, y, asagi)
     {
         kalkanKapat(p, r);
         bekle(r, y);
-        ses(w, "block.glass.hit", m, 0.6, 0.7);
+        efekt(w, "kalkan_vurus", m, 0.7, 0.6);
 
         return;
     }
@@ -27,7 +27,7 @@ function yKalkan(c, p, r, y, asagi)
     iksirVer(p, "resistance", 40, 3);       // Direnc IV = %80 az hasar
 
     kure(w, RENK.yesil, m, CFG.kalkanYaricap, 36);
-    ses(w, "block.end_portal_frame.fill", m, 0.9, 0.6);
-    ses(w, "item.shield.block", m, 0.5, 0.6);
+    efekt(w, "kalkan_ac", m);
+    dongu(p, r, "kalkan_dongu", 0.5);
 }
 ```

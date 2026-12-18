@@ -1,4 +1,4 @@
-﻿# doom.js — cekirdek() (satır 1002)
+﻿# doom.js — cekirdek() (satır 1186)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -31,6 +31,7 @@ function cekirdek(c, p, id, jeton)
             herSeyiBirak(p, r, true);
             r.jeton = 0;
             tusBypass(p, false);
+            morphCikar(p);
             hudKapat(p, r);
 
             return;

@@ -1,4 +1,4 @@
-﻿# doom.js — tkAdim() (satır 2478)
+﻿# doom.js — tkAdim() (satır 3158)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -18,6 +18,6 @@ Parça 2/2 · [önceki](tkAdim.md)
         cizgi(w, RENK.acik, elKonum(p, 0), m, 0.9, 12);
     }
 
-    if (r.t % 30 === 0) ses(w, "block.portal.ambient", m, 0.35, 1.8);
+    if (r.t % 30 === 0 && !donguVar(r, "tk_dongu")) ses(w, "block.portal.ambient", m, 0.35, 1.8);
 }
 ```

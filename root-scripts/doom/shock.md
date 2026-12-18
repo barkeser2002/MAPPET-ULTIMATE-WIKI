@@ -1,4 +1,4 @@
-﻿# doom.js — shock() (satır 1277)
+﻿# doom.js — shock() (satır 1950)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

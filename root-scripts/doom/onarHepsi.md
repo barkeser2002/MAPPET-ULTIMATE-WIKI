@@ -1,4 +1,4 @@
-﻿# doom.js — onarHepsi() (satır 3313)
+﻿# doom.js — onarHepsi() (satır 3997)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — yUlti() (satır 3381)
+﻿# doom.js — yUlti() (satır 4065)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -44,8 +44,7 @@ function yUlti(c, p, r, y, asagi)
         catch (err) {}
     }
 
-    ses(w, "entity.wither.spawn", k, 0.5, 0.6);
-    ses(w, "entity.evocation_illager.prepare_wololo", govde(p), 0.9, 0.6);
+    efekt(w, "ulti_bas", govde(p));
     bildir(p, "\u00a72\u00a7lJUDGMENT");
 }
 ```

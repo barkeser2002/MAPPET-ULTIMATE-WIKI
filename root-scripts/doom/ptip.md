@@ -1,4 +1,4 @@
-﻿# doom.js — ptip() (satır 374)
+﻿# doom.js — ptip() (satır 416)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

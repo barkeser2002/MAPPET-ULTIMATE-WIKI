@@ -1,4 +1,4 @@
-﻿# doom.js — hasar() (satır 1414)
+﻿# doom.js — hasar() (satır 2089)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -32,7 +32,7 @@ function hasar(c)
         var yr = CFG.kalkanYaricap;
 
         kure(w, RENK.beyaz, nokta(a.x + dx / u * yr, a.y, a.z + dz / u * yr), 0.5, 10);
-        ses(w, "block.glass.hit", a, 0.7, 1.6);
+        efekt(w, "kalkan_vurus", a, 0.8, 1.1);
     }
     catch (err) { hataYaz("hasar", err); }
 }

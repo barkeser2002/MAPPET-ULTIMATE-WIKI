@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 7/7 · [önceki](_analiz-6.md)
+Parça 7/8 · [önceki](_analiz-6.md) · [sonraki](_analiz-8.md)
 
 - [Kır ve onar: geçici yıkım](../../rehberler/bloklar/kir-ve-onar.md)
 - [NPC çağırma ve kaldırma](../../rehberler/npc/npc-cagirma.md)

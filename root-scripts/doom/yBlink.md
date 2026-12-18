@@ -1,4 +1,4 @@
-﻿# doom.js — yBlink() (satır 2063)
+﻿# doom.js — yBlink() (satır 2740)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -46,7 +46,7 @@ function yBlink(c, p, r, y, asagi)
 
     par(w, "portal", eski.x, eski.y, eski.z, 30, 0.3, 0.6, 0.3, 0.4);
     kure(w, RENK.yesil, eski, 0.7, 12);
-    ses(w, "entity.endermen.teleport", eski, 0.9, 1.3);
+    efekt(w, "blink", eski, 0.9, 0.9);
 
     p.setPosition(hedef.x, hedef.y, hedef.z);
     p.setFallDistance(0);
@@ -67,6 +67,6 @@ function yBlink(c, p, r, y, asagi)
 
     kure(w, RENK.acik, yeni, 0.8, 14);
     par(w, "portal", yeni.x, yeni.y, yeni.z, 30, 0.3, 0.6, 0.3, 0.4);
-    ses(w, "entity.endermen.teleport", yeni, 0.9, 1.6);
+    efekt(w, "blink", yeni, 1.0, 1.15);
 }
 ```

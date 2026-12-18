@@ -1,4 +1,4 @@
-﻿# doom.js — bosluk() (satır 681)
+﻿# doom.js — bosluk() (satır 861)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

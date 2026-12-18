@@ -1,11 +1,11 @@
-﻿# doom.js — botAdim() (satır 2808)
+﻿# doom.js — botAdim() (satır 3493)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
 Parça 2/2 · [önceki](botAdim.md)
 
 ```javascript
-        ses(w, "entity.shulker.shoot", el, 0.5, 1.7);
+        efekt(w, "lazer", el, 0.5, 1.0 + rnd(0, 0.2));
 
         try { hedef.damageAs(b.e, CFG.botHasar); } catch (e6) {}
     }

@@ -1,4 +1,4 @@
-﻿# doom.js — varlikIz() (satır 1568)
+﻿# doom.js — varlikIz() (satır 2243)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — par() (satır 388)
+﻿# doom.js — par() (satır 430)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

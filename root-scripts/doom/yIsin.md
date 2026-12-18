@@ -1,4 +1,4 @@
-﻿# doom.js — yIsin() (satır 3230)
+﻿# doom.js — yIsin() (satır 3913)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -20,7 +20,7 @@ function yIsin(c, p, r, y, asagi)
 
     var el = elKonum(p, 0);
 
-    ses(p.getWorld(), "entity.enderdragon.growl", el, 0.5, 1.7);
-    ses(p.getWorld(), "entity.guardian.attack", el, 1.0, 0.6);
+    efekt(p.getWorld(), "isin_bas", el);
+    dongu(p, r, "isin_dongu", 0.6);
 }
 ```
