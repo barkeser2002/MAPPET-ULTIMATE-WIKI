@@ -1,4 +1,4 @@
-﻿# doom.js — giris() (satır 2057)
+﻿# doom.js — giris() (satır 3292)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -20,6 +20,9 @@ function giris(c)
             tusBypass(p, false);
             morphCikar(p);
 
+            // Mod acikken sunucu kapandiysa yedekte kalan hotbar geri gelir
+            try { cubukGeriYukle(p); } catch (e1) { hataYaz("giris", e1); }
+
             return;
         }
 
@@ -30,6 +33,7 @@ function giris(c)
         {
             tusBypass(p, true);
             hudAc(p, r);
+            secimHudAc(p, r);
         }
     }
     catch (err) { hataYaz("giris", err); }

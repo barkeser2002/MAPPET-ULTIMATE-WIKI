@@ -1,4 +1,4 @@
-﻿# doom.js — yerAyarla() (satır 2212)
+﻿# doom.js — yerAyarla() (satır 3451)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

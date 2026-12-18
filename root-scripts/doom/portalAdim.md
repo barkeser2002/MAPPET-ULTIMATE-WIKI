@@ -1,4 +1,4 @@
-﻿# doom.js — portalAdim() (satır 3732)
+﻿# doom.js — portalAdim() (satır 4989)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -20,8 +20,13 @@ function portalAdim(c, p, r, w)
     if (r.t % 2 === 0)
     {
         portalCiz(w, r.portalA, r.t, cift, RENK.yesil);
-
         if (cift) portalCiz(w, r.portalB, r.t, true, RENK.turkuaz);
+
+        if (r.t % 4 === 0)
+        {
+            fxPortal(r, w, r.portalA, cift, FXR.yesil);
+            if (cift) fxPortal(r, w, r.portalB, true, FXR.turkuaz);
+        }
     }
 
     if (!cift) return;

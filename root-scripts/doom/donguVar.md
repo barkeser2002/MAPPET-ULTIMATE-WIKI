@@ -1,4 +1,4 @@
-﻿# doom.js — donguVar() (satır 555)
+﻿# doom.js — donguVar() (satır 572)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

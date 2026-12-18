@@ -1,4 +1,4 @@
-﻿# doom.js — yShock() (satır 2810)
+﻿# doom.js — yShock() (satır 4051)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -23,8 +23,10 @@ function yShock(c, p, r, y, asagi)
         var g = gozKonum(p), l = bakis(p);
         var bt = blokIz(w, g, l, 24);
 
-        simsek(w, el, bt ? bt.nokta : nokta(g.x + l.x * 24, g.y + l.y * 24, g.z + l.z * 24), RENK.mavi);
+        var bos = bt ? bt.nokta : nokta(g.x + l.x * 24, g.y + l.y * 24, g.z + l.z * 24);
 
+        simsek(w, el, bos, RENK.mavi);
+        fxSok(w, el, bos, true);
         return;
     }
 
@@ -36,6 +38,7 @@ function yShock(c, p, r, y, asagi)
         var q = govde(hedef);
 
         simsek(w, kaynak, q, i === 0 ? RENK.mavi : RENK.turkuaz);
+        fxSok(w, kaynak, q, i === 0);
         vur(p, r, hedef, hasar);
         iksirVer(hedef, "slowness", 30, 2);
 

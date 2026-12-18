@@ -1,4 +1,4 @@
-﻿# doom.js — tusRapor() (satır 1651)
+﻿# doom.js — tusRapor() (satır 2879)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

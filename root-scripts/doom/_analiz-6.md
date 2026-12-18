@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 6/8 · [önceki](_analiz-5.md) · [sonraki](_analiz-7.md)
+Parça 6/9 · [önceki](_analiz-5.md) · [sonraki](_analiz-7.md)
 
 - Seri vuruş için [vur()](vur.md) varlığın hasar bağışıklığı sayacını (`field_70172_ad`) sıfırlar. Bu alan adı sunucu sürümüne bağlıdır; sorun çıkarsa `CFG.seriVurus = false` yapılır.
 - Fare tekerleği için tetikleyici yoktur. Telekinezi, hotbar yuvasının değişmesini okuyup yuvayı geri koyarak tekerleği yakalar.

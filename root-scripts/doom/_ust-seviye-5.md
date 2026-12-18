@@ -2,12 +2,9 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/19 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
+Parça 5/26 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
 
 ```javascript
-    // fonksiyon adi -> tus. Harf (A-Z), rakam (0-9) ya da LWJGL tus kodu (sayi). "" = bu fonksiyona tus yok.
-    // Her tus sunucu ayarlarindaki tus tetikleyicisi listesinde de olmali (script = doom, fonksiyon = tus).
-    tuslar: {
         main:       "G",    // mod ac / kapa, SHIFT ile ayar paneli
         ucus:       "Y",
         hiz:        "U",
@@ -26,18 +23,17 @@ Parça 5/19 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
     // --- OTOMATIK TUS KURULUMU (yeni Mappet: c.getServer().setHotkey) ---
     // Mod acilirken ve giriste eksik Doom tuslari sunucu ayarlarina kendiliginden eklenir.
     // Istenen tus baska bir scriptte doluysa tusYedek'teki ilk bos tus alinir. Hepsini yeniden dizmek: kur
-    otoTus:          true,
+    otoTus:          false,   // yetenek cubugu varken tus gerekmez; tus da istersen true yap
     tusYedek:        ["K", "L", "O", "P", "I", "M", "F7", "F8", "F9"],
     scriptAdi:       "doom",     // bu dosyanin kimligi (mappet/scripts/doom.js). Bulunabilirse c.getScript() kullanilir.
     // --- GORUNUM ---
     // Mod acilinca oyuncu Doom karakterine (Blockbuster morph'u, DOOM_MORPH) burunur, kapaninca eski morph'una doner.
     morphGiy:        true,
-    // --- OZEL SESLER (Mappet ses sistemi) ---
-    // Paketteki ses dosyalari: world/mappet/sounds/doom/*.ogg. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
-    ozelSes:         true,
-    sesKlasor:       "doom/",
-    sesMenzil:       32,         // blok
-    sesSiddet:       1.0,        // 0-1, butun ozel seslerin carpani
-    // --- GENEL ---
-    partikul:        true,
+    // Her yetenek karaktere kendi hareketini oynatir (kollar, govde, havalanma). Yalnizca Doom morph'u giyiliyken.
+    morphAnim:       true,
+    // --- YETENEK CUBUGU (tussuz kullanim) ---
+    // Mod acikken hotbar yetenek menusu olur: tekerlek secer, sag tik kullanir, Q secim menusunu acar.
+    // Hotbar'daki esyalar yedeklenir, mod kapaninca geri gelir. Kapatmak icin false (o zaman tuslar/fonksiyonlar).
+    cubuk:           true,
+    // --- 3D EFEKTLER ---
 ```

@@ -1,4 +1,4 @@
-﻿# doom.js — ses() (satır 447)
+﻿# doom.js — ses() (satır 464)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

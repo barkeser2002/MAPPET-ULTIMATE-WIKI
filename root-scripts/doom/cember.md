@@ -1,4 +1,4 @@
-﻿# doom.js — cember() (satır 615)
+﻿# doom.js — cember() (satır 632)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

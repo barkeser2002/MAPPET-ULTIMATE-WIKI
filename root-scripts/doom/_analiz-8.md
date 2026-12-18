@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 8/8 · [önceki](_analiz-7.md)
+Parça 8/9 · [önceki](_analiz-7.md) · [sonraki](_analiz-9.md)
 
 ## Otomatik tuşlar, sesler ve görünüm (Aralık 2026)
 
@@ -13,6 +13,6 @@ Parça 8/8 · [önceki](_analiz-7.md)
 - `/mp script exec ~ doom kur` tuşları `CFG.tuslar`'a göre baştan dizer, `tusSil` hepsini siler.
 - Eski Mappet'te `getHotkeys` yoktur: [kur()](kur.md) bunu söyler, elle kurulmuş `tus` kayıtları çalışmaya devam eder.
 
-**Özel sesler.** [efekt()](efekt.md) `world/mappet/sounds/doom/<ad>.ogg` dosyasını `playAudio` ile çalar; çalamazsa `SES` tablosundaki Minecraft seslerine döner. Kalkan, telekinezi, ışın ve uçuşta oyuncuyu izleyen döngü sesi vardır ([dongu()](dongu.md), [donguDur()](donguDur.md)). 28 ses bilgisayarda sentezlendi, kayıt değildir.
+**Özel sesler.** [efekt()](efekt.md) `world/mappet/sounds/doom/<ad>.ogg` dosyasını `playAudio` ile çalar; çalamazsa `SES` tablosundaki Minecraft seslerine döner. Kalkan, telekinezi, ışın ve uçuşta oyuncuyu izleyen döngü sesi vardır ([dongu()](dongu.md), [donguDur()](donguDur.md)). Sesler Aralık 2026'da ElevenLabs ile üretilen efektlerle değiştirildi (adlar aynı).
 
 **Doom görünümü.** [morphGiy()](morphGiy.md) mod açılınca oyuncunun morph'unu state'e yazar ve `DOOM_MORPH`'u (Blockbuster) giydirir; [morphCikar()](morphCikar.md) kapanınca eskisini geri koyar.

@@ -2,11 +2,9 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 4/19 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
+Parça 4/26 · [önceki](_ust-seviye-3.md) · [sonraki](_ust-seviye-5.md)
 
 ```javascript
-//       bastirir, baska scriptlere ait olanlari da. Istemiyorsan CFG.tusBypass = false yap.
-//       Eski Mappet'te bu adim ve resimler sessizce atlanir; HUD yazili haliyle acilir.
 //  Not: Death Ray'in kirdigi bloklar isinOnarSn saniye sonra geri gelir. Sunucu o arada kapanirsa kirik kalir;
 //       istemiyorsan CFG.isinBlokKir = false yap.
 // ============================================================================
@@ -33,4 +31,7 @@ var CFG = {
     hudZeminGrafik:  0xc8081610, // resimli HUD'da plakanin altindaki yazi alaninin zemini (ARGB)
     doku:            "doom/",    // resimlerin doku kutuphanesindeki klasoru (world/mappet/textures/doom/)
     // --- TUSLAR ---
+    // fonksiyon adi -> tus. Harf (A-Z), rakam (0-9) ya da LWJGL tus kodu (sayi). "" = bu fonksiyona tus yok.
+    // Her tus sunucu ayarlarindaki tus tetikleyicisi listesinde de olmali (script = doom, fonksiyon = tus).
+    tuslar: {
 ```

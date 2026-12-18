@@ -1,4 +1,4 @@
-﻿# doom.js — modKapat() (satır 2000)
+﻿# doom.js — modKapat() (satır 3235)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

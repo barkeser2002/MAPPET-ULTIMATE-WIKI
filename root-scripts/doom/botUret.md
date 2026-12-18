@@ -1,4 +1,4 @@
-﻿# doom.js — botUret() (satır 3357)
+﻿# doom.js — botUret() (satır 4613)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -46,6 +46,7 @@ function botUret(p, r, w, yer)
     try { npc.setRotations(0, Number(p.getYaw()), Number(p.getYaw())); } catch (e8) {}
     try { npc.getStates().setString("doom_sahip", r.id); } catch (e9) {}
 
+    fxBotCagir(r, w, yer);
     return { e: npc, id: kimlik(npc), bitis: r.t + CFG.botSure, seri: seri, atis: r.t + 20 };
 }
 ```

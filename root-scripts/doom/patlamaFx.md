@@ -1,4 +1,4 @@
-﻿# doom.js — patlamaFx() (satır 671)
+﻿# doom.js — patlamaFx() (satır 688)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

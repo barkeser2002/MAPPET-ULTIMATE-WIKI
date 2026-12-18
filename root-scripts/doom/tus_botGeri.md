@@ -1,4 +1,4 @@
-﻿# doom.js — tus_botGeri() (satır 1827)
+﻿# doom.js — tus_botGeri() (satır 3055)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -2,19 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [doom.js](../../raw/doom.js)
 
-Doom güç seti: Tech ve Magic adlı iki enerji havuzu, 11 yetenek, üç kademeli uçuş, resimli HUD ve ayar paneli. Güncel Mappet için: tuşlarını kendisi kurar, özel ses efektleri çalar, modda oyuncuyu Doom morph'una çevirir.
+Doom güç seti: Tech ve Magic adlı iki enerji havuzu, 11 yetenek, üç kademeli uçuş, resimli HUD ve ayar paneli. Güncel Mappet için: tuşsuz yetenek çubuğu (hotbar + fare tekerleği), her yetenekte 3D efektler ve karaktere özel animasyonlar, özel ses efektleri, Doom morph'u.
 
 Not: bu script oyun içinde henüz denenmedi; yalnızca ES5 sözdizimi denetiminden ve sahte Mappet API'siyle yapılan sınamadan geçti. Ayrıntı [analiz](_analiz.md) sayfasında.
 
-Yanındaki dosyalar: [doom.js.json](../../raw/doom.js.json) (`Unique: 1b`) · [doom_hud.json](../../raw/doom_hud.json) (resimli HUD) · [doom_hud_yazi.json](../../raw/doom_hud_yazi.json) (yazılı HUD) · [doom_tuslar.json](../../raw/doom_tuslar.json) (tuş listesi) · [doom_morph.txt](../../raw/doom_morph.txt) (Doom morph'u) · resimler: `raw/doom-dokular/` · sesler: `raw/doom-sesler/`
+Yanındaki dosyalar: [doom.js.json](../../raw/doom.js.json) (`Unique: 1b`) · [doom_hud.json](../../raw/doom_hud.json) (resimli HUD) · [doom_hud_yazi.json](../../raw/doom_hud_yazi.json) (yazılı HUD) · [doom_secim.json](../../raw/doom_secim.json) (yetenek seçim yazısı) · [doom_tuslar.json](../../raw/doom_tuslar.json) (tuş listesi) · [doom_morph.txt](../../raw/doom_morph.txt) (Doom morph'u) · resimler: `raw/doom-dokular/` · sesler: `raw/doom-sesler/`
 
 Mappet API: `getLogger`, `getParticleType`, `spawnParticles`, `playSound`, `getStates`, `createCompound`, `getBlock`, `getEntities`, `rayTrace`, `getEntity`, `getPotion`, `explode`, `spawnNpc`, `hasTileEntity`, `removeBlock`, `setBlock`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 
 Rehberler: ilgili tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
 
 ## Parçalar
-- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (8 parça)
-- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (19 parça)
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (9 parça)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (26 parça)
 - [sayi()](sayi.md)
 - [sinirla()](sinirla.md)
 - [rnd()](rnd.md)
@@ -32,11 +32,5 @@ Rehberler: ilgili tarifler [analiz](_analiz.md) sayfasının sonunda; tümü iç
 - [elKonum()](elKonum.md)
 - [isimAl()](isimAl.md)
 - [kimlik()](kimlik.md)
-- [hataYaz()](hataYaz.md)
-- [bildir()](bildir.md)
-- [ptip()](ptip.md)
-- [par()](par.md)
-- [toz()](toz.md)
-- [ses()](ses.md)
 
 [sonraki → index-2](index-2.md)

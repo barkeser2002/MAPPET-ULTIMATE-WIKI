@@ -1,4 +1,4 @@
-﻿# doom.js — tkAdim() (satır 3158)
+﻿# doom.js — tkAdim() (satır 4407)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -16,6 +16,13 @@ Parça 2/2 · [önceki](tkAdim.md)
     {
         buyuCemberi(w, m, s, u, halka + 0.9, r.t * 0.06, 0.6);
         cizgi(w, RENK.acik, elKonum(p, 0), m, 0.9, 12);
+    }
+
+    if (r.t % 6 === 0)
+    {
+        for (var f = 0; f < n && f < 6; f++) { try { fxTk(r, w, govde(tk.liste[f].e)); } catch (e5) {} }
+
+        fxCizgi(w, elKonum(p, 0), m, FXR.yesil, 0.18, 6, 1.4);
     }
 
     if (r.t % 30 === 0 && !donguVar(r, "tk_dongu")) ses(w, "block.portal.ambient", m, 0.35, 1.8);

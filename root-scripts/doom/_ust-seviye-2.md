@@ -2,25 +2,17 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 2/19 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
+Parça 2/26 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
 
 ```javascript
-//      Eski Mappet'te: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine her tus icin bir
-//      kayit ekle (script = doom, fonksiyon = tus; Q, Z, X toggle) ya da doom_tuslar.json'u kullan (KURULUM.txt).
+//        SHIFT + sag tik          Ucus: hiz kademesi, Doombot: geri cagir, Telekinezi: firlat, digerleri: secim menusu
+//      Esya sayisi = kalan bekleme (saniye). Hotbar'in ustunde secili yetenek, bedeli ve durumu yazar
+//      (mappet/huds/doom_secim.json). Mod kapaninca hotbar geri gelir; mod acikken toplanan esyalar envanterde kalir.
+//      Telekinezi acikken tekerlek tutulan nesneyi yaklastirir / uzaklastirir (yetenek degistirmez).
 //
-//      Varsayilan tuslar (CFG.tuslar'dan degistir, sonra "kur"):
-//        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
-//        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
-//        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
-//        C  Telekinesis    (SHIFT basiliyken birakirsan firlatir; fare tekerlegi yaklastirir / uzaklastirir)
-//        B  Portal (A, B, kapat)    Z  Mystic Bolt [basili tut]    N  Curse
-//        X  Death Ray      [basili tut]    H  Judgment
-//
-//      Mod acikken bu tuslarin Minecraft'taki isi calismaz (E envanteri acmaz, Q esya atmaz, F el degistirmez).
-//      Mod kapaliyken G disindaki tuslar Doom'a hicbir sey yaptirmaz ve Minecraft'taki islerini yapar.
-//      Oyuncu Mappet ayarlarinda "Sunucu tuslarimi devralabilsin" secenegini kapatirsa yetenekler yine calisir,
-//      yalnizca tuslarin Minecraft isi de calisir.
-//
+//      TUSLA KULLANIM (istege bagli, CFG.otoTus = true; scriptten tus ekleyebilen yeni Mappet gerekir):
+//        /mp script exec @p doom kur  tuslari sunucu ayarlarina ekler (tus_main, tus_blink ...; Q, Z, X toggle'li).
+//      Istenen tus baska bir scriptte doluysa CFG.tusYedek'teki ilk bos tusu alir; hepsini silmek icin "tusSil".
 //   3) Tus yerine baska tetikleyici de kullanilabilir: her yetenek ayri bir fonksiyondur (script = doom):
 //        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
 //        modAc       yalnizca ac               modKapat    yalnizca kapat
@@ -28,4 +20,10 @@ Parça 2/19 · [önceki](_ust-seviye.md) · [sonraki](_ust-seviye-3.md)
 //        ucus        ucus ac / kapa            hiz         ucus hiz kademesi (1, 2, 3, sonra yine 1)
 //        blink       Blink                     shock       Shock
 //        blast       Blast        [surekli]    kalkan      Force Field  (ac / kapa)
+//        doombot     Doombot                   botGeri     botlari geri cagir
+//        telekinezi  Telekinesis  (ac / kapa)  firlat      tutulanlari baktigin yone firlat
+//        portal      Portal  (A, B, kapat)     bolt        Mystic Bolt  [surekli]
+//        lanet       Curse                     isin        Death Ray    [surekli]
+//        ulti        Judgment
+//      [surekli] yetenekler: ilk cagri baslatir, ikinci cagri bitirir (tetikleyici "down" 1 / 0 yollarsa basili tutma).
 ```

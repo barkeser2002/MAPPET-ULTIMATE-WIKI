@@ -1,4 +1,4 @@
-﻿# doom.js — tus_blink() (satır 1822)
+﻿# doom.js — tus_blink() (satır 3050)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — hudDegistir() (satır 4414)
+﻿# doom.js — hudDegistir() (satır 5687)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -9,7 +9,7 @@ function hudDegistir(p, r)
 
     try { p.getStates().setNumber("doom_hud", yeni); } catch (err) {}
 
-    if (yeni === 0) hudKapat(p, r);
-    else if (modAcik(p) && donguCanli(r)) hudAc(p, r);
+    if (yeni === 0) { hudKapat(p, r); secimHudKapat(p, r); }
+    else if (modAcik(p) && donguCanli(r)) { hudAc(p, r); if (r.cubukAcik) secimHudAc(p, r); }
 }
 ```

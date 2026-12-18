@@ -1,4 +1,4 @@
-﻿# doom.js — boy() (satır 329)
+﻿# doom.js — boy() (satır 346)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

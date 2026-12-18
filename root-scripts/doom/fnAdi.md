@@ -1,4 +1,4 @@
-﻿# doom.js — fnAdi() (satır 1635)
+﻿# doom.js — fnAdi() (satır 2863)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

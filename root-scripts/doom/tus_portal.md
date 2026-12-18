@@ -1,4 +1,4 @@
-﻿# doom.js — tus_portal() (satır 1830)
+﻿# doom.js — tus_portal() (satır 3058)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

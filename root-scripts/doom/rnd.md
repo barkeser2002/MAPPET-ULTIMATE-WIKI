@@ -1,4 +1,4 @@
-﻿# doom.js — rnd() (satır 315)
+﻿# doom.js — rnd() (satır 332)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

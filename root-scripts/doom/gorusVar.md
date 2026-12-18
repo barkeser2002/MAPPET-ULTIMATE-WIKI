@@ -1,4 +1,4 @@
-﻿# doom.js — gorusVar() (satır 2495)
+﻿# doom.js — gorusVar() (satır 3734)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — yBlink() (satır 2740)
+﻿# doom.js — yBlink() (satır 3980)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -65,6 +65,7 @@ function yBlink(c, p, r, y, asagi)
 
     var yeni = nokta(hedef.x, hedef.y + 0.9, hedef.z);
 
+    fxBlink(p, r, w, eski, yeni);
     kure(w, RENK.acik, yeni, 0.8, 14);
     par(w, "portal", yeni.x, yeni.y, yeni.z, 30, 0.3, 0.6, 0.3, 0.4);
     efekt(w, "blink", yeni, 1.0, 1.15);

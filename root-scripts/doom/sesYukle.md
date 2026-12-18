@@ -1,4 +1,4 @@
-﻿# doom.js — sesYukle() (satır 491)
+﻿# doom.js — sesYukle() (satır 508)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

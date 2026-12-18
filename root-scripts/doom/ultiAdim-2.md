@@ -1,4 +1,4 @@
-﻿# doom.js — ultiAdim() (satır 4128)
+﻿# doom.js — ultiAdim() (satır 5396)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -6,6 +6,8 @@ Parça 2/2 · [önceki](ultiAdim.md)
 
 ```javascript
         }
+
+        fxUlti(p, r, w, k, m, gecen);
 
         if (gecen === 20) ses(w, "block.anvil.land", m, 0.7, 1.6);
         if (gecen === 40) ses(w, "entity.elder_guardian.curse", m, 0.8, 0.8);
@@ -29,6 +31,7 @@ Parça 2/2 · [önceki](ultiAdim.md)
     }
 
     patlamaFx(w, m, CFG.ultiAlan, RENK.yesil);
+    fxUltiVurus(r, w, k, m);
     par(w, "hugeexplosion", m.x, m.y, m.z, 3, 1, 1, 1, 0);
     efekt(w, "ulti_vurus", m);
 

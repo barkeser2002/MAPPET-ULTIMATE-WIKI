@@ -1,4 +1,4 @@
-﻿# doom.js — etiketYenile() (satır 1623)
+﻿# doom.js — etiketYenile() (satır 2851)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — modAcik() (satır 737)
+﻿# doom.js — modAcik() (satır 757)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

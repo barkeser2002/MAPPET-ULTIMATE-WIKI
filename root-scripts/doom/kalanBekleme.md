@@ -1,4 +1,4 @@
-﻿# doom.js — kalanBekleme() (satır 787)
+﻿# doom.js — kalanBekleme() (satır 807)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

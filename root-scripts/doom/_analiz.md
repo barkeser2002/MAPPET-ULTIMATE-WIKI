@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 1/8 · [sonraki](_analiz-2.md)
+Parça 1/9 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
 Oyuncuya zırh (Tech) ve büyü (Magic) adlı iki enerji havuzuyla çalışan bir güç seti verir: 11 yetenek, üç kademeli uçuş, sol üstte resimli bir HUD ve ikonlu bir ayar paneli. Aralık 2026 Mappet sürümü için yazıldı: tuşlar `CFG.tuslar` tablosundadır, mod açıkken tuş bypass'ı tuşların Minecraft işini kapatır, resimler sunucunun doku kütüphanesinden (`mp.tex:`) gelir. Her yetenek yine ayrı bir fonksiyondur; tuş yerine eşyaya, NPC'ye ya da komuta da bağlanabilir.

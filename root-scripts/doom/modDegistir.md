@@ -1,4 +1,4 @@
-﻿# doom.js — modDegistir() (satır 1869)
+﻿# doom.js — modDegistir() (satır 3097)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -18,7 +18,10 @@ function modDegistir(c, p)
         return false;
     }
 
-    baslat(c, p);
+    var r2 = baslat(c, p);
+
+    try { FX.kalan = CFG.fxButce; fxModAc(p, r2, w); } catch (e1) { hataYaz("fx", e1); }
+
     cember(w, RENK.yesil, nokta(q.x, q.y - 0.8, q.z), YATAY_U, YATAY_V, 1.4, 24, 0);
     kure(w, RENK.turkuaz, q, 1.2, 20);
     efekt(w, "mod_ac", q);

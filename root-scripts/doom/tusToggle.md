@@ -1,4 +1,4 @@
-﻿# doom.js — tusToggle() (satır 1459)
+﻿# doom.js — tusToggle() (satır 2687)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

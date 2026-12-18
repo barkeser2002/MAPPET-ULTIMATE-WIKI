@@ -1,4 +1,4 @@
-﻿# doom.js — onarBir() (satır 3976)
+﻿# doom.js — onarBir() (satır 5242)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

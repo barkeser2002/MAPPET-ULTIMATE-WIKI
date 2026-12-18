@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 2/8 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
+Parça 2/9 · [önceki](_analiz.md) · [sonraki](_analiz-3.md)
 
 4. Doombot için panoda `doombot` adlı bir NPC şablonu olmalıdır (`default` durumu, yapay zekâ açık). Yoksa `illusion` şablonu denenir.
 

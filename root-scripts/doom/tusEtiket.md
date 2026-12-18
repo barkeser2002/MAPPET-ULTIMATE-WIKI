@@ -1,4 +1,4 @@
-﻿# doom.js — tusEtiket() (satır 1440)
+﻿# doom.js — tusEtiket() (satır 2668)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

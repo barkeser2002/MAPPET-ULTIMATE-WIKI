@@ -1,4 +1,4 @@
-﻿# doom.js — durdur() (satır 1127)
+﻿# doom.js — durdur() (satır 1151)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -18,5 +18,6 @@ function durdur(c, p, r)
     tusBypass(p, false);
     morphCikar(p);
     hudKapat(p, r);
+    cubukKapat(p, r);
 }
 ```

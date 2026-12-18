@@ -1,4 +1,4 @@
-﻿# doom.js — panelZemin() (satır 4281)
+﻿# doom.js — panelZemin() (satır 5552)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -13,6 +13,6 @@ function panelZemin(g)
     g.rect(0, 22, W, 1, 0xff2bff88);
     g.image(doku("amblem.png"), 4, 2, 18, 18, 18, 18);
     g.text("\u00a7l" + CFG.baslik, 26, 7, 0xffffff);
-    g.text("\u00a78Karta tikla", 250, PANEL.dugmeY + 6, 0xffffff);
+    g.text("\u00a78Karta tikla: sec", 236, PANEL.dugmeY + 6, 0xffffff);
 }
 ```

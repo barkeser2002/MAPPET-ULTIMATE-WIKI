@@ -1,4 +1,4 @@
-﻿# doom.js — panelDetay() (satır 4362)
+﻿# doom.js — panelDetay() (satır 5633)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -8,7 +8,7 @@ function panelDetay(g, r)
     if (!g) return;
 
     var W = PANEL.W;
-    var y = YET[sinirla(r.secili, 0, YET.length - 1)];
+    var y = cubukBilgi(CUBUK[sinirla(r.secili, 0, CUBUK.length - 1)]);
     var tip = y.surekli ? " \u00a78| \u00a7esurekli" : (y.acKapa ? " \u00a78| \u00a7eac / kapa" : "");
     var kisaTur = y.tur === "T" ? "Tech" : (y.tur === "M" ? "Magic" : "Tech + Magic");
     var satir = sar(y.bilgi, W - 70);

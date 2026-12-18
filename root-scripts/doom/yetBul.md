@@ -1,4 +1,4 @@
-﻿# doom.js — yetBul() (satır 696)
+﻿# doom.js — yetBul() (satır 713)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

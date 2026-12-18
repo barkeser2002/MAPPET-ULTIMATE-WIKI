@@ -1,4 +1,4 @@
-﻿# doom.js — patlat() (satır 2955)
+﻿# doom.js — patlat() (satır 4201)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -21,6 +21,7 @@ function patlat(p, r, w, q, guc)
     }
 
     patlamaFx(w, q, yr, RENK.turkuaz);
+    fxPatlama(r, w, q, yr, FXR.turkuaz);
     par(w, guc > 0.6 ? "hugeexplosion" : "largeexplode", q.x, q.y, q.z, 1, 0, 0, 0, 0);
     efekt(w, "patlama", q, 0.6 + guc * 0.4, 1.2 - guc * 0.35);
 }

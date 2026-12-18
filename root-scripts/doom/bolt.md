@@ -1,4 +1,4 @@
-﻿# doom.js — bolt() (satır 1956)
+﻿# doom.js — bolt() (satır 3191)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
