@@ -1,4 +1,4 @@
-﻿# doom.js — portalGecir() (satır 2982)
+﻿# doom.js — portalGecir() (satır 3666)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -17,8 +17,8 @@ Parça 2/2 · [önceki](portalGecir.md)
 
         par(w, "portal", q.x, q.y, q.z, 14, 0.3, 0.5, 0.3, 0.3);
         par(w, "portal", yer.x, yer.y + 0.9, yer.z, 14, 0.3, 0.5, 0.3, 0.3);
-        ses(w, "entity.endermen.teleport", giris, 0.5, 1.5);
-        ses(w, "entity.endermen.teleport", cikis, 0.5, 1.7);
+        efekt(w, "portal_gecis", giris, 0.7, 0.95);
+        efekt(w, "portal_gecis", cikis, 0.7, 1.1);
     }
 }
 ```

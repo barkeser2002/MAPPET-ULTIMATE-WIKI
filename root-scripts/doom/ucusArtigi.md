@@ -1,4 +1,4 @@
-﻿# doom.js — ucusArtigi() (satır 1920)
+﻿# doom.js — ucusArtigi() (satır 2595)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

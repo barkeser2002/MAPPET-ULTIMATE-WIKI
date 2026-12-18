@@ -1,4 +1,4 @@
-﻿# doom.js — mesafe() (satır 278)
+﻿# doom.js — mesafe() (satır 320)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

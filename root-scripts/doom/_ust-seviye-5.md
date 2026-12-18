@@ -2,46 +2,42 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/11 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
+Parça 5/19 · [önceki](_ust-seviye-4.md) · [sonraki](_ust-seviye-6.md)
 
 ```javascript
-    seriVurus:       true,       // seri yeteneklerde (bolt, isin, lanet) vanilla'nin yarim saniyelik hasar bagisikligini sifirla
-    menzil:          40,         // isin, mermi ve bakis hedefi icin en uzak mesafe
-    tusBypass:       true,       // mod acikken tetikleyici tuslari yalnizca yeteneklere gitsin (Mappet setHotkeyOverride ister)
-    // --- UCUS ---
-    ucusHiz:         [0.05, 0.11, 0.2],   // kademe 0, 1, 2 ucus hizi (0.05 = normal)
-    ucusBedel:       [0.6, 1.4, 2.6],     // saniyede Tech
-    // --- BLINK ---
-    blinkMenzil:     28,
-    // --- SHOCK ---
-    sokHasar:        14,
-    sokSekme:        4,          // kac hedefe seker
-    sokSekmeMenzil:  6,
-    sokAzalma:       0.75,       // her sekmede hasar carpani
-    // --- BLAST ---
-    blastSarj:       40,         // tam sarj icin tick
-    blastHasar:      [8, 26],    // en az, en cok (sarja gore)
-    blastYaricap:    [2.5, 5.0],
-    blastHiz:        1.5,        // blok / tick
-    blastBlokKir:    false,      // true: gercek patlama, bloklari kirar
-    // --- FORCE FIELD ---
-    kalkanBedel:     6.0,        // saniyede Tech
-    kalkanYaricap:   2.2,
-    kalkanItme:      0.9,
-    kalkanKirilma:   100,        // Tech bitince kac tick kullanilamaz
-    // --- TELEKINESIS ---
-    tkBedel:         2.5,        // saniyede Magic
-    tkEnCok:         8,          // ayni anda en cok kac varlik
-    tkAci:           20,         // bakis konisi (derece)
-    tkMenzil:        26,
-    tkAdim:          1.5,        // tekerlek basina mesafe
-    // --- DOOMBOT ---
-    botSablon:       "doombot",  // yoksa "illusion" denenir
-    botDurum:        "default",
-    botSayi:         3,
-    botSure:         1800,       // tick (90 sn)
-    botCan:          60,
-    botHasar:        6,
-    botHiz:          1.25,
-    // --- PORTAL ---
+    // fonksiyon adi -> tus. Harf (A-Z), rakam (0-9) ya da LWJGL tus kodu (sayi). "" = bu fonksiyona tus yok.
+    // Her tus sunucu ayarlarindaki tus tetikleyicisi listesinde de olmali (script = doom, fonksiyon = tus).
+    tuslar: {
+        main:       "G",    // mod ac / kapa, SHIFT ile ayar paneli
+        ucus:       "Y",
+        hiz:        "U",
+        blink:      "R",
+        shock:      "F",
+        blast:      "Q",    // toggle
+        kalkan:     "E",
+        doombot:    "V",    // SHIFT ile botlari geri cagirir
+        telekinezi: "C",    // SHIFT basiliyken birakirsan firlatir
+        portal:     "B",
+        bolt:       "Z",    // toggle
+        lanet:      "N",
+        isin:       "X",    // toggle
+        ulti:       "H"
+    },
+    // --- OTOMATIK TUS KURULUMU (yeni Mappet: c.getServer().setHotkey) ---
+    // Mod acilirken ve giriste eksik Doom tuslari sunucu ayarlarina kendiliginden eklenir.
+    // Istenen tus baska bir scriptte doluysa tusYedek'teki ilk bos tus alinir. Hepsini yeniden dizmek: kur
+    otoTus:          true,
+    tusYedek:        ["K", "L", "O", "P", "I", "M", "F7", "F8", "F9"],
+    scriptAdi:       "doom",     // bu dosyanin kimligi (mappet/scripts/doom.js). Bulunabilirse c.getScript() kullanilir.
+    // --- GORUNUM ---
+    // Mod acilinca oyuncu Doom karakterine (Blockbuster morph'u, DOOM_MORPH) burunur, kapaninca eski morph'una doner.
+    morphGiy:        true,
+    // --- OZEL SESLER (Mappet ses sistemi) ---
+    // Paketteki ses dosyalari: world/mappet/sounds/doom/*.ogg. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
+    ozelSes:         true,
+    sesKlasor:       "doom/",
+    sesMenzil:       32,         // blok
+    sesSiddet:       1.0,        // 0-1, butun ozel seslerin carpani
+    // --- GENEL ---
+    partikul:        true,
 ```

@@ -1,4 +1,4 @@
-﻿# doom.js — hizTus() (satır 1978)
+﻿# doom.js — hizTus() (satır 2654)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

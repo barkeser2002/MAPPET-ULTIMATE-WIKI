@@ -1,4 +1,4 @@
-﻿# doom.js — kalkanKapat() (satır 2330)
+﻿# doom.js — kalkanKapat() (satır 3008)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -6,6 +6,7 @@
 function kalkanKapat(p, r)
 {
     r.kalkan = false;
+    donguDur(p, r, "kalkan_dongu", 8);
 
     var t = iksir("resistance");
 

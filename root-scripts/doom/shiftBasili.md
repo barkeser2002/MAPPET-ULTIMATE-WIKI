@@ -1,4 +1,4 @@
-﻿# doom.js — shiftBasili() (satır 1128)
+﻿# doom.js — shiftBasili() (satır 1774)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

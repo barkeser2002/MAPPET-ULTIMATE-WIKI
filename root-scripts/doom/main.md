@@ -1,4 +1,4 @@
-﻿# doom.js — main() (satır 1170)
+﻿# doom.js — main() (satır 1843)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -15,6 +15,8 @@ function main(c)
 
         return;
     }
+
+    otoTus(c);
 
     try
     {

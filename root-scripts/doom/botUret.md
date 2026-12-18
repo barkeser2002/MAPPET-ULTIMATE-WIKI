@@ -1,4 +1,4 @@
-﻿# doom.js — botUret() (satır 2672)
+﻿# doom.js — botUret() (satır 3357)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

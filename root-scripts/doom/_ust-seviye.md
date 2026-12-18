@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 1/11 · [sonraki](_ust-seviye-2.md)
+Parça 1/19 · [sonraki](_ust-seviye-2.md)
 
 ```javascript
 // ============================================================================
@@ -17,14 +17,13 @@ Parça 1/11 · [sonraki](_ust-seviye-2.md)
 //        mappet/huds/doom_hud.json                     resimli HUD
 //        mappet/huds/doom_hud_yazi.json                yedek HUD (yalnizca yazi; resimler hazir degilse kullanilir)
 //        mappet/textures/doom/*.png                    HUD, panel ve ikon resimleri
+//        mappet/sounds/doom/*.ogg                      ozel ses efektleri (Mappet ses sistemi)
 //      Sonra sunucu konsolunda: /mp textures refresh
-//   2) Tus atamalari: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine asagidaki her tus
-//      icin bir kayit ekle: tetikleyici = Script, script = doom, fonksiyon = tus.
-//      Q, Z ve X kayitlarinda "Ac/kapat modu" (toggle) isaretli olmali: basili tuttukca calisir, birakinca biter.
-//      Hazir liste: paketteki doom_tuslar.json (sunucu kapaliyken settings.json'a eklenir, bkz. KURULUM.txt).
-//
-//      Varsayilan tuslar (CFG.tuslar'dan degistir, sunucu ayarlarindaki listeyi de ayni tusa cek):
-//        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
-//        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
-//        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
+//   2) Tus atamalari OTOMATIK (scriptten tus ekleyebilen yeni Mappet): bir kez
+//        /mp script exec @p doom kur          (ya da konsoldan: /mp script exec ~ doom kur)
+//      calistir ya da oyuncu olarak /mp script exec @p doom ile modu ac. Script tuslari sunucu ayarlarina
+//      kendisi ekler (her tus kendi fonksiyonuna: tus_main, tus_blink ...; Q, Z, X toggle'li). Istenen tus baska
+//      bir scriptte doluysa CFG.tusYedek'teki ilk bos tusu alir ve sohbete yazar. Mod acilirken ve giriste eksik
+//      tuslari yeniden ekler. Tuslari panelden baska tusa tasirsan oyle kalir; CFG.tuslar'a gore yeniden dizmek
+//      icin tekrar "kur", hepsini silmek icin "tusSil".
 ```

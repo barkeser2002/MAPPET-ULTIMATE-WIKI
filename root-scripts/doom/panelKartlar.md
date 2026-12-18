@@ -1,4 +1,4 @@
-﻿# doom.js — panelKartlar() (satır 3636)
+﻿# doom.js — panelKartlar() (satır 4318)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

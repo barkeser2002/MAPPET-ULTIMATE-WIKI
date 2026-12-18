@@ -1,4 +1,4 @@
-﻿# doom.js — tkBirak() (satır 2565)
+﻿# doom.js — tkBirak() (satır 3245)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -10,6 +10,7 @@ function tkBirak(p, r, w, firlat)
     if (!tk) return;
 
     r.tk = null;
+    donguDur(p, r, "tk_dongu", 6);
 
     var l = null;
 
@@ -30,6 +31,11 @@ function tkBirak(p, r, w, firlat)
 
     if (!w) return;
 
-    try { ses(w, firlat ? "entity.wither.shoot" : "entity.illusion_illager.mirror_move", elKonum(p, 0), 0.7, firlat ? 1.4 : 1.0); } catch (e2) {}
+    try
+    {
+        if (firlat) efekt(w, "tk_firlat", elKonum(p, 0));
+        else ses(w, "entity.illusion_illager.mirror_move", elKonum(p, 0), 0.7, 1.0);
+    }
+    catch (e2) {}
 }
 ```

@@ -1,4 +1,4 @@
-﻿# doom.js — yShock() (satır 2133)
+﻿# doom.js — yShock() (satır 2810)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -13,7 +13,7 @@ function yShock(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     bekle(r, y);
-    ses(w, "entity.lightning.impact", el, 0.7, 1.7);
+    efekt(w, "shock", el);
 
     try { p.swingArm(0); } catch (err) {}
 
@@ -39,7 +39,7 @@ function yShock(c, p, r, y, asagi)
         vur(p, r, hedef, hasar);
         iksirVer(hedef, "slowness", 30, 2);
 
-        if (i < 3) ses(w, "entity.lightning.impact", q, 0.5, 1.9);
+        if (i < 3) efekt(w, "shock", q, 0.6, 1.2 + i * 0.15);
 
         kaynak = q;
         hasar *= CFG.sokAzalma;

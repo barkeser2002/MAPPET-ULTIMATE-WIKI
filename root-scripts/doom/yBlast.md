@@ -1,4 +1,4 @@
-﻿# doom.js — yBlast() (satır 2184)
+﻿# doom.js — yBlast() (satır 2861)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -24,6 +24,6 @@ function yBlast(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     r.blast = { t0: r.t };
-    ses(p.getWorld(), "block.portal.trigger", elKonum(p, 1), 0.25, 2.0);
+    if (!dongu(p, r, "blast_sarj", 0.8, false)) ses(p.getWorld(), "block.portal.trigger", elKonum(p, 1), 0.25, 2.0);
 }
 ```

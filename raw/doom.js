@@ -10,13 +10,19 @@
 //        mappet/huds/doom_hud.json                     resimli HUD
 //        mappet/huds/doom_hud_yazi.json                yedek HUD (yalnizca yazi; resimler hazir degilse kullanilir)
 //        mappet/textures/doom/*.png                    HUD, panel ve ikon resimleri
+//        mappet/sounds/doom/*.ogg                      ozel ses efektleri (Mappet ses sistemi)
 //      Sonra sunucu konsolunda: /mp textures refresh
-//   2) Tus atamalari: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine asagidaki her tus
-//      icin bir kayit ekle: tetikleyici = Script, script = doom, fonksiyon = tus.
-//      Q, Z ve X kayitlarinda "Ac/kapat modu" (toggle) isaretli olmali: basili tuttukca calisir, birakinca biter.
-//      Hazir liste: paketteki doom_tuslar.json (sunucu kapaliyken settings.json'a eklenir, bkz. KURULUM.txt).
+//   2) Tus atamalari OTOMATIK (scriptten tus ekleyebilen yeni Mappet): bir kez
+//        /mp script exec @p doom kur          (ya da konsoldan: /mp script exec ~ doom kur)
+//      calistir ya da oyuncu olarak /mp script exec @p doom ile modu ac. Script tuslari sunucu ayarlarina
+//      kendisi ekler (her tus kendi fonksiyonuna: tus_main, tus_blink ...; Q, Z, X toggle'li). Istenen tus baska
+//      bir scriptte doluysa CFG.tusYedek'teki ilk bos tusu alir ve sohbete yazar. Mod acilirken ve giriste eksik
+//      tuslari yeniden ekler. Tuslari panelden baska tusa tasirsan oyle kalir; CFG.tuslar'a gore yeniden dizmek
+//      icin tekrar "kur", hepsini silmek icin "tusSil".
+//      Eski Mappet'te: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine her tus icin bir
+//      kayit ekle (script = doom, fonksiyon = tus; Q, Z, X toggle) ya da doom_tuslar.json'u kullan (KURULUM.txt).
 //
-//      Varsayilan tuslar (CFG.tuslar'dan degistir, sunucu ayarlarindaki listeyi de ayni tusa cek):
+//      Varsayilan tuslar (CFG.tuslar'dan degistir, sonra "kur"):
 //        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
 //        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
 //        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
@@ -51,6 +57,9 @@
 //  Telekinezide fare tekerlegi (hotbar yuvasi degisimi) tutulanlari yaklastirir / uzaklastirir.
 //  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
 //
+//  Gorunum: mod acilinca oyuncu Doom karakterine (DOOM_MORPH, Blockbuster) burunur, kapaninca eski morph'una doner.
+//  Sesler: yetenekler world/mappet/sounds/doom/*.ogg dosyalarini calar (playAudio); kalkan, telekinezi, isin ve
+//          ucusta oyuncuyu izleyen dongu sesi vardir. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
 //  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
 //  Not: Tus bypass'i (setHotkeyOverride) mod acikken sunucu ayarlarindaki BUTUN tus tetikleyicilerinin tuslarini
 //       bastirir, baska scriptlere ait olanlari da. Istemiyorsan CFG.tusBypass = false yap.
@@ -104,6 +113,24 @@ var CFG = {
         isin:       "X",    // toggle
         ulti:       "H"
     },
+
+    // --- OTOMATIK TUS KURULUMU (yeni Mappet: c.getServer().setHotkey) ---
+    // Mod acilirken ve giriste eksik Doom tuslari sunucu ayarlarina kendiliginden eklenir.
+    // Istenen tus baska bir scriptte doluysa tusYedek'teki ilk bos tus alinir. Hepsini yeniden dizmek: kur
+    otoTus:          true,
+    tusYedek:        ["K", "L", "O", "P", "I", "M", "F7", "F8", "F9"],
+    scriptAdi:       "doom",     // bu dosyanin kimligi (mappet/scripts/doom.js). Bulunabilirse c.getScript() kullanilir.
+
+    // --- GORUNUM ---
+    // Mod acilinca oyuncu Doom karakterine (Blockbuster morph'u, DOOM_MORPH) burunur, kapaninca eski morph'una doner.
+    morphGiy:        true,
+
+    // --- OZEL SESLER (Mappet ses sistemi) ---
+    // Paketteki ses dosyalari: world/mappet/sounds/doom/*.ogg. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
+    ozelSes:         true,
+    sesKlasor:       "doom/",
+    sesMenzil:       32,         // blok
+    sesSiddet:       1.0,        // 0-1, butun ozel seslerin carpani
 
     // --- GENEL ---
     partikul:        true,
@@ -217,8 +244,23 @@ var YET = [
 var TUS_KOD = {
     A: 30, B: 48, C: 46, D: 32, E: 18, F: 33, G: 34, H: 35, I: 23, J: 36, K: 37, L: 38, M: 50,
     N: 49, O: 24, P: 25, Q: 16, R: 19, S: 31, T: 20, U: 22, V: 47, W: 17, X: 45, Y: 21, Z: 44,
-    "1": 2, "2": 3, "3": 4, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "9": 10, "0": 11
+    "1": 2, "2": 3, "3": 4, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "9": 10, "0": 11,
+    F1: 59, F2: 60, F3: 61, F4: 62, F5: 63, F6: 64, F7: 65, F8: 66, F9: 67, F10: 68, F11: 87, F12: 88
 };
+
+// tus kodu -> etiket (HUD ve mesajlar icin)
+var TUS_AD = {};
+
+(function ()
+{
+    for (var k in TUS_KOD)
+    {
+        if (TUS_KOD.hasOwnProperty(k)) TUS_AD[TUS_KOD[k]] = k;
+    }
+
+    // YET'te elle yazilmis tus etiketi otomatik kurulumda ezilmesin
+    for (var i = 0; i < YET.length; i++) YET[i].harfElle = !!YET[i].harf;
+})();
 
 // tus kodu -> fonksiyon adi (CFG.tuslar'dan kurulur)
 var TUS_FN = {};
@@ -409,6 +451,143 @@ function ses(w, isim, q, siddet, perde)
     try { w.playSound(isim, q.x, q.y, q.z, siddet, perde); } catch (err) {}
 }
 
+// ----------------------------------------------------------------------------
+//  OZEL SESLER  (Mappet ses sistemi: playAudio; dosyalar world/mappet/sounds/doom/<ad>.ogg)
+// ----------------------------------------------------------------------------
+// ad -> ozel ses calmazsa yerine calan Minecraft sesleri [ses, siddet, perde]
+var SES = {
+    mod_ac:       [["block.enchantment_table.use", 1.0, 0.7], ["entity.illusion_illager.prepare_mirror", 0.7, 1.3]],
+    mod_kapa:     [["block.piston.contract", 0.8, 0.6], ["block.fire.extinguish", 0.5, 0.7]],
+    ucus_ac:      [["entity.firework.launch", 0.8, 0.7]],
+    ucus_kapa:    [["block.piston.contract", 0.6, 1.5]],
+    blink:        [["entity.endermen.teleport", 0.9, 1.4]],
+    shock:        [["entity.lightning.impact", 0.7, 1.7]],
+    blast_atis:   [["entity.blaze.shoot", 0.9, 0.9]],
+    patlama:      [["entity.generic.explode", 1.2, 1.0]],
+    kalkan_ac:    [["block.end_portal_frame.fill", 0.9, 0.6], ["item.shield.block", 0.5, 0.6]],
+    kalkan_vurus: [["block.glass.hit", 0.7, 1.6]],
+    kalkan_kir:   [["block.glass.break", 1.2, 0.7]],
+    tk_ac:        [["entity.illusion_illager.cast_spell", 0.9, 1.2]],
+    tk_firlat:    [["entity.wither.shoot", 0.7, 1.4]],
+    bot_cagir:    [["block.anvil.place", 0.7, 0.6], ["entity.zombie_villager.converted", 0.6, 1.4]],
+    lazer:        [["entity.shulker.shoot", 0.5, 1.7]],
+    portal_ac:    [["block.end_portal.spawn", 0.35, 1.6], ["block.portal.trigger", 0.4, 1.8]],
+    portal_kapa:  [["block.fire.extinguish", 0.6, 1.4]],
+    portal_gecis: [["entity.endermen.teleport", 0.5, 1.6]],
+    bolt:         [["entity.shulker.shoot", 0.45, 1.7]],
+    lanet:        [["entity.evocation_illager.prepare_attack", 1.0, 0.7], ["entity.elder_guardian.curse", 0.5, 1.2]],
+    isin_bas:     [["entity.enderdragon.growl", 0.5, 1.7], ["entity.guardian.attack", 1.0, 0.6]],
+    ulti_bas:     [["entity.wither.spawn", 0.5, 0.6], ["entity.evocation_illager.prepare_wololo", 0.9, 0.6]],
+    ulti_vurus:   [["entity.lightning.thunder", 2.0, 0.7], ["entity.generic.explode", 1.5, 0.6]]
+};
+
+// Paketteki butun ses dosyalari (sunucuya bir kez onceden yuklenir)
+var SES_DOSYA = ["mod_ac", "mod_kapa", "ucus_ac", "ucus_kapa", "ucus_dongu", "blink", "shock", "blast_sarj", "blast_atis",
+    "patlama", "kalkan_ac", "kalkan_dongu", "kalkan_vurus", "kalkan_kir", "tk_ac", "tk_dongu", "tk_firlat", "bot_cagir",
+    "lazer", "portal_ac", "portal_kapa", "portal_gecis", "bolt", "lanet", "isin_bas", "isin_dongu", "ulti_bas", "ulti_vurus"];
+
+var SES_DURUM = { yok: false, yuklendi: false };
+
+function sesYukle()
+{
+    if (SES_DURUM.yuklendi || SES_DURUM.yok || !CFG.ozelSes) return;
+
+    SES_DURUM.yuklendi = true;
+
+    for (var i = 0; i < SES_DOSYA.length; i++)
+    {
+        try { mappet.loadAudio(CFG.sesKlasor + SES_DOSYA[i]); }
+        catch (err) { SES_DURUM.yok = true; return; }
+    }
+}
+
+// Bir noktada ozel ses calar; calamazsa (dosya yok, eski Mappet) SES tablosundaki Minecraft seslerini calar.
+// siddet ve perde istege bagli carpanlardir (1 = dosyadaki gibi). Donus: calma kimligi ya da null.
+function efekt(w, ad, q, siddet, perde)
+{
+    if (!CFG.ses || !w || !q) return null;
+
+    var sd = siddet === undefined ? 1 : siddet;
+    var pd = perde === undefined ? 1 : perde;
+
+    if (CFG.ozelSes && !SES_DURUM.yok)
+    {
+        try
+        {
+            var h = w.playAudio(CFG.sesKlasor + ad, q.x, q.y, q.z, CFG.sesMenzil, false,
+                sinirla(CFG.sesSiddet * sd, 0, 1), sinirla(pd, 0.5, 2));
+
+            if (h) return String(h);
+        }
+        catch (err) { SES_DURUM.yok = true; }
+    }
+
+    var Y = SES[ad] || [];
+
+    for (var i = 0; i < Y.length; i++) ses(w, Y[i][0], q, Y[i][1] * sd, Y[i][2] * pd);
+
+    return null;
+}
+
+// Oyuncuyu izleyen ozel ses (dongu = true: durdurulana kadar tekrarlar). Yalnizca ozel ses calabiliyorsa calar.
+function dongu(p, r, ad, siddet, tekrar)
+{
+    if (!CFG.ses || !CFG.ozelSes || SES_DURUM.yok) return false;
+
+    donguDur(p, r, ad, 0);
+
+    try
+    {
+        var h = p.playAudio(CFG.sesKlasor + ad, CFG.sesMenzil, tekrar !== false,
+            sinirla(CFG.sesSiddet * (siddet === undefined ? 1 : siddet), 0, 1), 1);
+
+        if (!h) return false;
+
+        r.sesler[ad] = String(h);
+
+        return true;
+    }
+    catch (err) { SES_DURUM.yok = true; }
+
+    return false;
+}
+
+function donguVar(r, ad)
+{
+    return !!(r.sesler && r.sesler[ad]);
+}
+
+// tick > 0: o kadar tick'te sesi kisarak durdurur
+function donguDur(p, r, ad, tick)
+{
+    if (!r.sesler || !r.sesler[ad]) return;
+
+    var h = r.sesler[ad];
+
+    delete r.sesler[ad];
+
+    try
+    {
+        var w = p.getWorld();
+
+        if (tick > 0) w.fadeAudio(h, 0, tick);
+        else w.stopAudio(h);
+    }
+    catch (err) {}
+}
+
+function donguHepsiDur(p, r)
+{
+    if (!r.sesler) return;
+
+    for (var ad in r.sesler)
+    {
+        if (r.sesler.hasOwnProperty(ad)) donguDur(p, r, ad, 4);
+    }
+
+    r.sesler = {};
+}
+
 // a ile b arasina "adet" parcali cizgi
 function cizgiN(w, k, a, b, adet)
 {
@@ -545,6 +724,7 @@ function rtAl(p)
             botlar: [],
             ulti: null,
             sonHedef: null,
+            sesler: {},
             secili: 0, panel: false, olu: false
         };
 
@@ -936,6 +1116,8 @@ function baslat(c, p)
 
     botSupur(p, r);
     tusBypass(p, true);
+    sesYukle();
+    morphGiy(p);
     hudAc(p, r);
     cekirdek(c, p, r.id, r.jeton);
 
@@ -955,6 +1137,7 @@ function durdur(c, p, r)
     try { p.getStates().setNumber("doom_acik", 0); } catch (err) {}
 
     tusBypass(p, false);
+    morphCikar(p);
     hudKapat(p, r);
 }
 
@@ -984,6 +1167,7 @@ function herSeyiBirak(p, r, tam)
     r.bolt = false;
     r.isin = false;
     r.mermiler = [];
+    donguHepsiDur(p, r);
 
     if (!tam) return;
 
@@ -1027,6 +1211,7 @@ function cekirdek(c, p, id, jeton)
             herSeyiBirak(p, r, true);
             r.jeton = 0;
             tusBypass(p, false);
+            morphCikar(p);
             hudKapat(p, r);
 
             return;
@@ -1123,6 +1308,467 @@ function adim(c, p, r)
 }
 
 // ============================================================================
+//  DOOM GORUNUMU  (Blockbuster morph'u)
+// ============================================================================
+// Doom karakteri (Blockbuster "fred" morph'u, govde parcalari EzoicDarkHood, EzoicGauntletB ve cape).
+// Degistirmek icin Morph menusunden morph'un NBT'sini kopyalayip buraya tek tirnak icinde yapistir (satirlara bolmek
+// gerekmez). "" = morph giydirme.
+var DOOM_MORPH =
+    '{Hitbox:{Eye:0.9f,Sneak:1.89f,Enabled:1b,Height:1.8f},Keybind:200,Animation:{Interp:21,Animates:1b,Duration:30},Skin:"https://mutluresim.com/images/20' +
+    '26/12/06/epBJlX.png",CustomPose:{Size:[0.6f,1.8f,0.6f],Poses:{right_arm:{P:[-6.0f,-2.0f,0.0f]},left_leg:{P:[2.0f,-12.0f,0.0f]},right_armwear:{P:[0.0f,' +
+    '-4.0f,0.0f],C:16777215},outer:{P:[0.0f,4.0f,0.0f]},left_legwear:{P:[0.0f,-6.0f,0.0f]},body:{P:[0.0f,8.0f,0.0f]},bodywear:{P:[0.0f,-6.0f,0.0f]},head:{P' +
+    ':[0.0f,8.0f,0.0f]},left_arm:{P:[6.0f,-2.0f,0.0f]},right_leg:{P:[-2.0f,-12.0f,0.0f]},right_legwear:{P:[0.0f,-6.0f,0.0f]},anchor:{P:[0.0f,16.0f,0.0f],C:' +
+    '16777215},left_armwear:{P:[0.0f,-4.0f,0.0f]}}},BodyParts:[{S:[0.75f,0.75f,0.75f],T:[0.0f,1.648438f,0.0f],Limb:"body",Morph:{Skin:"https://mutluresim.c' +
+    'om/images/2026/11/27/eR9PtQ.png",CustomPose:{Size:[1.0f,1.0f,1.0f],Poses:{cloak_gem:{G:1.0f},rtail2_cube:{S:[0.0f,0.0f,0.0f]},cape_top:{S:[0.0f,0.0f,0' +
+    '.0f]},hood_cover:{S:[0.0f,0.0f,0.0f]},hat_base:{S:[0.0f,0.0f,0.0f]},right_arm_base:{S:[0.0f,0.0f,0.0f]},left_arm_base:{S:[0.0f,0.0f,0.0f]},body_base:{' +
+    'S:[0.0f,0.0f,0.0f]},ltail1_cube:{S:[0.0f,0.0f,0.0f]},cape_tail:{S:[0.0f,0.0f,0.0f]},left_leg_base:{},rtail1_cube:{S:[0.0f,0.0f,0.0f]},right_leg_base:{' +
+    '},ltail2_cube:{S:[0.0f,0.0f,0.0f]},hood_rim:{S:[0.0f,0.0f,0.0f]},head_base:{S:[0.0f,0.0f,0.0f]},cape_cloth:{S:[0.0f,0.0f,0.0f]}}},Name:"blockbuster.Ez' +
+    'oicDarkHood",ForcedSettings:0b}},{S:[0.75f,0.75f,0.75f],T:[0.195313f,1.125001f,0.0f],Limb:"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27' +
+    '/eR9PtQ.png",CustomPose:{Size:[1.0f,1.0f,1.0f],Poses:{cloak_gem:{G:1.0f},rtail2_cube:{S:[0.0f,0.0f,0.0f]},cape_top:{S:[0.0f,0.0f,0.0f]},hood_cover:{S:' +
+    '[0.0f,0.0f,0.0f]},hat_base:{S:[0.0f,0.0f,0.0f]},right_arm_base:{S:[0.0f,0.0f,0.0f]},left_arm_base:{S:[0.0f,0.0f,0.0f]},body_base:{S:[0.0f,0.0f,0.0f]},' +
+    'ltail1_cube:{S:[0.0f,0.0f,0.0f]},cape_tail:{S:[0.0f,0.0f,0.0f]},left_leg_base:{},rtail1_cube:{S:[0.0f,0.0f,0.0f]},right_leg_base:{},ltail2_cube:{S:[0.' +
+    '0f,0.0f,0.0f]},hood_rim:{S:[0.0f,0.0f,0.0f]},head_base:{S:[0.0f,0.0f,0.0f]},cape_cloth:{S:[0.0f,0.0f,0.0f]}}},Name:"blockbuster.EzoicDarkHood",ForcedS' +
+    'ettings:0b}},{S:[0.75f,0.75f,0.75f],T:[-0.195313f,1.125001f,0.0f],Limb:"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eR9PtQ.png",Custom' +
+    'Pose:{Size:[1.0f,1.0f,1.0f],Poses:{cloak_gem:{G:1.0f},rtail2_cube:{S:[0.0f,0.0f,0.0f]},cape_top:{S:[0.0f,0.0f,0.0f]},hood_cover:{S:[0.0f,0.0f,0.0f]},h' +
+    'at_base:{S:[0.0f,0.0f,0.0f]},right_arm_base:{S:[0.0f,0.0f,0.0f]},left_arm_base:{S:[0.0f,0.0f,0.0f]},body_base:{S:[0.0f,0.0f,0.0f]},ltail1_cube:{S:[0.0' +
+    'f,0.0f,0.0f]},cape_tail:{S:[0.0f,0.0f,0.0f]},left_leg_base:{},rtail1_cube:{S:[0.0f,0.0f,0.0f]},right_leg_base:{},ltail2_cube:{S:[0.0f,0.0f,0.0f]},hood' +
+    '_rim:{S:[0.0f,0.0f,0.0f]},head_base:{S:[0.0f,0.0f,0.0f]},cape_cloth:{S:[0.0f,0.0f,0.0f]}}},Name:"blockbuster.EzoicDarkHood",ForcedSettings:0b}},{T:[0.' +
+    '0f,1.5f,0.0f],Limb:"head",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eR9s69.png",CustomPose:{Size:[1.0f,1.0f,1.0f],Poses:{cloak_gem:{S:[0.0' +
+    'f,0.0f,0.0f]},rtail2_cube:{S:[0.0f,0.0f,0.0f]},cape_top:{S:[0.0f,0.0f,0.0f]},hood_cover:{S:[0.0f,0.0f,0.0f]},hat_base:{S:[0.0f,0.0f,0.0f]},right_arm_b' +
+    'ase:{S:[0.0f,0.0f,0.0f]},left_arm_base:{S:[0.0f,0.0f,0.0f]},body_base:{S:[0.0f,0.0f,0.0f]},ltail1_cube:{S:[0.0f,0.0f,0.0f]},cape_tail:{S:[0.0f,0.0f,0.' +
+    '0f]},left_leg_base:{},rtail1_cube:{S:[0.0f,0.0f,0.0f]},right_leg_base:{},ltail2_cube:{S:[0.0f,0.0f,0.0f]},hood_rim:{P:[0.0f,6.78125f,0.4375f],S:[0.75f' +
+    ',0.75f,0.75f],C:-16744448,G:1.0f},head_base:{S:[0.0f,0.0f,0.0f]},cape_cloth:{S:[0.0f,0.0f,0.0f]}}},Name:"blockbuster.EzoicDarkHood",ForcedSettings:0b}' +
+    '},{T:[0.0f,1.5f,0.0f],Limb:"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eR9s69.png",CustomPose:{Size:[1.0f,1.0f,1.0f],Poses:{cloak_gem' +
+    ':{S:[0.0f,0.0f,0.0f]},rtail2_cube:{S:[0.0f,0.0f,0.0f]},cape_top:{S:[0.0f,0.0f,0.0f]},hood_cover:{S:[0.0f,0.0f,0.0f]},hat_base:{S:[0.0f,0.0f,0.0f]},rig' +
+    'ht_arm_base:{S:[0.0f,0.0f,0.0f]},left_arm_base:{S:[0.0f,0.0f,0.0f]},body_base:{C:-16744448,G:1.0f},ltail1_cube:{S:[0.0f,0.0f,0.0f]},cape_tail:{S:[0.0f' +
+    ',0.0f,0.0f]},left_leg_base:{},rtail1_cube:{S:[0.0f,0.0f,0.0f]},right_leg_base:{},ltail2_cube:{S:[0.0f,0.0f,0.0f]},hood_rim:{P:[0.0f,6.78125f,0.4375f],' +
+    'S:[0.0f,0.0f,0.0f]},head_base:{S:[0.0f,0.0f,0.0f]},cape_cloth:{S:[0.0f,0.0f,0.0f]}}},Name:"blockbuster.EzoicDarkHood",ForcedSettings:0b}},{R:[185.0f,0' +
+    '.0f,0.0f],Target:1b,Limb:"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eRTnqM.png",CustomPose:{Size:[0.6f,0.9f,0.6f],Poses:{head:{P:[0.' +
+    '0f,0.0f,-2.0f],R:[-15.0f,180.0f,0.0f],S:[1.0f,1.5f,0.5f],C:-16744448,G:1.0f}}},Name:"blockbuster.cape",ForcedSettings:0b}},{R:[185.0f,15.0f,-30.0f],Ta' +
+    'rget:1b,Limb:"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eRTnqM.png",CustomPose:{Size:[0.6f,0.9f,0.6f],Poses:{head:{P:[0.0f,0.0f,-2.0' +
+    'f],R:[-15.0f,180.0f,0.0f],S:[1.0f,1.5f,0.5f],C:-16744448,G:1.0f}}},Name:"blockbuster.cape",ForcedSettings:0b}},{R:[185.0f,15.0f,-15.0f],Target:1b,Limb' +
+    ':"body",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eRTnqM.png",CustomPose:{Size:[0.6f,0.9f,0.6f],Poses:{head:{P:[0.0f,0.0f,-2.0f],R:[-15.0f' +
+    ',180.0f,0.0f],S:[1.0f,1.5f,0.5f],C:-16744448,G:1.0f}}},Name:"blockbuster.cape",ForcedSettings:0b}},{R:[185.0f,-15.0f,15.0f],Target:1b,Limb:"body",Morp' +
+    'h:{Skin:"https://mutluresim.com/images/2026/11/27/eRTnqM.png",CustomPose:{Size:[0.6f,0.9f,0.6f],Poses:{head:{P:[0.0f,0.0f,-2.0f],R:[-15.0f,180.0f,0.0f' +
+    '],S:[1.0f,1.5f,0.5f],C:-16744448,G:1.0f}}},Name:"blockbuster.cape",ForcedSettings:0b}},{R:[185.0f,-15.0f,30.0f],Target:1b,Limb:"body",Morph:{Skin:"htt' +
+    'ps://mutluresim.com/images/2026/11/27/eRTnqM.png",CustomPose:{Size:[0.6f,0.9f,0.6f],Poses:{head:{P:[0.0f,0.0f,-2.0f],R:[-15.0f,180.0f,0.0f],S:[1.0f,1.' +
+    '5f,0.5f],C:-16744448,G:1.0f}}},Name:"blockbuster.cape",ForcedSettings:0b}},{R:[270.0f,0.0f,0.0f],S:[0.5f,0.5f,0.5f],T:[0.0f,0.21875f,0.15625f],Limb:"r' +
+    'ight_arm",Morph:{Skin:"https://mutluresim.com/images/2026/11/27/eRTgUS.png",CustomPose:{Size:[1.0f,1.0f,1.0f],Poses:{fist_guard_0:{C:-16744448,G:1.0f}' +
+    ',void_spike4_0:{C:-16744448,G:1.0f},gauntlet_shoulder_0:{C:-16744448,G:1.0f},gauntlet_shoulder_1:{C:-16744448,G:1.0f},fist_guard_1:{C:-16744448,G:1.0f' +
+    '},void_spike2_0:{C:-16744448,G:1.0f},void_spike3_0:{C:-16744448,G:1.0f},gauntlet_shoulder_4:{C:-16744448,G:1.0f},arm_pad_5:{C:-16744448,G:1.0f},gauntl' +
+    'et_shoulder_2:{C:-16744448,G:1.0f},arm_pad_4:{C:-16744448,G:1.0f},gauntlet_shoulder_3:{C:-16744448,G:1.0f},arm_pad_3:{C:-16744448,G:1.0f},arm_pad_2:{C' +
+    ':-16744448,G:1.0f},arm_pad_1:{C:-16744448,G:1.0f},arm_pad_0:{C:-16744448,G:1.0f},gauntlet_arm2_1:{C:-16744448,G:1.0f},gauntlet_arm2_0:{C:-16744448,G:1' +
+    '.0f},big_void_stone_1:{C:-16744448,G:1.0f},big_void_stone_0:{C:-16744448,G:1.0f},thumb_1:{C:-16744448,G:1.0f},gauntlet_arm_0:{C:-16744448,G:1.0f},void' +
+    '_stone_knuckle_0:{C:-16744448,G:1.0f},thumb_0:{C:-16744448,G:1.0f},cube_r2_0:{C:-16744448,G:1.0f},cube_r1_0:{C:-16744448,G:1.0f},gauntlet_fist_0:{C:-1' +
+    '6744448,G:1.0f},void_spike_0:{C:-16744448,G:1.0f}}},Name:"blockbuster.EzoicGauntletB",ForcedSettings:0b}}],Settings:{Hands:0b,Speed:0.1f,Action:"null"' +
+    ',ShadowOption:0,Abilities:[],Updates:1b,HP:2000,Attack:"null",Hostile:1b},Name:"blockbuster.fred",ForcedSettings:1b}';
+
+// Mod acilinca: oyuncunun o anki morph'unu kaydeder ve Doom'a burundurur (Doombot'lar da bu gorunumu kopyalar)
+function morphGiy(p)
+{
+    if (!CFG.morphGiy || !DOOM_MORPH) return;
+
+    try
+    {
+        var st = p.getStates();
+
+        // Zaten Doom'daysa (ornegin yeniden giris) eski morph'un uzerine yazma
+        if (sayi(st.getNumber("doom_morph"), 0) !== 1)
+        {
+            var eski = "";
+
+            try
+            {
+                var m = p.getMorph();
+
+                if (m) eski = String(m.toNBT());
+            }
+            catch (e1) { eski = ""; }
+
+            st.setString("doom_eski_morph", eski);
+        }
+
+        var dm = mappet.createMorph(DOOM_MORPH);
+
+        if (dm && p.setMorph(dm)) st.setNumber("doom_morph", 1);
+    }
+    catch (err) { hataYaz("morphGiy", err); }
+}
+
+// Mod kapaninca: oyuncu Doom morph'u giydirildiyse eski morph'una (yoksa kendi haline) doner
+function morphCikar(p)
+{
+    try
+    {
+        var st = p.getStates();
+
+        if (sayi(st.getNumber("doom_morph"), 0) !== 1) return;
+
+        var eski = "";
+
+        try { eski = String(st.getString("doom_eski_morph") || ""); } catch (e1) { eski = ""; }
+
+        var m = null;
+
+        if (eski) { try { m = mappet.createMorph(eski); } catch (e2) { m = null; } }
+
+        p.setMorph(m);
+        st.setNumber("doom_morph", 0);
+        st.setString("doom_eski_morph", "");
+    }
+    catch (err) { hataYaz("morphCikar", err); }
+}
+
+// ============================================================================
+//  OTOMATIK TUS KURULUMU  (yeni Mappet: getHotkeys / setHotkey / removeHotkey)
+// ============================================================================
+// Her yetenek tusu kendi fonksiyonuna baglanir: tus_blink, tus_main ... (script = doom).
+// Boylece hangi tusun hangi yetenek oldugu sunucu ayarlarinda durur; tus panelden baska bir tusa
+// tasinsa bile calisir ve HUD'daki harf ona gore guncellenir. Eski "tus" kayitlari da calismaya devam eder.
+var TUS_ON = "tus_";
+var TUS_SON = { t: 0 };          // otomatik denetimin son zamani (ms)
+
+function tusKodu(t)
+{
+    if (typeof t === "number") return t;
+
+    var k = TUS_KOD[String(t).toUpperCase()];
+
+    return k === undefined ? -1 : k;
+}
+
+function tusEtiket(kod)
+{
+    return TUS_AD[kod] !== undefined ? String(TUS_AD[kod]) : "#" + kod;
+}
+
+function scriptKimlik(c)
+{
+    try
+    {
+        var id = c.getScript();
+
+        if (id) return String(id);
+    }
+    catch (err) {}
+
+    return CFG.scriptAdi;
+}
+
+// Basili tutulan (surekli) yeteneklerin tusu birakilinca da cagrilmali: toggle
+function tusToggle(fn)
+{
+    for (var i = 0; i < YET.length; i++)
+    {
+        if (YET[i].fn === fn) return !!YET[i].surekli;
+    }
+
+    return false;
+}
+
+// Sunucu ayarlarindaki tus tetikleyicilerini okur.
+// bizim: fonksiyon -> tus (tus_* kayitlari), eski: tus -> true (elle kurulmus "tus" kayitlari),
+// dolu: tus -> "script (fonksiyon)" (baska bir seyin tusu). Yalnizca bir tusun ilk kaydi calistigi icin o sayilir.
+function tusOku(s, id)
+{
+    var d = { bizim: {}, eski: {}, dolu: {} };
+    var L = s.getHotkeys();
+    var gorulen = {};
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var kod = sayi(L.get(i), -1);
+
+        if (kod < 0 || gorulen[kod]) continue;
+
+        gorulen[kod] = true;
+
+        var sc = String(s.getHotkeyScript(kod) || "");
+        var f = String(s.getHotkeyFunction(kod) || "");
+        var fn = f.indexOf(TUS_ON) === 0 ? f.substring(TUS_ON.length) : "";
+
+        if (sc === id && fn && TUS_ISLEV.hasOwnProperty(fn))
+        {
+            if (d.bizim[fn] === undefined) d.bizim[fn] = kod;
+            else d.dolu[kod] = sc + " (" + f + ")";
+        }
+        else if (sc === id && f === "tus") d.eski[kod] = true;
+        else d.dolu[kod] = sc ? sc + " (" + f + ")" : "baska bir tetikleyici";
+    }
+
+    return d;
+}
+
+// Doom tuslarini sunucu ayarlarina kurar.
+// tam = false (mod acilirken / giriste): yalnizca eksik tuslari ekler, kurulu olana dokunmaz.
+// tam = true  (kur): CFG.tuslar'a gore yeniden dizer: istenen tus bossa oraya tasir, "" olanlari siler,
+//                   artik kullanilmayan eski "tus" kayitlarini temizler.
+// Donus: rapor ya da null (bu Mappet scriptten tus ekleyemiyor).
+function tusKur(c, tam)
+{
+    var s = c.getServer();
+    var id = scriptKimlik(c);
+    var d;
+
+    try { d = tusOku(s, id); } catch (err) { return null; }
+
+    var rapor = { plan: {}, eklendi: [], tasindi: [], yedek: [], atanamadi: [], silindi: [] };
+    var plan = rapor.plan;
+    var alinan = {};             // tus -> fonksiyon
+    var fnler = [], fn, i, kod;
+
+    for (fn in CFG.tuslar)
+    {
+        if (CFG.tuslar.hasOwnProperty(fn) && TUS_ISLEV.hasOwnProperty(fn)) fnler.push(fn);
+    }
+
+    function bos(k)
+    {
+        return k > 0 && !d.dolu[k] && alinan[k] === undefined;
+    }
+
+    function al(f, k)
+    {
+        plan[f] = k;
+        alinan[k] = f;
+    }
+
+    // 1) Kurulu olanlar yerinde kalir (tam'da yalnizca zaten istenen tustaysa)
+    for (i = 0; i < fnler.length; i++)
+    {
+        fn = fnler[i];
+
+        if (CFG.tuslar[fn] === "" || d.bizim[fn] === undefined) continue;
+        if (!tam || d.bizim[fn] === tusKodu(CFG.tuslar[fn])) al(fn, d.bizim[fn]);
+    }
+
+    // 2) Eksikler istedikleri tusu alir (bos ya da eski "tus" kaydiysa)
+    for (i = 0; i < fnler.length; i++)
+    {
+        fn = fnler[i];
+
+        if (CFG.tuslar[fn] === "" || plan[fn] !== undefined) continue;
+
+        kod = tusKodu(CFG.tuslar[fn]);
+
+        if (bos(kod)) al(fn, kod);
+    }
+
+    // 3) Kalanlar: once eski yerleri, sonra yedek tuslar
+    for (i = 0; i < fnler.length; i++)
+    {
+        fn = fnler[i];
+
+        if (CFG.tuslar[fn] === "" || plan[fn] !== undefined) continue;
+
+        if (d.bizim[fn] !== undefined && bos(d.bizim[fn]))
+        {
+            al(fn, d.bizim[fn]);
+
+            continue;
+        }
+
+        for (var j = 0; j < CFG.tusYedek.length && plan[fn] === undefined; j++)
+        {
+            kod = tusKodu(CFG.tusYedek[j]);
+
+            if (bos(kod))
+            {
+                al(fn, kod);
+                rapor.yedek.push({ fn: fn, istek: tusKodu(CFG.tuslar[fn]), kod: kod, kimde: d.dolu[tusKodu(CFG.tuslar[fn])] || "" });
+            }
+        }
+
+        if (plan[fn] === undefined) rapor.atanamadi.push(fn);
+    }
+
+    // 4) Uygula: degisen tuslari yaz, bosalan Doom kayitlarini sil
+    for (i = 0; i < fnler.length; i++)
+    {
+        fn = fnler[i];
+
+        var eskiKod = d.bizim[fn];
+        var yeniKod = plan[fn];
+
+        if (yeniKod !== undefined && yeniKod !== eskiKod)
+        {
+            if (!s.setHotkey(yeniKod, id, TUS_ON + fn, tusToggle(fn))) continue;
+
+            if (eskiKod === undefined) rapor.eklendi.push(fn);
+            else rapor.tasindi.push(fn);
+        }
+
+        if (eskiKod !== undefined && eskiKod !== yeniKod && alinan[eskiKod] === undefined)
+        {
+            s.removeHotkey(eskiKod);
+
+            if (yeniKod === undefined) rapor.silindi.push(fn);
+        }
+    }
+
+    if (tam)
+    {
+        for (kod in d.eski)
+        {
+            if (d.eski.hasOwnProperty(kod) && alinan[kod] === undefined) s.removeHotkey(Number(kod));
+        }
+    }
+
+    etiketYenile(plan);
+
+    return rapor;
+}
+
+// HUD ve paneldeki tus harflerini gercek tuslara gore gunceller (elle yazilan harflere dokunmaz)
+function etiketYenile(plan)
+{
+    for (var i = 0; i < YET.length; i++)
+    {
+        if (YET[i].harfElle) continue;
+
+        var kod = plan[YET[i].fn];
+
+        YET[i].harf = kod === undefined ? "" : tusEtiket(kod);
+    }
+}
+
+function fnAdi(fn)
+{
+    var A = { main: "Mod (SHIFT: panel)", modAc: "Mod ac", modKapat: "Mod kapat", panel: "Panel", ucus: "Ucus", hiz: "Ucus hizi",
+        botGeri: "Botlari geri cagir", firlat: "Firlat" };
+
+    if (A[fn]) return A[fn];
+
+    for (var i = 0; i < YET.length; i++)
+    {
+        if (YET[i].fn === fn) return YET[i].ad;
+    }
+
+    return fn;
+}
+
+// Raporu oyuncuya (yoksa sunucu loguna) yazar. tablo = true: butun tuslari listeler.
+function tusRapor(c, rapor, tablo)
+{
+    var p = null;
+
+    try { p = c.getSubject(); if (p && !p.isPlayer()) p = null; } catch (err) { p = null; }
+
+    var satir = [];
+    var i;
+
+    function yaz(m)
+    {
+        satir.push(m);
+    }
+
+    if (rapor.eklendi.length) yaz("\u00a7a" + rapor.eklendi.length + " tus kuruldu.");
+    if (rapor.tasindi.length) yaz("\u00a7e" + rapor.tasindi.length + " tus yeni yerine tasindi.");
+
+    for (i = 0; i < rapor.yedek.length; i++)
+    {
+        var y = rapor.yedek[i];
+
+        yaz("\u00a7e" + fnAdi(y.fn) + ": \u00a7f" + tusEtiket(y.istek) + " \u00a77dolu" + (y.kimde ? " (" + y.kimde + ")" : "") +
+            ", yerine \u00a7f" + tusEtiket(y.kod));
+    }
+
+    for (i = 0; i < rapor.atanamadi.length; i++) yaz("\u00a7c" + fnAdi(rapor.atanamadi[i]) + ": bos tus kalmadi (CFG.tusYedek'e tus ekle)");
+    for (i = 0; i < rapor.silindi.length; i++) yaz("\u00a77" + fnAdi(rapor.silindi[i]) + " tusu kaldirildi");
+
+    if (tablo)
+    {
+        var parca = [];
+
+        for (var fn in CFG.tuslar)
+        {
+            if (rapor.plan.hasOwnProperty(fn)) parca.push("\u00a7f" + tusEtiket(rapor.plan[fn]) + " \u00a77" + fnAdi(fn));
+        }
+
+        yaz("\u00a77Tuslar: " + (parca.length ? parca.join("\u00a78, ") : "\u00a7cyok"));
+    }
+
+    if (!satir.length) return;
+
+    for (i = 0; i < satir.length; i++)
+    {
+        if (p) p.send(CFG.onek + satir[i]);
+        else print("[DOOM] " + satir[i].replace(/\u00a7./g, ""));
+    }
+}
+
+// Mod acilirken / giriste: eksik tus varsa ekler (en cok 10 saniyede bir bakar)
+function otoTus(c)
+{
+    if (!CFG.otoTus) return;
+
+    var simdi = Date.now();
+
+    if (simdi - TUS_SON.t < 10000) return;
+
+    TUS_SON.t = simdi;
+
+    try
+    {
+        var rapor = tusKur(c, false);
+
+        if (rapor) tusRapor(c, rapor, rapor.eklendi.length > 0);
+    }
+    catch (err) { hataYaz("otoTus", err); }
+}
+
+// Tuslari CFG.tuslar'a gore yeniden kurar ve tabloyu yazar.
+//   /mp script exec @p doom kur     (oyuncu olarak)      /mp script exec ~ doom kur     (konsoldan)
+function kur(c)
+{
+    var rapor = null;
+
+    try { rapor = tusKur(c, true); } catch (err) { hataYaz("kur", err); }
+
+    TUS_SON.t = Date.now();
+
+    if (rapor)
+    {
+        tusRapor(c, rapor, true);
+
+        return;
+    }
+
+    var m = "Bu Mappet surumu scriptten tus ekleyemiyor. Tuslari doom_tuslar.json ile elle kur (KURULUM.txt).";
+
+    try { c.getSubject().send(CFG.onek + "\u00a7c" + m); } catch (e2) { print("[DOOM] " + m); }
+}
+
+// Doom'un kurdugu butun tuslari sunucu ayarlarindan siler:  /mp script exec ~ doom tusSil
+function tusSil(c)
+{
+    var s = c.getServer();
+    var id = scriptKimlik(c);
+    var n = 0;
+
+    try
+    {
+        var d = tusOku(s, id);
+        var kod;
+
+        for (var fn in d.bizim)
+        {
+            if (d.bizim.hasOwnProperty(fn) && s.removeHotkey(d.bizim[fn])) n++;
+        }
+
+        for (kod in d.eski)
+        {
+            if (d.eski.hasOwnProperty(kod) && s.removeHotkey(Number(kod))) n++;
+        }
+    }
+    catch (err) { hataYaz("tusSil", err); }
+
+    var m = n + " Doom tusu kaldirildi.";
+
+    try { c.getSubject().send(CFG.onek + m); } catch (e2) { print("[DOOM] " + m); }
+}
+
+// ============================================================================
 //  GIRIS NOKTALARI
 // ============================================================================
 function shiftBasili(p)
@@ -1140,32 +1786,59 @@ function basildi(c)
     return (ham === null || ham === undefined) ? true : sayi(ham, 1) !== 0;
 }
 
-// Mod ac / kapa. SHIFT basiliyken cagrilirsa ayar panelini acar.
-// Tus tetikleyicisi: sunucu ayarlarindaki her Doom tusu bu fonksiyonu cagirir (script = doom, fonksiyon = tus).
-// Hangi tusun hangi yetenek oldugu CFG.tuslar'dadir. Mod kapaliyken G disindaki tuslar Minecraft'a aittir.
+// Elle kurulmus eski tus kayitlari (script = doom, fonksiyon = tus): hangi tusun hangi yetenek oldugu CFG.tuslar'dadir.
+// Otomatik kurulumda her tus kendi tus_* fonksiyonunu cagirir (asagida). Mod kapaliyken G disindaki tuslar Minecraft'a aittir.
 function tus(c)
 {
-    var p = c.getSubject();
-
-    if (!p || !p.isPlayer()) return;
-
     var kod = -1;
 
     try { kod = sayi(c.getValue("key"), -1); } catch (err) { kod = -1; }
 
     var fn = TUS_FN[kod];
 
-    if (!fn) return;
+    if (fn) tusIle(c, fn);
+}
+
+// Tusun yetenegini calistirir. Mod kapaliyken yalnizca modu acan tuslar calisir, digerleri sessizce gecer.
+function tusIle(c, fn)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
     if (fn !== "main" && fn !== "modAc" && fn !== "panel" && !modAcik(p)) return;
 
-    var f = {
-        main: main, modAc: modAc, modKapat: modKapat, panel: panel, ucus: ucus, hiz: hiz,
-        blink: blink, shock: shock, blast: blast, kalkan: kalkan, doombot: doombot, botGeri: botGeri,
-        telekinezi: telekinezi, firlat: firlat, portal: portal, bolt: bolt, lanet: lanet, isin: isin, ulti: ulti
-    }[fn];
+    var f = TUS_ISLEV[fn];
 
     if (f) f(c);
 }
+
+// Otomatik kurulan tuslarin fonksiyonlari (sunucu ayarlarinda script = doom, fonksiyon = tus_<ad>)
+function tus_main(c)       { tusIle(c, "main"); }
+function tus_modAc(c)      { tusIle(c, "modAc"); }
+function tus_modKapat(c)   { tusIle(c, "modKapat"); }
+function tus_panel(c)      { tusIle(c, "panel"); }
+function tus_ucus(c)       { tusIle(c, "ucus"); }
+function tus_hiz(c)        { tusIle(c, "hiz"); }
+function tus_blink(c)      { tusIle(c, "blink"); }
+function tus_shock(c)      { tusIle(c, "shock"); }
+function tus_blast(c)      { tusIle(c, "blast"); }
+function tus_kalkan(c)     { tusIle(c, "kalkan"); }
+function tus_doombot(c)    { tusIle(c, "doombot"); }
+function tus_botGeri(c)    { tusIle(c, "botGeri"); }
+function tus_telekinezi(c) { tusIle(c, "telekinezi"); }
+function tus_firlat(c)     { tusIle(c, "firlat"); }
+function tus_portal(c)     { tusIle(c, "portal"); }
+function tus_bolt(c)       { tusIle(c, "bolt"); }
+function tus_lanet(c)      { tusIle(c, "lanet"); }
+function tus_isin(c)       { tusIle(c, "isin"); }
+function tus_ulti(c)       { tusIle(c, "ulti"); }
+
+// Tusa baglanabilen fonksiyonlar
+var TUS_ISLEV = {
+    main: main, modAc: modAc, modKapat: modKapat, panel: panel, ucus: ucus, hiz: hiz,
+    blink: blink, shock: shock, blast: blast, kalkan: kalkan, doombot: doombot, botGeri: botGeri,
+    telekinezi: telekinezi, firlat: firlat, portal: portal, bolt: bolt, lanet: lanet, isin: isin, ulti: ulti
+};
 
 function main(c)
 {
@@ -1179,6 +1852,8 @@ function main(c)
 
         return;
     }
+
+    otoTus(c);
 
     try
     {
@@ -1200,8 +1875,7 @@ function modDegistir(c, p)
     if (modAcik(p) && donguCanli(r))
     {
         durdur(c, p, r);
-        ses(w, "block.piston.contract", q, 0.8, 0.6);
-        ses(w, "block.fire.extinguish", q, 0.5, 0.7);
+        efekt(w, "mod_kapa", q);
         p.send(CFG.onek + "Mod \u00a7ckapandi\u00a77.");
 
         return false;
@@ -1210,8 +1884,7 @@ function modDegistir(c, p)
     baslat(c, p);
     cember(w, RENK.yesil, nokta(q.x, q.y - 0.8, q.z), YATAY_U, YATAY_V, 1.4, 24, 0);
     kure(w, RENK.turkuaz, q, 1.2, 20);
-    ses(w, "block.enchantment_table.use", q, 1.0, 0.7);
-    ses(w, "entity.illusion_illager.prepare_mirror", q, 0.7, 1.3);
+    efekt(w, "mod_ac", q);
     p.send(CFG.onek + "Mod \u00a7aacildi\u00a77.");
 
     return true;
@@ -1390,10 +2063,12 @@ function giris(c)
     try
     {
         ucusArtigi(c, p);
+        otoTus(c);
 
         if (!modAcik(p) || !yetkili(p))
         {
             tusBypass(p, false);
+            morphCikar(p);
 
             return;
         }
@@ -1439,7 +2114,7 @@ function hasar(c)
         var yr = CFG.kalkanYaricap;
 
         kure(w, RENK.beyaz, nokta(a.x + dx / u * yr, a.y, a.z + dz / u * yr), 0.5, 10);
-        ses(w, "block.glass.hit", a, 0.7, 1.6);
+        efekt(w, "kalkan_vurus", a, 0.8, 1.1);
     }
     catch (err) { hataYaz("hasar", err); }
 }
@@ -1943,7 +2618,7 @@ function ucusTus(p, r)
     if (r.ucus)
     {
         ucusKapat(p, r);
-        ses(w, "block.piston.contract", q, 0.6, 1.5);
+        efekt(w, "ucus_kapa", q);
         bildir(p, "\u00a77Ucus \u00a7ckapandi");
 
         return;
@@ -1971,7 +2646,8 @@ function ucusTus(p, r)
 
     par(w, "cloud", q.x, q.y, q.z, 12, 0.3, 0.05, 0.3, 0.03);
     par(w, "flame", q.x, q.y, q.z, 10, 0.15, 0.05, 0.15, 0.02);
-    ses(w, "entity.firework.launch", q, 0.8, 0.7);
+    efekt(w, "ucus_ac", q);
+    dongu(p, r, "ucus_dongu", 0.55);
     bildir(p, "\u00a77Ucus \u00a7aacildi");
 }
 
@@ -1997,6 +2673,7 @@ function ucusKapat(p, r)
 
     r.ucus = false;
     r.ucusKademe = 0;
+    donguDur(p, r, "ucus_dongu", 10);
 
     try { gm = Number(p.getGameMode()); } catch (err) {}
     try { p.resetFlySpeed(); } catch (e2) {}
@@ -2033,7 +2710,7 @@ function ucusAdim(c, p, r, w)
     if (r.tech <= 0)
     {
         ucusKapat(p, r);
-        ses(w, "block.fire.extinguish", konum(p), 0.7, 0.8);
+        efekt(w, "ucus_kapa", konum(p), 1.0, 0.8);
         bildir(p, "\u00a7cTech bitti: ucus kapandi");
 
         return;
@@ -2103,7 +2780,7 @@ function yBlink(c, p, r, y, asagi)
 
     par(w, "portal", eski.x, eski.y, eski.z, 30, 0.3, 0.6, 0.3, 0.4);
     kure(w, RENK.yesil, eski, 0.7, 12);
-    ses(w, "entity.endermen.teleport", eski, 0.9, 1.3);
+    efekt(w, "blink", eski, 0.9, 0.9);
 
     p.setPosition(hedef.x, hedef.y, hedef.z);
     p.setFallDistance(0);
@@ -2124,7 +2801,7 @@ function yBlink(c, p, r, y, asagi)
 
     kure(w, RENK.acik, yeni, 0.8, 14);
     par(w, "portal", yeni.x, yeni.y, yeni.z, 30, 0.3, 0.6, 0.3, 0.4);
-    ses(w, "entity.endermen.teleport", yeni, 0.9, 1.6);
+    efekt(w, "blink", yeni, 1.0, 1.15);
 }
 
 // ============================================================================
@@ -2140,7 +2817,7 @@ function yShock(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     bekle(r, y);
-    ses(w, "entity.lightning.impact", el, 0.7, 1.7);
+    efekt(w, "shock", el);
 
     try { p.swingArm(0); } catch (err) {}
 
@@ -2166,7 +2843,7 @@ function yShock(c, p, r, y, asagi)
         vur(p, r, hedef, hasar);
         iksirVer(hedef, "slowness", 30, 2);
 
-        if (i < 3) ses(w, "entity.lightning.impact", q, 0.5, 1.9);
+        if (i < 3) efekt(w, "shock", q, 0.6, 1.2 + i * 0.15);
 
         kaynak = q;
         hasar *= CFG.sokAzalma;
@@ -2202,7 +2879,7 @@ function yBlast(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     r.blast = { t0: r.t };
-    ses(p.getWorld(), "block.portal.trigger", elKonum(p, 1), 0.25, 2.0);
+    if (!dongu(p, r, "blast_sarj", 0.8, false)) ses(p.getWorld(), "block.portal.trigger", elKonum(p, 1), 0.25, 2.0);
 }
 
 function blastAdim(c, p, r, w)
@@ -2243,7 +2920,8 @@ function blastBirak(p, r)
     r.mermiler.push({ q: bas, d: nisanYon(p, r, w, bas), hiz: CFG.blastHiz, omur: 80, guc: guc });
     bekle(r, yetBul("blast"));
 
-    ses(w, "entity.blaze.shoot", bas, 0.9, 0.7 + guc * 0.5);
+    donguDur(p, r, "blast_sarj", 0);
+    efekt(w, "blast_atis", bas, 0.7 + guc * 0.3, 1.15 - guc * 0.3);
     par(w, "fireworksSpark", bas.x, bas.y, bas.z, 8, 0.1, 0.1, 0.1, 0.1);
 
     try { p.swingArm(0); } catch (err) {}
@@ -2293,7 +2971,7 @@ function patlat(p, r, w, q, guc)
 
     patlamaFx(w, q, yr, RENK.turkuaz);
     par(w, guc > 0.6 ? "hugeexplosion" : "largeexplode", q.x, q.y, q.z, 1, 0, 0, 0, 0);
-    ses(w, "entity.generic.explode", q, 1.2, 1.3 - guc * 0.5);
+    efekt(w, "patlama", q, 0.6 + guc * 0.4, 1.2 - guc * 0.35);
 }
 
 // ============================================================================
@@ -2310,7 +2988,7 @@ function yKalkan(c, p, r, y, asagi)
     {
         kalkanKapat(p, r);
         bekle(r, y);
-        ses(w, "block.glass.hit", m, 0.6, 0.7);
+        efekt(w, "kalkan_vurus", m, 0.7, 0.6);
 
         return;
     }
@@ -2323,13 +3001,14 @@ function yKalkan(c, p, r, y, asagi)
     iksirVer(p, "resistance", 40, 3);       // Direnc IV = %80 az hasar
 
     kure(w, RENK.yesil, m, CFG.kalkanYaricap, 36);
-    ses(w, "block.end_portal_frame.fill", m, 0.9, 0.6);
-    ses(w, "item.shield.block", m, 0.5, 0.6);
+    efekt(w, "kalkan_ac", m);
+    dongu(p, r, "kalkan_dongu", 0.5);
 }
 
 function kalkanKapat(p, r)
 {
     r.kalkan = false;
+    donguDur(p, r, "kalkan_dongu", 8);
 
     var t = iksir("resistance");
 
@@ -2355,7 +3034,7 @@ function kalkanAdim(c, p, r, w)
         bekle(r, yetBul("kalkan"), CFG.kalkanKirilma);
         kure(w, RENK.beyaz, m, yr, 40);
         par(w, "fireworksSpark", m.x, m.y, m.z, 40, 0.8, 0.8, 0.8, 0.25);
-        ses(w, "block.glass.break", m, 1.2, 0.7);
+        efekt(w, "kalkan_kir", m);
         bildir(p, "\u00a7cKalkan kirildi");
 
         return;
@@ -2389,7 +3068,7 @@ function kalkanAdim(c, p, r, w)
             kure(w, RENK.beyaz, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)), 0.3, 5);
         }
 
-        if (L.length > 0) ses(w, "block.glass.hit", m, 0.6, 1.5);
+        if (L.length > 0) efekt(w, "kalkan_vurus", m, 0.6, 1.4);
     }
 }
 
@@ -2430,7 +3109,8 @@ function yTk(c, p, r, y, asagi)
     harca(r, y.tur, y.bedel);
     r.tk = { liste: liste, mesafe: sinirla(top / liste.length, 3, CFG.tkMenzil), slot: slot };
 
-    ses(w, "entity.illusion_illager.cast_spell", elKonum(p, 0), 0.9, 1.2);
+    efekt(w, "tk_ac", elKonum(p, 0));
+    dongu(p, r, "tk_dongu", 0.45);
     bildir(p, "\u00a7a" + liste.length + " \u00a77varlik tutuldu \u00a78| \u00a77Tekerlek: mesafe");
 }
 
@@ -2559,7 +3239,7 @@ function tkAdim(c, p, r, w)
         cizgi(w, RENK.acik, elKonum(p, 0), m, 0.9, 12);
     }
 
-    if (r.t % 30 === 0) ses(w, "block.portal.ambient", m, 0.35, 1.8);
+    if (r.t % 30 === 0 && !donguVar(r, "tk_dongu")) ses(w, "block.portal.ambient", m, 0.35, 1.8);
 }
 
 function tkBirak(p, r, w, firlat)
@@ -2569,6 +3249,7 @@ function tkBirak(p, r, w, firlat)
     if (!tk) return;
 
     r.tk = null;
+    donguDur(p, r, "tk_dongu", 6);
 
     var l = null;
 
@@ -2589,7 +3270,12 @@ function tkBirak(p, r, w, firlat)
 
     if (!w) return;
 
-    try { ses(w, firlat ? "entity.wither.shoot" : "entity.illusion_illager.mirror_move", elKonum(p, 0), 0.7, firlat ? 1.4 : 1.0); } catch (e2) {}
+    try
+    {
+        if (firlat) efekt(w, "tk_firlat", elKonum(p, 0));
+        else ses(w, "entity.illusion_illager.mirror_move", elKonum(p, 0), 0.7, 1.0);
+    }
+    catch (e2) {}
 }
 
 // ============================================================================
@@ -2648,8 +3334,7 @@ function yBot(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     bekle(r, y);
-    ses(w, "block.anvil.place", q, 0.7, 0.6);
-    ses(w, "entity.zombie_villager.converted", q, 0.6, 1.4);
+    efekt(w, "bot_cagir", q);
 }
 
 function botGeriCagir(p, r)
@@ -2865,7 +3550,7 @@ function botAdim(c, p, r, w)
         b.atis = r.t + 20 + Math.floor(rnd(0, 10));
         cizgi(w, RENK.yesil, el, hq, 0.5, 24);
         kure(w, RENK.acik, hq, 0.3, 5);
-        ses(w, "entity.shulker.shoot", el, 0.5, 1.7);
+        efekt(w, "lazer", el, 0.5, 1.0 + rnd(0, 0.2));
 
         try { hedef.damageAs(b.e, CFG.botHasar); } catch (e6) {}
     }
@@ -2929,8 +3614,7 @@ function yPortal(c, p, r, y, asagi)
     }
 
     buyuCemberi(w, m, { x: pt.rx, y: 0, z: pt.rz }, YUKARI, yr, 0, 1);
-    ses(w, "block.end_portal.spawn", m, 0.35, 1.6);
-    ses(w, "block.portal.trigger", m, 0.4, 1.8);
+    efekt(w, "portal_ac", m);
 }
 
 function portalKapat(r, w)
@@ -2942,7 +3626,7 @@ function portalKapat(r, w)
         if (!L[i] || !w) continue;
 
         kure(w, RENK.acik, L[i], CFG.portalYaricap, 20);
-        ses(w, "block.fire.extinguish", L[i], 0.6, 1.4);
+        efekt(w, "portal_kapa", L[i]);
     }
 
     r.portalA = null;
@@ -3040,8 +3724,8 @@ function portalGecir(p, r, w, giris, cikis)
 
         par(w, "portal", q.x, q.y, q.z, 14, 0.3, 0.5, 0.3, 0.3);
         par(w, "portal", yer.x, yer.y + 0.9, yer.z, 14, 0.3, 0.5, 0.3, 0.3);
-        ses(w, "entity.endermen.teleport", giris, 0.5, 1.5);
-        ses(w, "entity.endermen.teleport", cikis, 0.5, 1.7);
+        efekt(w, "portal_gecis", giris, 0.7, 0.95);
+        efekt(w, "portal_gecis", cikis, 0.7, 1.1);
     }
 }
 
@@ -3137,7 +3821,7 @@ function boltAdim(c, p, r, w)
         par(w, "magicCrit", iz.son.x, iz.son.y, iz.son.z, 5, 0.15, 0.15, 0.15, 0.1);
     }
 
-    ses(w, "entity.shulker.shoot", bas, 0.45, 1.5 + rnd(0, 0.4));
+    efekt(w, "bolt", bas, 0.6, 0.9 + rnd(0, 0.3));
 }
 
 // ============================================================================
@@ -3178,8 +3862,7 @@ function yLanet(c, p, r, y, asagi)
     bekle(r, y);
     r.lanetler.push({ x: m.x, y: m.y + 0.15, z: m.z, t0: r.t, bitis: r.t + CFG.lanetSure });
 
-    ses(w, "entity.evocation_illager.prepare_attack", m, 1.0, 0.7);
-    ses(w, "entity.elder_guardian.curse", m, 0.5, 1.2);
+    efekt(w, "lanet", m);
 }
 
 function lanetAdim(c, p, r, w)
@@ -3244,8 +3927,8 @@ function yIsin(c, p, r, y, asagi)
 
     var el = elKonum(p, 0);
 
-    ses(p.getWorld(), "entity.enderdragon.growl", el, 0.5, 1.7);
-    ses(p.getWorld(), "entity.guardian.attack", el, 1.0, 0.6);
+    efekt(p.getWorld(), "isin_bas", el);
+    dongu(p, r, "isin_dongu", 0.6);
 }
 
 function isinBitir(p, r)
@@ -3253,6 +3936,7 @@ function isinBitir(p, r)
     if (!r.isin) return;
 
     r.isin = false;
+    donguDur(p, r, "isin_dongu", 6);
     bekle(r, yetBul("isin"));
 }
 
@@ -3372,7 +4056,7 @@ function isinAdim(c, p, r, w)
         if (kirildi && gecen % 4 === 0) ses(w, "block.lava.extinguish", iz.son, 0.5, 1.3);
     }
 
-    if (gecen > 0 && gecen % 40 === 0) ses(w, "entity.guardian.attack", bas, 1.0, 0.6);
+    if (gecen > 0 && gecen % 40 === 0 && !donguVar(r, "isin_dongu")) ses(w, "entity.guardian.attack", bas, 1.0, 0.6);
 }
 
 // ============================================================================
@@ -3419,8 +4103,7 @@ function yUlti(c, p, r, y, asagi)
         catch (err) {}
     }
 
-    ses(w, "entity.wither.spawn", k, 0.5, 0.6);
-    ses(w, "entity.evocation_illager.prepare_wololo", govde(p), 0.9, 0.6);
+    efekt(w, "ulti_bas", govde(p));
     bildir(p, "\u00a72\u00a7lJUDGMENT");
 }
 
@@ -3526,8 +4209,7 @@ function ultiAdim(c, p, r, w)
 
     patlamaFx(w, m, CFG.ultiAlan, RENK.yesil);
     par(w, "hugeexplosion", m.x, m.y, m.z, 3, 1, 1, 1, 0);
-    ses(w, "entity.lightning.thunder", m, 2.0, 0.7);
-    ses(w, "entity.generic.explode", m, 1.5, 0.6);
+    efekt(w, "ulti_vurus", m);
 
     var ana = U.e;
     var L = cevre(p, r, w, m, CFG.ultiAlan);

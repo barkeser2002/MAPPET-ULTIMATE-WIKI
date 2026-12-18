@@ -1,4 +1,4 @@
-﻿# doom.js — enYakin() (satır 1782)
+﻿# doom.js — enYakin() (satır 2457)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

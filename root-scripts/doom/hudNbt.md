@@ -1,4 +1,4 @@
-﻿# doom.js — hudNbt() (satır 779)
+﻿# doom.js — hudNbt() (satır 959)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — ultiAdim() (satır 3445)
+﻿# doom.js — ultiAdim() (satır 4128)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -30,8 +30,7 @@ Parça 2/2 · [önceki](ultiAdim.md)
 
     patlamaFx(w, m, CFG.ultiAlan, RENK.yesil);
     par(w, "hugeexplosion", m.x, m.y, m.z, 3, 1, 1, 1, 0);
-    ses(w, "entity.lightning.thunder", m, 2.0, 0.7);
-    ses(w, "entity.generic.explode", m, 1.5, 0.6);
+    efekt(w, "ulti_vurus", m);
 
     var ana = U.e;
     var L = cevre(p, r, w, m, CFG.ultiAlan);

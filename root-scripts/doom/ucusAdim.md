@@ -1,4 +1,4 @@
-﻿# doom.js — ucusAdim() (satır 2015)
+﻿# doom.js — ucusAdim() (satır 2692)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -24,7 +24,7 @@ function ucusAdim(c, p, r, w)
     if (r.tech <= 0)
     {
         ucusKapat(p, r);
-        ses(w, "block.fire.extinguish", konum(p), 0.7, 0.8);
+        efekt(w, "ucus_kapa", konum(p), 1.0, 0.8);
         bildir(p, "\u00a7cTech bitti: ucus kapandi");
 
         return;

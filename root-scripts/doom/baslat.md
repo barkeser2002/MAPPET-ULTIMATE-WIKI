@@ -1,4 +1,4 @@
-﻿# doom.js — baslat() (satır 916)
+﻿# doom.js — baslat() (satır 1096)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -26,6 +26,8 @@ function baslat(c, p)
 
     botSupur(p, r);
     tusBypass(p, true);
+    sesYukle();
+    morphGiy(p);
     hudAc(p, r);
     cekirdek(c, p, r.id, r.jeton);
 

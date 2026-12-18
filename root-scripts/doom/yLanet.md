@@ -1,4 +1,4 @@
-﻿# doom.js — yLanet() (satır 3146)
+﻿# doom.js — yLanet() (satır 3830)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -38,7 +38,6 @@ function yLanet(c, p, r, y, asagi)
     bekle(r, y);
     r.lanetler.push({ x: m.x, y: m.y + 0.15, z: m.z, t0: r.t, bitis: r.t + CFG.lanetSure });
 
-    ses(w, "entity.evocation_illager.prepare_attack", m, 1.0, 0.7);
-    ses(w, "entity.elder_guardian.curse", m, 0.5, 1.2);
+    efekt(w, "lanet", m);
 }
 ```

@@ -1,4 +1,4 @@
-﻿# doom.js — turRenk() (satır 619)
+﻿# doom.js — turRenk() (satır 799)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

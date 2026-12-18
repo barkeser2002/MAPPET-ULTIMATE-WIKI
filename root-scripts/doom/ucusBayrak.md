@@ -1,4 +1,4 @@
-﻿# doom.js — ucusBayrak() (satır 1881)
+﻿# doom.js — ucusBayrak() (satır 2556)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

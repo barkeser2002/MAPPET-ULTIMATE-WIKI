@@ -1,4 +1,4 @@
-﻿# doom.js — ucusTus() (satır 1938)
+﻿# doom.js — ucusTus() (satır 2613)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -11,7 +11,7 @@ function ucusTus(p, r)
     if (r.ucus)
     {
         ucusKapat(p, r);
-        ses(w, "block.piston.contract", q, 0.6, 1.5);
+        efekt(w, "ucus_kapa", q);
         bildir(p, "\u00a77Ucus \u00a7ckapandi");
 
         return;
@@ -39,7 +39,8 @@ function ucusTus(p, r)
 
     par(w, "cloud", q.x, q.y, q.z, 12, 0.3, 0.05, 0.3, 0.03);
     par(w, "flame", q.x, q.y, q.z, 10, 0.15, 0.05, 0.15, 0.02);
-    ses(w, "entity.firework.launch", q, 0.8, 0.7);
+    efekt(w, "ucus_ac", q);
+    dongu(p, r, "ucus_dongu", 0.55);
     bildir(p, "\u00a77Ucus \u00a7aacildi");
 }
 ```

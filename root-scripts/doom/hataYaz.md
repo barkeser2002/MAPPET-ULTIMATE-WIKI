@@ -1,4 +1,4 @@
-﻿# doom.js — hataYaz() (satır 361)
+﻿# doom.js — hataYaz() (satır 403)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

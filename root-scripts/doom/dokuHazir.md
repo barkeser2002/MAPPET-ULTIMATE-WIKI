@@ -1,4 +1,4 @@
-﻿# doom.js — dokuHazir() (satır 809)
+﻿# doom.js — dokuHazir() (satır 989)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

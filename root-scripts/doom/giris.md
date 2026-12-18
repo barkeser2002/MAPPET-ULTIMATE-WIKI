@@ -1,4 +1,4 @@
-﻿# doom.js — giris() (satır 1384)
+﻿# doom.js — giris() (satır 2057)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -13,10 +13,12 @@ function giris(c)
     try
     {
         ucusArtigi(c, p);
+        otoTus(c);
 
         if (!modAcik(p) || !yetkili(p))
         {
             tusBypass(p, false);
+            morphCikar(p);
 
             return;
         }

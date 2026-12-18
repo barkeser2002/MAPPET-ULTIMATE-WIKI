@@ -1,4 +1,4 @@
-﻿# doom.js — blastBirak() (satır 2231)
+﻿# doom.js — blastBirak() (satır 2908)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -18,7 +18,8 @@ function blastBirak(p, r)
     r.mermiler.push({ q: bas, d: nisanYon(p, r, w, bas), hiz: CFG.blastHiz, omur: 80, guc: guc });
     bekle(r, yetBul("blast"));
 
-    ses(w, "entity.blaze.shoot", bas, 0.9, 0.7 + guc * 0.5);
+    donguDur(p, r, "blast_sarj", 0);
+    efekt(w, "blast_atis", bas, 0.7 + guc * 0.3, 1.15 - guc * 0.3);
     par(w, "fireworksSpark", bas.x, bas.y, bas.z, 8, 0.1, 0.1, 0.1, 0.1);
 
     try { p.swingArm(0); } catch (err) {}

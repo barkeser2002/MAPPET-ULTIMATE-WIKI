@@ -1,4 +1,4 @@
-﻿# doom.js — yBot() (satır 2606)
+﻿# doom.js — yBot() (satır 3292)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -48,7 +48,6 @@ function yBot(c, p, r, y, asagi)
 
     harca(r, y.tur, y.bedel);
     bekle(r, y);
-    ses(w, "block.anvil.place", q, 0.7, 0.6);
-    ses(w, "entity.zombie_villager.converted", q, 0.6, 1.4);
+    efekt(w, "bot_cagir", q);
 }
 ```

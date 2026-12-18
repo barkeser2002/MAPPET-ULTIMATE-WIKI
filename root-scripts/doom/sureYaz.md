@@ -1,4 +1,4 @@
-﻿# doom.js — sureYaz() (satır 701)
+﻿# doom.js — sureYaz() (satır 881)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

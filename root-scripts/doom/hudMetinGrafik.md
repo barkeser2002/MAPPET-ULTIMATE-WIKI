@@ -1,4 +1,4 @@
-﻿# doom.js — hudMetinGrafik() (satır 753)
+﻿# doom.js — hudMetinGrafik() (satır 933)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

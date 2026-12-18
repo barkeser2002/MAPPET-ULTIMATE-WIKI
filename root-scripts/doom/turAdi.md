@@ -1,4 +1,4 @@
-﻿# doom.js — turAdi() (satır 614)
+﻿# doom.js — turAdi() (satır 794)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 3/7 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
+Parça 3/8 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
 
 - [doombot()](doombot.md): Doombot, 90 saniye savaşan kopyalar. Tech 30, bekleme 300 tick. [botGeri()](botGeri.md) botları geri çağırır.
 - [telekinezi()](telekinezi.md): Telekinesis, bakılan varlıkları imlece hapseder. Aç ya da kapa. [firlat()](firlat.md) tutulanları bakılan yöne fırlatır.

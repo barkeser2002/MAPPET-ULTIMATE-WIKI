@@ -1,4 +1,4 @@
-﻿# doom.js — yPortal() (satır 2877)
+﻿# doom.js — yPortal() (satır 3562)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -58,7 +58,6 @@ function yPortal(c, p, r, y, asagi)
     }
 
     buyuCemberi(w, m, { x: pt.rx, y: 0, z: pt.rz }, YUKARI, yr, 0, 1);
-    ses(w, "block.end_portal.spawn", m, 0.35, 1.6);
-    ses(w, "block.portal.trigger", m, 0.4, 1.8);
+    efekt(w, "portal_ac", m);
 }
 ```
