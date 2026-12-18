@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 4/8 · [önceki](_analiz-3.md) · [sonraki](_analiz-5.md)
+Parça 4/9 · [önceki](_analiz-3.md) · [sonraki](_analiz-5.md)
 
 - `tusBypass`: mod açıkken tetikleyici tuşlarının Minecraft işlevini kapatır (yeni Mappet ister, aşağıya bak).
 - `ucusHiz`, `ucusBedel`: üç hız kademesi ve saniyelik Tech bedeli.

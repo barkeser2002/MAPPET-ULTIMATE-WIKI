@@ -1,4 +1,4 @@
-﻿# doom.js — botGeri() (satır 2043)
+﻿# doom.js — botGeri() (satır 3278)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -14,6 +14,6 @@ function botGeri(c)
 
     if (!r) return;
 
-    try { botGeriCagir(p, r); } catch (err) { hataYaz("botGeri", err); }
+    try { botGeriCagir(p, r); animOynat(p, r, "botGeri"); } catch (err) { hataYaz("botGeri", err); }
 }
 ```

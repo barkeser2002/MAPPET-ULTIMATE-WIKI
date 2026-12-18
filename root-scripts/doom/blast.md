@@ -1,4 +1,4 @@
-﻿# doom.js — blast() (satır 1951)
+﻿# doom.js — blast() (satır 3186)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

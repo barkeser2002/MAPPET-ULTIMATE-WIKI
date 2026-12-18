@@ -1,4 +1,4 @@
-﻿# doom.js — tus_lanet() (satır 1832)
+﻿# doom.js — tus_lanet() (satır 3060)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

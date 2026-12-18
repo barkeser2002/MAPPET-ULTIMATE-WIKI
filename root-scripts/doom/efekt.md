@@ -1,4 +1,4 @@
-﻿# doom.js — efekt() (satır 506)
+﻿# doom.js — efekt() (satır 523)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

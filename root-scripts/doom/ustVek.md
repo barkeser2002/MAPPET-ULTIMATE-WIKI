@@ -1,4 +1,4 @@
-﻿# doom.js — ustVek() (satır 378)
+﻿# doom.js — ustVek() (satır 395)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

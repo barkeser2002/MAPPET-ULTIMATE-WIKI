@@ -1,4 +1,4 @@
-﻿# doom.js — yetenekSatirlari() (satır 942)
+﻿# doom.js — yetenekSatirlari() (satır 962)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

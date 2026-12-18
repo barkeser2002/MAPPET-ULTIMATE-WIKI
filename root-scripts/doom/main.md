@@ -1,4 +1,4 @@
-﻿# doom.js — main() (satır 1843)
+﻿# doom.js — main() (satır 3071)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

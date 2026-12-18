@@ -1,4 +1,4 @@
-﻿# doom.js — panelKartlar() (satır 4318)
+﻿# doom.js — panelKartlar() (satır 5589)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -9,9 +9,9 @@ function panelKartlar(g, r)
 
     g.removeAll();
 
-    for (var i = 0; i < YET.length; i++)
+    for (var i = 0; i < CUBUK.length; i++)
     {
-        var y = YET[i];
+        var y = cubukBilgi(CUBUK[i]);
         var x = PANEL.kartX + (i % 2) * (PANEL.kartW + 4);
         var yy = PANEL.kartY + Math.floor(i / 2) * PANEL.kartAra;
         var w = PANEL.kartW, h = PANEL.kartH;

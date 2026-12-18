@@ -1,4 +1,4 @@
-﻿# doom.js — elKonum() (satır 384)
+﻿# doom.js — elKonum() (satır 401)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

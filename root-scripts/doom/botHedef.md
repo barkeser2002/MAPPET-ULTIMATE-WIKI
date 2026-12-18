@@ -1,4 +1,4 @@
-﻿# doom.js — botHedef() (satır 3452)
+﻿# doom.js — botHedef() (satır 4709)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

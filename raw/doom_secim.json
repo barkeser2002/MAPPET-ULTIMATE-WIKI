@@ -1,0 +1,43 @@
+{
+    "Morphs": [
+        {
+            "Morph": {
+                "Name": "label",
+                "Label": "DOOM",
+                "Max": 220,
+                "AnchorX": 0.5f,
+                "AnchorY": 0.0f,
+                "Color": 16777215,
+                "Shadow": 1b,
+                "ShadowX": 1.0f,
+                "ShadowY": 1.0f,
+                "ShadowColor": 0,
+                "Lighting": 0b,
+                "Background": -1341645806,
+                "Offset": 3.0f
+            },
+            "Ortho": 1b,
+            "OrthoX": 0.5f,
+            "OrthoY": 0.0f,
+            "Expire": 0,
+            "Translate": [
+                0.0f,
+                64.0f,
+                0.0f
+            ],
+            "Scale": [
+                48.0f,
+                48.0f,
+                48.0f
+            ],
+            "Rotate": [
+                0.0f,
+                0.0f,
+                0.0f
+            ]
+        }
+    ],
+    "Fov": 70.0f,
+    "Hide": 1b,
+    "Global": 0b
+}

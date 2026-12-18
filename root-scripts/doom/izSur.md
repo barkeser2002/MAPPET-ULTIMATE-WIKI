@@ -1,4 +1,4 @@
-﻿# doom.js — izSur() (satır 2320)
+﻿# doom.js — izSur() (satır 3559)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

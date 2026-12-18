@@ -2,7 +2,7 @@
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
-Parça 5/8 · [önceki](_analiz-4.md) · [sonraki](_analiz-6.md)
+Parça 5/9 · [önceki](_analiz-4.md) · [sonraki](_analiz-6.md)
 
 6. HUD: [hudAc()](hudAc.md) resimler hazırsa ([dokuHazir()](dokuHazir.md), `mappet.isTextureReady`) resimli `doom_hud` sahnesini, değilse yazılı `doom_hud_yazi` sahnesini açar. Resimli sahnede 0. sıra yazı alanı (`label`), 1. sıra plaka, 2. ve 3. sıra Tech ve Magic çubuklarıdır (`blockbuster.image`, `mp.tex:doom/...`). [hudCubuk()](hudCubuk.md) çubuğu `Pose` ile soldan sabit daraltır ve yalnızca yüzde değişince `changeHUDMorph` yollar. Sahne açılamazsa aksiyon çubuğuna döner.
 7. Ayar paneli [panelAc()](panelAc.md) ile açılır; tıklamalar [panelHandler()](panelHandler.md) içinde işlenir ve yalnızca değişen katmanlar güncellenir.

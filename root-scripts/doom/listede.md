@@ -1,4 +1,4 @@
-﻿# doom.js — listede() (satır 2447)
+﻿# doom.js — listede() (satır 3686)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

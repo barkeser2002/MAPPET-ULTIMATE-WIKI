@@ -1,4 +1,4 @@
-﻿# doom.js — telekinezi() (satır 1954)
+﻿# doom.js — telekinezi() (satır 3189)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — kur() (satır 1722)
+﻿# doom.js — kur() (satır 2950)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

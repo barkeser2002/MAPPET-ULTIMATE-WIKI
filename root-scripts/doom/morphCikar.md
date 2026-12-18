@@ -1,4 +1,4 @@
-﻿# doom.js — morphCikar() (satır 1399)
+﻿# doom.js — morphCikar() (satır 1442)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

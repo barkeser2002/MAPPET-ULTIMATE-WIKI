@@ -1,4 +1,4 @@
-﻿# doom.js — hazirla() (satır 1894)
+﻿# doom.js — hazirla() (satır 3125)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

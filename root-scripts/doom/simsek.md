@@ -1,4 +1,4 @@
-﻿# doom.js — simsek() (satır 2522)
+﻿# doom.js — simsek() (satır 3761)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

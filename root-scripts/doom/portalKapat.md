@@ -1,4 +1,4 @@
-﻿# doom.js — portalKapat() (satır 3620)
+﻿# doom.js — portalKapat() (satır 4877)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — morphGiy() (satır 1367)
+﻿# doom.js — morphGiy() (satır 1410)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

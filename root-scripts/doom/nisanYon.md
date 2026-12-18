@@ -1,4 +1,4 @@
-﻿# doom.js — nisanYon() (satır 2505)
+﻿# doom.js — nisanYon() (satır 3744)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

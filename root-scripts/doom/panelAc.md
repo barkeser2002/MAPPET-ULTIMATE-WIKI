@@ -1,4 +1,4 @@
-﻿# doom.js — panelAc() (satır 4383)
+﻿# doom.js — panelAc() (satır 5654)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -16,7 +16,9 @@ function panelAc(c, p)
     panelKartlar(panelKatman(ui, "kartlar"), r);
     panelDetay(panelKatman(ui, "detay"), r);
 
-    for (var i = 0; i < YET.length; i++)
+    if (r.cubukAcik) r.secili = r.cubukSec;
+
+    for (var i = 0; i < CUBUK.length; i++)
     {
         ui.click().id("k" + i)
             .rx(0.5, -W / 2 + PANEL.kartX + (i % 2) * (PANEL.kartW + 4))

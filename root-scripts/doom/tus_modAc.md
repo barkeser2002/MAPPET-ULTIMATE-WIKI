@@ -1,4 +1,4 @@
-﻿# doom.js — tus_modAc() (satır 1817)
+﻿# doom.js — tus_modAc() (satır 3045)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

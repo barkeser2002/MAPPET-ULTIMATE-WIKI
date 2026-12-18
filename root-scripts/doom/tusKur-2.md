@@ -1,4 +1,4 @@
-﻿# doom.js — tusKur() (satır 1507)
+﻿# doom.js — tusKur() (satır 2735)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

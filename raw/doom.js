@@ -1,7 +1,7 @@
 // ============================================================================
 //  DOOM - zirh (Tech) + buyu (Magic) guc seti  |  Mappet 1.12.2, Nashorn ES5
 // ----------------------------------------------------------------------------
-//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, sol ustte resimli HUD ve ayar paneli.
+//  Iki enerji havuzu (Tech / Magic), 11 yetenek, ucus, tussuz yetenek cubugu (hotbar), sol ustte resimli HUD ve ayar paneli.
 //  Guncel Mappet (1.3 ve sonrasi) icin: tus atamalari, tus bypass'i (setHotkeyOverride) ve doku kutuphanesi (mp.tex).
 //
 //  KURULUM  (ayrintisi paketteki KURULUM.txt'de)
@@ -9,32 +9,24 @@
 //        mappet/scripts/doom.js + doom.js.json        (doom.js.json icinde Unique = 1b olmali)
 //        mappet/huds/doom_hud.json                     resimli HUD
 //        mappet/huds/doom_hud_yazi.json                yedek HUD (yalnizca yazi; resimler hazir degilse kullanilir)
+//        mappet/huds/doom_secim.json                   yetenek cubugunun secim yazisi (hotbar'in ustu)
 //        mappet/textures/doom/*.png                    HUD, panel ve ikon resimleri
 //        mappet/sounds/doom/*.ogg                      ozel ses efektleri (Mappet ses sistemi)
 //      Sonra sunucu konsolunda: /mp textures refresh
-//   2) Tus atamalari OTOMATIK (scriptten tus ekleyebilen yeni Mappet): bir kez
-//        /mp script exec @p doom kur          (ya da konsoldan: /mp script exec ~ doom kur)
-//      calistir ya da oyuncu olarak /mp script exec @p doom ile modu ac. Script tuslari sunucu ayarlarina
-//      kendisi ekler (her tus kendi fonksiyonuna: tus_main, tus_blink ...; Q, Z, X toggle'li). Istenen tus baska
-//      bir scriptte doluysa CFG.tusYedek'teki ilk bos tusu alir ve sohbete yazar. Mod acilirken ve giriste eksik
-//      tuslari yeniden ekler. Tuslari panelden baska tusa tasirsan oyle kalir; CFG.tuslar'a gore yeniden dizmek
-//      icin tekrar "kur", hepsini silmek icin "tusSil".
-//      Eski Mappet'te: Sunucu ayarlari > "Tetikleyici kisayol tuslarini duzenle..." listesine her tus icin bir
-//      kayit ekle (script = doom, fonksiyon = tus; Q, Z, X toggle) ya da doom_tuslar.json'u kullan (KURULUM.txt).
+//   2) TUSSUZ KULLANIM (varsayilan, CFG.cubuk = true): modu ac
+//        /mp script exec @p doom            ya da    /mp script exec @p doom esya  -> "Doom Cekirdegi" esyasi
+//      (Cekirdek: sag tik mod ac / kapa, SHIFT + sag tik ayar paneli.) Mod acilinca hotbar'daki esyalar yedeklenir
+//      ve hotbar yetenek menusu olur: 12 ikon (Ucus + 11 guc), secili yetenek hep ortadaki yuvadadir.
+//        fare tekerlegi / 1-9     yetenek sec              sag tik          secili yetenegi kullan
+//        Q (esyayi at)            secim menusu (12 kart + "Modu kapat")
+//        SHIFT + sag tik          Ucus: hiz kademesi, Doombot: geri cagir, Telekinezi: firlat, digerleri: secim menusu
+//      Esya sayisi = kalan bekleme (saniye). Hotbar'in ustunde secili yetenek, bedeli ve durumu yazar
+//      (mappet/huds/doom_secim.json). Mod kapaninca hotbar geri gelir; mod acikken toplanan esyalar envanterde kalir.
+//      Telekinezi acikken tekerlek tutulan nesneyi yaklastirir / uzaklastirir (yetenek degistirmez).
 //
-//      Varsayilan tuslar (CFG.tuslar'dan degistir, sonra "kur"):
-//        G  mod ac / kapa  (SHIFT+G: ayar paneli)     Y  ucus ac / kapa     U  ucus hizi (1, 2, 3)
-//        R  Blink          F  Shock                   Q  Blast       [basili tut, birakinca firlar]
-//        E  Force Field    V  Doombot (SHIFT+V: botlari geri cagir)
-//        C  Telekinesis    (SHIFT basiliyken birakirsan firlatir; fare tekerlegi yaklastirir / uzaklastirir)
-//        B  Portal (A, B, kapat)    Z  Mystic Bolt [basili tut]    N  Curse
-//        X  Death Ray      [basili tut]    H  Judgment
-//
-//      Mod acikken bu tuslarin Minecraft'taki isi calismaz (E envanteri acmaz, Q esya atmaz, F el degistirmez).
-//      Mod kapaliyken G disindaki tuslar Doom'a hicbir sey yaptirmaz ve Minecraft'taki islerini yapar.
-//      Oyuncu Mappet ayarlarinda "Sunucu tuslarimi devralabilsin" secenegini kapatirsa yetenekler yine calisir,
-//      yalnizca tuslarin Minecraft isi de calisir.
-//
+//      TUSLA KULLANIM (istege bagli, CFG.otoTus = true; scriptten tus ekleyebilen yeni Mappet gerekir):
+//        /mp script exec @p doom kur  tuslari sunucu ayarlarina ekler (tus_main, tus_blink ...; Q, Z, X toggle'li).
+//      Istenen tus baska bir scriptte doluysa CFG.tusYedek'teki ilk bos tusu alir; hepsini silmek icin "tusSil".
 //   3) Tus yerine baska tetikleyici de kullanilabilir: her yetenek ayri bir fonksiyondur (script = doom):
 //        main        mod ac / kapa (SHIFT basiliyken cagrilirsa ayar panelini acar)
 //        modAc       yalnizca ac               modKapat    yalnizca kapat
@@ -58,6 +50,9 @@
 //  SHIFT basiliyken: telekinezi birakirken firlatir, doombot botlari geri cagirir (firlat / botGeri ile ayni).
 //
 //  Gorunum: mod acilinca oyuncu Doom karakterine (DOOM_MORPH, Blockbuster) burunur, kapaninca eski morph'una doner.
+//           Her yetenek karaktere kendi hareketini oynatir (POZ / ANIM tablolari, CFG.morphAnim).
+//  3D efektler: parlayan kureler, sok dalgalari, rune cemberleri, simsek sutunlari, portal girdabi, kalkan kabarcigi,
+//           roket alevi ve gercek isik (Blockbuster morph'lari, textures/doom/fx_*.png). Kapatmak: CFG.fx3d = false.
 //  Sesler: yetenekler world/mappet/sounds/doom/*.ogg dosyalarini calar (playAudio); kalkan, telekinezi, isin ve
 //          ucusta oyuncuyu izleyen dongu sesi vardir. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
 //  Not: doom.js.json icinde Unique = 1b olmali; oyuncularin anlik enerjisi RT tablosunda tutulur.
@@ -117,13 +112,29 @@ var CFG = {
     // --- OTOMATIK TUS KURULUMU (yeni Mappet: c.getServer().setHotkey) ---
     // Mod acilirken ve giriste eksik Doom tuslari sunucu ayarlarina kendiliginden eklenir.
     // Istenen tus baska bir scriptte doluysa tusYedek'teki ilk bos tus alinir. Hepsini yeniden dizmek: kur
-    otoTus:          true,
+    otoTus:          false,   // yetenek cubugu varken tus gerekmez; tus da istersen true yap
     tusYedek:        ["K", "L", "O", "P", "I", "M", "F7", "F8", "F9"],
     scriptAdi:       "doom",     // bu dosyanin kimligi (mappet/scripts/doom.js). Bulunabilirse c.getScript() kullanilir.
 
     // --- GORUNUM ---
     // Mod acilinca oyuncu Doom karakterine (Blockbuster morph'u, DOOM_MORPH) burunur, kapaninca eski morph'una doner.
     morphGiy:        true,
+    // Her yetenek karaktere kendi hareketini oynatir (kollar, govde, havalanma). Yalnizca Doom morph'u giyiliyken.
+    morphAnim:       true,
+
+    // --- YETENEK CUBUGU (tussuz kullanim) ---
+    // Mod acikken hotbar yetenek menusu olur: tekerlek secer, sag tik kullanir, Q secim menusunu acar.
+    // Hotbar'daki esyalar yedeklenir, mod kapaninca geri gelir. Kapatmak icin false (o zaman tuslar/fonksiyonlar).
+    cubuk:           true,
+
+    // --- 3D EFEKTLER ---
+    // Blockbuster resim / parcacik morph'lari (parlayan kureler, sok dalgalari, rune cemberleri, simsek sutunlari)
+    // ve gercek isik. Resimler: world/mappet/textures/doom/fx_*.png. Kapatmak icin false (parcaciklar kalir).
+    fx3d:            true,
+    fxIsik:          true,           // patlama / isin / portalda cevreyi gercekten aydinlatan isik
+    fxButce:         40,             // oyuncu basina tick'te en fazla bu kadar efekt morph'u gonderilir
+    fxMenzil:        64,             // efektleri bu kadar blok uzaktaki oyuncular gorur
+    secimSahne:      "doom_secim",   // hotbar'in ustundeki secim yazisi (world/mappet/huds/doom_secim.json)
 
     // --- OZEL SESLER (Mappet ses sistemi) ---
     // Paketteki ses dosyalari: world/mappet/sounds/doom/*.ogg. Dosya yoksa ya da eski Mappet'te Minecraft sesleri calar.
@@ -283,6 +294,12 @@ var TUS_FN = {};
         {
             if (YET[i].fn === fn && !YET[i].harf) YET[i].harf = typeof t === "number" ? "#" + t : String(t).toUpperCase();
         }
+    }
+
+    // Yetenek cubugu varken tus kurulmuyorsa HUD'da tus harfi gosterilmez
+    if (CFG.cubuk && !CFG.otoTus)
+    {
+        for (var j = 0; j < YET.length; j++) if (!YET[j].harfElle) YET[j].harf = "";
     }
 })();
 
@@ -725,7 +742,10 @@ function rtAl(p)
             ulti: null,
             sonHedef: null,
             sesler: {},
-            secili: 0, panel: false, olu: false
+            secili: 0, panel: false, olu: false,
+            anim: null, animDurus: "", pozAd: "",
+            cubukSec: 0, cubukAcik: false, cubukImza: [], cubukSon: -1, cubukSupur: 0, oluYer: null,
+            secimAcik: false, secimSon: "", fx: []
         };
 
         RT[id] = r;
@@ -1118,7 +1138,11 @@ function baslat(c, p)
     tusBypass(p, true);
     sesYukle();
     morphGiy(p);
+    r.pozAd = "";
+    r.animDurus = "";
+    animOynat(p, r, "giris");
     hudAc(p, r);
+    cubukAc(p, r);
     cekirdek(c, p, r.id, r.jeton);
 
     return r;
@@ -1139,6 +1163,7 @@ function durdur(c, p, r)
     tusBypass(p, false);
     morphCikar(p);
     hudKapat(p, r);
+    cubukKapat(p, r);
 }
 
 // Mappet'in tus bypass'i: acikken sunucu ayarlarindaki tus tetikleyicilerinin tuslari
@@ -1167,8 +1192,9 @@ function herSeyiBirak(p, r, tam)
     r.bolt = false;
     r.isin = false;
     r.mermiler = [];
+    r.anim = null;
+    r.fx = [];
     donguHepsiDur(p, r);
-
     if (!tam) return;
 
     try { onarHepsi(r); } catch (e5) { r.kirik = []; }
@@ -1213,6 +1239,7 @@ function cekirdek(c, p, id, jeton)
             tusBypass(p, false);
             morphCikar(p);
             hudKapat(p, r);
+            cubukKapat(p, r);
 
             return;
         }
@@ -1263,12 +1290,14 @@ function adim(c, p, r)
 {
     r.t++;
     r.nabiz = Date.now();
-
+    FX.kalan = CFG.fxButce;
     var w = p.getWorld();
 
     // Kirilan bloklarin onarimi oyuncu oluyken de surer
     calis("onar", onarAdim, c, p, r, w);
 
+    calis("cubukSupur", cubukSupurAdim, c, p, r, w);
+    calis("fx", fxAdim, c, p, r, w);
     // Olu oyuncu: her seyi birak, dogunca kaldigin yerden devam
     if (Number(p.getHp()) <= 0)
     {
@@ -1276,6 +1305,10 @@ function adim(c, p, r)
         {
             r.olu = true;
             herSeyiBirak(p, r, false);
+
+            // Olumde dusen yetenek esyalari 3 saniye boyunca toplanir
+            r.oluYer = konum(p);
+            r.cubukSupur = 60;
         }
 
         return;
@@ -1285,6 +1318,14 @@ function adim(c, p, r)
     {
         r.olu = false;
         hudAc(p, r);
+        r.pozAd = "?";      // dogunca poz yeniden gonderilir
+
+        if (r.cubukAcik)
+        {
+            try { p.setHotbarIndex(CUBUK_ORTA); cubukKur(p, r, true); } catch (e5) { hataYaz("cubuk", e5); }
+
+            secimHudAc(p, r);
+        }
     }
 
     // Enerji yenilenmesi
@@ -1301,6 +1342,8 @@ function adim(c, p, r)
     calis("portal", portalAdim, c, p, r, w);
     calis("lanet", lanetAdim, c, p, r, w);
     calis("ulti", ultiAdim, c, p, r, w);
+    calis("anim", animAdim, c, p, r, w);
+    calis("cubuk", cubukAdim, c, p, r, w);
 
     if (r.t % 10 === 0) calis("bot", botAdim, c, p, r, w);
     if (r.panel && r.t % 10 === 5) calis("panel", panelAdim, c, p, r, w);
@@ -1417,6 +1460,1191 @@ function morphCikar(p)
         st.setString("doom_eski_morph", "");
     }
     catch (err) { hataYaz("morphCikar", err); }
+}
+
+// ============================================================================
+//  3D EFEKTLER  (Blockbuster resim / parcacik / isik morph'lari, Mappet displayMorph)
+// ============================================================================
+// Parlayan kureler, genisleyen sok dalgalari, yerde donen rune cemberleri, simsek sutunlari, girdaplar, kalkan
+// kabarcigi, roket alevi ve gercek (dinamik) isik. Resimler: world/mappet/textures/doom/fx_*.png (beyaz, renk morph'ta).
+// Herkes 64 blok uzaktan gorur. Ag yukunu sinirlamak icin oyuncu basina tick'te en fazla CFG.fxButce morph gider.
+// Kapatmak icin CFG.fx3d = false (eski parcacik efektleri her durumda calisir).
+var FX = { kalan: 0, onbellek: {}, boyut: 0 };
+
+// Renkler (ARGB): yesil Doom buyusu, turkuaz Tech, beyaz cekirdek, mor lanet, kizil, altin
+var FXR = { yesil: 0xff3dff8a, turkuaz: 0xff3fe8ff, mavi: 0xff4d8dff, beyaz: 0xffffffff, mor: 0xffb04dff,
+    koyu: 0xff1d7a3e, kizil: 0xffff4a3a, altin: 0xffffd24a, turuncu: 0xffff9a3a, duman: 0xaa707070 };
+
+function fxSayi(v) { var n = Math.round(Number(v) * 1000) / 1000; return (n === Math.floor(n) ? n + ".0" : String(n)) + "f"; }
+
+function fxRenk(argb) { return argb | 0; }
+
+// Resim morph'u. o: { bb: billboard, r: [x,y,z] derece (Pose), don: resmin kendi duzleminde donmesi, s: olcek, alfa: 0-1 }
+// Blockbuster sirasi: resim once kendi duzleminde doner (Rotation), sonra Pose R uygulanir: once X, sonra Y, sonra Z.
+// Yere yatik: r [90, 0, 0]. Bir yone bakan dik resim: r [0, -yaw, 0] (displayMorph'un yaw'i resimlere islemez).
+function fxResim(dosya, renk, o)
+{
+    o = o || {};
+
+    var s = o.s === undefined ? 1 : o.s;
+    var rk = renk === undefined ? FXR.beyaz : renk;
+
+    if (o.alfa !== undefined) rk = ((Math.round(sinirla(o.alfa, 0, 1) * 255) << 24) | (rk & 0xffffff));
+
+    var poz = "S:[" + fxSayi(s) + "," + fxSayi(s) + "," + fxSayi(s) + "]";
+
+    if (o.r) poz += ",R:[" + fxSayi(o.r[0]) + "," + fxSayi(o.r[1]) + "," + fxSayi(o.r[2]) + "]";
+    if (o.p) poz += ",P:[" + fxSayi(o.p[0]) + "," + fxSayi(o.p[1]) + "," + fxSayi(o.p[2]) + "]";
+
+    return '{Name:"blockbuster.image",Texture:"' + doku(dosya) + '",Shaded:0b,Lighting:0b,Billboard:' + (o.bb === false ? "0b" : "1b") +
+        ",Color:" + fxRenk(rk) + (o.don ? ",Rotation:" + fxSayi(Math.round(o.don) % 360) : "") + ",Pose:{" + poz + "}}";
+}
+
+// Parcacik morph'u: resim morph'lari merkezden disari (out), iceri (in) ya da asagi (drop) savrulur
+function fxParcacikNbt(resim, o)
+{
+    return '{Name:"particle",Mode:"morph",Frequency:' + (o.siklik || 1) + ",Duration:" + (o.sure || 2) + ",Delay:0,Cap:" + (o.tavan || 200) +
+        ",Count:" + (o.adet || 8) + ",DX:" + fxSayi(o.dx === undefined ? 1 : o.dx).replace("f", "d") + ",DY:" + fxSayi(o.dy === undefined ? 1 : o.dy).replace("f", "d") +
+        ",DZ:" + fxSayi(o.dz === undefined ? 1 : o.dz).replace("f", "d") + ",Speed:0.0d,Movement:" + snbtYazi(o.hareket || "out") +
+        ",Life:" + (o.omur || 12) + ",Fade:" + (o.solma || 6) + ",Random:1b,Yaw:1b,Pitch:1b,Morph:" + resim + "}";
+}
+
+function fxMorph(nbt)
+{
+    var m = FX.onbellek[nbt];
+
+    if (m) return m;
+
+    // Onbellek sinirsiz buyumesin (donen cemberlerin her acisi ayri bir metin)
+    if (FX.boyut > 400) { FX.onbellek = {}; FX.boyut = 0; }
+
+    m = mappet.createMorph(nbt);
+    FX.onbellek[nbt] = m;
+    FX.boyut++;
+
+    return m;
+}
+
+function fxHazir() { return CFG.fx3d && FX.kalan > 0; }
+
+// Dunyada bir noktada gosterir (sure tick)
+function fxYer(w, nbt, sure, q, yaw, pitch)
+{
+    if (!fxHazir() || !q) return;
+
+    FX.kalan--;
+
+    try { w.displayMorph(fxMorph(nbt), Math.max(1, Math.round(sure)), q.x, q.y, q.z, yaw || 0, pitch || 0, CFG.fxMenzil); }
+    catch (err) { hataYaz("fx", err); FX.kalan = 0; }
+}
+
+// Varliga bagli gosterir (varlikla birlikte hareket eder)
+function fxVarlik(e, nbt, sure, dx, dy, dz, don)
+{
+    if (!fxHazir() || !e) return;
+
+    FX.kalan--;
+
+    try { e.displayMorph(fxMorph(nbt), Math.max(1, Math.round(sure)), dx || 0, dy || 0, dz || 0, 0, 0, !!don); }
+    catch (err) { hataYaz("fx", err); FX.kalan = 0; }
+}
+
+function fxParcacik(w, q, resim, o)
+{
+    fxYer(w, fxParcacikNbt(resim, o), (o.sure || 2) + (o.omur || 12) + 2, q);
+}
+
+// Gercek isik (Blockbuster "light" morph'u): cevresini aydinlatir
+function fxIsik(w, q, seviye, sure)
+{
+    if (!CFG.fxIsik) return;
+
+    fxYer(w, '{Name:"light",LightValue:' + sinirla(Math.round(seviye), 1, 15) + "}", sure, q);
+}
+
+// Zamanlanmis efekt kuyrugu (genisleyen halkalar vb.): her oyuncunun dongusunde calisir
+function fxSira(r, gecikme, f)
+{
+    if (!CFG.fx3d) return;
+
+    if (!r.fx) r.fx = [];
+
+    if (r.fx.length < 300) r.fx.push({ t: r.t + gecikme, f: f });
+}
+
+function fxAdim(c, p, r, w)
+{
+    FX.kalan = CFG.fxButce;
+
+    if (!r.fx || r.fx.length === 0) return;
+
+    var kalan = [];
+
+    for (var i = 0; i < r.fx.length; i++)
+    {
+        var x = r.fx[i];
+
+        if (x.t <= r.t) { try { x.f(w); } catch (err) { hataYaz("fx", err); } }
+        else kalan.push(x);
+    }
+
+    r.fx = kalan;
+}
+
+// Genisleyen halka / sok dalgasi. duz: yere paralel (yoksa baktigi yone dik)
+function fxDalga(r, w, q, dosya, renk, r0, r1, adim, duz, yaw)
+{
+    for (var i = 0; i <= adim; i++)
+    {
+        (function (i)
+        {
+            fxSira(r, i, function (ww)
+            {
+                var f = i / adim;
+                var nbt = fxResim(dosya, renk, { bb: false, s: ara(r0, r1, f) * 2, r: duz ? [90, 0, 0] : [0, -Math.round(yaw || 0), 0], alfa: 1 - f * 0.85 });
+
+                fxYer(ww || w, nbt, 2, q);
+            });
+        })(i);
+    }
+}
+
+// Patlama: beyaz flas, iki sok dalgasi, kivilcim, duman, isik
+function fxPatlama(r, w, q, yr, renk)
+{
+    renk = renk || FXR.turkuaz;
+    fxYer(w, fxResim("fx_kure.png", FXR.beyaz, { s: yr * 1.6 }), 3, q);
+    fxYer(w, fxResim("fx_kure.png", renk, { s: yr * 2.6, alfa: 0.8 }), 5, q);
+    fxDalga(r, w, nokta(q.x, q.y - 0.3, q.z), "fx_sok.png", renk, 0.4, yr * 1.5, 6, true);
+    fxDalga(r, w, q, "fx_halka.png", FXR.beyaz, 0.3, yr * 1.1, 4, false);
+    fxParcacik(w, q, fxResim("fx_kivilcim.png", renk, { s: 0.35 }), { adet: 14, dx: yr * 1.4, dy: yr, dz: yr * 1.4, omur: 10, solma: 6 });
+    fxParcacik(w, q, fxResim("fx_duman.png", FXR.duman, { s: 1.3 }), { adet: 6, dx: yr, dy: yr * 0.8, dz: yr, omur: 26, solma: 18, hareket: "out" });
+    fxIsik(w, q, 15, 6);
+}
+
+// Iki nokta arasi parlayan isin: yogun kure zinciri + beyaz cekirdek
+function fxCizgi(w, a, b, renk, kalin, sure, aralik)
+{
+    var u = mesafe(a, b), n = Math.max(1, Math.min(14, Math.round(u / (aralik || 1.2))));
+
+    for (var i = 0; i <= n; i++)
+    {
+        var f = i / n;
+        var q = nokta(ara(a.x, b.x, f), ara(a.y, b.y, f), ara(a.z, b.z, f));
+
+        fxYer(w, fxResim("fx_kure.png", renk, { s: kalin }), sure, q);
+    }
+}
+
+// Yerde donen buyu cemberi (aci her cagride ilerler, boylece doner)
+function fxCember(w, q, yr, renk, aci, sure, dosya)
+{
+    fxYer(w, fxResim(dosya || "fx_rune.png", renk, { bb: false, s: yr * 2, r: [90, 0, 0], don: aci }), sure, q);
+}
+
+// --- Yeteneklere ozel sahneler ---
+function fxModAc(p, r, w)
+{
+    var q = konum(p);
+
+    fxCember(w, nokta(q.x, q.y + 0.05, q.z), 2.2, FXR.yesil, 0, 30);
+    fxDalga(r, w, nokta(q.x, q.y + 0.1, q.z), "fx_sok.png", FXR.yesil, 0.5, 4, 8, true);
+    fxParcacik(w, nokta(q.x, q.y + 1, q.z), fxResim("fx_kure.png", FXR.yesil, { s: 0.25 }), { adet: 6, sure: 10, siklik: 2, dx: 1.5, dy: 2.5, dz: 1.5, omur: 16, hareket: "in" });
+    fxIsik(w, nokta(q.x, q.y + 1, q.z), 12, 20);
+}
+
+function fxBlink(p, r, w, eski, yeni)
+{
+    // Cikis: iceri cokme; varis: flas + dik halka + kivilcim
+    fxParcacik(w, eski, fxResim("fx_kure.png", FXR.yesil, { s: 0.3 }), { adet: 16, dx: 1.6, dy: 1.6, dz: 1.6, omur: 8, solma: 4, hareket: "in" });
+    fxYer(w, fxResim("fx_kure.png", FXR.yesil, { s: 2.2, alfa: 0.7 }), 3, eski);
+    fxCizgi(w, eski, yeni, FXR.turkuaz, 0.35, 4, 1.5);
+    fxYer(w, fxResim("fx_kure.png", FXR.beyaz, { s: 1.8 }), 3, yeni);
+    fxDalga(r, w, yeni, "fx_halka.png", FXR.yesil, 0.3, 2.2, 5, false, Number(p.getYaw()));
+    fxDalga(r, w, nokta(yeni.x, yeni.y - 0.85, yeni.z), "fx_sok.png", FXR.turkuaz, 0.3, 2, 5, true);
+    fxParcacik(w, yeni, fxResim("fx_kivilcim.png", FXR.turkuaz, { s: 0.3 }), { adet: 12, dx: 1.5, dy: 1.5, dz: 1.5, omur: 8 });
+    fxIsik(w, yeni, 12, 6);
+}
+
+function fxSok(w, a, b, ilk)
+{
+    // Elektrik arki: parlak dugumler + uc noktada flas
+    fxCizgi(w, a, b, FXR.mavi, 0.28, 3, 0.9);
+    fxYer(w, fxResim("fx_kivilcim.png", FXR.beyaz, { s: 1.4 }), 3, b);
+    fxYer(w, fxResim("fx_kure.png", FXR.mavi, { s: 1.6, alfa: 0.8 }), 4, b);
+    fxParcacik(w, b, fxResim("fx_kivilcim.png", FXR.turkuaz, { s: 0.25 }), { adet: 8, dx: 1, dy: 1, dz: 1, omur: 6, solma: 4 });
+
+    if (ilk) fxIsik(w, b, 11, 4);
+}
+
+function fxSarj(p, r, w, el, guc)
+{
+    fxYer(w, fxResim("fx_kure.png", guc >= 1 ? FXR.beyaz : FXR.turkuaz, { s: 0.35 + guc * 0.9 }), 3, el);
+
+    if (r.t % 4 === 0) fxYer(w, fxResim("fx_halka.png", FXR.turkuaz, { s: 0.5 + guc * 0.8, don: r.t * 25 }), 4, el);
+    if (r.t % 6 === 0) fxParcacik(w, el, fxResim("fx_kure.png", FXR.turkuaz, { s: 0.12 }), { adet: 4, dx: 1.2, dy: 1.2, dz: 1.2, omur: 8, hareket: "in" });
+}
+
+function fxMermi(w, q, guc)
+{
+    fxYer(w, fxResim("fx_kure.png", FXR.beyaz, { s: 0.5 + guc * 0.6 }), 2, q);
+    fxYer(w, fxResim("fx_kure.png", FXR.turkuaz, { s: 1.0 + guc * 1.2, alfa: 0.75 }), 3, q);
+}
+
+function fxKalkan(p, r, w, yr)
+{
+    // Oyuncuya bagli altigen kabarcik (billboard: her acidan kure gibi gorunur) + ayakta halka
+    fxVarlik(p, fxResim("fx_kalkan.png", FXR.yesil, { s: yr * 2.1, alfa: 0.55 }), 12, 0, 0.95, 0, false);
+    fxVarlik(p, fxResim("fx_halka.png", FXR.turkuaz, { bb: false, s: yr * 2, r: [90, 0, 0], don: r.t * 6 }), 12, 0, 0.05, 0, false);
+}
+
+function fxKalkanVurus(r, w, q)
+{
+    fxYer(w, fxResim("fx_kalkan.png", FXR.beyaz, { s: 1.4, alfa: 0.9 }), 3, q);
+    fxParcacik(w, q, fxResim("fx_kivilcim.png", FXR.yesil, { s: 0.25 }), { adet: 6, dx: 0.8, dy: 0.8, dz: 0.8, omur: 6 });
+}
+
+function fxKalkanKir(r, w, q, yr)
+{
+    fxPatlama(r, w, q, yr, FXR.yesil);
+    fxParcacik(w, q, fxResim("fx_kalkan.png", FXR.yesil, { s: 0.5, alfa: 0.8 }), { adet: 10, dx: yr * 1.5, dy: yr, dz: yr * 1.5, omur: 14, hareket: "drop" });
+}
+
+function fxBotCagir(r, w, yer)
+{
+    var q = nokta(yer.x, yer.y + 0.05, yer.z);
+
+    fxCember(w, q, 1.4, FXR.yesil, 0, 40);
+    fxYer(w, fxResim("fx_simsek.png", FXR.yesil, { s: 4, p: [0, 1.6, 0] }), 6, q);
+    fxDalga(r, w, q, "fx_sok.png", FXR.turkuaz, 0.3, 2.5, 6, true);
+    fxParcacik(w, nokta(q.x, q.y + 1, q.z), fxResim("fx_kivilcim.png", FXR.yesil, { s: 0.3 }), { adet: 12, dx: 1.2, dy: 2.2, dz: 1.2, omur: 12 });
+    fxIsik(w, nokta(q.x, q.y + 1, q.z), 13, 12);
+}
+
+function fxTk(r, w, q)
+{
+    fxYer(w, fxResim("fx_kure.png", FXR.yesil, { s: 1.4, alfa: 0.45 }), 6, q);
+    fxYer(w, fxResim("fx_halka.png", FXR.yesil, { s: 1.1, don: r.t * 20 }), 6, q);
+}
+
+function fxPortal(r, w, pt, cift, renk)
+{
+    var yaw = Math.round(yawAl(pt.nx, pt.nz));
+    var s = CFG.portalYaricap * 2.3;
+
+    fxYer(w, fxResim("fx_girdap.png", renk, { bb: false, s: s, r: [0, -yaw, 0], don: r.t * 18, alfa: cift ? 0.95 : 0.4 }), 5, pt);
+    fxYer(w, fxResim("fx_halka.png", FXR.beyaz, { bb: false, s: s * 1.05, r: [0, -yaw, 0], alfa: cift ? 0.9 : 0.4 }), 5, pt);
+
+    if (cift && r.t % 8 === 0) fxIsik(w, pt, 10, 10);
+}
+
+function fxBolt(w, el, son, vurdu)
+{
+    fxYer(w, fxResim("fx_rune.png", FXR.yesil, { s: 0.7 }), 3, el);
+    fxCizgi(w, el, son, FXR.yesil, 0.3, 3, 1.4);
+
+    if (vurdu)
+    {
+        fxYer(w, fxResim("fx_kure.png", FXR.beyaz, { s: 1.2 }), 3, son);
+        fxParcacik(w, son, fxResim("fx_kivilcim.png", FXR.yesil, { s: 0.22 }), { adet: 6, dx: 0.8, dy: 0.8, dz: 0.8, omur: 6 });
+    }
+}
+
+function fxLanet(r, w, L, yr, gecen)
+{
+    var q = nokta(L.x, L.y + 0.06, L.z);
+
+    fxCember(w, q, yr, FXR.mor, gecen * 4, 10, "fx_lanet.png");
+    fxCember(w, nokta(q.x, q.y + 0.02, q.z), yr * 1.08, FXR.koyu, -gecen * 3, 10, "fx_halka.png");
+
+    if (gecen % 20 === 0) fxParcacik(w, nokta(q.x, q.y + 0.4, q.z), fxResim("fx_duman.png", 0xaa3a1a55, { s: 0.9 }), { adet: 5, dx: yr, dy: 1.6, dz: yr, omur: 24, solma: 14 });
+}
+
+function fxIsin(p, r, w, bas, son, parcalar, gecen)
+{
+    for (var i = 0; i < parcalar.length; i++)
+    {
+        fxCizgi(w, parcalar[i][0], parcalar[i][1], FXR.yesil, 0.55, 3, 1.1);
+        fxCizgi(w, parcalar[i][0], parcalar[i][1], FXR.beyaz, 0.22, 3, 1.6);
+    }
+
+    fxYer(w, fxResim("fx_kure.png", FXR.beyaz, { s: 0.9 }), 3, bas);
+    fxYer(w, fxResim("fx_kivilcim.png", FXR.yesil, { s: 1.3, don: gecen * 30 }), 3, son);
+
+    if (gecen % 4 === 0) fxParcacik(w, son, fxResim("fx_kivilcim.png", FXR.yesil, { s: 0.2 }), { adet: 5, dx: 0.9, dy: 0.9, dz: 0.9, omur: 6 });
+    if (gecen % 6 === 0) fxIsik(w, son, 12, 7);
+}
+
+// Judgment: hedefin ustunde dort buyu cemberi ve zincirler, yerde buyuyen dev cember, oyuncuda aura
+function fxUlti(p, r, w, k, m, gecen)
+{
+    if (gecen % 4 === 0)
+    {
+        var acik = Math.min(1, gecen / 20);
+
+        for (var i = 0; i < 4; i++)
+        {
+            var a = i * 1.5708 + 0.7854;
+            var c0 = nokta(k.x + Math.cos(a) * 4, k.y + 3.2, k.z + Math.sin(a) * 4);
+
+            fxYer(w, fxResim("fx_rune.png", FXR.yesil, { s: 2.2, don: gecen * 6 }), 5, c0);
+
+            if (gecen % 8 === 0) fxCizgi(w, c0, nokta(ara(c0.x, m.x, acik), ara(c0.y, m.y, acik), ara(c0.z, m.z, acik)), FXR.turkuaz, 0.22, 9, 0.9);
+        }
+
+        fxVarlik(p, fxResim("fx_kure.png", FXR.yesil, { s: 2.6, alfa: 0.35 }), 5, 0, 1, 0, false);
+    }
+
+    if (gecen >= 40 && gecen % 4 === 0)
+    {
+        var yr = Math.max(0.5, CFG.ultiAlan * Math.min(1, (gecen - 40) / 40));
+
+        fxCember(w, nokta(k.x, k.y + 0.08, k.z), yr, FXR.yesil, gecen * 3, 5);
+        fxCember(w, nokta(k.x, k.y + 0.1, k.z), yr * 1.1, FXR.koyu, -gecen * 2, 5, "fx_halka.png");
+    }
+
+    if (gecen % 10 === 0) fxIsik(w, m, 14, 11);
+}
+
+// Hukum iner: gokten dev simsek sutunu, cift patlama, yayilan sok dalgalari
+function fxUltiVurus(r, w, k, m)
+{
+    for (var h = 0; h < 4; h++)
+    {
+        var q = nokta(k.x, k.y + 2 + h * 3.6, k.z);
+
+        fxYer(w, fxResim("fx_simsek.png", FXR.beyaz, { s: 4 }), 5, q);
+        fxYer(w, fxResim("fx_simsek.png", FXR.yesil, { s: 5.2, alfa: 0.8 }), 8, q);
+    }
+
+    fxPatlama(r, w, m, CFG.ultiAlan * 0.6, FXR.yesil);
+    fxDalga(r, w, nokta(k.x, k.y + 0.15, k.z), "fx_sok.png", FXR.beyaz, 1, CFG.ultiAlan * 1.6, 10, true);
+    fxSira(r, 4, function (ww) { fxPatlama(r, ww, nokta(k.x, k.y + 0.5, k.z), CFG.ultiAlan * 0.4, FXR.turkuaz); });
+}
+
+function fxUcus(p, r, w)
+{
+    // Ayaklarin altinda iki roket alevi (oyuncuya bagli) + ara sira duman
+    var a = r.ucusKademe > 0 ? 0.75 : 0.55;
+
+    fxVarlik(p, fxResim("fx_alev.png", FXR.turkuaz, { s: 0.7 + r.ucusKademe * 0.15, alfa: a }), 4, 0.15, -0.25, 0, false);
+    fxVarlik(p, fxResim("fx_alev.png", FXR.turkuaz, { s: 0.7 + r.ucusKademe * 0.15, alfa: a }), 4, -0.15, -0.25, 0, false);
+    fxVarlik(p, fxResim("fx_kure.png", FXR.beyaz, { s: 0.35 }), 4, 0, -0.05, 0, false);
+}
+
+// ============================================================================
+//  KARAKTER ANIMASYONLARI  (Doom morph'unun kemik pozlari)
+// ============================================================================
+// Her yetenek Doom morph'una kendi hareketini oynatir: kollar, govde, bas, bacaklar ve "anchor" (tum govde).
+// Blockbuster ayni morph'un yeni pozunu alinca eski pozdan yenisine yumusak gecer (morph'taki Animation).
+// Poz birimleri: R = derece [x, y, z]; x eksi = kol one/yukari, kol z: sag kol eksi / sol kol arti = yana acilir,
+// govde x arti = one egilir. P = morph'taki yerine eklenen kayma (piksel), anchor P y arti = havalanir.
+// Tek seferlik animasyon: kareler [tick, poz, gecis tick'i, egri]. Surekli durumlar (ucus, kalkan, isin ...)
+// bitene kadar kendi pozunda kalir; bitince ANIM["<ad>_bit"] varsa onu oynatir.
+// Egri numaralari (mclib Interpolation): 5 CUBIC_OUT, 8 EXP_OUT, 11 BACK_OUT, 14 ELASTIC_OUT, 21 SINE_INOUT.
+var POZ = {
+    giris1:   { right_arm: { R: [0, 0, -75] }, left_arm: { R: [0, 0, 75] }, head: { R: [-25, 0, 0] }, body: { R: [-8, 0, 0] } },
+    giris2:   { right_arm: { R: [-15, 0, -20] }, left_arm: { R: [-15, 0, 20] }, head: { R: [5, 0, 0] } },
+    hazir:    { right_arm: { R: [-20, 0, -12] }, left_arm: { R: [-20, 0, 12] }, body: { R: [6, 0, 0] }, head: { R: [-4, 0, 0] },
+                right_leg: { R: [8, 0, 4] }, left_leg: { R: [-8, 0, -4] } },
+    cokme:    { right_arm: { R: [45, 0, -25] }, left_arm: { R: [45, 0, 25] }, body: { R: [24, 0, 0] }, head: { R: [-18, 0, 0] },
+                right_leg: { R: [-30, 0, 0] }, left_leg: { R: [-30, 0, 0] }, anchor: { P: [0, -2, 0] } },
+    blinkCik: { right_arm: { R: [-75, 0, -45] }, left_arm: { R: [-75, 0, 45] }, body: { R: [-10, 0, 0] }, head: { R: [-10, 0, 0] } },
+    kurma:    { right_arm: { R: [35, 0, -15] }, left_arm: { R: [35, 0, 15] }, body: { R: [-12, 0, 0] }, head: { R: [-8, 0, 0] },
+                left_leg: { R: [-20, 0, 0] } },
+    itme:     { right_arm: { R: [-95, 0, 8] }, left_arm: { R: [-95, 0, -8] }, body: { R: [18, 0, 0] }, head: { R: [4, 0, 0] },
+                right_leg: { R: [20, 0, 0] }, left_leg: { R: [-28, 0, 0] } },
+    sarj:     { right_arm: { R: [-70, 0, 18] }, left_arm: { R: [-70, 0, -18] }, body: { R: [10, 0, 0] }, head: { R: [6, 0, 0] },
+                right_leg: { R: [18, 0, 6] }, left_leg: { R: [-22, 0, -6] }, anchor: { P: [0, -1, 0] } },
+    atis:     { right_arm: { R: [-100, 0, 4] }, left_arm: { R: [-100, 0, -4] }, body: { R: [-8, 0, 0] }, head: { R: [-6, 0, 0] },
+                right_leg: { R: [24, 0, 0] }, left_leg: { R: [-24, 0, 0] } },
+    kalkan:   { right_arm: { R: [-40, 0, -55] }, left_arm: { R: [-40, 0, 55] }, body: { R: [-4, 0, 0] }, head: { R: [-12, 0, 0] },
+                right_leg: { R: [0, 0, 10] }, left_leg: { R: [0, 0, -10] } },
+    kalkanAc: { right_arm: { R: [-150, 0, -30] }, left_arm: { R: [-150, 0, 30] }, head: { R: [-30, 0, 0] }, body: { R: [-10, 0, 0] } },
+    cagir1:   { right_arm: { R: [-170, 0, -10] }, left_arm: { R: [-20, 0, 25] }, head: { R: [-30, 0, 0] }, body: { R: [-8, 0, 0] } },
+    cagir2:   { right_arm: { R: [-55, 0, -20] }, left_arm: { R: [-10, 0, 20] }, body: { R: [14, 0, 0] }, head: { R: [8, 0, 0] },
+                right_leg: { R: [12, 0, 0] }, left_leg: { R: [-12, 0, 0] } },
+    geriCagir:{ right_arm: { R: [-120, 0, -40] }, left_arm: { R: [-15, 0, 15] }, head: { R: [-10, 0, 0] } },
+    tk:       { right_arm: { R: [-115, 0, -8] }, left_arm: { R: [-35, 0, 35] }, body: { R: [-6, 0, 0] }, head: { R: [-12, 0, 0] },
+                right_leg: { R: [10, 0, 6] }, left_leg: { R: [-10, 0, -6] } },
+    savurma:  { right_arm: { R: [30, 0, -20] }, left_arm: { R: [-50, 0, 30] }, body: { R: [-14, 0, 0] }, head: { R: [-6, 0, 0] } },
+    firlat:   { right_arm: { R: [-135, 0, 6] }, left_arm: { R: [10, 0, 25] }, body: { R: [22, 0, 0] }, head: { R: [6, 0, 0] },
+                right_leg: { R: [22, 0, 0] }, left_leg: { R: [-26, 0, 0] } },
+    portal1:  { right_arm: { R: [-90, 0, 6] }, left_arm: { R: [-90, 0, -6] }, head: { R: [-4, 0, 0] } },
+    portal2:  { right_arm: { R: [-90, 0, -70] }, left_arm: { R: [-90, 0, 70] }, body: { R: [-6, 0, 0] }, head: { R: [-10, 0, 0] } },
+    gokCagir: { right_arm: { R: [-178, 0, -6] }, left_arm: { R: [-10, 0, 30] }, head: { R: [-40, 0, 0] }, body: { R: [-10, 0, 0] },
+                anchor: { P: [0, 1, 0] } },
+    isaret:   { right_arm: { R: [-92, 0, 0] }, left_arm: { R: [15, 0, 20] }, body: { R: [10, 0, 0] }, head: { R: [2, 0, 0] },
+                right_leg: { R: [14, 0, 0] }, left_leg: { R: [-16, 0, 0] } },
+    pence:    { left_arm: { R: [-100, 0, 14] }, right_arm: { R: [25, 0, -30] }, body: { R: [16, 0, 0] }, head: { R: [12, 0, 0] },
+                left_leg: { R: [-20, 0, 0] }, right_leg: { R: [14, 0, 0] } },
+    lanet:    { left_arm: { R: [-85, 0, -10] }, right_arm: { R: [-60, 0, -40] }, body: { R: [4, 0, 0] }, head: { R: [-6, 0, 0] } },
+    isin:     { right_arm: { R: [-92, 0, 10] }, left_arm: { R: [-92, 0, -10] }, body: { R: [-6, 0, 0] }, head: { R: [-2, 0, 0] },
+                right_leg: { R: [18, 0, 8] }, left_leg: { R: [-24, 0, -8] }, anchor: { P: [0, -1, 0] } },
+    geriTep:  { right_arm: { R: [-70, 0, -20] }, left_arm: { R: [-70, 0, 20] }, body: { R: [-18, 0, 0] }, head: { R: [-14, 0, 0] } },
+    ultiYuk:  { right_arm: { R: [0, 0, -120] }, left_arm: { R: [0, 0, 120] }, head: { R: [-35, 0, 0] }, body: { R: [-6, 0, 0] },
+                right_leg: { R: [8, 0, 10] }, left_leg: { R: [8, 0, -10] }, anchor: { P: [0, 5, 0] } },
+    ulti:     { right_arm: { R: [-20, 0, -105] }, left_arm: { R: [-20, 0, 105] }, head: { R: [-20, 0, 0] }, body: { R: [-4, 0, 0] },
+                right_leg: { R: [14, 0, 8] }, left_leg: { R: [4, 0, -8] }, anchor: { P: [0, 4, 0] } },
+    ultiDus:  { right_arm: { R: [-60, 0, -30] }, left_arm: { R: [-60, 0, 30] }, body: { R: [30, 0, 0] }, head: { R: [-20, 0, 0] },
+                right_leg: { R: [-40, 0, 0] }, left_leg: { R: [-40, 0, 0] }, anchor: { P: [0, -3, 0] } },
+    ucus:     { right_arm: { R: [22, 0, -14] }, left_arm: { R: [22, 0, 14] }, body: { R: [18, 0, 0] }, head: { R: [-16, 0, 0] },
+                right_leg: { R: [16, 0, 4] }, left_leg: { R: [24, 0, -4] } },
+    hizlan:   { right_arm: { R: [40, 0, -8] }, left_arm: { R: [40, 0, 8] }, body: { R: [30, 0, 0] }, head: { R: [-28, 0, 0] },
+                right_leg: { R: [24, 0, 2] }, left_leg: { R: [24, 0, -2] } }
+};
+
+// Tek seferlik animasyonlar: [baslangic tick'i, poz adi ("" = normal durus), gecis suresi, egri]
+var ANIM = {
+    giris:     [[2, "giris1", 8, 11], [14, "giris2", 10, 21], [26, "", 8, 21]],
+    blink:     [[0, "cokme", 3, 5], [4, "blinkCik", 3, 8], [10, "", 7, 21]],
+    shock:     [[0, "kurma", 4, 5], [4, "itme", 2, 8], [16, "", 8, 21]],
+    blast_bit: [[0, "atis", 2, 8], [6, "geriTep", 4, 11], [14, "", 8, 21]],
+    kalkan:    [[0, "kalkanAc", 4, 11]],
+    bot:       [[0, "cagir1", 5, 5], [7, "cagir2", 3, 8], [18, "", 8, 21]],
+    botGeri:   [[0, "geriCagir", 4, 11], [12, "", 8, 21]],
+    tk:        [[0, "hazir", 3, 5]],
+    tk_bit:    [[0, "savurma", 3, 5], [4, "firlat", 2, 8], [14, "", 8, 21]],
+    portal:    [[0, "portal1", 4, 5], [5, "portal2", 5, 11], [18, "", 8, 21]],
+    bolt:      [[0, "gokCagir", 4, 5], [6, "isaret", 2, 8], [16, "", 8, 21]],
+    lanet:     [[0, "pence", 4, 5], [8, "lanet", 6, 14], [22, "", 8, 21]],
+    isin:      [[0, "sarj", 6, 5]],
+    isin_bit:  [[0, "geriTep", 3, 11], [10, "", 8, 21]],
+    ulti:      [[0, "cokme", 4, 5], [5, "ultiYuk", 10, 11]],
+    ulti_bit:  [[0, "ultiDus", 4, 8], [10, "hazir", 6, 21], [20, "", 8, 21]],
+    ucus:      [[0, "cokme", 2, 5], [3, "ucus", 6, 11]],
+    ucus_bit:  [[0, "hazir", 6, 17], [10, "", 8, 21]]
+};
+
+// Surekli durumlar (ust siradaki baskindir) ve tuttuklari poz
+function animDurus(r)
+{
+    if (r.ulti) return "ulti";
+    if (r.isin) return "isin";
+    if (r.blast) return "blast";
+    if (r.tk) return "tk";
+    if (r.kalkan) return "kalkan";
+    if (r.ucus) return r.ucusKademe > 0 ? "hizlan" : "ucus";
+
+    return "";
+}
+
+var DURUS_POZ = { ulti: "ulti", isin: "isin", blast: "sarj", tk: "tk", kalkan: "kalkan", ucus: "ucus", hizlan: "hizlan" };
+
+var ANIM_PARCA = null;      // DOOM_MORPH'un poz oncesi / sonrasi parcalari ve temel P'ler
+
+function animHazirla()
+{
+    if (ANIM_PARCA !== null) return ANIM_PARCA;
+
+    ANIM_PARCA = false;
+
+    try
+    {
+        var s = String(DOOM_MORPH);
+        var a = s.indexOf("CustomPose:{");
+        var b = a < 0 ? -1 : s.indexOf("Poses:{", a);
+
+        if (b < 0) return ANIM_PARCA;
+
+        // Poses:{...} kapanisini parantez sayarak bul
+        var bas = b + 6, derin = 0, son = -1;
+
+        for (var i = bas; i < s.length; i++)
+        {
+            var ch = s.charAt(i);
+
+            if (ch === "{") derin++;
+            else if (ch === "}") { derin--; if (derin === 0) { son = i; break; } }
+        }
+
+        if (son < 0) return ANIM_PARCA;
+
+        // Temel kemikler: ad -> ic metin (P, C ... aynen kalir)
+        var ic = s.substring(bas + 1, son), kemik = {}, sira = [], j = 0;
+
+        while (j < ic.length)
+        {
+            var k = ic.indexOf(":{", j);
+
+            if (k < 0) break;
+
+            var ad = ic.substring(j, k).replace(/^,/, "");
+            var d = 0, e = -1;
+
+            for (var m = k + 1; m < ic.length; m++)
+            {
+                if (ic.charAt(m) === "{") d++;
+                else if (ic.charAt(m) === "}") { d--; if (d === 0) { e = m; break; } }
+            }
+
+            if (e < 0) break;
+
+            kemik[ad] = ic.substring(k + 2, e);
+            sira.push(ad);
+            j = e + 1;
+        }
+
+        var on = s.substring(0, b), arka = s.substring(son + 1);
+        var anim = /,?Animation:\{[^}]*\}/;
+
+        if (!anim.test(on) && !anim.test(arka)) return ANIM_PARCA;
+
+        ANIM_PARCA = { on: on, arka: arka, kemik: kemik, sira: sira, anim: anim };
+    }
+    catch (err) { hataYaz("animHazirla", err); ANIM_PARCA = false; }
+
+    return ANIM_PARCA;
+}
+
+function sayiP(v) { var n = Math.round(Number(v) * 1000) / 1000; return (n === Math.floor(n) ? n + ".0" : String(n)) + "f"; }
+
+function listeYaz(a) { return "[" + sayiP(a[0]) + "," + sayiP(a[1]) + "," + sayiP(a[2]) + "]"; }
+
+// Temel "P:[x,y,z]" degerini okur
+function temelP(metin)
+{
+    var m = /P:\[([-0-9.]+)f?,([-0-9.]+)f?,([-0-9.]+)f?\]/.exec(metin || "");
+
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+}
+
+// Pozu morph NBT metnine cevirir (pozAd "" = morph'un kendi durusu)
+function pozNbt(pozAd, gecis, egri)
+{
+    var pr = animHazirla();
+
+    if (!pr) return null;
+
+    var poz = POZ[pozAd] || {}, parca = [];
+
+    for (var i = 0; i < pr.sira.length; i++)
+    {
+        var ad = pr.sira[i], esas = pr.kemik[ad], ek = poz[ad];
+
+        if (!ek) { parca.push(ad + ":{" + esas + "}"); continue; }
+
+        // Kemigin P disindaki alanlari (C, G, S ...) korunur; P ve R pozdan gelir
+        var digeri = esas.replace(/,?P:\[[^\]]*\]/, "").replace(/,?R:\[[^\]]*\]/, "").replace(/^,/, "");
+        var p0 = temelP(esas), dp = ek.P || [0, 0, 0];
+        var alan = ["P:" + listeYaz([p0[0] + dp[0], p0[1] + dp[1], p0[2] + dp[2]])];
+
+        if (ek.R) alan.push("R:" + listeYaz(ek.R));
+        if (digeri) alan.push(digeri);
+
+        parca.push(ad + ":{" + alan.join(",") + "}");
+    }
+
+    var on = pr.on.replace(pr.anim, ""), arka = pr.arka.replace(pr.anim, "");
+    var anim = "Animation:{Interp:" + (egri || 21) + ",Animates:1b,Duration:" + Math.max(1, gecis || 6) + "}";
+    var metin = on + "Poses:{" + parca.join(",") + "}" + arka;
+
+    // Animation alani kok morph'ta en basa yazilir (morph "{" ile baslar)
+    metin = metin.replace(/^\{,/, "{");
+
+    return "{" + anim + (metin === "{}" ? "" : ",") + metin.substring(1);
+}
+
+// Pozu uygular; Doom morph'u giyili degilse hicbir sey yapmaz
+function pozUygula(p, r, pozAd, gecis, egri)
+{
+    if (!CFG.morphAnim || !CFG.morphGiy || !DOOM_MORPH) return false;
+
+    try
+    {
+        if (sayi(p.getStates().getNumber("doom_morph"), 0) !== 1) return false;
+
+        var nbt = pozNbt(pozAd, gecis, egri);
+
+        if (!nbt) return false;
+
+        var m = mappet.createMorph(nbt);
+
+        if (!m) return false;
+
+        p.setMorph(m);
+        r.pozAd = pozAd;
+
+        return true;
+    }
+    catch (err) { hataYaz("pozUygula", err); return false; }
+}
+
+// Tek seferlik animasyonu baslatir (ayni anda bir tane; yenisi eskisini keser)
+function animOynat(p, r, ad)
+{
+    if (!CFG.morphAnim || !ANIM[ad]) return;
+
+    r.anim = { ad: ad, t0: r.t, i: 0 };
+}
+
+// Her tick: kareleri sirayla uygular; animasyon yoksa surekli duruma gore pozu tutar
+function animAdim(c, p, r, w)
+{
+    if (!CFG.morphAnim) return;
+
+    var durus = animDurus(r);
+
+    if (durus !== r.animDurus)
+    {
+        var eski = r.animDurus;
+
+        r.animDurus = durus;
+
+        var bas = durus === "hizlan" ? "ucus" : durus, bit = (eski === "hizlan" ? "ucus" : eski) + "_bit";
+
+        // Bos durustan bir duruma geciste baslangic, durum bitince "_bit" animasyonu; durumdan duruma dogrudan gecilir
+        if (bas && !eski && ANIM[bas]) animOynat(p, r, bas);
+        else if (!durus && eski && ANIM[bit]) animOynat(p, r, bit);
+    }
+
+    var hedef = durus ? DURUS_POZ[durus] : "";
+
+    if (r.anim)
+    {
+        var kare = ANIM[r.anim.ad];
+
+        while (r.anim && r.anim.i < kare.length && r.t - r.anim.t0 >= kare[r.anim.i][0])
+        {
+            var k = kare[r.anim.i];
+
+            // Son kare "normal durus" ise ve bir surekli durum varsa onun pozuna don
+            var poz = (k[1] === "" && hedef) ? hedef : k[1];
+
+            pozUygula(p, r, poz, k[2], k[3]);
+            r.anim.i++;
+        }
+
+        if (r.anim.i >= kare.length)
+        {
+            var sonKare = kare[kare.length - 1];
+
+            // Son karenin gecisi bitince animasyon biter
+            if (r.t - r.anim.t0 >= sonKare[0] + sonKare[2]) r.anim = null;
+        }
+
+        return;
+    }
+
+    if (r.pozAd !== hedef && r.t % 2 === 0) pozUygula(p, r, hedef, 6, 21);
+}
+
+// Yetenek kullanimi bir sey degistirdiyse (bekleme basladi ya da acilip kapandi) animasyonunu oynatir
+function animYetenek(p, r, id, cdOnce, aktifOnce)
+{
+    if (!CFG.morphAnim) return;
+
+    var cd = r.cd[id], aktif = yetAktif(r, id);
+
+    if (cd === cdOnce && aktif === aktifOnce) return;
+
+    // Acilip kapanan yetenekler animDurus uzerinden oynar; kapanirken "_bit" animasyonu gelir
+    if (aktif && !aktifOnce && animDurus(r)) return;
+    if (!aktif && aktifOnce) return;
+
+    if (ANIM[id]) animOynat(p, r, id);
+}
+
+// ============================================================================
+//  YETENEK CUBUGU  (tussuz kullanim: hotbar = yetenek menusu, tekerlek = secim)
+// ============================================================================
+// Mod acilinca hotbar'daki esyalar yedeklenir (oyuncu verisine, state doom_hotbar) ve 9 yuvaya yetenek
+// ikonlu esyalar konur. Orta yuva (5. yuva) secili yetenektir; fare tekerlegi ya da 1-9 tuslari cubugu
+// dondurur, secili yetenek hep ortada kalir. 12 yetenek: Ucus + 11 guc.
+//   sag tik             secili yetenegi kullanir
+//   SHIFT + sag tik     Ucus: hiz kademesi, Doombot: geri cagir, Telekinezi: firlat, digerleri: secim menusu
+//   Q (esyayi at)       secim menusu (esya dusmez)
+// Esya sayisi kalan bekleme suresidir (saniye); 1 = hazir. Mod kapaninca yedek geri konur, yetenek esyalari silinir.
+// Modu tussuz acmak: /mp script exec @p doom esya  ->  "Doom Cekirdegi" (sag tik: mod ac / kapa, SHIFT: panel).
+var CUBUK = ["ucus", "blink", "shock", "blast", "kalkan", "bot", "tk", "portal", "bolt", "lanet", "isin", "ulti"];
+var CUBUK_ORTA = 4;
+var UCUS_BILGI = { id: "ucus", fn: "ucus", harf: "", ad: "Ucus", kisa: "Ucus", tur: "T", bedel: 3, bekleme: 0, acKapa: true,
+    bilgi: "Ucmayi acar / kapar, ucarken Tech harcar. SHIFT + sag tik: hiz kademesi (1, 2, 3)." };
+
+function cubukBilgi(id) { return id === "ucus" ? UCUS_BILGI : yetBul(id); }
+
+function cubukSira(i) { return ((i % CUBUK.length) + CUBUK.length) % CUBUK.length; }
+
+function snbtYazi(s) { return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'; }
+
+function tetikNbt(fn, veri)
+{
+    var ic = veri ? ",CustomData:" + snbtYazi(veri) : "";
+
+    return '{Blocks:[{Type:"script",Script:' + snbtYazi(CFG.scriptAdi || "doom") + ",Function:" + snbtYazi(fn) + ic + ",Frequency:1}]}";
+}
+
+function ikonMorph(dosya)
+{
+    return '{Name:"blockbuster.image",Texture:' + snbtYazi(doku(dosya)) + ',Shaded:0b,Lighting:0b,Pose:{S:[0.6f,0.6f,0.6f]}}';
+}
+
+// Yetenek esyasi (mappet:custom_item, ikon = doku kutuphanesindeki resim)
+function yetEsyaNbt(id, adet, kalanTick)
+{
+    var y = cubukBilgi(id);
+    var veri = "{yet:" + snbtYazi(id) + "}";
+    var ad = turRenk(y.tur) + "\u00a7l" + y.ad + (kalanTick > 0 ? " \u00a7c" + sureYaz(kalanTick) : "");
+    var lore = [turRenk(y.tur) + y.bedel + " " + turAdi(y.tur) + (y.bekleme ? " \u00a78| \u00a77bekleme " + sureYaz(y.bekleme) : "")];
+    var satir = sar(y.bilgi, 180);
+
+    for (var i = 0; i < satir.length && i < 3; i++) lore.push("\u00a77" + satir[i]);
+
+    lore.push("\u00a78Sag tik: kullan  |  Q: secim menusu");
+
+    if (id === "ucus" || id === "bot" || id === "tk") lore.push("\u00a78SHIFT + sag tik: " + (id === "ucus" ? "hiz kademesi" : (id === "bot" ? "botlari geri cagir" : "firlat")));
+    else lore.push("\u00a78SHIFT + sag tik: secim menusu");
+
+    var l = [];
+
+    for (var j = 0; j < lore.length; j++) l.push(snbtYazi(lore[j]));
+
+    var tetik = tetikNbt("cubukKullan", veri), at = tetikNbt("cubukAt", veri), m = ikonMorph("ikon_" + id + ".png");
+
+    return '{id:"mappet:custom_item",Count:' + sinirla(adet, 1, 64) + 'b,Damage:0s,tag:{DoomYetenek:' + snbtYazi(id) +
+        ",HideFlags:63,display:{Name:" + snbtYazi(ad) + ",Lore:[" + l.join(",") + "]}" +
+        ",ScriptedItem:{DisplayMorph:" + m + ",InventoryMorph:" + m + ",UseInventoryMorph:1b" +
+        ",InteractWithAir:" + tetik + ",InteractWithBlock:" + tetik + ",InteractWithEntity:" + tetik + ",Toss:" + at + "}}}";
+}
+
+// Esya doom yetenek esyasiysa id'sini, degilse "" dondurur
+function esyaYet(st)
+{
+    try
+    {
+        if (!st || st.isEmpty()) return "";
+
+        var d = st.getData();
+
+        if (d && d.has("DoomYetenek")) return String(d.getString("DoomYetenek"));
+        if (d && d.has("DoomCekirdek")) return "#cekirdek";
+    }
+    catch (err) {}
+
+    return "";
+}
+
+function cubukKalan(r, id)
+{
+    if (id === "ucus") return 0;
+
+    var y = yetBul(id);
+
+    return y ? Math.max(0, kalanBekleme(r, y)) : 0;
+}
+
+// Hotbar'i yedekler (zaten yedek varsa, ornegin cokme sonrasi, eskisine dokunmaz)
+function cubukYedekle(p)
+{
+    var st = p.getStates(), inv = p.getInventory();
+    var eski = "";
+
+    try { eski = String(st.getString("doom_hotbar") || ""); } catch (e0) { eski = ""; }
+
+    if (eski) return;
+
+    var liste = [];
+
+    for (var s = 0; s < 9; s++)
+    {
+        var x = inv.getStack(s), metin = "";
+
+        if (x && !x.isEmpty() && !esyaYet(x)) metin = String(x.serialize().stringify());
+
+        liste.push(metin);
+    }
+
+    var idx = 0;
+
+    try { idx = Number(p.getHotbarIndex()); } catch (e1) { idx = 0; }
+
+    st.setString("doom_hotbar", JSON.stringify({ e: liste, i: idx }));
+
+    for (var k = 0; k < 9; k++) inv.removeStack(k);
+}
+
+// Envanterdeki tum yetenek esyalarini siler (hotbar, ana envanter, sol el)
+function cubukTemizle(p)
+{
+    var inv = p.getInventory();
+    var n = 41;
+
+    try { n = Math.min(41, inv.size()); } catch (err) { n = 41; }
+
+    for (var s = 0; s < n; s++)
+    {
+        var x = inv.getStack(s), id = esyaYet(x);
+
+        if (id && id !== "#cekirdek") inv.removeStack(s);
+    }
+}
+
+// Yedegi geri koyar; yuva doluysa esya envantere verilir (yer yoksa ayaga duser)
+function cubukGeriYukle(p)
+{
+    var st = p.getStates(), inv = p.getInventory(), ham = "";
+
+    try { ham = String(st.getString("doom_hotbar") || ""); } catch (e0) { ham = ""; }
+
+    cubukTemizle(p);
+
+    if (!ham) return false;
+
+    var yedek = null;
+
+    try { yedek = JSON.parse(ham); } catch (e1) { yedek = null; }
+
+    if (yedek && yedek.e)
+    {
+        for (var s = 0; s < 9 && s < yedek.e.length; s++)
+        {
+            if (!yedek.e[s]) continue;
+
+            var x = null;
+
+            try { x = mappet.createItemNBT(yedek.e[s]); } catch (e2) { x = null; }
+
+            if (!x || x.isEmpty()) continue;
+
+            var simdiki = inv.getStack(s);
+
+            if (!simdiki || simdiki.isEmpty()) inv.setStack(s, x);
+            else p.giveItem(x, false, true);
+        }
+
+        try { p.setHotbarIndex(sinirla(sayi(yedek.i, 0), 0, 8)); } catch (e3) {}
+    }
+
+    st.setString("doom_hotbar", "");
+
+    return true;
+}
+
+// Cubugu (yeniden) dizer: yalnizca degisen yuvalar gonderilir
+function cubukKur(p, r, zorla)
+{
+    var inv = p.getInventory();
+
+    if (!r.cubukImza || zorla) r.cubukImza = [];
+
+    for (var s = 0; s < 9; s++)
+    {
+        var id = CUBUK[cubukSira(r.cubukSec + s - CUBUK_ORTA)];
+        var kalan = cubukKalan(r, id);
+        var adet = kalan > 0 ? Math.ceil(kalan / 20) : 1;
+        var imza = id + ":" + adet + ":" + (s === CUBUK_ORTA ? 1 : 0);
+
+        if (r.cubukImza[s] === imza) continue;
+
+        var x = inv.getStack(s);
+
+        // Oyuncu yuvaya kendi esyasini koyduysa kaybolmasin: envantere geri ver
+        if (x && !x.isEmpty() && !esyaYet(x)) p.giveItem(x.copy(), false, true);
+
+        inv.setStack(s, mappet.createItemNBT(yetEsyaNbt(id, adet, kalan)));
+        r.cubukImza[s] = imza;
+    }
+}
+
+// Cubuk butunlugu: yetenek esyasi yerinden oynadiysa (envantere tasindi, birakildi) duzeltir
+function cubukDenetle(p, r)
+{
+    var inv = p.getInventory(), bozuk = false;
+
+    for (var s = 0; s < 9; s++)
+    {
+        var beklenen = CUBUK[cubukSira(r.cubukSec + s - CUBUK_ORTA)];
+
+        if (esyaYet(inv.getStack(s)) !== beklenen) { bozuk = true; break; }
+    }
+
+    for (var k = 9; k < 41; k++)
+    {
+        var x = null;
+
+        try { x = inv.getStack(k); } catch (err) { break; }
+
+        var id = esyaYet(x);
+
+        if (id && id !== "#cekirdek") inv.removeStack(k);
+    }
+
+    if (bozuk) cubukKur(p, r, true);
+}
+
+// Yere dusmus yetenek esyalarini siler (olum, Q)
+function cubukSupur(w, q, yaricap)
+{
+    var L = null;
+
+    try { L = w.getEntities(q.x - yaricap, q.y - yaricap, q.z - yaricap, q.x + yaricap, q.y + yaricap, q.z + yaricap); }
+    catch (err) { return; }
+
+    for (var i = 0; i < L.size(); i++)
+    {
+        var e = L.get(i);
+
+        try
+        {
+            if (!e.isItem()) continue;
+
+            var id = esyaYet(e.getItem());
+
+            if (id && id !== "#cekirdek") e.remove();
+        }
+        catch (e2) {}
+    }
+}
+
+function cubukAc(p, r)
+{
+    if (!CFG.cubuk) return;
+
+    r.cubukAcik = true;
+    r.cubukImza = [];
+
+    if (typeof r.cubukSec !== "number") r.cubukSec = 0;
+
+    try
+    {
+        cubukYedekle(p);
+        p.setHotbarIndex(CUBUK_ORTA);
+        cubukKur(p, r, true);
+    }
+    catch (err) { hataYaz("cubukAc", err); }
+
+    secimHudAc(p, r);
+}
+
+function cubukKapat(p, r)
+{
+    if (r) { r.cubukAcik = false; r.cubukImza = []; }
+
+    try { cubukGeriYukle(p); } catch (err) { hataYaz("cubukKapat", err); }
+
+    secimHudKapat(p, r);
+}
+
+// Her tick: tekerlek / 1-9 ile secim, saniyede bir bekleme sayilari, yarim saniyede bir denetim
+function cubukAdim(c, p, r, w)
+{
+    if (!CFG.cubuk || !r.cubukAcik) return;
+
+    // Telekinezi acikken tekerlek tutulan nesnenin mesafesini ayarlar (tkAdim)
+    if (!r.tk)
+    {
+        var idx = CUBUK_ORTA;
+
+        try { idx = Number(p.getHotbarIndex()); } catch (err) { idx = CUBUK_ORTA; }
+
+        if (idx !== CUBUK_ORTA && idx >= 0 && idx < 9)
+        {
+            r.cubukSec = cubukSira(r.cubukSec + idx - CUBUK_ORTA);
+
+            try { p.setHotbarIndex(CUBUK_ORTA); } catch (e2) {}
+
+            cubukKur(p, r, false);
+            ses(w, "ui.button.click", konum(p), 0.25, 1.8);
+            secimHudGuncelle(p, r, true);
+        }
+    }
+
+    if (r.t % 20 === 0) cubukKur(p, r, false);
+    if (r.t % 10 === 3) cubukDenetle(p, r);
+    if (r.t % 5 === 0) secimHudGuncelle(p, r, false);
+}
+
+// Olumde dusen yetenek esyalarini birkac saniye boyunca toplar (oyuncu oluyken de calisir)
+function cubukSupurAdim(c, p, r, w)
+{
+    if (r.cubukSupur <= 0) return;
+
+    r.cubukSupur--;
+
+    if (r.cubukSupur % 5 === 0) cubukSupur(w, r.oluYer || konum(p), 10);
+}
+
+// --- Secim HUD'u (hotbar'in ustunde: onceki / SECILI / sonraki, bedel ve durum) ---
+function secimMetin(p, r)
+{
+    var on = cubukBilgi(CUBUK[cubukSira(r.cubukSec - 1)]), y = cubukBilgi(CUBUK[r.cubukSec]), son = cubukBilgi(CUBUK[cubukSira(r.cubukSec + 1)]);
+    var kalan = cubukKalan(r, y.id), durum;
+
+    if (y.id === "ucus") durum = r.ucus ? "\u00a7aacik \u00a77hiz " + (r.ucusKademe + 1) + "/3" : "\u00a77kapali";
+    else if (yetAktif(r, y.id) && (y.acKapa || y.surekli)) durum = "\u00a7aaktif";
+    else if (kalan > 0) durum = "\u00a7c" + sureYaz(kalan);
+    else durum = yeter(r, y.tur, y.bedel) ? "\u00a7ahazir" : "\u00a7cenerji yetersiz";
+
+    return "\u00a78" + on.kisa + "   " + turRenk(y.tur) + "\u00a7l" + y.ad + "\u00a7r   \u00a78" + son.kisa + "\n" +
+        turRenk(y.tur) + y.bedel + " " + turAdi(y.tur) + "  \u00a78|  " + durum;
+}
+
+function secimHudAc(p, r)
+{
+    r.secimAcik = false;
+    r.secimSon = "";
+
+    if (!CFG.cubuk || !CFG.secimSahne || !hudIstek(p)) return;
+
+    try { r.secimAcik = p.setupHUD(CFG.secimSahne) !== false; } catch (err) { r.secimAcik = false; }
+
+    secimHudGuncelle(p, r, true);
+}
+
+function secimHudKapat(p, r)
+{
+    if (r && r.secimAcik)
+    {
+        try { p.closeHUD(CFG.secimSahne); } catch (err) {}
+    }
+
+    if (r) { r.secimAcik = false; r.secimSon = ""; }
+}
+
+function secimHudGuncelle(p, r, zorla)
+{
+    if (!r.secimAcik) return;
+
+    var metin = secimMetin(p, r);
+
+    if (!zorla && metin === r.secimSon) return;
+
+    r.secimSon = metin;
+
+    var snbt = '{Name:"label",Label:' + snbtYazi(metin) + ',Max:220,AnchorX:0.5f,AnchorY:0.0f,Color:16777215,Shadow:1b,ShadowX:1.0f,' +
+        'ShadowY:1.0f,ShadowColor:0,Lighting:0b,Background:-1341645806,Offset:3.0f}';
+
+    try { p.changeHUDMorph(CFG.secimSahne, 0, mappet.createCompound(snbt)); } catch (err) { r.secimAcik = false; }
+}
+
+// --- Esyalarin tetikleyicileri ---
+// Sag tik (havaya, bloga ya da varliga)
+function cubukKullan(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var r = hazirla(c, p, true);
+
+    if (!r || !r.cubukAcik) return;
+
+    // Ayni tikte blok + hava olaylari ikisi birden gelirse tek sayilir
+    if (r.cubukSon === r.t) return;
+
+    r.cubukSon = r.t;
+
+    var id = "";
+
+    try { id = String(c.getValue("yet") || ""); } catch (err) { id = ""; }
+
+    if (!id) id = CUBUK[r.cubukSec];
+
+    // Elde tutulan hep ortadaki esyadir; baska yuvadan geldiyse once onu sec
+    if (id !== CUBUK[r.cubukSec])
+    {
+        var i = CUBUK.indexOf(id);
+
+        if (i >= 0) { r.cubukSec = i; cubukKur(p, r, false); }
+    }
+
+    try
+    {
+        var shift = shiftBasili(p);
+
+        if (id === "ucus")
+        {
+            if (shift) { if (r.ucus) hizTus(p, r); else ucusTus(p, r); }
+            else ucusTus(p, r);
+        }
+        else if (shift && id === "bot") { botGeriCagir(p, r); animOynat(p, r, "botGeri"); }
+        else if (shift && id === "tk" && r.tk) { tkBirak(p, r, p.getWorld(), true); bekle(r, yetBul("tk")); }
+        else if (shift) panelAc(c, p);
+        else kullan(c, p, yetBul(id), true);
+    }
+    catch (e2) { hataYaz("cubukKullan", e2); }
+
+    cubukKur(p, r, false);
+    secimHudGuncelle(p, r, true);
+}
+
+// Q ile atilan yetenek esyasi: yere dusmez, secim menusu acilir
+function cubukAt(c)
+{
+    var p = c.getSubject();
+
+    try { var ei = c.getValue("entityItem"); if (ei) ei.remove(); } catch (err) {}
+
+    if (!p || !p.isPlayer()) return;
+
+    var r = rtAl(p);
+
+    r.cubukImza = [];
+
+    try { cubukKur(p, r, true); } catch (e1) {}
+
+    try { panelAc(c, p); } catch (e2) { hataYaz("cubukAt", e2); }
+}
+
+// --- Doom Cekirdegi: tus olmadan mod ac / kapa ---
+function cekirdekNbt()
+{
+    var m = ikonMorph("amblem.png");
+    var t = tetikNbt("cekirdekEsya", "");
+
+    return '{id:"mappet:custom_item",Count:1b,Damage:0s,tag:{DoomCekirdek:1b,HideFlags:63,display:{Name:' +
+        snbtYazi("\u00a72\u00a7lDoom Cekirdegi") + ",Lore:[" + snbtYazi("\u00a77Sag tik: Doom modunu ac / kapa") + "," +
+        snbtYazi("\u00a77SHIFT + sag tik: ayar paneli") + "]},ScriptedItem:{DisplayMorph:" + m + ",InventoryMorph:" + m +
+        ",UseInventoryMorph:1b,InteractWithAir:" + t + ",InteractWithBlock:" + t + "}}}";
+}
+
+// /mp script exec @p doom esya  ->  oyuncuya Doom Cekirdegi verir
+function esya(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (!yetkili(p))
+    {
+        p.send(CFG.onek + "\u00a7cBu gucu kullanma yetkin yok.");
+
+        return;
+    }
+
+    try
+    {
+        p.giveItem(mappet.createItemNBT(cekirdekNbt()), true, true);
+        p.send(CFG.onek + "Doom Cekirdegi verildi: sag tik ile modu ac.");
+    }
+    catch (err) { hataYaz("esya", err); }
+}
+
+function cekirdekEsya(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var r = rtAl(p);
+
+    if (r.cekirdekSon && Date.now() - r.cekirdekSon < 250) return;
+
+    r.cekirdekSon = Date.now();
+
+    if (!yetkili(p))
+    {
+        p.send(CFG.onek + "\u00a7cBu gucu kullanma yetkin yok.");
+
+        return;
+    }
+
+    try
+    {
+        if (shiftBasili(p)) panelAc(c, p);
+        else modDegistir(c, p);
+    }
+    catch (err) { hataYaz("cekirdekEsya", err); }
 }
 
 // ============================================================================
@@ -1881,7 +3109,10 @@ function modDegistir(c, p)
         return false;
     }
 
-    baslat(c, p);
+    var r2 = baslat(c, p);
+
+    try { FX.kalan = CFG.fxButce; fxModAc(p, r2, w); } catch (e1) { hataYaz("fx", e1); }
+
     cember(w, RENK.yesil, nokta(q.x, q.y - 0.8, q.z), YATAY_U, YATAY_V, 1.4, 24, 0);
     kure(w, RENK.turkuaz, q, 1.2, 20);
     efekt(w, "mod_ac", q);
@@ -1916,8 +3147,12 @@ function kullan(c, p, y, asagi)
 
     if (!r) return;
 
+    var cdOnce = r.cd[y.id], aktifOnce = yetAktif(r, y.id);
+
     try { YF[y.id](c, p, r, y, asagi); }
     catch (err) { hataYaz(y.id, err); }
+
+    try { animYetenek(p, r, y.id, cdOnce, aktifOnce); } catch (e2) { hataYaz("animYetenek", e2); }
 }
 
 function ozel(c, p, ne)
@@ -2050,7 +3285,7 @@ function botGeri(c)
 
     if (!r) return;
 
-    try { botGeriCagir(p, r); } catch (err) { hataYaz("botGeri", err); }
+    try { botGeriCagir(p, r); animOynat(p, r, "botGeri"); } catch (err) { hataYaz("botGeri", err); }
 }
 
 // player_login / player_respawn: kalan ucus iznini geri alir; mod aciksa donguyu ve HUD'i geri getirir
@@ -2070,6 +3305,9 @@ function giris(c)
             tusBypass(p, false);
             morphCikar(p);
 
+            // Mod acikken sunucu kapandiysa yedekte kalan hotbar geri gelir
+            try { cubukGeriYukle(p); } catch (e1) { hataYaz("giris", e1); }
+
             return;
         }
 
@@ -2080,6 +3318,7 @@ function giris(c)
         {
             tusBypass(p, true);
             hudAc(p, r);
+            secimHudAc(p, r);
         }
     }
     catch (err) { hataYaz("giris", err); }
@@ -2704,6 +3943,7 @@ function ucusAdim(c, p, r, w)
 
     var k = r.ucusKademe;
 
+    if (r.t % 3 === 0) fxUcus(p, r, w);
     r.tech = Math.max(0, r.tech - CFG.ucusBedel[k] / 20);
     r.sonT = r.t;
 
@@ -2799,6 +4039,7 @@ function yBlink(c, p, r, y, asagi)
 
     var yeni = nokta(hedef.x, hedef.y + 0.9, hedef.z);
 
+    fxBlink(p, r, w, eski, yeni);
     kure(w, RENK.acik, yeni, 0.8, 14);
     par(w, "portal", yeni.x, yeni.y, yeni.z, 30, 0.3, 0.6, 0.3, 0.4);
     efekt(w, "blink", yeni, 1.0, 1.15);
@@ -2827,8 +4068,10 @@ function yShock(c, p, r, y, asagi)
         var g = gozKonum(p), l = bakis(p);
         var bt = blokIz(w, g, l, 24);
 
-        simsek(w, el, bt ? bt.nokta : nokta(g.x + l.x * 24, g.y + l.y * 24, g.z + l.z * 24), RENK.mavi);
+        var bos = bt ? bt.nokta : nokta(g.x + l.x * 24, g.y + l.y * 24, g.z + l.z * 24);
 
+        simsek(w, el, bos, RENK.mavi);
+        fxSok(w, el, bos, true);
         return;
     }
 
@@ -2840,6 +4083,7 @@ function yShock(c, p, r, y, asagi)
         var q = govde(hedef);
 
         simsek(w, kaynak, q, i === 0 ? RENK.mavi : RENK.turkuaz);
+        fxSok(w, kaynak, q, i === 0);
         vur(p, r, hedef, hasar);
         iksirVer(hedef, "slowness", 30, 2);
 
@@ -2893,6 +4137,7 @@ function blastAdim(c, p, r, w)
     if (r.t % 2 === 0)
     {
         kure(w, guc >= 1 ? RENK.beyaz : RENK.turkuaz, el, 0.1 + guc * 0.28, 4 + Math.round(guc * 8));
+        fxSarj(p, r, w, el, guc);
         par(w, "endRod", el.x, el.y, el.z, 1, 0.2, 0.2, 0.2, 0.01);
     }
 
@@ -2942,6 +4187,7 @@ function mermiAdim(c, p, r, w)
         for (var j = 0; j < iz.parcalar.length; j++) cizgi(w, RENK.turkuaz, iz.parcalar[j][0], iz.parcalar[j][1], 0.5, 4);
 
         kure(w, RENK.yesil, m.q, 0.2 + m.guc * 0.3, 5 + Math.round(m.guc * 6));
+        fxMermi(w, m.q, m.guc);
         par(w, "endRod", m.q.x, m.q.y, m.q.z, 1, 0.05, 0.05, 0.05, 0.01);
 
         if (iz.neden !== "menzil" || m.omur <= 0)
@@ -2970,6 +4216,7 @@ function patlat(p, r, w, q, guc)
     }
 
     patlamaFx(w, q, yr, RENK.turkuaz);
+    fxPatlama(r, w, q, yr, FXR.turkuaz);
     par(w, guc > 0.6 ? "hugeexplosion" : "largeexplode", q.x, q.y, q.z, 1, 0, 0, 0, 0);
     efekt(w, "patlama", q, 0.6 + guc * 0.4, 1.2 - guc * 0.35);
 }
@@ -3033,6 +4280,7 @@ function kalkanAdim(c, p, r, w)
         kalkanKapat(p, r);
         bekle(r, yetBul("kalkan"), CFG.kalkanKirilma);
         kure(w, RENK.beyaz, m, yr, 40);
+        fxKalkanKir(r, w, m, yr);
         par(w, "fireworksSpark", m.x, m.y, m.z, 40, 0.8, 0.8, 0.8, 0.25);
         efekt(w, "kalkan_kir", m);
         bildir(p, "\u00a7cKalkan kirildi");
@@ -3043,7 +4291,7 @@ function kalkanAdim(c, p, r, w)
     var gecen = r.t - r.kalkanT;
 
     if (gecen % 20 === 0) iksirVer(p, "resistance", 40, 3);
-
+    if (gecen % 10 === 0) fxKalkan(p, r, w, yr);
     // Gorunum: kure + sirayla cizilen uc altigen kusak
     if (gecen % 4 === 0)
     {
@@ -3066,6 +4314,7 @@ function kalkanAdim(c, p, r, w)
 
             it(L[i].e, m, CFG.kalkanItme, 0.25);
             kure(w, RENK.beyaz, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)), 0.3, 5);
+            fxKalkanVurus(r, w, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)));
         }
 
         if (L.length > 0) efekt(w, "kalkan_vurus", m, 0.6, 1.4);
@@ -3239,6 +4488,13 @@ function tkAdim(c, p, r, w)
         cizgi(w, RENK.acik, elKonum(p, 0), m, 0.9, 12);
     }
 
+    if (r.t % 6 === 0)
+    {
+        for (var f = 0; f < n && f < 6; f++) { try { fxTk(r, w, govde(tk.liste[f].e)); } catch (e5) {} }
+
+        fxCizgi(w, elKonum(p, 0), m, FXR.yesil, 0.18, 6, 1.4);
+    }
+
     if (r.t % 30 === 0 && !donguVar(r, "tk_dongu")) ses(w, "block.portal.ambient", m, 0.35, 1.8);
 }
 
@@ -3397,6 +4653,7 @@ function botUret(p, r, w, yer)
     try { npc.setRotations(0, Number(p.getYaw()), Number(p.getYaw())); } catch (e8) {}
     try { npc.getStates().setString("doom_sahip", r.id); } catch (e9) {}
 
+    fxBotCagir(r, w, yer);
     return { e: npc, id: kimlik(npc), bitis: r.t + CFG.botSure, seri: seri, atis: r.t + 20 };
 }
 
@@ -3746,8 +5003,13 @@ function portalAdim(c, p, r, w)
     if (r.t % 2 === 0)
     {
         portalCiz(w, r.portalA, r.t, cift, RENK.yesil);
-
         if (cift) portalCiz(w, r.portalB, r.t, true, RENK.turkuaz);
+
+        if (r.t % 4 === 0)
+        {
+            fxPortal(r, w, r.portalA, cift, FXR.yesil);
+            if (cift) fxPortal(r, w, r.portalB, true, FXR.turkuaz);
+        }
     }
 
     if (!cift) return;
@@ -3821,6 +5083,7 @@ function boltAdim(c, p, r, w)
         par(w, "magicCrit", iz.son.x, iz.son.y, iz.son.z, 5, 0.15, 0.15, 0.15, 0.1);
     }
 
+    fxBolt(w, bas, iz.son, iz.neden !== "menzil");
     efekt(w, "bolt", bas, 0.6, 0.9 + rnd(0, 0.3));
 }
 
@@ -3889,6 +5152,8 @@ function lanetAdim(c, p, r, w)
             cember(w, RENK.yesil, L, YATAY_U, YATAY_V, yr * 0.85, Math.round(6 + yr * 4), -a);
             yildiz(w, RENK.yesil, L, YATAY_U, YATAY_V, yr * 0.85, 5, 2, a, Math.max(2, Math.round(yr * 1.6)));
             par(w, "witchMagic", L.x, L.y + 0.3, L.z, 3, yr * 0.4, 0.2, yr * 0.4, 0);
+
+            if (gecen % 8 === 0) fxLanet(r, w, L, yr, gecen);
         }
 
         if (gecen % 10 !== 5) continue;
@@ -3903,6 +5168,7 @@ function lanetAdim(c, p, r, w)
             iksirVer(H[j].e, "weakness", 30, 0);
             vur(p, r, H[j].e, CFG.lanetHasar, true);
             par(w, "witchMagic", q.x, q.y, q.z, 4, 0.2, 0.4, 0.2, 0);
+            fxVarlik(H[j].e, fxResim("fx_lanet.png", FXR.mor, { s: 0.8, don: gecen * 9 }), 10, 0, boy(H[j].e) + 0.6, 0, false);
         }
     }
 }
@@ -4028,6 +5294,8 @@ function isinAdim(c, p, r, w)
 
         if (gecen % 2 === 0) cizgi(w, RENK.beyaz, a, b, 1.8, 24);
     }
+
+    if (gecen % 2 === 0) fxIsin(p, r, w, bas, iz.son, iz.parcalar, gecen);
 
     // Cikis noktasinda buyu cemberi
     if (gecen % 3 === 0)
@@ -4186,6 +5454,8 @@ function ultiAdim(c, p, r, w)
             par(w, "largesmoke", m.x, m.y + 1, m.z, 6, yr * 0.4, 1.2, yr * 0.4, 0.01);
         }
 
+        fxUlti(p, r, w, k, m, gecen);
+
         if (gecen === 20) ses(w, "block.anvil.land", m, 0.7, 1.6);
         if (gecen === 40) ses(w, "entity.elder_guardian.curse", m, 0.8, 0.8);
         if (gecen === 64) ses(w, "entity.enderdragon.growl", m, 0.8, 0.7);
@@ -4208,6 +5478,7 @@ function ultiAdim(c, p, r, w)
     }
 
     patlamaFx(w, m, CFG.ultiAlan, RENK.yesil);
+    fxUltiVurus(r, w, k, m);
     par(w, "hugeexplosion", m.x, m.y, m.z, 3, 1, 1, 1, 0);
     efekt(w, "ulti_vurus", m);
 
@@ -4288,7 +5559,7 @@ function panelZemin(g)
     g.rect(0, 22, W, 1, 0xff2bff88);
     g.image(doku("amblem.png"), 4, 2, 18, 18, 18, 18);
     g.text("\u00a7l" + CFG.baslik, 26, 7, 0xffffff);
-    g.text("\u00a78Karta tikla", 250, PANEL.dugmeY + 6, 0xffffff);
+    g.text("\u00a78Karta tikla: sec", 236, PANEL.dugmeY + 6, 0xffffff);
 }
 
 function panelCubuk(g, x, y, w, ad, deger, enCok, renk)
@@ -4321,9 +5592,9 @@ function panelKartlar(g, r)
 
     g.removeAll();
 
-    for (var i = 0; i < YET.length; i++)
+    for (var i = 0; i < CUBUK.length; i++)
     {
-        var y = YET[i];
+        var y = cubukBilgi(CUBUK[i]);
         var x = PANEL.kartX + (i % 2) * (PANEL.kartW + 4);
         var yy = PANEL.kartY + Math.floor(i / 2) * PANEL.kartAra;
         var w = PANEL.kartW, h = PANEL.kartH;
@@ -4364,7 +5635,7 @@ function panelDetay(g, r)
     if (!g) return;
 
     var W = PANEL.W;
-    var y = YET[sinirla(r.secili, 0, YET.length - 1)];
+    var y = cubukBilgi(CUBUK[sinirla(r.secili, 0, CUBUK.length - 1)]);
     var tip = y.surekli ? " \u00a78| \u00a7esurekli" : (y.acKapa ? " \u00a78| \u00a7eac / kapa" : "");
     var kisaTur = y.tur === "T" ? "Tech" : (y.tur === "M" ? "Magic" : "Tech + Magic");
     var satir = sar(y.bilgi, W - 70);
@@ -4393,7 +5664,9 @@ function panelAc(c, p)
     panelKartlar(panelKatman(ui, "kartlar"), r);
     panelDetay(panelKatman(ui, "detay"), r);
 
-    for (var i = 0; i < YET.length; i++)
+    if (r.cubukAcik) r.secili = r.cubukSec;
+
+    for (var i = 0; i < CUBUK.length; i++)
     {
         ui.click().id("k" + i)
             .rx(0.5, -W / 2 + PANEL.kartX + (i % 2) * (PANEL.kartW + 4))
@@ -4417,8 +5690,8 @@ function hudDegistir(p, r)
 
     try { p.getStates().setNumber("doom_hud", yeni); } catch (err) {}
 
-    if (yeni === 0) hudKapat(p, r);
-    else if (modAcik(p) && donguCanli(r)) hudAc(p, r);
+    if (yeni === 0) { hudKapat(p, r); secimHudKapat(p, r); }
+    else if (modAcik(p) && donguCanli(r)) { hudAc(p, r); if (r.cubukAcik) secimHudAc(p, r); }
 }
 
 function panelHandler(c)
@@ -4463,9 +5736,18 @@ function panelHandler(c)
         {
             var i = parseInt(son.substring(1), 10);
 
-            if (!isNaN(i) && i >= 0 && i < YET.length)
+            if (!isNaN(i) && i >= 0 && i < CUBUK.length)
             {
                 r.secili = i;
+
+                // Yetenek cubugu aciksa karta tiklamak o yetenegi ortaya alir
+                if (r.cubukAcik)
+                {
+                    r.cubukSec = i;
+                    cubukKur(p, r, false);
+                    secimHudGuncelle(p, r, true);
+                }
+
                 panelKartlar(ctx.get("kartlar"), r);
                 panelDetay(ctx.get("detay"), r);
             }

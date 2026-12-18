@@ -1,4 +1,4 @@
-﻿# doom.js — isinAdim() (satır 4004)
+﻿# doom.js — isinAdim() (satır 5270)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -30,6 +30,8 @@ function isinAdim(c, p, r, w)
 
         if (gecen % 2 === 0) cizgi(w, RENK.beyaz, a, b, 1.8, 24);
     }
+
+    if (gecen % 2 === 0) fxIsin(p, r, w, bas, iz.son, iz.parcalar, gecen);
 
     // Cikis noktasinda buyu cemberi
     if (gecen % 3 === 0)

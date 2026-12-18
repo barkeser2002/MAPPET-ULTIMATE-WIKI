@@ -1,4 +1,4 @@
-﻿# doom.js — donguDur() (satır 561)
+﻿# doom.js — donguDur() (satır 578)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

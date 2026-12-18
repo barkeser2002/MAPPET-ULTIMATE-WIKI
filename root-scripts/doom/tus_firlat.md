@@ -1,4 +1,4 @@
-﻿# doom.js — tus_firlat() (satır 1829)
+﻿# doom.js — tus_firlat() (satır 3057)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

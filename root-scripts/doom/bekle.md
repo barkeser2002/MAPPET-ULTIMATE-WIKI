@@ -1,4 +1,4 @@
-﻿# doom.js — bekle() (satır 782)
+﻿# doom.js — bekle() (satır 802)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

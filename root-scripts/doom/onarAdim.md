@@ -1,4 +1,4 @@
-﻿# doom.js — onarAdim() (satır 3986)
+﻿# doom.js — onarAdim() (satır 5252)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

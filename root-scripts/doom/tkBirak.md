@@ -1,4 +1,4 @@
-﻿# doom.js — tkBirak() (satır 3245)
+﻿# doom.js — tkBirak() (satır 4501)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

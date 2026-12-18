@@ -1,4 +1,4 @@
-﻿# doom.js — otoTus() (satır 1701)
+﻿# doom.js — otoTus() (satır 2929)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

@@ -1,4 +1,4 @@
-﻿# doom.js — vur() (satır 2182)
+﻿# doom.js — vur() (satır 3421)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

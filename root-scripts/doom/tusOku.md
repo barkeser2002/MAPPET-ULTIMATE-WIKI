@@ -1,4 +1,4 @@
-﻿# doom.js — tusOku() (satır 1472)
+﻿# doom.js — tusOku() (satır 2700)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

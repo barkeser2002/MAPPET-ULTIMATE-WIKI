@@ -1,4 +1,4 @@
-﻿# doom.js — panelHandler() (satır 4424)
+﻿# doom.js — panelHandler() (satır 5697)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -45,9 +45,18 @@ function panelHandler(c)
         {
             var i = parseInt(son.substring(1), 10);
 
-            if (!isNaN(i) && i >= 0 && i < YET.length)
+            if (!isNaN(i) && i >= 0 && i < CUBUK.length)
             {
                 r.secili = i;
+
+                // Yetenek cubugu aciksa karta tiklamak o yetenegi ortaya alir
+                if (r.cubukAcik)
+                {
+                    r.cubukSec = i;
+                    cubukKur(p, r, false);
+                    secimHudGuncelle(p, r, true);
+                }
+
                 panelKartlar(ctx.get("kartlar"), r);
                 panelDetay(ctx.get("detay"), r);
             }

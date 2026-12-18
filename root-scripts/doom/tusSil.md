@@ -1,4 +1,4 @@
-﻿# doom.js — tusSil() (satır 1743)
+﻿# doom.js — tusSil() (satır 2971)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

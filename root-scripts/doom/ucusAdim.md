@@ -1,4 +1,4 @@
-﻿# doom.js — ucusAdim() (satır 2692)
+﻿# doom.js — ucusAdim() (satır 3931)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -18,6 +18,7 @@ function ucusAdim(c, p, r, w)
 
     var k = r.ucusKademe;
 
+    if (r.t % 3 === 0) fxUcus(p, r, w);
     r.tech = Math.max(0, r.tech - CFG.ucusBedel[k] / 20);
     r.sonT = r.t;
 

@@ -1,4 +1,4 @@
-﻿# doom.js — scriptKimlik() (satır 1445)
+﻿# doom.js — scriptKimlik() (satır 2673)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 

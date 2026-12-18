@@ -1,4 +1,4 @@
-﻿# doom.js — kalkanAdim() (satır 3020)
+﻿# doom.js — kalkanAdim() (satır 4267)
 
 [← doom.js](index.md) · [← Master](../../wiki.md)
 
@@ -19,6 +19,7 @@ function kalkanAdim(c, p, r, w)
         kalkanKapat(p, r);
         bekle(r, yetBul("kalkan"), CFG.kalkanKirilma);
         kure(w, RENK.beyaz, m, yr, 40);
+        fxKalkanKir(r, w, m, yr);
         par(w, "fireworksSpark", m.x, m.y, m.z, 40, 0.8, 0.8, 0.8, 0.25);
         efekt(w, "kalkan_kir", m);
         bildir(p, "\u00a7cKalkan kirildi");
@@ -29,7 +30,7 @@ function kalkanAdim(c, p, r, w)
     var gecen = r.t - r.kalkanT;
 
     if (gecen % 20 === 0) iksirVer(p, "resistance", 40, 3);
-
+    if (gecen % 10 === 0) fxKalkan(p, r, w, yr);
     // Gorunum: kure + sirayla cizilen uc altigen kusak
     if (gecen % 4 === 0)
     {
@@ -52,6 +53,7 @@ function kalkanAdim(c, p, r, w)
 
             it(L[i].e, m, CFG.kalkanItme, 0.25);
             kure(w, RENK.beyaz, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)), 0.3, 5);
+            fxKalkanVurus(r, w, nokta(ara(m.x, q.x, 0.7), ara(m.y, q.y, 0.7), ara(m.z, q.z, 0.7)));
         }
 
         if (L.length > 0) efekt(w, "kalkan_vurus", m, 0.6, 1.4);
