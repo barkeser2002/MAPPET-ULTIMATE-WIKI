@@ -18,5 +18,6 @@ Scriptlerde bu modellere doğrudan referans yok; morph/model dosyaları.
 ## Sayfalar
 
 - [OBJ parçalarına ayrı PNG](obj-doku.md): her malzemeye kendi doku, morph'ta geçersiz kılma
+- [3B modeli dünyada döndürmek](3b-donme.md): 45 derecelik 8 hazır varyant, Materials ve Scale
 
 [← Master](../wiki.md)
