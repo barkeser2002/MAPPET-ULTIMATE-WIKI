@@ -15,4 +15,8 @@ Scriptlerde bu modellere doğrudan referans yok; morph/model dosyaları.
 - `bb_models/limitless_red/model.mtl`
 - `bb_models/limitless_red/model.obj`
 
+## Sayfalar
+
+- [OBJ parçalarına ayrı PNG](obj-doku.md): her malzemeye kendi doku, morph'ta geçersiz kılma
+
 [← Master](../wiki.md)
