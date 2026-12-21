@@ -31,12 +31,13 @@ Tek giriş dosyası. Buradan her şeye gidilir. Yapı:
 
 ## Nasıl yapılır rehberleri
 
-Sunucunun scriptlerinden ve efsane setlerinin eşyalarından çıkarılan 112 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Tam kodu wikide olan scriptin adı tarifte bağlantıdır; o scriptin analiz sayfası da geçtiği tarifleri listeler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
+Sunucunun scriptlerinden ve efsane setlerinin eşyalarından çıkarılan 120 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Tam kodu wikide olan scriptin adı tarifte bağlantıdır; o scriptin analiz sayfası da geçtiği tarifleri listeler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
 
 | Konu | Neler var | Tarif | Sayfa |
 |---|---|---|---|
 | Temeller | Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları | 7 | [rehberler/temeller/](rehberler/temeller/index.md) |
 | Arayüz (UI) | Menü açma, bileşenler, handler, canlı güncelleme, HUD | 10 | [rehberler/arayuz/](rehberler/arayuz/index.md) |
+| Athena UI çizim ekranı | AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü | 8 | [rehberler/athena-arayuz/](rehberler/athena-arayuz/index.md) |
 | Grafik katmanları ve tuşlar | Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı | 7 | [rehberler/grafik/](rehberler/grafik/index.md) |
 | Zamanlama ve döngüler | scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer | 7 | [rehberler/zamanlama/](rehberler/zamanlama/index.md) |
 | Veri saklama: state ve JSON | Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi | 7 | [rehberler/veri-saklama/](rehberler/veri-saklama/index.md) |
@@ -78,6 +79,7 @@ Script yazarken açık tutulacak özet sayfalar: çağrı tabloları, ad listele
 | State | State çağrıları, var olmayan anahtarın davranışı, JSON saklama kalıbı, anahtar adlandırma | [kopya-kagidi/state](kopya-kagidi/state.md) |
 | Zamanlama | Tick çevirme tablosu, scheduleScript biçimleri, döngü ve bekleme süresi kalıpları, hangi saat ne zaman | [kopya-kagidi/zamanlama](kopya-kagidi/zamanlama.md) |
 | Arayüz | Bileşenler ve handler'da okunan değerleri, yerleşim çağrıları, handler iskeleti, canlı güncelleme | [kopya-kagidi/arayuz](kopya-kagidi/arayuz.md) |
+| Athena UI | Açma, builder ve öğe çağrıları, renk adları, güncelleme, tuş adları, karakter eşlemesi | [kopya-kagidi/athena-ui](kopya-kagidi/athena-ui.md) |
 | Renk kodları | Yazıdaki § kodları, biçim kodları, arayüzde kullanılan sayı renkleri ve aralarındaki karşılık | [kopya-kagidi/renk-kodlari](kopya-kagidi/renk-kodlari.md) |
 | Efekt adları (1.12.2) | Parçacık, ses ve iksir adları; arşivde en çok kullanılanlar, sık yapılan yazım hataları | [kopya-kagidi/efekt-adlari](kopya-kagidi/efekt-adlari.md) |
 | ES5 karşılıkları | Nashorn'da çalışmayan yeni JavaScript yazımları ve her birinin çalışan karşılığı | [kopya-kagidi/es5-karsiliklari](kopya-kagidi/es5-karsiliklari.md) |
