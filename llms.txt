@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 112 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 11 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -27,6 +27,7 @@ Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 - Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
 - Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
 - Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
+- Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinde değil, rehberde (`ai/rehber-athena-arayuz.txt`) ve kopya kâğıdında ara. `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
 - Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
 - Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
 - Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
@@ -56,10 +57,11 @@ function main(c)
 
 ## Rehberler
 
-Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
+Konu konu "nasıl yapılır" tarifleri: 19 konu, 120 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
 
 - [Temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): 7 tarif. Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları
 - [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 10 tarif. Menü açma, bileşenler, handler, canlı güncelleme, HUD
+- [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt): 8 tarif. AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü
 - [Grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt): 7 tarif. Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
 - [Zamanlama ve döngüler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt): 7 tarif. scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer
 - [Veri saklama: state ve JSON](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt): 7 tarif. Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi
@@ -90,7 +92,7 @@ Konu konu "nasıl yapılır" tarifleri: 18 konu, 112 tarif. Her tarif tek bir i�
 
 ## Kopya kâğıtları ve sık sorulanlar
 
-- [Kopya kâğıtları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt): 11 özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
+- [Kopya kâğıtları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt): 12 özet sayfa. Olay nesnesi, oyuncu, state, zamanlama ve arayüz çağrı tabloları; 1.12.2 parçacık, ses ve iksir adları; renk kodları; ES5 karşılıkları; komut yazımları; hazır küçük fonksiyonlar.
 - [Sık sorulanlar ve sözlük](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt): belirtiden çözüme 7 konu, hata mesajlarının anlamı ve terim sözlüğü. Kullanıcı "çalışmıyor" dediğinde önce buraya bak.
 
 ## Yeni sürüm
@@ -169,5 +171,5 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 550 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 570 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

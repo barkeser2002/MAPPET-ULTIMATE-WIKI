@@ -1,6 +1,6 @@
 # Mappet kopya kâğıtları
 
-> MAPPET ULTIMATE WIKI içindeki 11 kopya kâğıdı tek dosyada: çağrı tabloları, ad listeleri, çevirme tabloları ve hazır küçük fonksiyonlar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki 12 kopya kâğıdı tek dosyada: çağrı tabloları, ad listeleri, çevirme tabloları ve hazır küçük fonksiyonlar. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Script yazarken açık tutulacak özet sayfalar: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Burada anlatım yoktur; bir işin nasıl ve neden yapıldığı [rehberlerde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt), alıştırması [çalışmalarda](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt) durur.
 
@@ -324,6 +324,92 @@ Handler her etkileşimde çağrılır, yalnızca butonda değil: yazı kutusuna 
 | `ctx.getContext()` | Sağ tık menüsünden seçilen eylem. |
 
 Kendini yenileyen menü: [çalışma İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+## Athena UI
+
+Sayfa: kopya-kagidi/athena-ui.md
+
+Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt). Ayrı bir API sayfası yoktur; imzalar Mappet kaynağındaki arayüzlerden alındı.
+
+#### Açma ve kapatma
+
+| Çağrı | Ne yapar |
+|---|---|
+| `p.hasAthenaUI()` | Oyuncuda athena-ui 1.6.0 ya da üstü var mı |
+| `mappet.createAthenaUI(c, "fn")` | Handler'lı builder; `fn` aynı scriptte olmalı |
+| `mappet.createAthenaUI()` | Handler'sız builder; olay gelmez |
+| `p.openAthenaUI(ui)` | Açar; `false` dönerse açılmadı |
+| `p.getAthenaUI()` | Son açılan ekranın bağlamı; hiç açılmadıysa `null` |
+| `p.closeAthenaUI()` | Ekranı kapatır |
+
+#### Builder (ui)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `id("main")` | Ekran kimliği; varsayılan `main` |
+| `title("...")` | Tuvalin üstündeki başlık |
+| `size(w, h)` | 120x80 ile 640x480 arası; varsayılan 320x240 |
+| `background(bool)` | Arkadaki karartma ve panel; varsayılan açık |
+| `closable(bool)` | Esc ile kapatılabilir mi; varsayılan açık |
+| `glyph(karakter, karşılık)` | Yazı tipinde olmayan karakteri eşler; en çok 64 eşleme |
+
+#### Öğe ekleme (ui)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `rect(x, y, w, h)` | Dikdörtgen; varsayılan panel rengi |
+| `text(yazı, x, y)` | Sabit yazı |
+| `label(id, yazı, x, y)` | Kimlikli yazı; sonradan değişir |
+| `key(tuş, x, y)` | Tuş görünümü; varsayılan 18x18 |
+| `button(id, yazı, x, y, w, h)` | Düğme |
+| `slider(id, x, y, w, min, max, değer)` | Kaydırıcı; değeri sağında görünür |
+| `link(id, yazı, kod, x, y)` | Altı çizili bağlantı |
+
+#### Öğe ayarları (element)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `id(kimlik)` | Olayları ve güncellemeyi bağlar; en çok 32 karakter |
+| `color(renk)` | `#RRGGBB`, `#AARRGGBB` ya da ad |
+| `scale(0.5 - 4)` | Yazı büyüklüğü (text, label, link) |
+| `align("left", "center", "right")` | Hizalama |
+| `wh(w, h)` | Genişlik ve yükseklik (rect, key, button, slider) |
+| `primary()` | Düğmeyi vurgulu (accent) çizer |
+| `step(adım)` | Kaydırıcı adımı; 0 ise serbest |
+| `value(sayı)` | Kaydırıcı değeri; tuşta 0'dan büyükse yanar |
+| `text(yazı)` | Kaydırıcı başlığı ya da label, button, link yazısı |
+| `code(kod)` | Bağlantının tıklanınca göndereceği kod |
+
+Renk adları: `accent`, `hi`, `text`, `dim`, `green`, `red`, `amber`, `white`, `black`, `panel`. Athena'nın kendi teması kullanılır ve launcher'daki temayı izler.
+
+#### Güncelleme (ctx)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `ui.text(id, yazı)` | Label, text, button ya da link yazısını değiştirir |
+| `ui.value(id, sayı)` | Kaydırıcı değeri; tuşu yakar (0'dan büyük) ya da söndürür |
+| `ui.color(id, renk)` | Öğenin rengini değiştirir |
+| `ui.close()` | Ekranı kapatır |
+| `ui.getLast()` | Son olayı gönderen kimlik; kapanışta boş |
+| `ui.getKind()` | `button`, `slider`, `link`, `close` |
+| `ui.getValue()` | Son kaydırıcı değeri |
+| `ui.getId()`, `ui.isClosed()` | Ekran kimliği; ekran kapalıysa `isClosed()` true |
+
+#### Tuş adları
+
+- İkon olarak çizilen adlar: `up`/`yukari`, `down`/`asagi`, `left`/`sol`, `right`/`sag`, `shift`, `ctrl`, `alt`, `enter`, `backspace`, `esc`, `tab`, `space`/`bosluk`, `win`.
+- Simgelerle de verilir: `↑ ↓ ← → ⇧ ⌃ ⌥ ↵ ⏎ ⌫ ⎋ ⇥ ␣ ⌘`, ya da `"U+21E7"` biçiminde.
+- Tek karakter ya da en çok 8 karakterlik kısa etiket yazı olarak çizilir: `W`, `F1`, `Num5`.
+
+#### Karakter eşlemesi
+
+Oyunun yazı tipi Latin ve Latin Genişletilmiş harfleri çizer. Çizilemeyenler otomatik çevrilir:
+
+- `Ↄ` → `C`, `“ ”` → `"`, `— –` → `-`, `…` → `...`, `★` → `*`, `✓` → `+`.
+- Tam genişlik ve daire içi harfler sadeleşir: `Ａ` → `A`, `①` → `1`.
+- Karşılığı olmayan karakter (Çince, emoji) `?` olur.
+- Kendi eşlemen: `ui.glyph("U+2183", "C")`. Karşılık en çok 8 karakter.
+- `§` renk kodları bu tuvalde temizlenir; renk `color(...)` ile verilir.
 
 ## Renk kodları
 

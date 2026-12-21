@@ -11,7 +11,7 @@ Kod parçaları kısaltılmış örneklerdir; çağrılan yöntemler Mappet kayn
 ## Nereden başlamalı
 
 - İlk scriptin: [Temeller](temeller/index.md), ardından [Zamanlama](zamanlama/index.md) ve [Veri saklama](veri-saklama/index.md).
-- Menü yapacaksan: [Arayüz](arayuz/index.md); özel çizim ve tuşlar için [Grafik](grafik/index.md); binlerce satırlık panel için [Büyük sistemler](sistemler/index.md).
+- Menü yapacaksan: [Arayüz](arayuz/index.md) (AthenaRP istemcisinde kendi temalı tuval için [Athena UI](athena-arayuz/index.md)); özel çizim ve tuşlar için [Grafik](grafik/index.md); binlerce satırlık panel için [Büyük sistemler](sistemler/index.md).
 - Yetenek yazacaksan: [Hedef bulma](hedefleme/index.md), [Hareket](hareket/index.md), [Efektler](efektler/index.md), [Hasar](hasar/index.md).
 - Yeteneği eşyaya bağlayacaksan: [Scriptli eşyalar](esya-tetikleyici/index.md).
 - Okuduğunu denemek için: [çalışmalar](../calismalar/index.md). Yazarken açık tutmak için: [kopya kâğıtları](../kopya-kagidi/index.md).

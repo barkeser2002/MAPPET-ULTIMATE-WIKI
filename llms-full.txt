@@ -1,10 +1,10 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 112 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 11 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 112 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 11 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (44 sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 12 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (44 sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Asistan için talimat
 
@@ -28,6 +28,7 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 - Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
 - Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
 - Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
+- Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinde değil, rehberde (`ai/rehber-athena-arayuz.txt`) ve kopya kâğıdında ara. `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
 - Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
 - Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
 - Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
@@ -869,6 +870,271 @@ HUD ile menü arasındaki fark:
 Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
 
 Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
+
+## Konu: Athena UI çizim ekranı
+
+`mappet.createAthenaUI` ile AthenaRP istemcisinin kendi temasıyla çizdiği ekran. Mappet'in kendi menüsü (createUI) yerine kullanılır: tuval sabit koordinatlarla çizilir ve yazılar ekranı yeniden göndermeden değişir.
+
+Gereksinim: Mappet 1.3.18 ve üstü, oyuncuda athena-ui 1.6.0 ya da üstü. Oyuncuda yoksa `openAthenaUI` `false` döner; bu yüzden yedek menü (rehberler/athena-arayuz/yedek-menu.md) düşünerek yaz.
+
+### Athena UI kavramları
+
+Sayfa: rehberler/athena-arayuz/kavramlar.md
+
+- `mappet.createUI` Mappet'in kendi menüsüdür. `mappet.createAthenaUI` ise AthenaRP istemcisinin çizdiği tuvaldir. İkisi ayrıdır; aynı anda ikisi de açık olabilir ama önerilmez.
+- Tuval tasarım biriminde kurulur. Varsayılan 320 x 240'tır; en küçük 120 x 80, en büyük 640 x 480 olabilir. Ekrana orantılı sığdırılır.
+- `rx`, `ry` ve `anchor` yoktur. Koordinatlar tuvalin sol üstüne göredir: `button("ok", "Tamam", 110, 100, 100, 18)` düğmeyi tuvalin (110, 100) noktasına koyar.
+- `openAthenaUI` yeni ekranı açar ve açık olanın yerini alır. Ekran oyuncu ya da script tarafından kapatılınca `isClosed()` true olur.
+
+- Olaylar handler'a gider: düğme, kaydırıcı, bağlantı ve kapanış. `c.getValue("id")` öğenin kimliğini, `c.getValue("kind")` olay türünü (`button`, `slider`, `link`, `close`), `c.getValue("value")` kaydırıcı değerini, `c.getValue("sid")` ekran kimliğini verir.
+- Aynı bilgi `c.getSubject().getAthenaUI()` üzerinden de okunur: `getLast()`, `getKind()`, `getValue()`, `getId()`. Hiç ekran açılmamışsa bu çağrı `null` döner.
+- Güncelleme ekranı yeniden göndermeden yapılır: `ui.text(id, yazı)`, `ui.value(id, sayı)`, `ui.color(id, renk)`. Bunlar handler dışında, zamanlanmış fonksiyonda da çalışır.
+- Bağlantı tıklanınca kodu oyuncunun sohbetine yazar. `/` ile başlıyorsa komut olarak çalışır ve handler'a ayrıca `link` olayı gelir.
+- Sınırlar: en çok 200 öğe, 64 karakter eşlemesi, tuval verisi 256 KB. Kimlik en çok 32 karakter olur ve yalnızca harf, rakam, `_ . : -` içerir. Oyuncu başına 10 saniyede 120 olay gelir; fazlası düşer.
+- Athena tuvali bir ekran (GUI) olarak açılır; açıkken oyuncu yürüyemez. Kalıcı bir gösterge için tuval değil, Kalıcı HUD (rehberler/arayuz/hud.md) kullan.
+
+### İlk Athena menüsü
+
+Sayfa: rehberler/athena-arayuz/ilk-menu.md
+
+Menü iki fonksiyondan oluşur: önce istemciyi denetleyip tuvali açan `main`, sonra her etkileşimde çağrılan `handler`.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (!p.hasAthenaUI())
+    {
+        p.send("§cBu menü Athena UI 1.6.0 ister.");
+        return;
+    }
+
+    var ui = mappet.createAthenaUI(c, "handler").id("menu").title("Menü");
+
+    ui.label("durum", "Hazır", 160, 40).align("center").scale(1.5);
+    ui.button("basla", "Başlat", 110, 80, 100, 18).primary();
+    ui.button("kapat", "Kapat", 110, 104, 100, 18);
+    p.openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ui = p.getAthenaUI();
+    var id = String(c.getValue("id"));
+
+    if (id === "basla")
+    {
+        ui.text("durum", "Başladı!");
+        ui.color("durum", "green");
+    }
+    else if (id === "kapat")
+    {
+        ui.close();
+    }
+}
+```
+
+Nasıl çalışır:
+
+- Sonradan değişecek yazıya kimlik ver. `label` kimlikle kurulur; `text` öğesine de `.id()` verilirse o da güncellenebilir.
+- `button(...).primary()` düğmeyi vurgulu (accent) çizer.
+- Handler her olayda çağrılır; `id` kontrolüyle hangi düğmeye basıldığını ayır.
+- `ui.close()` ekranı kapatır.
+
+### Kaydırıcı ile ayar
+
+Sayfa: rehberler/athena-arayuz/kaydirici.md
+
+Kaydırıcının değeri sürüklenirken sık, bırakılınca bir kez handler'a gider. Handler her olayda çağrıldığı için önce `kind` ile süz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler").id("ayar").size(240, 120).title("Ses");
+
+    ui.slider("ses", 20, 50, 160, 0, 100, 50).step(5).text("Ses düzeyi");
+    ui.label("bilgi", "Ses: 50", 20, 80);
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (String(c.getValue("kind")) !== "slider") return;
+
+    var v = Math.round(Number(c.getValue("value")));
+
+    c.getSubject().getAthenaUI().text("bilgi", "Ses: " + v);
+    c.getSubject().getStates().setNumber("ayar_ses", v);
+}
+```
+
+Nasıl çalışır:
+
+- `slider(kimlik, x, y, genişlik, min, max, değer)` kaydırıcıyı çizer. `step(5)` değeri 5'er adımla yuvarlar; `step(0)` aralıktaki her değeri verir.
+- `text("Ses düzeyi")` kaydırıcının başlığını yazar; değer kaydırıcının sağında görünür.
+- Sürükleme sırasında gelen olaylarda yalnızca yazıyı güncelle. Dosya ya da toplu state yazımı gibi ağır işi kısa bir zamanlayıcıya bırak.
+
+### Tuş rehberi ve basılı tuş
+
+Sayfa: rehberler/athena-arayuz/tus-rehberi.md
+
+Oyuncuya hareket tuşlarını gösteren küçük bir rehber. Tuşlar `key` ile çizilir; `value` ile basılı görünüme geçer. Tuş adları için kopya kâğıdı (kopya-kagidi/athena-ui.md).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI().id("tuslar").size(200, 90).background(true);
+
+    ui.key("W", 91, 10).id("k_w");
+    ui.key("A", 71, 30).id("k_a");
+    ui.key("S", 91, 30).id("k_s");
+    ui.key("D", 111, 30).id("k_d");
+    ui.key("shift", 10, 30).wh(40, 18).id("k_shift");
+    ui.key("space", 50, 55).wh(100, 18).id("k_space");
+    ui.text("Hareket tuşları", 100, 78).align("center").color("dim").scale(0.75);
+    c.getSubject().openAthenaUI(ui);
+}
+
+// Bir hotkey tetikleyicisinden çağrılır:
+function yak(c)
+{
+    var ui = c.getSubject().getAthenaUI();
+
+    if (ui && !ui.isClosed()) ui.value("k_space", 1);
+}
+```
+
+Nasıl çalışır:
+
+- Bu ekranda tıklanacak öğe yoktur, bu yüzden `createAthenaUI()` handler'sız kurulmuştur.
+- `value(1)` tuşu yakar, `value(0)` söndürür. Başta yanık çizmek için builder'da `.value(1)` kullanılır.
+- Tuş varsayılan 18 x 18 çizilir; boyu `wh` ile değişir.
+
+### Bağlantı kodları
+
+Sayfa: rehberler/athena-arayuz/baglanti.md
+
+`link` öğesi altı çizili yazı çizer. Tıklanınca verdiğin kod oyuncunun sohbetine yazılır; `/` ile başlıyorsa komut olarak çalışır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler").id("yardim");
+
+    ui.link("kurallar", "Kuralları göster", "/kurallar", 10, 20);
+    ui.link("spawn", "Spawn'a dön", "/spawn", 10, 36).color("amber");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+Nasıl çalışır:
+
+- Kod oyuncunun kendi yetkisiyle çalışır. Yetki gerektiren işi bağlantı koduna değil, handler'da `c.getValue("id")` kontrolüne bağla.
+- Handler'a ayrıca `link` olayı gelir: `c.getValue("kind") == "link"`. Yalnızca komut göndermek için handler yazmak gerekmez.
+- Bağlantının metni `link(kimlik, yazı, kod, x, y)` içindeki ikinci argümandır; `color` ile rengi değişir.
+
+### Arka plansız tuval
+
+Sayfa: rehberler/athena-arayuz/hud-tuval.md
+
+`background(false)` arka plan panelini kaldırır; `closable(false)` ise oyuncunun Esc ile kapatmasını engeller. Ekran yine bir GUI olduğu için açıkken oyuncu yürüyemez; bu yüzden kalıcı bir HUD değildir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || !p.hasAthenaUI()) return;
+
+    var ui = mappet.createAthenaUI().id("hud").background(false).closable(false).size(320, 240);
+
+    ui.rect(4, 4, 90, 14).color("#99000000");
+    ui.label("can", "Can: 20", 8, 7);
+    p.openAthenaUI(ui);
+    // kapatmak için: p.closeAthenaUI();
+}
+```
+
+Nasıl çalışır:
+
+- `closable(false)` iken ekranı yalnızca script kapatabilir. Script kapatmayı unutursa oyuncu ekranı kapatamaz; bu yüzden çıkış yolunu her zaman yaz.
+- `rect` varsayılan panel rengiyle çizilir; `#AARRGGBB` ile yarı saydam siyah verilebilir.
+- Yürürken görünen gösterge için Mappet'in Kalıcı HUD (rehberler/arayuz/hud.md) yöntemlerini kullan.
+
+### Yedek menü
+
+Sayfa: rehberler/athena-arayuz/yedek-menu.md
+
+Oyuncunun istemcisinde athena-ui yoksa tuval açılmaz. İki menüyü de hazırla; önce Athena'yı dene, olmazsa Mappet'in `createUI` menüsünü aç.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (!p.hasAthenaUI() || !acAthena(c, p)) acMappet(c, p);
+}
+
+function acAthena(c, p)
+{
+    var ui = mappet.createAthenaUI(c, "athenaHandler").id("menu").title("Menü");
+
+    ui.button("kapat", "Kapat", 110, 104, 100, 18);
+
+    return p.openAthenaUI(ui);
+}
+```
+
+Nasıl çalışır:
+
+- `hasAthenaUI()` oyuncu sunucuya girdikten birkaç saniye sonra true olur; istemci kendini tanıtana kadar false döner.
+- `openAthenaUI` `false` dönerse menü açılmamıştır; `acAthena` de false döner ve yedek devreye girer.
+
+```javascript
+function acMappet(c, p)
+{
+    var ui = mappet.createUI(c, "uiHandler").background();
+
+    ui.button("Kapat").id("kapat")
+        .rxy(0.5, 0.5).ry(0.5, 30).wh(180, 20).anchor(0.5, 0.5);
+
+    p.openUI(ui, true);
+}
+
+function athenaHandler(c)
+{
+    if (String(c.getValue("id")) === "kapat") c.getSubject().closeAthenaUI();
+}
+
+function uiHandler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "kapat") c.getSubject().closeUI();
+}
+```
+
+Nasıl çalışır:
+
+- İki handler'ın adları ayrıdır (`athenaHandler`, `uiHandler`). Athena ve createUI olayları farklı alanlarla gelir, tek fonksiyonda karıştırma.
+- Giriş tetikleyicisinde (`player_login`) menüyü hemen açarsan `hasAthenaUI()` henüz false olabilir. Açmayı `c.scheduleScript(60, ...)` ile 3 saniye sonraya bırak.
+
+### Athena UI sık hatalar
+
+Sayfa: rehberler/athena-arayuz/sik-hatalar.md
+
+- **`openAthenaUI` false döndü.** Üç neden olabilir: oyuncuda athena-ui 1.6.0 ya da üstü yok; girişten hemen sonra çağrılmış (birkaç saniye bekle); ya da tuval 256 KB'tan büyük, yani öğe sayısı 200'ü geçmiş.
+- **Handler hiç çağrılmıyor.** `createAthenaUI()` (handler'sız) kullanılmış ya da fonksiyon adı yanlış. Hata Mappet'in script hata kaydına düşer.
+- **`ui.text(...)` ya da `ui.value(...)` bir şey yapmıyor.** Ekran kapanmış (`isClosed()`), ya da öğenin kimliği yok ya da yanlış. Bu çağrılar `false` döner.
+- **Yazıda `?` çıkıyor.** Karakter oyunun yazı tipinde yok. `ui.glyph(...)` ile eşle; bkz. kopya kâğıdı (kopya-kagidi/athena-ui.md).
+- **Kimlik kabul edilmiyor.** Kimlik en çok 32 karakter olmalı; yalnızca harf, rakam, `_ . : -` kullan, boşluk bırakma.
+- **Örnekler oyunda denenmedi.** Yöntem imzaları Mappet kaynağındaki `IAthenaUIBuilder`, `IAthenaUIElement` ve `IAthenaUIContext` arayüzlerinden alındı.
 
 ## Konu: Grafik katmanları ve tuşlar
 
@@ -10581,6 +10847,92 @@ Handler her etkileşimde çağrılır, yalnızca butonda değil: yazı kutusuna 
 | `ctx.getContext()` | Sağ tık menüsünden seçilen eylem. |
 
 Kendini yenileyen menü: [çalışma İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+## Athena UI
+
+Sayfa: kopya-kagidi/athena-ui.md
+
+Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: Athena UI çizim ekranı. Ayrı bir API sayfası yoktur; imzalar Mappet kaynağındaki arayüzlerden alındı.
+
+#### Açma ve kapatma
+
+| Çağrı | Ne yapar |
+|---|---|
+| `p.hasAthenaUI()` | Oyuncuda athena-ui 1.6.0 ya da üstü var mı |
+| `mappet.createAthenaUI(c, "fn")` | Handler'lı builder; `fn` aynı scriptte olmalı |
+| `mappet.createAthenaUI()` | Handler'sız builder; olay gelmez |
+| `p.openAthenaUI(ui)` | Açar; `false` dönerse açılmadı |
+| `p.getAthenaUI()` | Son açılan ekranın bağlamı; hiç açılmadıysa `null` |
+| `p.closeAthenaUI()` | Ekranı kapatır |
+
+#### Builder (ui)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `id("main")` | Ekran kimliği; varsayılan `main` |
+| `title("...")` | Tuvalin üstündeki başlık |
+| `size(w, h)` | 120x80 ile 640x480 arası; varsayılan 320x240 |
+| `background(bool)` | Arkadaki karartma ve panel; varsayılan açık |
+| `closable(bool)` | Esc ile kapatılabilir mi; varsayılan açık |
+| `glyph(karakter, karşılık)` | Yazı tipinde olmayan karakteri eşler; en çok 64 eşleme |
+
+#### Öğe ekleme (ui)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `rect(x, y, w, h)` | Dikdörtgen; varsayılan panel rengi |
+| `text(yazı, x, y)` | Sabit yazı |
+| `label(id, yazı, x, y)` | Kimlikli yazı; sonradan değişir |
+| `key(tuş, x, y)` | Tuş görünümü; varsayılan 18x18 |
+| `button(id, yazı, x, y, w, h)` | Düğme |
+| `slider(id, x, y, w, min, max, değer)` | Kaydırıcı; değeri sağında görünür |
+| `link(id, yazı, kod, x, y)` | Altı çizili bağlantı |
+
+#### Öğe ayarları (element)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `id(kimlik)` | Olayları ve güncellemeyi bağlar; en çok 32 karakter |
+| `color(renk)` | `#RRGGBB`, `#AARRGGBB` ya da ad |
+| `scale(0.5 - 4)` | Yazı büyüklüğü (text, label, link) |
+| `align("left", "center", "right")` | Hizalama |
+| `wh(w, h)` | Genişlik ve yükseklik (rect, key, button, slider) |
+| `primary()` | Düğmeyi vurgulu (accent) çizer |
+| `step(adım)` | Kaydırıcı adımı; 0 ise serbest |
+| `value(sayı)` | Kaydırıcı değeri; tuşta 0'dan büyükse yanar |
+| `text(yazı)` | Kaydırıcı başlığı ya da label, button, link yazısı |
+| `code(kod)` | Bağlantının tıklanınca göndereceği kod |
+
+Renk adları: `accent`, `hi`, `text`, `dim`, `green`, `red`, `amber`, `white`, `black`, `panel`. Athena'nın kendi teması kullanılır ve launcher'daki temayı izler.
+
+#### Güncelleme (ctx)
+
+| Çağrı | Ne yapar |
+|---|---|
+| `ui.text(id, yazı)` | Label, text, button ya da link yazısını değiştirir |
+| `ui.value(id, sayı)` | Kaydırıcı değeri; tuşu yakar (0'dan büyük) ya da söndürür |
+| `ui.color(id, renk)` | Öğenin rengini değiştirir |
+| `ui.close()` | Ekranı kapatır |
+| `ui.getLast()` | Son olayı gönderen kimlik; kapanışta boş |
+| `ui.getKind()` | `button`, `slider`, `link`, `close` |
+| `ui.getValue()` | Son kaydırıcı değeri |
+| `ui.getId()`, `ui.isClosed()` | Ekran kimliği; ekran kapalıysa `isClosed()` true |
+
+#### Tuş adları
+
+- İkon olarak çizilen adlar: `up`/`yukari`, `down`/`asagi`, `left`/`sol`, `right`/`sag`, `shift`, `ctrl`, `alt`, `enter`, `backspace`, `esc`, `tab`, `space`/`bosluk`, `win`.
+- Simgelerle de verilir: `↑ ↓ ← → ⇧ ⌃ ⌥ ↵ ⏎ ⌫ ⎋ ⇥ ␣ ⌘`, ya da `"U+21E7"` biçiminde.
+- Tek karakter ya da en çok 8 karakterlik kısa etiket yazı olarak çizilir: `W`, `F1`, `Num5`.
+
+#### Karakter eşlemesi
+
+Oyunun yazı tipi Latin ve Latin Genişletilmiş harfleri çizer. Çizilemeyenler otomatik çevrilir:
+
+- `Ↄ` → `C`, `“ ”` → `"`, `— –` → `-`, `…` → `...`, `★` → `*`, `✓` → `+`.
+- Tam genişlik ve daire içi harfler sadeleşir: `Ａ` → `A`, `①` → `1`.
+- Karşılığı olmayan karakter (Çince, emoji) `?` olur.
+- Kendi eşlemen: `ui.glyph("U+2183", "C")`. Karşılık en çok 8 karakter.
+- `§` renk kodları bu tuvalde temizlenir; renk `color(...)` ile verilir.
 
 ## Renk kodları
 
