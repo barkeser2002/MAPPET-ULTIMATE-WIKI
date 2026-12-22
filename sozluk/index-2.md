@@ -2,19 +2,16 @@
 
 [← Master](../wiki.md)
 
-Parça 2/5 · [önceki](index.md) · [sonraki](index-3.md)
+Parça 2/16 · [önceki](index.md) · [sonraki](index-3.md)
 
-- **Çapa (anchor)**: bileşenin hangi noktasının verilen konuma oturacağı: 0 sol ya da üst, 0.5 orta, 1 sağ ya da alt. Bkz. [yerleşim](../rehberler/arayuz/yerlesim.md).
-- **Döngü**: işini yapıp kendini yeniden zamanlayan fonksiyon. Mappet'te bekleyen `while` yerine bu kullanılır. Bkz. [döngü kurma](../rehberler/zamanlama/dongu-kurma.md).
-- **Durum (NPC state)**: bir NPC'nin adlandırılmış ayar takımı (görünüm, can, davranış). State ile karıştırma: o veri deposudur. Bkz. [NPC çağırma](../rehberler/npc/npc-cagirma.md).
+## B - C
 
-## E - H
-
-- **ES5**: Nashorn'un konuştuğu JavaScript sürümü. `let`, `const`, ok fonksiyonu ve şablon dizgisi yoktur. Bkz. [ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md).
-- **Geçici bellek**: `mappet.set` ve `mappet.get` ile kullanılan, sunucu kapanınca silinen depo. Sık okunan ve kalıcı olması gerekmeyen veriler için. Bkz. [geçici bellek](../rehberler/veri-saklama/gecici-bellek.md).
-- **Global kütüphane (GlobalLibrary)**: kodu bütün scriptlerin başına eklenen script. Bkz. [ayar dosyası](../rehberler/temeller/ayar-dosyasi.md).
-- **Göreli konum**: komutlarda `~` ile yazılan, çalıştıranın yerine göre konum. Arayüzde üst bileşene oranla verilen konum (`rxy`).
-- **Grafik katmanı**: `ui.graphics()` ile alınan, üstüne dikdörtgen, renk geçişi, resim ve yazı çizilen bileşen. Bkz. [panel çizimi](../rehberler/grafik/panel-cizimi.md).
-- **Handler**: menüdeki her etkileşimde çağrılan fonksiyon. Adı `mappet.createUI(c, "handler")` çağrısında verilir. Bkz. [ilk menü](../rehberler/arayuz/ilk-menu.md).
-- **Hizip (faction)**: Mappet'in grup ve ilişki sistemi; oyuncunun her hizipte bir puanı olur.
-- **HUD**: menü açmadan ekranda duran görüntü sahnesi. `p.setupHUD` ile açılır. Bkz. [HUD](../rehberler/arayuz/hud.md).
+- **Bayrak**: iki değerli kayıt. State'te boolean olmadığı için 0 ve 1 yazılır. Bkz. [çalışma B3](../calismalar/baslangic/ac-kapa-bayragi.md).
+- **Bekleme süresi (cooldown)**: bir yeteneğin yeniden kullanılabilmesi için geçmesi gereken süre. Bkz. [bekleme süresi](../rehberler/zamanlama/bekleme-suresi.md).
+- **Bileşen (component)**: menünün parçası: buton, etiket, yazı kutusu, liste. Bkz. [bileşenler](../rehberler/arayuz/bilesenler.md).
+- **Blok (kod bloğu)**: süslü parantezlerin arasındaki satırlar. `if`, `for` ve fonksiyon, bloğun tamamını kapsar; parantez yoksa yalnızca bir cümleyi. Bkz. [hata avı H21](../calismalar/hata-avi/parantezsiz-if.md).
+- **Blok durumu (block state)**: bir bloğun türü ile alt türünün birlikte adı. `mappet.createBlockState("minecraft:wool", 14)` kırmızı yün verir. Bkz. [blok okuma ve koyma](../rehberler/bloklar/blok-okuma-ve-koyma.md).
+- **Boolean**: yalnızca `true` (doğru) ya da `false` (yanlış) olabilen değer. `p.isSneaking()` gibi soruların cevabı böyle gelir. Bkz. [karar verme](../calismalar/ilk-adimlar/karar-verme.md).
+- **Boyut (dimension)**: ayrı bir dünya katmanı: 0 normal dünya, -1 Nether, 1 End. `p.getDimension()` numarasını verir. Bkz. [ışınlanma](../rehberler/hareket/isinlanma.md).
+- **Chunk (harita parçası)**: haritanın 16x16 blokluk dilimi. Yakınında oyuncu olmayan dilim genellikle yüklü değildir; oradaki bloklar ve varlıklar okunamaz. Bkz. [hata avı H23](../calismalar/hata-avi/buyuk-yaricap.md).
+- **CustomData**: eşyadaki script bloğunun scripte gönderdiği ek ayar. Tek scripti birçok eşyada farklı değerlerle kullanmayı sağlar. Bkz. [scripti eşyaya bağlama](../rehberler/esya-tetikleyici/scripti-baglama.md).
