@@ -269,6 +269,7 @@
 .oy-cubuk { display: grid; grid-template-columns: repeat(9, 1fr); list-style: none; margin: 0; padding: 0; background: rgb(17 18 14 / .6); border: 2px solid #11120e; }
 .oy-cubuk li { position: relative; display: grid; place-items: center; margin: 0; aspect-ratio: 1; border: 2px solid rgb(150 150 142 / .65); }
 .oy-cubuk .secili { border-color: #fff; box-shadow: 0 0 0 2px #11120e; z-index: 1; }
+.oy-cubuk .ozel { background: rgb(182 145 255 / .35); }
 .oy-cubuk img { width: 76%; image-rendering: pixelated; }
 .oy-cubuk span { position: absolute; right: 2px; bottom: 0; font-size: 20px; line-height: .9; text-shadow: 1px 1px #11120e, -1px 0 #11120e; }
 .oy-yok { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(17 18 14 / .8); font-size: 20px; }
@@ -289,6 +290,13 @@
 .tz-defter dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 18px; margin: 0; font: 13px/1.5 var(--kod-yazi); }
 .tz-defter dt { color: var(--sari); }
 .tz-defter dd { margin: 0; color: var(--mor); overflow-wrap: anywhere; }
+@media (min-width: 961px) {
+  /* Geniş ekranda defter oyunun üstünde durur; kısa pencerede aşağı kayıp kaybolmasın. */
+  .tz-oyun { position: relative; }
+  .tz-defter { position: absolute; top: 8px; right: 8px; width: 232px; padding: 6px 12px 8px; background: rgb(28 29 24 / .86); border: 2px solid #4b4d40; }
+  .tz-defter p { margin: 2px 0; }
+  .tz-defter dl { gap: 0 14px; font-size: 12.5px; }
+}
 
 /* ---- Serbest alan ---- */
 .serbest-ust { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 40px; max-width: 1180px; margin: 0 auto; padding: 24px 32px 18px; }

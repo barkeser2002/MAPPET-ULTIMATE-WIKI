@@ -56,6 +56,19 @@
     yaz: function (mesaj, kim) { return this._bak(this.ortam.tetikle('main', kim || this.oyuncu, { message: mesaj })); },
     /** Hasar tetikleyicisi: subject hasar alan, object vuran. */
     vurus: function (alan, vuran, n) { return this._bak(this.ortam.tetikle('main', alan, { damage: n }, vuran)); },
+    /** Ölüm tetikleyicisi (entity_death): subject ölen, object öldüren. */
+    oldur: function (tur, vuran, ad) {
+      var v = typeof tur === 'object' ? tur : this.ortam.varlikEkle(tur || 'zombie', 2, 64, 2);
+      if (ad) v._.ad = ad;
+      var s = this._bak(this.ortam.tetikle('main', v, { damageType: vuran === null ? 'fall' : 'player' }, vuran === undefined ? this.oyuncu : vuran));
+      this.ortam.sil(v);
+      return s;
+    },
+    varlik: function (tur, x, z) { return this.ortam.varlikEkle(tur, x === undefined ? 2 : x, 64, z === undefined ? 2 : z); },
+    /** Saati n gün ileri alır (tick işlemez): günlük ödül denetimleri için. */
+    gunAtla: function (n) { this.ortam.bas += (n || 1) * 86400000; },
+    kayit: function () { return this.ortam.olaylar.filter(function (e) { return e.t === 'kayit'; }).map(function (e) { return e.yazi; }); },
+    blok: function (x, y, z) { return this.ortam.blokAl(x, y, z)._.id; },
     bekle: function (tick) {
       this.ortam.ilerle(tick);
       if (this.ortam.zamanlanmisHata) throw new Kaldi('Zamanlanmış işte ' + hataYazisi(this.ortam.zamanlanmisHata));

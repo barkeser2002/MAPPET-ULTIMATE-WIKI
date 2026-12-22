@@ -20,6 +20,7 @@
     yarimbut: '............|......kkk...|.....kbbbk..|....kbnbbbk.|....kbbbhhk.|....kbbhhhk.|....kbhhhk..|...kkkhhk...|..khkkkk....|.khhhk......|.khhk.......|..kk........',
     bosbut: '............|......kkk...|.....khhhk..|....khhhhhk.|....khhhhhk.|....khhhhhk.|....khhhhk..|...kkkhhk...|..khkkkk....|.khhhk......|.khhk.......|..kk........',
     stick: '..........kk|.........kbk|........kbBk|.......kbBk.|......kbBk..|.....kbBk...|....kbBk....|...kbBk.....|..kbBk......|.kbBk.......|kbBk........|kkk.........',
+    tripwire_hook: '............|...kkkkkk...|...kllllk...|...klkklk...|...klkklk...|...kgggdk...|....kbBk....|....kbBk....|....kbBkkk..|....kbbbBk..|....kbBkkk..|....kkkk....',
     apple: '......kk....|.....kEEk...|.....kbk....|..kkkbkkkk..|.krrrrrrrrk.|krrprrrrrrRk|krpprrrrrrRk|krprrrrrrrRk|krrrrrrrrRRk|.krrrrrrRRk.|..kRRRRRRk..|...kkkkkk...',
     bread: '............|............|........kkk.|......kknnBk|.....knnNbBk|...kknNnbBk.|..knnNnbBBk.|.knNnnbBBk..|knNnnbBBk...|knnbbBBk....|kBBBBkk.....|.kkkk.......',
     cookie: '............|...kkkkkk...|..knnnnnnk..|.knnBnnnnnk.|knnnnnnnBnbk|knnnnBnnnnbk|knBnnnnnnnbk|knnnnnnBnbbk|.knnBnnnnbk.|..knnnnbbk..|...kkkkkk...|............',
@@ -189,5 +190,6 @@
   /** Bloğun yan yüzü, 8x8 PNG adresi (sayfa zemini için). */
   function zemin(id) { return doku(id, 'yan', 1).toDataURL(); }
 
-  window.BootSimge = { simge: simge, kup: kup, zemin: zemin, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
+  var VARLIK_ADI = { zombie: 'Zombi', skeleton: 'İskelet', creeper: 'Creeper', spider: 'Örümcek', cow: 'İnek', pig: 'Domuz', sheep: 'Koyun', chicken: 'Tavuk', villager: 'Köylü' };
+  window.BootSimge = { varlikAdi: function (id) { return VARLIK_ADI[id] || id; }, simge: simge, kup: kup, zemin: zemin, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
 })();

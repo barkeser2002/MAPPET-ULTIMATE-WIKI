@@ -83,6 +83,9 @@
     return n;
   }
 
+  /** Java'nın int beklediği yere verilen kesirli sayı: kesri atılır, yuvarlanmaz (-0.5 sıfır olur). */
+  function tam(x, ad) { return Math.trunc(sayi(x, ad)) + 0; }
+
   /** Yöntemleri sınıf adıyla işaretler; derleyici imzaları bu ada göre denetler. */
   function sinif(ad, yontemler, ust) {
     var temel = Object.create(ust || Object.prototype);
@@ -121,7 +124,82 @@
   });
   function defter(ortam) { return yeni(Defter, { d: {}, o: ortam }); }
 
+  // ---- NBT ----
+  // Etiketler düz nesnede durur: { d: {anahtar: değer} }. İç içe bileşik de aynı biçimdedir.
+
+  function nbtSayi(tam) { return function (k) { var v = this._.d[k]; return typeof v === 'number' ? (tam ? Math.trunc(v) : v) : typeof v === 'boolean' ? Number(v) : 0; }; }
+  function nbtKoy(ad, tam) { return function (k, v) { v = sayi(v, ad); this._.d[k] = tam ? Math.trunc(v) : v; }; }
+  function nbtYazi(v) {
+    if (v && v.d) return '{' + Object.keys(v.d).map(function (k) { return k + ':' + nbtYazi(v.d[k]); }).join(',') + '}';
+    if (Array.isArray(v)) return '[' + v.map(nbtYazi).join(',') + ']';
+    return typeof v === 'string' ? '"' + v.replace(/(["\\])/g, '\\$1') + '"' : typeof v === 'boolean' ? (v ? '1b' : '0b') : String(v);
+  }
+  function nbtKopya(v) {
+    if (Array.isArray(v)) return v.map(nbtKopya);
+    if (!v || !v.d) return v;
+    var y = { d: {} };
+    for (var k in v.d) y.d[k] = nbtKopya(v.d[k]);
+    return y;
+  }
+  /** JS değerinden NBT: nesne bileşik, dizi liste olur. */
+  function nbtYap(v) {
+    if (Array.isArray(v)) return v.map(nbtYap);
+    if (!v || typeof v !== 'object') return v;
+    if (v._ && v._.d) return v._;
+    var y = { d: {} };
+    for (var k in v) y.d[k] = nbtYap(v[k]);
+    return y;
+  }
+  function ayniNbt(a, b) {
+    if (!a || !a.d || !b || !b.d) return JSON.stringify(a) === JSON.stringify(b);
+    var x = Object.keys(a.d), y = Object.keys(b.d);
+    return x.length === y.length && x.every(function (k) { return k in b.d && ayniNbt(a.d[k], b.d[k]); });
+  }
+  var Bilesik = sinif('INBTCompound', {
+    isCompound: function () { return true; },
+    isList: function () { return false; },
+    isEmpty: function () { return !Object.keys(this._.d).length; },
+    size: function () { return Object.keys(this._.d).length; },
+    has: function (k) { return Object.prototype.hasOwnProperty.call(this._.d, k); },
+    remove: function (k) { delete this._.d[k]; },
+    keys: function () { return new JavaListe(Object.keys(this._.d)); },
+    copy: function () { return yeni(Bilesik, nbtKopya(this._)); },
+    combine: function (o) { for (var k in o._.d) this._.d[k] = nbtKopya(o._.d[k]); },
+    isSame: function (o) { return !!o && ayniNbt(this._, o._); },
+    stringify: function () { return nbtYazi(this._); },
+    toString: function () { return nbtYazi(this._); },
+    getString: function (k) { return typeof this._.d[k] === 'string' ? this._.d[k] : ''; },
+    setString: function (k, v) { this._.d[k] = String(v); },
+    getBoolean: function (k) { return !!this._.d[k] && typeof this._.d[k] !== 'string'; },
+    setBoolean: function (k, v) { this._.d[k] = !!v; },
+    getByte: nbtSayi(true), getShort: nbtSayi(true), getInt: nbtSayi(true), getLong: nbtSayi(true), getFloat: nbtSayi(), getDouble: nbtSayi(),
+    setByte: nbtKoy('setByte', true), setShort: nbtKoy('setShort', true), setInt: nbtKoy('setInt', true), setLong: nbtKoy('setLong', true),
+    setFloat: nbtKoy('setFloat'), setDouble: nbtKoy('setDouble'),
+    getCompound: function (k) { var v = this._.d[k]; return yeni(Bilesik, v && v.d ? v : { d: {} }); },
+    setCompound: function (k, v) { this._.d[k] = v._; }
+  });
+  /** {Ad:"x",Sayi:3b} gibi yazılan NBT'yi okur; bozuksa Mappet gibi boş bileşik verir. */
+  function nbtOku(yazi) {
+    try {
+      return nbtYap(JSON.parse(String(yazi).replace(/"(?:[^"\\]|\\.)*"|([A-Za-z_][\w.]*)(\s*:)|(-?\d+(?:\.\d+)?)[bslfd]\b/gi, function (m, ad, iki, n) { return ad ? '"' + ad + '"' + iki : n !== undefined ? n : m; })));
+    } catch (e) { return { d: {} }; }
+  }
+
   // ---- Eşya ve blok ----
+
+  function gorunum(e, yap) {        // eşyanın display etiketi
+    var t = e._.tag;
+    if (!t) return null;
+    if (!t.d.display) { if (!yap) return null; t.d.display = { d: {} }; }
+    return t.d.display.d;
+  }
+  function esyaAdi(e) { var g = gorunum(e); return (g && g.Name) || null; }
+  function aciklama(e, yap) { var g = gorunum(e, yap); if (!g) return null; if (!g.Lore && yap) g.Lore = []; return g.Lore || null; }
+  function aciklamaSatiri(e, i) {
+    var l = aciklama(e);
+    if (!l || !(i >= 0 && i < l.length)) hataAt('java.lang.IllegalStateException: Lore index out of bounds, or no lore exists.', 'Eşyanın o sırada bir açıklama satırı yok. Yeni satır eklemek için addLore kullan.');
+    return l;
+  }
 
   var EsyaTuru = sinif('IScriptItem', { getId: function () { return 'minecraft:' + this._.id; } });
 
@@ -134,21 +212,46 @@
     getMaxCount: function () { return 64; },
     getMeta: function () { return this._.meta; },
     setMeta: function (m) { this._.meta = m; },
-    getDisplayName: function () { return this._.ad || this._.id; },
-    setDisplayName: function (a) { this._.ad = String(a); },
-    getLoreList: function () { return new JavaListe(this._.lore); },
-    addLore: function (s) { if (this._.ad) this._.lore.push(String(s)); },
+    getDisplayName: function () { return esyaAdi(this) || this._.id.replace(/(^|_)(.)/g, function (_, b, h) { return (b ? ' ' : '') + h.toUpperCase(); }); },
+    setDisplayName: function (a) { if (!this._.tag) this._.tag = { d: {} }; gorunum(this, true).Name = String(a); },
+    getLoreList: function () { return new JavaListe(aciklama(this) || []); },
+    getLore: function (i) { return aciklamaSatiri(this, i)[i]; },
+    setLore: function (i, s) { aciklamaSatiri(this, i)[i] = String(s); },
+    addLore: function (s) { var l = aciklama(this, true); if (l) l.push(String(s)); },      // etiketi olmayan eşyada Mappet de sessizce geçer
+    clearAllLores: function () { var l = aciklama(this); if (l) l.length = 0; },
+    clearLore: function (i) { aciklamaSatiri(this, i).splice(i, 1); },
+    hasData: function () { return !!this._.tag; },
+    // Etiketi olmayan eşyada eşyaya bağlı olmayan boş bir bileşik döner; setData ile takılmadıkça eşya değişmez.
+    getData: function () { return yeni(Bilesik, this._.tag || { d: {} }); },
+    setData: function (n) {
+      if (!n || !n._) hataAt('java.lang.NullPointerException', 'setData bir NBT bileşiği ister: mappet.createCompound() ya da esya.getData()');
+      this._.tag = n._;
+    },
+    isUnbreakable: function () { return !!this._.tag && !!this._.tag.d.Unbreakable; },
+    setUnbreakable: function (b) { if (this._.tag) this._.tag.d.Unbreakable = !!b; },
+    equals: function (o) { return !!o && !!o._ && o._.id === this._.id && o._.meta === this._.meta && ayniNbt(this._.tag, o._.tag); },
     copy: function () { return kopya(this); }
   });
   function esya(id, n, meta) {
     id = kisa(id);
     var var_ = (ESYA_K[id] || BLOK_K[id]) && id !== 'air';
-    return yeni(Esya, { id: var_ ? id : 'air', yazilan: id, n: n === undefined ? 1 : Math.floor(sayi(n, 'createItem')), meta: meta || 0, ad: null, lore: [] });
+    return yeni(Esya, { id: var_ ? id : 'air', yazilan: id, n: n === undefined ? 1 : Math.floor(sayi(n, 'createItem')), meta: meta || 0, tag: null });
   }
   function kopya(e) {
     var y = esya(e._.id, e._.n, e._.meta);
-    y._.ad = e._.ad; y._.lore = e._.lore.slice();
+    y._.tag = nbtKopya(e._.tag);
     return y;
+  }
+
+  /** Dünya ayarından eşya: "stick", ["apple", 3] ya da {id, n, ad, lore, etiket}. */
+  function ayardan(a) {
+    if (typeof a === 'string') return esya(a, 1);
+    if (Array.isArray(a)) return esya(a[0], a[1] || 1);
+    var e = esya(a.id, a.n || 1);
+    if (a.etiket) e._.tag = nbtYap(a.etiket);
+    if (a.ad) e.setDisplayName(a.ad);
+    (a.lore || []).forEach(function (l) { e.addLore(l); });
+    return e;
   }
 
   var Blok = sinif('IScriptBlockState', {
@@ -183,11 +286,12 @@
     getMotion: function () { return new Konum(this._.vx, this._.vy, this._.vz); },
     setMotion: function (x, y, z) { this._.vx = sayi(x, 'setMotion'); this._.vy = sayi(y, 'setMotion'); this._.vz = sayi(z, 'setMotion'); this._.o.kirli = true; },
     addMotion: function (x, y, z) { this._.vx += sayi(x, 'addMotion'); this._.vy += sayi(y, 'addMotion'); this._.vz += sayi(z, 'addMotion'); this._.o.kirli = true; },
-    getRotations: function () { return new Konum(0, this._.yaw, this._.yaw); },
-    getPitch: function () { return 0; },
+    getRotations: function () { return new Konum(this._.pitch, this._.yaw, this._.yaw); },
+    setRotations: function (pitch, yaw) { this._.pitch = Math.max(-90, Math.min(90, sayi(pitch, 'setRotations'))); this._.yaw = sayi(yaw, 'setRotations'); this._.o.kirli = true; },
+    getPitch: function () { return this._.pitch; },
     getYaw: function () { return this._.yaw; },
     getYawHead: function () { return this._.yaw; },
-    getLook: function () { var a = this._.yaw * Math.PI / 180; return new Konum(-Math.sin(a), 0, Math.cos(a)); },
+    getLook: function () { var a = this._.yaw * Math.PI / 180, b = this._.pitch * Math.PI / 180; return new Konum(-Math.sin(a) * Math.cos(b), -Math.sin(b), Math.cos(a) * Math.cos(b)); },
     getEyeHeight: function () { return 1.62; },
     getWidth: function () { return 0.6; },
     getHeight: function () { return 1.8; },
@@ -257,7 +361,7 @@
       if (!e || e.isEmpty()) { this._.o.yay({ t: 'bosesya', yazi: e && e._ ? e._.yazilan : '' }); return; }
       var y = this._.env._.y, kalan = e._.n, i;
       for (i = 0; i < 36 && kalan > 0; i++) {
-        if (y[i] && y[i]._.id === e._.id && !y[i]._.ad && !e._.ad && y[i]._.n < 64) { var s = Math.min(kalan, 64 - y[i]._.n); y[i]._.n += s; kalan -= s; }
+        if (y[i] && y[i].equals(e) && y[i]._.n < 64) { var s = Math.min(kalan, 64 - y[i]._.n); y[i]._.n += s; kalan -= s; }
       }
       for (i = 0; i < 36 && kalan > 0; i++) if (!y[i]) { y[i] = kopya(e); y[i]._.n = Math.min(64, kalan); kalan -= y[i]._.n; }
       this._.o.yay({ t: 'esya', kim: this._.uuid, id: e._.id, n: e._.n });
@@ -283,20 +387,21 @@
   // ---- Dünya ----
 
   var Dunya = sinif('IScriptWorld', {
-    getBlock: function (x, y, z) { if (x && typeof x === 'object') { z = x.z; y = x.y; x = x.x; } return this._.o.blokAl(Math.floor(x), Math.floor(y), Math.floor(z)); },
+    getBlock: function (x, y, z) { if (x && typeof x === 'object') { z = x.z; y = x.y; x = x.x; } return this._.o.blokAl(tam(x, 'getBlock'), tam(y, 'getBlock'), tam(z, 'getBlock')); },
     setBlock: function (b, x, y, z) {
       if (!b || !b._) hataAt('java.lang.NullPointerException', 'setBlock ilk olarak bir blok ister: mappet.createBlockState("minecraft:stone", 0)');
-      this._.o.blokKoy(b, sayi(x, 'setBlock'), sayi(y, 'setBlock'), sayi(z, 'setBlock'));
+      this._.o.blokKoy(b, tam(x, 'setBlock'), tam(y, 'setBlock'), tam(z, 'setBlock'));
     },
-    removeBlock: function (x, y, z) { this._.o.blokKoy(blok('air'), x, y, z); },
+    removeBlock: function (x, y, z) { this._.o.blokKoy(blok('air'), tam(x, 'removeBlock'), tam(y, 'removeBlock'), tam(z, 'removeBlock')); },
     fill: function (b, x1, y1, z1, x2, y2, z2) {
       var n = 0;
+      x1 = tam(x1, 'fill'); y1 = tam(y1, 'fill'); z1 = tam(z1, 'fill'); x2 = tam(x2, 'fill'); y2 = tam(y2, 'fill'); z2 = tam(z2, 'fill');
       for (var x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) for (var y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) for (var z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
         if (++n > 40000) hataAt('Can\'t keep up!', 'Bu alan 40.000 bloktan büyük; gerçek sunucu da burada takılır.');
         this._.o.blokKoy(b, x, y, z);
       }
     },
-    testForBlock: function (x, y, z, id, meta) { var b = this._.o.blokAl(x, y, z); return b._.id === kisa(id) && b._.meta === meta; },
+    testForBlock: function (x, y, z, id, meta) { var b = this._.o.blokAl(tam(x, 'testForBlock'), tam(y, 'testForBlock'), tam(z, 'testForBlock')); return b._.id === kisa(id) && b._.meta === meta; },
     hasTileEntity: function () { return false; },
     hasInventory: function () { return false; },
     isRaining: function () { return this._.o.yagmur; },
@@ -377,6 +482,8 @@
   function rastgele(o) { return o.rastgele(); }
   var Fabrika = sinif('IScriptFactory', {
     createItem: function (id, n, meta) { return esya(id, n, meta); },
+    createCompound: function (s) { return yeni(Bilesik, s === undefined ? { d: {} } : nbtOku(s)); },
+    createCompoundFromJS: function (o) { return yeni(Bilesik, nbtYap(o)); },
     createBlockItem: function (id, n, meta) { return esya(BLOK_K[kisa(id)] ? id : 'air', n, meta); },
     createBlockState: function (id, meta) { return blok(id, meta); },
     getParticleType: function (ad) { return PARCACIK_K[ad] ? { ad: String(ad) } : null; },
@@ -395,6 +502,7 @@
 
   // ---- Ortam: bir dünya, oyuncuları ve saati ----
 
+  var CANLAR = { cow: 10, pig: 10, sheep: 8, chicken: 4, rabbit: 3, wolf: 8, bat: 6, spider: 16, enderman: 40, witch: 26, villager_golem: 100, silverfish: 8, squid: 10, horse: 20 };
   var AGACLAR = [[-5, -4], [6, -6], [-7, 5]];
 
   function Ortam(ayar) {
@@ -433,14 +541,21 @@
     (ayar.bloklar || []).forEach(function (b) { self.bloklar[[b[1], b[2], b[3]]] = blok(b[0]); });
 
     this.ben = this.oyuncu(ayar.ad || 'Oyuncu', 0.5, 64, 0.5);
-    ['can', 'aclik', 'seviye', 'egil', 'kos', 'suda', 'enCok'].forEach(function (k) { if (ayar[k] !== undefined) self.ben._[k] = ayar[k]; });
-    (ayar.esyalar || []).forEach(function (e, i) { self.ben._.env._.y[i] = esya(e[0], e[1] || 1); });
-    if (ayar.elde) this.ben._.env._.y[0] = esya(ayar.elde, 1);
+    ['can', 'aclik', 'seviye', 'egil', 'kos', 'suda', 'enCok', 'yaw', 'pitch'].forEach(function (k) { if (ayar[k] !== undefined) self.ben._[k] = ayar[k]; });
+    (ayar.esyalar || []).forEach(function (e, i) { self.ben._.env._.y[i] = e ? ayardan(e) : null; });
+    if (ayar.elde) this.ben._.env._.y[0] = ayardan(ayar.elde);
     (ayar.oyuncular || []).forEach(function (ad, i) {
       var o = typeof ad === 'string' ? { ad: ad } : ad;
       var p = self.oyuncu(o.ad, [2.5, -1.5, 3.5, -2.5][i % 4], 64, [-1.5, 2.5, 2.5, -2.5][i % 4]);
       for (var k in o) if (k !== 'ad') p._[k] = o[k];
     });
+    // [tür, x, z] ya da [tür, x, z, {can: 5, ad: "Bekçi"}]
+    (ayar.varliklar || []).forEach(function (v) {
+      var e = self.varlikEkle(v[0], v[1], 64, v[2]);
+      for (var k in v[3] || {}) e._[k] = v[3][k];
+      if (v[3] && v[3].can) e._.enCok = Math.max(e._.enCok, v[3].can);
+    });
+    this.yon = !!ayar.yon;
     for (var ad in ayar.defter || {}) this.ben._.defter._.d[ad] = ayar.defter[ad];
 
     this.Date = function () { return new (Function.prototype.bind.apply(Date, [null].concat(arguments.length ? Array.prototype.slice.call(arguments) : [self.simdi()])))(); };
@@ -460,7 +575,7 @@
 
     varlikEkle: function (tur, x, y, z) {
       var h = {
-        o: this, tur: tur, ad: tur.charAt(0).toUpperCase() + tur.slice(1).replace(/_/g, ' '), uuid: 'v' + this.sayac++, x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, yaw: 0, dusus: 0, can: 20, enCok: 20,
+        o: this, tur: tur, ad: tur.charAt(0).toUpperCase() + tur.slice(1).replace(/_/g, ' '), uuid: 'v' + this.sayac++, x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, dusus: 0, can: CANLAR[tur] || 20, enCok: CANLAR[tur] || 20,
         yan: 0, iksir: {}, dogum: this.tick, defter: defter(this)
       };
       var v = yeni(tur === 'player' ? Oyuncu : Varlik, h);
@@ -615,7 +730,7 @@
     anlik: function () {
       function varlik(v) {
         var h = v._;
-        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez };
+        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez, yaw: h.yaw };
       }
       var b = this.ben._, bloklar = [];
       for (var k in this.bloklar) {
@@ -625,13 +740,13 @@
       return {
         tick: this.tick, zaman: this.zaman, yagmur: this.yagmur, bekleyen: this.kuyruk.length,
         ben: Object.assign(varlik(this.ben), {
-          aclik: b.aclik, seviye: b.seviye, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
-          esyalar: b.env._.y.slice(0, 9).map(function (e) { return e ? { id: e._.id, n: e._.n, ad: e._.ad } : null; }),
+          aclik: b.aclik, seviye: b.seviye, pitch: b.pitch, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
+          esyalar: b.env._.y.slice(0, 9).map(function (e) { return e ? { id: e._.id, n: e._.n, ad: esyaAdi(e), lore: aciklama(e) } : null; }),
           iksir: Object.keys(b.iksir)
         }),
         varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik),
         cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
-        bloklar: bloklar,
+        bloklar: bloklar, yon: this.yon,
         defter: Object.assign({}, b.defter._.d), sunucuDefteri: Object.assign({}, this.defter._.d)
       };
     }
