@@ -1,0 +1,7 @@
+﻿# spawnpelerin.js — carp() (satır 182)
+
+[← spawnpelerin.js](index.md) · [← Master](../../wiki.md)
+
+```javascript
+function carp(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+```

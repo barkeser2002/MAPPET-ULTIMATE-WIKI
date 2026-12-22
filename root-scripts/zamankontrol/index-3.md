@@ -1,0 +1,17 @@
+﻿# zamankontrol.js (3)
+
+[← index](index-2.md) · [← Master](../../wiki.md)
+
+- [handlerIc()](handlerIc.md)
+- [hata()](hata.md)
+- [basari()](basari.md)
+- [bitirIslem()](bitirIslem.md)
+- [sayiOku()](sayiOku.md)
+- [aksiyon()](aksiyon.md) (4 parça)
+- [main()](main.md)
+- [yetkiliOyuncu()](yetkiliOyuncu.md)
+- [zsDurdur()](zsDurdur.md)
+- [zsAc()](zsAc.md)
+- [zsGeriHizli()](zsGeriHizli.md)
+- [zsAcil()](zsAcil.md)
+- [zsGiris()](zsGiris.md)

@@ -1,0 +1,60 @@
+﻿# uzaytasi.js
+
+[← Master](../../wiki.md) · Ham kod: [uzaytasi.js](../../raw/uzaytasi.js)
+
+Uzay Taşı: bakılan yere atlama, varlık çekme, yer değiştirme, süreli portal, çekim kuyusu, kafes ve boyut geçişi.
+
+Java.type: `java.util.HashMap`, `double`
+Mappet API: `get`, `getStates`, `set`, `getEntity`, `spawnParticles`, `getParticleType`, `playSound`, `getPotion`, `getBlock`, `rayTrace`, `getEntities`, `createUI`, `openUI`, `getUIContext`, `closeUI`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (3 parça)
+- [simdi()](simdi.md)
+- [lc()](lc.md)
+- [p2()](p2.md)
+- [metin()](metin.md)
+- [kisalt()](kisalt.md)
+- [temiz()](temiz.md)
+- [sayi()](sayi.md)
+- [liste()](liste.md)
+- [bildir()](bildir.md)
+- [hataGoster()](hataGoster.md)
+- [sureYaz()](sureYaz.md)
+- [yetkiliMi()](yetkiliMi.md)
+- [ayarSayi()](ayarSayi.md)
+- [ayarYaz()](ayarYaz.md)
+- [ayarMetin()](ayarMetin.md)
+- [ayarMetinYaz()](ayarMetinYaz.md)
+- [jOku()](jOku.md)
+- [jYaz()](jYaz.md)
+- [logEkle()](logEkle.md)
+- [depo()](depo.md)
+- [ctlGet()](ctlGet.md)
+- [ctlSet()](ctlSet.md)
+- [anahtarlar()](anahtarlar.md)
+- [yeniId()](yeniId.md)
+- [dunyaAl()](dunyaAl.md)
+- [varlikBul()](varlikBul.md)
+- [sinirsizMi()](sinirsizMi.md)
+- [enerjiOku()](enerjiOku.md)
+- [enerjiHarca()](enerjiHarca.md)
+- [beklemeKalan()](beklemeKalan.md)
+- [beklemeKoy()](beklemeKoy.md)
+- [efektStili()](efektStili.md)
+- [parcacik()](parcacik.md)
+- [sahneEfekti()](sahneEfekti.md)
+- [sesCal()](sesCal.md)
+- [potion()](potion.md)
+- [efektVer()](efektVer.md)
+- [yonVek()](yonVek.md)
+- [engelli()](engelli.md)
+- [guvenliMi()](guvenliMi.md)
+- [guvenliYer()](guvenliYer.md)
+- [dikeyGuvenli()](dikeyGuvenli.md)
+- [guvenliAra()](guvenliAra.md)
+- [mesafe3()](mesafe3.md)
+
+[sonraki → index-2](index-2.md)

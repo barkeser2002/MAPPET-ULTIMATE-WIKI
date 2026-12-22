@@ -1,0 +1,57 @@
+﻿# spatial_interference.js
+
+[← Master](../../wiki.md) · Ham kod: [spatial_interference.js](../../raw/spatial_interference.js)
+
+Tanımlı bir bölgeye giren oyuncunun ekranında merkeze yaklaştıkça artan parazit, garip ses ve sahte kod hataları gösterir.
+
+Mappet API: `getLogger`, `get`, `getStates`, `playSound`, `getPotion`, `getParticleType`, `spawnParticles`, `set`, `getUIContext`, `closeUI`, `createUI`, `openUI`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (4 parça)
+- [simdi()](simdi.md)
+- [kucuk()](kucuk.md)
+- [sinirla()](sinirla.md)
+- [sayi()](sayi.md)
+- [kirp()](kirp.md)
+- [kisalt()](kisalt.md)
+- [rint()](rint.md)
+- [rastgele()](rastgele.md)
+- [rng()](rng.md)
+- [argb()](argb.md)
+- [logla()](logla.md)
+- [hataBildir()](hataBildir.md)
+- [tumOyuncular()](tumOyuncular.md)
+- [oyuncuBul()](oyuncuBul.md)
+- [yetkiliMi()](yetkiliMi.md)
+- [jsonOku()](jsonOku.md)
+- [sonra()](sonra.md)
+- [veriOku()](veriOku.md)
+- [veriYaz()](veriYaz.md)
+- [bolgeBul()](bolgeBul.md)
+- [bolgeOlustur()](bolgeOlustur.md)
+- [bolgeYakinlik()](bolgeYakinlik.md)
+- [siddetHesapla()](siddetHesapla.md)
+- [enIyiBolge()](enIyiBolge.md)
+- [hex()](hex.md)
+- [sablonDoldur()](sablonDoldur.md)
+- [bozukMetin()](bozukMetin.md)
+- [sablonDoldurR()](sablonDoldurR.md)
+- [bozukMetinR()](bozukMetinR.md)
+- [kodSatirlariR()](kodSatirlariR.md)
+- [yakinNokta()](yakinNokta.md)
+- [sesCal()](sesCal.md)
+- [sesParazit()](sesParazit.md)
+- [kodMesaji()](kodMesaji.md)
+- [titreme()](titreme.md)
+- [bulanti()](bulanti.md)
+- [parcacikPatlat()](parcacikPatlat.md)
+- [muafMi()](muafMi.md)
+- [girisEfekti()](girisEfekti.md)
+- [cikisEfekti()](cikisEfekti.md)
+- [aralikSn()](aralikSn.md)
+- [vakit()](vakit.md)
+
+[sonraki → index-2](index-2.md)
