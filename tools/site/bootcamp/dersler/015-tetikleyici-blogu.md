@@ -18,6 +18,8 @@ ortam: {"kip": 1, "kontrol": ["sag", "kip"], "bloklar": [["stonebrick",-2,64,4],
 
 Duvarın ortasındaki farklı görünen blok bir **tetikleyici bloğu**. Tıklamayı dinler ve içine koyduğun **tetikleyicileri** sırayla çalıştırır. Sol tık ve sağ tık için iki ayrı listesi vardır.
 
+Gerçek oyunda bu blok **görünmezdir**: oyuncu onu değil, arkasındaki dekoru görür. Burada yerini bilesin diye çizildi.
+
 Kim tıkladığına göre iki farklı şey olur:
 
 - **Yaratıcı moddaki** oyuncu sağ tıklarsa bloğun **ayar ekranı** açılır.
@@ -280,7 +282,8 @@ yap("blok:sol");
 - Yaratıcı moddaki listeden **tetikleyici bloğunu** alıp duvara koydum :: Mappet'in kendi sekmesindedir. Bulamazsan arama sekmesine `trigger` yaz ya da `/give @p mappet:trigger` kullan.
 - Sağ tıklayıp ses ve eşya ekledim, ekranı kapattım :: Ekran kapanınca kaydolur; ayrı bir kaydet düğmesi yok.
 - `/gamemode 0` yazıp bloğu denedim :: Geri dönmek için `/gamemode 1`. Yaratıcı modda kalıp Shift basılıyken tıklamak da olur.
-- Bloğun görünüşünü ve kutusunu değiştirdim :: Aynı ekranda bloğun **morph**'unu seçersin: düğme, tabela, kasa gibi görünebilir. **Çarpışabilir** kapalıysa içinden geçilir; **sınırlayıcı kutu** tıklanacak alanın boyudur.
+- Görünmez bloğu dekorun önüne koydum :: Blok oyunda görünmez, o yüzden bir düğmenin, tabelanın ya da kasanın önüne konur. Nereye koyduğunu görmek için yaratıcı modda **F3**'e bas: bloğun yerinde sarı bir küp belirir.
+- Tıklanacak alanı ayarladım :: Ayar ekranındaki **Sınırlayıcı kutu**, tıklanan alanın boyudur (**1. konum**, **2. konum**; **Sıfırla** eski hâline döndürür). **Çarpışabilir** kapalıysa oyuncu içinden geçer.
 - Scriptimi bloğa bağladım ve ikinci tıklamada reddettiğini gördüm :: Panelde `elma_ver` scriptini oluştur, blokta **Script** tetikleyicisiyle seç.
 ```
 
@@ -288,6 +291,7 @@ yap("blok:sol");
 
 - Tetikleyici bloğunun iki listesi var: sol tık ve sağ tık. Liste yukarıdan aşağı çalışır.
 - Yaratıcı modda sağ tık düzenler; hayatta kalma modunda ya da Shift ile çalışır.
+- Blok oyunda görünmez: dekorun önüne konur, F3 ile yeri bulunur.
 - **Eşya** tetikleyicisi **Al** olarak gelir. Eşya yetmezse arkasındakiler çalışmaz.
 - **Sıklık** 3: her üçüncü tıklamada.
 - Basit işler hazır tetikleyiciyle, karar isteyen işler scriptle.
