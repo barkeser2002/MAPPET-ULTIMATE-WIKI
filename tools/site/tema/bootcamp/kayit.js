@@ -35,7 +35,16 @@
     yanit: { metin: '', renk: '#ffffff' },
     masa: { masa: '' }, gorev: { gorev: '', atla: false }, zincir: { zincir: '', kisi: '' },
     kosul: { kosul: { kip: 'kosul', bloklar: [], ifade: '' }, ikili: false },
-    komut: { komut: '', ikili: false }, tetik: { tetik: [], ikili: false }, yorum: { yazi: '' }
+    komut: { komut: '', ikili: false }, tetik: { tetik: [], ozel: '', iptal: false, ikili: false }, yorum: { yazi: '' },
+    // Olaylar ve Fonksiyonlar (olay.js): TimerNode, SwitchNode, CancelNode; aşağısı yalnız fonksiyonlarda
+    secim: { ifade: '' }, zaman: { tik: 0 }, iptal: {},
+    fonksiyon: { fonksiyon: '', ozel: '', cikti: '', iptal: false, ikili: false },
+    ata: { degisken: '', deger: '', ifade: true }, al: { degisken: '', cikti: '', ikili: false }, dondur: { deger: '', ifade: true },
+    yazi: { islem: 'lower', a: '', b: '', c: '', aIfade: true, bIfade: true, cIfade: true, cikti: '', ikili: false },
+    hesap: { islem: 'add', a: '', b: '', c: '', aIfade: true, bIfade: true, cIfade: true, cikti: '', ikili: false },
+    liste: { islem: 'create', liste: '', deger: '', degerIfade: true, ek: '', ekIfade: true, cikti: '', ikili: false },
+    nbt: { islem: 'get', bilesik: '', yol: '', veri: '', ifade: false, cikti: '', ikili: false },
+    herbiri: { liste: '', oge: 'item', sira: 'index' }, tekrar: { kez: '1', ifade: true, sira: 'index' }, surdukce: { kosul: '', enCok: '64', sira: 'index' }, cik: {}, devam: {}
   };
   /** Görev zincirinin tek düğüm türü (QuestNode). */
   K.DUGUM.halka = { gorev: '', veren: '', alan: '', kendi: false, tekrar: false, kosul: { kip: 'kosul', bloklar: [], ifade: '' } };
@@ -60,6 +69,17 @@
   K.TARIF = { baslik: '', aciklama: '', kategori: '', girdi: [], cikti: [], yoksay: true, gorunur: { kip: 'kosul', bloklar: [], ifade: '' }, tus: '', tetik: [] };
   K.masa = function () { return { baslik: '', eylem: '', tarif: [] }; };
 
+  /** Olay ve fonksiyon (NodeSystem, FunctionData). */
+  K.olay = function () { return { ana: null, dugum: [], bag: [] }; };
+  /** Boyut (MappetDimension). kimlik null: panel yeni boyuta boştaki ilk numarayı verir, 7'den başlar. */
+  K.boyut = function () { return { baslik: '', kimlik: null, etkin: true, acilis: true, yuklu: false, ortam: 'surface', uretec: 'layered', x: 0, y: 80, z: 0, yaw: 0, platform: true, dogulur: true, koruGecersiz: false, koru: false, kir: true, koy: true, pvp: true, dusme: true, ilkGiris: [], giris: [], cikis: [], yenidenDogma: [] }; };
+  K.boyutKimlik = function (l) {
+    var a, var_ = {}, n = 7;
+    for (a in l) if (l[a].kimlik !== null) var_[l[a].kimlik] = 1;
+    for (a in l) if (l[a].kimlik === null) { while (var_[n]) n++; l[a].kimlik = n; var_[n] = 1; }
+  };
+  K.fonksiyon = function () { return { ana: null, dugum: [], bag: [], aciklama: '', girdiler: '', ciktilar: '', test: '', saf: false, eylem: true }; };
+
   K.diyalog = function () { return { kapanir: true, kapanis: [], ana: null, dugum: [], bag: [] }; };
 
   /** Kurulumu tamamlar: eksik alanlar dolar, dünyadaki NPC'ler kendi hallerinin kopyasını taşır.
@@ -78,10 +98,17 @@
       doldur(k.dialogues[a], K.diyalog());
       k.dialogues[a].dugum.forEach(function (g) { doldur(g, K.DUGUM[g.tur]); });
     }
+    [['events', K.olay], ['functions', K.fonksiyon]].forEach(function (b) {
+      for (var i in k[b[0]] || {}) { doldur(k[b[0]][i], b[1]()); k[b[0]][i].dugum.forEach(function (g) { doldur(g, K.DUGUM[g.tur]); }); }
+    });
     for (a in k.quests || {}) { doldur(k.quests[a], K.gorev()); k.quests[a].hedefler.forEach(function (h) { doldur(h, K.HEDEF[h.tur]); }); }
     for (a in k.chains || {}) { doldur(k.chains[a], K.zincir()); k.chains[a].dugum.forEach(function (g) { g.tur = 'halka'; doldur(g, K.DUGUM.halka); }); }
     for (a in k.factions || {}) doldur(k.factions[a], K.fraksiyon());
+    for (a in k.dimensions || {}) doldur(k.dimensions[a], K.boyut());
+    K.boyutKimlik(k.dimensions || {});
+    if (k.ayar) doldur(k.ayar, { http_allowed_hosts: '', http_max_kb: 1024, http_timeout_seconds: 10 });      // McLib ayarları: ag.js
     for (a in k.crafting || {}) { doldur(k.crafting[a], K.masa()); k.crafting[a].tarif.forEach(function (t) { doldur(t, K.TARIF); }); }
+    (K.HAZIRLA || []).forEach(function (f) { f(k); });      // guvenlik.js, sunucu.js
     return k;
   };
   /** "Yeniden koy": dünyadaki id NPC'lerini kaldırır, paneldeki kaydın bugünkü halinden yenisini koyar. */
@@ -92,7 +119,7 @@
   };
   /** Hazır çözümün yap() işlevi: işi listeye yazar, dünyaya NPC koyanları yapar. */
   K.yap = function (k, yer) {
-    return function (is) { k.yapilan.push(is); if (/^cagir:/.test(is)) K.cagir(k, is.slice(6), yer); };
+    return function (is) { k.yapilan.push(is); if (/^cagir:/.test(is)) K.cagir(k, is.slice(6), yer); (K.EK || []).forEach(function (f) { f(k, is); }); };
   };
   return K;
 });

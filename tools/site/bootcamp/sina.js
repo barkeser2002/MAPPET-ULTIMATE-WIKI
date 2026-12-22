@@ -3,7 +3,8 @@
        node tools/site/bootcamp/sina.js            bütün dersler
        node tools/site/bootcamp/sina.js bekletme   tek ders (slug)
 
-   Tarayıcıdaki aynı derleyici, taklit oyun ve denetim dosyalarını kullanır. */
+   Tarayıcıdaki aynı derleyici, taklit oyun ve denetim dosyalarını kullanır.
+   Öğrenci karakterine başka ad verebilir: geçmesi gerekenler bir de o adla denenir. */
 'use strict';
 var path = require('path'), cocuk = require('child_process'), fs = require('fs');
 var site = path.join(__dirname, '..'), boot = path.join(site, 'tema', 'bootcamp');
@@ -14,6 +15,9 @@ var veri = JSON.parse(cocuk.execFileSync(py, [path.join(site, 'bootcamp.py'), '-
 var hata = [], sayi = 0;
 
 function dene(yer, tur, kod, a, gecmeli) {
+  if (gecmeli && !(a.ortam || {}).ad && !/Cirak/.test(tur)) {
+    dene(yer, tur + ' (oyuncunun adı Cirak_Ali)', kod, Object.assign({}, a, { ortam: Object.assign({}, a.ortam, { ad: 'Cirak_Ali' }) }), true);
+  }
   sayi++;
   var ayar = Object.assign({}, a.ortam, { api: veri.api }), s;
   try { s = Denetim.denetle(kod, a.denetim, ayar); } catch (e) { hata.push(yer + ' ' + tur + ': denetim kodu bozuk: ' + (e.stack || e)); return; }
@@ -24,17 +28,20 @@ function dene(yer, tur, kod, a, gecmeli) {
   if (!s.hata && s.sonuc.length !== a.etiketler.length) hata.push(yer + ': etiket sayısı denetimle uyuşmuyor');
 }
 
+/** Öğrencinin kendi adını yazabileceği başka çözüm burada "Oyuncu" ile yazılıdır; o zaman ad değişmez. */
+function adli(a, kod) { return /Oyuncu/.test(kod) ? Object.assign({}, a, { ortam: Object.assign({ ad: 'Oyuncu' }, a.ortam) }) : a; }
+
 /** Panel adımı: çözüm ve yanlışlar kurulumu değiştiren koddur, k öğrencinin kurulumudur. */
 function panel(yer, a) {
   function kur(kod) { var k = Kayit.hazirla(JSON.parse(JSON.stringify(a.kurulum))); k.yapilan = []; if (kod) new Function('k', 'yap', kod)(k, Kayit.yap(k, (a.ortam || {}).koy)); return k; }
-  function bir(tur, kod, gecmeli) {
+  function bir(tur, kod, gecmeli, a2) {
     var k;
     try { k = kur(kod); } catch (e) { hata.push(yer + ' ' + tur + ': kod bozuk: ' + e); return; }
-    dene(yer, tur, '', Object.assign({}, a, { ortam: Object.assign({}, a.ortam, { kurulum: k }) }), gecmeli);
+    dene(yer, tur, '', Object.assign({}, a, { ortam: Object.assign({}, (a2 || a).ortam, { kurulum: k }) }), gecmeli);
   }
   bir('başlangıç', null, a.hazir);
   bir('çözüm', a.cozum, true);
-  a.baska.forEach(function (c, i) { bir('başka çözüm ' + (i + 1), c, true); });
+  a.baska.forEach(function (c, i) { bir('başka çözüm ' + (i + 1), c, true, adli(a, c)); });
   a.yanlis.forEach(function (c, i) { bir('yanlış ' + (i + 1), c, false); });
 }
 
@@ -46,7 +53,7 @@ veri.dersler.forEach(function (d) {
     var yer = d.slug + ' / ' + a.ad;
     dene(yer, 'başlangıç', a.baslangic, a, a.hazir);
     dene(yer, 'çözüm', a.cozum, a, true);
-    a.baska.forEach(function (k, i) { dene(yer, 'başka çözüm ' + (i + 1), k, a, true); });
+    a.baska.forEach(function (k, i) { dene(yer, 'başka çözüm ' + (i + 1), k, adli(a, k), true); });
     a.yanlis.forEach(function (k, i) { dene(yer, 'yanlış ' + (i + 1), k, a, false); });
   });
 });

@@ -12,7 +12,7 @@ hedef: Pahalı bir hesabı saklayacak ve ne zaman tazeleneceğine sen karar vere
 **Önbellek** hesaplanmış cevabı bir kutuda tutmaktır. Zor yanı saklamak değil, **ne zaman atacağını** bilmektir.
 
 ## Süreli önbellek
-ortam: {"tetik": "sohbet", "mesaj": "!top", "oyuncular": ["Ece", "Can", "Naz"], "defter": {"puan": 12}}
+ortam: {"ad": "Oyuncu", "tetik": "sohbet", "mesaj": "!top", "oyuncular": ["Ece", "Can", "Naz"], "defter": {"puan": 12}}
 bravo: İlk soran hesaplattı, beş saniye boyunca herkes hazır cevabı aldı.
 
 En kolay kural süredir: "Beş saniyeden eskiyse yeniden hesapla." Script yüklü kaldığı sürece fonksiyonların **dışındaki** kutular değerini korur, önbellek de orada durur.

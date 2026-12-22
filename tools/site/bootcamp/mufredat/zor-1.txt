@@ -41,12 +41,12 @@ g: Cüzdan modülünü tamamla.
 z: Aynı kalıpla Enerji modülü yaz.
 q: Kuralı neden modülün içine koyuyoruz? = Çağıran herkes unutsa bile işlesin diye.
 
-@ moduller-require | Dosyalara böl: require ve kütüphaneler | yeni
+@ moduller-require
 h: Ortak kodu ayrı scripte alıp birçok scriptten kullanmak.
 k: require ve module.exports; ad kuralı (lib/cuzdan); Benzersiz ayarı; önbellek ve yeniden yükleme; scriptin kütüphaneler listesi ile farkı; döngüsel bağ; klasör düzeni; .js ES5
 s: Market, görev ve günlük ödül scripti aynı cüzdanı kullanır; tek dosyada yapılan düzeltme üçüne de geçer.
 a: Cüzdan lib/cuzdan.js'e taşınır; exports yazılır; üç scriptin başına require konur; kütüphane düzeltilir, /mp script reload ile yenilenir
-y: Modül içinde oyuncuya özel bilgi tutmak: modül herkes için tektir.
+y: Modül içinde oyuncuya özel bilgi tutmak: modülün kutusunu bütün oyuncular paylaşır, onu isteyen her scriptin kopyası ayrıdır ve yeniden yüklenince silinir.
 g: Üç scriptin ortak kodunu modüle çıkar.
 z: Ayar dosyasını da ayrı modül yap.
 q: require ile kütüphaneler listesi arasındaki fark? = Biri istediğin adla değer verir, öteki kodu aynı scriptin içine ekler.
@@ -159,7 +159,7 @@ g: Üç tuzağı kapat.
 z: Bu beş soruyu kendi şans kutuna sor.
 q: Varlık hâlâ var mı, nasıl sorulur? = entityExists ve can denetimiyle.
 
-@ loglar-ve-repl | Loglar, REPL ve editörün araçları | yeni
+@ loglar-ve-repl
 h: Panelin hata ayıklama araçlarını kullanmak.
 k: Loglar paneli, düzey süzgeci ve arama; /mp script errors; REPL'de tek satır deneme; print ve son değer; belgeler penceresi; bul ve değiştir, satıra git; otomatik tamamlama; mappet.d.ts ile dışarıdaki editör
 s: Hata Loglar'da süzülür, satır numarasına tıklar gibi gidilir, REPL'de tek satırla nedeni kanıtlanır.
@@ -218,7 +218,7 @@ g: Yedeğe dönen okuma fonksiyonunu yaz.
 z: Son üç sağlam kopyayı döndürerek tut.
 q: Bozuk kaydı neden silmiyoruz? = İçinden elle kurtarılacak bilgi olabilir.
 
-@ script-deposu | Script deposu: defterden ayrı kayıt | yeni
+@ script-deposu
 h: Scriptin kendi kalıcı kaydını tutmak, hangi kaydın nereye yazılacağını seçmek.
 k: c.getStorage(); set, get, getNumber, has; yalnız kayıtlı scriptte çalışması; dosyanın yeri; oyuncu defteri, sunucu defteri, eşya etiketi ve depo karşılaştırması; ne zaman hangisi
 s: Etkinlik scripti sunucu kapanıp açılınca "bu ay 14 kez oynandı, rekor 92" der.
@@ -247,7 +247,7 @@ function main(c)
 }
 ```
 
-@ sureli-durumlar | Süreli durumlar | yeni
+@ sureli-durumlar
 h: Kendi kendine silinen kayıtla bekleme süresi, geçici güç ve abonelik yapmak.
 k: setExpiry ve getExpiry; gerçek zamanla sayma; sunucu kapalıyken de akması; state_changed olayı; oyuncu çevrimdışıyken silinme anı; Date.now yöntemiyle karşılaştırma
 s: On dakikalık çift deneyim başlar; oyuncu çıkıp girer, kalan süre doğru azalmıştır; süre bitince mesaj gelir.
@@ -311,10 +311,10 @@ g: Dilimli ve sıralı zemin kurucu yaz.
 z: Kısmen kurulanı iptal edince geri al.
 q: Dilim nasıl seçilir? = Ölçerek: tick'in küçük bir payını harcayacak kadar.
 
-@ profil-cikar | Ölç: /mp profile ile yavaş scripti bul | yeni
+@ profil-cikar
 h: Sunucuda gerçekten yavaş olanı ölçüp bulmak, düzeltince yeniden ölçmek.
-k: /mp profile start, top, stop, reset; toplam süre, ortalama, çağrı sayısı; ne ölçülür (script, olay, fonksiyon, ifade, tetikleyici, NPC, blok); öncesi ve sonrası; sık çağrılan ucuz iş ile nadir pahalı iş
-s: Tablo gelir: birinci sırada bölge koşulu. Düzeltilir, ikinci ölçümde listeden düşer.
+k: /mp profile start, top, stop, reset; toplam süre, ortalama, çağrı sayısı; ne ölçülür (script, olay, fonksiyon, ifadenin okunması, tetikleyici, NPC, bölge, blok); öncesi ve sonrası; sık çağrılan ucuz iş ile nadir pahalı iş
+s: Tablo gelir: birinci sırada bir bölge (tick region; koşulunun ayrı satırı yoktur, süresi bölgeye yazılır). Düzeltilir, ikinci ölçümde aşağı iner.
 a: 60 saniyelik ölçüm başlatılır; tablo okunur; suçlu bulunur; iki farklı çözüm denenir; yeniden ölçülür
 y: Boş sunucuda ölçmek: sorun oyuncu sayısıyla ortaya çıkar.
 g: Verilen profil tablosunu oku, önce hangisinin düzeltileceğini seç.
@@ -369,10 +369,10 @@ g: Sağlam ödeme yaz.
 z: Aynı işlem numarası iki kez gelirse ikincisini yok say.
 q: İşaretledik ama ödül verilemedi, ne yaparız? = İşareti kaldırır, nedenini günlüğe yazarız.
 
-@ guvenlik-paneli | Güvenlik paneli, izinler ve script onayı | yeni
+@ guvenlik-paneli
 h: Sunucuda kimin neyi düzenleyebileceğini ayarlamak, script değişikliklerini denetlemek.
 k: güvenlik modu ve sahip; izin grupları; hazır ayarlar (admin, content, audit); kara liste; denetim kaydı; script bütünlüğü ve onay; enforce kipi; scriptte açık ve kapalı Java sınıfları; ham nesne kullanımı raporu
-s: "content" ayarlı yardımcı görev düzenler ama Güvenlik sekmesine giremez; dışarıdan değişen script "onaysız" görünür.
+s: "content" ayarlı yardımcı görev düzenler ama Güvenlik bölümünde yalnız Genel bakış, Sağlık ve Kılavuz sekmelerini görür, kimsenin iznini değiştiremez; dışarıdan değişen script "onaysız" görünür.
 a: Güvenlik modu açılır, sahip atanır; yardımcı eklenir, hazır ayar verilir; denetim sekmesinde yaptığı iş görülür; dosyadan değiştirilen script konsoldan onaylanır
 y: Herkese op vermek: güvenlik modu kapalıyken her op panele girer.
 g: Üç kişilik ekibe doğru izinleri dağıt.

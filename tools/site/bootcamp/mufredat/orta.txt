@@ -87,12 +87,12 @@ g: Zindan anahtarı yap ve sahtesini reddet.
 z: Üç kullanımlık anahtar yap: her açışta etiketteki sayı düşsün.
 q: addLore neden bazen görünmez? = Etiketi hiç olmayan eşyada önce setData gerekir.
 
-@ sandiga-dokun | Sandığa dokun: kaplar ve tile entity | yeni
+@ sandiga-dokun
 h: Dünyadaki bir sandığın içini okumak, doldurmak ve bir kerelik ganimet sandığı yapmak.
 k: tile entity nedir; hasInventory ve getInventory(x, y, z); setStack ile göz doldurma; rastgele göz seçme; sandığın verisi (getTileData); kime açık, bir kerelik kayıt
 s: Boş sandığa sağ tıklanır; içi rastgele gözlere serpilmiş ganimetle dolar. İkinci kez tıklanınca "bugün açtın" yazar.
 a: Sandığın yeri block_interact olayından okunur; hasInventory ile sorulur; üç eşya rastgele gözlere konur; oyuncunun defterine sandığın yeri yazılır
-y: Aynı göze iki ganimet koymak: ikincisi birincisini siler. Dolu göz atlanır.
+y: Aynı göze iki ganimet koymak: ikincisi birincisini siler. Dolu göz atlanırsa da o turun eşyası kaybolur; göz, boş gözlerin listesinden seçilir.
 g: Her oyuncuya günde bir kez dolan ganimet sandığı yaz.
 z: Nadir eşya için yüzde beş şans ekle.
 q: Sandık olmayan yerde getInventory çağrılırsa? = Boş döner; önce hasInventory sorulur.
@@ -117,12 +117,13 @@ function main(c)
     defter.setNumber(sayfa, 1);
     defter.setExpiry(sayfa, 86400);
 
-    var kap = dunya.getInventory(x, y, z);
+    var kap = dunya.getInventory(x, y, z), bos = [];
+    kap.clear();
+    for (var g = 0; g < kap.size(); g++) bos.push(g);
     for (var i = 0; i < GANIMET.length; i++)
     {
-        var goz = Math.floor(Math.random() * kap.size());
-        if (!kap.getStack(goz).isEmpty()) continue;
-        kap.setStack(goz, mappet.createItem(GANIMET[i], 1));
+        var sira = Math.floor(Math.random() * bos.length);
+        kap.setStack(bos.splice(sira, 1)[0], mappet.createItem(GANIMET[i], 1));
     }
 }
 ```
@@ -451,7 +452,7 @@ q: Masayı komutla kim açar? = /mp crafting open oyuncu demirci.
 # Görünüm, ses, HUD
 Ortam: tarayıcı + oyunda kontrol listesi. Kendi dosyanı eklemek bu konuda öğrenilir.
 
-@ morph-giydir | Morph: başka bir şeye dönüş | yeni
+@ morph-giydir
 h: Oyuncuyu ve NPC'yi morph ile değiştirmek, eski görünümüne güvenle döndürmek.
 k: morph nedir, Metamorph ve Blockbuster; oyunda hazırla, scriptte metnini al; createMorph ve tırnak kuralı; setMorph ve null; eskisini saklama; tetikleyicide morph bloğu; morph'un canı ve boyu; Modeller paneli ile kendi modelini yükleme
 s: İksir içilir, oyuncu kurda dönüşür (Görüş düğmesiyle arkadan izlenir); on saniye sonra eski haline gelir.
@@ -489,11 +490,11 @@ function don(p)
 }
 ```
 
-@ kendi-sesin | Kendi sesin ve müziğin | yeni
+@ kendi-sesin
 h: Kendi ses dosyasını sunucuya ekleyip panelden ve scriptten çalmak.
-k: Sesler paneli ve yükleme; ogg biçimi ve boyut sınırı; oyunculara senkron; konumlu ve konumsuz çalma; playAudio, playStaticAudio; tutamaç ile durdurma; fadeAudio; döngü; hazır mı, hata ne; telifli müzik koymama
+k: Sesler paneli ve yükleme; mp3, ogg ve wav, boyut sınırı; sesin kimliği uzantısız addır; oyunculara senkron; konumlu ve konumsuz çalma; playAudio, playStaticAudio; tutamaç ile durdurma; fadeAudio; döngü; hazır mı, hata ne; telifli müzik koymama
 s: Köye girince müzik usulca başlar, çıkınca iki saniyede kısılıp susar.
-a: Dosya panele sürüklenir, senkron çubuğu dolar; dinle düğmesine basılır; bölge girişinde playStaticAudio; dönen tutamaç deftere yazılır; çıkışta fadeAudio ve stopAudio
+a: Dosya panele sürüklenir, senkron çubuğu dolar; dinle düğmesine basılır; bölge girişinde playStaticAudio; dönen tutamaç deftere yazılır; çıkışta fadeAudio ile 0'a kısılır, 0'a inen ses kendiliğinden durur
 y: Tutamacı saklamamak: her girişte yeni müzik başlar, üst üste biner.
 g: Bölgeye giren oyuncuya müzik çal, çıkınca kıs ve durdur.
 z: Gündüz ve gece için iki ayrı parça.
@@ -502,7 +503,7 @@ q: Ses çalmıyorsa nereden öğrenirsin? = mappet.getAudioError(dosya) nedenini
 function giris(c)
 {
     var p = c.getSubject();
-    var tutamac = p.playStaticAudio("koy_muzigi.ogg", true, 0.6, 1.0);
+    var tutamac = p.playStaticAudio("koy_muzigi", true, 0.6, 1.0);
     p.getStates().setString("muzik", tutamac || "");
 }
 
@@ -514,11 +515,10 @@ function cikis(c)
 
     p.getStates().reset("muzik");
     c.getWorld().fadeAudio(tutamac, 0, 40);
-    c.scheduleScript(45, function (c2) { c2.getWorld().stopAudio(tutamac); });
 }
 ```
 
-@ doku-ve-hud | Kendi dokun ve HUD sahnesi | yeni
+@ doku-ve-hud
 h: Resim yükleyip kullanmak, ekranda kalıcı gösterge kurmak.
 k: Dokular paneli ve mp.tex adresi; boyut sınırı; mappet.texture; HUD sahnesi paneli; ortografik morph ve yer; F1'de gizleme, genel sahne, sona erme; setupHUD, closeHUD; changeHUDMorph ile güncelleme; /mp hud
 s: Ekranın sol üstünde sunucu amblemi belirir, yanında altın sayısı oyuncu kazandıkça değişir.

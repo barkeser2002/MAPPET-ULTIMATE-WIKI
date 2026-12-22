@@ -11,7 +11,10 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./uretim.js'));
+  if (typeof module === 'object' && module.exports) {
+    module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./uretim.js'), (require('./olay.js'), require('./betik.js'), require('./olcum.js')));
+    ['./kap.js', './toplu.js', './isin.js', './boyut.js', './java.js', './ag.js', './gorunum.js', './ses.js', './uiyap.js', './athena.js', './savas.js'].forEach(function (f) { require(f); });      // kendini takan ekler; tarayıcıda isci.js yükler
+  }
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
@@ -32,7 +35,7 @@
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
   }
 
-  function hataYazisi(h) { return (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
+  function hataYazisi(h) { return (h.dosya ? h.dosya + ' içinde ' : '') + (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
 
   function Deneme(kod, ayar) {
     this.ortam = new T.Ortam(ayar);
@@ -183,47 +186,6 @@
     verAdli: function (id, ad, n) { this.oyuncu.giveItem(Sistem.esya({ id: id, n: n || 1, ad: ad })); },
     puan: function (ad, sunucu) { return (sunucu ? this.ortam.defter : this.oyuncu._.defter).getNumber(ad); },
 
-    // ---- Arayüz ----
-
-    /** Açık arayüz: { yazilar, dugmeler, bul(id) } ya da null. Yazılar düz (renksiz) ve ekrandaki sırayla. */
-    arayuz: function (kim) {
-      var u = (kim || this.oyuncu)._.ui;
-      if (!u || u._.kapali) return null;
-      var kok = u._.ui.kok, s = { yazilar: [], dugmeler: [], gorunmeyen: [], bul: function (id) { var b = T.bulBilesen(kok, id); return b && b._; } };
-      T.gezBilesen(kok, function (b, ust) {
-        var h = b._;
-        if (!h.gorunur) return;
-        // Ölçüsü sıfır kalan bileşen Mappet'te görünmez: en sık yapılan arayüz hatası.
-        if (h.tur !== 'layout' && !h.h.o && !h.h.r && ust._.yon !== 'satir') s.gorunmeyen.push(h.yazi || h.id || h.tur);
-        if (h.yazi) s.yazilar.push(duz(h.yazi));
-        if (h.tur === 'button') s.dugmeler.push({ id: h.id, yazi: duz(h.yazi), acik: h.acik });
-      });
-      return s;
-    },
-    _bilesen: function (id, kim) {
-      var u = (kim || this.oyuncu)._.ui;
-      if (!u) throw new Kaldi('Ekranda açık bir arayüz yok. p.openUI(ui) çağrıldı mı?');
-      var b = T.bulBilesen(u._.ui.kok, id);
-      if (!b) throw new Kaldi('Arayüzde id\'si "' + id + '" olan bir bileşen yok. .id("' + id + '") verilmiş olmalı.');
-      return b._;
-    },
-    /** Düğmeye basar. Kapalı ya da gizli düğmeye basılamaz: false döner. */
-    tikla: function (id, kim) {
-      var b = this._bilesen(id, kim), p = kim || this.oyuncu, v = {};
-      if (!b.gorunur || !b.acik) return false;
-      v[id] = (p._.ui._.veri.d[id] || 0) + 1;
-      this._bak(this.ortam.arayuzVeri(p, v, id));
-      return true;
-    },
-    /** Kutuya yazar ya da anahtarı çevirir. */
-    doldur: function (id, deger, kim) {
-      var v = {}; this._bilesen(id, kim); v[id] = deger;
-      this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, v, id));
-    },
-    /** Hileli istemci: ekranda ne olduğuna bakmadan istediği paketi yollar. */
-    paket: function (veri, son, kim) { this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, veri, son)); },
-    /** Oyuncu pencereyi Esc ile kapatır. */
-    kapat: function (kim) { this._bak(this.ortam.arayuzKapat(kim || this.oyuncu)); },
     blok: function (x, y, z) { return this.ortam.blokAl(x, y, z)._.id; },
     bekle: function (tick) {
       this.ortam.ilerle(tick);
@@ -271,6 +233,9 @@
       return this.ben.env._.y.reduce(function (n, e) { return n + (e && (!id || e._.id === id) ? e._.n : 0); }, 0);
     }
   };
+
+  // betik.js ve öteki ekler kendi denetim yöntemlerini Sistem.DENEME'ye yazar.
+  for (var ek in Sistem.DENEME || {}) Deneme.prototype[ek] = Sistem.DENEME[ek];
 
   function uyar(m, ne) { m = sade(m); return ne instanceof RegExp ? ne.test(m) : m.indexOf(sade(ne)) >= 0; }
 
@@ -327,5 +292,5 @@
     return { hata: null, sonuc: sonuc };
   }
 
-  return { denetle: denetle, duz: duz, sade: sade };
+  return { denetle: denetle, duz: duz, sade: sade, Deneme: Deneme, Kaldi: Kaldi };
 });

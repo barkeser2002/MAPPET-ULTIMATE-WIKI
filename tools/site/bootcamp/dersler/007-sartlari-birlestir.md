@@ -27,7 +27,7 @@ if (p.getHp() < 10 && p.isSneaking())
 Gece olup olmadığını dünyanın saatinden anlarız. Saat 0 sabahtır, 24000'de gün biter ve yeniden başlar. Kabaca 13000 ile 23000 arası karanlıktır. `% 24000` kaçıncı günde olursan ol "bugünün saatini" verir; şimdilik kalıp olarak al.
 
 ```gorev
-İki `if` iç içe yazılmış, araları da boş. Bunu tek `if` yap: oyuncu **eğiliyorsa ve** saat **13000'den büyükse** mesaj gelsin. Oyunun altındaki **Eğil** ve **Gece** kutularıyla dört durumu da dene.
+Kod şimdi yalnız eğilmeye bakıyor. Aynı `if` satırına saati de ekle: oyuncu **eğiliyorsa ve** saat **13000'den büyükse** mesaj gelsin. Oyunun altındaki **Eğil** ve **Gece** kutularıyla dört durumu da dene.
 ```
 
 ```baslangic
