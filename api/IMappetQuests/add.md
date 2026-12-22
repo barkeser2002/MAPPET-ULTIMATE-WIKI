@@ -1,7 +1,20 @@
 ﻿# IMappetQuests.add
 
-[← IMappetQuests](index.md) · [← Master](../../wiki.md)
+[← IMappetQuests](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-add(java.lang.String id)
+```java
+boolean add(String id)
+```
 
-boolean Add a quest into these quests by given ID.
+Görevi oyuncuya verir. Oyuncuda zaten varsa ya da görev tanımlı değilse `false` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var gorevler = c.getSubject().getQuests();
+
+    if (gorevler.add("kayip_yuzuk")) c.getSubject().send("Yeni görev alındı!");
+}
+```

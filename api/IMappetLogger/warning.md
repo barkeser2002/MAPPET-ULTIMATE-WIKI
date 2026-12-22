@@ -1,34 +1,18 @@
 ﻿# IMappetLogger.warning
 
-[← IMappetLogger](index.md) · [← Master](../../wiki.md)
+[← IMappetLogger](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-warning(java.lang.String message)
+```java
+void warning(String message)
+```
 
-void Logging a message with WARNING level.
+Uyarı düzeyinde kayıt yazar: script çalışıyor ama beklenmeyen bir durum var.
 
-Method Detail
-error
+## Örnek
 
-void error(java.lang.String message)
-
-Logging a message with ERROR level.
-
-warning
-
-void warning(java.lang.String message)
-
-Logging a message with WARNING level.
-
-
-
-info
-
-void info(java.lang.String message)
-
-Logging a message with INFO level.
-
-debug
-
-void debug(java.lang.String message)
-
-Logging a message with DEBUG level.
+```javascript
+function main(c)
+{
+    if (!c.getSubject()) mappet.getLogger().warning("Script öznesiz çağrıldı.");
+}
+```

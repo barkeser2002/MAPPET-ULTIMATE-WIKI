@@ -1,17 +1,20 @@
 ﻿# IScriptEntity.getPosition
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getPosition()
-
-ScriptVector Get entity's position.
-
-Örnek (Javadoc):
-
-```javascript
-var pos = c.getSubject().getPosition();
-
-c.send(c.getSubject().getName() + "'s position is (" + pos.x + ", " + pos.y + ", " + pos.z + ")");
+```java
+ScriptVector getPosition()
 ```
 
-Scriptte kullanım: dovus.js → [pos()](../../root-scripts/dovus/pos.md)
+Varlığın konumunu [ScriptVector](../ScriptVector/index.md) olarak döndürür (`x`, `y`, `z`). `y` ayak hizasıdır; göz hizası için `getEyeHeight()` ekle. Blok koordinatı için `Math.floor` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getSubject().send("Konum: " + Math.floor(pos.x) + " " + Math.floor(pos.y) + " " + Math.floor(pos.z));
+}
+```

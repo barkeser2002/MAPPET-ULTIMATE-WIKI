@@ -1,6 +1,23 @@
 ﻿# IScriptPlayer.setSpawnPoint
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setSpawnPoint(double x, double y, double z)
-void Sets the player's spawn point.
+```java
+void setSpawnPoint(double x, double y, double z)
+```
+
+Oyuncunun yeniden doğma noktasını ayarlar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getSubject().setSpawnPoint(pos.x, pos.y, pos.z);
+    c.getSubject().send("Kayıt noktası alındı.");
+}
+```
+
+Ayrıca bak: [Ölüm ve doğma](../../rehberler/hasar/olum-ve-dogma.md)

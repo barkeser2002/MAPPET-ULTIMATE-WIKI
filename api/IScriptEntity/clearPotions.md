@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.clearPotions
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearPotions()
+```java
+void clearPotions()
+```
 
-void Remove all potion effects from this entity.
+Bütün iksir etkilerini kaldırır.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+var subject = c.getSubject();
+
+subject.clearPotions();
+subject.send("You've been freed from all potion effects!");
+```

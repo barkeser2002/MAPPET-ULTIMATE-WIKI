@@ -1,31 +1,19 @@
 ﻿# IScriptBlockState — giriş
 
-[← IScriptBlockState](index.md) · [← Master](../../wiki.md)
+[← IScriptBlockState](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-mchorse.mappet.api.scripts.user.blocks
+Blok durumu: blok kimliği ve meta değeri. Dünyaya koymak ya da karşılaştırmak için kullanılır.
 
-Interface IScriptBlockState
+Nasıl alınır: `world.getBlock(x, y, z)`, `mappet.createBlockState("minecraft:stone", 0)`
 
-public interface IScriptBlockState
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
 
-Scripted block state.
-
-This interface represents a block state that can be used to compare or place into the world. You can use
-IScriptFactory.createBlockState(String, int) to query for comparison.
-
- var andesite = mappet.createBlockState("minecraft:stone", 5);
-
- function main(c)
- {
- if (c.getWorld().getBlock(214, 3, 511).isSame(andesite))
- {
- c.getSubject().send("Block at (214, 3, 511) is indeed andesite!");
- }
- }
-
-
-Method Summary
-All Methods Instance Methods Abstract Methods
-
-Modifier and
-Type Method and Description
+function main(c)
+{
+    if (c.getWorld().getBlock(214, 3, 511).isSame(andesite))
+    {
+        c.getSubject().send("Block at (214, 3, 511) is indeed andesite!");
+    }
+}
+```

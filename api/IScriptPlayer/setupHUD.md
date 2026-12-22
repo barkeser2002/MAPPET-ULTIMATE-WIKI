@@ -1,6 +1,20 @@
 ﻿# IScriptPlayer.setupHUD
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setupHUD(java.lang.String id)
-boolean Setup (initiate) an HUD scene for this player.
+```java
+boolean setupHUD(String id)
+```
+
+Mappet panelinde hazırlanmış HUD sahnesini oyuncunun ekranına koyar. Sahne bulunamazsa `false` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (!c.getSubject().setupHUD("can_cubugu")) print("HUD sahnesi yok: can_cubugu");
+}
+```
+
+Ayrıca bak: [Kalıcı HUD](../../rehberler/arayuz/hud.md)

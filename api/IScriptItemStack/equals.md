@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.equals
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-equals(ScriptItemStack other)
+```java
+boolean equals(ScriptItemStack other)
+```
 
-boolean Check if this item stack is equal to another item stack.
+İki yığın aynı mı, söyler: tür, meta ve NBT karşılaştırılır, adet karşılaştırılmaz.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.getMainItem().equals(s.getOffItem())) s.send("İki elindeki eşya aynı.");
+}
+```

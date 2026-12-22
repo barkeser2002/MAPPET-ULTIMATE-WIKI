@@ -1,93 +1,35 @@
 ﻿# IScriptTileEntity.setData
 
-[← IScriptTileEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptTileEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](setData-2.md)
-
-setData(INBTCompound compound)
-
-void Overwrite NBT data of this tile entity.
-
-Method Detail
-getMinecraftTileEntity
-
-TileEntity getMinecraftTileEntity()
-
-Get Minecraft tile entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this
-instance!
-
- function main(c)
- {
- var itemInFirstSlot = c.getWorld().getTileEntity(-218, 101, 199).getMinecraftTileEntity().func_70301_a(0)
-
- c.send(itemInFirstSlot)
- }
-
-
-
-
-
-getId
-
-java.lang.String getId()
-
-Get tile entity's ID.
-
- function main(c)
- {
- var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
-
- c.send(BlockTileEntity.getId())
- }
-
-
-isInvalid
-
-boolean isInvalid()
-
-Check whether this tile entity is invalid (i.e. was removed from the world or unavailable for some reason).
-
- function main(c)
- {
- var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
-
- c.send(BlockTileEntity.isInvalid())
- }
-
-
-getData
-
-INBTCompound getData()
-
-Get (a copy of) this tile entity's NBT data.
-
- function main(c)
- {
- var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
-
- c.send(BlockTileEntity.getData())
- }
-
-
-setData
-
+```java
 void setData(INBTCompound compound)
+```
 
-Overwrite NBT data of this tile entity. WARNING: use it only if you know what are you doing as this method can corrupt tile
-entities.
+Tile entity verisinin üstüne yazar. Yanlış veri bloğu bozabilir; önce `getData` ile al ve yalnızca gereken alanı değiştir.
 
- function main(c)
- {
- var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
- var tag = mappet.createCompound('{CookTime:0,x:-218,BurnTime:0,y:101,z:199,Item:[],id:"minecraft:furnace",CookTimeTotal:0,Lock:""}')
+Oyuncular eski görünümü görmeye devam eder; yenilemek için bloğu `removeBlock` ile kaldırıp `setTileEntity` ile geri koy. Sandıkta bu, içindekileri yere düşürür.
 
- BlockTileEntity.setData(tag)
- }
+## Örnek
 
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+    var te = w.getTileEntity(100, 64, 200);
 
-getTileData
+    if (!te || String(te.getId()) !== "minecraft:sign") return;
 
-INBTCompound getTileData()
+    var blok = w.getBlock(100, 64, 200);
+    var veri = te.getData();
 
-Get Forge's custom tag compound in which you can story any data you want.
+    veri.setString("Text1", '{"text":"Kapalı"}');
+    te.setData(veri);
 
+    // Oyuncular yeni yazıyı görsün
+    w.removeBlock(100, 64, 200);
+    w.setTileEntity(100, 64, 200, blok, veri);
+}
+```
+
+Ayrıca bak: [INBTCompound](../INBTCompound/index.md)

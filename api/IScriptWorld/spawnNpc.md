@@ -1,19 +1,29 @@
 ﻿# IScriptWorld.spawnNpc
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-spawnNpc(java.lang.String id, double x, double y, double z)
+```java
+IScriptNpc spawnNpc(String id, double x, double y, double z)
+IScriptNpc spawnNpc(String id, String state, double x, double y, double z)
+IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)
+```
 
-default IScriptNpc Spawn an NPC at given position with default state.
+Mappet NPC'si doğurur ve [IScriptNpc](../IScriptNpc/index.md) olarak döndürür. NPC ya da durum bulunamazsa `null` gelir.
 
----
+- `id`: paneldeki NPC kimliği; `state`: durum adı (yoksa `default`)
+- `yaw`, `pitch`, `headYaw`: bakış yönü
 
-spawnNpc(java.lang.String id, java.lang.String state, double x, double y, double z)
+## Örnek
 
-IScriptNpc Spawn an NPC at given position with given state.
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var npc = c.getWorld().spawnNpc("muhafiz", "default", pos.x, pos.y, pos.z);
 
----
+    if (npc) npc.follow(c.getSubject().getName());
+    else c.getSubject().send("NPC bulunamadı: muhafiz");
+}
+```
 
-spawnNpc(java.lang.String id, java.lang.String state, double x, double y, double z, float yaw, float pitch, float headYaw)
-
-IScriptNpc Spawn an NPC at given position with given state and rotation.
+Ayrıca bak: [NPC yönetimi](../../rehberler/npc/index.md)

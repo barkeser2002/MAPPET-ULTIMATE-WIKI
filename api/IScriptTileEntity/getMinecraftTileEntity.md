@@ -1,7 +1,20 @@
 ﻿# IScriptTileEntity.getMinecraftTileEntity
 
-[← IScriptTileEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptTileEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftTileEntity()
+```java
+TileEntity getMinecraftTileEntity()
+```
 
-TileEntity Get Minecraft tile entity instance.
+Ham Minecraft tile entity nesnesini döndürür. Yöntem adları karışıktır (SRG).
+
+## Örnek (özgün Javadoc)
+
+```javascript
+function main(c)
+{
+    var itemInFirstSlot = c.getWorld().getTileEntity(-218, 101, 199).getMinecraftTileEntity().func_70301_a(0)
+
+    c.send(itemInFirstSlot)
+}
+```

@@ -1,8 +1,27 @@
 ﻿# IScriptEntity.addEntityPatrol
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, java.lang.String executeCommandOnArrival)
+```java
+void addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, String executeCommandOnArrival)
+```
 
-void Adds a patrol point to the entity var s = c.getSubject(); s.addEntityPatrol(440, 117, 640, 1, true, "particle heart ~ ~1 ~ 0.2 0.2 0.2 1")
-s.addEntityPatrol(444, 117, 640, 1, true, "particle angryVillager ~ ~1 ~ 0.2 0.2 0.2 1")
+Yaratığa devriye noktası ekler; her çağrı yeni bir nokta koyar.
+
+- `speed`: hız çarpanı (1 olağan); yalnızca ilk eklenen noktada verilen değer geçerlidir
+- `shouldCirculate`: noktalar bitince başa dönsün mü
+- `executeCommandOnArrival`: varınca çalışacak komut. Bu sürümde bir noktaya varınca o noktanın değil, sıradaki noktanın komutu çalışır
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (!e || e.isPlayer()) return;
+
+    e.addEntityPatrol(440, 64, 640, 1, true, "");
+    e.addEntityPatrol(450, 64, 640, 1, true, "");
+}
+```

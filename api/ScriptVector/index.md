@@ -1,11 +1,21 @@
 ﻿# ScriptVector
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/ScriptVector.txt`
+Üç boyutlu nokta ya da yön: `x`, `y`, `z` alanları doğrudan okunur ve yazılır.
 
-Script vector (position) represents a position in the space
+- Nasıl alınır: `mappet.vector(x, y, z)`, `varlik.getPosition()`, `varlik.getLook()`, `ray.getHitPosition()`
+- Ayrıca bak: [Yön hesapları](../../rehberler/hedefleme/yon-hesaplama.md)
+- Özgün İngilizce Javadoc: [ai/api/ScriptVector.txt](../../ai/api/ScriptVector.txt)
 
-- [giriş metni](_giris.md)
-- [`ScriptVector`](ScriptVector.md)
-- [`toArrayString`](toArrayString.md)
+## Hesap
+
+- [`add`](add.md): İki vektörün toplamını **yeni** vektör olarak döndürür; eskiler değişmez
+- [`subtract`](subtract.md): Bu vektörden diğerini çıkarır ve yeni vektör döndürür
+- [`multiply`](multiply.md): Bütün bileşenleri bir sayıyla çarpar ve yeni vektör döndürür
+- [`length`](length.md): Vektörün uzunluğunu döndürür
+- [`normalize`](normalize.md): Aynı yönde, uzunluğu 1 olan yeni vektör döndürür
+
+## Metin
+
+- [`toArrayString`](toArrayString.md): `[x, y, z]` biçiminde metin döndürür

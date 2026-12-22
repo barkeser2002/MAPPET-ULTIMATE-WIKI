@@ -1,25 +1,22 @@
 ﻿# IScriptEntityItem.setThrower
 
-[← IScriptEntityItem](index.md) · [← Master](../../wiki.md)
+[← IScriptEntityItem](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/5 · [sonraki](setThrower-2.md)
+```java
+void setThrower(String thrower)
+```
 
-setThrower(java.lang.String thrower)
-void Set entity's thrower nickname (Who throw this item).
+Eşyayı atan oyuncu adını değiştirir.
 
-Methods inherited from
-interface mchorse.mappet.api.scripts.user.entities.IScriptEntity
-addEntityPatrol, addMotion, applyPotion, clearAllRepeatingCommands, clearArmor, clearEntityPatrols,
-clearLeashHolder, clearPotions, clearRotationsAI, damage, damageAs, damageWithItemsAs, dismount, displayMorph,
-displayMorph, displayMorph, displayMorph, dropItem, dropItem, dropItem, executeCommand,
-executeRepeatingCommand, executeScript, executeScript, executeScript, getBoots, getBoundingBox, getChestplate,
-getCombinedLight, getDimension, getEntityData, getEntityId, getEyeHeight, getFallDistance, getFullData,
-getHeight, getHelmet, getHp, getLeashedEntities, getLeashHolder, getLeggings, getLook, getMainItem, getMaxHp,
-getMinecraftEntity, getModifier, getMorph, getMotion, getMount, getName, getOffItem, getPitch, getPosition,
-getRotations, getStates, getTarget, getTicks, getUniqueId, getWidth, getWorld, getYaw, getYawHead, giveItem,
-giveItem, hasPotion, isAIEnabled, isBurning, isEntityInRadius, isInArea, isInBlock, isInLava, isInWater,
-isItem, isLivingBase, isNpc, isNPC, isOnGround, isPlayer, isPositionLocked, isRotationLocked, isSame,
-isSneaking, isSprinting, kill, lockPosition, lockRotation, mount, moveTo, observe, rayTrace, rayTraceBlock,
-remove, removeAllModifiers, removeModifier, removePotion, removeRepeatingCommand, setAIEnabled, setArmor,
-setBoots, setBurning, setChestplate, setDimension, setFallDistance, setFullData, setHelmet, setHp,
-setInvisible, setLeashHolder, setLeggings, setMainItem, setMaxHp, setModifier, setMorph, setMotion, setName,
+## Örnek (özgün Javadoc)
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    entityItem.setThrower(c.getSubject().getName());
+}
+```

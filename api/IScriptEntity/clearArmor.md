@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.clearArmor
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearArmor()
+```java
+void clearArmor()
+```
 
-default void Clear the entity's whole armor set.
+Bütün zırhı siler; eşyalar düşmez, kaybolur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().clearArmor();
+}
+```

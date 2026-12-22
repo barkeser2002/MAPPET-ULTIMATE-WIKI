@@ -1,7 +1,18 @@
 ﻿# IMappetStates.reset
 
-[← IMappetStates](index.md) · [← Master](../../wiki.md)
+[← IMappetStates](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-reset(java.lang.String id)
+```java
+void reset(String id)
+```
 
-void Removes a state by given ID.
+Tek bir state'i siler. State yoksa bir şey olmaz.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().getStates().reset("gorev_adimi");
+}
+```

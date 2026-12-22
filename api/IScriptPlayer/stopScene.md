@@ -1,6 +1,18 @@
 ﻿# IScriptPlayer.stopScene
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-stopScene()
-void Plays Aperture scenes for this player.
+```java
+void stopScene()
+```
+
+Oynayan Aperture kamera sahnesini durdurur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().stopScene();
+}
+```

@@ -1,7 +1,22 @@
 ﻿# INBT.copy
 
-[← INBT](index.md) · [← Master](../../wiki.md)
+[← INBT](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-copy()
+```java
+INBT copy()
+```
 
-INBT Create a copy of this NBT tag.
+Bağımsız kopya döndürür; kopyadaki değişiklik aslını etkilemez.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var asil = mappet.createCompound("{can:20}");
+    var kopya = asil.copy();
+
+    kopya.setInt("can", 5);
+    print(asil.getInt("can")); // 20
+}
+```

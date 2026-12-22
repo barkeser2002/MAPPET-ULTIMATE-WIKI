@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.clearLore
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearLore(int index)
+```java
+void clearLore(int index)
+```
 
-void Remove a lore line from the item stack.
+Tek bir açıklama satırını siler. Satır yoksa hata oluşur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getLoreList().size() > 0) esya.clearLore(0);
+}
+```

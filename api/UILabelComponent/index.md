@@ -1,11 +1,15 @@
 ﻿# UILabelComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UILabelComponent.txt`
+Tek satırlık yazı. Renk kodu için `§` yerine `[` de yazılabilir.
 
-This component allows you to input one line of text. You can use Minecraft's formatting using "(" symbol instead of
+- Nasıl alınır: `ui.label("Yazı")`
+- Üst sınıf: [UILabelBaseComponent](../UILabelBaseComponent/index.md); oradaki yöntemler burada da çağrılır
+- [Tam örnek](_giris.md)
+- Özgün İngilizce Javadoc: [ai/api/UILabelComponent.txt](../../ai/api/UILabelComponent.txt)
 
-- [giriş metni](_giris.md)
-- [`UILabelComponent`](UILabelComponent.md)
-- [`labelAnchor`](labelAnchor.md) (2 parça)
+## Görünüm
+
+- [`background`](background.md): Yazının arkasına renk koyar (`0xAARRGGBB`)
+- [`labelAnchor`](labelAnchor.md): Yazının bileşen kutusu içindeki yerini seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt

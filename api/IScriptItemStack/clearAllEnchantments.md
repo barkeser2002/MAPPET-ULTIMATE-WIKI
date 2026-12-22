@@ -1,7 +1,18 @@
 ﻿# IScriptItemStack.clearAllEnchantments
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearAllEnchantments()
+```java
+void clearAllEnchantments()
+```
 
-void Clear all enchantments from the item stack.
+Eşyanın bütün büyülerini siler. Büyülü kitaptaki büyüleri silmez.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().clearAllEnchantments();
+}
+```

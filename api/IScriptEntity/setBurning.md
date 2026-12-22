@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.setBurning
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setBurning(int seconds)
+```java
+void setBurning(int seconds)
+```
 
-void Set entity on fire for given amount of ticks.
+Varlığı verilen **saniye** kadar yakar; 0 ateşi söndürür. Javadoc metni "tick" der ama birim saniyedir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().setBurning(5); // 5 saniye
+}
+```

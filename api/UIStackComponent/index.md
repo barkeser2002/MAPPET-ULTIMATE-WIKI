@@ -1,10 +1,15 @@
 ﻿# UIStackComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UIStackComponent.txt`
+Eşya yuvası. Değeri eşyanın NBT bileşiğidir; `id.slot` anahtarında eşyanın alındığı envanter yuvası bulunur (-1: başka yerden).
 
-This component allows users to input an item stack. The value that gets written to UI context's data (if ID is
+- Nasıl alınır: `ui.item()`
+- Üst sınıf: [UIComponent](../UIComponent/index.md); oradaki yöntemler burada da çağrılır
+- [Tam örnek](_giris.md)
+- Ayrıca bak: [Envanter arayüzü](../../rehberler/envanter/envanter-arayuzu.md)
+- Özgün İngilizce Javadoc: [ai/api/UIStackComponent.txt](../../ai/api/UIStackComponent.txt)
 
-- [giriş metni](_giris.md)
-- [`UIStackComponent`](UIStackComponent.md) (2 parça)
+## Eşya
+
+- [`stack`](stack.md): Yuvadaki eşyayı değiştirir

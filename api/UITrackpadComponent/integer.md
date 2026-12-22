@@ -1,9 +1,29 @@
 ﻿# UITrackpadComponent.integer
 
-[← UITrackpadComponent](index.md) · [← Master](../../wiki.md)
+[← UITrackpadComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-integer(boolean integer)
+```java
+UITrackpadComponent integer()
+UITrackpadComponent integer(boolean integer)
+```
 
-UITrackpadComponent Toggle integer option, when passed true then this trackpad component will accept only
-whole numbers, and when passed false, then both whole and floating point numbers can
-be accepted by this trackpad.
+Yalnızca tam sayı kabul edilmesini sağlar; `integer(false)` ondalığa döner. Açıkken değer `getInt` ile okunur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.trackpad(5).id("n").integer().rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "n") c.getSubject().send("Sayı: " + ctx.getData().getInt("n"));
+}
+```

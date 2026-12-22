@@ -1,7 +1,18 @@
 ﻿# IScriptFactory.getLogger
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getLogger()
+```java
+IMappetLogger getLogger()
+```
 
-IMappetLogger Return a mappet logger instance.
+Mappet günlüğüne yazan nesneyi ([IMappetLogger](../IMappetLogger/index.md)) döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().info("Script çalıştı: " + c.getScript());
+}
+```

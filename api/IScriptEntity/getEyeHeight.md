@@ -1,17 +1,21 @@
 ﻿# IScriptEntity.getEyeHeight
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getEyeHeight()
-
-float Returns the eye height of the entity.
-
-Örnek (Javadoc):
-
-```javascript
-var s = c.getSubject();
-
-c.send("This entity's eye height is: " + s.getEyeHeight());
+```java
+float getEyeHeight()
 ```
 
-Scriptte kullanım: dovus.js → [hedefBulOyuncu()](../../root-scripts/dovus/hedefBulOyuncu.md)
+Gözün ayaktan yüksekliğini döndürür (oyuncuda 1.62, eğilince daha az). Mermi ve parçacık başlangıcı için konuma eklenir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    s.send("Göz hizası: " + (pos.y + s.getEyeHeight()));
+}
+```

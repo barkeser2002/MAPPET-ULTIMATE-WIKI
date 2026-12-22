@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.kill
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-kill()
+```java
+void kill()
+```
 
-void Kill this entity from the server by inflicting lots of damage (similar to /kill command).
+Varlığı öldürür (`/kill` gibi); ölüm animasyonu ve eşya düşmesi gerçekleşir. Sessizce silmek için `remove` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e && !e.isPlayer()) e.kill();
+}
+```

@@ -1,23 +1,23 @@
 ﻿# IScriptEntity.getMorph
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMorph()
+```java
+AbstractMorph getMorph()
+```
 
-AbstractMorph Get entity's morph (works with player and NPCs).
+Varlığın morph'unu döndürür; morph yoksa `null`. Oyuncu ve NPC'lerde çalışır.
 
-Örnek (Javadoc):
+## Örnek
 
 ```javascript
-// Assuming s is a player
-var s = c.getSubject();
-var morph = mappet.createMorph("{Name:\"blockbuster.alex\"}");
-var entityMorph = s.getMorph();
-
-if (entityMorph != null && entityMorph.equals(morph))
+function main(c)
 {
-    c.send(s.getName() + " is morphed into Alex morph!");
+    var hedef = c.getSubject().rayTrace(16).getEntity();
+
+    // Bakılan varlığın görünümünü kopyala
+    if (hedef && hedef.getMorph()) c.getSubject().setMorph(hedef.getMorph());
 }
 ```
 
-Scriptte kullanım: dovus.js → [morphMetni()](../../root-scripts/dovus/morphMetni.md) (morph'u SNBT metnine çevirir)
+Ayrıca bak: [Morph ve görünüm](../../rehberler/morph/index.md)

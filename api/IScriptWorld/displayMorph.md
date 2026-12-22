@@ -1,31 +1,32 @@
 ﻿# IScriptWorld.displayMorph
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+```java
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)
+```
 
-default void Display a world morph to all players around 64 blocks away from given point.
+Dünyada sabit bir noktada geçici morph gösterir. Varlığa bağlı olmasını istersen `varlik.displayMorph` kullan.
 
----
+- `expiration`: ekranda kalma süresi (tick)
+- `yaw`, `pitch`: dönüş
+- `range`: kaç blok içindeki oyunculara gönderilsin (yoksa 64, en çok 256)
+- `player`: yalnızca bu oyuncu görsün; `null` ise herkes
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)
+## Örnek
 
-default void Display a world morph to all players at given point with rotation.
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var morph = mappet.createMorph('{Name:"block",Block:"minecraft:beacon"}');
 
----
+    c.getWorld().displayMorph(morph, 100, pos.x, pos.y + 3, pos.z);
+}
+```
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)
-
-default void Display a world morph to all players at given point with rotation some blocks away in this world.
-
----
-
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)
-
-void Display a world morph to all players at given point with rotation some blocks away in this world only to given player.
-
----
-
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)
-
-default void Display a world morph to all players at given point.
+Ayrıca bak: [Morph ve görünüm](../../rehberler/morph/index.md) · [IScriptPlayer](../IScriptPlayer/index.md)

@@ -1,12 +1,21 @@
 ﻿# IMappetStates.resetMasked
 
-[← IMappetStates](index.md) · [← Master](../../wiki.md)
+[← IMappetStates](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-resetMasked(java.lang.String id)
+```java
+void resetMasked(String id)
+```
 
-void Removes multiple states by using mask.
+`*` içeren kalıba uyan bütün state'leri siler. `"*"` hepsini siler (görev, grup ve diyalog kayıtları dahil).
 
+Kalıptaki nokta herhangi bir karakterle eşleşir: `"para.*"`, `para_banka` state'ini de siler. Kesin nokta için `"para\\.*"` yaz.
 
+## Örnek
 
-void setNumber(java.lang.String id, double value)
-Set numeric value to existing state by ID.
+```javascript
+function main(c)
+{
+    // dukkan.kilit, dukkan.stok ... hepsini siler
+    c.getServer().getStates().resetMasked("dukkan.*");
+}
+```

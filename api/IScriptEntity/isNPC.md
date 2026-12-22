@@ -1,7 +1,22 @@
-﻿# IScriptEntity.isNpc
+﻿# IScriptEntity.isNPC
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isNpc()
+```java
+boolean isNPC()
+```
 
-boolean Deprecated.
+Varlık Mappet NPC'si mi, söyler.
+
+`isNpc()` aynı işi yapan eski addır ve kullanımdan kaldırılmıştır; yeni scriptte `isNPC()` yaz.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var o = c.getObject();
+
+    if (o && o.isNPC()) c.send("NPC kimliği: " + o.getNpcId());
+}
+```

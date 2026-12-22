@@ -1,6 +1,18 @@
 ﻿# IScriptPlayer.stopAllSounds
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-stopAllSounds()
-default void Stop all playing sound events for this player.
+```java
+void stopAllSounds()
+```
+
+Bu oyuncuda çalan bütün oyun seslerini keser.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().stopAllSounds();
+}
+```

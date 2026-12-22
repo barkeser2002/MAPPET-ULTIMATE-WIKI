@@ -1,6 +1,21 @@
 ﻿# INBTList.addShort
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addShort(short value)
-void Add short (16-bit integer) value at the end of the list
+```java
+void addShort(short value)
+```
+
+Listenin sonuna 16 bit tam sayı ekler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addShort(300);
+    c.getSubject().send(liste.stringify());
+}
+```

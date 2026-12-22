@@ -1,7 +1,28 @@
 ﻿# IScriptItemStack.getData
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getData()
+```java
+INBTCompound getData()
+```
 
-INBTCompound Get item stack's NBT compound tag.
+Eşyanın NBT bileşiğini döndürür. Eşyada hiç NBT yoksa boş bir bileşik gelir ve ona yazılanlar eşyaya **işlemez**; değişiklikten sonra `setData` çağır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.isEmpty()) return;
+
+    var veri = esya.getData();
+
+    veri.setInt("kullanim", veri.getInt("kullanim") + 1);
+    esya.setData(veri);
+    c.getSubject().send("Kullanım: " + veri.getInt("kullanim"));
+}
+```
+
+Ayrıca bak: [INBTCompound](../INBTCompound/index.md)

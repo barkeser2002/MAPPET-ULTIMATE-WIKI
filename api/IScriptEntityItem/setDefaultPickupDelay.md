@@ -1,7 +1,21 @@
 ﻿# IScriptEntityItem.setDefaultPickupDelay
 
-[← IScriptEntityItem](index.md) · [← Master](../../wiki.md)
+[← IScriptEntityItem](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setDefaultPickupDelay()
+```java
+void setDefaultPickupDelay()
+```
 
-void Set's default pick up delay (10, actually).
+Alınma gecikmesini olağan değerine (10 tick) döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var esya = c.getWorld().dropItemStack(mappet.createItem("minecraft:apple"), pos.x, pos.y, pos.z);
+
+    if (esya) esya.setDefaultPickupDelay();
+}
+```

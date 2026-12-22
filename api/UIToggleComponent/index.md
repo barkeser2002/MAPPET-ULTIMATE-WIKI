@@ -1,10 +1,14 @@
 ﻿# UIToggleComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UIToggleComponent.txt`
+Açma kapama kutusu. Değeri `true` ya da `false` olur (`getBoolean`).
 
-This component allows users to input boolean value (yes/no, true/false, 1/0). The value that gets written to UI
+- Nasıl alınır: `ui.toggle("Yazı", true)`
+- Üst sınıf: [UILabelBaseComponent](../UILabelBaseComponent/index.md); oradaki yöntemler burada da çağrılır
+- [Tam örnek](_giris.md)
+- Özgün İngilizce Javadoc: [ai/api/UIToggleComponent.txt](../../ai/api/UIToggleComponent.txt)
 
-- [giriş metni](_giris.md)
-- [`UIToggleComponent`](UIToggleComponent.md) (2 parça)
+## Durum
+
+- [`state`](state.md): Kutuyu açık ya da kapalı yapar

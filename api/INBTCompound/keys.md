@@ -1,7 +1,25 @@
 ﻿# INBTCompound.keys
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-keys()
+```java
+Set<String> keys()
+```
 
-java.util.Set<java.lang.String> Get all keys.
+Bütün anahtarları Java `Set` olarak döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound("{can:20,hiz:2}");
+    var it = veri.keys().iterator();
+
+    while (it.hasNext())
+    {
+        var ad = it.next();
+        print(ad + " = " + veri.get(ad));
+    }
+}
+```

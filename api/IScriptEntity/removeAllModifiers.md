@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.removeAllModifiers
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-removeAllModifiers()
+```java
+void removeAllModifiers()
+```
 
-void Remove all the modifiers of the entity.
+`setModifier` ile konan bütün özellik eklerini kaldırır. Zırh, eşya ve iksirden gelen ekler kalır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().removeAllModifiers();
+}
+```

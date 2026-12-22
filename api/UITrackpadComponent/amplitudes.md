@@ -1,20 +1,24 @@
 ﻿# UITrackpadComponent.amplitudes
 
-[← UITrackpadComponent](index.md) · [← Master](../../wiki.md)
+[← UITrackpadComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-amplitudes(double normal)
-UITrackpadComponent Changes the amplitudes of this trackpad fields, i.e. how much value changes when moving
+```java
+UITrackpadComponent amplitudes(double normal)
+UITrackpadComponent amplitudes(double normal, double weak, double strong)
+```
 
-the cursor horizontally.
+Fareyle sürüklerken piksel başına değişimi ayarlar: `normal` olağan, `weak` Alt basılı, `strong` Shift basılıyken.
 
----
+Tek sayı verilirse Alt 5 kat yavaş, Shift 5 kat hızlı olur.
 
-amplitudes(double normal, double weak, double strong)
+## Örnek
 
-UITrackpadComponent Changes the amplitudes of this trackpad fields, i.e. how much value changes when moving
-the cursor horizontally.
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
 
-protected void applyProperty(UIContext context, java.lang.String key, GuiElement element)
-GuiElement create(Minecraft mc, UIContext context)
-void deserializeNBT(NBTTagCompound tag)
-protected int getDefaultUpdateDelay()
+    ui.trackpad(5).id("n").amplitudes(0.1, 0.01, 1).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

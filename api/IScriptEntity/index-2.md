@@ -1,34 +1,18 @@
-﻿# IScriptEntity (2)
+﻿# IScriptEntity
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-[← önceki](index.md)
+Parça 2/10 · [önceki](index.md) · [sonraki](index-3.md)
 
-- [`remove`](remove.md)
-- [`removeAllModifiers`](removeAllModifiers.md)
-- [`removeModifier`](removeModifier.md)
-- [`removePotion`](removePotion.md)
-- [`removeRepeatingCommand`](removeRepeatingCommand.md)
-- [`setAIEnabled`](setAIEnabled.md)
-- [`setArmor`](setArmor.md)
-- [`setBoots`](setBoots.md)
-- [`setBurning`](setBurning.md)
-- [`setChestplate`](setChestplate.md)
-- [`setDimension`](setDimension.md)
-- [`setFallDistance`](setFallDistance.md)
-- [`setFullData`](setFullData.md)
-- [`setHelmet`](setHelmet.md)
-- [`setHp`](setHp.md)
-- [`setInvisible`](setInvisible.md)
-- [`setLeashHolder`](setLeashHolder.md)
-- [`setMorph`](setMorph.md)
-- [`setMotion`](setMotion.md)
-- [`setPosition`](setPosition.md)
-- [`setRotations`](setRotations.md)
-- [`setRotationsAI`](setRotationsAI.md)
-- [`setSpeed`](setSpeed.md)
-- [`setTarget`](setTarget.md)
-- [`shootBBGunProjectile`](shootBBGunProjectile.md)
-- [`swingArm`](swingArm.md)
-- [`unlockPosition`](unlockPosition.md)
-- [`unlockRotation`](unlockRotation.md) (17 parça)
+## Tür ve kimlik
+
+- [`isPlayer`](isPlayer.md): Varlık oyuncu mu, söyler
+- [`isNPC`](isNPC.md): Varlık Mappet NPC'si mi, söyler
+- [`isItem`](isItem.md): Varlık yerde duran bir eşya mı, söyler
+- [`isLivingBase`](isLivingBase.md): Varlık canlı mı (oyuncu, NPC, yaratık), söyler
+- [`isSame`](isSame.md): İki varlık aynı mı, söyler
+- [`getName`](getName.md): Varlığın adını döndürür; oyuncuda kullanıcı adıdır
+- [`setName`](setName.md): Varlığın üstünde görünen özel adı koyar
+- [`getUniqueId`](getUniqueId.md): Varlığın değişmeyen benzersiz kimliğini (UUID) metin olarak döndürür
+- [`getEntityId`](getEntityId.md): Varlık türünün kimliğini döndürür: `minecraft:zombie`, `minecraft:pig` gibi
+- [`getMinecraftEntity`](getMinecraftEntity.md): Ham Minecraft varlığını döndürür

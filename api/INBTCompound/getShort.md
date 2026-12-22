@@ -1,7 +1,21 @@
 ﻿# INBTCompound.getShort
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getShort(java.lang.String key)
+```java
+short getShort(String key)
+```
 
-short Get short (16-bit integer) value by given key.
+Anahtardaki değeri 16 bit tam sayı olarak döndürür; anahtar yoksa 0.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setShort("deger", 300);
+    print(veri.getShort("deger"));
+}
+```

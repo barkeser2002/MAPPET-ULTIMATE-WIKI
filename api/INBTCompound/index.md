@@ -1,39 +1,20 @@
 ﻿# INBTCompound
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/INBTCompound.txt`
+Parça 1/3 · [sonraki](index-2.md)
 
-Interface that represents an NBT compound tag
+NBT bileşiği: anahtar ve değer çiftleri (`{ad:"Kule",kat:3}`). Eşya, varlık, morph ve tile entity verisi bu yapıdadır.
 
-- [giriş metni](_giris.md)
-- [`addCompound`](addCompound.md)
-- [`dumpJSON`](dumpJSON.md)
-- [`equals`](equals.md)
-- [`get`](get.md)
-- [`getBoolean`](getBoolean.md)
-- [`getByte`](getByte.md)
-- [`getCompound`](getCompound.md)
-- [`getDouble`](getDouble.md)
-- [`getFloat`](getFloat.md)
-- [`getInt`](getInt.md)
-- [`getList`](getList.md)
-- [`getLong`](getLong.md)
-- [`getNBTTagCompound`](getNBTTagCompound.md)
-- [`getShort`](getShort.md)
-- [`getString`](getString.md)
-- [`has`](has.md)
-- [`keys`](keys.md)
-- [`print`](print.md) (2 parça)
-- [`remove`](remove.md)
-- [`setBoolean`](setBoolean.md)
-- [`setByte`](setByte.md)
-- [`setCompound`](setCompound.md)
-- [`setDouble`](setDouble.md)
-- [`setFloat`](setFloat.md)
-- [`setInt`](setInt.md)
-- [`setList`](setList.md)
-- [`setLong`](setLong.md)
-- [`setNBT`](setNBT.md)
-- [`setShort`](setShort.md)
-- [`setString`](setString.md) (2 parça)
+- Nasıl alınır: `mappet.createCompound(...)`, `yigin.getData()`, `varlik.getFullData()`, `ctx.getData()`
+- Üst sınıf: [INBT](../INBT/index.md); oradaki yöntemler burada da çağrılır
+- Özgün İngilizce Javadoc: [ai/api/INBTCompound.txt](../../ai/api/INBTCompound.txt)
+
+Yöntem grupları: [Anahtarlar](index.md) · [Sayı, metin ve doğru/yanlış](index-2.md) · [İç içe veri](index-3.md) · [Karşılaştırma ve dönüştürme](index-3.md)
+
+## Anahtarlar
+
+- [`has`](has.md): Bu anahtar var mı, söyler
+- [`keys`](keys.md): Bütün anahtarları Java `Set` olarak döndürür
+- [`get`](get.md): Değeri kendi türünde döndürür: sayı, metin, `INBTCompound`, `INBTList` ya da yoksa `null`
+- [`remove`](remove.md): Anahtarı ve değerini siler

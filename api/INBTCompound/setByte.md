@@ -1,7 +1,21 @@
 ﻿# INBTCompound.setByte
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setByte(java.lang.String key, byte value)
+```java
+void setByte(String key, byte value)
+```
 
-void Set byte (8-bit integer) value by given key.
+Anahtara 8 bit tam sayı (-128..127) yazar; anahtar yoksa ekler, varsa değiştirir. Mappet ve oyun verisinde tür önemlidir: oyun `byte` bekliyorsa bu yöntemi kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setByte("deger", 1);
+    c.getSubject().send(veri.stringify());
+}
+```

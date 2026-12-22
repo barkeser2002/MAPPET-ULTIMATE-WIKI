@@ -1,12 +1,21 @@
 ﻿# INBTCompound.getLong
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getLong(java.lang.String key)
+```java
+long getLong(String key)
+```
 
-long Get long (64-bit integer) value by given key.
+Anahtardaki değeri 64 bit tam sayı olarak döndürür; anahtar yoksa 0.
 
+## Örnek
 
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
 
-default NBTTagCompound getNBTTagComound()
-Deprecated.
+    veri.setLong("deger", 1700000);
+    print(veri.getLong("deger"));
+}
+```

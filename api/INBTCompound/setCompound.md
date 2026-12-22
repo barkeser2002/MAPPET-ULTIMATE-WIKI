@@ -1,7 +1,23 @@
 ﻿# INBTCompound.setCompound
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setCompound(java.lang.String key, INBTCompound value)
+```java
+void setCompound(String key, INBTCompound value)
+```
 
-void Set NBT compound by given key.
+Anahtara iç bileşik koyar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ana = mappet.createCompound();
+    var konum = mappet.createCompound();
+
+    konum.setInt("x", 10);
+    ana.setCompound("konum", konum);
+    print(ana.stringify()); // {konum:{x:10}}
+}
+```

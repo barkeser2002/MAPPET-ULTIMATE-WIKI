@@ -1,16 +1,21 @@
 ﻿# IScriptFactory.vector3
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-vector3()
-default Vector3d Create an empty (0, 0, 0) 3D vector.
+```java
+Vector3d vector3()
+Vector3d vector3(double x, double y, double z)
+Vector3d vector3(Vector3d v)
+```
 
----
+Üç bileşenli `Vector3d` oluşturur ya da kopyalar. `replaceBlocks` ve `isPointInBounds` bu türü ister.
 
-vector3(double x, double y, double z)
-default Vector3d Create a 3D vector.
+## Örnek
 
----
+```javascript
+var a = mappet.vector3(0, 60, 0);
+var b = mappet.vector3(20, 70, 20);
 
-vector3(Vector3d v)
-default Vector3d Copy a 3D vector.
+b.sub(a); // b artık farkı tutar
+print(b.x + ", " + b.y + ", " + b.z);
+```

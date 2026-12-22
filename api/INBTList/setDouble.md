@@ -1,7 +1,22 @@
 ﻿# INBTList.setDouble
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setDouble(int index, double value)
+```java
+void setDouble(int index, double value)
+```
 
-void Set double (64-bit floating point number) value at given index
+Verilen sıradaki öğeyi ondalık sayı (64 bit) ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addDouble` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addDouble(3.75);
+    liste.setDouble(0, 3.75);
+    print(liste.stringify());
+}
+```

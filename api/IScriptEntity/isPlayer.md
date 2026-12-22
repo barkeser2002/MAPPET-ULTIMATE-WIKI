@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.isPlayer
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isPlayer()
+```java
+boolean isPlayer()
+```
 
-boolean Check whether this entity is a player.
+Varlık oyuncu mu, söyler. Oyuncuya özgü yöntemlerden (`send`, `openUI`, `getInventory`) önce denetle.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s && s.isPlayer()) s.send("Sen bir oyuncusun.");
+}
+```

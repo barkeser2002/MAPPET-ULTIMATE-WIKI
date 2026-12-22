@@ -1,9 +1,18 @@
 ﻿# IScriptEntity.getPitch
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getPitch()
+```java
+float getPitch()
+```
 
-float Get entity's pitch (vertical rotation).
+Dikey bakış açısını döndürür: -90 yukarı, 0 düz, 90 aşağı.
 
-Scriptte kullanım: dovus.js → [pitchAl()](../../root-scripts/dovus/pitchAl.md)
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getPitch() < -60) c.getSubject().send("Gökyüzüne bakıyorsun.");
+}
+```

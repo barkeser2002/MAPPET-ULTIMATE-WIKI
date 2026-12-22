@@ -1,20 +1,25 @@
 ﻿# IScriptEntity.setMorph
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setMorph(AbstractMorph morph)
-
-boolean Set entity's morph (works with player and NPCs).
-
-Returns: if entity's morph was changed successfully.
-
-Örnek (Javadoc):
-
-```javascript
-var morph = mappet.createMorph("{Name:\"blockbuster.alex\"}");
-
-// Assuming c.getSubject() is a player or an NPC
-c.getSubject().setMorph(morph);
+```java
+boolean setMorph(AbstractMorph morph)
 ```
 
-Scriptte kullanım: dovus.js → [morphUygula()](../../root-scripts/dovus/morphUygula.md)
+Oyuncunun ya da Mappet NPC'sinin görünümünü değiştirir (Blockbuster aktöründe de çalışır). `null` oyuncuyu kendi görünümüne döndürür, NPC'yi ise görünmez bırakır.
+
+Oyuncu ve NPC'de her zaman `true` döner; başka yaratıklarda etkisizdir ve `false` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setMorph(mappet.createMorph('{Name:"blockbuster.alex"}'));
+    c.scheduleScript(200, function (c) { c.getSubject().setMorph(null); }); // 10 saniye
+}
+```
+
+Ayrıca bak: [Morph ve görünüm](../../rehberler/morph/index.md)

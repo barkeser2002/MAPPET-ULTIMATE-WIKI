@@ -1,8 +1,18 @@
 ﻿# IScriptBlockState.isOpaque
 
-[← IScriptBlockState](index.md) · [← Master](../../wiki.md)
+[← IScriptBlockState](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isOpaque()
-boolean Check whether given block state is occupying a full block entirely, rather than being see
+```java
+boolean isOpaque()
+```
 
-through or not full (1, 1, 1) block space.
+Blok tam boyutlu ve saydam olmayan bir küp mü, söyler. Cam, basamak ve çit `false` verir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().getBlock(100, 64, 200).isOpaque()) c.getSubject().send("Dolu blok.");
+}
+```

@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.getLore
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getLore(int index)
+```java
+String getLore(int index)
+```
 
-java.lang.String Get lore of the item stack.
+Verilen sıradaki açıklama satırını döndürür (0 ilk satır). Satır yoksa **hata** oluşur; önce `getLoreList().size()` ile denetle.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getLoreList().size() > 0) c.getSubject().send(esya.getLore(0));
+}
+```

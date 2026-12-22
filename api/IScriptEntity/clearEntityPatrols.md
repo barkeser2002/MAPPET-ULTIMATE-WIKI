@@ -1,7 +1,15 @@
 ﻿# IScriptEntity.clearEntityPatrols
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearEntityPatrols()
+```java
+void clearEntityPatrols()
+```
 
-void Clears all patrol points from the entity c.getSubject().clearEntityPatrols();
+`addEntityPatrol` ile eklenen bütün devriye noktalarını siler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+c.getSubject().clearEntityPatrols();
+```

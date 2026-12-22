@@ -1,7 +1,18 @@
 ﻿# INBT.isEmpty
 
-[← INBT](index.md) · [← Master](../../wiki.md)
+[← INBT](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isEmpty()
+```java
+boolean isEmpty()
+```
 
-boolean Check whether this NBT tag is empty.
+Hiç öğe yok mu, söyler. Geçersiz metinden oluşturulan veri de boştur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (mappet.createCompound("bozuk metin").isEmpty()) print("NBT okunamadı.");
+}
+```

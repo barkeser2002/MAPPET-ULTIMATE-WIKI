@@ -1,6 +1,21 @@
 ﻿# INBTList.addByte
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addByte(byte value)
-void Add byte (8-bit integer) value at the end of the list
+```java
+void addByte(byte value)
+```
+
+Listenin sonuna 8 bit tam sayı (-128..127) ekler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addByte(1);
+    c.getSubject().send(liste.stringify());
+}
+```

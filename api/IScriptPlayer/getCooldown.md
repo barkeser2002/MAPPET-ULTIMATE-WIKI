@@ -1,19 +1,30 @@
 ﻿# IScriptPlayer.getCooldown
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getCooldown(int inventorySlot)
+```java
+float getCooldown(int inventorySlot)
+float getCooldown(IScriptItemStack item)
+```
 
-float Get cooldown of a particular inventory index of the player.
+Eşyanın kalan beklemesini **oran** olarak döndürür: 1 yeni başladı, 0 hazır. Yuva numarası ya da eşya yığını verilebilir.
 
----
+## Örnek
 
-getCooldown(IScriptItemStack item)
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
 
-float Get cooldown of a particular inventory index of the player.
+    if (p.getCooldown(p.getMainItem()) > 0)
+    {
+        p.sendActionBar("§cHenüz hazır değil");
+        return;
+    }
 
+    p.setCooldown(p.getMainItem(), 100); // 5 saniye
+    p.send("Yetenek kullanıldı!");
+}
+```
 
-
-INBTCompound getDisplayedHUDs()
-Get all HUD scenes (including global HUDs) that are currently displayed for this
-player.
+Ayrıca bak: [IScriptItemStack](../IScriptItemStack/index.md)

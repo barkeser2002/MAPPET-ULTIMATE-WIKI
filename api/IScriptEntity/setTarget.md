@@ -1,7 +1,22 @@
 ﻿# IScriptEntity.setTarget
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setTarget(IScriptEntity entity)
+```java
+void setTarget(IScriptEntity entity)
+```
 
-void Set this entity's attack target to given entity.
+Yaratığın ya da NPC'nin saldırı hedefini belirler. `null` hedefi bıraktırır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var kurtlar = c.getServer().getEntities("@e[type=wolf]");
+    var hedef = p.rayTrace(32).getEntity();
+
+    for (var i = 0; hedef && i < kurtlar.size(); i++) kurtlar.get(i).setTarget(hedef);
+}
+```

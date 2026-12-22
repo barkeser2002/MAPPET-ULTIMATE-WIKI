@@ -1,12 +1,18 @@
 ﻿# IScriptWorld.isActive
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isActive(int x, int y, int z)
+```java
+boolean isActive(int x, int y, int z)
+```
 
-boolean Return whether a button, plate or lever is active or not.
+Noktadaki düğme, kol ya da basınç plakası etkin mi, söyler.
 
+## Örnek
 
-
-boolean isRaining()
-Check whether it's raining in the world.
+```javascript
+function main(c)
+{
+    if (c.getWorld().isActive(100, 64, 200)) c.getSubject().send("Kol çekili.");
+}
+```

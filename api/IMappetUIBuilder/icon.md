@@ -1,8 +1,21 @@
 ﻿# IMappetUIBuilder.icon
 
-[← IMappetUIBuilder](index.md) · [← Master](../../wiki.md)
+[← IMappetUIBuilder](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-icon(java.lang.String icon)
-UIIconButtonComponent Create and insert an icon button UI component into UI being built by this builder.
-default item()
-UIStackComponent Create and insert an item stack UI component into UI being built by this builder.
+```java
+UIIconButtonComponent icon(String icon)
+```
+
+Simge düğmesi ekler ([UIIconButtonComponent](../UIIconButtonComponent/index.md)). Simge adı McLib simgelerinden biridir: `gear`, `close`, `more`, `remove`.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.icon("gear").id("ayar").xy(10, 10).wh(20, 20).tooltip("Ayarlar");
+    c.getSubject().openUI(ui);
+}
+```

@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.setBoots
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setBoots(IScriptItemStack itemStack)
+```java
+void setBoots(IScriptItemStack itemStack)
+```
 
-void Set the entity's boots.
+Bot yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_boots\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setBoots(item)
+```
+
+Ayrıca bak: [IScriptItemStack](../IScriptItemStack/index.md)

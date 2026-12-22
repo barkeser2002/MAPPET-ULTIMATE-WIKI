@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.setHelmet
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setHelmet(IScriptItemStack itemStack)
+```java
+void setHelmet(IScriptItemStack itemStack)
+```
 
-void Set the entity's helemt.
+Başlık yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_helmet\",Count:1b,tag:{ench:[{lvl:3s,id:0s}],RepairCost:1},Damage:0s}"));
+c.getSubject().setHelmet(item)
+```
+
+Ayrıca bak: [IScriptItemStack](../IScriptItemStack/index.md)

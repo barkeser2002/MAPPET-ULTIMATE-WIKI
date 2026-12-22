@@ -1,7 +1,18 @@
 ﻿# IScriptPlayer.closeHUD
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-closeHUD(java.lang.String id)
+```java
+void closeHUD(String id)
+```
 
-void Close specific HUD scene for this player.
+Tek bir HUD sahnesini kapatır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().closeHUD("can_cubugu");
+}
+```

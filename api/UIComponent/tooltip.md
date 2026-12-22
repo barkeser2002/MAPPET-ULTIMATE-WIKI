@@ -1,11 +1,22 @@
 ﻿# UIComponent.tooltip
 
-[← UIComponent](index.md) · [← Master](../../wiki.md)
+[← UIComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-tooltip(java.lang.String tooltip)
-UIComponent Set a tooltip that will be displayed at the bottom of component's frame.
+```java
+UIComponent tooltip(String tooltip)
+UIComponent tooltip(String tooltip, int direction)
+```
 
----
+Fareyle üzerine gelince çıkan ipucunu ayarlar. `direction`: 0 alt, 1 üst, 2 sağ, 3 sol.
 
-tooltip(java.lang.String tooltip, int direction)
-UIComponent Set a tooltip that will be displayed at specified side of component's frame.
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.icon("help").rxy(0.5, 0.5).wh(20, 20).anchor(0.5).tooltip("Yardım metni", 1);
+    c.getSubject().openUI(ui);
+}
+```

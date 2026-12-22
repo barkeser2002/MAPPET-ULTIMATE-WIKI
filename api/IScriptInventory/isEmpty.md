@@ -1,7 +1,18 @@
 ﻿# IScriptInventory.isEmpty
 
-[← IScriptInventory](index.md) · [← Master](../../wiki.md)
+[← IScriptInventory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isEmpty()
+```java
+boolean isEmpty()
+```
 
-boolean Check whether this inventory is empty.
+Envanter tümüyle boş mu, söyler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (!c.getSubject().getInventory().isEmpty()) c.getSubject().send("Arenaya girmek için envanterini boşalt.");
+}
+```

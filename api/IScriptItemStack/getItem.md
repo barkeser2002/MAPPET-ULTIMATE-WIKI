@@ -1,7 +1,18 @@
 ﻿# IScriptItemStack.getItem
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getItem()
+```java
+IScriptItem getItem()
+```
 
-IScriptItem Get item stack's item.
+Eşya türünü ([IScriptItem](../IScriptItem/index.md)) döndürür; kimlik için `getItem().getId()`.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("Tür: " + c.getSubject().getMainItem().getItem().getId());
+}
+```

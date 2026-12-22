@@ -1,7 +1,18 @@
 ﻿# INBT.isList
 
-[← INBT](index.md) · [← Master](../../wiki.md)
+[← INBT](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isList()
+```java
+boolean isList()
+```
 
-boolean Check whether this NBT data is an NBT list.
+Veri bir liste (`[...]`) mi, söyler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    print(mappet.createList("[1,2]").isList()); // true
+}
+```

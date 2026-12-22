@@ -1,13 +1,19 @@
 ﻿# IScriptEntity.swingArm
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-swingArm()
+```java
+void swingArm()
+void swingArm(int arm)
+```
 
-default void Swing entity's main hand.
+Kol sallama animasyonu oynatır. `arm`: 0 ana el, 1 yan el. Yetenek kullanımında görsel geri bildirim sağlar.
 
----
+## Örnek
 
-swingArm(int arm)
-
-void Swing entity's arm.
+```javascript
+function main(c)
+{
+    c.getSubject().swingArm();
+}
+```

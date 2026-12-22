@@ -1,15 +1,23 @@
 ﻿# IScriptEntity.setPosition
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setPosition(double x, double y, double z)
-
-void Set entity's position (teleport).
-
-Örnek (Javadoc):
-
-```javascript
-c.getSubject().setPosition(800, 8, -135);
+```java
+void setPosition(double x, double y, double z)
 ```
 
-Scriptte kullanım: dovus.js → [dovusBaslat()](../../root-scripts/dovus/dovusBaslat-3.md) (her tick, koreografi konumu)
+Varlığı aynı dünyada verilen noktaya ışınlar. Düşerken ışınlanan oyuncu hasar almasın diye ardından `setFallDistance(0)` çağır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setPosition(100.5, 64, 200.5);
+    s.setFallDistance(0);
+}
+```
+
+Ayrıca bak: [Işınlanma](../../rehberler/hareket/isinlanma.md)

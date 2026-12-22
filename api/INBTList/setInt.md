@@ -1,7 +1,22 @@
 ﻿# INBTList.setInt
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setInt(int index, int value)
+```java
+void setInt(int index, int value)
+```
 
-void Set integer (32-bit integer) value at given index
+Verilen sıradaki öğeyi tam sayı ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addInt` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addInt(42);
+    liste.setInt(0, 42);
+    print(liste.stringify());
+}
+```

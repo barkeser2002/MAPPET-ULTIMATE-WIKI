@@ -1,7 +1,20 @@
 ﻿# IScriptRayTrace.isEntity
 
-[← IScriptRayTrace](index.md) · [← Master](../../wiki.md)
+[← IScriptRayTrace](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isEntity()
+```java
+boolean isEntity()
+```
 
-boolean Check whether this ray trace result hit an entity.
+Işın varlığa mı çarptı, söyler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTrace(32);
+
+    if (ray.isEntity()) c.getSubject().send("Hedef: " + ray.getEntity().getName());
+}
+```
