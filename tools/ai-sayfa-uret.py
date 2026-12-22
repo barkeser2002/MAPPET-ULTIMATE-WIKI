@@ -20,6 +20,8 @@ okuyabileceği dosyalara toplar:
     ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
     ai/dizin.txt        scriptlerin ve sayfaların mutlak bağlantılı dizini
     index.html          GitHub Pages için giriş sayfası
+    api/index*.md, scripts/index*.md, root-scripts/index*.md
+                        wiki.md tablolarından kurulan bölüm giriş sayfaları
 
 Kullanım (depo kökünden, Python 3, ek paket gerekmez):
 
@@ -28,7 +30,8 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
 
 İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
 yeni-surum/, yenilikler/, nashorn/ ve wiki.md içeriğinden her şeyi yeniden kurar;
-API dosyalarına dokunmaz. İkinci biçim API dosyalarını da Javadoc metin
+ai/api dosyalarına dokunmaz. Çıktının sonunda wiki.md ve README.md içindeki eski
+kalmış sayıları ve wiki.md'de satırı olmayan scriptleri de söyler. İkinci biçim API dosyalarını da Javadoc metin
 dökümlerinden (her sınıf için bir .txt) baştan üretir.
 
 Giriş sayfasının elle yazılan kısmı tools/ai-giris.txt dosyasındadır.
@@ -40,13 +43,15 @@ import os
 import posixpath
 import re
 import sys
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 DEPO = 'barkeser2002/MAPPET-ULTIMATE-WIKI'
 DAL = 'main'
 BASE = 'https://raw.githubusercontent.com/%s/%s' % (DEPO, DAL)
 SITE = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI'
 GITHUB = 'https://github.com/%s' % DEPO
+
+SAYFA_SINIRI = 2048
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -80,6 +85,15 @@ def yaz(yol, metin):
         f.write(metin)
     yazilanlar.append((yol, len(metin.encode('utf-8'))))
     return metin
+
+
+def yaz_sayfa(yol, metin):
+    """Wiki sayfası: UTF-8 (BOM'lu), CRLF, 2 KB sınırı."""
+    ham = (metin.strip('\n') + '\n').replace('\n', '\r\n').encode('utf-8-sig')
+    if len(ham) >= SAYFA_SINIRI:
+        sys.exit('%s 2 KB sınırını aşıyor: %d bayt' % (yol, len(ham)))
+    with open(tam_yol(yol), 'wb') as f:
+        f.write(ham)
 
 
 def url(yol):
@@ -199,6 +213,8 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
         if kip == 'tam':
             return None, '' if p[-1].startswith('index') else parca_koku(yol)
         return (None, 'bu dosyada') if bu == 'ai/teknikler.txt' else (url('ai/teknikler.txt'), '')
+    if p[0] == 'api' and len(p) == 2:
+        return (None, '') if kip == 'tam' else (url('ai/api.txt'), '')
     if p[0] == 'api' and len(p) >= 2 and var_mi('ai/api/%s.txt' % p[1]):
         return (None, '') if kip == 'tam' else (url('ai/api/%s.txt' % p[1]), '')
     if p[0] == 'guvenlik' and kip == 'tam':
@@ -739,15 +755,125 @@ def api_sayilari():
 # Dizin: scriptler ve diğer sayfalar
 # --------------------------------------------------------------------------
 
-def script_tablosu(baslik):
-    """wiki.md içindeki bir script tablosu -> [(script adı, dizin sayfası)]"""
-    m = re.search(r'^## %s\n(.*?)(?=^## |\Z)' % re.escape(baslik), oku('wiki.md'), flags=re.M | re.S)
-    liste = []
-    for s in (m.group(1) if m else '').split('\n'):
-        h = re.match(r'^\| `([^`]+)` \|.*\]\(([^)]+/index\.md)\) \|$', s.strip())
-        if h:
-            liste.append((h.group(1), h.group(2)))
-    return liste
+SCRIPT_SATIRI = re.compile(r'^\| \[([^\]]+)\]\(((?:root-)?scripts/([^)/]+)/index\.md)\) \| (.*?) \| (\d+) \| (evet|-) \|$')
+API_SATIRI = re.compile(r'^\| \[(\w+)\]\((api/\w+/index\.md)\) \| (.*?) \| (\d+) \|$')
+
+
+def wiki_tablolari(desen, seviye):
+    """wiki.md'de desene uyan satırlar, üstlerindeki başlığa göre -> [(başlık, [eşleşme])]"""
+    gruplar = []
+    baslik = ''
+    for s in oku('wiki.md').split('\n'):
+        if s.startswith('#'):
+            baslik = s.lstrip('#').strip() if s.startswith('#' * seviye + ' ') else ''
+            continue
+        m = desen.match(s.strip())
+        if m:
+            if not gruplar or gruplar[-1][0] != baslik:
+                gruplar.append((baslik, []))
+            gruplar[-1][1].append(m)
+    return gruplar
+
+
+def ham_kaynak(sayfa):
+    """Script dizin sayfasındaki 'Ham kod' bağlantısı -> depo yolu ya da ''"""
+    m = re.search(r'Ham kod: \[[^\]]+\]\(([^)\s]+)\)', oku(sayfa)) if var_mi(sayfa) else None
+    yol = posixpath.normpath(posixpath.join(posixpath.dirname(sayfa), unquote(m.group(1)))) if m else ''
+    return yol if yol and var_mi(yol) else ''
+
+
+def script_gruplari():
+    """wiki.md'deki script tabloları -> [(kategori, [(ad, dizin sayfası, açıklama)])]"""
+    return [(b, [(m.group(1), m.group(2), m.group(4)) for m in l]) for b, l in wiki_tablolari(SCRIPT_SATIRI, 3)]
+
+
+# --------------------------------------------------------------------------
+# Bölüm giriş sayfaları: api/index.md, scripts/index.md, root-scripts/index.md
+# --------------------------------------------------------------------------
+
+def sirali_sayfalar(dizin, baslik, bloklar):
+    """Satır öbeklerini 2 KB sınırına göre index.md, index-2.md ... sayfalarına böler.
+
+    bloklar: [(bölüm başlığı ya da '', [satır])]. Bölünen bölümün başlığı sonraki sayfada yinelenir.
+    """
+    def ust(i, n):
+        s = ['# ' + baslik, '', '[← Master](../wiki.md)', '']
+        if n > 1:
+            bag = []
+            if i > 1:
+                bag.append('[önceki](index%s.md)' % ('' if i == 2 else '-%d' % (i - 1)))
+            if i < n:
+                bag.append('[sonraki](index-%d.md)' % (i + 1))
+            s += ['Parça %d/%d · %s' % (i, n, ' · '.join(bag)), '']
+        return s
+
+    def boy(satirlar):
+        return len('\r\n'.join(ust(88, 99) + satirlar + ['']).encode('utf-8')) + 3
+
+    sayfalar = [[]]
+    for bolum, satirlar in bloklar:
+        on_ek = (['', '## ' + bolum, ''] if bolum else [''])
+        ilk = True
+        for satir in satirlar:
+            ek = (on_ek if ilk else []) + [satir]
+            if sayfalar[-1] and boy(sayfalar[-1] + ek) >= SAYFA_SINIRI:
+                sayfalar.append([])
+                ek = on_ek + [satir]
+            sayfalar[-1] += ek
+            ilk = False
+    for i, satirlar in enumerate(sayfalar, 1):
+        yol = '%s/index%s.md' % (dizin, '' if i == 1 else '-%d' % i)
+        yaz_sayfa(yol, re.sub(r'\n{3,}', '\n\n', '\n'.join(ust(i, len(sayfalar)) + satirlar)))
+    n = len(sayfalar) + 1
+    while var_mi('%s/index-%d.md' % (dizin, n)):            # önceki üretimden artan parçalar
+        os.remove(tam_yol('%s/index-%d.md' % (dizin, n)))
+        n += 1
+
+
+def giris_sayfalari():
+    """wiki.md'nin API ve script tablolarından klasör giriş sayfalarını kurar."""
+    bloklar = [('', ['Mappet scripting API sınıfları, ne işe yaradıklarına göre. Sınıf sayfası yöntemleri listeler; her yöntemin '
+                     'imzası ve açıklaması kendi sayfasındadır.', '',
+                     'Hepsi tek dosyada: [ai/api.txt](../ai/api.txt). En çok kullanılan çağrılar: '
+                     '[kopya kâğıtları](../kopya-kagidi/index.md).'])]
+    for grup, satirlar in wiki_tablolari(API_SATIRI, 4):
+        bloklar.append((grup, ['- [%s](%s/index.md): %s' % (m.group(1), m.group(1), m.group(3)) for m in satirlar]))
+    sirali_sayfalar('api', 'Mappet API sınıfları', bloklar)
+
+    for dizin, baslik, giris in (
+            ('scripts', 'Sunucu scriptleri', 'Sunucu klasöründen alınan %d script, alfabetik.'),
+            ('root-scripts', 'Kök scriptler', 'Ayrıca yüklenen %d script, alfabetik.')):
+        liste = sorted(((ad, sayfa) for _, l in script_gruplari() for ad, sayfa, _ in l if sayfa.startswith(dizin + '/')),
+                       key=lambda x: (x[0].lower(), x[0]))
+        harfler = {}
+        for ad, sayfa in liste:
+            harfler.setdefault(ad[0].upper() if ad[0].isalpha() else '0-9', []).append('[%s](%s)' % (ad, sayfa[len(dizin) + 1:]))
+        satirlar = ['- **%s**: %s' % (harf, ' · '.join(baglar)) for harf, baglar in harfler.items()]
+        sirali_sayfalar(dizin, baslik, [
+            ('', [giris % len(liste) + ' Ne yaptıkları ve işe göre gruplu hâli: '
+                  '[ana sayfa](../wiki.md#örnekler-ve-gerçek-scriptler).']), ('', satirlar)])
+
+
+def denetim(sayilar):
+    """Elle yazılan sayfalarda eskimiş sayıları ve wiki.md'de satırı olmayan scriptleri söyler."""
+    uyari = []
+    for sayfa, kaliplar in (
+            ('wiki.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
+                         '{api} sınıf', '{script} gerçek script')),
+            ('README.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
+                           '{api} sınıf', '{script} gerçek script'))):
+        metin = oku(sayfa)
+        for k in kaliplar:
+            if k.format(**sayilar) not in metin:
+                uyari.append('%s: "%s" geçmiyor, sayıyı düzelt' % (sayfa, k.format(**sayilar)))
+    yazili = set(sayfa for _, l in script_gruplari() for _, sayfa, _ in l)
+    for dizin in ('scripts', 'root-scripts'):
+        for ad in sorted(os.listdir(tam_yol(dizin))):
+            sayfa = '%s/%s/index.md' % (dizin, ad)
+            if var_mi(sayfa) and sayfa not in yazili:
+                uyari.append('wiki.md: %s için satır yok' % sayfa)
+    for u in uyari:
+        print('UYARI  ' + u)
 
 
 def dizin_uret():
@@ -773,15 +899,15 @@ def dizin_uret():
     b += ['', '## API sınıfları (örnekli tam belge)', '']
     for ad in api_siniflari():
         b.append('- %s: %s' % (ad, url('ai/api/%s.txt' % ad)))
-    sayilar = []
-    for baslik, ham in (('Sunucu scriptleri', 'raw/SUNUCU-SKRİPTLER/'), ('Kök scriptler', 'raw/')):
-        liste = script_tablosu(baslik)
-        sayilar.append(len(liste))
-        b += ['', '## %s (%d)' % (baslik, len(liste)), '',
-              'Her satır: script adı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.', '']
-        for ad, sayfa in liste:
-            kaynak = url(ham + ad) if var_mi(ham + ad) else '(kaynak dosyası depoda yok)'
-            b.append('- %s: %s · %s' % (ad, kaynak, url(sayfa)))
+    gruplar = script_gruplari()
+    toplam = sum(len(l) for _, l in gruplar)
+    b += ['', '## Gerçek scriptler (%d)' % toplam, '',
+          'Yaptıkları işe göre gruplu. Her satır: script adı, ne yaptığı, tam kaynak kodu, fonksiyon fonksiyon bölünmüş wiki sayfası.']
+    for kategori, liste in gruplar:
+        b += ['', '### %s (%d)' % (kategori, len(liste)), '']
+        for ad, sayfa, aciklama in liste:
+            kaynak = ham_kaynak(sayfa)
+            b.append('- %s: %s. %s · %s' % (ad, aciklama, url(kaynak) if kaynak else '(kaynak dosyası depoda yok)', url(sayfa)))
     b += ['', '## Diğer sayfalar', '',
           '- Wiki ana sayfası (bütün tablolar, göreli bağlantılı): %s' % url('wiki.md'),
           '- Güvenlik, çalışmayacak Java sınıfları: %s' % url('guvenlik/index.md'),
@@ -789,7 +915,7 @@ def dizin_uret():
           '- Modeller: %s' % url('modeller/index.md'),
           '- GitHub deposu: %s' % GITHUB]
     yaz('ai/dizin.txt', '\n'.join(b))
-    return sayilar
+    return toplam
 
 
 # --------------------------------------------------------------------------
@@ -937,12 +1063,14 @@ def main():
             aciklama = ilk.split('\n\n')[0].strip()
             aciklama = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', aciklama)
             yenilik_maddeleri.append('- [%s](%s): %d konu. %s' % (baslik, url(paket), n, aciklama))
-    sunucu_script, kok_script = dizin_uret()
+    script_sayisi = dizin_uret()
+    giris_sayfalari()
 
     degerler = {
         'BASE': BASE, 'SITE': SITE, 'GITHUB': GITHUB,
         'KONU_SAYISI': len(konu_listesi), 'TARIF_SAYISI': tarif_sayisi, 'TEKNIK_SAYISI': teknik_sayisi,
-        'API_SINIF': api_sinif, 'API_YONTEM': api_yontem, 'SCRIPT_SAYISI': sunucu_script + kok_script,
+        'API_SINIF': api_sinif, 'API_YONTEM': api_yontem, 'SCRIPT_SAYISI': script_sayisi,
+        'SCRIPT_GRUPLARI': '; '.join(b.lower() if not b.startswith('NPC') else b for b, _ in script_gruplari()),
         'REHBERLER': '\n'.join(rehber_maddeleri),
         'CALISMA_SAYISI': calisma_sayisi, 'CALISMALAR': '\n'.join(calisma_maddeleri),
         'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi, 'YENI_SAYISI': yeni_sayisi,
@@ -990,7 +1118,9 @@ def main():
     print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d yeni sürüm sayfası, %d teknik, '
           '%d API sınıfı, %d yöntem, %d script'
           % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, yeni_sayisi, teknik_sayisi, api_sinif,
-             api_yontem, sunucu_script + kok_script))
+             api_yontem, script_sayisi))
+    denetim({'konu': len(konu_listesi), 'tarif': tarif_sayisi, 'calisma': calisma_sayisi, 'kopya': kopya_sayisi,
+             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi})
 
 
 if __name__ == '__main__':

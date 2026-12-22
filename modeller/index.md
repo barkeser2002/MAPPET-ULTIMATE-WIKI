@@ -1,4 +1,13 @@
-﻿# Blockbench Modelleri (bb_models)
+﻿# Modeller
+
+[← Master](../wiki.md)
+
+## Sayfalar
+
+- [OBJ parçalarına ayrı PNG](obj-doku.md): her malzemeye kendi doku, morph'ta geçersiz kılma
+- [3B modeli dünyada döndürmek](3b-donme.md): 45 derecelik 8 hazır varyant, Materials ve Scale
+
+## Blockbench modelleri (bb_models)
 
 Scriptlerde bu modellere doğrudan referans yok; morph/model dosyaları.
 
@@ -14,10 +23,3 @@ Scriptlerde bu modellere doğrudan referans yok; morph/model dosyaları.
 - `bb_models/limitless_red/model.json`
 - `bb_models/limitless_red/model.mtl`
 - `bb_models/limitless_red/model.obj`
-
-## Sayfalar
-
-- [OBJ parçalarına ayrı PNG](obj-doku.md): her malzemeye kendi doku, morph'ta geçersiz kılma
-- [3B modeli dünyada döndürmek](3b-donme.md): 45 derecelik 8 hazır varyant, Materials ve Scale
-
-[← Master](../wiki.md)
