@@ -161,7 +161,7 @@ Komutu oyuncular yazmayacak, script yazacak: `p.setupHUD("amblem")` sahneyi o oy
 Bu script **Oyuncu: giriş yaptı** olayına bağlı.
 
 ```gorev
-Oyuncu girince `amblem` sahnesini aç. Açılamazsa günlüğe `warning` olarak sahnenin adını içeren bir satır yaz.
+Oyuncu girince `amblem` sahnesini aç. Açılamazsa günlüğe `mappet.getLogger().warning(...)` ile, içinde sahnenin adı geçen bir satır yaz.
 ```
 
 ```baslangic

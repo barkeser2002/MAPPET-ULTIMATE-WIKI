@@ -115,6 +115,7 @@ function alt(d) { var l = d.altbaslik(); return l.length ? sade(l[l.length - 1])
 dene("İlk gelen yabancı", function (d) { d.isinla(0.5, 4.8); d.olsun(d.baslik().length, "Köye girildi ama ekranda başlık çıkmadı. Bölgenin giriş tetikleyicisi koy_kapi / giris olmalı."); d.olsun(alt(d).indexOf("yabanci") >= 0, "Köye ilk kez giren oyuncunun gördüğü alt başlık: \"" + alt(d) + "\". Önce sor, sonra deftere yaz."); });
 dene("Tanıdık adıyla karşılanıyor", function (d) { d.isinla(0.5, 4.8); d.isinla(0.5, 0.5); d.bekle(60); d.isinla(0.5, 4.8); d.olsun(alt(d).indexOf(sade(d.oyuncu.getName())) >= 0 && alt(d).indexOf("yine") >= 0, "İkinci gelişte alt başlık \"" + alt(d) + "\" oldu. Yine hoş geldin ve oyuncunun adı beklenirdi."); d.olsun(d.durum("koy_tanidik", false), "Defterde koy_tanidik satırı yok. Oyundan çıkıp giren oyuncu yine yabancı olur."); });
 dene("Müzik üst üste binmiyor", function (d) { for (var i = 0; i < 3; i++) { d.isinla(0.5, 4.8); d.bekle(10); d.isinla(0.5, 0.5); d.bekle(60); } d.olsun(!d.calan().length, "Köyden çıkıldı ama müzik sürüyor. Çıkış tetikleyicisi koy_kapi / cikis olmalı."); d.isinla(0.5, 4.8); d.bekle(5); d.olsun(d.calan().length === 1, "Dördüncü girişte " + d.calan().length + " müzik birden çalıyor."); });
+dene("Çıkan sessizce çıkıyor", function (d) { d.isinla(0.5, 4.8); d.bekle(10); d.temizle(); d.isinla(0.5, 0.5); d.bekle(60); d.olsun(!d.baslik().length, "Köyden çıkarken de karşılama başlığı çıktı. Çıkış tetikleyicisi giris değil, cikis fonksiyonunu çağırmalı."); d.olsun(!d.calan().length, "Köyden çıkalı üç saniye oldu, müzik sürüyor. Çıkış tetikleyicisi koy_kapi / cikis olmalı."); });
 ```
 
 ```yanlis
@@ -151,7 +152,7 @@ Mührü ödül listesine de koyabilirdin. Ama orada yalnız adı aynı olan bir 
 ```
 
 ```gorev
-`koy_av` yalnız `koy_haydut` kimlikli NPC'leri saysın ve tamamlanınca `koy_muhur` scriptini çalıştırsın. Muhtarın iş yanıtı bu görevi versin. Sonra görevi al, haydutları gönder, ödülü muhtardan iste.
+`koy_av` yalnız `koy_haydut` kimlikli NPC'leri saysın (Eşleşen NBT: `{State:{Id:"koy_haydut"}}`) ve tamamlanınca `koy_muhur` scriptini çalıştırsın. Muhtarın iş yanıtı bu görevi versin. Sonra görevi al, haydutları gönder, ödülü muhtardan iste.
 ```
 
 ```adimlar
@@ -190,9 +191,10 @@ Görev düğümü **yanıtın** altına bağlanır. Tepkinin altına bağlarsan 
 function al(d) { d.konus("koy_muhtar"); var g = d.konusma(); d.olsun(g, "Muhtara sağ tıklandı ama konuşma açılmadı."); g = d.yanitla("bir iş var"); d.olsun(g && g.gorevler && g.gorevler.length, "Muhtara iş soruldu, görev gelmedi. Yanıtın altına Görev düğümünü bağla, kimliği koy_av olsun."); d.gorevDugme("koy_av"); }
 function muhur(d) { return d.ben.env._.y.some(function (e) { return e && e.getData().getString("muhur") === "koy"; }); }
 dene("Muhtar görevi veriyor", function (d) { al(d); d.olsun(d.gorev("koy_av"), "Kabul et düğmesine basıldı ama koy_av görevi günlükte yok."); });
-dene("Yalnız haydutlar sayılıyor", function (d) { d.gorevAl("koy_av"); d.oldurt("mappet:npc", 1, "koy_ayla"); d.olsun(d.gorev("koy_av").hedefler[0].n === 0, "Ayla ölünce görev onu haydut saydı. Eşleşen NBT kutusunu doldur."); d.oldurt("mappet:npc", 3, "koy_haydut"); d.olsun(d.gorev("koy_av").tamam, "Üç haydut öldü, görev " + d.gorev("koy_av").hedefler[0].n + " saydı. NBT'yi harfi harfine yaz: {State:{Id:\"koy_haydut\"}}"); });
+dene("Yalnız haydutlar sayılıyor", function (d) { d.gorevAl("koy_av"); d.oldurt("mappet:npc", 1, "koy_ayla"); d.olsun(d.gorev("koy_av").hedefler[0].n === 0, "Ayla ölünce görev onu haydut saydı. Eşleşen NBT kutusunu doldur."); d.oldurt("mappet:npc", 3, "koy_haydut"); var g = d.gorev("koy_av"); d.olsun(g, "Üçüncü hayduttan sonra görev kendiliğinden bitti. Anında kutusunu kapat, ödülü muhtar versin."); d.olsun(g.tamam, "Üç haydut öldü, görev " + g.hedefler[0].n + " saydı. NBT'yi harfi harfine yaz: {State:{Id:\"koy_haydut\"}}"); });
 dene("Teslimde zümrüt ve mühür geliyor", function (d) { d.bosalt(); al(d); d.oldurt("mappet:npc", 3, "koy_haydut"); al(d); d.olsun(!d.gorev("koy_av"), "Haydutlar gitti ama muhtar görevi teslim almadı."); d.olsun(d.oyuncudaki("emerald") === 3, "Teslimden sonra " + d.oyuncudaki("emerald") + " zümrüt var, 3 olmalı."); d.olsun(muhur(d), "Görev bitti ama köy mührü gelmedi. Görevin Tamamlandığında tetikleyicisi koy_muhur scriptini çalıştırmalı."); });
 dene("Baştan sona oynadın", function (d) { d.olsun(d.yapti(/^gorev:alindi:koy_av$/), "Muhtardan görevi al."); d.olsun(d.yapti(/^gorev:bitti:koy_av$/), "Haydutları gönder, sonra muhtara dönüp görevi tamamla."); });
+dene("Mühür işin sonunda geliyor", function (d) { d.bosalt(); al(d); d.olsun(!muhur(d), "Görev alınır alınmaz köy mührü geldi. koy_muhur, Tamamlandığında tetikleyicisinde durmalı."); d.oldurt("mappet:npc", 3, "koy_haydut"); d.olsun(!muhur(d), "Mühür muhtara dönmeden geldi. Görev muhtarın önünde bitmeli."); });
 ```
 
 ```yanlis
@@ -234,7 +236,7 @@ Haydut ölünce puanı kimin alacağını hatırla: `@p` en yakındakidir, öld�
 ```
 
 ```gorev
-`koy_haydut` NPC'si `koy_haydut` fraksiyonundan olsun, onu öldüren oyuncu `koy_halk` fraksiyonunda **10** puan kazansın. `koy_tezgah` içindeki `Köy Kılıcı` tarifi puanı **80 ve üstü** olana görünsün. Sonra üç haydut gönder ve kılıcı döv.
+`koy_haydut` NPC'si `koy_haydut` fraksiyonundan olsun, onu öldüren oyuncu `koy_halk` fraksiyonunda **10** puan kazansın: `/mp faction add ${object_name} koy_halk 10`. `koy_tezgah` içindeki `Köy Kılıcı` tarifi puanı **80 ve üstü** olana görünsün. Sonra üç haydut gönder ve kılıcı döv.
 ```
 
 ```adimlar
@@ -366,6 +368,7 @@ dene("Haydutlar sayılıyor, ödül geliyor", function (d) { yaz(d); vur(d, 2); 
 dene("Günde bir kez", function (d) { yaz(d); vur(d, 2); yaz(d); yaz(d); yaz(d); d.olsun(d.oyuncudaki("gold_ingot") === 2, "Üç kez !gorev yazan oyuncuda " + d.oyuncudaki("gold_ingot") + " altın var. koy_odul satırı işaretlenmiyor."); d.gunAtla(1); yaz(d); d.olsun(d.puan("koy_odul") === 0 && d.puan("koy_sayi") === 0, "Ertesi gün iş yenilenmedi."); });
 dene("Mühürsüze iş yok", function (d) { d.bosalt(); d.verAdli("gold_nugget", "§6Köy Mührü", 1); vur(d, 2); yaz(d); d.olsun(!d.oyuncudaki("gold_ingot"), "Örste adı değiştirilmiş altın parçasıyla ödül alındı."); });
 dene("Ödülden önce işaret", function (d) { var s = d.k.scripts.koy_gunluk, a = s.search(/(setNumber|add)\(\s*["']koy_odul["']\s*,\s*1/), b = s.indexOf("giveItem"); d.olsun(a >= 0 && b >= 0 && a < b, "koy_odul satırı 1 yapılmadan önce eşya veriliyor. Önce işaretle, sonra ver."); });
+dene("Vurmak yetmiyor", function (d) { yaz(d); d.ortam.hasar(d.tazeNpc("koy_haydut"), 1, d.oyuncu); d.bekle(2); d.olsun(d.puan("koy_sayi") === 0, "Haydut yalnızca yaralandı, defter onu ölmüş saydı. olum fonksiyonu Varlık: öldü olayına bağlanmalı."); });
 ```
 
 ```yanlis
@@ -515,6 +518,7 @@ dene("Gündüz köy sakin", function (d) { d.gece(false); d.isinla(0.5, 4.8); d.
 dene("Gece üç haydut iniyor", function (d) { d.gece(); d.isinla(0.5, 4.8); d.bekle(40); d.olsun(say(d) === 3, "Gece köyde " + say(d) + " haydut var, 3 olmalı. Tik tetikleyicisi koy_gece scriptine bağlı mı?"); });
 dene("Bir gecede tek baskın", function (d) { d.gece(); d.isinla(0.5, 4.8); d.bekle(40); d.npcler("koy_haydut").forEach(function (v) { d.ortam.hasar(v, 999, d.oyuncu); }); d.bekle(100); d.olsun(say(d) === 0, "Üç haydut yenildi, beş saniye sonra köyde yine " + say(d) + " haydut var. Baskının olduğunu sunucu defterine yaz."); });
 dene("Sabah dağılıyor, ertesi gece yine geliyor", function (d) { d.gece(); d.isinla(0.5, 4.8); d.bekle(40); d.olsun(say(d) === 3, "İlk gece " + say(d) + " haydut geldi, 3 olmalı."); d.gece(false); d.bekle(40); d.olsun(say(d) === 0, "Sabah oldu, köyde hâlâ " + say(d) + " haydut var."); d.gece(); d.bekle(40); d.olsun(say(d) === 3, "İkinci gece " + say(d) + " haydut geldi. Gündüz koy_baskin satırı 0 olmalı."); });
+dene("Baskını sunucu hatırlıyor", function (d) { d.gece(); d.isinla(0.5, 4.8); d.bekle(40); d.olsun(d.durum("koy_baskin", false) === null, "koy_baskin oyuncunun defterine yazıldı. Köye ikinci giren oyuncu yeni bir baskın başlatır: c.getServer().getStates() kullan."); d.olsun(d.durum("koy_baskin") === 1, "Baskın başladı ama sunucu defterinde koy_baskin 1 değil."); });
 ```
 
 ```yanlis

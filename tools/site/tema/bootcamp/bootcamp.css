@@ -595,6 +595,7 @@
 .tasi-kutular { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .tasi-kutu { display: flex; flex-direction: column; gap: 8px; min-height: 120px; padding: 0 10px 10px; border: 2px dashed var(--soluk); cursor: pointer; }
 .tasi-kutu > button:first-child { margin: 0 -10px; padding: 10px; border: 0; font: inherit; font-weight: 600; text-align: left; color: inherit; background: var(--kart); cursor: pointer; }
+.tasi-kutu > button:first-child strong { font-weight: inherit; }
 .tasi-kutu.titre { animation: titre .3s; }
 
 @media (min-width: 961px) {
@@ -703,10 +704,18 @@
   .canli .canli-metin { margin-left: 0; }
   .canli .serit-adim a { width: 29px; }
   .canli-tahta { grid-area: 2 / 1 / 7 / 2; }
+  /* Beş NPC'nin düğmesi altı satır tutmasın: tek satır, yana kayar */
+  .tz-npc:not(:empty) { display: flex; flex: 1 1 100%; gap: 6px; overflow-x: auto; scrollbar-width: none; } .tz-npc button { flex: none; }
   .canli .tz-kontrol > :is(.tz-ses, .tz-ses + button) { display: none; }
   /* Düğüm çizerken yer tahtanındır: oyunun düğmeleri panel kapanınca geri gelir */
   .canli .panelli.mp-acik:has(.mp-graf) .tz-kontrol, .canli.panelli.mp-acik:has(.mp-graf) .tz-kontrol { display: none; }
-  .canli .tz-defter:not([hidden]) { display: flex; align-items: baseline; gap: 4px 12px; max-height: 56px; padding: 5px 12px; } .canli .tz-defter p { flex: none; margin: 0; font-size: 13px; } .canli .tz-defter dl { gap: 0 14px; }
+  /* Panel açıkken yer formundur: oyunun düğmeleri tek satırda yana kayar */
+  .canli .mp-acik .tz-kontrol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .canli .mp-acik .tz-npc { display: contents; }
+  .canli .mp-acik .tz-kontrol > i { display: none; } .canli .mp-acik .tz-kontrol button { flex: none; } .canli .mp-acik .tz-sohbet { flex: 0 0 250px; }
+  .canli .tezgah:not(.panelli) .tz-sohbet { flex-basis: 150px; min-width: 0; }
+  /* Defter yazı gibi akar: iki satırda bütün kayıtlar */
+  .canli .tz-defter { max-height: 54px; padding: 5px 12px; font-size: 13px; line-height: 21px; } .canli .tz-defter :is(p, dl, dt, dd) { display: inline; margin: 0; } .canli .tz-defter :is(p, dd) { margin-right: 10px; } .canli .tz-defter dt { margin-right: 6px; } .canli .tz-defter :is(dt, dd) { display: inline-block; }
+  .canli[data-duzen="esit"]:not(.kodsuz):has(.tz-defter:not([hidden])) { --oy: 4.6fr; --metin: 2.8fr; --ed: 3.6fr; }
   .canli[data-duzen="oyun"] { --oy: 1fr; --metin: 0fr; --ed: 0fr; }
   .canli[data-duzen="kod"] { --oy: 0fr; --metin: 0fr; --ed: 1fr; }
   .canli[data-duzen="soru"] { --oy: 0fr; --metin: 1fr; --ed: 0fr; }
