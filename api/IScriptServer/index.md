@@ -2,6 +2,8 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
+Parça 1/2 · [sonraki](index-2.md)
+
 Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
 
 - Nasıl alınır: `c.getServer()`
@@ -18,7 +20,7 @@ Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve b
 
 ## Dünya ve state
 
-- [`getWorld`](getWorld.md): Boyut numarasıyla dünyayı döndürür: 0 normal dünya, -1 Nether, 1 End
+- [`getWorld`](getWorld.md): Dünyayı boyut numarasıyla ya da Mappet boyutunun kimliğiyle döndürür
 - [`getStates`](getStates.md): Sunucu geneli state'leri döndürür
 - [`getMinecraftServer`](getMinecraftServer.md): Ham Minecraft sunucu nesnesini döndürür
 
@@ -26,10 +28,8 @@ Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve b
 
 - [`executeScript`](executeScript.md): Başka bir scripti hemen çalıştırır
 
-## Yeni sürüm: tuş tetikleyicileri
+## Yeni sürüm: Mappet boyutları
 
-- [`getHotkeys`](getHotkeys.md): Sunucu ayarlarında tetikleyici atanmış tuşların kodlarını liste olarak döndürür
-- [`getHotkeyScript`](getHotkeyScript.md): Tuşa bağlı scriptin adını döndürür
-- [`getHotkeyFunction`](getHotkeyFunction.md): Tuşa bağlı fonksiyonun adını döndürür
-- [`setHotkey`](setHotkey.md): Tuşa script tetikleyicisi atar; ayar panelini açmadan tuş kurmanın yoludur
-- [`removeHotkey`](removeHotkey.md): Tuşun tetikleyicisini siler
+- [`hasMappetDimension`](hasMappetDimension.md): Bu kimlikte bir Mappet boyutu tanımlı mı, söyler
+- [`getMappetDimensionIds`](getMappetDimensionIds.md): Tanımlı bütün Mappet boyutlarının kimliklerini alfabetik sırayla listeler
+- [`initializeDimension`](initializeDimension.md): Mappet boyutunu oyuncu göndermeden önce yükler; hazırsa `true` döner

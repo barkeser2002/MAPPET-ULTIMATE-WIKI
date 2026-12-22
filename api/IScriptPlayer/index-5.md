@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 5/5 · [önceki](index-4.md)
+Parça 5/6 · [önceki](index-4.md) · [sonraki](index-6.md)
 
 ## Görev, fraksiyon, sahne ve komut
 
@@ -14,6 +14,13 @@ Parça 5/5 · [önceki](index-4.md)
 - [`getSkin`](getSkin.md): Oyuncu skin'inin kaynak adresini döndürür (`minecraft:skins/...`)
 - [`getMinecraftPlayer`](getMinecraftPlayer.md): Ham Minecraft oyuncu nesnesini (`EntityPlayerMP`) döndürür
 
+## Yeni sürüm: Mappet boyutları
+
+- [`teleportToDimension`](teleportToDimension.md): Oyuncuyu kimliği verilen Mappet boyutunun doğma noktasına ışınlar
+- [`teleportBack`](teleportBack.md): Oyuncuyu `teleportToDimension` ile ayrıldığı yere geri götürür ve dönüş noktasını siler
+- [`hasDimensionReturnPoint`](hasDimensionReturnPoint.md): Oyuncunun `teleportBack` ile dönebileceği kayıtlı bir yer var mı, söyler
+- [`teleportToOverworld`](teleportToOverworld.md): Oyuncuyu normal dünyanın (boyut 0) doğma noktasına ışınlar
+
 ## Yeni sürüm: ses dosyası çalma
 
 - [`playStaticAudio`](playStaticAudio.md): Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar
@@ -22,10 +29,3 @@ Parça 5/5 · [önceki](index-4.md)
 
 - [`setHotkeyOverride`](setHotkeyOverride.md): Açıkken, tetikleyici atanmış tuşlar oyuncuda yalnızca tetikleyiciyi çalıştırır; tuşun Minecraft işlevi kapanır
 - [`isHotkeyOverride`](isHotkeyOverride.md): Tuş bypass'ının sunucu tarafında açık olup olmadığını söyler
-
-## Yeni sürüm: Athena UI
-
-- [`hasAthenaUI`](hasAthenaUI.md): Oyuncunun istemcisinde Athena UI (1.6.0 ve üstü) var mı, söyler
-- [`openAthenaUI`](openAthenaUI.md): `mappet.createAthenaUI` ile kurulan tuvali açar; açık olan tuvalin yerini alır
-- [`getAthenaUI`](getAthenaUI.md): Son açılan Athena tuvalinin bağlamını (IAthenaUIContext) döndürür; hiç açılmadıysa `null`
-- [`closeAthenaUI`](closeAthenaUI.md): Oyuncunun Athena tuvalini kapatır
