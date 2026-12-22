@@ -254,6 +254,7 @@ export default ders(oku({
         {kod: '\\nvar asama[\\s\\S]*\\{\\s*asama = 1;[\\s\\S]*asama\\+\\+;', yok: 'getStates', ad: 's1-bos'}, {hata: null, kod: 'getStates\\.', ad: 's1-parantez', yer: '~getStates.', yazi: 'Defteri istemek için parantez gerekir: p.getStates()'}, {hata: null, kod: '(?:set|get)Number\\(\\s*parkur', ad: 's1-tirnak', yer: '~Number(parkur', yazi: 'Satırın adı bir yazı, tırnak ister: "parkur"'},
         {hata: null, kod: 'getServer\\(\\)\\.getStates', ad: 's1-sunucu', yer: '~getServer().getStates'}, {hata: null, kod: 'getSubject\\(\\)\\.getStates', ad: 's1-ozne', yer: '~getSubject().getStates'}, {kod: '\\nvar asama', ad: 's1-kutu', yer: '~var asama = 0;'}, {hata: true, yok: 'getNumber', ad: 's1-oku', yer: '~NOKTA[asama]', yazi: 'asama artık tepede yok. adim başında defterden oku.'},
         {yok: 'getNumber', ad: 's1-gizli', yer: '~asama = 1;'}, {yok: IN('basla', '(?:setNumber|add)\\('), ad: 's1-basla', yer: '~function basla', iyi: true}, {kod: '(?:set|get)Number\\("(?!parkur")', ad: 's1-ad', yer: '~Number("'}, {kod: 'setNumber\\("parkur", *asama(?:\\+\\+)? *\\)', ad: 's1-ayni', yer: '~"parkur", asama'}, {neden: '^Ece', yok: IN('adim', '(?:setNumber|add)\\('), ad: 's1-artmaz', yer: '~asama++', iyi: true},
+        {neden: '^1\\. noktayı geçtin', ad: 's1-fazla', yer: '~asama + 1'},
       ],
     },
     2: {
@@ -278,6 +279,7 @@ export default ders(oku({
         {kod: 'don\\(c, no\\)\\s*\\{\\s*\\}\\s*function adim\\(c, p\\)\\s*\\{\\s*\\}', ad: 's5-bos'}, {hata: null, kod: 'scheduleScript\\(1, *don\\(', ad: 's3-hemen', yer: '~scheduleScript', yazi: 'Sonraya bırakmak için sar: function (c2) { don(c2, no); }'}, {hata: null, kod: 'gecen\\(\\s*\\)', ad: 's5-kimin', yer: '~gecen()', yazi: 'Kimin süresi? gecen(p)'}, {hata: null, kod: 'asama *(?:===?|>=) *NOKTA\\.length *\\)', ad: 's5-son', yer: '~NOKTA.length', yazi: 'Dört noktanın sonuncusu 3 numara: NOKTA.length - 1'},
         {kod: IN('don', 'has\\("parkur"\\)\\) *\\{?\\s*return'), ad: 's5-return', yer: '~has("parkur")'}, {hata: null, kod: 'uzak\\([^\\n]*\\) *<=? *1\\.5\\) *return', ad: 's5-ters', yer: '~uzak(p, hedef)'}, {kod: 'function don\\(c, no\\)\\s*\\{\\s*\\}[\\s\\S]*NOKTA\\[', ad: 's5-donbos', yer: '~function don', iyi: true}, {kod: 'function adim\\(c, p\\)\\s*\\{\\s*\\}', ad: 's5-adimbos', yer: '~function adim', iyi: true},
         {yok: IN('don', 'scheduleScript'), ad: 's5-birkez', yer: '~function don', iyi: true}, {yok: IN('adim', '(?:setNumber|add)\\('), ad: 's5-artmaz', yer: '~function adim', iyi: true}, {yok: IN('adim', 'bitir\\('), ad: 's5-bitir', yer: '~1.5) return', iyi: true}, {neden: 'mesajı gitmedi', ad: 's5-mesaj', yer: '~asama + 1', iyi: true}, {neden: '^(?:Bir saniye|Ece 4)', ad: 's5-ekran', yer: '~function adim', iyi: true}, {neden: '^Parkurda kimse', ad: 's5-durmaz', yer: '~scheduleScript'},
+        {neden: '^Üç kez yeniden', ad: 's5-cogalir', yer: '~function don', iyi: true},
       ],
     },
     6: {
@@ -314,6 +316,7 @@ export default ders(oku({
     's1-ad': {c: ['Defterdeki satırın adı görevde yazıyor. Yazarken de okurken de aynı adı kullan, parkur.'], i: [GOR('@0'), ...YER('@0:aynı')]},
     's1-ayni': {c: ['Deftere eski sayıyı geri yazıyorsun, sıra hiç ilerlemiyor. Bir fazlasını yaz.'], i: YER('@0:bir')},
     's1-artmaz': {c: ['Nokta sayıldı, ama defterdeki aşama yerinde kaldı. Kutuyu artırmak yetmez, bir fazlasını deftere geri yaz.'], i: [DEFT('@0:defterdeki'), ...YER('@0:kutuyu')]},
+    's1-fazla': {c: ['Aşama bir değil, iki birden arttı. Ekleme emri, defterdeki sayının üstüne koyar. Ona yalnız bir ver.'], i: YER('@0:ona')},
     's1-ipucu': {c: ['Üç yer değişecek. Başlarken deftere bir yaz, adımda defterden oku, nokta geçilince bir fazlasını yaz.'], i: [['@0:başlarken', 'fare', '10:basla'], ['@0:adımda', 'fare', '16:adim']]},
     's1-ipucu2': {c: ['Program tepede kalabilir, çünkü herkes için aynı ve hiç değişmez. Değişen ve kişiye ait olan, oyuncunun defterine gider.'], i: [['@0:program', 'fare', '1:NOKTA']]},
     's1-goster': {gosteri: true, kod: B1, ortam: O1, duzen: 'esit', c: [
@@ -374,6 +377,7 @@ export default ders(oku({
     's5-mesaj': {c: ['Sıralar ilerliyor. Ama oyuncu noktayı geçtiğini bilmiyor. Ona noktanın adıyla tamam yaz.'], i: YER('@0:ona')},
     's5-ekran': {c: ['Koşu çalışıyor! Geriye süre kaldı. Her turda, eşya çubuğunun üstüne sıradaki noktayı ve geçen süreyi yaz.'], i: [EKR('@0:eşya'), ...YER('@0:sıradaki')]},
     's5-durmaz': {c: ['Herkes bitirdi, ama döngü boşuna dönüyor. İçeride kalanları say, kimse yoksa yeni tur kurma.'], i: YER('@0:kimse')},
+    's5-cogalir': {c: ['Yeniden başlayınca eski döngü de dönmeye devam ediyor. En başta numarayı sor, aynı değilse çık.'], i: YER('@0:en')},
     's5-ipucu': {c: ['Gezen fonksiyon üçüncü adımdakiyle aynı. Numarayı sor, listeyi gez, parkurda olmayanı atla, kalanları say, biri varsa yeniden kur.'], i: [['@0:gezen', 'fare', '8:don']]},
     's5-ipucu2': {c: ['Bakan fonksiyonun sırası şöyle. Aşama, hedef, ekrana süre. Uzaksa çık, sonuncuysa bitir, değilse artır ve söyle.'], i: [['@0:bakan', 'fare', '13:adim']]},
     's5-goster': {gosteri: true, kod: B5, ortam: O5, duzen: 'kod', c: [
@@ -424,7 +428,7 @@ export default ders(oku({
     1: [
       ['s1-bos', B1], ['s1-parantez', K1(YAZ1.replace('()', ''))], ['s1-tirnak', K1(YAZ1.replace('"parkur"', 'parkur'))], ['s1-sunucu', K1(...[YAZ1, OKU1, ART1].map((x) => x.replace('p.getStates', 'c.getServer().getStates')))], ['s1-ozne', K1(YAZ1, ...[OKU1, ART1].map((x) => x.replace('p.getStates', 'c.getSubject().getStates')))], ['s1-kutu', K1(YAZ1, 'asama = asama || p.getStates().getNumber("parkur");\n\nvar hedef = NOKTA[asama];', 'asama++;', KUTU1)],
       ['s1-oku', K1(YAZ1, 'var hedef = NOKTA[asama];')], ['s1-gizli', K1('asama = 1;', 'var hedef = NOKTA[asama];', 'asama++;')], ['s1-basla', K1('asama = 1;')], ['s1-ad', K1(...[YAZ1, OKU1, ART1].map((x) => x.replace('"parkur"', '"asama"')))], ['s1-ayni', K1(YAZ1, OKU1, ART1.replace('asama + 1', 'asama++'))], ['s1-artmaz', K1(YAZ1, OKU1, 'asama++;')],
-      ['s1-ipucu', IPU], ['s1-ipucu2', IPU], ['s1-dogru', K1(YAZ1, 'var defter = p.getStates(),\n    hedef = NOKTA[defter.getNumber("parkur")];', 'defter.add("parkur", 1);')],
+      ['s1-fazla', K1(YAZ1, OKU1, ART1.replace('setNumber', 'add'))], ['s1-ipucu', IPU], ['s1-ipucu2', IPU], ['s1-dogru', K1(YAZ1, 'var defter = p.getStates(),\n    hedef = NOKTA[defter.getNumber("parkur")];', 'defter.add("parkur", 1);')],
     ],
     2: [
       ['s2-bos', B2], ['s2-uc', K2(...G2(DEGIL, NERE, 'p.setPosition(n.x, n.z);'))], ['s2-disari', K2(...G2(DEGIL, 'var n = NOKTA[asama] - 1;'))], ['s2-ters', K2(...G2(DEGIL.replace('!', '')))], ['s2-ileri', K2(...G2(DEGIL, 'var n = NOKTA[asama];'))], ['s2-oku', K2(BASI, '', 'if (!asama) return p.send("Parkurda değilsin");', '', NERE, ISIN)], ['s2-cik', K2(...G2(DEGIL.replace('return ', '')))], ['s2-sifir', K2(...G2(null))], ['s2-isinla', K2(...G2(DEGIL, NERE, null))],
@@ -439,7 +443,7 @@ export default ders(oku({
     5: [
       ['s5-bos', B5], ['s3-hemen', K5(DON5({kur: 'if (kaldi) c.scheduleScript(1, don(c, no));'}), ADIM5())], ['s5-kimin', K5(DON5(), ADIM5({cubuk: CUBUK.replace('gecen(p)', 'gecen()')}))], ['s5-son', K5(DON5(), ADIM5({son: SONUNCU.replace(' - 1', '')}))], ['s5-return', K5(DON5({atla: 'return'}), ADIM5())], ['s5-ters', K5(DON5(), ADIM5({vardi: VARDI.replace('>', '<')}))], ['s5-donbos', K5([''], ADIM5())], ['s5-adimbos', K5(DON5(), [''])],
       ['s5-birkez', K5(DON5({kur: null}), ADIM5())], ['s5-artmaz', K5(DON5(), ADIM5({art: null}))], ['s5-bitir', K5(DON5(), ADIM5({son: null}))], ['s5-mesaj', K5(DON5(), ADIM5({tamam: null}))], ['s5-ekran', K5(DON5(), ADIM5({cubuk: null}))], ['s5-durmaz', K5(DON5({kur: KUR}), ADIM5())],
-      ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5([JETON, '', 'var l = c.getServer().getAllPlayers(), kaldi = 0;', '', 'for (var i = 0; i < l.size(); i++)', '{', '    var p = l.get(i);', '', '    if (p.getStates().has("parkur")) { kaldi++; adim(c, p); }', '}', '', 'if (kaldi > 0) ' + KUR], ADIM5())],
+      ['s5-cogalir', K5(DON5({jeton: null}), ADIM5())], ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5([JETON, '', 'var l = c.getServer().getAllPlayers(), kaldi = 0;', '', 'for (var i = 0; i < l.size(); i++)', '{', '    var p = l.get(i);', '', '    if (p.getStates().has("parkur")) { kaldi++; adim(c, p); }', '}', '', 'if (kaldi > 0) ' + KUR], ADIM5())],
     ],
     6: [
       ['s6-bos', B6], ['s6-tirnak', K6(SIL.replaceAll('"', ''), CAGIR, CAGIR)], ['s6-olay', K6(SIL, 'temizle(c);', 'temizle(c);')], ['s6-pyok', K6(SIL, 'temizle(p);', 'temizle(p);')], ['s6-hepsi', K6('p.getStates().clear();', CAGIR, CAGIR)], ['s6-sifir', K6('p.getStates().setNumber("parkur", 0);\np.getStates().setNumber("parkur_bas", 0);', CAGIR, CAGIR)], ['s6-temizbos', K6('', CAGIR, CAGIR)], ['s6-cagir', K6(SIL, '', '')], ['s6-yarim', K6(SIL.split('\n')[0], CAGIR, CAGIR)], ['s6-giris', K6(SIL, CAGIR, '')], ['s6-cikis', K6(SIL, '', CAGIR)],

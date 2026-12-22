@@ -262,6 +262,7 @@ export default ders(oku({
         {kod: 'istek\\(c, p, rakip\\)\\s*\\{\\s*\\}', ad: 's5-bos'}, {kod: 'function istek\\((?:(?!function dusur)[\\s\\S])*\\bp\\.getStates\\(\\)\\.setString', ad: 's5-kimin', yer: '~p.getStates().setString'}, {neden: '^Ece.nin defterindeki', ad: 's5-alan', yer: '~function istek', iyi: true}, {neden: '^Bekleyen istek', ad: 's5-bekleyen', yer: '~function istek', iyi: true}, {neden: '^İkinci istek açılmadı', ad: 's5-neden', yer: '~has("duello")', iyi: true},
         {neden: '^Yeni istek 7', ad: 's5-jeton', yer: '~function dusur', iyi: true}, {neden: '^Zamanlanmış işte', ad: 's5-cikti', yer: '~function dusur', iyi: true}, {neden: '^Yeni istek kendi', yok: 'scheduleScript', ad: 's5-kurulmadi', yer: '~function istek', iyi: true}, {neden: '^Yeni istek kendi', kod: 'dusur\\(c, kimden, kime(?:, *no)?\\)\\s*\\{\\s*\\}', ad: 's5-dusurbos', yer: '~function dusur', iyi: true},
         {neden: '^Yeni istek kendi', yok: 'zaman a[sş]', ad: 's5-haber', yer: '~reset("duello")', iyi: true}, {neden: '^Yeni istek kendi', ad: 's5-numara', yer: '~duello_no'}, {neden: '^Ece isteği kabul', ad: 's5-kabul', yer: '~function dusur', iyi: true}, {neden: '^Ece oyunda', ad: 's5-cikti', yer: '~function dusur', iyi: true},
+        {neden: '^İlk istek 15', ad: 's5-erken', yer: '~duello_no'},
       ],
     },
     6: {
@@ -361,6 +362,7 @@ export default ders(oku({
     's5-haber': {c: ['İstek düşüyor, ama isteyen duymuyor. Ona, zaman aşımına uğradı diyen bir mesaj gönder.'], i: YER('@0:ona')},
     's5-numara': {c: ['İstek hiç düşmüyor, demek ki iş her seferinde geri dönüyor. Artırdığın numara ile karşılaştırdığın aynı satırda mı?'], i: YER('@0:artırdığın')},
     's5-kabul': {c: ['Ece kabul etmişti, süre dolunca yine de düştü haberi geldi. Silmeden önce, istek duruyor mu diye sor.'], i: YER('@0:silmeden')},
+    's5-erken': {c: ['Reddedilen ikinci istek de numarayı artırdı. İlkinin işi, kendi numarasını artık bulamıyor. Numarayı, bekleyen var mı diye sorduktan sonra artır.'], i: YER('@0:sorduktan')},
     's5-ipucu': {c: ['Önceki iki adımın kodu işine yarar. Yeni olan tek satır, baştaki soru. Bekleyen var mı?'], i: [['@0:baştaki', 'fare', '3:istek']]},
     's5-ipucu2': {c: ['Vazgeçmek yalnız defterdeki satırı siler, iş sırada kalır. Onu durduran tek şey numara sorusudur.'], i: [['@0:onu', 'fare', '8:dusur']]},
     's5-goster': {gosteri: true, kod: B5, ortam: DUEL(), duzen: 'esit', c: [
@@ -424,7 +426,7 @@ export default ders(oku({
     5: [
       ['s5-bos', B5], ['s5-kimin', K5(DEG(I5(), 'rakip.getStates().setString', 'p.getStates().setString'), D3D())], ['s5-alan', K5(['p.send("İstek gitti: " + rakip.getName());'], [''])], ['s5-bekleyen', K5(I5(null), D3D())], ['s5-neden', K5(I5('if (rakip.getStates().has("duello")) return;'), D3D())], ['s5-jeton', K5(I5(BEKLER, IS(), ADLAR), D3D([]), '')], ['s5-cikti', K5(I5(), D2D('if (!r.getStates().has("duello")) return;', JETON, ...SON))],
       ['s5-kurulmadi', K5(I5(BEKLER, ''), D3D())], ['s5-dusurbos', K5(I5(), [''])], ['s5-haber', K5(I5(), D2D(VARMI, JETON, '', SIL, DUSTU))], ['s5-numara', K5(I5(), D3D(JETON.replace('duello_no', 'numara')))], ['s5-kabul', K5(I5(), D2D('if (!r) return;', JETON, ...SON))],
-      ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(['var d = rakip.getStates();', '', 'if (d.has("duello")) { p.send("Ece zaten bir isteği düşünüyor"); return; }', '', 'var no = d.getNumber("duello_no") + 1;', 'd.setNumber("duello_no", no);', 'd.setString("duello", p.getName());', 'rakip.send("Düello? !kabul");', 'p.send("İstek gitti");', '', 'c.scheduleScript(SURE, function (c2) { dusur(c2, p.getName(), "Ece", no); });'], D3D())],
+      ['s5-erken', K5([...ADLARNO, '', BEKLER, '', ...I3().slice(4)], D3D())], ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(['var d = rakip.getStates();', '', 'if (d.has("duello")) { p.send("Ece zaten bir isteği düşünüyor"); return; }', '', 'var no = d.getNumber("duello_no") + 1;', 'd.setNumber("duello_no", no);', 'd.setString("duello", p.getName());', 'rakip.send("Düello? !kabul");', 'p.send("İstek gitti");', '', 'c.scheduleScript(SURE, function (c2) { dusur(c2, p.getName(), "Ece", no); });'], D3D())],
     ],
     6: [
       ['s6-bos', B6], ['s6-kime', K6(I6(BITER), G6('if (p.getStates().has("duello")) sureKur(c);'))], ['s6-sira', K6(I6(null, ['', 'sureKur(c, rakip);', BITER]), G6(GIRDI))], ['s6-kimin', K6(I6(BITER.replace('d.', 'p.getStates().')), G6(GIRDI))], ['s6-bastan', K6(I6(BITER), G6('if (!p.getStates().has("duello")) return;', '', 'p.getStates().setNumber("duello_biter", Date.now() + SURE * 50);', 'sureKur(c, p);'))], ['s6-hemen', K6(I6(BITER), G6('p.getStates().reset("duello");'))],

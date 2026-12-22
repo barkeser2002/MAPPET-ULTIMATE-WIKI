@@ -223,6 +223,7 @@ export default ders(oku({
       durum: [
         {hata: true, kod: '(?:^|[^.\\w])getEyeHeight', ad: 's1-kimin', yer: '~getEyeHeight', yazi: 'Kimin göz boyu? p.getEyeHeight()'}, {hata: null, kod: 'getEyeHeight(?!\\s*\\()', ad: 's1-parantez', yer: '~getEyeHeight', yazi: 'Çağırmak için parantez ister: p.getEyeHeight()'},
         {kod: 'y:\\s*p\\.getEyeHeight\\(\\)(?![^,}]*k\\.y)', ad: 's1-yersiz', yer: '~p.getEyeHeight'}, {kod: 'k\\.[xyz]\\s*\\*', ad: 's1-carp', yer: '~m = {'}, {kod: '-\\s*yon\\.', ad: 's1-arka', yer: '~m = {'}, {kod: '[{,]\\s*[xz]:\\s*k\\.[xz]\\s*[+-]\\s*\\d', ad: 's1-sabit', yer: '~m = {'},
+        {neden: '^Kıvılcımın yeri', ad: 's1-sayi', yer: '~m = {'},
         {neden: '^Düz bakınca', kod: 'getEyeHeight', yok: 'm = \\{[^}]*yon\\.', ad: 's1-yuzunde', yer: '~m = {', iyi: true}, {neden: '^Düz bakınca', kod: 'm = \\{[^}]*yon\\.', yok: 'getEyeHeight', ad: 's1-ayakta', yer: '~m = {', iyi: true}, {neden: '^Batıya', kod: 'm = \\{[^}]*getEyeHeight', yok: 'yon\\.y', ad: 's1-yukari', yer: '~m = {', iyi: true}, {kod: 'm = \\{[^}]*getEyeHeight', ad: 's1-eksen', yer: '~m = {', iyi: true},
       ],
     },
@@ -250,6 +251,7 @@ export default ders(oku({
         {kod: 'ates\\(c, p\\)\\s*\\{\\s*\\}\\s*function ilerle\\(c, m\\)\\s*\\{\\s*\\}', ad: 's5-bos'}, {neden: '^Top 0', kod: 'ilerle\\(c, m\\)\\s*\\{\\s*\\}', ad: 's5-yurumez', yer: '~function ilerle', iyi: true}, {neden: '^Top 0', kod: 'ates\\(c, p\\)\\s*\\{\\s*\\}', ad: 's5-atissiz', yer: '~function ates', iyi: true}, {neden: '^Top 0', yok: 'ates\\(c, p\\)\\s*\\{(?:(?!\\n\\})[\\s\\S])*ilerle\\(', ad: 's5-cagirmadi', yer: '~function ates', iyi: true}, {neden: '^Top 0', yok: 'ilerle\\(c, m\\)\\s*\\{(?:(?!\\n\\})[\\s\\S])*\\biz\\(', ad: 's5-iz', yer: '~function ilerle', iyi: true},
         {hata: null, kod: 'scheduleScript', yok: 'omur\\s*--|--\\s*m\\.omur|omur\\s*-=|omur\\s*=\\s*m\\.omur\\s*-', ad: 's5-omursuz', yer: '~function ilerle'}, {kod: 'omur:\\s*(?!20\\b)\\d', ad: 's5-omur', yer: '~omur:'}, {neden: '^Top 1 adımda', yok: 'scheduleScript', ad: 's5-tekadim', yer: '~function ilerle', iyi: true}, {neden: '^Top göz', ad: 's5-goz', yer: '~m = {', iyi: true}, {neden: '^30 derece', ad: 's5-yukari', yer: '~m.z +=', iyi: true},
         {neden: '^Top yirmi|birden çok|sürüyor', kod: '\\)\\s*\\{?\\s*son\\(c, m\\)', yok: 'return', ad: 's5-return', yer: '~son(c, m)', iyi: true}, {neden: '^Top yirmi blok gitmeliydi, (?:2[2-9]|[3-9]\\d)|sürüyor', ad: 's5-durmaz', yer: '~scheduleScript', iyi: true}, {neden: 'çağrılmadı', ad: 's5-son', yer: '~function ilerle', iyi: true}, {neden: '^Top yirmi', ad: 's5-yol', yer: '~m.z'},
+        {neden: '^Top 10 tickte', ad: 's5-seyrek', yer: '~scheduleScript'},
       ],
     },
     6: {
@@ -281,6 +283,7 @@ export default ders(oku({
     's1-ayakta': {c: ['Top öne çıktı, güzel. Ama hâlâ yerde sürünüyor. Yüksekliğe göz boyunu da ekle.'], i: [OY('@0:yerde'), ...YER('@0:yüksekliğe')]},
     's1-yukari': {c: ['Düz atışta doğru. Ama yukarı bakınca top yukarı gitmiyor. Bakışın yukarı parçasını da yüksekliğe ekle.'], i: YER('@0:bakışın')},
     's1-eksen': {c: ['Çok az kaldı. Eksenlerden birinde bakış eksik ya da harfi karışmış. Her eksen kendi parçasını alsın.'], i: YER('@0:eksenlerden')},
+    's1-sayi': {c: ['Topun yeri sayı çıkmadı. Bir yerde parantez eksik ya da harf yanlış. Bakışın parçaları küçük harfle yazılır.'], i: YER('@0:parantez')},
     's1-ipucu': {c: ['Yüksekliği düzelt. Ayağın yüksekliği, artı oyuncunun göz boyu.'], i: [['@0:yüksekliği', 'fare', '10:k.y'], ['@0:yüksekliği', 'isaret', '10:y: k.y']]},
     's1-ipucu2': {c: ['Bakışın üç parçası var. Her birini kendi eksenine artıyla ekle. Kalpte üçle çarpmıştım, sen çarpma.'], i: [['@0:bakışın', 'fare', '9:yon']]},
     's1-goster': {gosteri: true, kod: B1, ortam: AT({varliklar: []}), duzen: 'esit', c: [
@@ -343,6 +346,7 @@ export default ders(oku({
     's5-durmaz': {c: ['Yirmi bloğu geçti, hâlâ uçuyor. Zamanlamadan önce sor, ömrü bittiyse sönme işini çağır ve çık.'], i: YER('@0:zamanlamadan')},
     's5-son': {c: ['Yirmi blok tamam, top durdu. Ama sessizce kayboldu. Ömrü bitince hazır sönme fonksiyonunu çağır.'], i: [OY('@0:durdu'), ...YER('@0:ömrü')]},
     's5-yol': {c: ['Top uçuyor, ama yirmi blok gitmiyor. Her tick üç eksende de bakış kadar ilerlesin, ne eksik ne fazla.'], i: YER('@0:her')},
+    's5-seyrek': {c: ['Uçuyor, ama iki kat yavaş. İşin içinden kurarken bir yazınca, araya boş bir tick girer. Sıfır yaz.'], i: YER('@0:sıfır')},
     's5-ipucu': {c: ['Atış fonksiyonunda bir kayıt yap. Yer, göz boyu, bakış ve yirmi ömür. İkinci adımdaki satırın aynısı. Sonra yürüyüşü çağır.'], i: [['@0:atış', 'fare', '1:ates']]},
     's5-ipucu2': {c: ['Yürüyüşün sırası şöyle. Yürü, ömrü azalt, çiz. Bittiyse söndür ve çık, bitmediyse yeniden kur.'], i: [['@0:yürüyüşün', 'fare', '6:ilerle']]},
     's5-goster': {gosteri: true, kod: B5, ortam: AT({varliklar: []}), duzen: 'esit', c: [
@@ -372,7 +376,7 @@ export default ders(oku({
   dene: {
     1: [
       ['s1-ayni', B1], ['s1-kimin', K1('k.x + yon.x', 'k.y + getEyeHeight() + yon.y', 'k.z + yon.z')], ['s1-parantez', K1('k.x + yon.x', 'k.y + p.getEyeHeight + yon.y', 'k.z + yon.z')], ['s1-yersiz', K1('k.x + yon.x', 'p.getEyeHeight() + yon.y', 'k.z + yon.z')], ['s1-carp', K1('k.x * yon.x', `k.y + ${GOZ}`, 'k.z * yon.z')], ['s1-arka', K1('k.x - yon.x', `k.y + ${GOZ} - yon.y`, 'k.z - yon.z')], ['s1-sabit', K1('k.x', `k.y + ${GOZ} + yon.y`, 'k.z + 1')],
-      ['s1-yuzunde', K1('k.x', `k.y + ${GOZ}`, 'k.z')], ['s1-ayakta', K1('k.x + yon.x', 'k.y + yon.y', 'k.z + yon.z')], ['s1-yukari', K1('k.x + yon.x', `k.y + ${GOZ}`, 'k.z + yon.z')], ['s1-eksen', K1('k.x', `k.y + ${GOZ} + yon.y`, 'k.z + yon.z')], ['s1-ipucu', IPU], ['s1-ipucu2', IPU], ['s1-dogru', K1('yon.x + k.x', 'k.y + 1.62 + yon.y', 'yon.z + k.z')],
+      ['s1-yuzunde', K1('k.x', `k.y + ${GOZ}`, 'k.z')], ['s1-ayakta', K1('k.x + yon.x', 'k.y + yon.y', 'k.z + yon.z')], ['s1-yukari', K1('k.x + yon.x', `k.y + ${GOZ}`, 'k.z + yon.z')], ['s1-eksen', K1('k.x', `k.y + ${GOZ} + yon.y`, 'k.z + yon.z')], ['s1-sayi', K1('k.x + yon.X', `k.y + ${GOZ} + yon.y`, 'k.z + yon.z')], ['s1-ipucu', IPU], ['s1-ipucu2', IPU], ['s1-dogru', K1('yon.x + k.x', 'k.y + 1.62 + yon.y', 'yon.z + k.z')],
     ],
     2: [
       ['s2-ayni', B2], ['hemen', K2(...ADIM, '', 'if (m.omur > 0) c.scheduleScript(0, ilerle(c, m));')], ['kayitsiz', K2(...ADIM, '', 'if (m.omur > 0) c.scheduleScript(0, ilerle);')], ['s2-ikisi', K2(...WH, '', DEV)], ['s2-bastan', K2(...ADIM, '', DEV.replace('ilerle(c2, m)', 'ates(c2, c2.getSubject())'))], ['s2-omursuz', K2(...ADIM.slice(0, -1), '', DEV)], ['s2-beklemez', K2(...ADIM, '', 'if (m.omur > 0) ilerle(c, m);')],
@@ -387,7 +391,7 @@ export default ders(oku({
     5: [
       ['s5-bos', B5], ['hemen', K5(A5(), I5(undefined, ['c.scheduleScript(0, ilerle(c, m));']))], ['s5-ortak', K5(['var k = p.getPosition();', '', M(`${YOL}, omur: 20`), 'ilerle(c);'], I5(undefined, ['c.scheduleScript(0, ilerle);']), ['var m = {};', ''], 'ilerle(c)')], ['kayitsiz', K5(A5(), I5(undefined, ['c.scheduleScript(0, ilerle);']))], ['s5-yurumez', K5(A5(), [''])], ['s5-atissiz', K5([''], I5())], ['s5-cagirmadi', K5(A5(undefined, SES5), I5())], ['s5-iz', K5(A5(), I5(undefined, undefined, undefined, []))],
       ['s5-omursuz', K5(A5(), I5().filter((x) => x !== 'm.omur--;'))], ['s5-omur', K5(A5(M(`${YOL}, omur: 10`)), I5())], ['s5-tekadim', K5(A5(), I5(undefined, []))], ['s5-goz', K5(A5(M(`${YOL}, omur: 20`, 'k.y')), I5())], ['s5-yukari', K5(A5(), I5(undefined, undefined, [YURU[0], YURU[2]]))], ['s5-return', K5(A5(), I5([BIT.replace('return ', ''), '']))], ['s5-durmaz', K5(A5(), I5([]))], ['s5-son', K5(A5(), I5(['if (m.omur <= 0) return;', '']))], ['s5-yol', K5(A5(), I5(undefined, undefined, YURU.map((x) => x.replace(';', ' / 2;'))))],
-      ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(['var k = p.getPosition();', '', `ilerle(c, { x: k.x, y: k.y + 1.62, z: k.z, ${YOL}, omur: 20 });`], [...YURU, 'iz(c, m);', '', 'if (--m.omur > 0) ' + KUR, 'else son(c, m);'])],
+      ['s5-seyrek', K5(A5(), I5(undefined, [KUR.replace('scheduleScript(0', 'scheduleScript(1')]))], ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(['var k = p.getPosition();', '', `ilerle(c, { x: k.x, y: k.y + 1.62, z: k.z, ${YOL}, omur: 20 });`], [...YURU, 'iz(c, m);', '', 'if (--m.omur > 0) ' + KUR, 'else son(c, m);'])],
     ],
     6: [
       ['s6-ayni', B6], ['s6-yon', K6('m.yon.y -= CEKIM;', YER6)], ['s6-nokta', K6('m.hiz -= CEKIM;', YER6)], ['s6-arti', K6('m.hiz.y += CEKIM;', YER6)], ['s6-esit', K6('m.hiz.y = -CEKIM;', YER6)], ['s6-konum', K6('m.y -= CEKIM;', YER6)], ['s6-eksen', K6('m.hiz.z -= CEKIM;', YER6)], ['s6-cekim', K6(null, YER6)], ['s6-ve', K6(CEK, YER6.replace('||', '&&'))], ['s6-sayi', K6(CEK, YER6.replace('64', '0'))], ['s6-bitmedi', K6(CEK, ['if (m.y < 64) son(c, m);', BIT])], ['s6-yer', K6(CEK, BIT)],
