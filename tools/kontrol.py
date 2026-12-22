@@ -34,6 +34,9 @@ atlamak için bloğun hemen üstüne şu satır konur; sayfada görünmez:
 
 scripts/ ve root-scripts/ sayfaları gerçek scriptlerin kopyasıdır; onlarda kod
 denetlenmez, yalnız biçim ve bağlantılara bakılır.
+
+raw/ ve tools/ wiki sayfası sayılmaz. tools/site/bootcamp/ altındaki ders
+kaynaklarının biçimi başkadır; onları tools/site/bootcamp.py denetler.
 """
 
 import argparse
@@ -371,7 +374,7 @@ def main():
     a = ap.parse_args()
 
     dosyalar, klasorler = dosya_agaci()
-    hepsi = sorted(d for d in dosyalar if d.endswith('.md') and not d.startswith('raw/'))
+    hepsi = sorted(d for d in dosyalar if d.endswith('.md') and not d.startswith(('raw/', 'tools/')))
     if a.degisen:
         degisen = set(degisen_sayfalar())
         secili = [d for d in hepsi if d in degisen]

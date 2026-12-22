@@ -4,7 +4,8 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 
 ## Nereden başlamalı
 
-- **Yeni başlıyorum:** hiç kod yazmadıysan [ilk adımlar](calismalar/ilk-adimlar/index.md) derslerini A1'den A12'ye sırayla yap. Kod biliyorsan [Temeller](rehberler/temeller/index.md) rehberini oku, sonra [başlangıç çalışmalarına](calismalar/baslangic/index.md) geç. Bilmediğin terim için [sözlük](sozluk/index.md).
+- **Hiç kod yazmadım:** [Bootcamp](bootcamp/index.md) ile başla. Tarayıcıda kod yazarak ilerlenen kurs, kurulum gerekmez. Yazılı olarak çalışmak istersen aynı konular [ilk adımlar](calismalar/ilk-adimlar/index.md) derslerinde A1'den A12'ye sıralı.
+- **Kod biliyorum, Mappet'i öğreneceğim:** [Temeller](rehberler/temeller/index.md) rehberini oku, sonra [başlangıç çalışmalarına](calismalar/baslangic/index.md) geç. Bilmediğin terim için [sözlük](sozluk/index.md).
 - **Script yazıyorum:** işini [yapmak istediğin iş](#yapmak-istediğin-iş) tablosunda bul; her satır rehberi, hazır örnekleri, benzer gerçek scriptleri ve kopya kâğıdını gösterir.
 - **Bir şey arıyorum:** yöntem, hata mesajı, komut ya da ses adı için [aradığın bilgi](#aradığın-bilgi) tablosuna bak.
 - **Scriptim çalışmıyor:** [script çalışmıyor](sss/script-calismiyor.md) sayfasından başla, sonra [hata mesajları](sss/hata-mesajlari.md).
@@ -13,6 +14,7 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 
 | Yapmak istediğin | Rehber | Hazır örnek | Gerçek scriptler | Açık tut |
 |---|---|---|---|---|
+| Hiç kod bilmeden başlamak | [Bootcamp](bootcamp/index.md), [İlk adımlar](calismalar/ilk-adimlar/index.md) | [Başlangıç örnekleri](ornekler/index.md) | - | [JavaScript temelleri](kopya-kagidi/javascript-temelleri.md), [Sözlük](sozluk/index.md) |
 | İlk scripti yazmak, tetikleyiciye bağlamak | [Temeller](rehberler/temeller/index.md) | [Başlangıç örnekleri](ornekler/index.md) | [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Olay nesnesi](kopya-kagidi/olay-nesnesi.md), [Tetikleyiciler](kopya-kagidi/tetikleyiciler.md) |
 | Menü, panel ya da HUD yapmak | [Arayüz](rehberler/arayuz/index.md), [Grafik](rehberler/grafik/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller) | [Arayüz](kopya-kagidi/arayuz.md) |
 | AthenaRP istemcisinde özel tuval çizmek | [Athena UI](rehberler/athena-arayuz/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | - | [Athena UI](kopya-kagidi/athena-ui.md) |
@@ -55,7 +57,13 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 
 ## Öğren
 
-Anlatım ve alıştırma: önce rehberi oku, sonra çalışmayı çöz, takılınca sık sorulanlara bak.
+Anlatım ve alıştırma: önce rehberi oku, sonra çalışmayı çöz, takılınca sık sorulanlara bak. Hiç kod yazmadıysan Bootcamp'ten başla.
+
+### Bootcamp
+
+Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum gerekmez. Dizin: [bootcamp/index.md](bootcamp/index.md) · kursun kendisi: [Mappet Bootcamp](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/)
+
+Kolay seviye, ilk scriptini çalıştırmaktan kendi şans kutunu yapmaya kadar 12 derstir. Kodu sayfadaki editöre yazar, taklit bir oyunda çalıştırırsın; görev kendiliğinden denetlenir. Açık olan bütün dersler: [ders listesi](bootcamp/index-2.md).
 
 ### Nasıl yapılır rehberleri
 

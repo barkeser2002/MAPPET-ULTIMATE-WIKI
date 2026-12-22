@@ -399,6 +399,7 @@ Yaptıkları işe göre gruplu. Her satır: script adı, ne yaptığı, tam kayn
 ## Diğer sayfalar
 
 - Wiki ana sayfası (bütün tablolar, göreli bağlantılı): https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md
+- Bootcamp, hiç kod yazmamış olanlar için tarayıcıda çalışan kurs: https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/ (ders listesi: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/bootcamp/index-2.md)
 - Güvenlik, çalışmayacak Java sınıfları: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md
 - Hangi script hangi tarifte: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/rehberler/kaynaklar/index.md
 - Modeller: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/modeller/index.md
