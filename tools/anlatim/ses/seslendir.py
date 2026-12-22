@@ -5,14 +5,31 @@ Ses örneği depoda durmaz: ANLATIM_REF klasöründe r32.wav, p32.wav ve ref.jso
 import sys,json,time,re,difflib,subprocess,os,hashlib,numpy as np,soundfile as sf
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SES=48000; DENEME=3; TABAN=.85 # bunun altındaki cümle anlaşılmıyordur: ders yayınlanmaz, yeniden çalıştırınca yeniden üretilir
 kc=lambda s:s.replace('I','ı').replace('İ','i').lower()
-ES={'fankşın':'function','meyn':'main','ritörn':'return','steyt':'state','els':'else','taytıl':'title','ekşın':'action','muppet':'mappet','skrip':'scrip','1':'bir','2':'iki','3':'üç','4':'dört','5':'beş','6':'altı','7':'yedi','8':'sekiz','9':'dokuz','10':'on','20':'yirmi','100':'yüz'}
-def sade(s):
+ES={'fankşın':'function','meyn':'main','ritörn':'return','steyt':'state','els':'else','taytıl':'title','ekşın':'action','muppet':'mappet','skrip':'scrip'}
+BIR=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz']; ON=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan']
+SIRA={'sıfır':'ıncı','bir':'inci','iki':'nci','üç':'üncü','dört':'üncü','beş':'inci','altı':'ncı','yedi':'nci','sekiz':'inci','dokuz':'uncu','on':'uncu','yirmi':'nci','otuz':'uncu','kırk':'ıncı','elli':'nci','altmış':'ıncı','yetmiş':'inci','seksen':'inci','doksan':'ıncı','yüz':'üncü','bin':'inci'}
+def sayi(n,sira=False):
+    """105 → yüz beş; dinleyen program sayıları rakamla yazar, metinde yazıyla durur"""
+    n=int(n); l=[]
+    if n>=1000000: return str(n)
+    if n>=1000: l+=[*(sayi(n//1000).split() if n>=2000 else []),'bin']; n%=1000
+    if n>=100: l+=[*([BIR[n//100]] if n>=200 else []),'yüz']; n%=100
+    if n>=10: l.append(ON[n//10]); n%=10
+    if n or not l: l.append(BIR[n])
+    if sira: l[-1]=('dörd' if l[-1]=='dört' else l[-1])+SIRA[l[-1]]
+    return ' '.join(l)
+def sade(s,sonra=''):
+    """Karşılaştırma için sözcüğün yalın hali. sonra: "3. satır" ile cümle sonundaki "3." ayrılsın diye sıradaki sözcük"""
+    if re.search(r'[\d%]',s):
+        if re.fullmatch(r'\d+\.',s) and sonra[:1].islower(): s=sayi(s[:-1],True)
+        s=re.sub(r'(?<=\d)\.(?=\d{3}(?!\d))','',s).replace('%','yüzde ')
+        s=re.sub(r'(\d)[.](\d)',r'\1 nokta \2',s); s=re.sub(r'(\d),(\d)',r'\1 virgül \2',s); s=re.sub(r'\d+',lambda m:sayi(m[0]),s)
     s=re.sub(r'[^\w]','',kc(s))
     if s in ES: return ES[s]
-    s=re.sub(r'^(\d+)',lambda m:ES.get(m[1],m[1]),s)
     for a,b in ES.items():
         if not a.isdigit(): s=s.replace(a,b) if len(a)>4 else s
     return s
+sadeler=lambda l:[sade(w,n) for w,n in zip(l,[*l[1:],''])]
 oku=lambda c:c if isinstance(c,str) else c.get('o',c['m'])
 yaz=lambda c:c if isinstance(c,str) else c['m']
 def dinle(x):
@@ -20,18 +37,17 @@ def dinle(x):
     s,_=W.transcribe(np.frombuffer(y,np.float32),language='tr',beam_size=3,word_timestamps=True,condition_on_previous_text=False)
     return [(w.word.strip(),w.start,w.end) for q in s for w in q.words]
 def puan(metin,kel):
-    a=''.join(sade(w) for w in metin.split()); b=''.join(sade(w) for w,_,_ in kel)
+    a=''.join(sadeler(metin.split())); b=''.join(sadeler([w for w,_,_ in kel]))
     return difflib.SequenceMatcher(None,a,b,autojunk=False).ratio()
 def hizala(cumleler,kel,sure):
     """Metindeki her sözcüğe, dinlenen sözcüklerin harf hizasından zaman verir."""
     b='';bt=[]
-    for w,s,e in kel:
-        q=sade(w)
+    for (w,s,e),q in zip(kel,sadeler([w for w,_,_ in kel])):
         for i,ch in enumerate(q): b+=ch; bt.append((s+(e-s)*i/len(q),s+(e-s)*(i+1)/len(q)))
     a='';sah=[]
     for ci,c in enumerate(cumleler):
-        for wi,w in enumerate(oku(c).split()):
-            for ch in sade(w): a+=ch; sah.append((ci,wi))
+        for wi,q in enumerate(sadeler(oku(c).split())):
+            for ch in q: a+=ch; sah.append((ci,wi))
     t=[None]*len(a)
     for i,j,n in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks():
         for k in range(n): t[i+k]=bt[j+k]
