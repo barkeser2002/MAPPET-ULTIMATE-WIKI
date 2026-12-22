@@ -104,5 +104,5 @@ Hata kodları: `bos bostirnak degismedi disarida egik eksik fazla harf hata hics
 1. `node dene/denetle.mjs <slug>`: zamanlar, adlar, işaret edilen metinler, kurallar. "sorun yok" demeli.
 2. `node yap.mjs --taslak --yalniz-ders <slug>`: sessiz sürüm (`--yalniz-ders` yönetmeni yeniden derlemez).
 3. `DERS=<slug> node dene/cevap.cjs [tel]`: `dene` listesi.
-4. `DERS=<slug> KARE=2 node dene/bastan.cjs mas 2`: dersi bir öğrenci gibi baştan sona bitirir, 2 sn'de bir kare çeker. `BASLA=<sahne>` oradan başlar. `python3 dene/pafta.py <slug'ın ilk 5 harfi>m 5 420 1-40` kareleri `.gecici/kare/_<önek>.jpg` dosyasında birleştirir.
+4. `DERS=<slug> KARE=2 node dene/bastan.cjs mas 2`: dersi bir öğrenci gibi baştan sona bitirir, 2 sn'de bir kare çeker. `BASLA=<sahne>` oradan başlar. `python3 dene/pafta.py <slug>m 5 420 1-40` kareleri `.gecici/kare/_<önek>.jpg` dosyasında birleştirir.
 5. `dene/hepsi.sh <cevap|bastan> <mas|tel> [ders...]`: üçer üçer bütün dersler, özet satırlar ekrana, ayrıntı `.gecici/dene/` altına.

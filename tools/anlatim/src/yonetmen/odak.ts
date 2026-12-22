@@ -12,6 +12,7 @@ const kutu = (k: any): [number, number, number, number] | null => {
     case 'parcali': return [k.x ?? 210, (k.y ?? 170) - 40, k.w ?? 1500, 420];
     case 'ders': { const l = baslikBol(k.baslik); return [(k.x ?? 110) - 20, (k.y ?? 300) - 20, Math.max(860, Math.max(...l.map((x) => x.length)) * 76), 110 + l.length * 154]; }
     case 'buyuk': { const p = k.punto ?? 120, g = Math.min(k.w ?? 1800, String(k.yazi).length * p * 0.62 + 120), x = (k.x ?? 0) + ((k.w ?? 1920) - g) / 2; return [x, (k.y ?? 400) - 20, g, p * 1.4 + (k.alt ? 110 : 40)]; }
+    case 'kod': { const p = k.punto ?? 54, g = Math.max(...k.satirlar.map((x: string) => x.length)) * p * 0.6 + p * 1.6; return [k.x, k.y, k.w ? Math.min(k.w, g) : g, k.satirlar.length * p * 1.5 + p]; }
     case 'kutu': return [k.x - 40, k.y - 140, (k.boy ?? 340) + 80, (k.boy ?? 340) + 260];
     case 'etiket': { const g = String(k.yazi).length * (k.punto ?? 48) * 0.56 + 60; return [k.x - g / 2, k.y - 60, g, 260]; }
     case 'tus': return [k.x - 260, k.y - 200, 520, 480];
@@ -32,11 +33,11 @@ export const odaklar = (g: any[], sure: number): Odak[] => {
     const a = ani(k); if (a < sure) l.push([a, b[0] + b[2] / 2, b[1] + b[3] / 2, Math.max(620, b[2] + 90), b[3] / 2]);
   });
   l.sort((a, b) => a[0] - b[0]);
-  // Aynı anda gelenler birlikte görünsün
+  // Aynı anda ya da peş peşe hızla gelenler birlikte görünsün
   const t: [number, number, number, number, number][] = [];
   for (const o of l) {
     const s = t[t.length - 1];
-    if (s && o[0] - s[0] < FPS * 0.35) { const x0 = Math.min(s[1] - s[3] / 2, o[1] - o[3] / 2), x1 = Math.max(s[1] + s[3] / 2, o[1] + o[3] / 2); const q = o[4] ?? 0, y0 = Math.min(s[2] - s[4], o[2] - q), y1 = Math.max(s[2] + s[4], o[2] + q); t[t.length - 1] = [s[0], (x0 + x1) / 2, (y0 + y1) / 2, Math.min(1920, x1 - x0), (y1 - y0) / 2]; } else t.push([o[0], o[1], o[2], o[3], o[4] ?? 0]);
+    if (s && o[0] - s[0] < FPS * 0.8) { const x0 = Math.min(s[1] - s[3] / 2, o[1] - o[3] / 2), x1 = Math.max(s[1] + s[3] / 2, o[1] + o[3] / 2); const q = o[4] ?? 0, y0 = Math.min(s[2] - s[4], o[2] - q), y1 = Math.max(s[2] + s[4], o[2] + q); t[t.length - 1] = [s[0], (x0 + x1) / 2, (y0 + y1) / 2, Math.min(1920, x1 - x0), (y1 - y0) / 2]; } else t.push([o[0], o[1], o[2], o[3], o[4] ?? 0]);
   }
   if (!t.length) t.push([0, 960, 540, 1920, 540]);
   t[0][0] = 0; return t.map(([a, x, y, w]) => [a, x, y, w]);

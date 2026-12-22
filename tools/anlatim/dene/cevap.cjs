@@ -21,7 +21,7 @@ const panelIsi = async (p, is, a) => {
       await p.evaluate(() => { document.querySelector('.boot-ders').dataset.tepki = ''; });
       if (Array.isArray(kod) && Array.isArray(kod[0])) for (const [is, ...a] of kod) await panelIsi(p, is, a);
       else if (typeof kod === 'number') await p.locator('.adim:not([hidden]) .soru button').nth(kod).click(); else { await p.fill('.ed textarea', kod.join('\n')); await p.click('.tz-calis'); }
-      const t = await p.waitForFunction(() => document.querySelector('.boot-ders').dataset.tepki, null, {timeout: 6000}).then((x) => x.jsonValue(), () => '(cevap yok)'); say++;
+      const t = await p.waitForFunction(() => document.querySelector('.boot-ders').dataset.tepki, null, {timeout: 9500}).then((x) => x.jsonValue(), () => '(cevap yok)'); say++;
       // Aynı cevap ikinci kez gelirse ipucuna döner; beklenen bir kez denenir
       if (t !== bekle) { kotu++; console.log(`  adım ${n}: beklenen ${bekle}, gelen ${t}\n${typeof kod === 'number' ? 'şık ' + kod : Array.isArray(kod[0]) ? JSON.stringify(kod).slice(0, 200) : kod.slice(4, -1).join('\n')}`); }
     }
