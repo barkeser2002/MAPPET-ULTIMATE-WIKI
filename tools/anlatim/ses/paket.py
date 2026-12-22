@@ -5,6 +5,8 @@ import sys,json,os,subprocess,argparse,hashlib,numpy as np,soundfile as sf
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G=A+'/.gecici'; SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SR=48000; FPS=30
 p=argparse.ArgumentParser(); p.add_argument('slug'); p.add_argument('--ses',default='ben'); p.add_argument('--tat',default='a'); p.add_argument('--taslak',action='store_true'); p.add_argument('--cikti',default=os.path.normpath(A+'/../../bootcamp/anlatim')); a=p.parse_args()
 D=json.load(open(f'{G}/{a.slug}.json')); OUT=a.cikti; os.makedirs(f'{OUT}/{a.slug}',exist_ok=True)
+if a.taslak and not os.environ.get('TASLAK_ZORLA') and os.path.exists(f'{OUT}/{a.slug}.json') and f'"ses":"{a.slug}/' in open(f'{OUT}/{a.slug}.json').read():
+    print(a.slug,'zaten sesli, sessiz taslakla değiştirilmedi (gerekirse TASLAK_ZORLA=1)'); sys.exit(0)
 ON,ART,ARA=.35,.75,.5      # sahne başı, sahne sonu, cümle arası en az sessizlik (sn)
 yaz=lambda c:c if isinstance(c,str) else c['m']; oku=lambda c:c if isinstance(c,str) else (c.get('o') or c['m']); bek=lambda c:0 if isinstance(c,str) else (c.get('bekle') or 0)
 def tahmin(C):
