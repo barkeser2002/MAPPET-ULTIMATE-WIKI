@@ -2,29 +2,31 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 3/7 · [önceki](repl-belgeler-2.md) · [sonraki](repl-belgeler-4.md)
+Parça 3/9 · [önceki](repl-belgeler-2.md) · [sonraki](repl-belgeler-4.md)
+
+### Belge penceresi
+
+- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası.
+- Liste girdileri: paket, sınıf ve metot. Bir sınıfa çift tıklayınca içine girilir; üstteki satır bir üst seviyeye döndürür (`DocDelegate`).
+- Sağ üst simge: Javadocs düğmesi (`mappet.gui.scripts.documentation.javadocs`), dış bağlantıyı açar (`mappet.gui.scripts.documentation.javadocs_url`).
+- Veri, açılışta `DocMerger.getMergedDocs()` ile birleşir (aşağıda).
+
+## Script API
+
+Bu bölüm: REPL'de hazır değişkenler ve belge verisinin kaynağı.
+
+### REPL'deki genel değişkenler — REPL ortamı
+
+Ortam her oyuncu için bir kez kurulur (`ScriptManager.executeRepl`):
+
+| Ad | Tür | Açıklama |
+|---|---|---|
+| `c` | `IScriptEvent` | Oyuncuyu konu alan olay (`prepareContext(key)`). |
+| `s` | `IScriptPlayer` | `c.getSubject()` ile aynı. |
+| `mappet` | `IScriptFactory` | Yeni `ScriptFactory()`. |
+
+`print` çağrısı hem REPL çıktısına hem sunucu konsoluna yazılır; sohbete yazılmaz. REPL'e `ScriptManager` verilmez; yalnızca `ReplOutput` (yazdırma kanalı) görünür (`api/scripts/ReplOutput.java`).
 
 ### Belge verisinde Aralık'ta eklenen metotlar — `docs.json`
 
-Aşağıdakiler `docs.json`'a Aralık'ta girdi (a51d2bb ile HEAD arası, sınıf bazında metot adları). İmzalar buradan kopyalanmadı; tam imza için `src/main/resources/assets/mappet/docs.json` dosyasına bak.
-
-| Sınıf | Yeni metot adları |
-|---|---|
-| `IScriptPlayer` | `isHotkeyOverride`, `setHotkeyOverride` |
-| `IScriptWorld` | `fadeAudio`, `setAudioPitch`, `setAudioVolume` |
-| `IScriptFactory` | `getAudioError`, `getTextureInfo`, `isAudioReady`, `isTextureReady`, `loadAudio`, `loadTexture`, `texture` |
-| `IScriptEvent` | `cancelScheduled` |
-| `IMappetUIContext` | `notify` |
-| `IMappetUIBuilder` | `progress`, `sound` |
-| `UIStringListComponent`, `UILayoutComponent` | `scrollTo`, `scrollToEnd` |
-
-Yeni sınıflar: `IScriptTextureInfo`, `UISoundComponent`, `UIProgressComponent`. `UIProgressComponent` ayrıca `docs.copyMethods(...)` listesine girdi (`UILabelBaseComponent`, `UIButtonComponent`, ... ile birlikte kopyalanan metotlar).
-
-## Belge verisi nereden gelir
-
-1. **Paketteki `docs.json`** (`assets/mappet/docs.json`): `DocMerger` onu `/assets/mappet/docs.json` kaynağından okur. Temel veri budur.
-2. **Eklentiler** (addon): `DocMerger.addAddonsDocs` ile eklenir.
-3. **Yerel klasör**: `<config>/documentation/` altındaki dosyalar birleştirilir (`DocMerger.getMergedDocs`). Alt klasörü `translation` olan dosyalar yalnızca oyun dilinin koduyla adlandırılmış olanlar için eklenir.
-4. Birleştirme `DocMerger.mergeDocs(mainDocs, doc)` ile yapılır. Sonra belge paneli ağacı kurar (`parseDocs`).
-
-Ağaç: `Scripting API` (`user` paketi), `UI API` (`ui.components`, `Graphic`) ve `extra...` paketleri. `docs_new_structure` açıksa `scripting` altında Entities / NBT / Items / Blocks alt listeleri oluşur.
+Aşağıdakiler belge verisine Aralık 2026'da girdi (sınıf bazında metot adları). Tam imza için belge penceresinde metodun sınıfını aç.

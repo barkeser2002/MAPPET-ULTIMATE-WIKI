@@ -2,9 +2,13 @@
 
 [← Master](../../wiki.md) · Ham kod: [DeicideFreeze.js](../../raw/SUNUCU-SKR%C4%B0PTLER/DeicideFreeze.js)
 
-function main(c) { var s = c.getSubject(); var sp = s.getPosition(); s.lockPosition(sp.x, sp.y, sp.z) }
+Çalıştırılan oyuncuyu bulunduğu noktaya kilitler. Oyuncu yürüyemez ama etrafına bakabilir.
 
-Mappet API: 
+**Çalıştırma:** Kilitlenecek oyuncuyu hedef ver: `/mp script exec <oyuncu> DeicideFreeze`. Kilidi [DeicideUnFreeze](../DeicideUnFreeze/index.md) açar.
+
+**Dikkat:**
+
+- Süre yok; açılana kadar kilitli kalır.
 
 ## Parçalar
 - [main()](main.md)

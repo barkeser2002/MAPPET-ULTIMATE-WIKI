@@ -2,15 +2,15 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 3/7 · [önceki](ayarlar-loglar-bolgeler-2.md) · [sonraki](ayarlar-loglar-bolgeler-4.md)
+Parça 3/8 · [önceki](ayarlar-loglar-bolgeler-2.md) · [sonraki](ayarlar-loglar-bolgeler-4.md)
 
 ### Bölgeler (`GuiRegionPanel`)
 
 1. "Bölgeler" panelini aç (lang: `mappet.gui.panels.regions`). Liste, dünyadaki yüklü tüm bölge bloklarını (`ReflectionUtils.getGlobalTiles`) gösterir.
 2. Listeden bir blok seç; sağda düzenleyici açılır.
-3. Satır metni: ilk şeklin türü ve bloğun konumu, örn. `Box (10, 64, -3)`. Şekil yoksa yalnızca konum.
+3. Satır metni: ilk şeklin türü ve bloğun konumu, örn. `Kutu (10, 64, -3)`. Şekil yoksa yalnızca konum.
 4. Kenar çubuğunu `N` tuşuyla veya üstteki ok simgesiyle aç/kapat.
-5. Düzenleyici alanları (`GuiRegionEditor`): geçilebilir (passable), varlıkları kontrol et, etkin (koşul), gecikme (min 0), güncelleme (min 1), giriş/çıkış/tick tetikleyicileri, durum yaz (durum kimliği, hedef, ekle, bir kez), şekiller (`+` ile Box eklenir).
+5. Düzenleyici alanları (`GuiRegionEditor`): geçilebilir (passable), varlıkları kontrol et, etkin (koşul), gecikme (min 0), güncelleme (min 1), giriş/çıkış/tick tetikleyicileri, durum yaz (durum kimliği, hedef, ekle, bir kez), şekiller (`+` ile Kutu eklenir).
 
 ### Koşul modelleri (`GuiConditionModelPanel`)
 

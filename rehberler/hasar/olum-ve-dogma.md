@@ -4,7 +4,7 @@
 
 Parça 1/3 · [sonraki](olum-ve-dogma-2.md)
 
-Ölümle ilgili üç tetikleyici var: `player_death` (öldüğü an), `player_respawn` (yeniden doğduğu an) ve `entity_death` (her canlı için). Ölüm cezası, eşya koruma ve özel doğma noktası bunlarla kurulur.
+Ölümle ilgili üç tetikleyici var: `player_death` (öldüğü an), `player_respawn` (yeniden doğduğu an) ve `entity_death` (oyuncu dışındaki canlılar için; oyuncu ölünce yalnız `player_death` çalışır). Ölüm cezası, eşya koruma ve özel doğma noktası bunlarla kurulur.
 
 Ölüm anında oyuncu henüz doğmamıştır. Işınlama, eşya verme ve etki uygulama gibi işleri ya `player_respawn` içinde yap ya da ölüm işlevinden kısa aralıklarla "canlandı mı" diye bakan bir bekleme kur:
 
@@ -39,5 +39,3 @@ function canlaninca(c)
 - `cikis`, `player_logout`: kalan süreyi kaydeder.
 - `giris`, `player_login`: kalan süre varsa hapsi sürdürür.
 - `iptal`, `reset`, `resetall`: yöneticinin elle çalıştırdığı çıkarma ve sıfırlama işlevleri.
-
-Scriptin başındaki sürüm notları bu tür bir sistemde nelerin ters gittiğinin iyi bir listesidir:

@@ -24,4 +24,4 @@ HUD sahnesi, oyuncunun ekranında dünyanın üstünde duran bir ya da birden ç
 
 Kimliği `id` olan sahneyi oyuncuya gösterir ve oyuncunun açık HUD listesine ekler. Sahne `Mappet.huds.load(id)` ile yüklenemezse `false` döner. Sahne zaten açıksa baştan başlatılır.
 - Dönüş: `true` (sahne yüklendi), `false` (sahne yok).
-- Sahne `global` ise aynı paket diğer tüm oyunculara da gönderilir.
+- Sahne `global` ise oyuncuyla aynı dünyadaki (boyuttaki) diğer oyunculara da gösterilir. Başka boyuttaki oyuncular görmez.

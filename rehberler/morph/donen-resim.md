@@ -35,7 +35,7 @@ function donKare(c, x, y, z, tick, bitis)
 
     c.getWorld().displayMorph(resimMorph(aci), KARE + 2, x, y, z, 0, 0, MENZIL, null);
 
-    c.scheduleScript(KARE, function (ctx)
+    c.scheduleScript(KARE - 1, function (ctx)     // içeriden n yazınca n + 1 tick bekler
     {
         donKare(ctx, x, y, z, tick + KARE, bitis);
     });

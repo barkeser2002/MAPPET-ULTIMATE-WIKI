@@ -2,7 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [Mayintarlasi.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Mayintarlasi.js)
 
-var COLS = 10; var ROWS = 10; var MINES = 15; var CELL = 22; var CW = COLS * CELL + 20; var CH = ROWS * CELL + 20; var TOP_H = 24; var BOT_H = 28; var GAP = 4;
+Tek kişilik mayın tarlası: 10x10 alan, 15 mayın. Boş hücre açılınca komşuları da açılır, mayına basınca oyun biter, mayınsız bütün hücreler açılınca kazanılır. Ödül ya da rekor yoktur.
+
+**Çalıştırma:** `/mp script exec @p Mayintarlasi`. `Flag` düğmesi bayrak kipini açıp kapatır, `New` yeni oyun kurar. Tıklamalar `handler`'a gelir.
+
+**Ayarlar:**
+
+- `COLS`, `ROWS` = 10, 10: alan
+- `MINES` = 15: mayın sayısı
+- `CELL` = 22: hücre boyutu (piksel)
+
+**Dikkat:**
+
+- `main` tahtayı çizmez: menü boş açılır, tahta ilk tıktan ya da `New`'dan sonra görünür.
+- Mayınlar baştan dağıtılır, ilk tık mayına denk gelebilir.
+- Oyun oyuncunun state'inde durur, ama menü her açılışta yeni oyun kurar.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 

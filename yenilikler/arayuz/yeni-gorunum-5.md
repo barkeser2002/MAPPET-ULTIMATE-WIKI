@@ -33,5 +33,5 @@ Yok. Bu konu yalnızca istemci arayüzüdür.
 | `gui.new_look` | Boolean | `true` | - | Yalnızca istemci (`markClientSide()`) |
 
 - Ayar `Mappet.guiNewLook` alanına okunur (`Mappet.java`). `GuiMappetDashboard.isNewLookEnabled()` `null` ise de `true` sayar.
-- Ayarın McLib'deki açıklaması: "Shows the dashboard in the new look ... Turn it off to get the old look back; it changes the next time the dashboard opens."
+- Ayar ekranındaki açıklaması: "Paneli yeni görünümde gösterir: paneller solda adlarıyla ve gruplu, içerik listesi yanında, editörün üstünde yol, kayıt durumu ve Kaydet düğmesi olan bir çubuk. Eski görünüme dönmek için kapat; değişiklik panel bir sonraki açılışında geçerli olur."
 - Komut yoktur.

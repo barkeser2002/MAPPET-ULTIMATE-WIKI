@@ -2,9 +2,17 @@
 
 [← Master](../../wiki.md) · Ham kod: [testo.js](../../raw/SUNUCU-SKR%C4%B0PTLER/testo.js)
 
-function main(c) { var source = c.getSubject(); var result = source.rayTrace(64); if (!result // !result.isEntity()) return; var target = result.getEntity(); if (!target // !target.isPlayer()) return; if (target.isSame(source)) return; var 
+Bakılan oyuncunun morph'unu kopyalayıp sana giydirir (menzil 64 blok). Hedefin morph'u yoksa bir şey yapmaz.
 
-Mappet API: 
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p testo`.
+
+**Ayarlar:**
+
+- `rayTrace(64)`: menzil (blok)
+
+**Dikkat:**
+
+- Önceki morph'un saklanmaz.
 
 ## Parçalar
 - [main()](main.md)

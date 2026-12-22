@@ -5,7 +5,7 @@
 Parça 4/4 · [önceki](uretim-kategorileri-3.md)
 
 - Eski görünümde tarif listesi solda 120 px, editör sağda.
-- "Oynat/aç" düğmesi önce kaydeder, sonra `/mp crafting open <oyuncu-uuid> <masa-id>` komutunu gönderir.
+- "Üretim masasını aç" (oynat simgesi) düğmesi önce kaydeder, sonra `/mp crafting open <oyuncu-uuid> <masa-id>` komutunu gönderir.
 
 ## Dil anahtarları
 
@@ -18,8 +18,7 @@ Parça 4/4 · [önceki](uretim-kategorileri-3.md)
 
 ## Script API
 
-- Script API'de tarif kategorisi için **metot yok**. `api/scripts` altında "crafting" geçen bir sınıf bulunmadı; `Mappet.java` yalnızca `CraftingManager`'ı oluşturur.
-- Scriptten kategori okumak ya da yazmak mümkün değildir.
+- Script API'de tarif kategorisi için **metot yok**. Scriptten kategori okumak ya da yazmak mümkün değildir.
 
 ## Ayarlar ve komutlar
 

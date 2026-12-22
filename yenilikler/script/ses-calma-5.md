@@ -2,16 +2,16 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 5/5 · [önceki](ses-calma-4.md)
+Parça 5/6 · [önceki](ses-calma-4.md) · [sonraki](ses-calma-6.md)
 
-## Sınırlar ve dikkat edilecekler
-
-- Tutamak bir UUID metnidir. Eski tutamaklar (çalma bittikten sonra) `stopAudio` için `false` döner; hata fırlatmaz.
-- Ses seviyesi 0 ile 1, perde 0.5 ile 2 arasına sıkıştırılır (`AudioMix`): seviye 3 yazmak 1 ile aynıdır. Sesi daha uzaktan duyurmak için mesafeyi artırın.
-- `playAudio` (dünya) sunucu dünyası değilse (`WorldServer` değil) `null` döner.
-- `STATIC` çalma yalnız hedef oyuncu çevrimiçiyken duyulur; oyuncu çıkınca kayıt silinir.
-- `LOCATIONAL` ve `ENTITY` döngüleri, dinleyiciler menzile girip çıktıkça yeniden hesaplanır (kontrol aralığı 1 saniye, `AudioPlays.LOOP_CHECK_MILLIS`).
-- `ENTITY` döngüsü, varlık yok olduğunda durur; tek seferlik ses son konumunda çalmayı sürdürür.
-- Büyük ses dosyaları ilk çalmada gecikebilir. Bunun için `mappet.loadAudio(...)` ile önceden yükleyin.
-- Scriptte `null` kontrolü yapın: `if (handle) { ... }`.
-- `stopAudio` yalnız tutamağı bilinen ses için `true` döner; aynı tutamakla iki kez çağrı güvenlidir.
+| Değer | Varsayılan | Aralık | Nerede |
+|---|---|---|---|
+| Mesafe (`distance`) | 48 blok | >0; üst sınır 100000; geçersiz değer 48 | `ServerAudioPlayer.clampDistance`, `ServerAudioPlayer.DEFAULT_DISTANCE` |
+| Duyma payı | 16 blok | menzile eklenir | `AudioPlays.HEAR_MARGIN` |
+| Döngü (`loop`) | false | true/false | parametre |
+| Ses seviyesi (`volume`) | 1 | belgede 0 ile 1 | parametre |
+| Perde (`pitch`) | 1 | belgede 0.5 ile 2 | parametre |
+| Aynı anda çalan sayısı | en fazla 256 | `AudioPlays.MAX_PLAYS` | sınır dolunca yeni çalma başlamaz, `null` döner |
+| Aynı ses için bekleyen | en fazla 8 | `AudioPlays.MAX_PENDING_PER_SOUND` | fazlası eski bekleyenlerden düşer |
+| Hazır olmayan ses bekleme süresi | 15 dakika | `AudioPlays.PENDING_MILLIS` | süre dolunca bırakılır |
+| Tek seferlik ses bitiş sonrası | 2 saniye | `AudioPlays.END_GRACE_MILLIS` | sonra kayıttan silinir |

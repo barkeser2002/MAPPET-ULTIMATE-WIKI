@@ -2,9 +2,18 @@
 
 [← Master](../../wiki.md) · Ham kod: [RootKidHesabcal.js](../../raw/SUNUCU-SKR%C4%B0PTLER/RootKidHesabcal.js)
 
-flex function main(c){var a=c.getSubject();if(!a.isPlayer()){return;}var b=a.getMorph();var d=c.getServer().getPlayer("mappetazerbaijan");if(!d){a.send("mappetazerbaijan sunucuda degil!");return;}a.setGameMode(3);if(b!==null){d.setMorph(b);
+Çalıştıranı seyirci kipine alır, kodda adı yazılı oyuncunun yanına ışınlar ve kendi morph'unu o oyuncuya giydirir. Çalıştırana `stalking` state'i yazılır.
 
-Mappet API: 
+**Çalıştırma:** `/mp script exec @p RootKidHesabcal`. Bitirmek için [RootkidHesabcaldur](../RootkidHesabcaldur/index.md).
+
+**Ayarlar:**
+
+- `getPlayer(...)` ve komutlardaki ad: izlenen oyuncu
+
+**Dikkat:**
+
+- Saniyede bir ışınlama `executeRepeatingCommand` ile kurulmuş; bu yöntem yalnız mob türü varlıkta işler, oyuncuda bir şey yapmaz. Işınlanma bir kez olur.
+- Hedefin önceki morph'u saklanmaz.
 
 ## Parçalar
 - [üst seviye (değişkenler/sabitler)](_ust-seviye.md)

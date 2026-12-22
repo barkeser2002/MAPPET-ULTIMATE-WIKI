@@ -16,5 +16,5 @@ Parça 6/9 · [önceki](tetikleyici-kosul-editorleri-5.md) · [sonraki](tetikley
 
 ### Ortak: `Trigger`
 
-- `Trigger.trigger(DataContext)` blok yoksa hemen döner; varsa `MappetProfiler` (tür `ProfileKind.TRIGGER`) ile süreyi ölçer. Ad, `profileId` alanıdır (ör. global tetikleyicinin anahtarı `server_tick`); `null` ise `(inline)` yazılır. `profileId` kaydedilmez ve kopyalanmaz (`transient`).
+- `Trigger.trigger(DataContext)` blok yoksa hemen döner. Blokları sırayla çalıştırır; bir blok olayı iptal ederse sonraki bloklar çalışmaz. Blok varsa `MappetProfiler` (tür `ProfileKind.TRIGGER`) ile süreyi ölçer. Ad, `profileId` alanıdır (ör. global tetikleyicinin anahtarı `server_tick`); `null` ise `(inline)` yazılır. `profileId` kaydedilmez ve kopyalanmaz (`transient`).
 - `Trigger.copy` ve `deserializeNBT` bloklarını yeniden oluşturur; `recalculateEmpty()` tüm blokların `isEmpty()` sonucuna göre tetikleyicinin boş olup olmadığını hesaplar.

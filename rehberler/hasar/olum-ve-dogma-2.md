@@ -4,6 +4,8 @@
 
 Parça 2/3 · [önceki](olum-ve-dogma.md) · [sonraki](olum-ve-dogma-3.md)
 
+Scriptin başındaki sürüm notları bu tür bir sistemde nelerin ters gittiğinin iyi bir listesidir:
+
 - Süre yalnızca oyuncu çevrimiçiyken akmalı. Bitiş zamanını saat olarak saklarsan oyuncu çıkıp bekleyerek cezayı atlatır; kalan süreyi saklayıp çevrimiçiyken azaltırsan atlatamaz. Script kalan süreyi 10 saniyede bir ve çıkışta kaydeder.
 - Dönüşte düşme mesafesini sıfırla. Yüksekte geçen dakikalar boyunca biriken düşme mesafesi, yere inen oyuncuyu yeniden öldürebilir.
 - Hapisteyken yeniden ölmek dönüş noktasını değiştirmemeli, yoksa oyuncu hapis konumuna "geri döner".
@@ -29,7 +31,7 @@ function sayac(c)
     st.setNumber(k, kalan);
     p.sendSubtitle("§cKalan süre: " + sureYazi(Math.ceil(kalan / 1000)));
     p.sendTitle("§4§lHapistesin");
-    c.scheduleScript("sayac", 20);
+    c.scheduleScript("sayac", 19);     // içeriden 19 = 20 tick'te bir
 }
 
 function sureYazi(sn)
@@ -39,5 +41,3 @@ function sureYazi(sn)
     return (d < 10 ? "0" : "") + d + ":" + (s < 10 ? "0" : "") + s;
 }
 ```
-
-Serbest bırakma: dönüş noktasına ışınla, kayıtları temizle, körlüğü ve başlığı kaldır.

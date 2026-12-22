@@ -2,21 +2,20 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 5/5 · [önceki](require-4.md)
+Parça 5/6 · [önceki](require-4.md) · [sonraki](require-6.md)
+
+## Eski "kütüphane" özelliğinden farkı
 
 | Konu | Kütüphane (`libraries` / `globalLibrary`) | `require()` modülü |
 |---|---|---|
-| Yenileme | Global kütüphane değişince tüm scriptler yeniden başlar (`reload`). | Modül değişince, onu kullanan script `/mp script reload` ile yeniden başlar. |
+| Nasıl bağlanır | Kodun tamamı, başlatmada, düz metin olarak kod başına eklenir. | Yalnız `require` ile istenen modül, sarılmış fabrika olarak eklenir. |
+| Kapsam | `globalLibrary` işaretli script her scriptte otomatik yüklenir (`Script.start`, `manager.globalLibraries`). `libraries` listesi yalnız o scripte eklenir (GUI: "Script kütüphaneleri"). | Yalnız isteyen script, o ad için. |
+| Dışa aktarma | Yok; kütüphanedeki her üst düzey değişken scripte doğrudan girer. | `module.exports` / `exports`; değişkenler kapsamlıdır. |
+| Çalışma sayısı | Her script başlatmasında bir kez, düz kod olarak. | Modül kendi içinde önbelleğe alınır, aynı script içinde bir kez çalışır. |
+| Denetim | `ScriptIntegrityGate.check(ad, true)` | Aynı denetim, modül için. |
+
+| Konu | Kütüphane (`libraries` / `globalLibrary`) | `require()` modülü |
+|---|---|---|
+| Yenileme | Global kütüphane `/mp script reload <id>` ile yenilenince bütün scriptler yeniden başlar. Yalnız panelde kaydetmek, çalışan scriptleri yeniden başlatmaz. | Modül değişince, onu kullanan script `/mp script reload` ile yeniden başlar. |
 
 Kısaca: büyük ortak kod ve her yerde gereken tanımlar için kütüphane; isim alanı ayrı, paylaşımlı yardımcılar için `require`.
-
-## Sınırlar ve dikkat edilecekler
-
-- Modül adı bir dosya adı gibi çözülür; kökten dışarı çıkılamaz (`PathGuard`, `ScriptManager.getScriptFile`).
-- `require` edilen modül kodu script ile aynı sandbox motorunda çalışır; ek yetki vermez.
-- Bir modül dosyasını değiştirince, onu kullanan **unique** script kendiliğinden yeniden okunmaz: `changedOnDisk` yalnız scriptin kendi dosyasına bakar. Modül değişikliği için `/mp script reload` kullan.
-- Önbellek scripte özel olduğu için, aynı modül iki scriptte iki kez çalışır; modülde yan etkili durum (global sayaç gibi) tutma.
-- `require` ilk fabrika kaydını tutar (`hasOwnProperty` kontrolü): aynı ad iki kez tanımlanırsa ilk kalır.
-- Tek satır yorumdaki ya da metindeki `require('x')` de toplamaya girer (regex yorumları ayırmaz). Gereksiz modül yüklenebilir; yine de 64 sınırına sayılır.
-- Kotlin ve `.kts` scriptlerinde `require` toplanmaz (`modules = !isKotlin && ... "js"`).
-- Modül kodu da `ScriptIntegrityGate` ve imza taramasından geçer; onaysız modül enforce modunda çalışmaz.

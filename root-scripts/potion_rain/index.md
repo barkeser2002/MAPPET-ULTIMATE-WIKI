@@ -2,7 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [potion_rain.js](../../raw/potion_rain.js)
 
-TROL YAGMURU — gokten iksir, Pepsi, ors, tavuk, skin... (Mappet 1.12.2) Sag tik          : Secili turu yagdir Egilerek sag tik : Menu (Tur / Iksir / Alan & Sayilar / Skin) KURULUM (script adi: potion_rain; dosya adi DEGISMEMELI, gorsel turl
+Gökten seçilen şeyi yağdırır: 18 tür (iksir, örs, TNT, tavuk, resim, skin, özel morph) ve 12 iksir seçeneği. Varsayılan 400 adet, tick başına 10, 25 blok yükseklikten 8 blokluk daireye düşer. Blok bozmaz; TNT yalnız varlıklara zarar verir.
+
+**Çalıştırma:** Eşyanın üç sağ tık olayına `main` bağlanır. Sağ tık yağdırır, eğilerek sağ tık menüyü açar. Elle: `/mp script exec @p potion_rain`.
+
+**Ayarlar:**
+
+- `LIMITS`: adet, süre, hız, yükseklik ve alan sınırları
+- `LOOK_DIST` = 60: nişan uzaklığı
+- `TNT_POWER` = 2.5: patlama gücü
+- `COOLDOWN_MS` = 3000: bekleme
+
+**Dikkat:**
+
+- Script adı `potion_rain` kalmalı; mermiler `impact` fonksiyonunu bu adla çağırır.
+- Görsel türler Blockbuster ister, iki resim dış web adresinden gelir.
 
 Mappet API: `get`, `set`, `getParticleType`, `createCompound`, `playSound`, `createUI`, `createMorph`
 

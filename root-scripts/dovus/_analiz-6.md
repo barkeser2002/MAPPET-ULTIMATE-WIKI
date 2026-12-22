@@ -6,7 +6,7 @@ Parça 6/10 · [önceki](_analiz-5.md) · [sonraki](_analiz-7.md)
 
 ## Oyuncu state'leri
 - `dv_aktif` (0/1): oyuncu bir dövüşte mi. [main()](main.md) başlamadan önce iki taraf için de bakar.
-- `dv_tok`: sahnenin jetonu. Döngü her tick karşılaştırır; [iptal()](iptal.md) sıfırlayınca sahne biter.
+- `dv_tok`: sahnenin jetonu. Döngü her adımda karşılaştırır; [iptal()](iptal.md) sıfırlayınca sahne biter.
 
 ## İksirler
 - `resistance` (amplifier 4): sahne boyunca iki oyuncuya, süre `TE + faint + 140` tick.

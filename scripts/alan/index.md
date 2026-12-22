@@ -2,7 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [alan.js](../../raw/SUNUCU-SKR%C4%B0PTLER/alan.js)
 
-Mappet 1.12.2 - Gelişmiş Büyülü Çember Alan Büyüsü (Dönen Daire AoE - Zararsız Krater) Dosya Yolu: c:/Users/jasb/Desktop/mappet-arsiv/alan_script.js Kurulum: minecraft/saves/<DÜNYA_ADI>/mappet/scripts/ Klasörüne yerleştirin. --- GENEL ALAN 
+Oyuncunun durduğu yerde siyah ve mor parçacıklı dönen bir çember açar. Çember 2,5 saniyede 25 blok yarıçapa büyür, sonra patlar ve içindeki bütün canlılara 2.000.000 hasar verir; çalıştıran etkilenmez. Blok bozmaz.
+
+**Çalıştırma:** Merkez olacak oyuncu üzerinde: `/mp script exec @p alan`.
+
+**Ayarlar:**
+
+- `MAX_RADIUS` = 25: çember yarıçapı
+- `DAMAGE_RADIUS` = 25: hasar yarıçapı
+- `DAMAGE_AMOUNT` = 2000000: hasar
+- `CHARGE_TICKS` = 25: büyüme süresi (adım)
+
+**Dikkat:**
+
+- Hasar canlı ayırmaz: evcil hayvan ve NPC de ölebilir.
+- Bekleme süresi ve yetki denetimi yok.
+- Döngü kendini `1` ile zamanladığı için her adım 2 tick sürer; süreler kodda yazanın iki katı çıkar. Yazan hız için [döngüdeki `1` değerini `0` yap](../../ornekler/guc-efekt/dongu-suresi.md).
 
 Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `spawnEntity`, `getEntities`
 

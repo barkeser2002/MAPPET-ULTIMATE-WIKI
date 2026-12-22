@@ -23,7 +23,7 @@ Bu sunucunun Mappet'inde sınıf süzgeci vardır ve izin listesiyle çalışır
 - Açık: `java.util.*` koleksiyonları ve araçları (HashMap, ArrayList, UUID, Timer, Random), `java.math.*`, temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), birkaç tekil oyun sınıfı (`net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`).
 - Kapalı: geri kalan her şey. `net.minecraft.util.*`, `java.lang.System`, `java.nio.file.*` ve Mappet'in kendi sınıflarının çoğu da buna girer.
 
-Tam liste: [sınıf filtresi](../../yenilikler/script/sandbox-4.md). Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için [state](../veri-saklama/state-temelleri.md) ve [JSON kayıt](../veri-saklama/json-kayit.md), yapılar için [şematik](../veri-saklama/dosya-ve-sematik.md).
+Tam liste: [sınıf filtresi](../../yenilikler/script/sandbox-5.md). Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için [state](../veri-saklama/state-temelleri.md) ve [JSON kayıt](../veri-saklama/json-kayit.md), yapılar için [şematik](../veri-saklama/dosya-ve-sematik.md).
 
 İsteğe bağlı sınıfı güvenle alma:
 

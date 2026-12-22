@@ -2,18 +2,27 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 6/6 · [önceki](ses-hazirlama-5.md)
+Parça 6/7 · [önceki](ses-hazirlama-5.md) · [sonraki](ses-hazirlama-7.md)
+
+## Ayarlar ve komutlar
+
+Ayarlar McLib ayar ekranında sunucu tarafında (`Mappet.java`). Kategori hiyerarşisi kodda `builder.category("audio")` ile verilmiştir; aşağıdaki yollar kodun okuduğu anahtarlardır.
+
+| Yol (kategori.anahtar) | Tür | Varsayılan | Aralık | Taraf |
+|---|---|---|---|---|
+| `audio.max_file_mb` | int | 50 | 1–512 | Sunucu (açılışta okunur) |
+| `audio.max_duration_min` | int | 20 | 1–240 | Sunucu (açılışta okunur) |
+| `audio.allowed_hosts` | string | `""` (boş: her genel adres) | virgülle ayrılmış alan adları | Sunucu |
+| `audio.max_uploads_mb` | int | 1024 | 16–65536 | Sunucu (yüklenen sesler diski) |
+| `audio.max_downloads_mb` | int | 2048 | 64–65536 | Sunucu (indirilen sesler diski) |
+| `integrations.allow_lan_sound_urls` | boolean | false | — | Sunucu (yerel ağ adreslerine izin) |
+
+Notlar:
+- `allowed_hosts` boşsa her genel adres kabul edilir; SSRF koruması her durumda geçerlidir.
+- `max_duration_min` ayrıca dönüştürme süresini belirler: en az 10 dakika (`600000` ms) ya da süreye göre uzun bir süre.
+- Ses dosyası sınırı `audio.max_file_mb` açılışta okunur; değiştirmek için sunucuyu yeniden başlatmak gerekir.
+- Hazır olan sesler diskte kalır; indirilen sesler disk sınırı dolunca en uzun süredir istenmeyenler silinir ve script isterse yeniden indirilir.
 
 ## Arayüz nasıl çalışır
 
 Bu konu GUI değildir; sunucu tarafı script API'sidir.
-
-## Sınırlar ve dikkat edilecekler
-
-- `loadAudio` hemen döner; yüklemenin bittiğini varsaymayın. Önce `isAudioReady` ile kontrol edin.
-- Başarısız bir ses `loadAudio` ile yeniden denenir ancak 1 dakika içinde tekrar `false` döner. `getAudioError` ile sebebi okuyup script'i buna göre düzeltin (adresi, izinli alan adlarını, dosya biçimini).
-- Yeni konan dosya ya da düzeltilen ayar beklenmeden yeniden denenir; değişmeyen dosyanın reddi bir sonraki denemeyi bekletir.
-- Yerel ağ adresleri (`integrations.allow_lan_sound_urls` kapalıyken) reddedilir; `BLOCKED_URL` olarak görünür.
-- Sunucu günlüğündeki metinler, uzak sunucunun döndürdüğü içerik taşıyabilir; `AudioLog.clean` satır sonlarını ve `${...}` kalıplarını temizler.
-- Sunucu kapanınca yarım kalan işler bir sonraki açılışta baştan yapılır.
-- Ses adı en çok 2048 karakter olabilir.

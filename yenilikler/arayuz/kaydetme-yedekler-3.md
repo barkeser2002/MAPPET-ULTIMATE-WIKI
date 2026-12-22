@@ -6,7 +6,7 @@ Parça 3/8 · [önceki](kaydetme-yedekler-2.md) · [sonraki](kaydetme-yedekler-4
 
 6. Kayıt, sunucu yanıtını beklemeden yerelde "Kaydedildi" kabul edilir; yanıt hata getirirse durum tekrar "Kaydedilmedi" olur.
 
-Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; başka bir oturum içeriği düzenliyorsa ve dosya varsa `LOCKED` (yetki varken). Denetim kaydı (`SecurityUtils.audit`) yalnız başarılı kayıt ve silmede yazılır; reddedilen kayıt `auditDenied` ile ayrıca işaretlenir.
+Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; başka bir oturum içeriği düzenliyorsa ve dosya varsa `LOCKED` (yetki varken). Denetim kaydı (`SecurityUtils.audit`) yetki denetiminden geçen her kayıt ve silme isteğinde yazılır, dosyaya yazma başarısız olsa bile; reddedilen istek `auditDenied` ile ayrıca işaretlenir.
 
 ## Script için ek kural
 

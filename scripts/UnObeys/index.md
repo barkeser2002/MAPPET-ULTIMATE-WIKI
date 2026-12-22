@@ -2,9 +2,9 @@
 
 [← Master](../../wiki.md) · Ham kod: [UnObeys.js](../../raw/SUNUCU-SKR%C4%B0PTLER/UnObeys.js)
 
-function main(c) { var s = c.getSubject(); s.unlockPosition(); s.unlockRotation(); s.getStates().setString("obey_pitch", "0"); c.executeCommand("mp event trigger " + s.getName() + " obeys"); }
+[UnObey](../UnObey/index.md) ile birebir aynı dosya: konum ve bakış kilidini açar, `obeys` olayını tetikler.
 
-Mappet API: 
+**Çalıştırma:** `/mp script exec <oyuncu> UnObeys`.
 
 ## Parçalar
 - [main()](main.md)

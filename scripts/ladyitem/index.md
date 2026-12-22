@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [ladyitem.js](../../raw/SUNUCU-SKR%C4%B0PTLER/ladyitem.js)
 
-function main(c) { var source = c.getSubject(); var result = source.rayTrace(64); if (!result // !result.isEntity()) return; var target = result.getEntity(); if (!target // !target.isPlayer()) return; if (target.isSame(source)) return; hede
+Bakılan oyuncunun 36 gözlü envanterini pencerede gösterir (menzil 64 blok). Seçilen yığın Al düğmesiyle hedeften silinir ve sana verilir.
+
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p ladyitem`. Eşyaya tıkla, sonra Al'a bas.
+
+**Ayarlar:**
+
+- `rayTrace(64)`: menzil (blok)
+
+**Dikkat:**
+
+- Yetki denetimi yok; hedefe haber verilmez.
+- Al'a basıldığında o gözde ne varsa o alınır; seçimden sonra eşya değişmiş olabilir.
+- Zırh ve ikinci el gösterilmez.
 
 Mappet API: `createUI`, `getUIContext`, `createItemNBT`, `createItem`
 

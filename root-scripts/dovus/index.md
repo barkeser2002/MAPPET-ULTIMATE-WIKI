@@ -2,7 +2,24 @@
 
 [← Master](../../wiki.md) · Ham kod: [dovus.js](../../raw/dovus.js)
 
-EZOIC — EPİK DÖVÜŞ ANİMASYONU  (Mappet 1.12.2 Script) KULLANIM: 1) Bir oyuncuya BAK (veya item'in "Interact With Entity" olayına bağla) 2) Scripti çalıştır -> main DÖVÜŞ SENARYOSU (~22 sn + bayılma): 1. Gerilim: iki taraf birbirini kolaçan 
+İki oyuncu arasında yazılı, yaklaşık 44 saniyelik bir dövüş sahnesi oynatır: uçan tekme, kombo, yıldırımlı son yumruk. Script iki oyuncuyu her adımda taşır ve morph'larına poz verir. Hedef sonunda 20 saniye baygın kalır; varsayılan ayarda hasar yoktur. Ayrıntı: [analiz](_analiz.md).
+
+**Çalıştırma:** Bir oyuncuya bakıp çalıştır: `/mp script exec @p dovus`. Durdurmak için `iptal` fonksiyonu.
+
+**Ayarlar:**
+
+- `sahip`: başlatabilen tek oyuncu; boşsa herkes
+- `menzil` = 12 blok
+- `bayilmaTick` = 200: baygınlık (adım)
+- `gercekHasar` = 0: vuruş başına hasar
+- `gerekliAlan` = 0.45: en az boş alan oranı
+
+**Dikkat:**
+
+- Hedefin onayı alınmaz, sahne boyunca hareket edemez.
+- `iptal` 40 blok içindeki başka dövüşleri de bitirir.
+- `java.lang.System` kapalıdır; onu kullanan `nowMs` hiç çağrılmadığı için sahne etkilenmez.
+- Döngü kendini `1` ile zamanladığı için her adım 2 tick sürer; süreler kodda yazanın iki katı çıkar. Yazan hız için [döngüdeki `1` değerini `0` yap](../../ornekler/guc-efekt/dongu-suresi.md).
 
 Java.type: `net.minecraft.nbt.NBTTagCompound`
 
@@ -32,30 +49,5 @@ Teknik notları: [teknikler/](../../teknikler/index.md)
 - [toz()](toz.md)
 - [ses()](ses.md)
 - [iksir()](iksir.md)
-- [iksirKaldir()](iksirKaldir.md)
-- [halkaY()](halkaY.md)
-- [halkaDik()](halkaDik.md)
-- [kureFx()](kureFx.md)
-- [cizgi()](cizgi.md)
-- [catlak()](catlak.md)
-- [eslestir()](eslestir.md)
-- [ustSeviyeBol()](ustSeviyeBol.md)
-- [sayiDizisi()](sayiDizisi.md)
-- [uzuvAyristir()](uzuvAyristir.md)
-- [poseAyir()](poseAyir.md)
-- [varsayilanBaz()](varsayilanBaz.md)
-- [tabanHazirla()](tabanHazirla.md)
-- [bosPoz()](bosPoz.md)
-- [pozKarisim()](pozKarisim.md)
-- [sayilar()](sayilar.md)
-- [uzuvDonusum()](uzuvDonusum.md)
-- [nbtUret()](nbtUret.md)
-- [morphMetni()](morphMetni.md)
-- [morphUygula()](morphUygula.md)
-- [pozUret()](pozUret.md)
-- [KF()](KF.md)
-- [KEY_E()](KEY_E.md) (2 parça)
-- [KEY_T()](KEY_T.md) (2 parça)
-- [ease()](ease.md)
 
 [sonraki → index-2](index-2.md)

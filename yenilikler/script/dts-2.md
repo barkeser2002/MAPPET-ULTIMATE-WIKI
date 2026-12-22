@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/4 · [önceki](dts.md) · [sonraki](dts-3.md)
+Parça 2/5 · [önceki](dts.md) · [sonraki](dts-3.md)
 
 1. **Kaynak: `docs.json`.** Komut `/assets/mappet/docs.json` dosyasını jar içinden okur ve `JsonParser` ile ayrıştırır.
 2. **Dönüştürme: `DtsWriter.write(JsonObject docs)`.** Saf bir fonksiyondur: JSON'u alır, TypeScript metnini döndürür. Dosyaya yazmaz.

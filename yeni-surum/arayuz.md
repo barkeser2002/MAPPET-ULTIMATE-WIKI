@@ -4,15 +4,15 @@
 
 Parça 1/2 · [sonraki](arayuz-2.md)
 
-Eski simge şeridi yerine sol tarafta metinli gezinme gelir. Paneller aynı sırayla kayıtlıdır, bu yüzden numpad kısayolların değişmez. Üstte ince bir yol çubuğu vardır: panelin adı, kayıt durumu ve Kaydet düğmesi.
+Eski simge şeridi yerine sol tarafta metinli gezinme gelir. Paneller aynı sırayla kayıtlıdır, bu yüzden numpad kısayolların değişmez. Üstte ince bir yol çubuğu vardır: panelin adı, seçili içerik, kayıt durumu ve Kaydet düğmesi. Koşul modelleri, Bölgeler, Sesler, Dokular, Modeller, Sunucu ayarları ve Loglar panellerinin çubuğunda Kaydet düğmesi yoktur.
 
 ```text
-+-------------------+----------------------------------------+
-| İÇERİK            | Bölgeler / spawn / Ana alan            |
-|   Görevler        |                  Kaydedildi  [Kaydet]  |
-|   Diyaloglar      +-------------+--------------------------+
-|   NPC'ler         | spawn       | +- Bölge ayarları -----+ |
-| MANTIK            | arena_giris | |                      | |
++-------------------+-------------+--------------------------+
+| İÇERİK            | v koy       | Görevler / koy / odun    |
+|   Görevler        |     kuyu    |    Kaydedildi  [Kaydet]  |
+|   Diyaloglar      |     odun    +--------------------------+
+|   NPC'ler         | giris       | +- Hedefler -----------+ |
+| MANTIK            |             | |                      | |
 |   Scriptler       |             | +----------------------+ |
 |   Bölgeler        |             |                          |
 | GÖRSEL            |             |                          |

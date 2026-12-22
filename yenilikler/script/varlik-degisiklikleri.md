@@ -4,11 +4,11 @@
 
 Parça 1/5 · [sonraki](varlik-degisiklikleri-2.md)
 
-Bu bölüm, Aralık 2026'da varlık (`c.getSubject()` dahil), oyuncu ve NPC script API'sinde eklenen, değişen ya da düzelten metotları anlatır. Yazar: harita yapımcısı ve script yazan kişi.
+Bu bölüm, Aralık 2026'da varlık (`c.getSubject()` dahil), oyuncu ve NPC script API'sinde eklenen, değişen ya da düzeltilen metotları anlatır. Harita yapımcıları ve script yazanlar içindir.
 
 - Yeni metotlar: 2 ses metodu ve 2 hotkey metodu. Ses ayrıntısı [ses çalma](ses-calma.md), [ses kontrolü](ses-kontrol.md) ve [ses hazırlama](ses-hazirlama.md) sayfalarında, hotkey ayrıntısı [Tuş bypass](tus-bypass.md) sayfasında.
 - Değişen davranış: `executeCommand` artık komut engel filtresinden geçer. Eski NPC/oyuncu komut metotları bundan etkilenir.
-- Düzeltmeler: AI devriye ve tekrarlayan komut (repeating command) artık aynı filtreyi kullanır. Hata raporlama, NPC durum paketleri ve büyük/küçük harf (locale) düzeltmeleri de bu commit'te.
+- Düzeltmeler: AI devriye ve tekrarlayan komut (repeating command) artık aynı filtreyi kullanır. Hata raporlama, NPC durum paketleri ve büyük/küçük harf (locale) düzeltmeleri de bu değişikliklerin içindedir.
 
 ## Yeni ve değişen metotlar
 

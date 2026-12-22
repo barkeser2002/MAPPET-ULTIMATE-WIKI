@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 1/6 · [sonraki](ses-hazirlama-2.md)
+Parça 1/7 · [sonraki](ses-hazirlama-2.md)
 
 Script, bir sesi oyuncuya çalmadan önce sunucuda hazırlamak için `mappet.loadAudio` kullanır. Hazırlık arka planda yapılır; `mappet.isAudioReady` ile durumu sorulur, `mappet.getAudioError` ile neden hazır olmadığı okunur. Kullanan: harita yapımcısı (script yazan).
 
@@ -11,7 +11,7 @@ Script, bir sesi oyuncuya çalmadan önce sunucuda hazırlamak için `mappet.loa
 - `loadAudio` hemen döner; indirme ve OGG'ye çevirme sunucunun işçi thread'lerinde yapılır (`ServerAudio`, 2 işçi, kuyruk 64).
 - Aynı ses için tekrar `loadAudio` çağırmak zararsızdır: zaten hazırsa ya da hazırlanıyorsa bir şey yapmaz.
 - Hazır olduğunu anlamak için `isAudioReady` ile yokla. Hazır değilse `getAudioError` ile nedenini oku.
-- Başarısız bir ses bir dakika (`RETRY_AFTER_MILLIS` = 60000 ms) dolmadan yeniden denenmez; hata sebebi değişmeyen dosyada dakikaya kadar iki katına çıkan beklemeyle tekrar denenir (en çok 6 kez iki katlama).
+- Başarısız bir ses ilk hatadan sonra 1 dakika yeniden denenmez; sonraki her hatada bekleme iki katına çıkar (1, 2, 4 ... en çok 64 dakika). Dosyanın kendisi yüzünden reddedilen ses (bozuk, çok uzun ya da ses olmayan dosya), dosya değişene kadar yeniden denenmez.
 - Ses adı şunlardan biri olabilir: `http(s)://` adresi, özel ses (sound event), URL ses kimliği, dünya `mappet/sounds` klasöründeki dosya (uzantı yazılmayabilir) veya panelin Uploads sekmesindeki yüklü sesin kimliği (`upload:ID`).
 - Script aynı adı `loadAudio`, `isAudioReady`, `getAudioError` ve oynatma metotlarında aynen vermelidir.
 

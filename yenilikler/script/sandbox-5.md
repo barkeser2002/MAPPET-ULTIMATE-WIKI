@@ -2,28 +2,15 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 5/9 · [önceki](sandbox-4.md) · [sonraki](sandbox-6.md)
+Parça 5/10 · [önceki](sandbox-4.md) · [sonraki](sandbox-6.md)
 
-- `ScriptUtils`, `Mappet`, `Forge` sunucu nesnesi ve `log4j` yasaktır.
+## Sınıf filtresi: erişilebilen Java sınıfları (`MappetClassFilter`)
 
-Pratik sonuç: Mappet'in kendi `c`, `mappet` ve `s` nesneleri etkilenmez. Yani normal bir script `Java.type` kullanmadan da çalışır. `Java.type` kullanan script'ler yalnızca yukarıdaki listeye girebilir.
+Varsayılan red. İzin verilen sınıflar, yalnızca Mappet API'sinin dönüş tipleri ve birkaç paket/veri sınıfıdır.
 
-## Ham Minecraft nesneleri ve ölçüm (`ScriptRawAccess`, `/mp security rawusage`)
-
-Mappet API'sinde bazı nesneler Minecraft'ın kendi nesnesini döndürür. Bunları çağırmak Mappet'in sağladığı güvenli yüzeyin dışına çıkmaktır. Bu çağrılar **engellenmez**, yalnızca sayılır.
-
-| Metot (sınıf) | Döndürdüğü tip |
-|---|---|
-| `getMinecraftServer()` (`ScriptServer`) | `MinecraftServer` |
-| `getMinecraftWorld()` (`ScriptWorld`) | `World` |
-| `getMinecraftPlayer()` (`ScriptPlayer`) | `EntityPlayerMP` |
-| `getMinecraftEntity()` (`ScriptEntity`) | `Entity` |
-| `getMappetNpc()` (`ScriptNpc`) | `EntityNpc` |
-| `getMinecraftTileEntity()` (`ScriptTileEntity`) | `TileEntity` |
-| `getMinecraftBlockState()` (`ScriptBlockState`) | `IBlockState` |
-| `getMinecraftInventory()` (`ScriptInventory`) | `IInventory` |
-| `getMinecraftItem()` (`ScriptItem`) | `Item` |
-| `getMinecraftItemStack()` (`ScriptItemStack`) | `ItemStack` |
-| `getMinecraftRayTraceResult()` (`ScriptRayTrace`) | `RayTraceResult` |
-
-Ölçüm kuralları:
+- **Temel tipler:** `java.lang.String`, `Object`, `Math`, `Integer`, `Long`, `Double`, `Float`, `Boolean`, `Character`, `Byte`, `Short`, `Number`, `StringBuilder`, `CharSequence`, `Comparable`, `Iterable`.
+- **İstisnalar:** `Exception`, `RuntimeException`, `Error`, `Throwable`, `IllegalArgumentException`, `IllegalStateException`, `ClassCastException`, `ClassNotFoundException`, `NullPointerException`, `IndexOutOfBoundsException`, `NumberFormatException`, `UnsupportedOperationException`, `ArithmeticException`.
+- **Önek izinleri:** `java.util.function.*`, `java.util.stream.*`, `java.math.*`, `net.minecraft.network.play.server.*`, `net.minecraftforge.fml.common.network.*`.
+- **`java.util.*`:** genel olarak izinli, ama `java.util.zip.`, `jar.`, `prefs.`, `logging.`, `concurrent.`, `ServiceLoader`, `ResourceBundle` ve `PropertyResourceBundle`/`ListResourceBundle` yasak.
+- **Açıkça izinli tekil sınıflar (örnek):** `java.io.File`, `java.util.Scanner`, `java.lang.Thread`, `java.lang.Runnable`, `java.io.OutputStreamWriter`, `net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`, `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`.
+- **`java.net.URL`:** listede vardır, ama kod taraması bu adı içeren scripti reddeder; `c.httpGet` kullanın.

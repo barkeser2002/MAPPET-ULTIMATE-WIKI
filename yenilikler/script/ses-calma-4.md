@@ -2,7 +2,43 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 4/5 · [önceki](ses-calma-3.md) · [sonraki](ses-calma-5.md)
+Parça 4/6 · [önceki](ses-calma-3.md) · [sonraki](ses-calma-5.md)
+
+### `stopAudio(String handle)` — `IScriptWorld` ve `IScriptEntity` (`IScriptPlayer`, `IScriptEntity`'den türer)
+
+Tutamağı tanıyorsa durdurur. Dönüş: tutamak bilinen bir çalmaysa `true`.
+
+```js
+c.scheduleScript(60, function (c) { c.getWorld().stopAudio(handle); });
+```
+
+### `stopAllAudio()` — `IScriptWorld`
+
+Mappet üzerinden başlatılan tüm sesleri durdurur.
+
+```js
+c.getWorld().stopAllAudio();
+```
+
+### `setAudioVolume(String handle, float volume)` — `IScriptWorld`
+
+Çalan sesin seviyesini hemen değiştirir (devam eden fade iptal edilir). Dönüş: tanınan tutamak ise `true`.
+
+```js
+c.getWorld().setAudioVolume(handle, 0.3);
+```
+
+### `setAudioPitch(String handle, float pitch)` — `IScriptWorld`
+
+Çalan sesin perdesini hemen değiştirir. Dönüş: tanınan tutamak ise `true`.
+
+```js
+c.getWorld().setAudioPitch(handle, 1.25);
+```
+
+### `fadeAudio(String handle, float volume, int ticks)` — `IScriptWorld`
+
+Sesi `ticks` tik (20 tik = 1 saniye) içinde `volume` değerine geçirir. Hedef 0 ise fade sonunda ses durur. En uzun fade 1 saat (`AudioPlays.MAX_FADE_TICKS`), daha uzunu kırpılır. Dönüş: tanınan tutamak ise `true`.
 
 ```js
 // Müziği 3 saniyede kıs, sonra durdur
@@ -15,16 +51,4 @@ Eski scriptler için tutuldu. Her zaman `true` döner. Ses artık ses sohbeti mo
 
 ## Ayarlar ve komutlar
 
-Bu konuda script ses çalmayı yöneten bir ayar anahtarı kodda bulunmadı.
-
-| Değer | Varsayılan | Aralık | Nerede |
-|---|---|---|---|
-| Mesafe (`distance`) | 48 blok | >0; üst sınır 100000; geçersiz değer 48 | `ServerAudioPlayer.clampDistance`, `ServerAudioPlayer.DEFAULT_DISTANCE` |
-| Duyma payı | 16 blok | menzile eklenir | `AudioPlays.HEAR_MARGIN` |
-| Döngü (`loop`) | false | true/false | parametre |
-| Ses seviyesi (`volume`) | 1 | belgede 0 ile 1 | parametre |
-| Perde (`pitch`) | 1 | belgede 0.5 ile 2 | parametre |
-| Aynı anda çalan sayısı | en fazla 256 | `AudioPlays.MAX_PLAYS` | sınır dolunca yeni çalma başlamaz, `null` döner |
-| Aynı ses için bekleyen | en fazla 8 | `AudioPlays.MAX_PENDING_PER_SOUND` | fazlası eski bekleyenlerden düşer |
-| Hazır olmayan ses bekleme süresi | 15 dakika | `AudioPlays.PENDING_MILLIS` | süre dolunca bırakılır |
-| Tek seferlik ses bitiş sonrası | 2 saniye | `AudioPlays.END_GRACE_MILLIS` | sonra kayıttan silinir |
+Ses çalmanın kendi ayarı yoktur. Dosya boyutu, süre ve izinli adres gibi `audio.*` ayarları [ses hazırlama](ses-hazirlama.md) konusundadır.

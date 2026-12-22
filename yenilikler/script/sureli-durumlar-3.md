@@ -6,7 +6,7 @@ Parça 3/4 · [önceki](sureli-durumlar-2.md) · [sonraki](sureli-durumlar-4.md)
 
 ## Ayarlar ve komutlar
 
-Bu özellik için McLib ayar ekranında ve komutlarda bir ayar bulunmamıştır (kodda `xpiry` ile yapılan aramada yalnızca yukarıdaki dosyalar çıkmıştır). Süreler durumla birlikte saklanır (aşağıya bakın).
+Bu özelliğin ayarı ya da komutu yoktur. Süreler durumla birlikte saklanır (aşağıya bakın).
 
 ## Kalıcılık (NBT)
 
@@ -23,5 +23,5 @@ Bu özellik için McLib ayar ekranında ve komutlarda bir ayar bulunmamıştır 
 ## Sınırlar ve dikkat edilecekler
 
 - `setExpiry` bir durumun var olup olmadığına bakmaz. Olmayan bir durum için süre kaydedilir. Durum sonradan oluşturulursa, eski süre dolduğunda hemen silinir.
-- `setNumber` / `setString` süreyi sıfırlamaz. Süreyi bozmamak istiyorsan `setExpiry` tekrar çağırmalısın. Aynı değer atandığında (`optimizations.state_skip_unchanged` açıksa) olay da gitmez, bu süreyi etkilemez.
+- `setNumber` / `setString` süreyi sıfırlamaz. Eski süre işlemeye devam eder; süreyi baştan başlatmak istiyorsan `setExpiry` metodunu yeniden çağır. Aynı değer atandığında (`optimizations.state_skip_unchanged` açıksa) olay da gitmez, bu süreyi etkilemez.
 - `add()` süreyi değiştirmez. Süreli bir sayaç için `add` kullanırsan süre dolunca toplam da silinir.

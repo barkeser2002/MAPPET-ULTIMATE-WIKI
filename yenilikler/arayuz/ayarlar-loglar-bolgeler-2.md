@@ -2,7 +2,7 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 2/7 · [önceki](ayarlar-loglar-bolgeler.md) · [sonraki](ayarlar-loglar-bolgeler-3.md)
+Parça 2/8 · [önceki](ayarlar-loglar-bolgeler.md) · [sonraki](ayarlar-loglar-bolgeler-3.md)
 
 ## Nasıl kullanılır
 

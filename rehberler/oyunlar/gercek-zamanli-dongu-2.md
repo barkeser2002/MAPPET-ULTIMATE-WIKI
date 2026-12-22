@@ -48,7 +48,7 @@ function tick(c)
         return;
     }
 
-    if (s.ph === "play") c.scheduleScript("tick", LOOP);
+    if (s.ph === "play") c.scheduleScript("tick", LOOP - 1);     // içeriden n = n + 1 tick
 }
 ```
 

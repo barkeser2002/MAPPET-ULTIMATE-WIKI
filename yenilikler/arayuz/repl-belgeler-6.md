@@ -2,16 +2,17 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 6/7 · [önceki](repl-belgeler-5.md) · [sonraki](repl-belgeler-7.md)
+Parça 6/9 · [önceki](repl-belgeler-5.md) · [sonraki](repl-belgeler-7.md)
 
-| Dosya | Değişiklik |
-|---|---|
-| `ScriptManager.java` | `executeRepl` artık `MappetScriptGuard.scan` ile zararlı imzaları reddeder, `MappetSecurityJail` ile sarar, oyuncu başına motoru UUID ile tutar. Çıkışta `clearRepl` motoru ve çıktıyı siler. |
-| `GuiLibrariesOverlayPanel.java` | Yeni görünüm için `GuiLookStringSearchList` ve `GuiLookStringList` eklendi. |
-| `GuiDocumentationOverlayPanel.java` | Yeni görünüm çizimi. `UIProgressComponent` kopyalanan metotlar listesine girdi. Varsayılan "Documentation is unavailable" metni `mappet.gui.scripts.documentation.unavailable` anahtarına taşındı. |
-| `GuiScriptPanel.java` | REPL'e `newLook` geçiliyor; belge ve kütüphane açma yolları (satır 338–342, 394–398) değişmedi. |
-| `DocCompletionIndex.java` | Yeni (ya da yeni taşınan): belge verisinden tamamlama dizini kurar. |
-| `docs.json` | 1086 satır eklendi, 47 silindi. Yeni metotlar ve sınıflar yukarıda. |
-| `tr_TR.lang` | `mappet.gui.scripts.*` anahtarları Türkçe olarak eklendi. |
+## Ayarlar ve komutlar
 
-Not: `git diff` çıktısında `GuiRepl` ve belge panelinin Aralık öncesi tabanda da var olduğu görülüyor; yani bu pencereler yeni eklenmedi, yeniden çizildi ve belge verisi genişletildi.
+| Ayar (McLib ekranındaki yol) | Tür | Varsayılan | Taraf | Ne yapar |
+|---|---|---|---|---|
+| `script_editor.completion` | boolean | `true` | istemci | Otomatik tamamlamayı açar. |
+| `script_editor.docs_new_structure` | boolean | `false` | istemci | Belge ağacında Entities/NBT/Items/Blocks alt gruplarını açar. Belge penceresi bu oturumda bir kez açıldıysa değişiklik ancak oyun yeniden başlayınca görünür. |
+| `script_editor.sounds` | boolean | `true` | istemci | Yazma sesleri; REPL'in yazı alanında da geçerlidir. |
+| `gui.new_look` | boolean | `true` | istemci | Yeni görünüm; REPL, kütüphane ve belge pencerelerinin çizimini de etkiler. |
+
+`script_editor` kategorisindeki ayarların hepsi istemci ayarıdır; her oyuncu kendi oyununda seçer.
+
+REPL'in sunucu tarafı: `PacketRepl`, sunucuda `ServerHandlerRepl` ile işlenir. Sadece `SecurityPermission.SCRIPTS` yetkisi olan oyuncular çalıştırabilir; reddedilirse denetim kaydı düşer. Komut çalıştırıldığında denetim kaydı "Executed REPL code." olarak yazılır.

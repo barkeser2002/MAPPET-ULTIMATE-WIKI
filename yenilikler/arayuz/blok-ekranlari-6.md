@@ -2,19 +2,27 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 6/8 · [önceki](blok-ekranlari-5.md) · [sonraki](blok-ekranlari-7.md)
+Parça 6/9 · [önceki](blok-ekranlari-5.md) · [sonraki](blok-ekranlari-7.md)
 
-## Ayarlar ve komutlar
+| Sekme (tr_TR) | Anahtar | İçerik |
+|---|---|---|
+| Genel | `core` | Başlık, lore, sertlik, direnç, ışık, ses, katı çarpışma |
+| Görünüm | `surface` | Doku ya da morph (`appearanceMode`), ayrı envanter morph'u |
+| Envanter | `shelf` | Envanter dönüşümleri |
+| Elde (üçüncü şahıs) | `carry_rig` | Elde dönüşümü |
+| Elde (birinci şahıs) | `grip_rig` | Birinci şahıs dönüşümü |
+| Yerleştirilmiş | `placed_rig` | Dünyaya yerleşmiş blok dönüşümü |
+| Tetikleyiciler | `hooks` | Kayıtlı tetikleyici listesi ve düzenleyici |
 
-| Anahtar (kategori.anahtar) | Tür | Varsayılan | Aralık | Taraf | Ne yapar |
-|---|---|---|---|---|---|
-| `gui.new_look` | boolean | `true` | - | İstemci | Yeni görünüm (Stil A). Kapalıysa eski ekranlar. Ekran açılırken okunur. |
-| `optimizations.expression_cache` | boolean | `true` | - | Sunucu | Koşul modeli ifadelerini ortak önbellekte tutar. |
-| `optimizations.condition_model_expr_cache` | boolean | `true` | - | Sunucu | `expression_cache` kapalıyken koşul modeli ifadelerini blok başına derler. |
-| `optimizations.condition_model_skip_unchanged` | boolean | `true` | - | Sunucu | Morph değişmediyse paket göndermez (60 tick'te bir hariç). |
-| `optimizations.condition_model_watchers_only` | boolean | `true` | - | Sunucu | Bloğun chunk'ını izlemeyen oyuncular için koşul değerlendirmez. |
-| `profiler.slow_call_ms` | int | `50` | 0 - 60000 | Sunucu | `/mp profile` yavaş çağrı eşiği (ms). |
+- Tetikleyici listesinde şu anahtarlar bulunur (`CustomBlockProps.registered`): `place_block`, `break_block`, `interact_with_block` (varsayılan seçili), `hit_block`, `on_step`, `explode_block`, `entity_collide`, `neighbor_changed`, `redstone_changed`. Her biri için açıklama metni de vardır.
 
-Yayıcı ve bölge alanları için sunucu tarafı sınırları:
-- Yayıcı: `update` sunucuda en az 1'dir (`Math.max(message.update, 1)`). Yayıcı radius alanı istemcide alt sınırı 0'dır.
-- Koşul modeli `frequency`: en az 1 (istemci `limit(1)`, sunucu `Math.max(frequency, 1)`).
+## Boyut paneli (`GuiDimensionPanel`)
+
+Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRunPanel<MappetDimension>`). Boyutu düzenler, kaydeder ve komutla çalıştırır.
+
+| Düğme | Gönderilen komut (kod) |
+|---|---|
+| Bu boyuta ışınlan | Önce kaydeder, sonra `/mp dimension tp <oyuncu> <boyut adı>` |
+| Bu boyutu şimdi kaydet ve başlat | Önce kaydeder, sonra `/mp dimension init <boyut adı>` |
+| Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
+| Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |

@@ -4,12 +4,13 @@
 
 Parça 5/7 · [önceki](dokular-4.md) · [sonraki](dokular-6.md)
 
+- Morph ve diğer McLib yerleri web adreslerini (`http(s)://...`) ayrıca `UrlTextureHook` ile yakalar. Bu adresler sunucuya `loadForPlayer` üzerinden bildirilir ve sunucu kütüphaneye alır. Oyuncu bağlantı başına en çok `UrlAsks.MAX_URLS` adres bildirebilir.
 - Kütüphanedeki resimler McLib'in doku seçicisinde de listelenir (`MappetTextureTree`). Oyuncu bunları elle seçebilir.
-- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için adres bu üç yerde kullanılır. `mp.tex:` adresi oyunun kendi doku adı olarak kaydedilir; doku adı isteyen her alana yazılabilir.
+- `mp.tex:` adresi arayüz resminde, morph skin'inde ve HUD sprite'ında kullanılır. Oyun onu normal bir doku adı gibi görür, bu yüzden doku adı isteyen her alana yazılabilir.
 
 ## Ayarlar ve komutlar
 
-Ayarlar `Mappet.java` içinde okunur. Ayar ekranında kategori `textures`. Sunucu açılırken uygulanır (bazıları değişince dokular yeniden denetlenir).
+Ayar ekranında kategori `textures` (Dokular). `textures.*` sınırları yalnız sunucu açılırken okunur; `max_side` ya da `max_megapixels` değiştiyse dokular o açılışta yeniden denetlenir. Tablodaki son iki ayar her indirmede okunur, yeniden başlatma gerekmez.
 
 | Ayar yolu | Tür | Varsayılan | Aralık | Ne için |
 |---|---|---|---|---|
@@ -19,9 +20,3 @@ Ayarlar `Mappet.java` içinde okunur. Ayar ekranında kategori `textures`. Sunuc
 | `textures.max_downloads_mb` | tam sayı | 1024 | 64–65536 | `loadTexture` indirmeleri için disk, MB |
 | `integrations.allow_lan_sound_urls` | açık/kapalı | kapalı | — | Yerel ağ adreslerine izin |
 | `audio.allowed_hosts` | metin | boş | — | İndirme alan adı listesi (virgüllü). Boşsa her genel adres kabul edilir |
-
-Not: `max_side` ve `max_megapixels` kodda `builder.getInt` ile yazılmıştır. Kategori `textures` olarak kalır (kod yapısından çıkarıldı).
-
-Komut: `mp textures` alt komutları. Lang dosyasına göre:
-- `mp textures` (yardım): kütüphanenin ne tuttuğunu anlatır.
-- `mp textures refresh`: `mappet/textures` klasörünü kütüphaneyle karşılaştırır. Yeni ve değişen resimleri dönüştürür, silinmişleri düşürür. İş arka planda yapılır, sorunlar log'a yazılır.

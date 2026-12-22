@@ -23,4 +23,4 @@ Yoktur. Lisans sistemi script tarafına açık değildir.
 
 ## Ayarlar ve komutlar
 
-Ayar ekranında (McLib) değil, `config/mappet_license.json` dosyasında. Tüm alanlar sunucuda okunur; istemcide yalnızca `license_key` ve `server_address` dolaylı kullanılır.
+Ayar ekranında (McLib) değil, `config/mappet_license.json` dosyasında. Bu dosyayı yalnızca sunucu sahibi doldurur; oyuncunun kendi bilgisayarında bir şey yazması gerekmez.

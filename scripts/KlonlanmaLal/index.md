@@ -2,9 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [KlonlanmaLal.js](../../raw/SUNUCU-SKR%C4%B0PTLER/KlonlanmaLal.js)
 
-Klonlanma - Mappet 1.12.2 / Nashorn Chat trigger: Player Chat -> this script -> main Komutlar: !klon             varsayilan sayida klon cikarir !klon 6           6 klon cikarir !klon temiz       klonlari siler !klon yenile 4    temizleyip t
+Oyuncunun yanında onunla yürüyen, aynı yöne bakan 1 ile 16 arası klon çıkarır. Klonlar morph'u, eldeki eşyayı, zırhı ve etkileri kopyalar, hasar almaz.
 
-Java.type: `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`, `mchorse.metamorph.api.MorphUtils`, `net.m
+**Çalıştırma:** Sohbet tetikleyicisine bağla: `!klon`, `!klon 6`, `!klon yenile 4`, `!klon temiz`, `!klon durum`. Elle: `/mp script exec @p KlonlanmaLal`; silmek için `temizle`. Blockbuster aktörü kullanır, olmazsa Mappet NPC'si dener.
+
+**Ayarlar:**
+
+- `DEFAULT_COUNT` = 4: sayı verilmezse
+- `MAX_COUNT` = 16: en çok klon
+- `CLONE_RADIUS` = 1.45: dizilim aralığı
+
+**Dikkat:**
+
+- `isOwner` yazılmış ama hiç çağrılmıyor: sohbete bağlanırsa herkes kullanır ve öncekinin klonlarını siler.
+- Sunucu kapanırsa kayıt silinir; kalan klonları `!klon temiz` bulamaz.
+
+Java.type: `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`, `mchorse.metamorph.api.MorphUtils`, `net.minecraft.potion.PotionEffect`, `java.lang.Float`
 
 Mappet API: `get`, `set`, `playSound`, `createCompound`, `spawnEntity`, `getMinecraftWorld`, `createMorph`, `getBlock`, `getParticleType`, `spawnParticles`
 
@@ -27,19 +40,5 @@ Mappet API: `get`, `set`, `playSound`, `createCompound`, `spawnEntity`, `getMine
 - [updateClone()](updateClone.md) (2 parça)
 - [polishClone()](polishClone.md)
 - [syncMorph()](syncMorph.md)
-- [syncItems()](syncItems.md)
-- [syncEffects()](syncEffects.md)
-- [copyFlags()](copyFlags.md)
-- [offsetFor()](offsetFor.md)
-- [followSlot()](followSlot.md)
-- [formationSlot()](formationSlot.md)
-- [isOwnerMoving()](isOwnerMoving.md)
-- [idleYawOffset()](idleYawOffset.md)
-- [copyMorph()](copyMorph.md)
-- [playerVisualMorph()](playerVisualMorph.md)
-- [burst()](burst.md)
-- [vanishBurst()](vanishBurst.md)
-- [applyHiddenName()](applyHiddenName.md)
-- [groundY()](groundY.md)
 
 [sonraki → index-2](index-2.md)

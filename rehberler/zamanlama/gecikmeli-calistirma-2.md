@@ -4,6 +4,8 @@
 
 Parça 2/2 · [önceki](gecikmeli-calistirma.md)
 
+Zamanlanan fonksiyonda `c.getSubject()` zamanlama anındaki varlıktır. Oyuncu arada çıktıysa nesne geçersiz olabilir; uzun gecikmelerde ismi sakla ve `c.getServer().getPlayer(ad)` ile yeniden bul:
+
 ```javascript
 var ad = String(p.getName());
 

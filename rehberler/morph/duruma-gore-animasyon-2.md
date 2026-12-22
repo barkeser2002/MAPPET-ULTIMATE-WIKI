@@ -20,7 +20,7 @@ function tik(c)
         p.setMorph(mappet.createMorph(pozMetni(p, durum)));
     }
 
-    c.scheduleScript("tik", 2);
+    c.scheduleScript("tik", 1);     // içeriden 1 = 2 tick'te bir
 }
 ```
 

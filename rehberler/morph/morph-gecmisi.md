@@ -47,7 +47,7 @@ function izle(c)
         if (st.getString("mh_son") !== metin) gecmisEkle(st, metin);
     }
 
-    c.scheduleScript("izle", 4);
+    c.scheduleScript("izle", 3);     // içeriden 3 = 4 tick'te bir
 }
 ```
 

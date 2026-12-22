@@ -22,8 +22,8 @@ Parça 4/6 · [önceki](bul-degistir-3.md) · [sonraki](bul-degistir-5.md)
 - Girdi **1 tabanlıdır**: `12` (12. satır), `12:5` ya da `12,5` ya da `12 5` (12. satır, 5. sütun). Ayraç olarak `:`, `,` veya boşluk kabul edilir.
 - Sonuç 0 tabanlıdır (`Cursor` ile aynı).
 - Sütun verilmezse 1 kabul edilir.
-- Satır sayısı metnin satır sayısından büyükse **son satıra** gider. Hata sayılmaz.
-- `+3`, `-3`, boş metin, harf, iki ayraçtan fazla parça geçersizdir. Kutu kırmızıya döner ve `Geçersiz satır numarası` yazılır.
+- Yazılan satır numarası metnin satır sayısından büyükse **son satıra** gider. Hata sayılmaz.
+- `+3`, `-3`, boş metin, harf ve ikiden fazla parça (`1:2:3`) geçersizdir. Kutu kırmızıya döner ve `Geçersiz satır numarası` yazılır.
 - Kutu en fazla 12 karakter alır.
 
 ## Script API

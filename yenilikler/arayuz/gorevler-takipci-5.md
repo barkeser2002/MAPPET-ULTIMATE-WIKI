@@ -11,7 +11,7 @@ Parça 5/5 · [önceki](gorevler-takipci-4.md)
 
 - Görev takipçisi bir tuşla açılmaz, HUD'a her zaman çizilir (görev yoksa ya da sayı 0 ise çizilmez).
 - Görev paneli dashboard içinde açılır (`GuiMappetDashboard`); yeni görünüm `GuiMappetDashboard.isNewLookEnabled()` ile seçilir.
-- Düzenleyici kayıt için ayrı bir "kaydet" düğmesi kullanmaz. Alanlar değiştikçe veri nesnesine yazılır; çalıştır düğmesi de önce kaydeder.
+- Alanlar değiştikçe veri nesnesine yazılır. Sunucuya kayıt diğer içerik panelleriyle aynıdır: `Ctrl+S`, yeni görünümdeki **Kaydet** düğmesi, başka göreve geçmek ya da paneli kapatmak. Çalıştır düğmesi de önce kaydeder.
 - Görev takipçisi, görev paneli ve günlük ekranı aynı renk sabitlerini (`LookColors`) kullanır.
 
 ## Sınırlar ve dikkat edilecekler

@@ -4,6 +4,8 @@
 
 Parça 3/3 · [önceki](olum-ve-dogma-2.md)
 
+Serbest bırakma: dönüş noktasına ışınla, kayıtları temizle, körlüğü ve başlığı kaldır.
+
 ```javascript
 function serbestBirak(c, p)
 {

@@ -2,9 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [MercanElArosWorldFade.js](../../raw/SUNUCU-SKR%C4%B0PTLER/MercanElArosWorldFade.js)
 
-var DIAMETER = 100; var RADIUS = DIAMETER / 2; var LOOP_INTERVAL = 5; var STATE_KEY = "grey_silence_zone_state"; var FOG_CHANNEL = "skychanger_net"; var FOG_R = 0.43; var FOG_G = 0.43; var FOG_B = 0.43; var NetworkRegistry = Java.type("net.
+Çalıştıranın çevresinde 50 blok yarıçaplı gri bölge kurar. İçeridekiler gri sis ve körlük görür, birbirini göremez, oyuncu sesleri kesilir. Bölge oyuncuyla taşınır.
 
-Java.type: `net.minecraftforge.fml.common.network.NetworkRegistry`, `net.minecraftforge.fml.common.network.FMLOutboundHandler`, `net.minecraftforge.fml.common.network.FMLOutboundHandler$OutboundTarget`, `net.min
+**Çalıştırma:** `/mp script exec @p MercanElArosWorldFade` başlatır, `stop` kapatır, `restoreAll` herkesi yeniden görünür yapar. Sis `skychanger_net` kanalını açan modu ister; kanal yoksa körlük kalır. Gizleme normal Minecraft paketidir.
+
+**Ayarlar:**
+
+- `DIAMETER` = 100: çap (blok)
+- `LOOP_INTERVAL` = 5: yenileme (tick)
+- `FOG_R`, `FOG_G`, `FOG_B` = 0.43: sis rengi, 0 ile 1 arası
+
+**Dikkat:**
+
+- Sohbeti kesmez: `setChatBlocked` boş, yorumu bu işi ayrı Skript dosyalarına bırakıyor.
+- Yedek yol olarak yansıma (`getClass`) kullanıyor; o yol kapalı, bkz. [güvenlik](../../guvenlik/index-3.md).
+
+Java.type: `net.minecraftforge.fml.common.network.NetworkRegistry`, `net.minecraftforge.fml.common.network.FMLOutboundHandler`, `net.minecraftforge.fml.common.network.FMLOutboundHandler$OutboundTarget`, `net.minecraftforge.fml.common.network.internal.FMLProxyPacket`, `net.minecraftforge.fml.relauncher.Side`, `net.minecraft.network.PacketBuffer`, `io.netty.buffer.Unpooled`, `net.minecraft.network.play.server.SPacketDestroyEntities`, `net.minecraft.network.play.server.SPacketSpawnPlayer`, `net.minecraft.network.play.server.SPacketEntityMetadata`, `net.minecraft.network.play.server.SPacketEntityEquipment`, `net.minecraft.network.play.server.SPacketEntityVelocity`, `net.minecraft.inventory.EntityEquipmentSlot`
 
 Mappet API: `getPotion`, `get`, `set`
 
@@ -15,26 +28,5 @@ Mappet API: `getPotion`, `get`, `set`
 - [getMinecraftPlayer()](getMinecraftPlayer.md)
 - [getNumericEntityId()](getNumericEntityId.md)
 - [sendPacket()](sendPacket.md)
-- [getFogChannel()](getFogChannel.md)
-- [sendFog()](sendFog.md)
-- [applyGreyFallback()](applyGreyFallback.md)
-- [clearGreyFallback()](clearGreyFallback.md)
-- [hideTargetForViewer()](hideTargetForViewer.md)
-- [getWorldServer()](getWorldServer.md)
-- [getTrackerEntry()](getTrackerEntry.md)
-- [restoreTargetForViewer()](restoreTargetForViewer.md)
-- [sendSpawnFallback()](sendSpawnFallback.md)
-- [forEachPlayer()](forEachPlayer.md)
-- [isInZone()](isInZone.md)
-- [getAffectedPlayers()](getAffectedPlayers.md)
-- [mutePlayerSounds()](mutePlayerSounds.md)
-- [setChatBlocked()](setChatBlocked.md)
-- [makePairKey()](makePairKey.md)
-- [parsePairKey()](parsePairKey.md)
-- [hasOwn()](hasOwn.md)
-- [updateZone()](updateZone.md) (2 parça)
-- [scheduleLoop()](scheduleLoop.md)
-- [main()](main.md)
-- [tick()](tick.md)
-- [stop()](stop.md)
-- [restoreAll()](restoreAll.md)
+
+[sonraki → index-2](index-2.md)

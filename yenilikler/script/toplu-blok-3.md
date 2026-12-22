@@ -24,7 +24,7 @@ function main(c) {
 }
 ```
 
-Not: `IScriptWorld` içinde yarıçaplı (`Vector3d pos, int radius`) `replaceBlocks` yoktur. `ScriptWorld` sınıfında bu iki metot `//@Override` yorumuyla durur ve `force = false` ile hacim kontrolünü kullanır.
+Not: Eski scriptlerdeki yarıçaplı biçim (`replaceBlocks(eski, yeni, konum, yaricap)` ve `tileData` alan hâli) tanım dosyasında yoktur ama çağrılınca çalışır: verilen noktanın çevresindeki küre içinde eşleşen blokları değiştirir. Bu biçim `force` almaz.
 
 ## Sınır ve force
 
@@ -36,5 +36,5 @@ Hacim sınırı iki ayarla kontrol edilir (`Mappet.java`):
 | `scripts.max_fill_volume_enforce` | evet/hayır | `false` | — | sunucu |
 
 - `max_fill_volume = 0` sınırsız demektir.
-- Ayar adları `Mappet.java` içindeki `builder.getInt("max_fill_volume", ...)` ve `builder.getBoolean("max_fill_volume_enforce", ...)` çağrılarından alınmıştır. Dil dosyasında (`mappet.config.scripts.max_fill_volume`) aynı yol kullanılır.
+- Ayar ekranında **Scriptler** bölümünde **Doldurma boyutu sınırı** ve **Çok büyük doldurmaları durdur** adlarıyla görünürler.
 - Komut yoktur; ayar yalnızca yapılandırma ekranından ya da config dosyasından değişir.

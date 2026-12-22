@@ -2,7 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [ezoic_fly.js](../../raw/SUNUCU-SKR%C4%B0PTLER/ezoic_fly.js)
 
-EZOIC FLY — Süper Kahraman Uçuş Sistemi (Mappet 1.12.2) Toggle script: 1. çalıştır → aktif, 2. çalıştır → deaktif Durumlar: • Havada süzülme (idle/hover)  → "mp event trigger @s ezoicfly" • Hızlı uçuş                   → "mp event trigger @
+Süper kahraman uçuşu: uçuşu açar, yavaşken süzülme, hızlıyken iz efektleri oynatır. Uçuş havada kapatılıp yere düşülünce 3 blokluk krater açılır, çevredekiler itilir; bloklar 3 saniyede geri gelir.
+
+**Çalıştırma:** `/mp script exec @p ezoic_fly` ilk çalıştırmada açar, ikincide kapatır. Pozlar için `ezoicfly`, `ezoicfly2`, `ezoicfly3` olayları ayrıca hazırlanır.
+
+**Ayarlar:**
+
+- `PLAYER_NAME`: kullanabilen tek oyuncu
+- `HOVER_THRESHOLD` = 0.85: hızlı uçuş sınırı (blok/tick)
+- `CRATER_RADIUS` = 3: krater yarıçapı
+- `LANDING_DAMAGE` = 0: iniş hasarı
+
+**Dikkat:**
+
+- Kapatmak uçuş iznini geri almaz.
+- Olayları oyuncunun kendi yetkisiyle tetikler; yetkisiz oyuncuda çalışmaz.
+- `FAST_THRESHOLD` kodda okunmuyor.
 
 Mappet API: `createCompound`, `createBlockState`, `getParticleType`, `spawnParticles`
 

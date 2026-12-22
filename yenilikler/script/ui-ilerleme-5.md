@@ -19,4 +19,4 @@ Parça 5/5 · [önceki](ui-ilerleme-4.md)
 - `barColor` ve `trackColor` yalnız tam sayı hex değerle çalışır; metin (ör. `"#44cc44"`) verilemez.
 - Çubuğu işleyicide değiştirmek için `id` mutlaka verilmelidir; yoksa `get` `null` döner.
 - Etiket metni ile değer ayrı tutulur: `value` çubuğu doldurur, yüzde metnini sen `label` ile yazarsın.
-- Kayıt ve dönüşüm: UI script'i dışa aktarılırken (`UIScriptExporter`) değer 0 değilse `value`, `barColor`, `trackColor` (varsayılandan farklıysa), `hasBackground(false)`, `vertical(true)` yazılır. İçe aktarma (`UIScriptImporter`) `progress`, `value`, `barColor`, `trackColor`, `hasBackground`, `vertical`, `smooth` çağrılarını tanır.
+- Kayıt ve dönüşüm: UI script'i dışa aktarılırken (`UIScriptExporter`) değer 0 değilse `value`, `barColor`, `trackColor` (varsayılandan farklıysa), `hasBackground(false)`, `vertical(true)`, `smooth(false)` yazılır. İçe aktarma (`UIScriptImporter`) `progress`, `value`, `barColor`, `trackColor`, `hasBackground`, `vertical`, `smooth` çağrılarını tanır.

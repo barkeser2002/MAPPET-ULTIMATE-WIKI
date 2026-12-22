@@ -2,7 +2,13 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/5 · [önceki](ses-calma.md) · [sonraki](ses-calma-3.md)
+Parça 2/6 · [önceki](ses-calma.md) · [sonraki](ses-calma-3.md)
+
+- `EVERYONE` modu (herkese konumsuz, sonradan girenlere de çalan döngü) script API'sinde **yoktur**. Yalnız `VoiceAudioTriggerBlock` ve `VoiceAudioNode` (tetikleyici/olay düğümü) tarafından kullanılır.
+- Her çağrı bir **tutamak** (handle, `String`) döndürür. Bu tutamakla `stopAudio`, `setAudioVolume`, `setAudioPitch`, `fadeAudio` çağrılır.
+- Ses dosyası şu kaynaklardan biri olabilir: `http(s)://` bağlantısı (mp3, ogg, wav), Mappet özel ses kimliği, Mappet URL ses kimliği, dünyanın `mappet/sounds` klasöründeki dosya veya panelden yüklenmiş ses (`upload:ID`).
+- Ses sunucuda henüz hazır değilse, hazır olunca çalmaya başlar. Gecikmeyi önlemek için `mappet.loadAudio(...)` ile önceden yükleyin ([ses hazırlama](ses-hazirlama.md)).
+- Tutamak şu durumlarda `null` döner: ses adı bulunamadı ya da adres yasak, ses az önce hata verdi (nedeni `mappet.getAudioError` söyler), konum geçerli bir sayı değil, ya da aynı anda 256 ses (`AudioPlays.MAX_PLAYS`) çalıyor (bekleyenler de sayılır).
 
 ## Script API
 
@@ -22,23 +28,3 @@ Aynı, ama en uzun duyulma mesafesi (blok) verilir. `distance` 0, negatif ya da 
 ```js
 c.getWorld().playAudio("https://example.com/ambient.ogg", pos.x, pos.y, pos.z, 32);
 ```
-
-### `playAudio(String audio, double x, double y, double z, double distance, boolean loop)` — `IScriptWorld`
-
-`loop = true` ise ses `stopAudio` çağrılana kadar tekrarlanır. Sonradan menzile giren oyuncular duyar, menzilden çıkanlar duymaz.
-
-```js
-var handle = c.getWorld().playAudio("ambient", 100, 64, 200, 32, true);
-```
-
-### `playAudio(String audio, double x, double y, double z, double distance, boolean loop, float volume, float pitch)` — `IScriptWorld`
-
-Ses seviyesi (0 ile 1 arası) ve perde (0.5 ile 2 arası) ile çalar.
-
-```js
-var handle = c.getWorld().playAudio("hum", 100, 64, 200, 16, true, 0.4, 0.8);
-```
-
-### `playAudio(String audio)` / `playAudio(String audio, double distance)` / `playAudio(String audio, double distance, boolean loop)` / `playAudio(String audio, double distance, boolean loop, float volume, float pitch)` — `IScriptEntity`
-
-Varlığa bağlı çalar; ses varlığı takip eder. Tek parametreli sürüm mesafe 48 kullanır. Döngülü ses varlık yok olunca durur. Dönüş: tutamak veya `null`.

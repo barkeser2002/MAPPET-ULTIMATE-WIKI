@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [3NPC.js](../../raw/SUNUCU-SKR%C4%B0PTLER/3NPC.js)
 
-var COMMANDERS     = ("Ezoic", "sad1k", "Player3"); var SOLDIER_NAME   = "Entity";  // NANO -> Entity olarak değiştirildi var SOLDIER_COUNT  = 3; var SPAWN_SPREAD   = 1.5; var LOOP_TICKS     = 10; var BRING_ARRIVE   = 2.5; var ITEM_RANGE   
+[NPC.js](../NPC/index.md)'in kopyası. Askerin adı `Entity`, çağrılan NPC'nin kimliği `3N`, çağırma sözü `ai` yerine `Asker`. Takip, saldırı, bekleme, iyileştirme ve sıraya girme aynıdır.
+
+**Çalıştırma:** `main`'i sohbet tetikleyicisine bağla. Listedeki komutanlar `Asker`, `takip`, `bekle`, `dur`, `gel`, `saldır`, `iyileş`, `git` yazar.
+
+**Ayarlar:**
+
+- `COMMANDERS`: komutan listesi
+- `SOLDIER_COUNT` = 3: tur sayısı, her turda üç NPC gelir (toplam 9)
+
+**Dikkat:**
+
+- `koru` ve `menu` bozuk: komut sözü ile çağrılan script adlarına rastgele harfler karışmış. `getir` askeri yollar ama açtığı diyaloğun kimliği de bozuk.
+- NPC.js ile aynı `nano_` bellek anahtarlarını kullanır; ikisi birlikte çalışırsa karışır.
 
 Mappet API: `get`, `set`, `getEntity`, `playSound`, `getBlock`
 

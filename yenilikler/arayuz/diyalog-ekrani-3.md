@@ -20,4 +20,4 @@ Yanıt yüksekliği (`repliesHeight`): içerik yüksekliği, kolonun %45'i ve "m
 
 Ekran çizimi (`drawNewSurfaces`):
 - Metin kartı, yanıt kartı, adın bulunduğu çubuk ve alt ipucu ayrı ayrı çizilir.
-- Alt ipucu önceliği (üstteki kazanır): kapatılamama uyarısı (3 sn) > "yazıyı tamamlamak için tıklayın" (yazı sürerken) > "diyaloğu kapatmak için Esc" (yanıt yokken).
+- Alt ipucu önceliği (üstteki kazanır): kapatılamama uyarısı (3 sn) > "Metnin tamamını görmek için tıklayın ya da Boşluk tuşuna basın" (yazı sürerken) > "Diyaloğu kapatmak için Esc tuşuna basın..." (yanıt yokken).

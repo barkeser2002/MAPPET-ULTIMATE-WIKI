@@ -9,14 +9,14 @@ Harita yapımcısı dashboard panelinde bir içeriği (görev, script, durum vb.
 ## Nasıl kullanılır
 
 - Panelde bir girdi seçtiğinde, yeni girdi eklediğinde, paneli ya da dashboard'u kapattığında değişiklikler otomatik kaydedilir (`save()` çağrılır).
-- Elle kaydetmek için: `Ctrl + S` (yazı yazarken de çalışır) veya panel başlığındaki **Kaydet** düğmesi (`mappet.gui.panels.keys.save`).
+- Elle kaydetmek için: `Ctrl + S` (yazı yazarken de çalışır) veya yeni görünümde panelin üst çubuğundaki **Kaydet** düğmesi (`mappet.gui.panels.keys.save`).
 - Değişiklik yoksa kaydetme gönderilmez; Ctrl+S bunu "Kaydedilecek değişiklik yok" notuyla bildirir.
-- Kayıt sonucu panelin üst çubuğunda ve (hata varsa) sohbette görünür (aşağıdaki tablo).
+- Kayıt sonucu editörün altında kısa bir bildirimle görünür; hata varsa sohbete de yazılır. Kayıt durumu üst çubukta durur (aşağıdaki tablo).
 
 | Gösterge / mesaj | Ne zaman | Dil anahtarı (tr_TR) |
 |---|---|---|
 | `Kaydedildi` (yeşil nokta) | Yerel hal sunucudakiyle aynı | `mappet.gui.panels.status.saved` |
-| `Kaydedilmedi` (kırmızı nokta) | Yerel hal sunucudakinden farklı | `mappet.gui.panels.status.unsaved` |
+| `Kaydedilmedi` (turuncu nokta) | Yerel hal sunucudakinden farklı | `mappet.gui.panels.status.unsaved` |
 | `Salt okunur` | Panelin düzenleme yetkisi yok | `mappet.gui.panels.status.read_only` |
 | `Kaydedildi: <ad>` (yeşil bildirim, 1.5 sn) | Sunucu `SAVED` döndü | `mappet.gui.panels.save.saved` |
 | `Kaydedilemedi (<ad>): <neden>` (kırmızı, 8 sn) | Sunucu hata döndü | `mappet.gui.panels.save.error` |

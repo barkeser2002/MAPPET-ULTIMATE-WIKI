@@ -2,9 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [EzoicMask2.js](../../raw/SUNUCU-SKR%C4%B0PTLER/EzoicMask2.js)
 
-EzoicMask2.js var STATE_KEY = "ezoicmask2_state"; var LOOP_INTERVAL = 10; var SPacketDestroyEntities = Java.type("net.minecraft.network.play.server.SPacketDestroyEntities"); var SPacketSpawnPlayer = Java.type("net.minecraft.network.play.ser
+[EzoicMask](../EzoicMask/index.md) kodunun aynısı; üç fark var: aranan maske adı `GrandMask`, maskelileri görmeyen oyuncu başka, kayıt anahtarı `ezoicmask2_state`. Anahtar ayrı olduğu için ikisi aynı anda çalışabilir.
 
-Java.type: `net.minecraft.network.play.server.SPacketDestroyEntities`, `net.minecraft.network.play.server.SPacketSpawnPlayer`, `net.minecraft.network.play.server.SPacketEntityMetadata`, `net.minecraft.network.pl
+**Çalıştırma:** `/mp script exec @p EzoicMask2` ile başlar, [UnEzoicMask2](../UnEzoicMask2/index.md) ile kapanır. Normal Minecraft paketleri gönderir, istemciye ek mod gerekmez.
+
+**Ayarlar:**
+
+- `LOOP_INTERVAL` = 10: denetim aralığı (tick)
+- `maskliMi` içindeki `GrandMask`: aranan ad; büyük küçük harf fark eder
+
+**Dikkat:**
+
+- Yedek yol olarak yansıma (`getClass`) kullanıyor; o yol kapalı, bkz. [güvenlik](../../guvenlik/index-3.md).
+
+Java.type: `net.minecraft.network.play.server.SPacketDestroyEntities`, `net.minecraft.network.play.server.SPacketSpawnPlayer`, `net.minecraft.network.play.server.SPacketEntityMetadata`, `net.minecraft.network.play.server.SPacketEntityEquipment`, `net.minecraft.network.play.server.SPacketEntityVelocity`, `net.minecraft.inventory.EntityEquipmentSlot`
 
 Mappet API: `get`, `set`, `send`
 

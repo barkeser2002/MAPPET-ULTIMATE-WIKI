@@ -23,6 +23,8 @@ c.scheduleScript(1);
 c.scheduleScript("kalkan", "kalkanTick", 1);
 ```
 
+Süre nereden sayılır: tetikleyiciden çağrılırsa n tick, zamanlanmış bir fonksiyonun içinden çağrılırsa n + 1 tick sonra çalışır. Tek seferlik gecikmede fark önemsizdir; [döngüde](dongu-kurma.md) hızı değiştirir.
+
 Hangisi ne zaman:
 
 - İsimsiz fonksiyon en rahat olanıdır: `oyuncu`, `tick`, `morph` gibi yerel değişkenleri doğrudan kullanır. Arşivdeki yeni scriptlerin çoğu bunu kullanır.
@@ -36,5 +38,3 @@ c.setValue("blocksToRestore", blocks);
 c.setValue("currentRestoreY", minY);
 c.scheduleScript("restoreLayerStep", 40);   // değerler artık kopyada
 ```
-
-Zamanlanan fonksiyonda `c.getSubject()` zamanlama anındaki varlıktır. Oyuncu arada çıktıysa nesne geçersiz olabilir; uzun gecikmelerde ismi sakla ve `c.getServer().getPlayer(ad)` ile yeniden bul:

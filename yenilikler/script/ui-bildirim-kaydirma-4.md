@@ -24,5 +24,5 @@ Kaydırma hedefi tek bir `int` olarak (`ScrollTo` anahtarıyla) istemciye gider:
 - Yeni mesaj listeye en sona eklenir ve çizimde yukarıdan aşağıya dizilir; her mesaj solarak girer ve sona doğru soluk çıkar.
 
 **Kaydırma:**
-- Kolon (`GuiUIScrollElement`) ve liste (`GuiUIStringListElement`) hedefi hemen uygulamaz; `scrollLater` ile bekletir ve ekran yeniden boyutlandığında (`resize`) uygular, çünkü içerik boyutu o zaman bilinir.
+- Kolon (`GuiUIScrollElement`) ve liste (`GuiUIStringListElement`) hedefi hemen uygulamaz; `scrollLater` ile bekletir. İstemci gelen değişikliklerin hepsini işledikten sonra ekranı kendiliğinden yeniden yerleştirir (`resize`) ve hedef o anda uygulanır, çünkü içerik boyutu o zaman bilinir.
 - Liste için indeks, `scroll.scrollItemSize` ile piksele çevrilir (`UIScrollTarget.item`).

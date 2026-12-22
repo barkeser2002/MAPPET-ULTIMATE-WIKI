@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [MercanRey6.js](../../raw/SUNUCU-SKR%C4%B0PTLER/MercanRey6.js)
 
-var RANGE = 44; var KNOWLEDGE_KEY = "rey_knowledge_v2"; var OLD_KNOWLEDGE_KEY = "rey_knowledge_v1"; var LAST_KEY_PREFIX = "rey_juez_fuera_trono_last_"; function requirePlayer(c) { var player = c.getSubject(); if (player == null // !player.i
+"El Juez": [MercanRey2](../MercanRey2/index.md) ile toplanan profilleri yorumlar. Hedefin şu anki eğilimini, yapabileceği hamleleri, bağlı kişileri ve oyundaysa canlı konumunu sohbete yazar.
+
+**Çalıştırma:** Profili olan birine bakıp `/mp script exec @p MercanRey6`. Bakılan yoksa kayıtlı bütün profilleri dener, güven puanı en yüksek 5 tanesini yazar.
+
+**Ayarlar:**
+
+- `RANGE` = 44: bakış menzili (blok)
+- `main` içindeki 5: yazılan en çok profil
+
+**Dikkat:**
+
+- Hedef uzakta ya da başka boyutta olsa da koordinatını gösterir; komutu herkese açma.
+- Profiller bellekte durur, sunucu kapanınca silinir.
 
 Mappet API: `get`, `set`
 

@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [TelekinesiLal.js](../../raw/SUNUCU-SKR%C4%B0PTLER/TelekinesiLal.js)
 
-Kisil Telekinezi - Mappet 1.12.2 / Nashorn Direct execute: this script -> main Click trigger: Scripted item interact/attack -> this script -> click Kullanim: main   baktigin oyuncuyu tutar click/use/interact/rightClick  tuttugun oyuncuyu fi
+Bakılan oyuncuyu 5 blok önde havada tutar, sonra bakış yönünde 72 blok fırlatır. Hedefin değdiği bloklar kırılır ve 1 dakika sonra geri gelir.
+
+**Çalıştırma:** 28 blok içindeki oyuncuya bakıp `/mp script exec @p TelekinesiLal`; `click` fırlatır (eşya tıklamasına bağlanabilir). Sohbette: `kisil`, `defol` fırlatır, `kisil birak`, `kisil reset`.
+
+**Ayarlar:**
+
+- `OWNER`: kullanabilen tek oyuncu
+- `LOOK_RANGE` = 28, `THROW_DISTANCE` = 72 (blok)
+- `RESTORE_TICKS` = 1200: onarım
+- `PROTECTED_BLOCKS`: kırılmayanlar
+
+**Dikkat:**
+
+- Tutarken biri çıkarsa hedefin kilidi açılmaz; ikisi de oyundayken `kisil reset` çözer.
 
 Mappet API: `get`, `set`, `createBlockState`, `createCompound`, `getParticleType`
 
@@ -39,17 +52,5 @@ Mappet API: `get`, `set`, `createBlockState`, `createCompound`, `getParticleType
 - [getPlayers()](getPlayers.md)
 - [findPlayer()](findPlayer.md)
 - [findEntityByUuid()](findEntityByUuid.md)
-- [readCommandText()](readCommandText.md)
-- [parseCommand()](parseCommand.md)
-- [isOwner()](isOwner.md)
-- [lockHard()](lockHard.md)
-- [unlockHard()](unlockHard.md)
-- [noMotion()](noMotion.md)
-- [fx()](fx.md)
-- [blockId()](blockId.md)
-- [safeWorldTime()](safeWorldTime.md)
-- [isFiniteNumber()](isFiniteNumber.md)
-- [blockKey()](blockKey.md)
-- [uuidOf()](uuidOf.md)
 
 [sonraki → index-2](index-2.md)

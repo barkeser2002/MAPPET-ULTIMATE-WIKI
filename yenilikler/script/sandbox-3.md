@@ -2,15 +2,14 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/9 · [önceki](sandbox-2.md) · [sonraki](sandbox-4.md)
+Parça 3/10 · [önceki](sandbox-2.md) · [sonraki](sandbox-4.md)
+
+## Script neden çalışmıyor? (belirtiden nedene)
 
 | Belirti / log satırı | Neden | Ne yapmalı |
 |---|---|---|
-| `[Mappet-Jail] SCRIPT KLASORU YAZMA ...` (`JailPermissions`) | `<dünya>/scripts` klasörüne yazma. Varsayılan kip `log`: yazılır ama loglanır. `enforce` iken engellenir | Script'in başka script dosyası yazmasına gerek yoksa bu işlemi kaldırın |
-| `[Mappet-Jail] GECICI KLASOR YAZMA ...` (`ScriptTemp`) | Sistem geçici klasörüne yazma. Varsayılan `log` | Geçici dosya yerine değişkende ya da depoda tutun |
-| `[Mappet-Jail] AG reddedildi` / `DISA CIKIS reddedildi` | Ağ isteği. `ScriptNetwork` varsayılanı `log`. Dış çıkış bekçisi ise özel ağ, loopback ve link-local adreslere izin vermez | HTTP isteğini genel bir adrese yapın |
-| `[Mappet-Jail] SUREC/TERMINAL reddedildi`, `JVM KAPATMA`, `NATIVE KUTUPHANE` | Her zaman engellenir (`enforce` ya da `log`'dan bağımsız olarak sandbox açıksa) | Bu işlemler script için yasaktır |
-| `[Mappet-CommandGuard] ENGELLENDI: '<kök>' komutu ...` | Komutun kök adı yasaklı (aşağıdaki liste) | `op`, `ban`, `stop` gibi komutları script'ten kaldırın |
-| `[Mappet-CommandGuard] (LOG-ONLY) ...` | `CommandGuard` kipi `log`; komut çalışır | Yalnızca bilgi |
-| `ReferenceError` (ör. `load` tanımsız) | `ScriptSanitizer` bu globali motordan kaldırdı | `load`, `loadWithNewGlobal`, `exit`, `quit`, `readLine`, `readFully`, `$EXEC`, `$ENV`, `$ARG`, `$OUT`, `$ERR`, `engine`, `context` kullanmayın |
-| Ham nesne script'i çalışıyor ama `/mp security rawusage` boş | Hapis kapalı (`ScriptSandbox: off`) ya da sayım yalnızca hapis açıkken yapılır | Kipi kontrol edin; ya da `rawusage reset` sonrası tekrar deneyin |
+| `[Mappet-Guard] BLOCKED Java.type: <sınıf>` | Sınıf izin listesinde değil (`MappetClassFilter`) | Aynı işi Mappet API'si ile yapın. Listeye ekleme sunucu geliştiricisinin işidir |
+| `[Mappet-Guard] KAYIT REDDEDILDI` ya da `CALISTIRILMADI: <ifade>` | Kod taraması yasak bir ifade buldu; yorumdaki ifade de sayılır (`MappetScriptGuard`) | Günlükte yazan ifadenin geçtiği bölümü silin. İnternet isteği için [`c.httpGet`](http.md) kullanın |
+| `[Mappet-Jail] YAZMA reddedildi: <yol>` | Yazılan yol izinli köklerin dışında (`JailPaths.Verdict.OUTSIDE`) | Dosya yazmayın; veriyi Mappet depolarına (ör. `ScriptStorage`) yazın. Hapis yalnızca dünya klasörüne ve sistem geçici klasörüne izin verir, o da ayrı kuralla |
+| `[Mappet-Jail] OKUMA reddedildi: <yol>` | Okunan yol izinli kökün dışında | Yalnızca dünya klasöründeki dosyaları okuyun |
+| `[Mappet-Jail] YAZMA reddedildi: ...` `texture_store` / `audio` klasörü | Salt okunur depo: ses ve doku dosyaları oyunculara dağıtıldığı için yazılamaz (`READ_ONLY`) | Kendi doku dosyalarınızı Mappet'in doku yöneticisi üzerinden ekleyin |

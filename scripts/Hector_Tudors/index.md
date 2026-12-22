@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [Hector_Tudors.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Hector_Tudors.js)
 
-BARIŞ KESER — 20 YETENEK KASTERİ  (Mappet 1.12.2) Gojo tarzı tıklanabilir menü, ama tamamen Barış Keser temalı. KULLANIM: • EĞİL + SAĞ TIK  -> "BARIŞ KESER" menüsü açılır (20 buton + avatar önizleme) • Menüde bir yeteneğe TIKLA -> o yetenek
+Menülü güç seti. Kod başlığı 20 dese de tabloda 100 yetenek var: mermi, ışın, patlama, çekim, dondurma, şifa, ışınlanma, klon, kalkan, alan. Bekleme süreleri 0,6 ile 55 saniye arasındadır. Yeni sürümü: [bariskeser_skills](../../root-scripts/bariskeser_skills/index.md).
+
+**Çalıştırma:** Eşyanın sağ tıkına `main` bağlanır: eğilip sağ tık menüyü açar, düz sağ tık seçili yeteneği kullanır. Elle: `/mp script exec @p Hector_Tudors`.
+
+**Ayarlar:**
+
+- `SKILLS`: yetenek tablosu; `cd` bekleme süresi (ms); 41-100 için `cfg` hasar ve menzil
+
+**Dikkat:**
+
+- Yetki denetimi yok; yakındaki oyuncular da hedef olur.
+- 2 numaralı ışın 8 blok içindekini doğrudan öldürür, 14 bloğa kadar 200 hasar verir.
+- Aç/kapat yetenekler `effect` komutunu oyuncunun kendi yetkisiyle çalıştırır; yetkisiz oyuncuda etkisizdir.
 
 Mappet API: `createUI`, `createMorph`, `getParticleType`, `getPotion`, `playSound`, `createBlockState`
 
@@ -34,19 +46,5 @@ Mappet API: `createUI`, `createMorph`, `getParticleType`, `getPotion`, `playSoun
 - [cast_apocalypse()](cast_apocalypse.md) (3 parça)
 - [cast_lightning()](cast_lightning.md)
 - [cast_detonation()](cast_detonation.md)
-- [cast_meteor()](cast_meteor.md)
-- [cast_blackhole()](cast_blackhole.md) (2 parça)
-- [cast_repulse()](cast_repulse.md)
-- [cast_tornado()](cast_tornado.md)
-- [cast_freeze()](cast_freeze.md) (2 parça)
-- [cast_slam()](cast_slam.md)
-- [toggle_infinity()](toggle_infinity.md)
-- [cast_heal()](cast_heal.md)
-- [cast_drain()](cast_drain.md)
-- [cast_haste()](cast_haste.md)
-- [cast_blink()](cast_blink.md)
-- [cast_rocket()](cast_rocket.md)
-- [cast_guardians()](cast_guardians.md)
-- [cast_clones()](cast_clones.md) (2 parça)
 
 [sonraki → index-2](index-2.md)

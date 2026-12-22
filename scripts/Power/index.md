@@ -2,7 +2,18 @@
 
 [← Master](../../wiki.md) · Ham kod: [Power.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Power.js)
 
-function main(c) { var p = c.getSubject(); if (p.getName() !== "Sylox") return; var s = p.getStates(); s.setString("cps_active", "1"); s.setString("cps_clicks", "0"); s.setString("cps_time", "10");
+10 saniyelik tıklama testi. Ekrandaki VURUŞ kutusuna basıldıkça saniye başına tıklama vuruş gücü olarak yazılır; bitince sonuç başlıkta gösterilmek üzere yazılmıştır.
+
+**Çalıştırma:** `/mp script exec @p Power`. Yalnız kodda adı yazılı oyuncuda açılır.
+
+**Ayarlar:**
+
+- `cps_time` = 10: test süresi (saniye; bölmelerdeki 10 ile birlikte değiştir)
+- `main` ve `finish` içindeki ad denetimleri: izinli oyuncu
+
+**Dikkat:**
+
+- `main` ile `finish` farklı oyuncu adı ister. Bu yüzden süre bitince sonuç çıkmaz ve ekran kapanmaz; ekran `notClosable` olduğu için oyuncu içinde kalır. İki adı aynı yap.
 
 Mappet API: `createUI`, `getStates`, `getUIContext`
 

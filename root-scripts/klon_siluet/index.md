@@ -2,7 +2,23 @@
 
 [← Master](../../wiki.md) · Ham kod: [klon_siluet.js](../../raw/klon_siluet.js)
 
-KOSMA SILUETI / KLON IZI  +  ITEM MENUSU   (Mappet 1.12.2 - Nashorn) ITEM KULLANIMI (Gojo item'i gibi): • SAG TIK          -> siluet AC / KAPA (toggle) • EGIL + SAG TIK   -> ayar menusu (Mappet UI) ESSENTIALS /speed ILE CALISIR: Varsayilan 
+Koşan oyuncunun arkasında kendi morph'unun siluetlerini bırakır. Hız arttıkça iz sıklaşır: varsayılan ayarda adım başına (2 tick) en çok 3 siluet, her biri en çok 11 tick. Yürürken iz çıkmaz.
+
+**Çalıştırma:** Eşyanın sağ tıkına `main` bağlanır: düz sağ tık açar ya da kapatır, eğilip sağ tık ayar menüsünü açar. Elle: `/mp script exec @p klon_siluet menu`; `kapat` izi kapatır.
+
+**Ayarlar:**
+
+- Yoğunluk = 3 (1-10)
+- İz ömrü = 11 tick (3-40)
+- Saydamlık = %100 (10-100)
+- Görüş = 64 blok (16-128)
+- Tetik: koşma, hız eşiği ya da ikisi birden
+- Kılık: menüden seçilen başka bir morph
+
+**Dikkat:**
+
+- Ayarlar oyuncunun state'lerinde durur; `CFG_VER` değişirse sıfırlanır.
+- %100 altındaki saydamlıkta siluetlerin bir kısmı rastgele çizilmez.
 
 Mappet API: `createUI`, `createMorph`, `toNBT`, `getParticleType`, `spawnParticles`
 
@@ -39,14 +55,5 @@ Mappet API: `createUI`, `createMorph`, `toNBT`, `getParticleType`, `spawnParticl
 - [startLoop()](startLoop.md) (4 parça)
 - [ghostMorphOf()](ghostMorphOf.md)
 - [customNbt()](customNbt.md)
-- [kilikLabel()](kilikLabel.md)
-- [visualMorph()](visualMorph.md)
-- [copyMorph()](copyMorph.md)
-- [applyAlpha()](applyAlpha.md)
-- [sprinting()](sprinting.md)
-- [isSneaking()](isSneaking.md)
-- [fx()](fx.md)
-- [isLoopAlive()](isLoopAlive.md)
-- [getPlayer()](getPlayer.md)
-- [resolvePlayer()](resolvePlayer.md)
-- [nowMs()](nowMs.md)
+
+[sonraki → index-2](index-2.md)

@@ -4,7 +4,7 @@
 
 Parça 5/6 · [önceki](script-dosyasi-4.md) · [sonraki](script-dosyasi-6.md)
 
-- **Durdurma:** Hata sayısı `scripts.disable_after_errors` eşiğini aşarsa script durdurulur. `/mp script enable <id>` ile yeniden açılır. Durdurma sunucu yeniden başlayınca sıfırlanır.
+- **Durdurma:** 60 saniye içindeki hata sayısı `scripts.disable_after_errors` eşiğine ulaşırsa script durdurulur. `/mp script enable <id>` ile yeniden açılır. Durdurma sunucu yeniden başlayınca sıfırlanır.
 
 ## Ayarlar ve komutlar
 
@@ -16,7 +16,7 @@ Parça 5/6 · [önceki](script-dosyasi-4.md) · [sonraki](script-dosyasi-6.md)
 
 | Komut | Ne yapar |
 |---|---|
-| `/mp script exec <uuid> <id>` | Scripti `main` ile çalıştırır (panelin çalıştır düğmesi bunu gönderir). |
+| `/mp script exec <hedef> <id> [fonksiyon] [veri]` | Scripti çalıştırır; fonksiyon yazılmazsa `main`. Hedef: oyuncu adı, UUID, `@p` ya da sunucu için `~`. |
 | `/mp script reload <id\|*>` | Önbellekteki kodu atar, dosyayı diskten yeniden okur. |
 | `/mp script enable <id>` | Durdurulmuş scripti yeniden açar. |
 

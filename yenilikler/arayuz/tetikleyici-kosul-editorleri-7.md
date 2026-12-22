@@ -20,7 +20,7 @@ Parça 7/9 · [önceki](tetikleyici-kosul-editorleri-6.md) · [sonraki](tetikley
 
 | Anahtar | Tür | Varsayılan | Taraf | Açıklama |
 |---|---|---|---|---|
-| `new_look` (Yeni görünüm; `mappet.config.gui.new_look`) | Boolean | `true` | İstemci | Editörlerin Style A görünümünü açar/kapatır. Değişiklik panel bir sonraki açılışta geçerlidir. Kod: `Mappet.guiNewLook` |
+| `gui.new_look` (Yeni görünüm) | Boolean | `true` | İstemci | Editörlerin Style A görünümünü açar/kapatır. Değişiklik panel bir sonraki açılışta geçerlidir. Kod: `Mappet.guiNewLook` |
 
 Komut yok; bu pencereler yalnız istemci arayüzüdür.
 

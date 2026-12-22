@@ -62,6 +62,6 @@ function dongu(ctx)
     var yeniYaw = yaw + aciFarki(yaw, b.yaw) * YUMUSAK;
 
     oyuncu.setRotations(pitch + (b.pitch - pitch) * YUMUSAK, yeniYaw, yeniYaw);
-    ctx.scheduleScript(1, dongu);
+    ctx.scheduleScript(0, dongu);       // 0 = sonraki tick
 }
 ```

@@ -2,7 +2,15 @@
 
 [← Master](../../wiki.md) · Ham kod: [EBlackJack.js](../../raw/SUNUCU-SKR%C4%B0PTLER/EBlackJack.js)
 
-Ezoic var _BG     = 0xff0a1a0a; var _PANEL  = 0xff0f2a0f; var _PANEL2 = 0xff143514; var _LINE   = 0xff1a4a1a; var _TEXT   = 0xfff0f0f8; var _TEXTDM = 0xff9090a0; var _GOLD   = 0xffffcc00; var _GREEN  = 0xff44ff88; var _RED    = 0xffff4444; 
+Tek kişilik yirmi bir. Oyuncu 1000 $ sanal bakiyeyle başlar, 10, 25, 50, 100 ya da tümünü yatırır, `HIT` ile kart çeker, `STAND` ile durur. Krupiye 17'ye kadar çeker. İlk iki kartla 21, bahsin 1,5 katını kazandırır.
+
+**Çalıştırma:** `/mp script exec @p EBlackJack`. Menü düğmeleri `handler`'a gelir. ESC kapatmaz, sağ üstteki çarpı kapatır.
+
+**Dikkat:**
+
+- El, deste ve bakiye oyuncunun state'inde durur, ama `main` her açılışta bakiyeyi 1000'e döndürür. Para markete ya da eşyaya bağlı değildir.
+- Bölme ve ikiye katlama yok. İlk elde 21 gelirse krupiyede de 21 olması beraberlik sayılmaz.
+- Bakiye biterse bahis konamaz; menüyü yeniden açmak gerekir.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 

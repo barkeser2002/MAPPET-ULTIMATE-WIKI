@@ -2,7 +2,18 @@
 
 [← Master](../../wiki.md) · Ham kod: [voidlarparcalama.js](../../raw/SUNUCU-SKR%C4%B0PTLER/voidlarparcalama.js)
 
-function main(c) { c.getSubject().shootBBGunProjectile('{Gun:{Speed:10.0f,FireCommand:"playsound athenastudios:spine master @a(r=15)",Damage:10.0f,Transform:{P:(0.0f,0.0f,-0.125f),R:(90.0f,0.0f,0.0f)},Projectile:{Thickness:1b,Lighting:0b,Te
+[voidlarspine](../voidlarspine/index.md) kopyası: resimli, 10 hasarlı mermi atar; bakılan oyuncuda (32 blok) `VoidlarParcalama` olayını tetikler.
+
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p voidlarparcalama`. Blockbuster kurulu olmalı.
+
+**Ayarlar:**
+
+- `Speed` = 10.0, `Damage` = 10.0: mermi hızı ve hasarı
+
+**Dikkat:**
+
+- Merminin doku adresi yanlış yazılmış (alan adında ve uzantıda harf eksik); resim yüklenmez.
+- Olay merminin çarpmasını beklemez, ateş anında nişandaki oyuncuda tetiklenir.
 
 Mappet API: `shootBBGunProjectile`
 

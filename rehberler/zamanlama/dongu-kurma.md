@@ -6,6 +6,8 @@ Parça 1/2 · [sonraki](dongu-kurma-2.md)
 
 Mappet'te `while` ile bekleyen döngü yazılmaz; sunucuyu dondurur. Döngü, işini yapıp kendini bir sonraki tick'e yeniden zamanlayan fonksiyondur.
 
+Süreye dikkat: zamanlanmış bir fonksiyonun içinden yazılan `scheduleScript(n, ...)` n + 1 tick sonra çalışır. Her tick dönmek için `0`, 20 tick'te bir dönmek için `19` yazılır ([nedeni ve ölçümü](../../ornekler/guc-efekt/dongu-suresi.md)).
+
 Kapanışla (isimsiz fonksiyon) yazım:
 
 ```javascript
@@ -26,14 +28,14 @@ function dongu(c, p, tick)
 
     efektCiz(c.getWorld(), p.getPosition(), tick);
 
-    c.scheduleScript(1, function (ctx)
+    c.scheduleScript(0, function (ctx)        // 0 = sonraki tick
     {
         dongu(ctx, p, tick + 1);
     });
 }
 ```
 
-Fonksiyon adı ve `setValue` ile yazım (`bifrost.js`):
+Fonksiyon adı ve `setValue` ile yazım (`bifrost.js` içeride de `1` yazar, bu yüzden 2 tick'te bir döner):
 
 ```javascript
 function main(c)
@@ -56,13 +58,6 @@ function loopBifrost(c)
     efektCiz(p.getWorld(), p.getPosition(), tick);
 
     c.setValue("bifrostTick", tick + 1);    // önce değer
-    c.scheduleScript("loopBifrost", 1);     // sonra zamanlama
+    c.scheduleScript("loopBifrost", 0);     // sonra zamanlama
 }
 ```
-
-Her döngüde bulunması gerekenler:
-
-- Bitiş koşulu: süre doldu, oyuncu yok, bayrak kapandı. Koşul fonksiyonun en başında dursun.
-- Geçersiz subject kontrolü: oyuncu çıkınca döngü kendiliğinden bitsin.
-- Aralık: her tick gerekmiyorsa 2-4 tick'te bir çalış. `hologram2.js` ve `portalyeni.js` görüntüyü `FRAME_TICKS` aralığıyla yeniler ve görüntü süresini aralıktan 2 tick uzun verir; arada boşluk kalmaz.
-- Hata olursa durma: gövdeyi `try` içine al, `catch` içinde yeniden zamanlamadan çık.

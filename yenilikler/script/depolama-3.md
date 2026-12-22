@@ -2,7 +2,21 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](depolama-2.md) · [sonraki](depolama-4.md)
+Parça 3/5 · [önceki](depolama-2.md) · [sonraki](depolama-4.md)
+
+Nesne saklamak için `JSON.stringify` / `JSON.parse` kullanın:
+
+```js
+var list = [];
+
+if (storage.has("list"))
+{
+    list = JSON.parse(storage.getString("list"));
+}
+
+list.push("abc");
+storage.set("list", JSON.stringify(list));
+```
 
 ## Değer türleri
 

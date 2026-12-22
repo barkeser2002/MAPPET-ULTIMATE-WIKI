@@ -7,7 +7,7 @@ Denedikçe işaretle.
 - [ ] Yeni arayüzde gezinme ve yol çubuğu çalışıyor
 - [ ] Dar ekranda gezinme simgelere dönüyor
 - [ ] `gui.new_look` kapatılınca eski görünüm geliyor
-- [ ] Dosya seç ile ses yükleniyor, senkron çubuğu doluyor
+- [ ] Dosya seç ile ses yükleniyor, panel "yüklendi" yazıyor
 - [ ] Yüklenen ses oyundan çıkıp girince listede kalıyor
 - [ ] Ayar değişince "sound reload" görünmüyor
 - [ ] `getAudioError` ile hata sebebi okunuyor
@@ -19,8 +19,7 @@ Denedikçe işaretle.
 
 ## Bilinen açıklar
 
-- Fonksiyon düğümü seçilince düzenleyici açılmayabilir (eski hata).
-- Gezinmenin arka planı bazı panellerin üstünü örtebilir.
+- Yalnız 1.2.453'ten eski derlemelerde: olay düzenleyicisinde fonksiyon düğümü seçilince düzenleyici açılmaz. 1.2.453'te düzeltildi.
 - Metin alanları ve açma/kapama düğmeleri eski görünümde kalır.
 - Ses çalma sebebi bazı URL'lerde hâlâ belirsiz; `getAudioError` ile sebebi gör ve not al.
 

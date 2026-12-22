@@ -4,7 +4,7 @@
 
 Parça 3/3 · [önceki](player-dimension-change-2.md)
 
-Dil dosyası metinleri (`tr_TR.lang`, satır 1035–1037):
+Panelde görünen metinler:
 - Başlık: "Oyuncu: boyut değiştirdi"
 - Açıklama: "Bu tetikleyici bir oyuncu başka bir boyuta geçtikten sonra tetiklenir."
 - Değişkenler: `from` (ayrıldığı boyutun kimliği), `to` (şimdi bulunduğu boyutun kimliği).

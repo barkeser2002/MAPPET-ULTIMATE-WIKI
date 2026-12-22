@@ -23,6 +23,7 @@ for (q = 0; q < WINDOWS.length; q++)
 - Listeler script yüklenirken bir kez kurulur; fonksiyonlar sahneye özel veriyi `S` parametresinden alır.
 - Her çağrı ayrı try/catch içindedir: bir efekt hata verirse sahne durmaz, hata günlüğe yazılır.
 - Pencere içinde seyrek iş için `t % n === 0` kullanılır.
+- `t` adım sayısıdır. Gerçek tick'e eşit olması için döngü kendini `0` ile zamanlamalı, bkz. [tick döngüsü](tick-dongusu.md).
 - Büyüyen efekt pencerenin başına göre hesaplanır: `r = 0.8 + (t - 246) * 0.6`.
 - Vuruş anı olaydır (patlama, ses, sarsıntı); öncesi ve sonrası penceredir (hazırlık izi, toz bulutu).
 

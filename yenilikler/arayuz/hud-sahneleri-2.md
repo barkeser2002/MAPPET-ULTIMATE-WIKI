@@ -26,11 +26,11 @@ Aynısı, morph'u NBT verisiyle verir.
 
 ### `closeHUD(String id)` — `IScriptPlayer` (oyuncu)
 
-Kimliği `id` olan sahneyi kapatır. Sahne genelse oyuncuların tümünde kapanır.
+Kimliği `id` olan sahneyi kapatır. Sahne genelse aynı dünyadaki diğer oyuncularda da kapanır.
 
-### `closeAllHUD()` — `IScriptPlayer` (oyuncu), varsayılan metot
+### `closeAllHUD()` — `IScriptPlayer` (oyuncu)
 
-`closeHUD(null)` çağırır; tüm HUD sahnelerini kapatır.
+Oyuncunun tüm HUD sahnelerini kapatır ve açık HUD listesini boşaltır. Listedeki genel sahneler aynı dünyadaki diğer oyuncularda da kapanır.
 
 ### `getDisplayedHUDs()` — `IScriptPlayer` (oyuncu)
 
@@ -44,11 +44,3 @@ print(huds);
 ### `getGlobalDisplayedHUDs()` — `IScriptPlayer` (oyuncu)
 
 Oyuncunun kayıtlı ve hem kendisine hem diğer oyunculara gösterilen genel HUD sahnelerini döndürür.
-
-## Ayarlar ve komutlar
-
-| Komut | Ne yapar |
-|---|---|
-| `/mp hud setup <target> <id>` | `<target>` ile seçilen oyunculara `<id>` sahnesini ekler. Sahne zaten açıksa baştan başlar. |
-| `/mp hud close <target> [id]` | `<id>` sahnesini kapatır. `[id]` verilmezse oyuncuların tüm HUD sahneleri kaldırılır. |
-| `/mp hud morph <target> <id> <index> <nbt>` | Açık sahnenin `<index>` konumundaki morph'unu NBT ile yapılan morph ile değiştirir. |

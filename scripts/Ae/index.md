@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [Ae.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Ae.js)
 
-MappetToxido - Sorgu Alani Baglama: Player Chat trigger   -> this script -> main Player Damaged trigger -> this script -> main  (damage cancel icin) Potion/Effect trigger  -> this script -> main  (varsa, extra koruma icin) Morph Changed tri
+Kodda yazılı tek bir oyuncu, baktığı kişiyle 9 blok yarıçaplı bir sorgu alanı açar. Hedef çıkamaz, izleyici moduna geçemez; açan kişi hasar almaz. Sorunun cevabı sohbette gizlenir, yalnız sorana gider.
+
+**Çalıştırma:** Oyuncu sohbeti ve hasar tetikleyicilerine `main` bağla. Komutlar: `Sorgula!` açar, `Cevap!` soru sorar, `Degisim!` morph kilitler, `Cagir!` yakındakini bir tarafa çeker, `Yok!` gizler, `!Bag isim` ve `!OzelBag` ileti yollar, `Kiril!` kapatır.
+
+**Ayarlar:**
+
+- `RADIUS` = 9: alan
+- `RAY_RANGE` = 40: hedef seçme
+- `CALL_RANGE` = 15: çağırma (blok)
+
+**Dikkat:**
+
+- Taraflardan biri çıkarsa alan kapanır ama hedefe basılan morph geri alınmaz.
+- `Yok!` yedek yolda yansıma kullanıyor, o yol kapalı: [güvenlik](../../guvenlik/index-3.md).
 
 Mappet API: `get`, `set`, `toNBT`, `createMorph`, `getParticleType`, `spawnParticles`, `createCompound`, `getPotion`, `playSound`, `createUI`
 
@@ -34,14 +47,5 @@ Mappet API: `get`, `set`, `toNBT`, `createMorph`, `getParticleType`, `spawnParti
 - [isProtectedSideName()](isProtectedSideName.md)
 - [isTargetSideName()](isTargetSideName.md)
 - [vanishJavaType()](vanishJavaType.md)
-- [vanishCallAny()](vanishCallAny.md)
-- [vanishFieldAny()](vanishFieldAny.md)
-- [vanishMcPlayer()](vanishMcPlayer.md)
-- [vanishEntityId()](vanishEntityId.md)
-- [vanishSendPacket()](vanishSendPacket.md)
-- [vanishWorldServer()](vanishWorldServer.md)
-- [hideTargetForViewer()](hideTargetForViewer.md)
-- [restoreTargetForViewer()](restoreTargetForViewer.md) (2 parça)
-- [applyVanishPacketsToAll()](applyVanishPacketsToAll.md)
 
 [sonraki → index-2](index-2.md)

@@ -10,7 +10,7 @@ Script UI (`mappet.createUI(...)`) içinde oyuncuya kısa bildirim göstermek (`
 
 - Bildirim: UI handler script'inde (`function handler(c)` içinde) ya da başka bir script'te `uiContext` üzerinden `notify(...)` çağır. Mesaj hemen gönderilir; `sendToPlayer()` gerekmez.
 - Bildirim, UI kapandıysa gösterilmez. Metin boşsa (veya yalnızca boşluksa) gönderilmez.
-- Kaydırma: kaydırılabilir bir kolon (`scroll()` açık olan `column`/`layout`) veya bir metin listesi (`stringlist`) için `uiContext.get("id")` ile bileşeni al, `scrollTo(...)` ya da `scrollToEnd()` çağır. Değişiklik, handler script'i bittiğinde oyuncuya gider (diğer bileşen değişiklikleri gibi).
+- Kaydırma: kaydırılabilir bir kolon (`scroll()` açık olan `column`/`layout`) veya bir metin listesi (`stringList(...)`) için `uiContext.get("id")` ile bileşeni al, `scrollTo(...)` ya da `scrollToEnd()` çağır. Değişiklik, handler script'i bittiğinde oyuncuya gider (diğer bileşen değişiklikleri gibi).
 - Bileşenin `id(...)` değeri olmalıdır; `get` yalnızca ID ile bulur.
 
 ## Script API

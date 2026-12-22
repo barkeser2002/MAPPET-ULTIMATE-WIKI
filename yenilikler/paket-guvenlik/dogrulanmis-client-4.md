@@ -7,7 +7,7 @@ Parça 4/7 · [önceki](dogrulanmis-client-3.md) · [sonraki](dogrulanmis-client
 ## Yeniden denetim takvimi (RecheckSchedule)
 
 - İlk el sıkışma tamamlanınca oyuncu izlemeye alınır; ilk yoklama **bir aralık sonra** gelir.
-- Yoklama zamanı gelince sunucu rastgele 32 baytlık nonce üretir ve paket gönderir; client yanıt verir; yanıt doğrulanırsa bir sonraki yoklama yine bir aralık sonra planlanır.
+- Yoklama zamanı gelince sunucu yeni bir yoklama gönderir ve client yanıt verir. Yanıt doğrulanırsa bir sonraki yoklama yine bir aralık sonra planlanır.
 - Yanıt süresi (30 sn) dolarsa oyuncuya bir kez bildirim gider, bir aralık sonra yeniden yoklanır. Bu kez de yanıt gelmezse yalnız log yazılır (bildirim tekrarlanmaz).
 - `ClientRecheck = 0` ise zamanlama hiç başlamaz.
 - Oyuncu çıkınca izleme silinir.

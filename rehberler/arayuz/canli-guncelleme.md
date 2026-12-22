@@ -43,7 +43,7 @@ function saniyelik(c)
     ctx.get("sayac").label("Kalan: " + kalanSaniye(p));
     ctx.sendToPlayer();
 
-    c.scheduleScript("saniyelik", 20);
+    c.scheduleScript("saniyelik", 19);     // içeriden 19 = 20 tick'te bir
 }
 ```
 

@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [EPaints.js](../../raw/SUNUCU-SKR%C4%B0PTLER/EPaints.js)
 
-===================== AYARLAR ===================== var CW = 520; var CH = 340; var TOP_H = 26; var TOOL_H = 32; var PAL_H = 32; var GAP = 6; var BG = 0xff1a1a1f; var PANEL = 0xff25252f; var PANEL_HI = 0xff2f2f3a; var LINE = 0xff3a3a45;
+Tek kişilik çizim tahtası: 520x340 tuval, kalem, silgi, temizleme, dört fırça boyu (2, 5, 8, 12 piksel) ve 11 renk. Resim kaydedilmez, menü kapanınca silinir.
+
+**Çalıştırma:** `/mp script exec @p EPaints`. Menü olayları `EPaint` fonksiyonuna gelir.
+
+**Ayarlar:**
+
+- `CW`, `CH` = 520, 340: tuval boyutu
+- `COLORS`: renk listesi
+
+**Dikkat:**
+
+- Sürükleyerek çizilmez. Her tık, bir önceki tıka düz çizgiyle bağlanır; ayrı bir çizgi başlatmak için tuvali temizlemek gerekir.
+- Renk paleti ekrana hiç çizilmiyor; renk, tuvalin alt kenarındaki görünmez bir şeride tıklanarak seçilir.
+- Tıklama alanı tuvalden yüksek olduğu için çizim imlecin yaklaşık 41 piksel altına düşer.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 

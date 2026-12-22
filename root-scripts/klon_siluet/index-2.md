@@ -1,0 +1,15 @@
+﻿# klon_siluet.js (2)
+
+[← index](index.md) · [← Master](../../wiki.md)
+
+- [kilikLabel()](kilikLabel.md)
+- [visualMorph()](visualMorph.md)
+- [copyMorph()](copyMorph.md)
+- [applyAlpha()](applyAlpha.md)
+- [sprinting()](sprinting.md)
+- [isSneaking()](isSneaking.md)
+- [fx()](fx.md)
+- [isLoopAlive()](isLoopAlive.md)
+- [getPlayer()](getPlayer.md)
+- [resolvePlayer()](resolvePlayer.md)
+- [nowMs()](nowMs.md)

@@ -2,9 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [Grim.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Grim.js)
 
-Kisisel Skin Ayar - Mappet 1.12.2 / Nashorn Chat trigger: message event -> this script -> main Kullanici: sadece grimdlxs Chat: !ayar !ayar <oyuncu> <skin_url> !ayar reset <oyuncu> !ayar temiz Sistem mantigi: - Hedefin mevcut morph NBT'si k
+Bir oyuncunun skinini yalnız kodda yazılı tek bir oyuncunun ekranında değiştirir; başkaları fark görmez. Hedefin morph'u kopyalanır, yalnız skin adresi değişir, bu kopya 5 tick'te bir gönderilir.
 
-Java.type: `net.minecraft.network.play.server.SPacketDestroyEntities`, `net.minecraft.network.play.server.SPacketSpawnPlayer`, `net.minecraft.network.play.server.SPacketEntityMetadata`, `net.minecraft.network.pl
+**Çalıştırma:** Sohbet tetikleyicisine bağla: `!ayar` menü, `!ayar <oyuncu> <adres>`, `!ayar reset <oyuncu>`, `!ayar temiz`, `!ayar panic`. Elle: `/mp script exec @p Grim`. Paket Metamorph'undur; izleyicide Metamorph ve Blockbuster gerekir.
+
+**Ayarlar:**
+
+- `OWNER`: kullanabilen tek oyuncu
+- `LOOP_INTERVAL` = 4: gönderme aralığı (tick)
+
+**Dikkat:**
+
+- Hedefte etkin morph yoksa işlem iptal edilir.
+- Yedek yol olarak yansıma (`getClass`) kullanıyor; o yol kapalı, bkz. [güvenlik](../../guvenlik/index-3.md).
+
+Java.type: `net.minecraft.network.play.server.SPacketDestroyEntities`, `net.minecraft.network.play.server.SPacketSpawnPlayer`, `net.minecraft.network.play.server.SPacketEntityMetadata`, `net.minecraft.network.play.server.SPacketEntityEquipment`, `net.minecraft.network.play.server.SPacketEntityVelocity`, `net.minecraft.inventory.EntityEquipmentSlot`, `mchorse.metamorph.network.common.survival.PacketMorphPlayer`, `mchorse.metamorph.network.Dispatcher`
 
 Mappet API: `get`, `set`, `createUI`, `playSound`, `toNBT`, `createMorph`, `createCompound`
 
@@ -25,22 +37,5 @@ Mappet API: `get`, `set`, `createUI`, `playSound`, `toNBT`, `createMorph`, `crea
 - [startLoop()](startLoop.md)
 - [skinLoop()](skinLoop.md)
 - [buildSkinMorph()](buildSkinMorph.md)
-- [sendMorphToViewer()](sendMorphToViewer.md)
-- [sendOriginalMorphToViewer()](sendOriginalMorphToViewer.md)
-- [viewerCanTrack()](viewerCanTrack.md)
-- [applyBlockbusterSkin()](applyBlockbusterSkin.md)
-- [findSkinPathIndex()](findSkinPathIndex.md)
-- [getNbtType()](getNbtType.md)
-- [hasEnabledOverrides()](hasEnabledOverrides.md)
-- [hideTarget()](hideTarget.md)
-- [restoreTarget()](restoreTarget.md)
-- [callAny()](callAny.md)
-- [fieldAny()](fieldAny.md)
-- [getMcPlayer()](getMcPlayer.md)
-- [getEntityId()](getEntityId.md)
-- [getWorldServer()](getWorldServer.md)
-- [sendPacket()](sendPacket.md)
-- [findPlayer()](findPlayer.md)
-- [onlineNames()](onlineNames.md)
 
 [sonraki → index-2](index-2.md)

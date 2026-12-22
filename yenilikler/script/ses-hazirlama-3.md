@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/6 · [önceki](ses-hazirlama-2.md) · [sonraki](ses-hazirlama-4.md)
+Parça 3/7 · [önceki](ses-hazirlama-2.md) · [sonraki](ses-hazirlama-4.md)
 
 | Metin | Ne zaman | Kaynak |
 |---|---|---|

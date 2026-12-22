@@ -18,5 +18,5 @@ Görev takipçisi (oyuncu tarafı):
 Görev editörü (harita yapımcısı):
 
 1. Dashboard içinde görev panelini aç ve soldaki listeden bir görev seç ya da yeni görev oluştur.
-2. Sağdaki düzenleme alanında alanları doldur, her değişiklik kayıtlı görev verisine doğrudan yazılır.
+2. Sağdaki düzenleme alanında alanları doldur, her değişiklik açık görev verisine yazılır ve kaydedince sunucuya gider.
 3. Görevi oyuncuya çalıştırmak için panelin çalıştır düğmesini (oynat simgesi) kullan. Bu düğme önce kaydeder, sonra oyuncunun sohbetine `/mp quest accept <oyuncu-uuid> <görev-id>` komutunu gönderir.

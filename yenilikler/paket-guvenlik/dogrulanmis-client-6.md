@@ -26,4 +26,4 @@ ClientVerification.setListener((name, message) ->
 
 ## Arayüz nasıl çalışır
 
-Bu konuda oyun içi bir ekran yoktur. Panelde (sunucu paneli) çevrimiçi oyuncuların doğrulama durumu (`SecureLinkServer.clients`) satır olarak gösterilebilir; güvenli bağlantı kapalıysa satır gösterilmez. Gösterilen alanlar: `Verified`, `Jar` (0 bilinmiyor, 1 aynı, 2 farklı) ve `Device` (cihaz parmak izinin ilk 12 karakteri). Panelden hiçbir ayar değiştirilemez.
+Ayrı bir ekranı yoktur. Güvenlik panelinin **Kullanıcılar** sekmesinde bir kullanıcı seçince ayrıntılarda **Client (güvenli bağlantı)** satırı görünür. Satır, kullanıcının çevrimiçi olup olmadığını, bu oturumda doğrulanıp doğrulanmadığını, Mappet jar'ının sunucununkiyle aynı olup olmadığını (aynı, farklı ya da bilinmiyor) ve cihaz parmak izinin ilk 12 karakterini yazar. Güvenli bağlantı kapalıysa satır hiç gösterilmez. Panelden hiçbir ayar değiştirilemez.

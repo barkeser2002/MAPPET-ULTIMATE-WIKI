@@ -5,7 +5,7 @@
 Parça 2/5 · [önceki](diyalog-ekrani.md) · [sonraki](diyalog-ekrani-3.md)
 
 Yeni görünümde düzen:
-- Sağ alt tarafta (`x = 0.08` görece), ekran genişliğinin yarısı kadar (en az 220, en çok 440 piksel) ve ekran yüksekliğinden 10 piksel boşluklu (en çok 360 piksel) bir kolon.
+- Sol alt tarafta (soldan ekran genişliğinin %8'i içeride), ekran genişliğinin yarısı kadar (en az 220, en çok 440 piksel) ve ekran yüksekliğinden 10 piksel boşluklu (en çok 360 piksel) bir kolon.
 - Kolonun üstünde konuşanın adı çubuğu (18 piksel): diyalog başlığı, yoksa NPC'nin özel adı, o da yoksa "Diyalog".
 - Metin kartı: en üstte, adın altında; yanıtların üstüne kadar uzanır.
 - Yanıtlar: düz satırlar. Her satırda solda sayı sütunu (`1.`), sağda metin. Üzerine gelince satır aydınlanır. Satır sayısı arttıkça yükselir, kolonun %45'ine kadar çıkar, sonra kaydırılır.

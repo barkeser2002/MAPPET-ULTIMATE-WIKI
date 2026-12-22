@@ -2,7 +2,23 @@
 
 [← Master](../../wiki.md) · Ham kod: [Grim2.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Grim2.js)
 
-Acil Yayilim - Mappet 1.12.2 / Nashorn Chat trigger: message event -> this script -> main Komut: Acil Acil <block_id> (meta) Acil reset Ornek: Acil minecraft:stone Acil stone 1 Acil biomesoplenty:mud
+Çevredeki blokları ayağın altından başlayan bir dalgayla seçilen bloğa çevirir. Dalgayı yaklaşık 20 saniyede 40 blok yarıçapa yayar; 3 dakikadan biraz fazla bekler, 20 saniyede geri alır. Hava blokları atlanır, sandık gibi blokların içeriği saklanır.
+
+**Çalıştırma:** Sohbet tetikleyicisine bağla: `Acil` menü, `Acil stone 1` yayar, `Acil geri` erken toplar, `Acil reset` durdurur. Elle: `/mp script exec @p Grim2`.
+
+**Ayarlar:**
+
+- `OWNER`: kullanabilen tek oyuncu
+- `RADIUS` = 40: yarıçap (blok)
+- `SPREAD_TICKS` = 200: yayılma (adım)
+- `HOLD_TICKS` = 3600: bekleme
+
+**Dikkat:**
+
+- `reset` blokları geri koymaz, `geri` kullan.
+- Kayıt bellektedir: sunucu kapanırsa bloklar öyle kalır.
+- `acil` ile başlayan her sohbet iletisi, kim yazarsa yazsın iptal edilir.
+- Döngü kendini `1` ile zamanladığı için her adım 2 tick sürer; süreler kodda yazanın iki katı çıkar. Yazan hız için [döngüdeki `1` değerini `0` yap](../../ornekler/guc-efekt/dongu-suresi.md).
 
 Mappet API: `set`, `get`, `createUI`, `createBlockState`, `getBlock`, `hasTileEntity`, `getTileEntity`, `playSound`, `setBlock`, `setTileEntity`, `createCompound`, `getParticleType`, `spawnParticles`
 
@@ -23,6 +39,5 @@ Mappet API: `set`, `get`, `createUI`, `createBlockState`, `getBlock`, `hasTileEn
 - [parseBlockSpec()](parseBlockSpec.md)
 - [isAcilCommand()](isAcilCommand.md)
 - [removeCommand()](removeCommand.md)
-- [getPlayer()](getPlayer.md)
-- [trim()](trim.md)
-- [lower()](lower.md)
+
+[sonraki → index-2](index-2.md)

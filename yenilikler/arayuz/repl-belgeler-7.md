@@ -2,13 +2,20 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 7/7 · [önceki](repl-belgeler-6.md)
+Parça 7/9 · [önceki](repl-belgeler-6.md) · [sonraki](repl-belgeler-8.md)
 
-## Sınırlar ve dikkat edilecekler
+## Arayüz nasıl çalışır
 
-- REPL çalıştırması sunucuda olur. Sunucu tarafındaki `SCRIPTS` yetkisi olmayan oyuncu REPL'den bir şey çalıştıramaz, komut reddedilir.
-- REPL'in `c` ve `s` değişkenleri, o anda REPL açan oyuncunun bağlamıdır; başka bir oyuncu adına çalışmaz.
-- Kütüphane penceresi yalnızca uzantısı ana scriptle aynı olan script adlarını gösterir.
-- Belge verisi, yalnızca `mappet.api.scripts.user` ve `mappet.api.ui.components`, `mappet.client.gui.utils.graphics` paketlerinden üretilir (Gradle görevinde `-subpackages`). Bu paketler dışındaki sınıflar belgede çıkmaz.
-- Belge paneli ve tamamlama aynı önbelleği paylaşmaz: belge `parseDocs` ile yeniden kurulur (geliştirme ortamında her açılışta), tamamlama dizini ise bir kez okunur.
-- REPL'in sunucu ortamı, bir çağrıdan sonra da `print` tanımlı kalır; `print` yeniden tanımlanınca eski `print` `__p__` olarak saklanır.
+- **REPL**: `GuiRepl` iki parçalıdır. Alt kısımda `GuiTextEditor` (yükseklik 100 px, alta yapışık). Üstte `GuiScrollElement` günlüğü. Her satır `GuiReplText` ile; girdi gönderilince sunucuya `PacketRepl` gider, sonuç `ClientHandlerRepl` ile günlüğe eklenir.
+  - Yeni görünümde (`newLook`): zebra şeritleri `LookColors.HOVER`, girdi üstünde `LookColors.BORDER` çizgisi, metin `LookColors.TEXT_SOFT`.
+  - Eski görünümde: `ColorUtils.HALF_BLACK` şeritleri.
+- **Kütüphane**: `GuiLibrariesOverlayPanel`, `GuiStringOverlayPanel` üzerine kurulur. Yeni görünümde liste `GuiLookStringSearchList` ile değiştirilir; satırlar düz çizilir, yalnızca seçili satır vurgulanır. Kart `LookDraw.card` ile çizilir.
+- **Belge**: `GuiDocumentationOverlayPanel`. Yeni görünümde solda kolon (`LookDraw.column`), sağda kart (`LookDraw.card`) çizilir; x konumu 240 yerine 248 olur. Liste satırları `GuiDocEntryList.drawListElement` ile çizilir.
+- **Kaydetme**: REPL'de kaydetme yoktur; girdi yalnızca bir sunucu isteği olarak gider. Kütüphane listesi kapanınca kaydedilir. Script'in kendisi editörün normal kaydıyla kaydedilir.
+
+## Aralık'ta ne değişti
+
+| Dosya | Değişiklik |
+|---|---|
+| `GuiRepl.java` | Yeni görünüm desteği eklendi. `GuiRepl(Minecraft, boolean newLook)` kurucusu. `GuiReplText` yeni görünüm için renk alır ve bağlam menüsü metni `IKey.str("Copy text")` yerine `mappet.gui.scripts.repl.context.copy_text` anahtarından gelir. |
+| `ReplOutput.java` | Yeni dosya (`api/scripts/`). Eskiden REPL motoru tüm script yöneticisini alıyordu; artık yalnızca `replPrint` ve `take` ile çıktı kanalı verilir. Kod yorumu bunu güvenlik değişikliği olarak anlatır. |

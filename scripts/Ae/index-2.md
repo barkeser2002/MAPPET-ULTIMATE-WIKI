@@ -2,6 +2,15 @@
 
 [← index](index.md) · [← Master](../../wiki.md)
 
+- [vanishCallAny()](vanishCallAny.md)
+- [vanishFieldAny()](vanishFieldAny.md)
+- [vanishMcPlayer()](vanishMcPlayer.md)
+- [vanishEntityId()](vanishEntityId.md)
+- [vanishSendPacket()](vanishSendPacket.md)
+- [vanishWorldServer()](vanishWorldServer.md)
+- [hideTargetForViewer()](hideTargetForViewer.md)
+- [restoreTargetForViewer()](restoreTargetForViewer.md) (2 parça)
+- [applyVanishPacketsToAll()](applyVanishPacketsToAll.md)
 - [restoreVanishPacketsToAll()](restoreVanishPacketsToAll.md)
 - [getRayEntity()](getRayEntity.md)
 - [isSamePlayer()](isSamePlayer.md)

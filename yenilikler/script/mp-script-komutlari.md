@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 1/4 · [sonraki](mp-script-komutlari-2.md)
+Parça 1/5 · [sonraki](mp-script-komutlari-2.md)
 
 Sunucuda scriptleri izlemek, hata veren scriptleri görmek, durdurmak, yeniden yüklemek ve test etmek için kullanılan `/mp script` alt komutlarıdır. Sunucu sahibi ve op'lar kullanır; harita yapımcısı da test için `eval` ve `exec` kullanabilir.
 
@@ -22,4 +22,4 @@ Sunucuda scriptleri izlemek, hata veren scriptleri görmek, durdurmak, yeniden y
 | `enable` | `/mp script enable <id>` | Durdurulmuş scripti yeniden çalıştırır ve hata sayısını sıfırlar. Script durdurulmamışsa bilgi mesajı verir. |
 | `disable` | `/mp script disable <id>` | Scripti durdurur. Script yoksa hata verir. |
 | `reload` | `/mp script reload <id or *>` | Scripti (ya da `*` ile hepsini) diskten yeniden okur, hata sayısını sıfırlar. Durdurulmuş script yeniden yüklenince durdurulmuş kalır ve uyarı verilir. |
-| `eval` | `/mp script eval <code...>` | JS kod parçacığını çalıştırır. `c` değişkeni (IScriptEvent) sağlanır: oyuncu çalıştırdıysa özne oyuncu, konsoldan çalıştırdıysa sunucu. |
+| `eval` | `/mp script eval <code...>` | JS kod parçacığını çalıştırır. `c` (IScriptEvent), `s` (özne) ve `mappet` hazırdır. Oyuncu çalıştırdıysa özne o oyuncudur. Konsoldan çalıştırıldıysa özne yoktur (`c.getSubject()` `null` döner), sunucuya `c.getServer()` ile ulaşılır. |

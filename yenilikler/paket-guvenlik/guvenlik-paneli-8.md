@@ -14,7 +14,7 @@ Parça 8/9 · [önceki](guvenlik-paneli-7.md) · [sonraki](guvenlik-paneli-9.md)
 - Satır: `[yyyy-MM-dd HH:mm:ss] [aktör] işlem`. Metin tek satıra indirilir, kontrol karakterleri boşluk olur, en çok 512 karakter.
 - Günlük dosya sınırı: 8 MB. Dolunca o günün kalan kayıtları yazılmaz; konsola bir kez uyarı yazılır.
 - Yazım ayrı bir tek iş parçacığında yapılır. Sunucu kapanırken `flushAuditLog()` bekler (3 sn).
-- Aynı aktörün aynı işlemi art arda tekrarı bellekte atlanır.
+- Aynı aktörün aynı işlemi art arda tekrarlaması bir kez kaydedilir; tekrarlar belleğe de dosyaya da yazılmaz.
 
 ## OpNotifier
 

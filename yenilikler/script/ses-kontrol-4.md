@@ -20,5 +20,5 @@ Arayüz yoktur; bu konu tamamen script API'sidir. Sunucu her tik (`ServerAudioPl
 | Paket | Ne zaman | İstemcide |
 |---|---|---|
 | `PacketAudioPlay` | Ses ilk kez başlar ya da yeni oyuncu duymaya başlar | Ses kaynağı açılır |
-| `PacketAudioControl` | `setAudioVolume`, `setAudioPitch`, `fadeAudio` | `AudioEngine.controlFromServer` seviyeyi/perdeyi değiştirir, fade'i yerel olarak tik tik işletir |
-| `PacketAudioStop` | `stopAudio`, `stopAllAudio`, fade 0'a ulaştı, süre bitti | Ses durur |
+| `PacketAudioControl` | `setAudioVolume`, `setAudioPitch`, `fadeAudio`, `seekAudio`, `pauseAudio`, `resumeAudio` | `AudioEngine.controlFromServer` seviyeyi/perdeyi değiştirir, fade'i yerel olarak tik tik işletir; ses atlar, duraklar ya da sürer |
+| `PacketAudioStop` | `stopAudio`, `stopAllAudio`, fade 0'a ulaştı, oyuncu döngünün menzilinden ya da konumlu sesin boyutundan çıktı, döngünün bağlı olduğu varlık yok oldu | Ses durur. Süresi biten tek seferlik ses için paket gitmez, istemcide kendiliğinden biter |
