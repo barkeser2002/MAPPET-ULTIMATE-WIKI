@@ -12,7 +12,12 @@ const sade = (s) => s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]/gu, ''), m0
 const ortak = await oku('ortak'), secilen = process.argv.slice(2), hepsi = readdirSync(resolve(K, 'ders')).filter((f) => f.endsWith('.mjs') && f !== 'ortak.mjs').map((f) => f.slice(0, -4));
 const DERS = resolve(K, '../site/bootcamp/dersler'); let toplam = 0;
 
+// Gösteride çalıştırılan kod yazım hatası veriyorsa haber ver. Bilerek bozuk gösterilen kod da çıkar: sorun sayılmaz, bakılsın diye yazılır.
+let bakilacak = new Map();
+const derle = (ad, kod, z) => { try { new Function(kod); } catch (e) { if (!bakilacak.has(ad)) bakilacak.set(ad, `${z}: ${e.message}`); } };
+
 for (const slug of secilen.length ? secilen : hepsi) {
+  bakilacak = new Map();
   const d = await oku(slug), l = [], de = (ad, m) => l.push(`${ad}: ${m}`), tepki = {...ortak.tepki, ...d.tepki}, adlar = new Set();
   const yol = readdirSync(DERS).find((f) => f.endsWith(`-${slug}.md`)), md = yol ? readFileSync(resolve(DERS, yol), 'utf8').replace(/\r/g, '') : '';
   if (!md) de(slug, 'sitede böyle bir ders yok');
@@ -44,8 +49,10 @@ for (const slug of secilen.length ? secilen : hepsi) {
       if (is === 'ekle') kod.splice(a[0], 0, ...a[1].split('\n'));
       if (is === 'kod') kod = [...(a[0] ?? [])];
       if (is === 'panelbas' || is === 'panelac') { const y = script(a[0]); if (y) kod = y; else if (a[0] === 'tamam') kod = ['function main(c)', '{', '    // Buraya kodunu yaz', '}']; }
+      if (p.gosteri && (is === 'sohbet' || is === 'sohbetyaz' || is === 'tikla' && a[0] === 'calistir' || is === 'panelbas' && (/^fonk\//.test(a[0]) || a[0] === 'kaydet'))) derle(ad, kod.join('\n'), z);
       if (/^panel(bas|yaz|sec)$/.test(is) && typeof a[0] !== 'string') de(ad, `${is}: panel yolu yazılmamış`);
     }
+    if (p.gosteri) derle(ad, kod.join('\n'), 'sonunda');
     return kod.join('\n');
   };
 
@@ -76,6 +83,6 @@ for (const slug of secilen.length ? secilen : hepsi) {
   }
   for (const k of Object.keys(d.tepki)) { const kul = JSON.stringify([d.gorevler, d.akis.map((s) => s.dokun)]); if (!kul.includes(`"${k}"`)) de(k, 'hiç kullanılmıyor'); }
   const u = [...new Set(l)]; toplam += u.length; const say = (l) => l.flatMap((p) => p.c ?? []).reduce((t, c) => t + m0(c).length, 0), harf = say(d.akis), tumHarf = harf + say(Object.values(d.tepki));
-  console.log(`${slug}: ${d.akis.length} sahne, ${Object.keys(d.tepki).length} cevap, yaklaşık ${(harf / 14.5 / 60).toFixed(1)} dk konuşma (cevaplarla ${(tumHarf / 14.5 / 60).toFixed(1)}), ${u.length ? u.length + ' sorun' : 'sorun yok'}`); u.forEach((x) => console.log('  - ' + x));
+  console.log(`${slug}: ${d.akis.length} sahne, ${Object.keys(d.tepki).length} cevap, yaklaşık ${(harf / 14.5 / 60).toFixed(1)} dk konuşma (cevaplarla ${(tumHarf / 14.5 / 60).toFixed(1)}), ${u.length ? u.length + ' sorun' : 'sorun yok'}`); u.forEach((x) => console.log('  - ' + x)); bakilacak.forEach((m, ad) => console.log(`  ? ${ad}: kod derlenmiyor, bilerek mi? (${m})`));
 }
 process.exitCode = toplam ? 1 : 0;

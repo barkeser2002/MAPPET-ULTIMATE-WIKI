@@ -182,7 +182,7 @@ export default ders(oku({
     ], i: [['@0:kandilleri', 'fare', '20:glowstone'], ['@0:kırka', 'odak', [1, 2, 3, 4]], ['@0:dört', 'fare', '18:y = 60'], ['@1:işin', 'odak', null], ['@1:iskele', 'degistir', 1, '-20', '-1'], ['@1:üç', 'degistir', 3, '40', '3'], ['@2', 'panelbas', 'kaydet'], ['@2', 'panelkapat'], ...OLCUM('@2:kaydedip', '5 script'), ['@3:en', 'fare', TAB(1, 6)], ['@3:en', 'isaret', TAB(1, 6), '@3!'], ['@3:kimse', 'kutla', 'oyun']]},
     {ad: 'sira6', gorev: 6, duzen: 'esit', c: [
       'Sıra sende. Tezgah scripti pazardaki yünleri sayıyor, bir seferi yüz milisaniye. Elli milisaniyenin altına indir.',
-      'Yünler yalnız altmış dört, altmış beş ve altmış altıncı katta. Sayı doğru kalsın, yine on beş saniyede bir yenilensin.',
+      'Yünler yalnız altmış dört, altmış beş ve altmış altıncı katta. Sayı doğru kalsın, yine on beş saniyede bir yenilensin. Bitince yeniden ölç.',
     ], i: [...IS('@0:tezgah', 'panelAc'), ['@1:yünler', 'etiket', 'oyun', 'yünler: y = 64, 65, 66', 'yesil', '@1!']]},
     // ---- 7: üç yavaş iş ----
     {ad: 'kitap', bolum: 'Hep baştan yüklenen', gosteri: true, adim: 7, kurulum: KZ, ortam: L1, duzen: 'oyun', on: 0.5, art: 0.8, c: [
@@ -233,10 +233,10 @@ export default ders(oku({
     },
     6: {
       dogru: ['s6-dogru'], goster: 's6-goster', baska: false, kod: {tezgah: C6.join('\n')}, tani: {hata: 's6-hata'},
-      kilavuz: [{ad: 'k-panel', bitti: [ACIK, D6]}, {ad: 'k6-ac', bitti: [{panel: 'bul'}, D6]}, {ad: 'k6-yaz', bitti: D6}, {ad: 'k6-kaydet', bitti: SON}],
+      kilavuz: [{ad: 'k-panel', bitti: [ACIK, D6]}, {ad: 'k6-ac', bitti: [{panel: 'bul'}, D6]}, {ad: 'k6-yaz', bitti: D6}, {ad: 'k6-kaydet', bitti: {acik: false}}, {ad: 'k6-olc', bitti: SON}],
       durum: [
         {neden: 'en uzun çağrısı', kod: 'YUKSEK = 14;[\\s\\S]*y = 60; y < 60 \\+ YUKSEK', ad: 's6-ayni', iyi: true}, {neden: 'en uzun çağrısı', ad: 's6-cok', iyi: true}, {neden: 'hiç çalışmadı', kod: '"siklik":(?!300,)\\d+,"ad":"tezgah"', ad: 's6-seyrek'}, {neden: 'hiç çalışmadı', ad: 's6-tetik'},
-        {neden: '^Pazarda 11', kod: 'BOY = (?!40\\b)\\d|var X = (?!-20\\b)| {4}Z = (?!-12\\b)', ad: 's6-boy'}, {neden: '^Pazarda 11', kod: 'y = 6[0-3];', ad: 's6-alcak'}, {neden: '^Pazarda 11', kod: 'y = 6[5-9];', ad: 's6-altkat'}, {neden: '^Pazarda 11', kod: 'YUKSEK = [12];[\\s\\S]*y = 64;', ad: 's6-ustkat'}, {neden: '^Pazarda 11', ad: 's6-sayi'}, {neden: '^Bir yün', ad: 's6-yenile'},
+        {neden: '^Pazarda 11', kod: 'BOY = (?!40\\b)\\d|var X = (?!-20\\b)| {4}Z = (?!-12\\b)', ad: 's6-boy'}, {neden: '^Pazarda 11', kod: 'y = 6[0-3];', ad: 's6-alcak'}, {neden: '^Pazarda 11', kod: 'y = 6[5-9];', ad: 's6-altkat'}, {neden: '^Pazarda 11', kod: 'YUKSEK = [12];[\\s\\S]*y = 64;', ad: 's6-ustkat'}, {neden: '^Pazarda 11', ad: 's6-sayi'}, {neden: '^Bir yün', ad: 's6-yenile'}, {neden: '^31 saniyede', ad: 's6-seyrek'}, {neden: '^Düzeltmeyi', ad: 's6-olc', iyi: true},
       ],
     },
     7: {
@@ -330,7 +330,9 @@ export default ders(oku({
     's6-hata': {c: ['Script takıldı. İşaretlediğim satıra bak, yalnız sayıları değiştirmen yeterliydi.'], i: [['@0', 'isaret', '$yer']]},
     'k6-ac': {c: ['Scriptler bölümünde tezgah scriptini aç.'], i: [...IS('@0:scriptler', 'bolum/scripts'), ['@0:tezgah', 'fare', 'panel:kayit/tezgah']]},
     'k6-yaz': {c: ['Yükseklik döngüsü altmıştan başlayıp on dört kat çıkıyor. Altmış dörtten başlat, yüksekliği de üç yap.'], i: [['@0:yükseklik', 'isaret', '18:'], ['@0:yükseklik', 'fare', '18:'], ['@0:yüksekliği', 'fare', '4:'], ['@0:yüksekliği', 'isaret', '4:']]},
-    'k6-kaydet': {c: ['Kaydet düğmesine bas, sunucu yeni hali alsın.'], i: IS('@0:kaydet', 'kaydet')},
+    'k6-kaydet': {c: ['Kaydet düğmesine bas, sunucu yeni hali alsın. Sonra paneli kapat.'], i: IS('@0:kaydet', 'kaydet')},
+    's6-olc': {c: ['Kod tamam! Şimdi kanıtla. Paneli kapat, altmış saniyelik ölçümü yeniden yap.'], i: IS('@0:paneli', 'kapat')},
+    'k6-olc': {c: ['Sohbete start altmış yaz, bir dakika ilerlet, sonra top beş script yaz.'], i: [...KOMUT('@0:sohbete', ST), ...IS('@0:ilerlet', 'ilerlet')]},
     's6-goster': {gosteri: true, kurulum: K6, ortam: O6, panel: 'scripts/tezgah', c: [
       ['Yükseklik üç olacak, döngü de altmış dörtten başlayacak.', null, 0.2], ['Kaydedip ölçüyorum.', null, 0.3], ['En uzun seferi ellinin altında!', null, 0.3],
     ], i: [['@0:yükseklik', 'degistir', 4, '14', '3'], ['@0:döngü', 'degistir', 18, 'y = 60; y < 60', 'y = 64; y < 64'], ['@1', 'panelbas', 'kaydet'], ['@1', 'panelkapat'], ...OLCUM('@1:ölçüyorum', '5 script'), ['@2', 'fare', TAB(1, 6)], ['@2', 'isaret', TAB(1, 6)]]},
@@ -382,7 +384,7 @@ export default ders(oku({
     6: [
       ['k-panel', [IPU]], ['k6-ac', [PAC, IPU]], ['k6-yaz', [...b('bolum/scripts', 'kayit/tezgah'), IPU]], ['s6-ayni', [KAPAT, SOH(ST)]], ['s6-cok', [PAC, ...T6D(-20, -12, 40, 10)]], ['s6-alcak', T6D(-20, -12, 40, 6)], ['s6-altkat', T6D(-20, -12, 40, 3, 65)], ['s6-ustkat', T6D(-20, -12, 40, 2, 64)], ['s6-boy', T6D(-20, -12, 20, 3, 64)],
       ['s6-sayi', [kod(DEG(C6, ['x < X + BOY', 'x < X + BOY - 20'])), KD]], ['s6-yenile', [kod(DEG(C6, ['main(c)', 'main(c) { if (!c.getServer().getStates().has("tezgah")) say(c); } function say(c)'])), KD]], ['s6-hata', [kod(DEG(C6, ['YUKSEK = 3', 'YUKSEK = '])), KD]],
-      ['s6-seyrek', [kod(T6), ...b('bolum/settings', 'kayit/server_tick', 'tetik/server_tick', 'blok/0'), yaz('alan/siklik', '1200'), ...b('bitti'), KAPAT]], ['s6-tetik', [PAC, ...b('bolum/settings', 'tetik/server_tick', 'blok/0', 'kaldir', 'bitti'), KAPAT]], ['k6-kaydet', [['bas', 'bastan'], PAC, ...b('bolum/scripts', 'kayit/tezgah'), kod(C6), IPU]], ['s6-dogru', [KD]],
+      ['s6-seyrek', [kod(T6), ...b('bolum/settings', 'kayit/server_tick', 'tetik/server_tick', 'blok/0'), yaz('alan/siklik', '1200'), ...b('bitti'), KAPAT]], ['s6-tetik', [PAC, ...b('bolum/settings', 'tetik/server_tick', 'blok/0', 'kaldir', 'bitti'), KAPAT]], ['k6-kaydet', [['bas', 'bastan'], PAC, ...b('bolum/scripts', 'kayit/tezgah'), kod(C6), IPU]], ['s6-olc', [KD]], ['k6-olc', [KAPAT, IPU]], ['s6-dogru', [SOH(ST), ILER, SOH(TOP())]],
     ],
     7: [
       ['k7-panel', [IPU]], ['s7-basla', [SOH(TOP('10'))]], ['k7-ayarlar', [PAC, IPU]], ['k7-tetik', [...b('bolum/settings', 'kayit/server_tick'), IPU]], ['k7-siklik', [...b('tetik/server_tick', 'blok/0'), IPU]], ['s7-agilaz', [yaz('alan/siklik', '2'), ...b('bitti'), KAPAT]], ['s7-kesik', TIK7(0, '100')], ['s7-sustu', [PAC, ...b('bolum/settings', 'kayit/server_tick', 'tetik/server_tick', 'blok/0', 'kaldir', 'bitti'), KAPAT]], ['s7-saat', [['bas', 'bastan'], ...TIK7(0, '20')]],
