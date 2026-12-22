@@ -9197,7 +9197,7 @@ Morph SNBT'si JSON değildir (`1b`, `0.5f`, tırnaksız anahtarlar); `JSON.parse
 
 #### Parçalar
 - Eşleşen ayraç: açılan `{` konumundan derinlik sayarak kapanan `}` bulunur; tırnak içi sayılmaz, `\` kaçışı atlanır. [eslestir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/eslestir.md)
-- En dış düzeyden bölme: `[` ve `{` derinliği 0 iken görülen virgüllerden bölünür. [ustSeviyeBol()](../root-scripts/dovus/ustSeviyeBol.md)
+- En dış düzeyden bölme: `[` ve `{` derinliği 0 iken görülen virgüllerden bölünür. [ustSeviyeBol()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/ustSeviyeBol.md)
 - Sayı dizisi: `f`, `d` ekleri ve boşluklar atılıp `parseFloat` uygulanır. [sayiDizisi()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/sayiDizisi.md)
 - Geri yazma: sayılar sabit basamakla ve `f` ekiyle yazılır. [sayilar()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/sayilar.md)
 
