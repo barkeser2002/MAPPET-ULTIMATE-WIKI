@@ -1,8 +1,24 @@
 ﻿# Örnek: Güdümlü küreler
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 4/4 · [önceki](gudumlu-kureler-3.md)
+Parça 4/5 · [önceki](gudumlu-kureler-3.md) · [sonraki](gudumlu-kureler-5.md)
+
+```javascript
+// Hız yönünü hedefe doğru biraz kaydırır, sonra uzunluğunu yeniden 1 yapar
+function yonel(k, h)
+{
+    var uz = uzaklik(h, k.m) || 1, d = AYAR.donus;
+    var x = k.v.x + ((h.x - k.m.x) / uz - k.v.x) * d;
+    var y = k.v.y + ((h.y - k.m.y) / uz - k.v.y) * d;
+    var z = k.v.z + ((h.z - k.m.z) / uz - k.v.z) * d;
+    var boy = Math.sqrt(x * x + y * y + z * z) || 1;
+
+    k.v = { x: x / boy, y: y / boy, z: z / boy };
+}
+```
+
+Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `hazirMi`, `goz`, `govde`, `ileri`, `uzaklik`, `hedefMi`, `canlilar`, `yoldakiler`, `doluMu`, `engel`, `fx`, `toz`, `nokta`, `cizgi`, `ses`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.
 
 ## Nasıl çalışıyor
 
@@ -16,9 +32,3 @@ Parça 4/4 · [önceki](gudumlu-kureler-3.md)
 - Şifa sürümü: `hedefMi` yerine oyuncuları seç, çarpınca `setHp` ile can ver.
 - Canı en az olan hedefe öncelik ver: sıralamayı `getHp()` değerine göre yap.
 - Vuruş sonrası küreyi bitirme, en yakın ikinci hedefe yönelt ([zincir şimşek](zincir-simsek.md) mantığı).
-
-## İlgili sayfalar
-
-- [Bakış konisi](../../rehberler/hedefleme/bakis-konisi.md)
-- [Yön hesapları](../../rehberler/hedefleme/yon-hesaplama.md)
-- [Büyü mermisi](buyu-mermisi.md)

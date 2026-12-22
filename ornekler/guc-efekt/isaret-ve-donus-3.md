@@ -1,6 +1,6 @@
 ﻿# Örnek: İşaret ve dönüş
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/3 · [önceki](isaret-ve-donus-2.md)
 

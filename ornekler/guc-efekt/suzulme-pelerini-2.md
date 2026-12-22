@@ -1,6 +1,6 @@
 ﻿# Örnek: Süzülme pelerini
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](suzulme-pelerini.md) · [sonraki](suzulme-pelerini-3.md)
 

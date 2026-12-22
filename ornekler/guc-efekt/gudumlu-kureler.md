@@ -1,8 +1,8 @@
 ﻿# Örnek: Güdümlü küreler
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/4 · [sonraki](gudumlu-kureler-2.md)
+Parça 1/5 · [sonraki](gudumlu-kureler-2.md)
 
 **Düzey:** orta · **Tetikleyici:** sağ tık · **Fonksiyon:** `main`
 

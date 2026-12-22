@@ -1,6 +1,6 @@
 ﻿# Örnek: Savuşturma
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](savusturma-2.md) · [sonraki](savusturma-4.md)
 

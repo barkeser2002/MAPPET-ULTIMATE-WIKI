@@ -1,6 +1,6 @@
 ﻿# Örnek: Bumerang balta
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](bumerang-balta-2.md) · [sonraki](bumerang-balta-4.md)
 

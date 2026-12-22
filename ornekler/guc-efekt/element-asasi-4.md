@@ -1,46 +1,50 @@
 ﻿# Örnek: Element asası
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 4/7 · [önceki](element-asasi-3.md) · [sonraki](element-asasi-5.md)
+Parça 4/8 · [önceki](element-asasi-3.md) · [sonraki](element-asasi-5.md)
 
 ```javascript
-function diken(c, ad, bas, yon, el, vurulan, adim)
+function atesUc(c, ad, m, hiz, el, tick)
 {
     var p = c.getServer().getPlayer(ad);
 
-    if (!p || adim > 14) return;
+    if (!p) return;
 
-    var w = c.getWorld(), x = bas.x + yon.x * adim, z = bas.z + yon.z * adim;
-    var m = { x: x, y: zeminBul(w, x, bas.y, z), z: z };
+    var w = c.getWorld(), son = ileri(m, hiz, 1), duvar = engel(w, m, son);
 
-    // duvara ya da uçuruma geldi
-    if (Math.abs(m.y - bas.y) > 1.5 || !doluMu(w, x, m.y - 0.5, z) || doluMu(w, x, m.y + 0.5, z)) return;
+    if (duvar) son = duvar;
 
-    for (var i = 0; i < 3; i++)
+    var vurulan = yoldakiler(w, m, son, 0.5, p)[0];
+
+    cizgi(w, el.renk, m, son, 0.25);
+    fx(w, "flame", son, 6, 0.12, 0.01);
+
+    if (!vurulan && !duvar && tick < 60)
     {
-        var dx = (Math.random() - 0.5) * 1.2, dz = (Math.random() - 0.5) * 1.2;
+        hiz.y -= 0.045;         // yerçekimi
 
-        cizgi(w, el.renk, { x: m.x + dx, y: m.y, z: m.z + dz }, { x: m.x + dx * 0.6, y: m.y + 1.2 + Math.random(), z: m.z + dz * 0.6 }, 0.2);
+        c.scheduleScript(0, function (ctx) { atesUc(ctx, ad, son, hiz, el, tick + 1); });
+        return;
     }
 
-    ses(w, "block.glass.break", m, 0.7, 1.2 + adim * 0.05);
+    fx(w, "hugeexplosion", son, 1, 0, 0);
+    ses(w, "entity.generic.explode", son, 1.5, 1);
 
-    canlilar(w, { x: m.x, y: m.y + 1, z: m.z }, 1.3, p).forEach(function (e)
+    canlilar(w, son, 3.2, p).forEach(function (e)
     {
-        var kimlik = String(e.getUniqueId());
-
-        if (vurulan[kimlik]) return;
-
-        vurulan[kimlik] = true;
-        e.damageAs(p, 6);
-        e.applyPotion(mappet.getPotion("slowness"), 80, 3, true);
-        e.addMotion(0, 0.45, 0);
+        e.damageAs(p, 8);
+        e.setBurning(4);
+        savur(e, son, 0.5, 0.35);
     });
-
-    // sonraki adım yeni zemin yüksekliğinden başlar
-    c.scheduleScript(0, function (ctx) { diken(ctx, ad, { x: bas.x, y: m.y, z: bas.z }, yon, el, vurulan, adim + 1); });
 }
 
-// ---- Şimşek: önce işaret, sonra gökten iniş ----
+// ---- Buz: zemini izleyerek ilerleyen dikenler ----
+
+function buzDikeni(c, p, el)
+{
+    var yaw = p.getYaw() * Math.PI / 180;
+
+    diken(c, String(p.getName()), p.getPosition(), { x: -Math.sin(yaw), z: Math.cos(yaw) }, el, {}, 1);
+}
 ```

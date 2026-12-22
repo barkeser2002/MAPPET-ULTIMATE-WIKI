@@ -1,6 +1,6 @@
 ﻿# Örnek: Zamanı geri sarma
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/4 · [önceki](zamani-geri-sar.md) · [sonraki](zamani-geri-sar-3.md)
 

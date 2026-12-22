@@ -1,6 +1,6 @@
 ﻿# Örnek: Şarjlı ışın
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](sarjli-isin-2.md) · [sonraki](sarjli-isin-4.md)
 

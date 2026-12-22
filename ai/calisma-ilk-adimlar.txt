@@ -1,0 +1,1105 @@
+# Mappet çalışmaları: İlk adımlar
+
+> MAPPET ULTIMATE WIKI içindeki "İlk adımlar" çalışmalarının hepsi tek dosyada (12 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Hayatında hiç kod yazmamış olanlar için, sıfırdan başlayan 12 derslik yol. Her ders 10 ile 25 dakika sürer, tek bir yeni şey öğretir ve bir öncekinin üstüne kurulur. Sırayla git; atlama.
+
+İlk derste oyunda tek satırlık bir script çalıştırırsın, son derste baştan sona kendi yazdığın bir şans kutun olur. Bildiğin varsayılan tek şey Minecraft'ı ve sohbet kutusunu kullanmak.
+
+Nasıl çalışılır: her örneği elle yaz, çalıştır, sonra bir yerini değiştirip yeniden çalıştır. Hata almak dersin parçasıdır; üçüncü ders yalnızca onu anlatır.
+
+## Bu paketteki sayfalar
+
+- A1. Paneli aç, ilk scripti çalıştır: Mappet panelini açma, yeni script ekleme, çalıştırma ve sonucu görme
+- A2. Satır satır oku ve değiştir: Fonksiyon, süslü parantez, noktalı virgül, tırnak; mesajı renklendirme ve çoğaltma
+- A3. Bozup düzelt: hata mesajını okuma: Bilerek yapılan beş hata, çıkan mesajlar ve her birinin düzeltmesi
+- A4. Değişkenler: sayı, yazı ve birleştirme: var ile kutu açma, sayı ile yazının farkı, + ile birleştirme, Math.floor
+- A5. Nokta ne demek: nesneler ve API sayfası okuma: Nesne ve yöntem, verdiği cevabı kullanma, API imzasını (void, double, String) çözme
+- A6. Karar verme: if ve else: Koşul yazma, karşılaştırma işaretleri, ve/veya/değil, erken çıkış
+- A7. Kendi fonksiyonunu yaz: Tekrarı fonksiyona alma, bilgi verme (argüman), cevap alma (return)
+- A8. Tekrar: for döngüsü ve diziler: Sayarak tekrar, dizi oluşturma ve gezme, bütün oyunculara iş yapma
+- A9. Hatırlama: state: Oyuncuya ve sunucuya ait kalıcı kayıt; sayaç, bayrak ve anahtar adı seçme
+- A10. Eşyaya ve olaya bağlama: Scripti sağ tıka, oyuncu girişine ya da sohbete bağlama; c.getValue ile gelen bilgi
+- A11. Bekletme: sonra çalıştır: Tick, scheduleScript ile gecikme, sırayla adımlar, while ile beklememe
+- A12. İlk projen: şans kutusu: On bir dersin hepsini birleştiren küçük bir sistem: bekleme, rastgele ödül, sayaç, gecikmeli açılış
+
+---
+
+## İlk adım A1: Paneli aç, ilk scripti çalıştır
+
+Sayfa: calismalar/ilk-adimlar/panel-ve-ilk-calistirma.md
+
+**Süre:** 10 dk · **Gereken:** Mappet kurulu bir dünya, tercihen tek oyunculu bir deneme dünyası · **Sonraki:** A2 (bu dosyada)
+
+#### Script nedir
+
+Script, sunucuya verilen bir iş listesidir: "çalıştıran oyuncuyu bul, ona şu yazıyı gönder". Sen metin olarak yazarsın, Mappet satır satır okuyup uygular. Bu bölümde hiç kod bilmediğin varsayılıyor; her ders bir öncekinin üstüne tek bir yeni şey koyar.
+
+Denemelerini gerçek sunucuda değil, kendi açtığın bir dünyada yap. Orada bozacağın şey yalnızca senin dünyandır.
+
+#### Adımlar
+
+1. Oyunda `=` tuşuna bas. Mappet paneli açılır. Açılmıyorsa tuş ayarlarında Mappet bölümüne bak; başka bir modla çakışıyor olabilir.
+2. Panelin simgelerinden **Scriptler** (Scripts) bölümünü seç.
+3. Listenin üstündeki artı simgesine bas, ad olarak `ilk` yaz ve onayla. Dosya `ilk.js` adıyla oluşur; `.js` kısmını yazmana gerek yok.
+4. Sağda hazır bir iskelet görürsün. Hepsini sil ve şunu yaz:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("Merhaba!");
+}
+```
+
+5. Üçgen biçimindeki **çalıştır** simgesine bas. Panel scripti önce kaydeder, sonra çalıştırır.
+6. Paneli `Esc` ile kapat ve sohbete bak: `Merhaba!` yazmalı.
+
+Yazıyı görüyorsan ilk scriptin çalıştı.
+
+#### Panele girmeden çalıştırma
+
+Aynı işi sohbetten de yapabilirsin; bundan sonraki derslerde en çok bunu kullanacaksın:
+
+```
+/mp script exec @s ilk
+```
+
+`@s` "komutu yazan kişi" demektir, `ilk` scriptin adıdır. Tek oyunculu dünyada komut için hilelerin açık olması, sunucuda yetkili olman gerekir.
+
+#### Olmadıysa
+
+| Gördüğün | Neden | Ne yapmalı |
+| --- | --- | --- |
+| Hiçbir şey olmuyor, hata da yok | Komuttaki ad yanlış: Mappet olmayan script için uyarı vermez. | Listedeki adla komuttaki adı karşılaştır. |
+| `is either missing or has no main function` | Script bulundu ama içinde `main` fonksiyonu yok. | `function main(c)` satırını denetle. |
+| Kırmızı bir hata ve satır numarası | Yazım hatası var. | O satırı örnekle harf harf karşılaştır; A3 (bu dosyada) bunu öğretir. |
+| Hiçbir şey olmuyor | Script başka bir dünyada ya da kaydedilmemiş. | Scripti panelden aç, yeniden çalıştır. |
+| "Bu komutu kullanma yetkin yok" | Yetkili değilsin. | Kendi dünyanda dene ya da yetki iste. |
+
+#### Kendini sına
+
+1. `Merhaba!` yerine kendi cümleni yaz ve yeniden çalıştır.
+2. `ikinci` adında yeni bir script ekle; o da başka bir cümle söylesin. İkisini de sohbetten çalıştır.
+3. Script dosyası bilgisayarında nerede duruyor? Tek oyunculu dünyada script listesine sağ tıkla ve klasörü açan seçeneği kullan. Yer: dünya klasöründe `mappet/scripts/`.
+
+---
+
+## İlk adım A2: Satır satır oku ve değiştir
+
+Sayfa: calismalar/ilk-adimlar/satir-satir-oku.md
+
+**Süre:** 10 dk · **Önceki:** A1 (bu dosyada) · **Sonraki:** A3 (bu dosyada)
+
+#### İlk scriptin ne diyor
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("Merhaba!");
+}
+```
+
+| Parça | Türkçesi |
+| --- | --- |
+| `function main(c)` | "`main` adında bir iş tanımlıyorum. Çalışırken bana `c` diye bir şey verilecek." Mappet scripti çalıştırınca `main` adlı işi arar. |
+| `{` ve `}` | İşin başı ve sonu. Arasındaki her satır bu işe aittir. |
+| `var p =` | "`p` adında bir kutu aç ve içine sağdakini koy." |
+| `c.getSubject()` | "Bu olayı başlatan kim?" Sen çalıştırdıysan cevap sensin. |
+| `p.send("Merhaba!")` | "`p` içindeki oyuncuya bu yazıyı gönder." |
+| `;` | Cümlenin noktası. Her emrin sonuna konur. |
+
+`c` olayın kendisidir: kim başlattı, hangi dünyada oldu, yanında hangi bilgiler geldi. Bütün scriptler ona soru sorarak başlar.
+
+#### Yazılar tırnak içinde durur
+
+Tırnak içindeki her şey yazıdır ve oyuncuya olduğu gibi gider. Tırnak dışındaki her şey emirdir. `p.send(Merhaba)` yazarsan Mappet `Merhaba` adında bir kutu arar, bulamaz ve hata verir.
+
+#### Renk ve birden çok satır
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("§aBu satır yeşil.");
+    p.send("§eBu sarı, §cburası kırmızı.");
+    p.sendActionBar("§bBu yazı envanter çubuğunun üstünde çıkar");
+    p.sendTitle("§6Ekranın ortası");
+}
+```
+
+- `§` işareti ve ardından gelen harf rengi seçer. Türkçe klavyede `§` yoktur; buradan kopyala. Bütün renkler: [renk kodları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+- Emirler yukarıdan aşağı sırayla çalışır.
+- Sohbet, aksiyon çubuğu ve başlık yazının üç ayrı yeridir: [mesaj gönderme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+#### Yorum satırı
+
+`//` işaretinden sonrası Mappet için yoktur; yalnızca okuyan insan içindir. Kendine not bırakmak ya da bir satırı silmeden kapatmak için kullan:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    // p.send("Bu satır çalışmaz, çünkü yorum.");
+    p.send("Yalnızca bu görünür.");   // satır sonuna da yazılabilir
+}
+```
+
+#### Alışkanlıklar
+
+- Süslü parantezin içini dört boşluk içeriden yaz. Kod aynı çalışır ama neyin neyin içinde olduğu görünür.
+- Açtığın her `(`, `{` ve `"` işaretini hemen kapat, sonra arasını doldur.
+- Büyük ve küçük harf ayrıdır: `getsubject` ile `getSubject` aynı şey değildir.
+
+#### Kendini sına
+
+1. Sohbete üç satırlık, üç renkli bir karşılama yaz.
+2. Başlığın altına küçük bir alt başlık koy. İpucu: `p.sendSubtitle("...")` satırı `sendTitle` satırından önce gelmeli.
+3. Bir satırı yorum yaparak kapat, çalıştır, sonra yeniden aç.
+
+---
+
+## İlk adım A3: Bozup düzelt: hata mesajını okuma
+
+Sayfa: calismalar/ilk-adimlar/hatayi-oku.md
+
+**Süre:** 15 dk · **Önceki:** A2 (bu dosyada) · **Sonraki:** A4 (bu dosyada)
+
+Herkes hata yapar; deneyimli olanın farkı mesajı okumasıdır. Bu derste scripti bilerek bozacaksın. Her değişiklikten sonra sohbetten çalıştır (`/mp script exec @s ilk`), mesaja bak, sonra düzelt.
+
+#### Mesaj nasıl okunur
+
+Mesajda üç şey ara:
+
+1. **Script adı**: hata hangi dosyada.
+2. **Satır numarası**: iki nokta ile ayrılmış sayıların ilki. `ilk.js:5:6` beşinci satır, altıncı karakter demektir.
+3. **Açıklama**: İngilizce kısa bir cümle.
+
+Hata her zaman o satırda olmayabilir. Unutulmuş bir parantez, çoğu zaman bir sonraki satırda fark edilir. O satır doğru görünüyorsa bir üstüne bak.
+
+#### Beş deney
+
+Başlangıç kodu her deneyde aynı:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("Merhaba!");
+}
+```
+
+| Ne yap | Mesajda geçen | Anlamı |
+| --- | --- | --- |
+| `p.send` yerine `p.sent` yaz | `is not a function` | Bu adda bir emir yok. Yazım hatası. |
+| `p.send` yerine `k.send` yaz | `"k" is not defined` | `k` adında bir kutu açılmamış. |
+| Son `}` işaretini sil | `Expected } but found eof` | Dosya bitti (`eof`: dosya sonu) ama açılan parantez kapanmadı. |
+| Kapanan tırnağı sil | `Missing close quote` | Yazının bittiği yer belli değil. |
+| `main` yerine `mian` yaz | `has no main function` ve `No such function main` | Mappet çalıştıracağı işi bulamadı. |
+
+Cümleler Mappet sürümüne göre biraz değişebilir; ayırt edici kelimeler aynıdır. Daha uzun liste: [hata mesajları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt), örnek kodla birlikte: [hatalı satır, doğru satır](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt).
+
+#### İki tür hata
+
+- **Yazım hatası** (`Expected ...`, `Missing ...`): dosya hiç okunamaz, hiçbir satır çalışmaz.
+- **Çalışma hatası** (`is not defined`, `is not a function`): önceki satırlar çalışır, o satırda durur. Üç mesajdan ikisi geldiyse hata üçüncüdedir.
+
+Bir üçüncüsü daha vardır ve en zorudur: hata mesajı yoktur ama sonuç yanlıştır. Onun ilacı ara ara yazdırmaktır:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("1: başladı");
+
+    var can = p.getHp();
+
+    p.send("2: can = " + can);
+}
+```
+
+`1` çıkıp `2` çıkmıyorsa sorun ikisinin arasındadır. İş bitince bu satırları sil.
+
+#### Kendini sına
+
+1. İki hatayı birden yap (`p.sent` ve eksik `}`). Hangisi önce söyleniyor? Neden?
+2. Şu satırda ne eksik: `p.send("Merhaba);`
+3. Mesajın satır numarası 6 diyor ama altıncı satır yalnızca `}`. Nereye bakarsın?
+
+Cevaplar: 1) Eksik `}` söylenir, çünkü dosya okunamadan hiçbir satır çalışmaz. 2) Kapanan tırnak. 3) Bir üst satıra: büyük olasılıkla orada bir parantez ya da tırnak açık kalmıştır.
+
+---
+
+## İlk adım A4: Değişkenler: sayı, yazı ve birleştirme
+
+Sayfa: calismalar/ilk-adimlar/degiskenler.md
+
+**Süre:** 15 dk · **Önceki:** A3 (bu dosyada) · **Sonraki:** A5 (bu dosyada)
+
+#### Kutu fikri
+
+Değişken, üstünde ad yazan bir kutudur. `var` ile açılır, `=` ile doldurulur, adı yazılınca içindeki okunur.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ad = p.getName();        // yazı
+    var altin = 25;              // sayı
+    var vergi = 5;
+
+    altin = altin - vergi;       // kutunun içini değiştir (var yeniden yazılmaz)
+
+    p.send("Oyuncu: " + ad);
+    p.send("Kalan altın: " + altin);
+}
+```
+
+`=` matematikteki eşittir değildir; "sağdakini hesapla, soldaki kutuya koy" demektir. Bu yüzden `altin = altin - vergi` anlamlıdır.
+
+Ad kuralları: harfle başlar, boşluk içermez, Türkçe harf kullanmamak en güvenlisidir. Ne tuttuğunu söyleyen adlar seç: `x` yerine `kalanSure`.
+
+#### Sayı ve yazı aynı şey değildir
+
+`5` sayıdır, `"5"` yazıdır. `+` işareti ikisinde farklı çalışır:
+
+| Yazılan | Sonuç | Neden |
+| --- | --- | --- |
+| `2 + 3` | `5` | İki sayı toplanır. |
+| `"2" + "3"` | `"23"` | İki yazı uç uca eklenir. |
+| `"Toplam: " + 2 + 3` | `"Toplam: 23"` | Soldan başlanır; yazıya eklenen her şey yazı olur. |
+| `"Toplam: " + (2 + 3)` | `"Toplam: 5"` | Parantez önce toplatır. |
+
+Yazı olarak gelen sayıyı sayıya çevirmek için `Number("5")` kullanılır.
+
+#### Hesap
+
+`+`, `-`, `*` (çarpma), `/` (bölme) ve `%` (bölmeden kalan) vardır. Bölme ondalıklı sonuç verebilir; oyuncuya göstermeden önce yuvarla:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var can = p.getHp();
+    var enCok = p.getMaxHp();
+    var yuzde = Math.floor(can / enCok * 100);
+
+    p.send("§cCanın: §f" + Math.floor(can) + " / " + Math.floor(enCok));
+    p.send("§7Yüzde " + yuzde + ", yani " + (can / 2).toFixed(1) + " kalp");
+}
+```
+
+- `Math.floor(3.9)` aşağı yuvarlar: 3. `Math.ceil` yukarı, `Math.round` en yakına yuvarlar.
+- `toFixed(1)` sayıyı virgülden sonra tek basamakla yazıya çevirir.
+- Minecraft'ta bir kalp iki candır; bu yüzden ikiye bölünüyor.
+
+#### Bir kez yaz, çok kez kullan
+
+Değiştirmek isteyeceğin sayıları dosyanın en üstüne, büyük harfli adlarla koy. Scriptin ayarları tek yerde durur:
+
+```javascript
+var FIYAT = 12;
+var ADET = 3;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("§e" + ADET + " tane alırsan §6" + (FIYAT * ADET) + " altın §eöder.");
+}
+```
+
+En üste yalnızca hiç değişmeyen değerleri koy. Oyuncuya ait bilgi oraya yazılırsa bütün oyuncular aynı kutuyu paylaşır; doğrusu A9 (bu dosyada)'da.
+
+#### Kendini sına
+
+1. Tam canla canın farkını "Eksik can: 6" diye yaz.
+2. `var saniye = 200;` için "3 dakika 20 saniye" yazdır. İpucu: `Math.floor(saniye / 60)` ve `saniye % 60`.
+3. Şu satır ne yazar, neden: `p.send("Yaş: " + 10 + 5);`
+
+---
+
+## İlk adım A5: Nokta ne demek: nesneler ve API sayfası okuma
+
+Sayfa: calismalar/ilk-adimlar/nokta-ve-api.md
+
+**Süre:** 20 dk · **Önceki:** A4 (bu dosyada) · **Sonraki:** A6 (bu dosyada)
+
+#### Nokta "onun" demektir
+
+`p.getName()` "`p`'nin adını ver" diye okunur. Noktanın solunda bir **nesne**, sağında o nesnenin yapabildiği bir iş, yani **yöntem** vardır. Parantez "şimdi yap" demektir ve içine yöntemin istediği bilgiler yazılır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();        // oyuncu nesnesi
+    var pos = p.getPosition();     // konum nesnesi: x, y, z
+    var dunya = c.getWorld();      // dünya nesnesi
+
+    p.send("§7Yerin: §f" + Math.floor(pos.x) + ", " + Math.floor(pos.y) + ", " + Math.floor(pos.z));
+    p.send("§7Yağmur var mı: §f" + dunya.isRaining());
+
+    p.setHp(p.getMaxHp());         // canı doldur
+    dunya.playSound("minecraft:entity.player.levelup", pos.x, pos.y, pos.z);
+}
+```
+
+İki tür yöntem var:
+
+- **Soranlar** bir cevap verir: `getName()`, `getHp()`, `isRaining()`. Cevabı ya bir kutuya koyarsın ya hemen kullanırsın.
+- **Yapanlar** bir şeyi değiştirir: `setHp(20)`, `send("...")`.
+
+Adın başı ipucudur: `get` ver, `set` ayarla, `is` ve `has` evet ya da hayır.
+
+`pos.x` parantezsizdir, çünkü o bir iş değil, konumun içinde duran bir değerdir.
+
+#### Hangi nesne neyi bilir
+
+| Nesne | Nasıl alınır | Neyi bilir |
+| --- | --- | --- |
+| Olay | `c` | Kim, nerede, hangi değerlerle. [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt) |
+| Oyuncu | `c.getSubject()` | Ad, can, eşya, menü, mesaj. [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) ve [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) |
+| Dünya | `c.getWorld()` | Blok, ses, parçacık, hava, varlıklar. [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt) |
+| Sunucu | `c.getServer()` | Bütün oyuncular, ortak kayıt. [IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt) |
+| Fabrika | `mappet` (hazır durur) | Eşya, blok türü, iksir, menü üretir. [IScriptFactory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt) |
+
+#### API sayfası nasıl okunur
+
+API sayfalarında her yöntem bir **imza** ile yazılır:
+
+```
+void setPosition(double x, double y, double z)
+```
+
+| Parça | Anlamı |
+| --- | --- |
+| `void` | Cevap vermez, yalnızca yapar. |
+| `setPosition` | Adı. Aynen, büyük küçük harfiyle yazılır. |
+| `double x, double y, double z` | Üç bilgi ister, bu sırayla. |
+
+Cevap ve bilgi türleri:
+
+| İmzada | Sende |
+| --- | --- |
+| `int` | Tam sayı: `3` |
+| `double`, `float` | Ondalıklı sayı: `3.5` |
+| `String` | Tırnaklı yazı: `"minecraft:stone"` |
+| `boolean` | `true` ya da `false` |
+| `List<...>` | Sıralı liste; A8 (bu dosyada)'de |
+| `IScriptItemStack` gibi bir ad | Başka bir nesne; onun da kendi sayfası var |
+
+Yani `boolean isSneaking()` satırını görünce `if (p.isSneaking())` yazabileceğini anlarsın. Türleri (`double`, `String`) kendi koduna yazmazsın; onlar yalnızca açıklamadır.
+
+#### Kendini sına
+
+1. [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) listesinden oyuncunun suda olup olmadığını söyleyen yöntemi bul ve sonucunu yazdır.
+2. `void addXp(int points)` imzasına bakarak oyuncuya 10 deneyim puanı ver.
+3. Oyuncuyu bulunduğu yerin 5 blok üstüne taşı: `setPosition` içine `pos.x`, `pos.y + 5`, `pos.z`.
+4. `IScriptItemStack getMainItem()` ne verir? `p.getMainItem().getCount()` ne yazar? Elinde bir yığın taşla dene.
+
+---
+
+## İlk adım A6: Karar verme: if ve else
+
+Sayfa: calismalar/ilk-adimlar/karar-verme.md
+
+**Süre:** 20 dk · **Önceki:** A5 (bu dosyada) · **Sonraki:** A7 (bu dosyada)
+
+#### Eğer, değilse
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (p.getHp() < 10)
+    {
+        p.send("§cCanın az, bir şeyler ye.");
+    }
+    else
+    {
+        p.send("§aSağlığın yerinde.");
+    }
+}
+```
+
+`if` parantezindeki soru doğruysa ilk süslü parantezin içi, değilse `else` kısmı çalışır. `else` zorunlu değildir. Üçüncü bir durum için araya `else if (...)` eklenir; ilk doğru olan çalışır, kalanlar atlanır.
+
+#### Soru işaretleri
+
+| Yazım | Soru |
+| --- | --- |
+| `a === b` | Eşit mi? |
+| `a !== b` | Farklı mı? |
+| `a < b`, `a > b` | Küçük mü, büyük mü? |
+| `a <= b`, `a >= b` | Küçük ya da eşit mi, büyük ya da eşit mi? |
+| `soru1 && soru2` | İkisi de doğru mu? (ve) |
+| `soru1 \|\| soru2` | En az biri doğru mu? (veya) |
+| `!soru` | Tersi (değil) |
+
+Tek `=` soru sormaz, kutuya değer koyar. `if (a = 5)` yazmak en sık yapılan hatalardandır; hata vermez ama her zaman doğru çıkar ([hata avı H14](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+Yazı karşılaştırırken önce `String(...)` içinden geçir: `if (String(p.getName()) === "Ali")`.
+
+#### Kapıda duran koruma
+
+Bir script oyuncu olmadan da çalıştırılabilir: komut bloğundan, bir NPC'den, konsoldan. O zaman `p.send` hata verir. Bu yüzden wiki'deki hemen her script şöyle başlar:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;     // oyuncu yoksa ya da oyuncu değilse hemen çık
+
+    p.send("Buraya yalnızca oyuncular gelir.");
+}
+```
+
+`return` "bu işi burada bitir" demektir. `!p` "p boş mu" diye sorar; boşsa ikinci soruya hiç geçilmez.
+
+Bu satırı bundan sonraki bütün scriptlerine yaz.
+
+#### Kapıları sıraya dizmek
+
+Koşulları iç içe gömmek yerine, olmayacak durumları tek tek kapıda çevir. Asıl iş en altta, girintisiz kalır:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (p.getHp() >= p.getMaxHp())
+    {
+        p.send("§7Canın zaten tam.");
+        return;
+    }
+
+    if (p.getXpLevel() < 1)
+    {
+        p.send("§cŞifa 1 seviye ister, senin hiç seviyen yok.");
+        return;
+    }
+
+    p.setXp(p.getXpLevel() - 1, 0);
+    p.setHp(p.getMaxHp());
+    p.send("§aBir seviye karşılığında iyileştin.");
+}
+```
+
+Sıraya dikkat: önce bütün denetimler, sonra ödeme, en son ödül. Ödemeyi yukarı alsaydık canı tam olan oyuncu da seviyesini kaybederdi.
+
+#### Kendini sına
+
+1. Oyuncu eğiliyorsa (`p.isSneaking()`) "Gizli moddasın", koşuyorsa (`p.isSprinting()`) "Yavaş ol!", ikisi de değilse "Normal" yazsın.
+2. Oyuncunun yüksekliği (`p.getPosition().y`) 60'tan azsa "Yer altındasın", 120'den fazlaysa "Çok yüksektesin" desin.
+3. Şifa scriptine bir koşul daha ekle: oyuncu suyun içindeyse çalışmasın.
+
+---
+
+## İlk adım A7: Kendi fonksiyonunu yaz
+
+Sayfa: calismalar/ilk-adimlar/kendi-fonksiyonun.md
+
+**Süre:** 20 dk · **Önceki:** A6 (bu dosyada) · **Sonraki:** A8 (bu dosyada)
+
+#### Neden
+
+Aynı üç satırı dört yerde yazdığını düşün. Birini değiştirince dördünü birden değiştirmen gerekir ve biri unutulur. Fonksiyon, bir işe ad takmaktır: bir kez yazarsın, adıyla çağırırsın.
+
+```javascript
+function basari(p, yazi)
+{
+    p.sendActionBar("§a" + yazi);
+    p.playStaticSound("minecraft:entity.experience_orb.pickup", 1.0, 1.0);
+}
+
+function hata(p, yazi)
+{
+    p.sendActionBar("§c" + yazi);
+    p.playStaticSound("minecraft:entity.villager.no", 1.0, 1.0);
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (p.getHunger() >= 20) { hata(p, "Karnın zaten tok."); return; }
+
+    p.setHunger(20);
+    basari(p, "Afiyet olsun!");
+}
+```
+
+- `basari` ve `hata` kendiliğinden çalışmaz; `main` çağırınca çalışır.
+- Parantezdeki `p, yazi` fonksiyonun istediği bilgilerdir (argüman). Çağırırken aynı sırayla verilir.
+- Fonksiyonların dosyadaki sırası önemli değildir.
+
+#### Cevap veren fonksiyon
+
+`return` ardından bir değer yazarsan fonksiyon o değeri geri verir. Çağrının kendisi o değerin yerine geçer:
+
+```javascript
+function kalp(can)
+{
+    return Math.ceil(can / 2);
+}
+
+function durum(p)
+{
+    var k = kalp(p.getHp());
+
+    if (k <= 3) return "§ctehlikede";
+    if (k <= 7) return "§eyaralı";
+
+    return "§asağlam";
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.send("§7" + kalp(p.getHp()) + " kalbin var, durumun: " + durum(p));
+}
+```
+
+`return` satırından sonrası çalışmaz. Bu yüzden `durum` içinde `else` yazmaya gerek yok.
+
+#### Kutular dışarı sızmaz
+
+Bir fonksiyonun içinde `var` ile açılan kutu yalnızca o fonksiyonda yaşar. `durum` içindeki `k`, `main` içinde yoktur. Değeri taşımanın yolu argüman vermek ve `return` ile geri almaktır.
+
+#### Bir dosyada birden çok giriş
+
+Mappet varsayılan olarak `main` fonksiyonunu çağırır ama başkasını da çağırabilir. Komutun sonuna adını yaz:
+
+```
+/mp script exec @s ilk doyur
+```
+
+Böylece birbirine yakın işler tek dosyada durabilir. Dışarıdan çağrılacak fonksiyona Mappet yalnızca `c` verir; başka argüman bekleyen bir fonksiyonu böyle çağıramazsın.
+
+#### Kendini sına
+
+1. `bilgi(p, etiket, deger)` fonksiyonu yaz: `§7Can: §f20` biçiminde satır göndersin. Can, açlık ve seviye için üç kez çağır.
+2. `buyuk(a, b)` iki sayıdan büyük olanı geri versin.
+3. Şu fonksiyon neden hiçbir şey yazmıyor? `function topla(a, b) { a + b; }`
+
+Cevap 3: Toplam hesaplanıyor ama geri verilmiyor. `return a + b;` olmalı.
+
+---
+
+## İlk adım A8: Tekrar: for döngüsü ve diziler
+
+Sayfa: calismalar/ilk-adimlar/tekrar-ve-diziler.md
+
+**Süre:** 25 dk · **Önceki:** A7 (bu dosyada) · **Sonraki:** A9 (bu dosyada)
+
+#### Sayarak tekrar
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    for (var i = 1; i <= 5; i++)
+    {
+        p.send("§7Satır " + i);
+    }
+}
+```
+
+Parantezin üç bölümü: `var i = 1` nereden başla, `i <= 5` ne sürece devam et, `i++` her turda bir artır. İçerisi beş kez çalışır, `i` sırayla 1, 2, 3, 4, 5 olur.
+
+Beş tur aynı anda, gözle görülmeyecek kadar kısa sürede biter. `for` beklemek için değildir; bekletme A11 (bu dosyada)'de.
+
+#### Dizi: sıralı kutular
+
+Dizi, birden çok değeri sırayla tutan tek kutudur. Köşeli parantezle yazılır ve saymaya **sıfırdan** başlanır:
+
+```javascript
+var ODULLER = ["minecraft:apple", "minecraft:bread", "minecraft:cookie", "minecraft:diamond"];
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.send("§7Kaç ödül var: §f" + ODULLER.length);     // 4
+    p.send("§7İlk ödül: §f" + ODULLER[0]);             // elma
+    p.send("§7Son ödül: §f" + ODULLER[ODULLER.length - 1]);
+
+    for (var i = 0; i < ODULLER.length; i++)
+    {
+        p.send("§8" + (i + 1) + ". §f" + ODULLER[i]);
+    }
+
+    var sira = Math.floor(Math.random() * ODULLER.length);
+
+    p.giveItem(mappet.createItem(ODULLER[sira], 1));
+    p.send("§aŞansına çıkan: §f" + ODULLER[sira]);
+}
+```
+
+- Dört elemanlı dizide sıralar 0, 1, 2, 3'tür. `ODULLER[4]` boştur (`undefined`).
+- `Math.random()` 0 ile 1 arasında bir sayı verir. Uzunlukla çarpıp aşağı yuvarlayınca geçerli bir sıra çıkar. Dizi uzarsa kod değişmez.
+- Diziye eleman eklemek: `dizi.push(deger)`. İçinde var mı: `dizi.indexOf(deger) !== -1`.
+
+#### Bütün oyuncuları gezmek
+
+`c.getServer().getAllPlayers()` çevrimiçi oyuncuların listesini verir. Bu bir JavaScript dizisi değil, Java listesidir; uzunluğu `size()`, elemanı `get(i)` ile alınır:
+
+```javascript
+function main(c)
+{
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var o = liste.get(i);
+
+        o.send("§6[Duyuru] §fEtkinlik başlıyor!");
+        o.playStaticSound("minecraft:block.note.pling", 1.0, 1.0);
+    }
+}
+```
+
+Kural basit: köşeli parantezle kendin yazdıysan `length` ve `[i]`, Mappet'ten geldiyse `size()` ve `get(i)`.
+
+#### Atla ve bitir
+
+Döngü içinde `continue;` "bu turu geç", `break;` "döngüyü bitir" demektir. Çoğu zaman istenmeyenleri elemek için kullanılır: `if (o.getHp() >= o.getMaxHp()) continue;`
+
+#### Kendini sına
+
+1. 10'dan 1'e geriye say: başlangıç 10, koşul `i >= 1`, her turda `i--`.
+2. Canı yarının altında olan her oyuncunun canını doldur ve kaç kişiyi iyileştirdiğini söyle.
+3. `i <= ODULLER.length` yazarsan ne olur? Dene ve son satıra bak.
+4. Ödüllere adet ekle; her eleman yazı yerine küçük bir tablo olsun: `[{ id: "minecraft:apple", adet: 3 }, { id: "minecraft:diamond", adet: 1 }]`. Elemana `ODULLER[i].id` ve `ODULLER[i].adet` diye ulaşılır.
+
+---
+
+## İlk adım A9: Hatırlama: state
+
+Sayfa: calismalar/ilk-adimlar/hatirlama.md
+
+**Süre:** 20 dk · **Önceki:** A8 (bu dosyada) · **Sonraki:** A10 (bu dosyada)
+
+#### Kutular unutur
+
+`var` kutuları script bitince ya da sunucu kapanınca boşalır. "Bu oyuncu ödülünü aldı mı, kaç puanı var" gibi bilgiler için kalıcı bir defter gerekir. Mappet'te o defterin adı **state**'tir. Her oyuncunun ayrı bir defteri, bir de sunucunun ortak defteri vardır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var defter = p.getStates();
+    var puan = defter.getNumber("ders_puan");      // hiç yazılmadıysa 0
+
+    puan = puan + 10;
+    defter.setNumber("ders_puan", puan);
+
+    p.send("§aPuanın: §f" + Math.floor(puan));
+}
+```
+
+Birkaç kez çalıştır: puan artar. Oyundan çık, gir, yeniden çalıştır: kaldığı yerden devam eder.
+
+#### Dört temel çağrı
+
+| Çağrı | İş |
+| --- | --- |
+| `defter.setNumber("ad", 5)`, `defter.getNumber("ad")` | Sayı yazar, okur. |
+| `defter.setString("ad", "yazı")`, `defter.getString("ad")` | Yazı yazar, okur. |
+| `defter.has("ad")` | Bu adla bir kayıt var mı? |
+| `defter.reset("ad")` | Kaydı siler. |
+
+Sayı okurken ondalıklı gelir (`10.0`); göstermeden önce `Math.floor` kullan. Tamamı: [state kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Bir kez olsun
+
+"Yalnızca ilk seferde" demek için deftere işaret koy ve bir dahaki sefere işarete bak:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var defter = p.getStates();
+
+    if (defter.has("ders_hediye"))
+    {
+        p.send("§7Hediyeni daha önce almıştın.");
+        return;
+    }
+
+    defter.setNumber("ders_hediye", 1);                 // önce işaretle
+    p.giveItem(mappet.createItem("minecraft:cake", 1));  // sonra ver
+    p.send("§dHoş geldin hediyen!");
+}
+```
+
+Önce işaretlemek bir alışkanlıktır: ikinci satırda bir şey ters giderse oyuncu hediyeyi defalarca alamaz.
+
+#### Ortak defter
+
+```javascript
+function main(c)
+{
+    var toplam = c.getServer().getStates().add("ders_toplam", 1);
+
+    c.send("§6Bu düğmeye sunucuda toplam " + Math.floor(toplam) + " kez basıldı.");
+}
+```
+
+`add` hem artırır hem yeni değeri geri verir. `c.send` çevrimiçi herkese yazar.
+
+#### Anahtar adları
+
+Bütün scriptler aynı defteri kullanır. `puan` adını iki script birden kullanırsa birbirinin kaydını bozar. Adın başına scriptin adını koy: `market_puan`, `parkur_puan`.
+
+#### Defterin içine bakmak
+
+Script "kaydetmedi" sandığında önce buraya bak:
+
+```
+/mp state print @s
+/mp state clear @s ders_hediye
+```
+
+İlki kendi kayıtlarını listeler, ikincisi hediye işaretini siler; böylece scripti ilk kez kullanan biri gibi yeniden deneyebilirsin.
+
+#### Kendini sına
+
+1. Puan 50'yi geçince bir kerelik "50 puan ödülü" ver. İki kayıt gerekir: puan ve ödül işareti.
+2. Oyuncunun en sevdiği rengi `setString` ile sakla, sonraki çalıştırmada o renkle selamla.
+3. `sifirla` adında ikinci bir fonksiyon yaz; puanı ve işareti silsin.
+
+---
+
+## İlk adım A10: Eşyaya ve olaya bağlama
+
+Sayfa: calismalar/ilk-adimlar/esyaya-ve-olaya-baglama.md
+
+**Süre:** 20 dk · **Önceki:** A9 (bu dosyada) · **Sonraki:** A11 (bu dosyada)
+
+Şimdiye kadar scripti sen çalıştırdın. Oyuncuların komut yazması gerekmez; script bir **tetikleyiciye** bağlanır ve o şey olunca kendiliğinden çalışır.
+
+#### Eşyaya bağla
+
+1. Eline bir çubuk al.
+2. Tuş ayarlarında Mappet bölümündeki **scriptli eşya düzenleyicisi** tuşuna bas.
+3. Sağ tık tetikleyicilerinden `InteractWithAir` (havaya tıklama) içine bir **script** bloğu ekle.
+4. Script adı olarak `ilk` yaz ya da listeden seç. Fonksiyon alanını boş bırak; `main` çalışır.
+5. Aynısını `InteractWithBlock` ve `InteractWithEntity` için de yap. Yalnızca ilkini doldurursan eşya yere bakarken çalışmaz ([hata avı H12](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+Kapat ve sağ tıkla. Ayrıntı: [scripti eşyaya bağlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+#### Sunucu olayına bağla
+
+Oyuncu girince, sohbete yazınca, blok kırınca çalışan tetikleyiciler panelin **Sunucu ayarları** (Server settings) bölümündedir. Listeden olayı seç, script bloğu ekle, script adını yaz.
+
+`player_login` tetikleyicisine bağlanacak bir karşılama:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    c.send("§e" + p.getName() + " §7sunucuya katıldı.");
+    p.sendTitle("§6Hoş geldin!");
+}
+```
+
+Kod, elle çalıştırdığından farklı değil. Yalnızca `c.getSubject()` artık "komutu yazan" değil, "sunucuya giren" kişidir.
+
+#### Olayın getirdiği bilgi
+
+Bazı tetikleyiciler yanında bilgi getirir. Sohbet tetikleyicisi yazılan mesajı, blok kırma tetikleyicisi bloğun adını ve yerini verir. Bunlar `c.getValue("ad")` ile okunur.
+
+`player_chat` tetikleyicisine bağla:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var mesaj = String(c.getValue("message") || "").trim().toLowerCase();
+
+    if (mesaj !== "!saat") return;            // bizi ilgilendirmeyen mesaj: dokunma
+
+    c.cancel();                               // komutu sohbette gösterme
+
+    var saat = Math.floor((c.getWorld().getTime() / 1000 + 6) % 24);
+
+    p.send("§7Oyunda saat yaklaşık §f" + saat + ":00");
+}
+```
+
+- `String(... || "")` bilgi gelmezse boş yazı kullanır. Scripti elle çalıştırınca `message` gelmez; bu sayede hata çıkmaz.
+- `c.cancel()` olayı iptal eder: sohbette mesaj görünmez, blok kırmada blok kırılmaz. Yalnızca "bu benim işim" dedikten sonra çağır.
+
+Hangi tetikleyici ne getirir: [tetikleyiciler kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Kim kimdir
+
+| Tetikleyici | `c.getSubject()` | `c.getObject()` |
+| --- | --- | --- |
+| Eşyaya sağ tık | Eşyayı kullanan | Varsa tıklanan varlık |
+| `player_login`, `player_chat` | Giren, yazan oyuncu | Yok |
+| `entity_damaged` | **Hasar alan** | Vuran (varsa) |
+| Scriptli eşyayla vuruş | **Vurulan** | Vuran |
+
+Son iki satır herkesi en az bir kez şaşırtır. "Vuranı iyileştir" yazacaksan `c.getObject()` gerekir.
+
+#### Kendini sına
+
+1. A8 (bu dosyada)'deki rastgele ödül scriptini bir eşyaya bağla.
+2. Sohbete `!can` yazana canını söyleyen komutu ekle.
+3. `block_break` tetikleyicisinde `c.getValue("block")` değerini yazdır ve birkaç farklı blok kır.
+
+---
+
+## İlk adım A11: Bekletme: sonra çalıştır
+
+Sayfa: calismalar/ilk-adimlar/bekletme.md
+
+**Süre:** 20 dk · **Önceki:** A10 (bu dosyada) · **Sonraki:** A12 (bu dosyada)
+
+#### Sunucu beklemez
+
+Sunucu saniyede 20 kez "tur" atar; her tura **tick** denir. Bir tur içinde bütün scriptler, bütün yaratıklar ve bütün oyuncular işlenir. Script "3 saniye bekle" diye oyalanırsa o turda sıra kimseye gelmez ve oyun herkes için donar.
+
+Bu yüzden bekletmek yerine ileriye not bırakılır: "60 tick sonra şunu yap". Script hemen biter, sunucu zamanı gelince işi çağırır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var ad = String(p.getName());
+
+    p.send("§7Üç saniye sonra bir şey olacak...");
+
+    c.scheduleScript(60, function (c2)
+    {
+        var o = c2.getServer().getPlayer(ad);
+
+        if (!o) return;                       // bu arada çıkmış olabilir
+
+        o.send("§dBÖÖ!");
+        o.playStaticSound("minecraft:entity.ghast.scream", 1.0, 1.0);
+    });
+
+    p.send("§8(bu satır beklemeden yazılır)");
+}
+```
+
+- İlk sayı tick'tir: 20 tick bir saniye, 60 tick üç saniye.
+- `function (c2) { ... }` adı olmayan bir fonksiyondur; "zamanı gelince bunu yap" diye verilir. O zaman yeni bir olay nesnesi gelir, adını `c2` koyduk.
+- `ad` dışarıda tanımlandığı halde içeriden görünür.
+- Oyuncuyu adıyla yeniden buluyoruz, çünkü üç saniyede çıkmış ya da çıkıp girmiş olabilir.
+
+#### Sırayla adımlar
+
+Zamanlamaları alt alta yazarsan hepsi **şimdiden** saymaya başlar. İkincisi birinciyi beklemez; süreyi sen büyütürsün:
+
+```javascript
+function soyle(c, ad, tick, yazi)
+{
+    c.scheduleScript(tick, function (c2)
+    {
+        var o = c2.getServer().getPlayer(ad);
+
+        if (o) o.send(yazi);
+    });
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var ad = String(p.getName());
+
+    soyle(c, ad, 0,  "§eYaşlı Adam: §fDemek buraya kadar geldin.");
+    soyle(c, ad, 40, "§eYaşlı Adam: §fÖnündeki kapıdan kimse dönmedi.");
+    soyle(c, ad, 90, "§eYaşlı Adam: §fYine de girecek misin?");
+}
+```
+
+`soyle` fonksiyonu tekrarı kaldırıyor. Bunu yapmayıp üç kez aynı bloğu yazsaydık değişiklik yapmak üç kat iş olurdu.
+
+#### Yapma
+
+```javascript
+// SUNUCUYU DONDURUR
+var bitis = Date.now() + 3000;
+while (Date.now() < bitis) { }
+```
+
+Bu üç saniye boyunca kimse hareket edemez ([hata avı H3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Kendini sına
+
+1. Oyuncuyu 2 saniye sonra 10 blok yukarı taşı. Yere çakılınca hasar almasın istiyorsan `setFallDistance(0)` çağrısını ne zaman yapmalısın? Taşırken yaparsan düşüş ondan sonra sürer.
+2. Diyaloğa dördüncü bir satır ekle ve onunla birlikte ses çal.
+3. Diyalog satırlarını diziye koy: `[[0, "..."], [40, "..."]]` ve `for` ile zamanla. Fonksiyon kullanmadan, doğrudan döngünün içinde `scheduleScript` yazarsan neden hep son satır çıkar? Cevap: [hata avı H18](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+---
+
+## İlk adım A12: İlk projen: şans kutusu
+
+Sayfa: calismalar/ilk-adimlar/sans-kutusu.md
+
+**Süre:** 40 dk · **Önceki:** A11 (bu dosyada) · **Sonraki:** [başlangıç çalışmaları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Ne yapıyoruz
+
+Elindeki eşyaya sağ tıklayınca kutu "açılıyor": iki kez tık sesi, sonra rastgele bir ödül. Dakikada bir açılabiliyor ve kaç kutu açtığını sayıyor. Kodun her parçası önceki derslerden birinde geçti.
+
+Önce kendin dene. Takılırsan ilgili parçaya bak, hepsini birden kopyalama.
+
+#### Parça 1: ayarlar ve ödül tablosu
+
+```javascript
+var BEKLEME = 60;                                  // saniye
+
+var ODULLER = [
+    { id: "minecraft:bread",      adet: 5, ad: "Ekmek" },
+    { id: "minecraft:iron_ingot", adet: 3, ad: "Demir külçe" },
+    { id: "minecraft:gold_ingot", adet: 2, ad: "Altın külçe" },
+    { id: "minecraft:diamond",    adet: 1, ad: "Elmas" }
+];
+```
+
+Her ödül bir nesnedir: süslü parantez içinde `ad: değer` çiftleri. `ODULLER[0].adet` ilk ödülün adedini verir (A8 (bu dosyada)).
+
+#### Parça 2: yardımcılar
+
+```javascript
+function rastgeleOdul()
+{
+    return ODULLER[Math.floor(Math.random() * ODULLER.length)];
+}
+
+function tik(p)
+{
+    p.playStaticSound("minecraft:ui.button.click", 0.7, 1.0);
+}
+```
+
+Küçük fonksiyonlar `main` içini okunur tutar (A7 (bu dosyada)).
+
+#### Parça 3: ana iş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var defter = p.getStates();
+    var gecen = (Date.now() - defter.getNumber("kutu_son")) / 1000;
+
+    if (gecen < BEKLEME)
+    {
+        p.sendActionBar("§cYeni kutuya " + Math.ceil(BEKLEME - gecen) + " saniye var.");
+        return;
+    }
+
+    defter.setNumber("kutu_son", Date.now());
+
+    var ad = String(p.getName());
+
+    p.sendActionBar("§7Kutu açılıyor...");
+    tik(p);
+
+    c.scheduleScript(15, function (c2)
+    {
+        var o = c2.getServer().getPlayer(ad);
+
+        if (o) tik(o);
+    });
+
+    c.scheduleScript(30, function (c2)
+    {
+        ac(c2, ad);
+    });
+}
+```
+
+`Date.now()` şu anı milisaniye olarak verir. Son açılış anını deftere yazıp farkına bakıyoruz (A9 (bu dosyada)). Kayıt yokken `getNumber` 0 verir, fark dev gibi çıkar ve ilk kutu hemen açılır.
+
+#### Parça 4: ödülü ver
+
+```javascript
+function ac(c, ad)
+{
+    var p = c.getServer().getPlayer(ad);
+
+    if (!p) return;
+
+    var odul = rastgeleOdul();
+    var kacinci = Math.floor(p.getStates().add("kutu_sayi", 1));
+
+    p.giveItem(mappet.createItem(odul.id, odul.adet));
+    p.sendTitle("§6" + odul.ad);
+    p.playStaticSound("minecraft:entity.player.levelup", 0.8, 1.2);
+    p.send("§7Bu " + kacinci + ". kutun: §f" + odul.adet + " x " + odul.ad);
+}
+```
+
+Dört parçayı alt alta tek dosyaya koy, `kutu` adıyla kaydet, `/mp script exec @s kutu` ile dene, sonra bir eşyaya bağla (A10 (bu dosyada)).
+
+#### Denetim listesi
+
+- İlk çalıştırmada kutu açılıyor ve ödül geliyor.
+- Hemen yeniden çalıştırınca kalan süre yazıyor, ödül gelmiyor.
+- Bir dakika sonra yeniden açılıyor ve sayaç 2 oluyor.
+- Komut bloğundan çalıştırınca hata çıkmıyor.
+
+Beklemeden denemek için: `/mp state clear @s kutu_son`.
+
+#### Büyüt
+
+1. Elmas daha seyrek çıksın: ekmeği tabloya üç kez yazmak en basit yoldur. Düzgün yolu: [çalışma O11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt).
+2. Elmas çıkınca bütün sunucuya duyur.
+3. Her 10. kutuda garanti elmas ver. `kacinci % 10 === 0` ne demek?
+4. Kutuyu bir seviye karşılığı aç (A6 (bu dosyada)'daki ödeme sırasını hatırla).
+
+#### Buradan nereye
+
+- [Başlangıç çalışmaları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt): B1'den B14'e. İlk üçü sana kolay gelecek; yine de çözüme bakmadan yaz.
+- [Temeller rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): burada kısaca geçilen her şeyin ayrıntısı.
+- [Hata avı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt): on dakikalık bulmacalar.
+- Yazarken açık tut: [JavaScript temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) ve [en çok kullanılan çağrılar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).

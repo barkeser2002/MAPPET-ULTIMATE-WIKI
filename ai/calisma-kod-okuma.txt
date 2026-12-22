@@ -1,10 +1,10 @@
 # Mappet çalışmaları: Kod okuma
 
-> MAPPET ULTIMATE WIKI içindeki "Kod okuma" çalışmalarının hepsi tek dosyada (5 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Kod okuma" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Wiki'deki gerçek scriptler üzerinde yönlendirilmiş okuma. Her sayfa bir scripti seçer, okurken cevaplanacak sorular sorar ve cevaplarını verir. Amaç yeni bir şey yazmak değil, başkasının yazdığı kodda neyin neden öyle olduğunu görmek ve eksiğini bulmaktır.
 
-Çalışma biçimi: scriptin sayfasını ayrı bir sekmede aç, soruları oku, kodu baştan sona bir kez oku, sonra soruları tek tek cevapla. Cevaplara bakmadan önce kendi cevabını bir yere yaz.
+Çalışma biçimi: scriptin sayfasını ayrı bir sekmede aç, soruları oku, kodu baştan sona bir kez oku, sonra soruları tek tek cevapla. Cevaplara bakmadan önce kendi cevabını bir yere yaz. İlk okuman olacaksa K6 ile başla: beş script, hepsi bir ekrana sığar.
 
 ## Bu paketteki sayfalar
 
@@ -13,6 +13,9 @@ Wiki'deki gerçek scriptler üzerinde yönlendirilmiş okuma. Her sayfa bir scri
 - K3. Marketten satın alma (codemanmarket.js): Para, stok ve envanter üçlüsünde denetim sırası; ekrandaki ürün ile kayıttaki ürünün aynı olduğunu doğrulama
 - K4. Zincir kanca (zincirkanca.js): Oyuncuyu çeken yetenek; denetim zinciri, kilit ve jeton, kapanışta durum, döngünün dokuz çıkışı
 - K5. Ölüm hapsi (codemandeath.js): Dört tetikleyiciye bağlı uzun süreli ceza sistemi; bellekteki kayıt, seyrek yazma, çevrimdışı süre, eski veriden geçiş
+- K6. Beş kısa script (bak ve etkile): Hiç kod okumamışlar için ilk okuma; ortak iskelet, eksik yetki denetimi, bakış açısı hesabı, kalıcı kilit
+- K7. Kaybolma (spectator-auto20s.js): Süreli izleyici kipi; hiç okunmayan bayrak, çift başlatma, yanlış kipe dönüş, çıkan oyuncuda yarım kalan etki
+- K8. Baş eğdirme (Obey.js ve UnObey.js): Tick tick değişen bakış açısı; kendini adıyla çağıran script, yazı olarak saklanan sayı, yarıda gelen çözme
 
 ---
 
@@ -251,3 +254,136 @@ Scriptin başındaki yorum, bir önceki sürümde nelerin yanlış gittiğini sa
 3. Hapis süresini ölüm sayısından değil, son 24 saatteki ölüm sayısından hesapla.
 
 Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md)
+
+---
+
+## Kod okuma K6: Beş kısa script (bak ve etkile)
+
+Sayfa: calismalar/kod-okuma/bak-ve-etkile.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Scriptler:** [FarawayKick](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/FarawayKick/index.md), [AbstDmg](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/AbstDmg/index.md), [BakBana](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/BakBana/index.md), [DeicideFreeze](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideFreeze/index.md), [DeicideUnFreeze](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/DeicideUnFreeze/index.md) · **Önce yap:** [B6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+İlk kez başkasının kodunu okuyorsan buradan başla. Beş scriptin hepsi bir ekrana sığar; ilk ikisi neredeyse aynıdır.
+
+#### Sorular
+
+1. FarawayKick ile AbstDmg'yi yan yana aç. Hangi satırlar aynı? Scriptin asıl işi kaç satır?
+2. FarawayKick'te arka arkaya dört `if ... return` var. Her biri hangi durumu eliyor? Biri silinirse ne olur?
+3. FarawayKick'i kim çalıştırabilir? Kodda bunu söyleyen satır hangisi?
+4. AbstDmg hedefi öldürebilir mi? Üst üste beş kez kullanılınca 20 canlı hedefin canı kaç olur?
+5. AbstDmg vuruş sayılır mı? Zırh, geri itme, hasar tetikleyicisi devreye girer mi?
+6. BakBana'da `dx` neden `sourcePos.x - targetPos.x`, tersi değil? `dy` hesabına göz yüksekliği neden katılmış?
+7. BakBana'nın son iki satırındaki sayılar aynı sırada mı yazılmış?
+8. DeicideFreeze oyuncuyu ne kadar süre dondurur? Oyuncu çıkıp girerse ne olur?
+
+#### Cevaplar
+
+1. `/kick` ve can satırlarına kadar her şey aynıdır: özneyi al, 32 blok ışın yolla, varlık mı, oyuncu mu, kendisi mi diye bak. Asıl iş son iki üç satırdır. Bu iskelet wiki'deki [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) tarifidir.
+2. Sırayla: özne yok (komut bloğu), ışın bir varlığa değmedi, değen şey oyuncu değil, oyuncu kendisi. İkincisi silinirse boşluğa bakarken `getEntity()` `null` gelir; üçüncü denetimdeki `!target` yine de yakalar. Üçüncüsü silinirse bir ineğe bakarken `/kick` komutu ineğin adıyla çalışır.
+3. Böyle bir satır yok. Scripti tetikleyebilen herkes, örneğin eşyayı yerden alan biri, oyuncu atabilir; `c.executeCommand` komutu sunucu yetkisiyle çalıştırır. Yalnızca yetkiliye verilen eşyayı gizli sanmak denetim değildir, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+4. Öldüremez: her seferinde yarıya iner ama sıfır olmaz. 20, 10, 5, 2,5, 1,25, 0,625.
+5. Hayır. `setHp` canı doğrudan yazar; zırh hesaplanmaz, hedef sarsılmaz, `entity_damaged` çalışmaz, öldüren bilgisi oluşmaz. Vuruş gibi davransın istenirse `target.damageAs(source, d)` gerekir.
+6. Hedef kaynağa bakacak, yani yön hedeften kaynağa doğrudur: varılacak yer eksi çıkılan yer. İnsan ayağından değil gözünden baktığı için iki tarafa da göz yüksekliği eklenir; eklenmeseydi uzun ve kısa morph'larda bakış kayardı.
+7. Hayır, kolayca gözden kaçan bir ayrıntı: `setRotations(pitch, yaw, yawHead)` ama `lockRotation(yaw, pitch, yawHead)`. İkisini aynı sırada yazan biri oyuncuyu yere baktırır.
+
+8. Süresizdir; DeicideUnFreeze çalışana kadar sürer. Kilit varlığın kalıcı verisinde durduğu için çıkıp girmek ve sunucuyu yeniden başlatmak çözmez, bkz. [dondurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt).
+
+#### Bu scriptten alınacaklar
+
+- Kısa script kötü script değildir. Beşi de tek iş yapar ve elemeleri başta toplar.
+- "Aç" scripti yazıyorsan "kapat" scriptini de o gün yaz. DeicideFreeze'in yanında DeicideUnFreeze'in olması bundandır.
+- Aynı 30 satır iki dosyada varsa üçüncüsünü kopyalamadan önce ortak bir fonksiyon düşün.
+
+#### Değiştir
+
+1. FarawayKick'e yetki denetimi ekle ve atmadan önce hedefin adını sohbete yaz.
+2. İki scripti tek dosyada birleştir: ortak `hedefBul(p)` fonksiyonu, `at` ve `yarila` adlı iki giriş.
+3. DeicideFreeze'i 5 saniye sonra kendiliğinden çözülecek hale getir: [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt).
+
+---
+
+## Kod okuma K7: Kaybolma (spectator-auto20s.js)
+
+Sayfa: calismalar/kod-okuma/kaybolma.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Script:** [spectator-auto20s.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/spectator-auto20s/index.md) (yaklaşık 260 satır) · **Önce yap:** [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)
+
+Oyuncuyu ayarladığı süre boyunca izleyici kipine alan, sonra hayatta kalmaya döndüren bir yetenek. Efektleri güzel, menüsü çalışıyor. Bu okumada görünen işe değil, **kenar durumlara** bakacağız: iki kez basılırsa, oyuncu çıkarsa, başka kipteyse.
+
+#### Sorular
+
+1. Dosyanın başındaki açıklama "Sağ tık: ayar menüsünü aç" diyor. Kod gerçekte ne yapıyor?
+2. `spec_timer_active` kaç yerde yazılıyor, kaç yerde okunuyor?
+3. Script 20 saniyeyle başlasa, 5 saniye sonra komutla (`/mp script exec`) yeniden başlasa ne görürsün? `remaining` değişkeninden kaç tane var?
+4. Yaratıcı kipteki bir yetkili yeteneği kullanırsa süre dolunca hangi kipte olur?
+5. Oyuncu izleyici kipindeyken çıkarsa ne olur? `if (!pp) return;` bunu çözer mi?
+6. `pp.sendStatusMessage(barText, true)` neden `try` içinde? Sayaç ekranda nasıl görünüyor?
+7. İzleyici kipi duvarların içinden geçer. Süre bir dağın içindeyken dolarsa ne olur?
+8. Kaydedilen süre 5'in altındaysa neden 20 dönüyor? Bu, 5'e yuvarlamaktan farklı mı?
+
+#### Cevaplar
+
+1. Tersini: eğilerek sağ tık menüyü açar, normal sağ tık başlatır. `main` içindeki yorum doğru, dosya başındaki eski kalmış. Ders açık: yorum ile kod çelişirse kod haklıdır.
+2. İki yerde yazılıyor (başta 1, sonda 0), hiçbir yerde okunmuyor. Çift başlatmayı önlemek için konmuş ama denetimi unutulmuş bir bayraktır.
+3. İzleyici kipinde eşya kullanılamadığı için eşyayla bu durum oluşmaz; komutla ya da komut bloğuyla oluşur. Aksiyon çubuğunda iki sayaç sırayla görünür, çünkü iki döngü vardır. `remaining` her `beginEffect` çağrısında yeniden oluşur; her döngü kendi kapanışındakini azaltır. Birincisi 20. saniyede oyuncuyu hayatta kalmaya döndürür, ikincisi 5 saniye daha sayar ve bitişi bir kez daha oynatır.
+4. Hayatta kalma: `setGameMode(0)` sabit yazılmış. Önceki kip hiçbir yerde saklanmıyor.
+5. Oyuncu bir daha girdiğinde izleyici kipinde kalır, kendisi çıkamaz. Kip oyuncunun kaydına yazılmıştır, geri çeviren döngü ise eski oyuncu nesnesine bağlıdır. `if (!pp)` yalnızca nesne hiç yoksa işe yarar; çıkmış oyuncunun eski nesnesi `null` değildir ([H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+6. Bu yöntem Mappet oyuncusunda yoktur; çağrı her saniye hata verir ve `catch` içindeki `sendActionBar` çalışır. Ekranda görünen odur. İlk satır silinirse hiçbir şey değişmez.
+7. Oyuncu taşın içinde hayatta kalmaya döner ve boğulmaya başlar; havadaysa düşer. Script dönüş yerini denetlemiyor.
+
+8. Kayıt yokken `getNumber` 0 verir; `d < MIN_DUR` bunu yakalayıp varsayılana çeviriyor. Yuvarlansaydı hiç ayar yapmamış oyuncuda 20 değil 5 saniye çalışırdı. Menü 5'in altını zaten kaydetmediği için bu denetim yalnızca "kayıt yok" durumudur; `has` ile sormak niyeti daha açık yazardı.
+
+#### Bu scriptten alınacaklar
+
+- Etkiyi başlatan her satır için "bunu kim, ne zaman geri alır" diye sor: kip, konum, bayrak.
+- Bayrak yazmak yetmez; okunmadığı sürece süs olarak durur.
+- `try` içinde sürekli hata veren satır, çalışan satırı gizler. Hangisinin işlediğini bir kez denetle ve ötekini sil.
+- Efektleri küçük bir yardımcıya (`spawnFx`) almak iyi bir alışkanlık: bilinmeyen parçacık adı scripti çökertmez.
+
+#### Değiştir
+
+1. Başlangıçta kipi ve konumu state'e yaz, bitişte ikisini de geri ver.
+2. `player_login` tetikleyicisine bir `kurtar` fonksiyonu yaz: `spec_timer_active` hâlâ 1 ise oyuncuyu eski kipine döndür. Bayrak böylece gerçekten işe yarar.
+3. Süreyi beklemeden döndüren bir `bitir` fonksiyonu ekle. Jeton kullan ([H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+---
+
+## Kod okuma K8: Baş eğdirme (Obey.js ve UnObey.js)
+
+Sayfa: calismalar/kod-okuma/bas-egdirme.md
+
+**Düzey:** orta · **Süre:** 25 dk · **Script:** [Obey.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/Obey/index.md), [UnObey.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/UnObey/index.md) (46 ve 8 satır) · **Önce yap:** [O2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+Oyuncuyu yerine kilitleyip başını yavaşça yere eğdiren iki script. Kısa ama iki fonksiyonun, state'in ve zamanlamanın birbirine nasıl bağlandığını iyi gösterir.
+
+#### Sorular
+
+1. Baş kaç adımda yere iner? Toplam ne kadar sürer?
+2. `obey_pitch` neden değişkende değil state'te duruyor? Neden `setNumber` değil `setString`?
+3. `s.executeScript("Obey.js", "tick", c)` çağrısındaki üçüncü argüman neden var?
+4. Dosyanın adını `Egil.js` yaparsan ne bozulur? Hata görür müsün?
+5. Oyuncu gökyüzüne bakarken script çalışırsa ilk tick'te ne görünür?
+6. Baş inerken UnObey çalışırsa ne olur? Adım adım izle.
+7. Obey bir saniye arayla iki kez çalışırsa hareket nasıl görünür?
+
+#### Cevaplar
+
+1. 0'dan 90'a beşer beşer 18 adım, adımlar arası 2 tick: 34 tick, yaklaşık 1,7 saniye. Bir sonraki turda `else` dalı son konumu kilitler ve Mappet olayını tetikler.
+2. Her adım `tick` fonksiyonunun **yeni** bir çağrısıdır; içindeki değişkenler çağrı bitince silinir. Bir yerden okunmaları gerekir. Yazı olarak saklamak zorunlu değil: `setNumber` ve `getNumber` aynı işi `parseFloat` olmadan yapardı.
+3. Bu biçimde çağrılan fonksiyon yalnızca verilen argümanları alır, olay nesnesi kendiliğinden gelmez. `tick(c)` olay beklediği için elle geçirilmiştir, bkz. [scriptten script çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
+4. `main` çalışır, oyuncu kilitlenir, ama `executeScript` eski adı arar ve `tick` bulunmaz: baş eğilmez, oyuncu olduğu yerde kalır. Dosya adını koda yazmak böyle kırılgandır. Aynı dosyadaki fonksiyon için `tick(c)` ve `c.scheduleScript("tick", 2)` yeterlidir.
+5. Baş bir anda ufka (5 dereceye) atlar, sonra yavaşça iner. Script mevcut `pitch` değerinden değil sıfırdan başlıyor.
+6. UnObey kilitleri açar ve `obey_pitch` değerini 0 yapar. Zamanlanmış `tick` ise beklemektedir. Çalışınca 0'ı görür, `0 < 90` der ve baş eğmeye **baştan** başlar; bakışı yeniden kilitler. Konum kilidi açık kaldığı için oyuncu yürür ama yere bakar. Çözme işlemi döngüye "dur" diyemiyor, yalnızca sayıyı sıfırlıyor.
+7. İkinci `main` açıyı sıfırlar, baş yukarı sıçrar. Artık iki döngü aynı sayıyı artırır: baş iki kat hızlı iner ve olay iki kez tetiklenir.
+
+#### Bu scriptten alınacaklar
+
+- Döngünün durumu state'te ise her çağrı onu değiştirebilir. Bu bazen istenir, burada ise iki hatanın kaynağı.
+- Durdurma sayıyı sıfırlayarak değil, döngünün baktığı bir işareti değiştirerek yapılır.
+- Hareketin sonunda olay tetiklemek güzel bir ayrım: script zamanlamayı, Mappet panosu animasyonu ve sesi yönetir.
+
+#### Değiştir
+
+1. Başlangıç açısını `s.getPitch()` ile al, sıçrama kalksın.
+2. Jeton ekle: UnObey ve ikinci Obey eski döngüyü geçersiz kılsın.
+3. Doğrusal inişi yumuşat: kalan açının beşte biri kadar in, 1 derecenin altında bitir.

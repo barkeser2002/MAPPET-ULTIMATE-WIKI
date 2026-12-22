@@ -1,6 +1,6 @@
 ﻿# Örnek: Zaman kubbesi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/4 · [sonraki](zaman-kubbesi-2.md)
 

@@ -1,6 +1,6 @@
 ﻿# Örnek: Dönüşüm sahnesi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 5/7 · [önceki](donusum-sahnesi-4.md) · [sonraki](donusum-sahnesi-6.md)
 
@@ -51,20 +51,4 @@ function aura(w, pos, tick)
 }
 
 // ---- 4. aşama: geri dönüş ----
-
-function geriDon(p)
-{
-    var sureTick = AYAR.yorgunluk * 20;
-
-    morphGeriVer(p);
-
-    for (var i = 0; i < AYAR.gucler.length; i++) p.removePotion(mappet.getPotion(AYAR.gucler[i][0]));
-
-    p.applyPotion(mappet.getPotion("weakness"), sureTick, 1, true);
-    p.applyPotion(mappet.getPotion("slowness"), sureTick, 0, true);
-
-    fx(p.getWorld(), "cloud", govde(p), 25, 0.4, 0.05);
-    ses(p.getWorld(), "block.fire.extinguish", p.getPosition(), 0.8, 0.8);
-    p.sendActionBar("§7Güç tükendi");
-}
 ```

@@ -1,6 +1,6 @@
 ﻿# Örnek: Alev nefesi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](alev-nefesi.md) · [sonraki](alev-nefesi-3.md)
 

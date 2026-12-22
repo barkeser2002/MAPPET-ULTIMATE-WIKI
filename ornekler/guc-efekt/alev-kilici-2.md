@@ -1,6 +1,6 @@
 ﻿# Örnek: Alev kılıcı
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](alev-kilici.md) · [sonraki](alev-kilici-3.md)
 

@@ -1,6 +1,6 @@
 ﻿# Örnek: Avcı gözü
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](avci-gozu.md) · [sonraki](avci-gozu-3.md)
 

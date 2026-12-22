@@ -1,6 +1,6 @@
 ﻿# Örnek: Can emen kılıç
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/3 · [önceki](can-emen-kilic-2.md)
 

@@ -1,6 +1,6 @@
 ﻿# Örnek: Şifa çemberi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](sifa-cemberi.md) · [sonraki](sifa-cemberi-3.md)
 

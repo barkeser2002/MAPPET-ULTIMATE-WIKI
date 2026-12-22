@@ -1,10 +1,10 @@
 # Mappet çalışmaları: Projeler
 
-> MAPPET ULTIMATE WIKI içindeki "Projeler" çalışmalarının hepsi tek dosyada (4 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Projeler" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Baştan sona kurulan dört tam sistem. Her proje adım adım ilerler: önce tasarım, sonra her adımda bir parça kod ve o parçanın gerekçesi. Adımların kodları alt alta eklenince çalışan script çıkar.
+Baştan sona kurulan 8 tam sistem. Her proje adım adım ilerler: önce tasarım, sonra her adımda bir parça kod ve o parçanın gerekçesi. Adımların kodları alt alta eklenince çalışan script çıkar.
 
-Projeler, çalışmalarda tek tek öğrenilen parçaları birleştirir; sayfa başındaki "Önceki" satırı hangilerine dayandığını söyler. Sonlarındaki denetim listesini oyunda tek tek dene: yazılan kodun asıl sınavı odur.
+Projeler, çalışmalarda tek tek öğrenilen parçaları birleştirir; sayfa başındaki "Önceki" satırı hangilerine dayandığını söyler. İlk projen olacaksa P5 ya da P6 ile başla, en kısaları onlardır. Sonlarındaki denetim listesini oyunda tek tek dene: yazılan kodun asıl sınavı odur.
 
 ## Bu paketteki sayfalar
 
@@ -12,6 +12,10 @@ Projeler, çalışmalarda tek tek öğrenilen parçaları birleştirir; sayfa ba
 - P2. Yetenek seti: Üç yeteneği tek dosyada toplama; ortak enerji ve bekleme kapısı, tek eşyada üç giriş, elde tutarken gösterge
 - P3. Muhafız ekibi: Üç NPC'lik ekip; kayıt, diziliş, emir kipleri, tek döngü ve sahibi çıkınca temizlik
 - P4. Seviye sistemi: XP ve seviye profili, öldürmeden XP kazanma, seviye ödülleri, ilerleme paneli ve sunucu sıralaması
+- P5. Sohbette bilgi yarışması: Soru tablosu, süreli soru, ilk doğru cevabı yakalama, puan tablosu, kendi kendine ilerleyen tur
+- P6. Parkur: Başlangıç, ara nokta ve bitiş bölgeleri, saat, düşünce geri dönme, kişisel rekor
+- P7. Banka ve havale: Hesap kaydı, tek para kapısı, havale, işlem geçmişi, menüde sayı kutusu ve denetim sırası
+- P8. Günlük görevler: Gün numarasından görev seçme, iki tetikleyiciden ilerleme, ödülü bir kez verme, ilerleme paneli
 
 ---
 
@@ -913,3 +917,753 @@ function handler(c)
 4. Bozuk profili sessizce sıfırlamak yerine yedekle: [İ6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
 
 Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), `athenaarena.js`, [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md)
+
+---
+
+## Proje P5: Sohbette bilgi yarışması
+
+Sayfa: calismalar/projeler/bilgi-yarismasi.md
+
+**Düzey:** proje · **Süre:** 1,5 saat · **Önce oku:** [sohbeti değiştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) · **Önceki:** [B12](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)
+
+#### Ne yapacağız
+
+Yetkili bir oyuncu yarışmayı başlatır. Sunucuya sırayla beş soru sorulur, her soru için 20 saniye vardır. Sohbete doğru cevabı ilk yazan puanı alır. Sonunda ilk üç duyurulur ve birinciye ödül verilir.
+
+#### Tasarım
+
+- Durum tek nesne: `{ no, sorular, puan, jeton, acik }`. Yarışma sunucu kapanınca bitsin; bu yüzden `mappet.set` ile bellekte.
+- İki giriş var: `main` (başlatma) ve `sohbet` (`player_chat` tetikleyicisi).
+- Soru iki yoldan kapanır: biri bilir ya da süre dolar. İkisi de aynı `kapat` fonksiyonuna gider.
+- Süre dolumu zamanlanmış çağrıdır ve iptal edilemez. Bilinen sorunun süresi sonradan dolunca bir şey yapmamalı: jeton.
+
+#### Adım 1: sorular ve durum
+
+```javascript
+var SORULAR = [
+    { s: "Elmas cevherini kırmak için en az hangi kazma gerekir?", c: ["demir", "demir kazma"] },
+    { s: "Kaç obsidyenle en küçük Nether kapısı yapılır?", c: ["10", "on"] },
+    { s: "Creeper hangi hayvandan kaçar?", c: ["kedi", "oselo", "ocelot"] },
+    { s: "Bir gün kaç dakika sürer?", c: ["20", "yirmi"] },
+    { s: "Fırında cam yapmak için ne eritilir?", c: ["kum", "sand"] },
+    { s: "Ender ejderhası ölünce ne bırakır?", c: ["yumurta", "ejderha yumurtası"] }
+];
+
+var SORU_SAYISI = 5, SURE_TICK = 400, ARA_TICK = 80;
+
+function durum() { return mappet.get("yarisma"); }
+
+function karistir(dizi)
+{
+    var t = dizi.slice();
+
+    for (var i = t.length - 1; i > 0; i--)
+    {
+        var j = Math.floor(Math.random() * (i + 1)), g = t[i];
+
+        t[i] = t[j];
+        t[j] = g;
+    }
+
+    return t;
+}
+```
+
+Her sorunun birden çok kabul edilen cevabı var. Oyuncu "20" da yazar "yirmi" de; bunu düşünmeyen yarışma ilk turda tartışma çıkarır.
+
+#### Adım 2: başlatma ve soru sorma
+
+```javascript
+function main(c)
+{
+    if (durum()) { c.send("§cYarışma zaten sürüyor."); return; }
+
+    mappet.set("yarisma", {
+        no: -1, jeton: 0, acik: false, puan: {},
+        sorular: karistir(SORULAR).slice(0, SORU_SAYISI)
+    });
+
+    c.send("§6§lBilgi yarışması başlıyor! §eCevabı sohbete yaz.");
+    c.scheduleScript(ARA_TICK, function (e) { sor(e); });
+}
+
+function sor(c)
+{
+    var y = durum();
+
+    if (!y) return;
+
+    y.no++;
+
+    if (y.no >= y.sorular.length) { bitir(c, y); return; }
+
+    y.acik = true;
+    y.jeton++;
+
+    var jeton = y.jeton;
+
+    c.send("§e" + (y.no + 1) + "/" + y.sorular.length + " §f" + y.sorular[y.no].s);
+    c.scheduleScript(SURE_TICK, function (e) { sureDoldu(e, jeton); });
+}
+
+function sureDoldu(c, jeton)
+{
+    var y = durum();
+
+    if (!y || !y.acik || y.jeton !== jeton) return;
+
+    c.send("§7Süre doldu. Cevap: §f" + y.sorular[y.no].c[0]);
+    kapat(c, y);
+}
+
+function kapat(c, y)
+{
+    y.acik = false;
+    c.scheduleScript(ARA_TICK, function (e) { sor(e); });
+}
+```
+
+Akışa bak: `sor` süreyi kurar, `sureDoldu` ya da doğru cevap `kapat`'ı çağırır, `kapat` sıradaki `sor`'u kurar. Zincirin her halkası bir sonrakini kurar; ortada dönen bir döngü yoktur.
+
+#### Adım 3: cevabı yakalama
+
+```javascript
+function sade(s)
+{
+    return String(s).toLowerCase().replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").trim();
+}
+
+// player_chat tetikleyicisi
+function sohbet(c)
+{
+    var p = c.getSubject(), y = durum();
+
+    if (!y || !y.acik || !p || !p.isPlayer()) return;
+
+    var cevap = sade(c.getValue("message") || ""), dogru = false;
+
+    y.sorular[y.no].c.forEach(function (d) { if (sade(d) === cevap) dogru = true; });
+
+    if (!dogru) return;
+
+    var ad = String(p.getName());
+
+    y.puan[ad] = (y.puan[ad] || 0) + 1;
+    kapat(c, y);
+    c.scheduleScript(1, function (e)
+    {
+        e.send("§a" + ad + " bildi! §7(puanı " + y.puan[ad] + ")");
+    });
+}
+```
+
+`!y` denetimi ilk sırada: yarışma yokken bu script her sohbet mesajında çalışır ve tek karşılaştırmayla çıkar. Duyuru bir tick sonra gider ki sohbette oyuncunun cevabının **altında** görünsün.
+
+#### Adım 4: bitiş
+
+```javascript
+function bitir(c, y)
+{
+    mappet.set("yarisma", null);
+
+    var liste = Object.keys(y.puan).sort(function (a, b) { return y.puan[b] - y.puan[a]; });
+
+    if (liste.length === 0) { c.send("§7Yarışma bitti, kimse puan alamadı."); return; }
+
+    c.send("§6§lYarışma bitti!");
+
+    for (var i = 0; i < Math.min(3, liste.length); i++)
+    {
+        c.send("§7" + (i + 1) + ". §f" + liste[i] + " §e" + y.puan[liste[i]]);
+    }
+
+    var birinci = c.getServer().getPlayer(liste[0]);
+
+    if (birinci) birinci.giveItem(mappet.createItem("minecraft:diamond", 3));
+}
+
+function iptal(c)
+{
+    mappet.set("yarisma", null);
+    c.send("§eYarışma iptal edildi.");
+}
+```
+
+#### Bağlama
+
+`main` ve `iptal` komutla çalışır: `/mp script exec @s yarisma`, `/mp script exec @s yarisma iptal`. `sohbet` fonksiyonu sunucu ayarlarında `player_chat` tetikleyicisine eklenir; script bloğunda fonksiyon adı olarak `sohbet` yazılır.
+
+#### Denetim listesi
+
+- Doğru cevap verilen soruda 20 saniye sonra "Süre doldu" yazısı **çıkmamalı**.
+- Aynı anda iki kişi cevap yazınca yalnızca ilki puan almalı.
+- "KUM", "Kum" ve "kum" üçü de kabul edilmeli.
+- Yarışma sürerken `iptal` çalıştır ve hemen yeniden başlat: eski yarışmanın sorusu araya girmemeli. Girerse nedenini bul; ilk geliştirme fikri bunun çözümü.
+
+#### Geliştirme fikirleri
+
+1. `iptal` sonrası bekleyen `sor` çağrısı yeni yarışmanın sorusunu erken sorabilir. Yarışmaya kimlik ver ve zamanlanan çağrılar kimliği sınasın.
+2. Hızlı cevap çok puan getirsin: ilk 5 saniyede 3, sonra 2, sonra 1.
+3. Matematik sorularını script üretsin: iki rastgele sayı, cevabı hesapla.
+4. Soruları koddan ayır: ayrı bir kütüphane scriptinde dursun ([ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)).
+
+---
+
+## Proje P6: Parkur
+
+Sayfa: calismalar/projeler/parkur.md
+
+**Düzey:** proje · **Süre:** 2 saat · **Önce oku:** [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [ışınlanma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt) · **Önceki:** [H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt), [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Ne yapacağız
+
+Oyuncu başlangıç noktasına basınca saati başlayan, ara noktaları sırayla geçmesi gereken, düşünce son ara noktaya dönen ve bitişte süresini kaydeden bir parkur.
+
+#### Tasarım
+
+- Parkur bir dizi noktadır: ilk nokta başlangıç, son nokta bitiş, aradakiler ara nokta. Tek dizi, tek kural: "sıradaki noktaya gel".
+- Her oyuncunun kendi döngüsü var ve yalnızca parkurdayken döner. Parkurda kimse yokken hiçbir şey çalışmaz.
+- Oyuncunun durumu kapanışla taşınan bir nesne. Çıkıp girerse parkur baştan başlar; saklamaya gerek yok.
+- Süre `Date.now()` ile ölçülür, tick sayarak değil. Sunucu yavaşlayınca tick sayacı oyuncunun lehine yanlış ölçerdi.
+
+#### Adım 1: noktalar
+
+```javascript
+var NOKTA = [
+    { x: 100.5, y: 70, z: 200.5 },       // başlangıç
+    { x: 118.5, y: 74, z: 200.5 },
+    { x: 118.5, y: 80, z: 222.5 },
+    { x: 100.5, y: 85, z: 222.5 }        // bitiş
+];
+
+var YARICAP = 1.6, DUSME_Y = 66;
+
+function yakin(p, n)
+{
+    var s = p.getPosition(), dx = s.x - n.x, dz = s.z - n.z;
+
+    return Math.abs(s.y - n.y) < 2 && dx * dx + dz * dz < YARICAP * YARICAP;
+}
+
+function sureYaz(ms)
+{
+    var sn = Math.floor(ms / 1000), kesir = Math.floor(ms % 1000 / 10);
+
+    return Math.floor(sn / 60) + ":" + (sn % 60 < 10 ? "0" : "") + (sn % 60)
+        + "." + (kesir < 10 ? "0" : "") + kesir;
+}
+```
+
+`yakin` yatayda daire, dikeyde bant denetler. Zıplayarak geçen oyuncu da sayılsın diye dikey pay geniş tutuldu.
+
+#### Adım 2: başlatma
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var jeton = p.getStates().add("parkur_jeton", 1);
+    var kosu = { ad: String(p.getName()), jeton: jeton, bas: Date.now(), sira: 1 };
+
+    geriAl(p, NOKTA[0]);
+    p.sendTitle("§aBaşla!");
+    dongu(c, kosu);
+}
+
+function geriAl(p, n)
+{
+    p.setMotion(0, 0, 0);
+    p.setPosition(n.x, n.y, n.z);
+    p.setFallDistance(0);
+}
+```
+
+`sira: 1` "gidilecek nokta 1 numara" demektir; 0 numaradan, başlangıçtan zaten geçildi. Yeniden başlatmak jetonu artırır ve eski koşunun döngüsünü bitirir.
+
+#### Adım 3: koşu döngüsü
+
+```javascript
+function dongu(c, k)
+{
+    var p = c.getServer().getPlayer(k.ad);
+
+    if (!p || p.getStates().getNumber("parkur_jeton") !== k.jeton) return;
+
+    var gecen = Date.now() - k.bas;
+
+    if (p.getPosition().y < DUSME_Y)
+    {
+        geriAl(p, NOKTA[k.sira - 1]);
+        p.playStaticSound("minecraft:entity.villager.no", 1, 1);
+    }
+    else if (yakin(p, NOKTA[k.sira]))
+    {
+        if (k.sira === NOKTA.length - 1) { bitir(c, p, gecen); return; }
+
+        k.sira++;
+        p.playStaticSound("minecraft:entity.experience_orb.pickup", 1, 1);
+        p.sendTitle("§e" + (k.sira - 1) + "/" + (NOKTA.length - 1));
+    }
+
+    p.sendActionBar("§f" + sureYaz(gecen) + " §7- hedef " + k.sira + "/" + (NOKTA.length - 1));
+    c.scheduleScript(2, function (e) { dongu(e, k); });
+}
+```
+
+Döngü 2 tick'te bir döner: koşan oyuncu 2 tick'te yarım bloktan biraz fazla yol alır, 1,6 blokluk yarıçapı atlayamaz. Her tick'e indirmek gereksiz, 10 tick'e çıkarmak yetersiz olurdu.
+
+Düşünce süre durmaz. Bu bir oyun kararıdır; ceza süresi eklemek istersen `k.bas` değerini geriye al.
+
+#### Adım 4: bitiş ve çıkış
+
+```javascript
+function bitir(c, p, ms)
+{
+    var st = p.getStates(), rekor = st.getNumber("parkur_rekor");
+
+    st.add("parkur_jeton", 1);
+
+    if (rekor > 0 && ms >= rekor)
+    {
+        p.send("§aBitirdin: §f" + sureYaz(ms) + " §7(rekorun " + sureYaz(rekor) + ")");
+        return;
+    }
+
+    st.setNumber("parkur_rekor", ms);
+    p.sendTitle("§6Yeni rekor!");
+    p.sendSubtitle("§f" + sureYaz(ms));
+    c.send("§e" + p.getName() + " parkuru §6" + sureYaz(ms) + " §eile bitirdi.");
+}
+
+function birak(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.getStates().add("parkur_jeton", 1);
+    p.sendActionBar("§7Parkuru bıraktın.");
+}
+```
+
+`rekor > 0` denetimi ilk koşu içindir: kayıt yokken `getNumber` 0 döner ve hiçbir süre 0'dan küçük olamaz ([hata avı H20](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Bağlama
+
+Başlangıca bir basınç plakası, altına şu komutlu bir komut bloğu koy: `/mp script exec @p parkur`. Bırakmak için bir düğme: `/mp script exec @p parkur birak`.
+
+#### Denetim listesi
+
+- Ara noktayı atlayıp doğrudan bitişe uç: bitiş sayılmamalı.
+- Koşarken başlangıca yeniden bas: süre sıfırlanmalı, aksiyon çubuğu titrememeli (titriyorsa iki döngü vardır).
+- Düş: son ara noktaya dönmeli, başlangıca değil.
+- Koşarken çıkıp gir: aksiyon çubuğunda süre görünmemeli.
+
+#### Geliştirme fikirleri
+
+1. En iyi on süreyi göster: [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt). Orada büyük skor iyidir, burada küçük süre; karşılaştırmayı çevir.
+2. Uçma, hız iksiri ve yaratıcı kipi engelle. Yalnızca başlangıçta bakmak yeter mi?
+3. Noktaları elle yazmak yerine `noktaEkle` fonksiyonuyla bastığın yerden ekle ve sunucu state'inde sakla.
+4. Sıradaki noktada parçacık halkası çiz ve yalnızca o oyuncuya göster.
+
+---
+
+## Proje P7: Banka ve havale
+
+Sayfa: calismalar/projeler/banka.md
+
+**Düzey:** proje · **Süre:** 2,5 saat · **Önce oku:** [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [eşyayla ödeme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt) · **Önceki:** [O5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [K3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-kod-okuma.txt)
+
+#### Ne yapacağız
+
+Oyuncuların altın külçe yatırıp çektiği, birbirine para yolladığı ve son işlemlerini gördüğü bir banka. Para kaybolmayacak ve çoğalmayacak; projenin asıl konusu budur.
+
+#### Tasarım
+
+- Hesaplar sunucu state'inde: `banka_<uuid>` anahtarında `{ para, gecmis }`. Oyuncunun state'inde dursaydı çevrimdışı oyuncuya havale yapılamazdı.
+- Ad yerine kimlik (uuid) kullanılır, çünkü oyuncular ad değiştirir. Addan kimliğe giden küçük bir rehber tablosu gerekir.
+- Para yalnızca `isle` fonksiyonunda değişir. Eksiye düşürecek işlemi reddeder ve geçmişe yazar.
+- Sayı kutusundan gelen her değer sunucuda yeniden denetlenir: tam sayı mı, sıfırdan büyük mü.
+
+#### Adım 1: hesap ve para kapısı
+
+```javascript
+var ESYA = "minecraft:gold_ingot", GECMIS = 6;
+
+function depo(c) { return c.getServer().getStates(); }
+
+function hesapOku(c, uuid)
+{
+    var h = null;
+
+    try { h = JSON.parse(String(depo(c).getString("banka_" + uuid)) || "null"); } catch (e) {}
+
+    if (!h || typeof h.para !== "number") h = { para: 0, gecmis: [] };
+
+    return h;
+}
+
+function isle(c, uuid, miktar, not)
+{
+    var h = hesapOku(c, uuid);
+
+    if (h.para + miktar < 0) return false;
+
+    h.para += miktar;
+    h.gecmis.unshift({ m: miktar, n: not, an: Date.now() });
+    h.gecmis = h.gecmis.slice(0, GECMIS);
+    depo(c).setString("banka_" + uuid, JSON.stringify(h));
+
+    return true;
+}
+
+function tamSayi(n) { n = Math.floor(Number(n)); return n > 0 && n <= 100000 ? n : 0; }
+```
+
+`isle` artı ve eksi miktarı aynı yoldan geçirir ve sonucu `true` ya da `false` olarak söyler. Çağıran sonucu denetlemeden devam ederse para çoğalır; sonraki adımlarda her çağrının sonucuna bakılıyor.
+
+#### Adım 2: yatırma ve çekme
+
+```javascript
+function say(p)
+{
+    var inv = p.getInventory(), n = 0;
+
+    for (var i = 0; i < 36; i++)
+    {
+        var y = inv.getStack(i);
+
+        if (!y.isEmpty() && String(y.getItem().getId()) === ESYA) n += y.getCount();
+    }
+
+    return n;
+}
+
+function dus(p, adet)
+{
+    var inv = p.getInventory();
+
+    for (var i = 0; i < 36 && adet > 0; i++)
+    {
+        var y = inv.getStack(i);
+
+        if (y.isEmpty() || String(y.getItem().getId()) !== ESYA) continue;
+
+        var al = Math.min(adet, y.getCount());
+
+        y.setCount(y.getCount() - al);
+        inv.setStack(i, y);
+        adet -= al;
+    }
+}
+
+function yatir(c, p, n)
+{
+    if (say(p) < n) return "§cÜstünde o kadar altın yok.";
+
+    dus(p, n);
+    isle(c, p.getUniqueId(), n, "yatırma");
+
+    return "§a" + n + " altın yatırıldı.";
+}
+
+function cek(c, p, n)
+{
+    if (!isle(c, p.getUniqueId(), -n, "çekme")) return "§cHesabında o kadar yok.";
+
+    for (var kalan = n; kalan > 0; kalan -= 64) p.giveItem(mappet.createItem(ESYA, Math.min(64, kalan)));
+
+    return "§a" + n + " altın çekildi.";
+}
+```
+
+Sıraya dikkat: yatırmada önce eşya alınır sonra hesap artar, çekmede önce hesap azalır sonra eşya verilir. Kural tek cümle: **önce al, sonra ver.** Arada bir hata olursa oyuncu eksik alır ve şikâyet eder; ters sırada fazla alır ve kimse söylemez.
+
+#### Adım 3: ad rehberi ve havale
+
+```javascript
+// player_login tetikleyicisi
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) depo(c).setString("banka_ad_" + String(p.getName()).toLowerCase(), p.getUniqueId());
+}
+
+function havale(c, p, ad, n)
+{
+    var hedef = String(depo(c).getString("banka_ad_" + ad.toLowerCase()));
+    var ben = String(p.getUniqueId());
+
+    if (!hedef) return "§cBu adda bir oyuncu tanınmıyor.";
+    if (hedef === ben) return "§cKendine havale yapamazsın.";
+    if (!isle(c, ben, -n, ad + " adına havale")) return "§cHesabında o kadar yok.";
+
+    isle(c, hedef, n, p.getName() + " yolladı");
+
+    var alici = c.getServer().getPlayer(ad);
+
+    if (alici) alici.send("§6Hesabına §f" + n + " §6altın geldi: §f" + p.getName());
+
+    return "§a" + n + " altın yollandı: §f" + ad;
+}
+```
+
+Alıcının çevrimiçi olması gerekmez; hesap sunucuda durur. Rehber tablosu sayesinde bir kez girmiş herkese yollanabilir, hiç girmemiş ada para gidip kaybolmaz.
+
+#### Adım 4: menü
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) ac(c, p, "§7Miktarı yaz, işlemi seç.");
+}
+
+function ac(c, p, bilgi)
+{
+    var h = hesapOku(c, p.getUniqueId());
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("§lBanka §r§6" + h.para + " altın").rx(0.5, -110).ry(0.5, -100).wh(220, 14);
+    ui.label(bilgi).rx(0.5, -110).ry(0.5, -84).wh(220, 14);
+    ui.trackpad(1).id("miktar").limit(1, 100000, true).rx(0.5, -110).ry(0.5, -64).wh(106, 20);
+    ui.textbox("", 16).id("ad").tooltip("Havale yapılacak oyuncu").rx(0.5, 4).ry(0.5, -64).wh(106, 20);
+    ui.button("Yatır").id("yatir").rx(0.5, -110).ry(0.5, -40).wh(70, 20);
+    ui.button("Çek").id("cek").rx(0.5, -35).ry(0.5, -40).wh(70, 20);
+    ui.button("Havale").id("havale").rx(0.5, 40).ry(0.5, -40).wh(70, 20);
+
+    h.gecmis.forEach(function (g, i)
+    {
+        ui.label((g.m > 0 ? "§a+" : "§c") + g.m + " §7" + g.n).rx(0.5, -110).ry(0.5, -8 + i * 14).wh(220, 12);
+    });
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject(), ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var son = String(ctx.getLast()), d = ctx.getData();
+
+    if (son !== "yatir" && son !== "cek" && son !== "havale") return;
+
+    var n = tamSayi(d.getDouble("miktar")), sonuc;
+
+    if (n === 0) sonuc = "§cMiktar 1 ile 100000 arasında olmalı.";
+    else if (son === "yatir") sonuc = yatir(c, p, n);
+    else if (son === "cek") sonuc = cek(c, p, n);
+    else sonuc = havale(c, p, String(d.getString("ad")).trim(), n);
+
+    ac(c, p, sonuc);
+}
+```
+
+İşlem fonksiyonları menüyü bilmez; yalnızca sonuç cümlesini döndürür. Aynı fonksiyonlar yarın bir sohbet komutundan ya da NPC'den çağrılabilir.
+
+#### Denetim listesi
+
+- Üstünde 10 altın varken 11 yatır: reddedilmeli, sayı değişmemeli.
+- Aynı butona çok hızlı bas: toplam altın (hesap + envanter) her zaman aynı kalmalı.
+- Kendine, olmayan ada ve boş ada havale dene: üçü de reddedilmeli.
+- 100 altın çek: 64 ve 36'lık iki yığın gelmeli.
+- Envanter doluyken çek: altın yere düşmeli, kaybolmamalı.
+
+#### Geliştirme fikirleri
+
+1. Günlük faiz: girişte son faiz gününe bak, geçen gün kadar ekle, en çok 7 gün say.
+2. Menüdeki "1 külçe" yerine altın bloğu da yatırılsın (1 blok = 9 külçe). Çekerken blok mu külçe mi verilsin?
+3. Havaleye yüzde 2 kesinti ekle. Kesintiyi yuvarlarken paranın bir kısmı kaybolur; nereye gittiğini de kaydet.
+
+---
+
+## Proje P8: Günlük görevler
+
+Sayfa: calismalar/projeler/gunluk-gorev.md
+
+**Düzey:** proje · **Süre:** 2,5 saat · **Önce oku:** [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) · **Önceki:** [O3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt), [O9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Ne yapacağız
+
+Her gün değişen üç görev: "30 taş kır", "10 zombi öldür" gibi. İlerleme kendiliğinden sayılır, panelden bakılır, bitirince ödül alınır. Bütün oyuncular aynı gün aynı görevleri görür.
+
+#### Tasarım
+
+- Görev havuzu tabloda: tür (`kir` ya da `oldur`), hedefin kimliği, adet, ödül.
+- Günün görevleri **hesaplanır, saklanmaz**: gün numarası aynı olan herkes aynı üçlüyü bulur.
+- Oyuncunun kaydı: `{ gun, ilerleme: [n, n, n], alindi: [f, f, f] }`. Gün değiştiyse kayıt sıfırlanır.
+- Tetikleyiciler tek kapıya gider: `ilerlet(p, tur, kimlik)`.
+
+#### Adım 1: havuz ve günün görevleri
+
+```javascript
+var HAVUZ = [
+    { ad: "30 taş kır", tur: "kir", id: "minecraft:stone", adet: 30, odul: ["minecraft:coal", 16] },
+    { ad: "20 odun kır", tur: "kir", id: "minecraft:log", adet: 20, odul: ["minecraft:apple", 8] },
+    { ad: "5 demir cevheri kır", tur: "kir", id: "minecraft:iron_ore", adet: 5, odul: ["minecraft:iron_ingot", 6] },
+    { ad: "10 zombi öldür", tur: "oldur", id: "minecraft:zombie", adet: 10, odul: ["minecraft:gold_ingot", 4] },
+    { ad: "8 iskelet öldür", tur: "oldur", id: "minecraft:skeleton", adet: 8, odul: ["minecraft:arrow", 32] },
+    { ad: "3 creeper öldür", tur: "oldur", id: "minecraft:creeper", adet: 3, odul: ["minecraft:tnt", 2] }
+];
+
+function gunNo() { return Math.floor((Date.now() + 3 * 3600000) / 86400000); }   // Türkiye saatiyle
+
+function gununGorevleri()
+{
+    var kalan = HAVUZ.slice(), secilen = [], tohum = gunNo();
+
+    while (secilen.length < 3)
+    {
+        tohum = (tohum * 9301 + 49297) % 233280;
+        secilen.push(kalan.splice(tohum % kalan.length, 1)[0]);
+    }
+
+    return secilen;
+}
+```
+
+`Math.random` her çağrıda başka sonuç verir; burada ise aynı gün hep aynı sonuç gerekir. `tohum` satırı küçük bir sözde rastgele üreteçtir: gün numarasından başlar, her adımda karışık görünen ama tekrarlanabilir bir sayı verir. `splice` seçileni listeden çıkardığı için aynı görev iki kez gelmez.
+
+#### Adım 2: oyuncunun kaydı
+
+```javascript
+function kayitOku(p)
+{
+    var k = null;
+
+    try { k = JSON.parse(String(p.getStates().getString("gg_kayit")) || "null"); } catch (e) {}
+
+    if (!k || k.gun !== gunNo()) k = { gun: gunNo(), ilerleme: [0, 0, 0], alindi: [false, false, false] };
+
+    return k;
+}
+
+function kayitYaz(p, k) { p.getStates().setString("gg_kayit", JSON.stringify(k)); }
+```
+
+Gece yarısını bekleyen bir zamanlayıcı yok. Kayıt okunurken gün denetlenir; eski günün kaydı o anda yenisiyle değişir. Sunucu gece kapalı olsa da görevler yenilenir.
+
+#### Adım 3: ilerleme
+
+```javascript
+function ilerlet(p, tur, kimlik)
+{
+    var gorevler = gununGorevleri(), k = null;
+
+    for (var i = 0; i < gorevler.length; i++)
+    {
+        var g = gorevler[i];
+
+        if (g.tur !== tur || g.id !== kimlik) continue;
+
+        k = k || kayitOku(p);
+
+        if (k.ilerleme[i] >= g.adet) continue;
+
+        k.ilerleme[i]++;
+        p.sendActionBar("§7" + g.ad + ": §f" + k.ilerleme[i] + "/" + g.adet);
+
+        if (k.ilerleme[i] === g.adet) p.sendTitle("§aGörev bitti!");
+    }
+
+    if (k) kayitYaz(p, k);
+}
+
+// block_break tetikleyicisi
+function kirildi(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer() && p.getGameMode() === 0) ilerlet(p, "kir", String(c.getValue("block")));
+}
+
+// entity_death tetikleyicisi: özne ölen, nesne öldüren
+function oldu(c)
+{
+    var olen = c.getSubject(), olduren = c.getObject();
+
+    if (olen && olduren && olduren.isPlayer()) ilerlet(olduren, "oldur", String(olen.getEntityId()));
+}
+```
+
+Kayıt yalnızca eşleşen görev varsa okunur (`k = k || kayitOku(p)`). Oyuncu gün boyu binlerce blok kırar; çoğu görevle ilgisizdir ve onlarda ne okuma ne yazma yapılır.
+
+#### Adım 4: panel ve ödül
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) ac(c, p);
+}
+
+function ac(c, p)
+{
+    var gorevler = gununGorevleri(), k = kayitOku(p);
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("§lGünün görevleri").rx(0.5, -120).ry(0.5, -60).wh(240, 14);
+
+    for (var i = 0; i < gorevler.length; i++)
+    {
+        var bitti = k.ilerleme[i] >= gorevler[i].adet, y = -40 + i * 26;
+
+        ui.label((bitti ? "§a" : "§f") + gorevler[i].ad + " §7" + k.ilerleme[i] + "/" + gorevler[i].adet)
+            .rx(0.5, -120).ry(0.5, y).wh(160, 20).labelAnchor(0, 0.5);
+
+        ui.button(k.alindi[i] ? "Alındı" : "Ödülü al").id("al" + i)
+            .rx(0.5, 45).ry(0.5, y).wh(75, 20).enabled(bitti && !k.alindi[i]);
+    }
+
+    p.openUI(ui);
+}
+
+function handler(c)
+{
+    var p = c.getSubject(), ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var son = String(ctx.getLast());
+
+    if (son.indexOf("al") !== 0) return;
+
+    var i = parseInt(son.substring(2), 10), g = gununGorevleri()[i], k = kayitOku(p);
+
+    if (!g || k.alindi[i] || k.ilerleme[i] < g.adet) { ac(c, p); return; }
+
+    k.alindi[i] = true;
+    kayitYaz(p, k);
+    p.giveItem(mappet.createItem(g.odul[0], g.odul[1]));
+    ac(c, p);
+}
+```
+
+Butonun pasif olması yalnızca görüntüdür; `handler` aynı koşulları yeniden sınar. Bu denetim gece yarısını da çözer: panel dünden açık kaldıysa kayıt yeni güne ait gelir, ilerleme sıfırdır ve ödül verilmez.
+
+#### Bağlama
+
+`kirildi` fonksiyonu `block_break`, `oldu` fonksiyonu `entity_death` tetikleyicisine eklenir. Panel bir eşyaya, NPC'ye ya da komuta bağlanır.
+
+#### Denetim listesi
+
+- İki farklı oyuncuyla paneli aç: görevler aynı olmalı.
+- Görevi bitirip ödülü al, paneli kapatıp aç: "Alındı" yazmalı.
+- Yaratıcı kipte taş kır: ilerleme artmamalı.
+- `gunNo` sonuna geçici olarak `+ 1` ekle: görevler değişmeli, ilerleme sıfırlanmalı.
+
+#### Geliştirme fikirleri
+
+1. Üçünü de bitirene ek ödül ver ve art arda gün sayısını tut ([O3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)).
+2. "Balık tut", "500 blok yürü" gibi türler ekle. Yürüme hangi tetikleyiciden, hangi sıklıkta sayılır?
+3. Sunucuya ortak görev: "bugün hep birlikte 5000 taş". İlerleme nerede durur, ödülü kim alır?
+4. Zor görevler için ağırlık ekle ve günün üçlüsünde en çok bir zor görev olsun ([O11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)).

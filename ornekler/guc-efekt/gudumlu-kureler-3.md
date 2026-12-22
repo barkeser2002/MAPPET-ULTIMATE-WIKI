@@ -1,10 +1,30 @@
 ﻿# Örnek: Güdümlü küreler
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](gudumlu-kureler-2.md) · [sonraki](gudumlu-kureler-4.md)
+Parça 3/5 · [önceki](gudumlu-kureler-2.md) · [sonraki](gudumlu-kureler-4.md)
 
 ```javascript
+// Kalkan küreye hedef: bakış yönündeki canlılar yakından uzağa dizilir, i. küre i. canlıyı alır
+function hedefVer(w, p, k, i)
+{
+    var g = goz(p), yon = p.getLook();
+    var aday = canlilar(w, g, AYAR.menzil, p).filter(function (e)
+    {
+        var m = govde(e), uz = uzaklik(m, g) || 1;
+
+        // iç çarpım 0.6'dan büyükse canlı yaklaşık 53 derecelik koninin içindedir
+        return ((m.x - g.x) * yon.x + (m.y - g.y) * yon.y + (m.z - g.z) * yon.z) / uz > 0.6;
+    });
+
+    aday.sort(function (a, b) { return uzaklik(govde(a), g) - uzaklik(govde(b), g); });
+
+    if (aday.length > 0) k.hedef = aday[i % aday.length];
+
+    k.v = { x: yon.x, y: yon.y, z: yon.z };
+    ses(w, "entity.illusion_illager.cast_spell", g, 1, 1.4);
+}
+
 function ucur(w, p, k)
 {
     if (k.hedef && k.hedef.getHp() > 0) yonel(k, govde(k.hedef));
@@ -29,18 +49,4 @@ function ucur(w, p, k)
 
     k.m = son;
 }
-
-// Hız yönünü hedefe doğru biraz kaydırır, sonra uzunluğunu yeniden 1 yapar
-function yonel(k, h)
-{
-    var uz = uzaklik(h, k.m) || 1, d = AYAR.donus;
-    var x = k.v.x + ((h.x - k.m.x) / uz - k.v.x) * d;
-    var y = k.v.y + ((h.y - k.m.y) / uz - k.v.y) * d;
-    var z = k.v.z + ((h.z - k.m.z) / uz - k.v.z) * d;
-    var boy = Math.sqrt(x * x + y * y + z * z) || 1;
-
-    k.v = { x: x / boy, y: y / boy, z: z / boy };
-}
 ```
-
-Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `hazirMi`, `goz`, `govde`, `ileri`, `uzaklik`, `hedefMi`, `canlilar`, `yoldakiler`, `doluMu`, `engel`, `fx`, `toz`, `nokta`, `cizgi`, `ses`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.

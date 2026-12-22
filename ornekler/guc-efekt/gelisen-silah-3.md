@@ -1,6 +1,6 @@
 ﻿# Örnek: Gelişen silah
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](gelisen-silah-2.md) · [sonraki](gelisen-silah-4.md)
 

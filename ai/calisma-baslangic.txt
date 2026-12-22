@@ -1,8 +1,8 @@
 # Mappet çalışmaları: Başlangıç
 
-> MAPPET ULTIMATE WIKI içindeki "Başlangıç" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Başlangıç" çalışmalarının hepsi tek dosyada (14 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Tek bir kavramı öğreten kısa çalışmalar. Her biri 10 ile 25 dakika sürer ve sırayla yapılmak üzere dizilmiştir: her çalışma bir öncekinde öğrenileni kullanır. Hiç script yazmadıysan önce [temeller rehberini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) oku.
+Tek bir kavramı öğreten kısa çalışmalar. Her biri 10 ile 25 dakika sürer ve kolaydan zora dizilmiştir. Hiç script yazmadıysan önce [ilk adımlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) yolunu bitir.
 
 Her sayfada görev, ipuçları, çalışan çözüm, çözümün gerekçesi ve kendi başına deneyeceğin ek görevler var. Çözüme bakmadan önce görevi kendin yazmayı dene.
 
@@ -16,6 +16,12 @@ Her sayfada görev, ipuçları, çalışan çözüm, çözümün gerekçesi ve k
 - B6. Baktığın bloğu söyle: rayTraceBlock, ışın sonucunu okuma, blok kimliği ve koordinat
 - B7. İlk menü: not defteri: createUI, yazı kutusu, buton, handler ve değeri state'e kaydetme
 - B8. Yakındakileri say: Yarıçap taraması, Java listesini gezme, varlık türünü ayırma, en yakını bulma
+- B9. İlk giriş: karşılama ve hediye: player_login tetikleyicisi, has ile ilk seferi anlama, sunucu sayacı, eşyaya ad verme
+- B10. Durum kartı: can ve açlık çubuğu: Yazıyla çubuk çizme, oran hesaplama, aynı işi fonksiyonla iki kez kullanma
+- B11. Dünya saati ve hava durumu: getTime değerini saate çevirme, kalan (%) işlemi, sıfırla doldurma, günün bölümleri
+- B12. Sohbete cevap veren script: player_chat tetikleyicisi, kelime tablosunu gezme, sohbeti iptal etmeden dinleme
+- B13. Elindeki eşyayı tanı: Boş el denetimi, eşya kimliği, adet, ad ve açıklama; eşyayı koşul olarak kullanma
+- B14. Cüzdan: envanterdeki altını say: Envanteri yuva yuva gezme, blok ve külçeyi tek birime çevirme, kendi değer tablonu kurma
 
 ---
 
@@ -581,3 +587,470 @@ function main(c)
 2. Bulunan her oyuncunun başının üstünde 3 saniye parçacık göster. Bunun için çalışma B5 (bu dosyada)'teki döngüyü kullan.
 3. Küre yerine kutu tara: `getEntities(x1, y1, z1, x2, y2, z2)`. Hangi durumda kutu daha uygundur?
 4. Aynı işi `c.getServer().getAllPlayers()` ile yap. Bu kez neyi kendin süzmen gerekir? İpucu: boyut.
+
+---
+
+## Çalışma B9: İlk giriş: karşılama ve hediye
+
+Sayfa: calismalar/baslangic/ilk-giris.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+#### Görev
+
+Oyuncu sunucuya girince çalışan bir script yaz:
+
+- İlk kez giren oyuncuyu bütün sunucuya duyursun: "Sunucumuzun 57. oyuncusu".
+- İlk girişte bir kerelik hediye versin: adı ve açıklaması olan bir ekmek yığını.
+- Daha önce girmiş oyuncuyu yalnızca kendisine görünen kısa bir mesajla karşılasın ve kaçıncı girişi olduğunu söylesin.
+
+#### İpuçları
+
+- "İlk kez mi" sorusunun cevabı `st.has("anahtar")` ile alınır.
+- Kaçıncı oyuncu olduğu herkesi ilgilendirir; o sayı sunucunun state'inde durur.
+- Eşyanın adı `setDisplayName`, açıklama satırı `addLore` ile yazılır.
+
+#### Çözüm
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var ilk = !st.has("giris_sayi");
+    var kez = Math.floor(st.add("giris_sayi", 1));
+
+    if (!ilk)
+    {
+        p.send("§7Tekrar hoş geldin §f" + p.getName() + "§7. Bu " + kez + ". girişin.");
+        return;
+    }
+
+    var sira = Math.floor(c.getServer().getStates().add("giris_oyuncu", 1));
+
+    c.send("§6" + p.getName() + " §eilk kez aramızda! Sunucumuzun §6" + sira + ". §eoyuncusu.");
+    hediyeVer(p);
+}
+
+function hediyeVer(p)
+{
+    var ekmek = mappet.createItem("minecraft:bread", 16);
+
+    ekmek.setDisplayName("§6Yolluk");
+    ekmek.addLore("§7Sunucudan ilk gün hediyesi");
+
+    p.giveItem(ekmek);
+    p.sendTitle("§6Hoş geldin!");
+}
+```
+
+#### Neden böyle
+
+- `ilk` değişkeni sayaç artırılmadan **önce** hesaplanıyor. Sonra sorsaydık anahtar her zaman var olurdu ve kimse ilk kez giremezdi.
+- İki ayrı sayaç var: `giris_sayi` oyuncunun, `giris_oyuncu` sunucunun. İkincisi yalnızca ilk girişte artar, yani giriş sayısını değil oyuncu sayısını verir.
+- Hediye ayrı fonksiyonda. Yarın hediyeyi değiştirmek isteyen, giriş mantığına dokunmaz.
+- `giveItem` envanter doluysa eşyayı yere bırakır; yeni oyuncunun envanteri zaten boştur.
+
+#### Bağlama
+
+Sunucu ayarlarında `player_login` tetikleyicisine script bloğu olarak eklenir. Denemek için çıkıp girmene gerek yok: `/mp script exec @s ad`. İlk girişi yeniden denemek için `/mp state clear @s giris_sayi`.
+
+#### Kendini sına
+
+1. Her 50. girişte küçük bir ödül ver.
+2. En son ne zaman girdiğini sakla ve "3 gündür yoktun" de. İpucu: `Date.now()` farkını 86400000'e böl.
+3. Giriş anında oyuncu henüz dünyayı yükleniyor olabilir ve başlığı kaçırabilir. Başlığı iki saniye geciktir (B5 (bu dosyada)).
+
+---
+
+## Çalışma B10: Durum kartı: can ve açlık çubuğu
+
+Sayfa: calismalar/baslangic/durum-karti.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce yap:** B4 (bu dosyada)
+
+#### Görev
+
+Oyuncunun durumunu sohbette üç satırla gösteren bir script yaz:
+
+- Can: on karelik bir çubuk ve sayı. Dolu kareler kırmızı, boşlar koyu gri olsun.
+- Açlık: aynı çubuk, altın renginde.
+- Seviye: yalnızca sayı.
+
+Can en yüksek değeri 20 olmayan oyuncuda da doğru çizilsin.
+
+#### İpuçları
+
+- Çubuğun dolu kısmı `değer / en çok` oranının uzunlukla çarpımıdır.
+- Aynı karakteri tekrar etmek için `for` ile yazıya ekle: `s = s + "■"`.
+- Can ve açlık aynı çizimi kullanır. İki kez yazma, rengi ve değerleri argüman olarak ver.
+
+#### Çözüm
+
+```javascript
+var UZUNLUK = 10;
+
+function cubuk(deger, enCok, renk)
+{
+    var oran = enCok > 0 ? deger / enCok : 0;
+    var dolu = Math.round(Math.max(0, Math.min(1, oran)) * UZUNLUK);
+    var s = renk;
+
+    for (var i = 0; i < UZUNLUK; i++)
+    {
+        if (i === dolu) s += "§8";       // buradan sonrası boş kareler
+        s += "■";
+    }
+
+    return s;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var can = p.getHp(), enCokCan = p.getMaxHp(), aclik = p.getHunger();
+
+    p.send("§7Can     " + cubuk(can, enCokCan, "§c") + " §f" + Math.ceil(can) + "/" + Math.floor(enCokCan));
+    p.send("§7Açlık  " + cubuk(aclik, 20, "§6") + " §f" + aclik + "/20");
+    p.send("§7Seviye §a" + p.getXpLevel());
+}
+```
+
+#### Neden böyle
+
+- `enCok > 0 ? ... : 0` kısa bir `if`'tir: koşul doğruysa ilk, değilse ikinci değer. Sıfıra bölmeyi önler.
+- `Math.max(0, Math.min(1, oran))` oranı 0 ile 1 arasına sıkıştırır. Ek kalpler ya da hatalı bir değer çubuğu taşıramaz.
+- Renk kodu yalnızca iki yerde yazılıyor: başta ve boş karelerin başladığı yerde. Her kareye renk eklemek mesajı gereksiz uzatır.
+- `s += "■"` ile `s = s + "■"` aynıdır.
+
+#### Kendini sına
+
+1. Rengi değere göre seç: can yüzde 30'un altındaysa çubuk yanıp sönen koyu kırmızı değil, düz koyu kırmızı (`§4`) olsun. Bu kararı `cubuk` içinde mi, dışında mı verirsin?
+2. Kartı bakılan oyuncu için göster (`p.rayTrace(16)`, [bakılan varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)).
+3. Can çubuğunu her saniye aksiyon çubuğunda yenileyen aç/kapa sürümünü yaz (B3 (bu dosyada), B5 (bu dosyada)).
+
+---
+
+## Çalışma B11: Dünya saati ve hava durumu
+
+Sayfa: calismalar/baslangic/dunya-saati.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [zamanlama kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+#### Görev
+
+Oyundaki saati ve havayı söyleyen bir script yaz: `Saat 18:05 (akşam), yağmurlu`.
+
+- Saat ve dakika iki basamaklı görünsün: `07:03`.
+- Gün bölümü yazılsın: sabah, öğle, akşam, gece.
+
+#### İpuçları
+
+- `dunya.getTime()` tick verir; bir gün 24000 tick'tir. Saat 0 tick'te 06:00'dır.
+- Bir oyun saati 1000 tick'tir. Dakika, saatten artan kısımdır.
+- Değer 24000'i geçebilir; önce `% 24000` ile o günün içine indir.
+
+#### Çözüm
+
+```javascript
+function ikiHane(n)
+{
+    return n < 10 ? "0" + n : String(n);
+}
+
+function bolum(saat)
+{
+    if (saat >= 5 && saat < 11) return "sabah";
+    if (saat >= 11 && saat < 17) return "öğle";
+    if (saat >= 17 && saat < 21) return "akşam";
+
+    return "gece";
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var dunya = c.getWorld();
+    var tick = dunya.getTime() % 24000;
+    var dakika = Math.floor(tick * 60 / 1000) + 6 * 60;       // gün içindeki toplam dakika
+    var saat = Math.floor(dakika / 60) % 24;
+
+    var hava = dunya.isRaining() ? "§9yağmurlu" : "§eaçık";
+
+    p.send("§7Saat §f" + ikiHane(saat) + ":" + ikiHane(dakika % 60)
+        + " §7(" + bolum(saat) + "), " + hava);
+}
+```
+
+#### Neden böyle
+
+- Hesap önce tek birime (dakikaya) çevriliyor, sonra saat ve dakikaya bölünüyor. Saati ve dakikayı ayrı ayrı hesaplamak 06:00 kaymasını iki yerde düşünmeyi gerektirirdi.
+- `% 24` gece yarısından sonrasını düzeltir: 25. saat 01 olur.
+- `bolum` sırayla soruyor ve hiçbiri tutmazsa "gece" diyor. Gece, gün değişimini ortasında barındıran tek bölümdür (21'den 5'e); onu sona bırakmak `saat >= 21 || saat < 5` yazmaktan kurtarır.
+- `ikiHane` sayı alıp yazı döndürür. `String(n)` olmasa bazen sayı, bazen yazı dönerdi ve toplama hatalarına yol açardı.
+
+#### Kendini sına
+
+1. Güneşin batmasına kaç gerçek dakika kaldığını yaz. Güneş 12000. tick'te batmaya başlar; 20 tick bir saniyedir.
+2. Yalnızca gece çalışan bir güç yaz: gündüz "Güneş varken olmaz" desin.
+3. Saati değiştiren ikinci bir fonksiyon ekle: `sabahYap(c)` içinde `setTime(1000)`. Kim çalıştırabilmeli? [Yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+
+---
+
+## Çalışma B12: Sohbete cevap veren script
+
+Sayfa: calismalar/baslangic/sohbete-cevap.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Önce oku:** [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [sohbeti değiştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt)
+
+#### Görev
+
+Sohbette sık sorulan sorulara kendiliğinden cevap veren bir script yaz:
+
+- Mesajda "discord" geçiyorsa adresi, "kural" geçiyorsa kuralları nereden okuyacağını yazsın.
+- Oyuncunun mesajı sohbette normal görünsün; cevap yalnızca ona gitsin.
+- Aynı oyuncuya aynı cevap 30 saniyede en çok bir kez gitsin.
+
+#### İpuçları
+
+- Kelime geçiyor mu: `mesaj.indexOf("kural") !== -1`.
+- Soruları ve cevapları bir diziye koy; yeni cevap eklemek kod değiştirmesin.
+- Cevap mesajdan önce görünmesin istiyorsan 1 tick geciktir.
+
+#### Çözüm
+
+```javascript
+var ARALIK_MS = 30000;
+
+var CEVAPLAR = [
+    { id: "discord", kelimeler: ["discord", "dc adres"], yazi: "§9Discord adresimiz panoda: §f/spawn" },
+    { id: "kural", kelimeler: ["kural", "yasak mı"], yazi: "§6Kurallar doğuş noktasındaki tabelada." },
+    { id: "para", kelimeler: ["nasıl para", "para kas"], yazi: "§aİlk paranı maden ve günlük ödülden kazanırsın." }
+];
+
+function bul(mesaj)
+{
+    for (var i = 0; i < CEVAPLAR.length; i++)
+    {
+        var k = CEVAPLAR[i].kelimeler;
+
+        for (var j = 0; j < k.length; j++)
+        {
+            if (mesaj.indexOf(k[j]) !== -1) return CEVAPLAR[i];
+        }
+    }
+
+    return null;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var cevap = bul(String(c.getValue("message") || "").toLowerCase());
+
+    if (!cevap) return;
+
+    var st = p.getStates(), anahtar = "cevap_" + cevap.id, simdi = Date.now();
+
+    if (simdi - st.getNumber(anahtar) < ARALIK_MS) return;
+
+    st.setNumber(anahtar, simdi);
+
+    c.scheduleScript(1, function (c2) { p.send(cevap.yazi); });
+}
+```
+
+#### Neden böyle
+
+- `c.cancel()` yok. Bu script sohbeti dinler, değiştirmez; iptal etseydi oyuncunun sorusu kimseye görünmezdi.
+- `bul` ya tablodan bir kayıt ya da `null` döndürür. Arama ile yapılacak iş ayrıldığı için `main` düz bir listeye benziyor.
+- Anahtar adı cevabın kimliğinden üretiliyor (`cevap_kural`). Her cevabın kendi bekleme süresi olur.
+- Bir tick sonra oyuncu nesnesini doğrudan kullanmak güvenli sayılır; saniyeler sonrasına zamanlasaydık adıyla yeniden bulurduk ([hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Kendini sına
+
+1. "kural" araması "kuralsız" yazana da cevap verir. Yalnızca tam kelimeyi yakala: mesajı `split(/\s+/)` ile böl ve parçalarda ara. Hangi durum bu kez kaçar?
+2. Türkçe harfleri sadeleştir; "NASIL PARA" yazan da cevap alsın ([sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) tarifindeki `sade`).
+3. Yetkili bir oyuncu cevabı atlasın: listedeki adlara cevap gitmesin.
+
+---
+
+## Çalışma B13: Elindeki eşyayı tanı
+
+Sayfa: calismalar/baslangic/elindeki-esya.md
+
+**Düzey:** başlangıç · **Süre:** 15 dk · **Önce oku:** [eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+#### Görev
+
+Oyuncunun elindeki eşyayı tarif eden bir script yaz:
+
+- Kimliği, adedi ve görünen adı yazsın. El boşsa bunu söylesin.
+- Açıklama satırları varsa altına sıralasın.
+- Eşya bir elmas kılıçsa ve kırılmaz değilse, 5 seviye karşılığında kırılmaz yapsın.
+
+#### İpuçları
+
+- `p.getMainItem()` hiçbir zaman `null` vermez; boş elde `isEmpty()` doğru olan bir eşya verir.
+- Kimlik eşya yığınında değil, onun `getItem()` nesnesindedir: `esya.getItem().getId()`.
+- `getLoreList()` Java listesidir.
+
+#### Çözüm
+
+```javascript
+var BEDEL = 5;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var esya = p.getMainItem();
+
+    if (esya.isEmpty())
+    {
+        p.send("§7Elin boş.");
+        return;
+    }
+
+    var id = String(esya.getItem().getId());
+    var satirlar = esya.getLoreList();
+
+    p.send("§f" + esya.getDisplayName() + " §7x" + esya.getCount() + " §8(" + id + ")");
+
+    for (var i = 0; i < satirlar.size(); i++)
+    {
+        p.send("  §8| " + satirlar.get(i));
+    }
+
+    if (id === "minecraft:diamond_sword" && !esya.isUnbreakable()) guclendir(p, esya);
+}
+
+function guclendir(p, esya)
+{
+    if (p.getXpLevel() < BEDEL)
+    {
+        p.send("§cKırılmaz yapmak için " + BEDEL + " seviye gerekir.");
+        return;
+    }
+
+    p.setXp(p.getXpLevel() - BEDEL, 0);
+
+    if (!esya.hasData()) esya.setData(mappet.createCompound());     // düz eşyada etiket yoktur
+
+    esya.setUnbreakable(true);
+    p.setMainItem(esya);
+    p.send("§aKılıcın artık kırılmaz.");
+}
+```
+
+#### Neden böyle
+
+- Denetim sırası: önce boş mu, sonra kimlik. Boş eşyanın kimliği `minecraft:air` gelir; boşluk denetimi olmasa script "Hava x0" yazardı.
+- `getDisplayName()` renk kodlarını ve oyuncunun örsle verdiği adı içerir. Eşyayı **tanımak** için ada bakma, kimliğe bak; ad değişebilir.
+- Hiç özelliği olmayan düz bir kılıcın etiket verisi (NBT) yoktur ve `setUnbreakable` böyle bir eşyada sessizce hiçbir şey yapmaz. `hasData` satırı önce boş bir etiket koyar. `addLore` için de aynısı geçerlidir; `setDisplayName` ise etiketi kendisi oluşturur.
+- `setMainItem(esya)` değişen eşyayı ele geri koyar. Eşya nesnesini değiştirmek çoğu zaman yeter, ama geri yazmak değişikliğin oyuncunun ekranına da ulaşmasını garantiler.
+
+#### Kendini sına
+
+1. Bedeli seviye yerine 3 elmas yap ([envanter okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt) tarifindeki `say` ve `dus`).
+2. Güçlendirilen kılıca açıklama satırı ekle: `§6<ad> tarafından güçlendirildi`. İkinci kez çalıştırınca satır iki kez yazılır mı? Neden?
+3. Elindeki eşyanın bir kopyasını ver (`esya.copy()`). Kopyalamadan `p.giveItem(esya)` yazmak ne yapar? Kim için tehlikelidir?
+
+---
+
+## Çalışma B14: Cüzdan: envanterdeki altını say
+
+Sayfa: calismalar/baslangic/altin-say.md
+
+**Düzey:** başlangıç · **Süre:** 20 dk · **Önce oku:** [envanter okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt) · **Önce yap:** B13 (bu dosyada)
+
+#### Görev
+
+Oyuncunun üstündeki altının toplam değerini yazan bir script yaz:
+
+- Külçe 9, altın parçası (nugget) 1, altın bloğu 81 sayılsın.
+- Her türden kaç tane olduğu ve toplam yazılsın. Hiç yoksa "Cüzdanın boş" desin.
+
+#### İpuçları
+
+- 0 ile 35 arası yuvalar alt çubuk ve ana envanterdir.
+- Değerleri bir tabloya koy: anahtar kimlik, değer puan. `TABLO[id]` kimlik tabloda yoksa `undefined` verir.
+
+#### Çözüm
+
+```javascript
+var DEGER = {
+    "minecraft:gold_nugget": 1,
+    "minecraft:gold_ingot": 9,
+    "minecraft:gold_block": 81
+};
+
+function cuzdan(p)
+{
+    var inv = p.getInventory();
+    var sonuc = { toplam: 0, adet: {} };
+
+    for (var i = 0; i < 36; i++)
+    {
+        var yigin = inv.getStack(i);
+
+        if (!yigin || yigin.isEmpty()) continue;
+
+        var id = String(yigin.getItem().getId());
+
+        if (!DEGER.hasOwnProperty(id)) continue;
+
+        var n = yigin.getCount();
+
+        sonuc.adet[id] = (sonuc.adet[id] || 0) + n;
+        sonuc.toplam += n * DEGER[id];
+    }
+
+    return sonuc;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var cz = cuzdan(p);
+
+    if (cz.toplam === 0) { p.send("§7Cüzdanın boş."); return; }
+
+    for (var id in cz.adet)
+    {
+        p.send("§8- §f" + id.replace("minecraft:", "") + " §7x" + cz.adet[id]);
+    }
+
+    p.send("§6Toplam değer: §f" + cz.toplam);
+}
+```
+
+#### Neden böyle
+
+- `(sonuc.adet[id] || 0) + n`: bu kimlik ilk kez görülüyorsa kayıt yoktur, 0'dan başlanır. Aynı eşya birkaç yuvaya dağılmış olabilir, bu yüzden üstüne eklenir.
+- `for (var id in nesne)` bir nesnenin anahtarlarını gezer. Diziler için değil, böyle tablolar için kullanılır.
+- `hasOwnProperty` "bu anahtar tabloda gerçekten yazılı mı" diye sorar. Değeri 0 olan bir kayıt olsaydı `if (!DEGER[id])` onu da elerdi.
+- Hesap ile gösterme ayrı: `cuzdan` hiçbir şey yazmaz, yalnızca sonuç döndürür. Aynı fonksiyon yarın bir markette de kullanılabilir.
+
+#### Kendini sına
+
+1. Ender sandığındaki altını da say (`p.getEnderChest()`, 27 yuva). `cuzdan` fonksiyonunu kopyalamadan yapabilir misin?
+2. Değeri 9'un katlarına çevirip yaz: "3 blok, 2 külçe, 4 parça".
+3. Elmas ve zümrüt ekle. Kaç satır değişti?

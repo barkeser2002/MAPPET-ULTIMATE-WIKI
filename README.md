@@ -8,8 +8,8 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 ## Nereden başlamalı
 
-- **Yeni başlıyorum:** [Temeller](rehberler/temeller/index.md) rehberi, ardından [başlangıç çalışmaları](calismalar/baslangic/index.md). Bilmediğin terim için [sözlük](sozluk/index.md).
-- **Script yazıyorum:** [yapmak istediğin iş](wiki.md#yapmak-istediğin-iş) tablosu her iş için rehberi, kopya kâğıdını ve benzer gerçek scriptleri gösterir.
+- **Yeni başlıyorum:** hiç kod yazmadıysan [ilk adımlar](calismalar/ilk-adimlar/index.md) dersleri; kod biliyorsan [Temeller](rehberler/temeller/index.md) rehberi, ardından [başlangıç çalışmaları](calismalar/baslangic/index.md). Bilmediğin terim için [sözlük](sozluk/index.md).
+- **Script yazıyorum:** [yapmak istediğin iş](wiki.md#yapmak-istediğin-iş) tablosu her iş için rehberi, hazır örnekleri ve benzer gerçek scriptleri gösterir.
 - **Bir şey arıyorum:** yöntem, hata mesajı, komut, ses ya da renk için [aradığın bilgi](wiki.md#aradığın-bilgi) tablosu.
 - **Scriptim çalışmıyor:** [sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
 - **Yapay zekâya yazdıracağım:** [aşağıdaki bağlantıyı](#yapay-zekâ-ile-kullanma) asistanına ver.
@@ -21,23 +21,30 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Bölüm | İçerik |
 |---|---|
 | [Nasıl yapılır rehberleri](rehberler/index.md) | 19 konuda 120 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
-| [Çalışmalar](calismalar/index.md) | 44 çözümlü çalışma: başlangıç, orta, ileri, projeler, hata avı, kod okuma |
-| [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 7 konu ve hata mesajlarının anlamı |
-| [Sözlük](sozluk/index.md) | 48 terimin kısa tanımı |
+| [Çalışmalar](calismalar/index.md) | 90 çözümlü çalışma: ilk adımlar, başlangıç, orta, ileri, projeler, hata avı, kod okuma |
+| [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 13 konu, hata mesajlarının anlamı, kısa "nasıl yaparım" cevapları |
+| [Sözlük](sozluk/index.md) | 101 terimin kısa tanımı |
 
 ### Başvuru
 
 | Bölüm | İçerik |
 |---|---|
 | [Mappet API](api/index.md) | 43 sınıf, ne işe yaradıklarına göre gruplu; tek dosyalık özeti [ai/api.txt](ai/api.txt) |
-| [Kopya kâğıtları](kopya-kagidi/index.md) | 12 özet sayfa: çağrı tabloları, parçacık, ses ve iksir adları, renkler, komutlar, hazır fonksiyonlar |
+| [Kopya kâğıtları](kopya-kagidi/index.md) | 22 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
 | [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
 | [Güvenlik](guvenlik/index.md) | Sınıf süzgecinin engellediği Java sınıfları ve etkilenen scriptler |
 | [Modeller](modeller/index.md) | OBJ dokuları ve 3B model döndürme |
 
 ### Örnekler ve gerçek scriptler
 
-262 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
+Öğrenmek ve kopyalayıp değiştirmek için yazılmış 93 hazır örnek ([bölümler](ornekler/index.md)):
+
+| Bölüm | Örnek |
+|---|---|
+| [Güç ve efekt](ornekler/guc-efekt/index.md) | 36 |
+| [Sunucu ve RP](ornekler/sunucu-rp/index.md) | 57 |
+
+Sunucuda kullanılan 262 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
 
 | Grup | Script |
 |---|---|
@@ -85,15 +92,16 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 120 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 570 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 120 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 680 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
 | `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (19 dosya). |
-| `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (6 dosya). |
+| `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (7 dosya). |
 | [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |
 | [ai/sss.txt](ai/sss.txt) | Sık sorulanlar ve sözlük. |
 | [ai/yeni-surum.txt](ai/yeni-surum.txt) | Yeni Mappet sürümünün deneme rehberi; yöntemleri genel Mappet'te yoktur. |
 | `ai/yenilikler-<bölüm>.txt` | Yeni sürüm başvurusunun bir bölümü tek dosyada: script, arayüz, paket-guvenlik (3 dosya). llms-full.txt'de yoktur. |
 | [ai/nashorn.txt](ai/nashorn.txt) | Nashorn script motoru: motor, script dosyası, kütüphaneler, hata akışı. |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
+| [ai/ornekler.txt](ai/ornekler.txt) | Hazır örnek scriptlerin düzeyli listesi; her satırda örneğin ham `.js` adresi var. |
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
 | `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin, yaptıkları işe göre gruplu ve mutlak adresli dizini. |
@@ -105,7 +113,7 @@ Bu dosyalar elle düzenlenmez. Bir rehber, çalışma, kopya kâğıdı, teknik 
 python tools/ai-sayfa-uret.py
 ```
 
-Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını da `wiki.md` tablolarından kurar; eskimiş sayı ya da tabloda satırı olmayan script varsa `UYARI` yazar.
+Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını `wiki.md` tablolarından, `ornekler/index.md` sayfasını da örnek bölümlerinin dizinlerinden kurar; eskimiş sayı ya da tabloda satırı olmayan script varsa `UYARI` yazar.
 
 Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. API dosyaları Mappet Javadoc metin dökümlerinden üretilir; yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
 
@@ -131,9 +139,10 @@ sss/               sık sorulanlar, belirtiden çözüme
 sozluk/            terimler
 teknikler/         yeniden kullanılabilir kalıplar
 api/               API sınıfları: api/<Sınıf>/<yöntem>.md
+ornekler/          hazır örnek scriptler: ornekler/<bölüm>/<örnek>.md
 scripts/           sunucu scriptleri, fonksiyon fonksiyon
 root-scripts/      kök scriptler, fonksiyon fonksiyon
-raw/               scriptlerin tam kaynak dosyaları
+raw/               scriptlerin tam kaynak dosyaları; örneklerinki raw/ornekler/<bölüm>/ içinde
 guvenlik/          çalışmayan Java sınıfları
 yeni-surum/        yeni Mappet sürümünün özelliklerini deneme rehberi
 yenilikler/        yeni sürümün ayrıntılı başvurusu: yenilikler/<bölüm>/<konu>.md
@@ -152,7 +161,7 @@ Wiki'ye sayfa eklerken ya da sayfa düzenlerken:
 - Her `.md` dosyası UTF-8 (BOM'lu) ve CRLF satır sonludur.
 - `wiki.md` ve `README.md` dışındaki her `.md` 2 KB'ın altında kalır. Uzun sayfa `ad.md`, `ad-2.md`, `ad-3.md` diye bölünür ve başına `Parça 1/3 · [sonraki](ad-2.md)` satırı konur.
 - Yalnızca büyük küçük harfle ayrılan iki dosya adı kullanılmaz; depo Windows'ta da açılıyor.
-- Yeni bir script sayfası eklenince `wiki.md` içinde yaptığı işe uyan gruba bir satır eklenir; yeni rehber, çalışma ya da kopya kâğıdı kendi bölümünün tablosuna yazılır.
+- Yeni bir script sayfası eklenince `wiki.md` içinde yaptığı işe uyan gruba, yeni bir örnek eklenince `ornekler/<bölüm>/index.md` tablosuna bir satır eklenir; yeni rehber, çalışma ya da kopya kâğıdı kendi bölümünün tablosuna yazılır.
 - Yazılar Türkçedir.
 - Depo herkese açıktır: sayfalara oyuncu adı, yetkili listesi, şifre ya da anahtar yazılmaz.
 - Sayfa ekledikten sonra depo kökünde `python tools/kontrol.py` çalıştır; hata kalmamalı (kod denetimi için Node gerekir).

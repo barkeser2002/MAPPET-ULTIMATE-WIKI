@@ -1,6 +1,6 @@
 ﻿# Örnek: Parçacık yazısı
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/5 · [önceki](parcacik-yazi.md) · [sonraki](parcacik-yazi-3.md)
 

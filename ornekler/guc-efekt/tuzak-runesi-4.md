@@ -1,6 +1,6 @@
 ﻿# Örnek: Tuzak rünü
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 4/4 · [önceki](tuzak-runesi-3.md)
 

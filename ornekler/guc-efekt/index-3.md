@@ -1,27 +1,16 @@
 ﻿# Güç ve efekt örnekleri
 
-[← Master](../../wiki.md)
+[← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
+Parça 3/5 · [önceki](index-2.md) · [sonraki](index-4.md)
 
-## Hareket ve ışınlanma
-
-| Örnek | Ne yapar | Düzey |
-|---|---|---|
-| [Rüzgâr yayı](ruzgar-yayi.md) | Yay gerildiği kadar oyuncuyu ileri fırlatır, ok atmaz | Başlangıç |
-| [Çifte zıplama](cifte-ziplama.md) | Havadayken eğilme tuşuna basınca bir kez daha zıplatır | Başlangıç |
-| [Süzülme pelerini](suzulme-pelerini.md) | Düşerken eğilme tuşu basılıysa yavaşça ileri süzülürsün | Başlangıç |
-| [İşaret ve dönüş](isaret-ve-donus.md) | Bir yeri işaretler, sonra kısa bir hazırlıkla oraya geri ışınlar | Başlangıç |
-| [Yer değiştirme](yer-degistirme.md) | Baktığın canlıyla yerlerinizi anında değiştirir | Başlangıç |
-| [Duvara tırmanma](duvar-tirmanisi.md) | Duvara bakınca tırmanır, eğilince duvarda asılı kalır, tepede kendini yukarı çeker | Orta |
-| [Hız birikimi](hiz-birikimi.md) | Koştukça hızlanır, iz bırakır, tam hızda çarptığını savurur | Orta |
-| [Zamanı geri sarma](zamani-geri-sar.md) | Son beş saniyeyi kaydeder; kullanınca aynı yoldan geriye gidip canını geri alırsın | İleri |
-
-## Parçacık ve görsel efekt
+## Alan güçleri
 
 | Örnek | Ne yapar | Düzey |
 |---|---|---|
-| [Parçacık havai fişeği](havai-fisek.md) | Yükselip küre, halka ya da çift halka biçiminde açılan renkli havai fişek | Başlangıç |
-| [Aura seçici](aura-secici.md) | Beş hazır parçacık aurası; tıkladıkça sıradakine geçer, seçim hatırlanır | Orta |
-| [Parçacık kanat](parcacik-kanat.md) | Sırtta çırpınan kanatlar; biçimi harflerle çizilen bir desenden okunur | Orta |
-| [Parçacık yazısı](parcacik-yazi.md) | Havaya renkli noktalarla yazı yazar; harfler scriptin içindeki yazı tipinden gelir | Orta |
+| [Yere çakılma](yere-cakilma.md) | Yükselip yere çakılır; ne kadar yüksekten inerse dalga o kadar güçlü olur | Orta |
+| [Şifa çemberi](sifa-cemberi.md) | Yere kurulan çember içindeki oyuncuları iyileştirir, ölümsüz canavarlara hasar verir | Orta |
+| [Tuzak rünü](tuzak-runesi.md) | Zemine yalnızca sahibinin gördüğü rün koyar; üstüne basan kök salar | Orta |
+| [Yörünge bıçakları](yorunge-bicaklari.md) | Çevrende dönen beş bıçak yaklaşanı keser; tıkladıkça biri fırlar | İleri |
+| [Meteor yağmuru](meteor-yagmuru.md) | Baktığın alana, düşeceği yeri önceden işaretleyen meteorlar yağdırır | İleri |
+| [Zaman kubbesi](zaman-kubbesi.md) | Kubbenin içinde canlılar ağırlaşır, oklar havada asılı kalıp sonra yoluna devam eder | İleri |

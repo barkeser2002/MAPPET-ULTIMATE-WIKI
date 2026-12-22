@@ -1,10 +1,12 @@
 # Mappet çalışmaları: Hata avı
 
-> MAPPET ULTIMATE WIKI içindeki "Hata avı" çalışmalarının hepsi tek dosyada (13 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Hata avı" çalışmalarının hepsi tek dosyada (25 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Her sayfada kısa, hatalı bir script ve oyunda görülen belirtisi var. Hatayı önce kendin bulmaya çalış: kodu oku, belirtiyi düşün, gerekirse ipucuna bak. Sonra nedeni ve düzeltilmiş hali gelir.
 
-Hatalar uydurma değil: yüklenen scriptlerde ve efsane setlerinin eşyalarında gerçekten görülen türlerden seçildi. Çoğu tek oyuncuyla, tek yerde ve kaydı olan hesapla denendiğinde hiç görünmez; bu yüzden her sayfanın sonunda hatayı ortaya çıkaran deneme yolu da yazıyor.
+İlk on üçü yüklenen scriptlerde ve efsane setlerinin eşyalarında görülen türlerden seçildi; H14 ve sonrası yeni başlayanların en sık düştüğü tuzaklardır. Çoğu tek oyuncuyla ve kendi hesabınla denediğinde hiç görünmez.
+
+Yeni başladıysan şu sırayla git: H14, H15, H21, H16, H20, H22, H25.
 
 ## Bu paketteki sayfalar
 
@@ -21,6 +23,18 @@ Hatalar uydurma değil: yüklenen scriptlerde ve efsane setlerinin eşyalarında
 - H11. Haritanın yarısında çalışan zemin denetimi: Ondalık konumu blok koordinatına çevirirken yuvarlama; eksi koordinatlarda bir blok kayma
 - H12. Yere bakınca çalışmayan eşya: Yalnızca InteractWithAir tetikleyicisi dolu olan scriptli eşya
 - H13. Düşmanı iyileştiren kılıç: Vuruş tetikleyicisinde özne vurulandır; kodu sahibine göre yazmak
+- H14. Herkese açılan kapı: Koşulda == yerine = yazmak: karşılaştırma değil atama olur, koşul hep doğru çıkar
+- H15. 5 altına 1 ekleyince 51: Yazı ile sayıyı + ile toplamak; menüden, sohbetten ve state'ten gelen değerin türü
+- H16. Kimsenin sohbeti görünmüyor: Olayı koşuldan önce iptal etmek; cancel çağrısının yeri ve erken çıkış
+- H17. Ek hasar ya hiç gelmiyor ya sunucuyu çökertiyor: Hasar tetikleyicisinin içinde hasar vermek; vuruş sonrası dokunulmazlık, kendini tetikleyen olay, bayrak
+- H18. Üç kez "Başla": Döngü içinde zamanlanan fonksiyonun döngü değişkenini sonradan okuması; var ve kapanış
+- H19. Boş dönen fonksiyon: return ile değeri ayrı satırlara yazmak; kendiliğinden eklenen noktalı virgül
+- H20. Rekoru hep kıran oyuncu: Kayıt yokken gelen 0 ile gerçek 0'ı karıştırmak; has ile getNumber farkı
+- H21. Bedelsiz satın alma: Süslü parantezsiz if yalnızca ilk satırı kapsar; girintinin yanıltması
+- H22. 100 puan, 20 puanın altında: sort fonksiyonunun sayıları yazı gibi sıralaması; karşılaştırma fonksiyonu
+- H23. Büyütünce kimseyi bulmayan tarama: getEntities sınırını aşınca hata yerine boş liste gelmesi; sınırı bilerek tasarlama
+- H24. Kendini de vuran alan hasarı: İki varlığı === ile karşılaştırmak; her çağrıda yeni sarmalayıcı nesne ve isSame
+- H25. Yarım saniyede biten iksir: Süre birimlerini karıştırmak: tick, saniye, milisaniye; hangi çağrı hangisini ister
 
 ---
 
@@ -1020,3 +1034,858 @@ function main(c)
 - Değişkenlere rolüne göre ad ver (`vuran`, `vurulan`, `sahip`, `hedef`). Her yerde `p` kullanmak bu tür karışıklığı gizler.
 - Emin olmadığında scriptin ilk satırında ikisini de yazdır: `c.send("ozne: " + c.getSubject().getName())`.
 - Komut bloklarında da aynı kural geçerlidir: bu tetikleyicideki `@s` vurulanı gösterir; vurana ulaşmak için `${object_name}` yazılır.
+
+---
+
+## Hata avı H14: Herkese açılan kapı
+
+Sayfa: calismalar/hata-avi/tek-esittir.md
+
+**Düzey:** başlangıç · **Konu:** karşılaştırma · **Önceki:** [A6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var rutbe = String(p.getStates().getString("rutbe"));
+
+    if (rutbe = "yetkili")
+    {
+        p.send("§aHoş geldin yetkili.");
+        p.setGameMode(1);
+        return;
+    }
+
+    p.send("§cBuraya giremezsin.");
+}
+```
+
+#### Belirti
+
+Kapıdan herkes geçiyor. Rütbesi olmayan yeni oyuncu bile yaratıcı kipe alınıyor. Hata mesajı yok.
+
+#### İpucu
+
+`if` satırını yüksek sesle oku: "rütbe yetkiliye eşitse" mi diyor, "rütbeyi yetkili yap" mı?
+
+#### Neden
+
+Tek `=` atamadır: sağdaki değeri soldaki değişkene koyar ve o değeri verir. Koşul böylece `if ("yetkili")` olur. Boş olmayan her yazı doğru sayılır, yani koşul her oyuncuda doğrudur.
+
+JavaScript bunu hata saymaz, çünkü geçerli bir yazımdır. Sessiz hataların en pahalısı da budur: script çalışır, yalnızca yanlış kişiye çalışır.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var rutbe = String(p.getStates().getString("rutbe"));
+
+    if (rutbe !== "yetkili") { p.send("§cBuraya giremezsin."); return; }
+
+    p.send("§aHoş geldin yetkili.");
+    p.setGameMode(1);
+}
+```
+
+#### Ders
+
+- Karşılaştırma `===`, farklı mı sorusu `!==`. `==` ve `!=` tür çevirerek karşılaştırır; alışkanlığın üç işaretli olsun.
+- Yetki denetimini "yetkili değilse çık" biçiminde yaz. Unutulan ya da bozulan bir koşul o zaman kapıyı açmaz.
+- Denetimi **iki** hesapla dene: geçmesi gerekenle ve geçmemesi gerekenle. Yalnızca kendi hesabınla denersen bu hata hiç görünmez.
+- Değişkeni sağa almak da korur: `if ("yetkili" = rutbe)` yazarsan script derlenmez ve hatayı hemen görürsün.
+
+---
+
+## Hata avı H15: 5 altına 1 ekleyince 51
+
+Sayfa: calismalar/hata-avi/yazi-toplama.md
+
+**Düzey:** başlangıç · **Konu:** değer türleri · **Önceki:** [A4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Hatalı kod
+
+```javascript
+// player_chat tetikleyicisi: "!bagis 5"
+function main(c)
+{
+    var p = c.getSubject();
+    var parca = String(c.getValue("message")).split(" ");
+
+    if (parca[0] !== "!bagis") return;
+
+    c.cancel();
+
+    var miktar = parca[1];
+    var yeni = miktar + 1;                    // her bağışa 1 altın bizden
+
+    p.send("§aBağış: " + yeni);
+    c.getServer().getStates().add("kasa", yeni);
+}
+```
+
+#### Belirti
+
+`!bagis 5` yazınca sohbette "Bağış: 51" görünüyor ve kasaya 51 ekleniyor.
+
+#### İpucu
+
+`split` sana ne döndürür: sayı mı, yazı mı? `+` işaretinin iki işi olduğunu hatırla.
+
+#### Neden
+
+Sohbetten gelen her şey yazıdır; `parca[1]` da `5` sayısı değil `"5"` yazısıdır. `+` işaretinin bir yanında yazı varsa toplamaz, **birleştirir**: `"5" + 1` sonucu `"51"` olur. `-`, `*` ve `/` ise yazıyı sayıya çevirmeyi dener; bu yüzden hata yalnızca toplamada görünür.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var parca = String(c.getValue("message")).split(" ");
+
+    if (parca[0] !== "!bagis") return;
+
+    c.cancel();
+
+    var miktar = parseInt(parca[1], 10);
+
+    if (isNaN(miktar) || miktar < 1 || miktar > 1000)
+    {
+        p.send("§cKullanım: !bagis <1-1000>");
+        return;
+    }
+
+    var yeni = miktar + 1;
+
+    p.send("§aBağış: " + yeni);
+    c.getServer().getStates().add("kasa", yeni);
+}
+```
+
+#### Ders
+
+- Dışarıdan gelen sayıyı ilk satırda çevir: tam sayı için `parseInt(x, 10)`, ondalık için `parseFloat(x)`. Sonra her yerde sayı olarak kullan.
+- Çevirmenin sonucu `NaN` (sayı değil) olabilir. `isNaN` denetimi olmadan `NaN` hesaplara sızar; karşılaştırmalarda hep yanlış çıkar.
+- Aralığı da denetle. `!bagis -500` kasayı boşaltırdı.
+- Yazı nereden gelir: sohbet, yazı kutusu (`getString`), `getValue`, bölünmüş her metin. Sayı nereden gelir: `getNumber`, `getInt`, `getHp`.
+
+---
+
+## Hata avı H16: Kimsenin sohbeti görünmüyor
+
+Sayfa: calismalar/hata-avi/yutulan-sohbet.md
+
+**Düzey:** başlangıç · **Konu:** [sohbeti değiştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) · **Önceki:** [B12](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+// player_chat tetikleyicisi
+function main(c)
+{
+    c.cancel();
+
+    var p = c.getSubject();
+    var mesaj = String(c.getValue("message"));
+
+    if (mesaj !== "!can") return;
+
+    p.setHp(p.getMaxHp());
+    p.send("§aCanın doldu.");
+}
+```
+
+#### Belirti
+
+`!can` çalışıyor. Ama script eklendiğinden beri kimsenin yazdığı sohbette görünmüyor.
+
+#### İpucu
+
+Kodu "merhaba" yazan bir oyuncu için baştan sona oku. Fonksiyondan çıkana kadar hangi satırlar çalışıyor?
+
+#### Neden
+
+`player_chat` **her** mesajda çalışır. `c.cancel()` olayı iptal eder, yani mesajın sohbete düşmesini durdurur. Burada koşuldan önce geldiği için komut olmayan mesajlar da iptal ediliyor; sonraki satırdaki `return` artık bir şeyi geri getirmez.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var mesaj = String(c.getValue("message"));
+
+    if (mesaj !== "!can") return;
+
+    c.cancel();
+    p.setHp(p.getMaxHp());
+    p.send("§aCanın doldu.");
+}
+```
+
+#### Ders
+
+- Sıra: önce "bu olay beni ilgilendiriyor mu", sonra iptal, sonra iş.
+- Aynı hata başka tetikleyicilerde daha ağır sonuç verir: `block_break` içinde kimse blok kıramaz, `entity_damaged` içinde kimse hasar almaz.
+- İptal eden scripti hep **ilgisiz** bir örnekle de dene: başka bir mesaj, başka bir blok, başka bir yaratık.
+- Script iptalden sonra hata verirse olay yine iptal kalır. `cancel` satırını, işi yapacağın kesinleşince yaz.
+
+---
+
+## Hata avı H17: Ek hasar ya hiç gelmiyor ya sunucuyu çökertiyor
+
+Sayfa: calismalar/hata-avi/kendini-tetikleyen-hasar.md
+
+**Düzey:** orta · **Konu:** [hasarı yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt) · **Önceki:** [O7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Hatalı kod
+
+```javascript
+// entity_damaged tetikleyicisi: oyuncu vurunca 2 ek hasar
+function main(c)
+{
+    var hedef = c.getSubject();
+    var vuran = c.getObject();
+
+    if (!vuran || !vuran.isPlayer()) return;
+
+    hedef.damageAs(vuran, 2);
+}
+```
+
+#### Belirti
+
+Elmas kılıçla vurunca ek hasar hiç işlemiyor. Yumrukla vurunca ise oyun takılıyor; sunucu günlüğünde `StackOverflowError` çıkıyor, bazen sunucu kapanıyor.
+
+#### İpucu
+
+İki soru sor. `damageAs` da bir hasardır; o hasar olunca hangi tetikleyici çalışır? Yeni vurulmuş bir varlığa hemen ikinci kez vurursan Minecraft ne yapar?
+
+#### Neden
+
+Vurulan varlık yarım saniye boyunca, aldığı hasardan **büyük olmayan** yeni hasarları yok sayar.
+
+- Kılıç 7 vurur. İçeriden gelen 2, 7'den küçüktür ve yok sayılır. Ek hasar hiç gelmez.
+- Yumruk 1 vurur. İçeriden gelen 2 daha büyüktür, işlenir ve tetikleyiciyi yeniden çalıştırır. O da yine 2 vurur, o da tetikler. Can, tetikleyici bittikten sonra azaldığı için hedef bir türlü ölmez; zincir çağrı yığını taşana kadar sürer.
+
+Fonksiyon kendini çağırmıyor gibi görünür, ama olay üzerinden kendine geri döner.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject();
+    var vuran = c.getObject();
+
+    if (!vuran || !vuran.isPlayer()) return;
+
+    var st = vuran.getStates();
+
+    if (st.getNumber("ek_hasar") === 1) return;      // bu hasarı biz verdik
+
+    c.scheduleScript(11, function (e)                // dokunulmazlık geçince
+    {
+        st.setNumber("ek_hasar", 1);
+
+        try { hedef.damageAs(vuran, 2); }
+        finally { st.setNumber("ek_hasar", 0); }
+    });
+}
+```
+
+#### Ders
+
+- Bir olayın içinde aynı olayı doğuran iş yapıyorsan önce "bunu ben mi yaptım" diye sor. Bayrak bu sorunun cevabıdır.
+- `finally` bloğu hata olsa da çalışır. Bayrak 1'de takılı kalsaydı ek hasar bir daha hiç gelmezdi.
+- Gecikme istemiyorsan `setHp` ile canı doğrudan azalt: tetikleyici çalışmaz, dokunulmazlığa takılmaz. Karşılığında zırh da hesaba katılmaz.
+- Aynı tuzak: bir scriptin kendisini `executeScript` ile çağırması, iki scriptin birbirini çağırması.
+
+---
+
+## Hata avı H18: Üç kez "Başla"
+
+Sayfa: calismalar/hata-avi/dongude-son-deger.md
+
+**Düzey:** orta · **Konu:** kapanış (closure) · **Önceki:** [A11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt), [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var yazilar = ["3", "2", "1", "Başla"];
+
+    for (var i = 0; i < yazilar.length; i++)
+    {
+        c.scheduleScript(i * 20 + 1, function (e)
+        {
+            p.sendTitle("§e" + yazilar[i]);
+        });
+    }
+}
+```
+
+#### Belirti
+
+Saniyede bir başlık çıkıyor, ama dördünde de `undefined` yazıyor.
+
+#### İpucu
+
+İlk zamanlanan fonksiyon çalıştığı anda döngü çoktan bitmiş durumda. O anda `i` kaç?
+
+#### Neden
+
+Zamanlanan fonksiyon `i`'nin **değerini** değil, `i` **değişkeninin kendisini** taşır. Döngü bir anda biter ve `i` 4 olarak kalır. Bir saniye sonra çalışan fonksiyon o değişkene bakar ve `yazilar[4]` ister; öyle bir eleman yoktur.
+
+`var` ile tanımlanan değişken fonksiyon başına bir tanedir; döngünün her turu için ayrı bir `i` oluşmaz. Bunu çözen `let`, Nashorn'da çalışmaz.
+
+#### Düzeltilmiş
+
+```javascript
+function goster(c, p, yazi, tick)
+{
+    c.scheduleScript(tick, function (e) { p.sendTitle("§e" + yazi); });
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var yazilar = ["3", "2", "1", "Başla"];
+
+    for (var i = 0; i < yazilar.length; i++) goster(c, p, yazilar[i], i * 20 + 1);
+}
+```
+
+#### Ders
+
+- Fonksiyona geçirilen argüman o anki değerin kopyasıdır. Döngüde zamanlama yapacaksan gövdeyi ayrı bir fonksiyona taşı.
+- `forEach` da aynı işi görür, çünkü her eleman için fonksiyonu yeniden çağırır: `yazilar.forEach(function (yazi, i) { ... });`
+- Aynı hata bir oyuncu listesinde "etki hep son oyuncuya gidiyor" diye görünür.
+- Belirti "hep son değer" ya da `undefined` ise ve ortada gecikmeli bir fonksiyon varsa ilk bakılacak yer burasıdır.
+
+---
+
+## Hata avı H19: Boş dönen fonksiyon
+
+Sayfa: calismalar/hata-avi/return-satiri.md
+
+**Düzey:** orta · **Konu:** ES5 yazımı · **Önceki:** [A7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Hatalı kod
+
+```javascript
+function ayarlar()
+{
+    return
+    {
+        hasar: 6
+    };
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.send("§7Hasar: " + ayarlar().hasar);
+}
+```
+
+#### Belirti
+
+Script kaydedilirken hata yok. Çalışınca: `TypeError: Cannot read property "hasar" from undefined`. Hatanın gösterdiği satır `ayarlar` içinde değil, çağrıldığı yerde.
+
+#### İpucu
+
+Hata "undefined'ın hasar'ı olmaz" diyor. `ayarlar()` ne döndürmüş?
+
+#### Neden
+
+JavaScript satır sonunda cümle bitmiş görünüyorsa noktalı virgülü kendisi koyar. `return` tek başına geçerli bir cümledir, bu yüzden satır `return;` diye okunur ve fonksiyon hiçbir şey döndürmeden çıkar. Alttaki `{ hasar: 6 }` ise hiç çalışmayan bir bloktur; `hasar:` orada bir etiket sayılır ve hata da vermez.
+
+Süslü parantezi alt satıra yazma alışkanlığı fonksiyonlarda ve `if`'lerde sorunsuzdur, `return` ile nesne döndürürken değildir.
+
+#### Düzeltilmiş
+
+```javascript
+function ayarlar()
+{
+    return {
+        hasar: 6
+    };
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.send("§7Hasar: " + ayarlar().hasar);
+}
+```
+
+#### Ders
+
+- `return` ile döndürdüğün şey aynı satırda başlamalı.
+- Uzun toplamda da geçerli: `return a` yazıp alt satıra `+ b` koymak sorun çıkarmaz (cümle bitmemiş görünür), ama `return` yazıp alt satıra `a + b` koymak boş döner.
+- Kaygılanmak istemiyorsan önce değişkene koy, sonra döndür: `var ayar = { ... }; return ayar;`
+- "undefined" hatasında hata satırına değil, o değeri **üreten** fonksiyona bak.
+
+---
+
+## Hata avı H20: Rekoru hep kıran oyuncu
+
+Sayfa: calismalar/hata-avi/sifir-yok-sanma.md
+
+**Düzey:** başlangıç · **Konu:** [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) · **Önceki:** [A9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Hatalı kod
+
+```javascript
+// Küçük süre iyidir
+function sureKaydet(p, sn)
+{
+    var st = p.getStates();
+    var rekor = st.getNumber("en_iyi_sure");
+
+    if (sn < rekor)
+    {
+        st.setNumber("en_iyi_sure", sn);
+        p.send("§6Yeni rekor: " + sn + " sn");
+    }
+    else
+    {
+        p.send("§7Rekorun: " + rekor + " sn");
+    }
+}
+```
+
+#### Belirti
+
+Kimse rekor kıramıyor. Yeni oyuncu 40 saniyede bitirince "Rekorun: 0 sn" görüyor; ne kadar hızlı olursa olsun değişmiyor.
+
+#### İpucu
+
+Hiç oynamamış oyuncunun `en_iyi_sure` değeri kaç gelir? 40 ondan küçük mü?
+
+#### Neden
+
+`getNumber`, anahtar yokken hata vermez, 0 döndürür. "Kayıt yok" ile "rekor 0 saniye" kodda aynı görünür. Hiçbir süre 0'dan küçük olmadığı için ilk kayıt hiçbir zaman yazılmaz.
+
+Büyük değerin iyi olduğu skorlarda (puan, para) aynı kod kendiliğinden doğru çalışır. Hata yalnızca küçüğün iyi olduğu yerde ortaya çıkar.
+
+#### Düzeltilmiş
+
+```javascript
+function sureKaydet(p, sn)
+{
+    var st = p.getStates();
+    var ilk = !st.has("en_iyi_sure");
+    var rekor = st.getNumber("en_iyi_sure");
+
+    if (ilk || sn < rekor)
+    {
+        st.setNumber("en_iyi_sure", sn);
+        p.send("§6Yeni rekor: " + sn + " sn");
+    }
+    else
+    {
+        p.send("§7Rekorun: " + rekor + " sn");
+    }
+}
+```
+
+#### Ders
+
+- "Kayıt var mı" sorusunu değere değil `st.has("anahtar")` çağrısına sor.
+- Aynı karışıklık yazıda: `getString` yokken boş yazı döner. Boş yazı geçerli bir değer olabiliyorsa yine `has` gerekir.
+- Koşulda sayıyı tek başına kullanırken dikkat: `if (st.getNumber("puan"))` 0 puanda yanlış çıkar.
+- Yeni bir hesapla denemek bu hatayı hemen gösterir. Kendi hesabında kayıt zaten vardır.
+
+---
+
+## Hata avı H21: Bedelsiz satın alma
+
+Sayfa: calismalar/hata-avi/parantezsiz-if.md
+
+**Düzey:** başlangıç · **Konu:** if ve bloklar · **Önceki:** [A6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (p.getXpLevel() < 10)
+        p.send("§c10 seviye gerekir.");
+        return;
+
+    p.setXp(p.getXpLevel() - 10, 0);
+    p.giveItem(mappet.createItem("minecraft:diamond"));
+}
+```
+
+#### Belirti
+
+Seviyesi yetmeyen "10 seviye gerekir" yazısını görüyor, doğru. Seviyesi yeten ise hiçbir şey görmüyor: ne mesaj, ne elmas, ne hata.
+
+#### İpucu
+
+Girintiyi yok say ve satırları sola yaslayıp yeniden oku. `return` kime ait?
+
+#### Neden
+
+Süslü parantez yoksa `if` yalnızca kendisinden sonraki **bir** cümleyi kapsar. `return` koşula ait değildir, her oyuncuda çalışır ve fonksiyonu bitirir. Alttaki iki satıra hiç ulaşılmaz.
+
+Girinti insan içindir. JavaScript boşluklara bakmaz; kod içeride göründüğü için koşula aitmiş gibi okunur, ama değildir.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    if (p.getXpLevel() < 10)
+    {
+        p.send("§c10 seviye gerekir.");
+        return;
+    }
+
+    p.setXp(p.getXpLevel() - 10, 0);
+    p.giveItem(mappet.createItem("minecraft:diamond"));
+}
+```
+
+#### Ders
+
+- Tek cümlelik `if` aynı satırda bitiyorsa parantezsiz yazılabilir: `if (!p) return;`. Alt satıra geçtiğin anda parantez aç.
+- Aynı kural `for`, `while` ve `else` için de geçerli.
+- "Hata yok ama devamı çalışmıyor" belirtisinde erken `return` ara. Hızlı yol: şüphelendiğin satırlardan önce `p.send("1")`, `p.send("2")` yaz ve hangisinin gelmediğine bak.
+- Bir satırı sonradan eklerken bu hataya düşmek kolaydır: önce tek satırlık `if` vardı, araya mesaj eklendi.
+
+---
+
+## Hata avı H22: 100 puan, 20 puanın altında
+
+Sayfa: calismalar/hata-avi/yazi-siralama.md
+
+**Düzey:** başlangıç · **Konu:** diziler · **Önceki:** [A8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt), [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var puanlar = [100, 20, 9, 45, 1000];
+
+    puanlar.sort();
+    puanlar.reverse();
+
+    p.send("§6En iyi üç: §f" + puanlar.slice(0, 3).join(", "));
+}
+```
+
+#### Belirti
+
+Beklenen `1000, 100, 45`. Yazan: `9, 45, 20`.
+
+#### İpucu
+
+Sıralanmış hali `100, 1000, 20, 45, 9`. Bunu bir sözlükteki kelimeler gibi oku.
+
+#### Neden
+
+`sort` hiçbir şey söylenmezse elemanları yazıya çevirip harf harf karşılaştırır. Yazı olarak `"9"`, `"45"`ten büyüktür, çünkü ilk karakteri büyüktür. Tek basamaklı sayılarla denerken doğru görünür, bu yüzden hata sonradan fark edilir.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var puanlar = [100, 20, 9, 45, 1000];
+
+    puanlar.sort(function (a, b) { return b - a; });      // büyükten küçüğe
+
+    p.send("§6En iyi üç: §f" + puanlar.slice(0, 3).join(", "));
+}
+```
+
+#### Ders
+
+- Sayıda her zaman karşılaştırma fonksiyonu ver: küçükten büyüğe `a - b`, büyükten küçüğe `b - a`.
+- Fonksiyon eksi döndürürse `a` öne geçer, artı döndürürse `b`, 0 ise sıra değişmez.
+- `sort` diziyi yerinde değiştirir. Aslını korumak istiyorsan önce kopyala: `puanlar.slice().sort(...)`.
+- Yazıda Türkçe harfler sona düşer (`"çilek"`, `"zeytin"`den sonra gelir), çünkü sıra karakter numarasına göredir.
+- Aynı yanılgı karşılaştırmada: `"100" < "20"` doğrudur. State'ten yazı olarak okunan sayıyı önce çevir (H15 (bu dosyada)).
+
+---
+
+## Hata avı H23: Büyütünce kimseyi bulmayan tarama
+
+Sayfa: calismalar/hata-avi/buyuk-yaricap.md
+
+**Düzey:** orta · **Konu:** [yarıçap taraması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) · **Önceki:** [B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+var YARICAP = 60;          // 20 ile çalışıyordu, büyüttük
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var s = p.getPosition();
+    var liste = c.getWorld().getEntities(s.x, s.y, s.z, YARICAP);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isPlayer() || e.isNPC() || !e.isLivingBase()) continue;
+
+        e.damageAs(p, 10);
+    }
+
+    p.sendActionBar("§eTarama bitti.");
+}
+```
+
+#### Belirti
+
+20 blokta çalışan yetenek 60 yapılınca tamamen durdu. Yanı başındaki yaratığa bile işlemiyor. Hata yok, "Tarama bitti" yazısı geliyor.
+
+#### İpucu
+
+Döngü kaç kez dönüyor? `liste.size()` değerini yazdır.
+
+#### Neden
+
+`getEntities` yarıçapı 50'den büyükse hiç arama yapmaz ve **boş liste** döndürür. Kutu biçiminde de (`x1, y1, z1, x2, y2, z2`) bir kenar 100'ü geçerse aynısı olur. Sınır, bir scriptin yanlışlıkla bütün haritayı taramasını önlemek içindir, ama aşıldığını söylemez.
+
+Tarama kutusunun bir köşesi yüklenmemiş bölgeye düşerse de sonuç boş gelebilir.
+
+#### Düzeltilmiş
+
+```javascript
+var YARICAP = 60;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var s = p.getPosition(), r = YARICAP;
+    var liste = c.getWorld().getEntities(s.x - r, s.y - r, s.z - r, s.x + r, s.y + r, s.z + r, true);
+    var sayi = 0;
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isPlayer() || e.isNPC() || !e.isLivingBase()) continue;
+        if (!e.isEntityInRadius(p, r)) continue;              // kutunun köşelerini ele
+
+        e.damageAs(p, 10);
+        sayi++;
+    }
+
+    p.sendActionBar("§e" + sayi + " hedef.");
+}
+```
+
+#### Ders
+
+- Son argümandaki `true` "sınırı biliyorum, yine de tara" demektir. Bunu bir vuruşta kullan, her tick dönen döngüde kullanma.
+- Oyuncu arıyorsan taramaya gerek yok: `c.getServer().getAllPlayers()` listesini gez ve uzaklığa bak. Ucuzdur, sınırı da yoktur.
+- Sonuç sayısını yazdırmak, "Bitti" yazdırmaktan iyidir. "0 hedef" görseydin hatayı ilk denemede anlardın.
+- Bir sayıyı büyütünce hiçbir şey olmaması, neredeyse her zaman bir sınıra çarpmaktır.
+
+---
+
+## Hata avı H24: Kendini de vuran alan hasarı
+
+Sayfa: calismalar/hata-avi/ayni-varlik.md
+
+**Düzey:** orta · **Konu:** [hedefleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt) · **Önceki:** [B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var s = p.getPosition();
+    var liste = c.getWorld().getEntities(s.x, s.y, s.z, 6);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e === p) continue;                 // kendimi atla
+        if (!e.isLivingBase()) continue;
+
+        e.damageAs(p, 8);
+    }
+}
+```
+
+#### Belirti
+
+Çevredekiler hasar alıyor, doğru. Yeteneği kullanan oyuncu da alıyor.
+
+#### İpucu
+
+`p` sana `getSubject()` ile geldi, `e` ise `getEntities()` ile. İkisi aynı oyuncuyu gösteriyor. Aynı **nesne** mi?
+
+#### Neden
+
+Mappet, oyundaki varlığı scripte vermeden önce bir sarmalayıcı nesneyle kaplar ve bunu her çağrıda yeniden yapar. `===` iki nesnenin aynı nesne olup olmadığına bakar. Aynı oyuncuyu saran iki ayrı sarmalayıcı eşit değildir.
+
+Aynı şey `==` ile ve dizide `indexOf(p)` ile de olur: ikisi de bulamaz.
+
+#### Düzeltilmiş
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var s = p.getPosition();
+    var liste = c.getWorld().getEntities(s.x, s.y, s.z, 6);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isSame(p)) continue;
+        if (!e.isLivingBase()) continue;
+
+        e.damageAs(p, 8);
+    }
+}
+```
+
+#### Ders
+
+- İki varlık aynı mı: `a.isSame(b)`. Kayıtta tutacaksan ya da diziye koyacaksan kimliği kullan: `String(e.getUniqueId())`.
+- Kimliği alır almaz `String(...)` ile çevir. Java'dan gelen yazı çoğu zaman aynı davranır, ama çevirmek bu soruyu baştan kapatır.
+- Eşyada da aynı: `p.getMainItem() === esya` hiç doğru olmaz. Kimliğini, adını ya da NBT'sini karşılaştır.
+- Kendini vuran yeteneklerde ikinci bir belirti daha vardır: yaratıcı kipteyken görünmez. Hayatta kalma kipinde dene.
+
+---
+
+## Hata avı H25: Yarım saniyede biten iksir
+
+Sayfa: calismalar/hata-avi/saniye-tick.md
+
+**Düzey:** başlangıç · **Konu:** [zamanlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) · **Önceki:** [B4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Hatalı kod
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (Date.now() - st.getNumber("guc_an") < 30) { p.send("§cBekle."); return; }
+
+    st.setNumber("guc_an", Date.now());
+
+    p.applyPotion(mappet.getPotion("strength"), 10, 1, true);     // 10 saniye güç
+    p.setBurning(100);                                            // 5 saniye yan
+    p.sendActionBar("§c10 saniye güç!");
+}
+```
+
+#### Belirti
+
+Güç etkisi görünüp hemen kayboluyor. Oyuncu ise 5 saniye değil, sönene kadar yanıyor. "Bekle" yazısı hiç çıkmıyor; yetenek art arda kullanılabiliyor.
+
+#### İpucu
+
+Kodda üç ayrı süre var ve üçü de farklı birimde. Her çağrının hangi birimi istediğini tek tek yaz.
+
+#### Neden
+
+- `applyPotion` süreyi **tick** ister. 10 tick yarım saniyedir; 10 saniye 200 tick'tir.
+- `setBurning` **saniye** ister. 100, bir buçuk dakikadan uzundur.
+- `Date.now()` farkı **milisaniyedir**. 30, saniyenin otuzda biridir; 30 saniye 30000'dir.
+
+Hiçbiri hata vermez, çünkü üçü de geçerli birer sayıdır.
+
+#### Düzeltilmiş
+
+```javascript
+var SANIYE = 20, MS = 1000;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+
+    if (Date.now() - st.getNumber("guc_an") < 30 * MS) { p.send("§cBekle."); return; }
+
+    st.setNumber("guc_an", Date.now());
+
+    p.applyPotion(mappet.getPotion("strength"), 10 * SANIYE, 1, true);
+    p.setBurning(5);
+    p.sendActionBar("§c10 saniye güç!");
+}
+```
+
+#### Ders
+
+- Süreyi çıplak sayı olarak yazma. `10 * SANIYE` hem doğrudur hem okunur; `200` yazınca bir ay sonra sen de hesaplarsın.
+- Tick isteyenler: `scheduleScript`, `applyPotion`, `setCooldown`, `sendTitleDurations`, `displayMorph`, `moveTo`. Saniye isteyen: `setBurning`. Milisaniye: `Date.now()`.
+- Belirtiden birim bulunur: 20 kat kısa sürüyorsa saniye yerine tick beklenmiştir, 20 kat uzunsa tersi.
+- Tam tablo: [zamanlama kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
