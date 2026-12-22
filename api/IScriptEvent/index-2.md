@@ -8,6 +8,7 @@ Parça 2/2 · [önceki](index.md)
 
 - [`send`](send.md): Mesajı sunucudaki **bütün** oyunculara gönderir
 - [`executeCommand`](executeCommand.md): Komutu olayın bağlamında çalıştırır ve başarılı olan komut sayısını döndürür: 0 hata, 1 başarı, 2 ve üstü seçiciyle birden çok hedef
+- [`executeFunction`](executeFunction.md): Mappet panelinde düğümlerle kurulmuş bir fonksiyonu (Functions) çalıştırır ve döndürdüğü değeri verir (yeni sürüm)
 
 ## Yeni sürüm: depolama ve HTTP
 

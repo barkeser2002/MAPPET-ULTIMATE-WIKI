@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/5 · [sonraki](index-2.md)
+Parça 1/6 · [sonraki](index-2.md)
 
 Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
 
@@ -11,7 +11,7 @@ Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
 - Ayrıca bak: [Kopya kâğıdı: oyuncu ve varlık](../../kopya-kagidi/oyuncu-ve-varlik.md)
 - Özgün İngilizce Javadoc: [ai/api/IScriptPlayer.txt](../../ai/api/IScriptPlayer.txt)
 
-Yöntem grupları: [Mesaj ve ekran yazısı](index.md) · [Arayüz ve HUD](index-2.md) · [Envanter ve eşya](index-2.md) · [Oyun kipi, hız ve uçuş](index-3.md) · [XP, açlık ve doğma noktası](index-4.md) · [Ses](index-4.md) · [Görev, fraksiyon, sahne ve komut](index-5.md) · [Yeni sürüm: ses dosyası çalma](index-5.md) · [Yeni sürüm: tuş bypass](index-5.md) · [Yeni sürüm: Athena UI](index-5.md)
+Yöntem grupları: [Mesaj ve ekran yazısı](index.md) · [Arayüz ve HUD](index-2.md) · [Envanter ve eşya](index-2.md) · [Oyun kipi, hız ve uçuş](index-3.md) · [XP, açlık ve doğma noktası](index-4.md) · [Ses](index-4.md) · [Görev, fraksiyon, sahne ve komut](index-5.md) · [Yeni sürüm: Mappet boyutları](index-5.md) · [Yeni sürüm: ses dosyası çalma](index-5.md) · [Yeni sürüm: tuş bypass](index-5.md) · [Yeni sürüm: Athena UI](index-6.md)
 
 ## Mesaj ve ekran yazısı
 

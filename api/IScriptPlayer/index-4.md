@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 4/5 · [önceki](index-3.md) · [sonraki](index-5.md)
+Parça 4/6 · [önceki](index-3.md) · [sonraki](index-5.md)
 
 ## XP, açlık ve doğma noktası
 

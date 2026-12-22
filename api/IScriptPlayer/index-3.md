@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/5 · [önceki](index-2.md) · [sonraki](index-4.md)
+Parça 3/6 · [önceki](index-2.md) · [sonraki](index-4.md)
 
 ## Oyun kipi, hız ve uçuş
 
