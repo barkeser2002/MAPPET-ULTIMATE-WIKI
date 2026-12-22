@@ -180,12 +180,13 @@ jobs:
           path: ${{ runner.temp }}/paket
           retention-days: 14
 
+  # Seslendirmeyle birlikte çalışır: biten ders, sırası geldiyse beklemeden siteye çıkar.
   yayinla:
     name: Hazır dersleri yayınla
-    needs: seslendir
-    if: ${{ !cancelled() && needs.seslendir.result != 'skipped' && !inputs.prova && github.ref == 'refs/heads/main' }}
+    needs: plan
+    if: ${{ needs.plan.outputs.dersler != '' && needs.plan.outputs.dersler != '[]' && !inputs.prova && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 358
     permissions:
       contents: write
       actions: write
@@ -196,23 +197,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: ders-*
-          path: ${{ runner.temp }}/paketler
-      - name: Sırayla yerleştir, gönder, siteyi yenile
+      - name: Biteni sırayla yerleştir, siteyi yenile
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/paketler"
-          konan=$(node ses/plan.mjs --topla "$RUNNER_TEMP/paketler")
-          git add ../../bootcamp/anlatim
-          if git diff --cached --quiet; then echo 'Yayınlanacak yeni ders yok.' | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Bootcamp: sesli dersler hazır ($konan)"
-          for i in 1 2 3 4; do
-            git push -q origin HEAD:main && break
-            git pull -q --rebase origin main
-          done
-          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
-          gh workflow run site.yml --ref main
-          echo "Yayına giren: $konan" >> "$GITHUB_STEP_SUMMARY"
+          DERSLER: ${{ needs.plan.outputs.dersler }}
+        run: ses/yayinla.sh "$DERSLER"
