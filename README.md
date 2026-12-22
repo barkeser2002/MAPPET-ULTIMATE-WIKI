@@ -1,38 +1,67 @@
 ﻿# MAPPET ULTIMATE WIKI
 
-Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda script yazmayı anlatan Türkçe bilgi bankası. Mappet'in scripting API'sini, konu konu "nasıl yapılır" tariflerini, çözümlü çalışmaları ve bir sunucuda gerçekten kullanılan scriptlerin kaynak kodunu tek yerde toplar.
+Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda script yazmayı anlatan Türkçe bilgi bankası: adım adım rehberler, çözümlü çalışmalar, API başvurusu ve sunucuda kullanılan gerçek scriptlerin kaynak kodu.
 
 *English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). It holds the API reference, how-to recipes and real server scripts. AI assistants should start at [llms.txt](llms.txt).*
 
 **Okumaya buradan başla: [wiki.md](wiki.md)**
 
-## İçinde ne var
-
-| Bölüm | İçerik | Giriş |
-|---|---|---|
-| Nasıl yapılır rehberleri | 19 konuda 120 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler. | [rehberler/index.md](rehberler/index.md) |
-| Çalışmalar | 44 çözümlü çalışma: başlangıç, orta ve ileri düzey alıştırmalar, adım adım 4 proje, 13 hata avı, gerçek scriptlerde 5 kod okuma. Her biri görev, ipuçları, çalışan çözüm ve gerekçesiyle. | [calismalar/index.md](calismalar/index.md) |
-| Kopya kâğıtları | 12 özet sayfa: çağrı tabloları, 1.12.2 parçacık, ses ve iksir adları, renk kodları, ES5 karşılıkları, komutlar, hazır küçük fonksiyonlar. | [kopya-kagidi/index.md](kopya-kagidi/index.md) |
-| Sık sorulanlar ve sözlük | Belirtiden çözüme 7 konu ("butona basıyorum, bir şey olmuyor"), hata mesajlarının anlamı ve 48 terimlik sözlük. | [sss/index.md](sss/index.md) · [sozluk/index.md](sozluk/index.md) |
-| Teknikler ve kalıplar | Scriptlerden çıkarılmış 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare koreografisi, parçacık şekilleri ve diğerleri. | [teknikler/index.md](teknikler/index.md) |
-| Mappet API | 43 sınıf: olay nesnesi, oyuncu, dünya, sunucu, state, NBT, arayüz bileşenleri. Yöntemler imzası ve açıklamasıyla ayrı sayfalarda; hepsinin tek dosyalık özeti [ai/api.txt](ai/api.txt). | [wiki.md](wiki.md#mappet-api-sınıfları) |
-| Scriptler | 131 gerçek script. Her fonksiyon ayrı sayfada, kullandığı API çağrılarıyla birlikte. | [wiki.md](wiki.md#sunucu-scriptleri) |
-| Ham kaynaklar | Scriptlerin bölünmemiş tam dosyaları. | [raw/](raw/) |
-| Güvenlik | Nashorn sınıf süzgecinin engellediği Java sınıfları ve bundan etkilenen scriptler. | [guvenlik/index.md](guvenlik/index.md) |
-| Yeni sürüm deneme rehberi | Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses, doku, diyalog, üretim ve güvenlik değişikliklerini oyunda sırayla denemek için 10 sayfa. Bu özellikler genel Mappet'te yoktur. | [yeni-surum/index.md](yeni-surum/index.md) |
-| Yeni sürüm başvurusu | Aynı yeni sürümün Aralık 2026 değişiklikleri, Mappet kaynak kodundan metot metot ve ayar ayar: 23 script konusu, 14 arayüz ve panel konusu, 5 içerik paketi ve güvenlik konusu, ayrıca Nashorn script motoru. Oyunda denenmedi. | [yenilikler/index.md](yenilikler/index.md) |
-
 ## Nereden başlamalı
 
-- İlk scriptini yazacaksan: [Temeller](rehberler/temeller/index.md), ardından [Zamanlama](rehberler/zamanlama/index.md) ve [Veri saklama](rehberler/veri-saklama/index.md).
-- Menü yapacaksan: [Arayüz](rehberler/arayuz/index.md); özel çizim ve tuş atama için [Grafik](rehberler/grafik/index.md).
-- Yetenek yazacaksan: [Hedef bulma](rehberler/hedefleme/index.md), [Hareket](rehberler/hareket/index.md), [Efektler](rehberler/efektler/index.md), [Hasar](rehberler/hasar/index.md).
-- Yeteneği bir eşyaya bağlayacaksan: [Scriptli eşyalar](rehberler/esya-tetikleyici/index.md).
-- Okuduğunu denemek istiyorsan: [Çalışmalar](calismalar/index.md), B1'den başlayarak. Yazarken [kopya kâğıtlarını](kopya-kagidi/index.md) açık tut.
-- Scriptin çalışmıyorsa: [Sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
-- Yeni Mappet sürümünü deneyeceksen: [Yeni sürüm deneme rehberi](yeni-surum/index.md), ardından [kontrol listesi](yeni-surum/kontrol-listesi.md).
-- Yeni sürümde bir yöntemin, ayarın ya da komutun ayrıntısını arıyorsan: [Yeni sürüm başvurusu](yenilikler/index.md).
-- Bir yöntemin imzasını arıyorsan: [wiki.md](wiki.md) içindeki API tablosu ya da tek dosyalık özet [ai/api.txt](ai/api.txt).
+- **Yeni başlıyorum:** [Temeller](rehberler/temeller/index.md) rehberi, ardından [başlangıç çalışmaları](calismalar/baslangic/index.md). Bilmediğin terim için [sözlük](sozluk/index.md).
+- **Script yazıyorum:** [yapmak istediğin iş](wiki.md#yapmak-istediğin-iş) tablosu her iş için rehberi, kopya kâğıdını ve benzer gerçek scriptleri gösterir.
+- **Bir şey arıyorum:** yöntem, hata mesajı, komut, ses ya da renk için [aradığın bilgi](wiki.md#aradığın-bilgi) tablosu.
+- **Scriptim çalışmıyor:** [sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
+- **Yapay zekâya yazdıracağım:** [aşağıdaki bağlantıyı](#yapay-zekâ-ile-kullanma) asistanına ver.
+
+## Kategoriler
+
+### Öğren
+
+| Bölüm | İçerik |
+|---|---|
+| [Nasıl yapılır rehberleri](rehberler/index.md) | 19 konuda 120 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
+| [Çalışmalar](calismalar/index.md) | 44 çözümlü çalışma: başlangıç, orta, ileri, projeler, hata avı, kod okuma |
+| [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 7 konu ve hata mesajlarının anlamı |
+| [Sözlük](sozluk/index.md) | 48 terimin kısa tanımı |
+
+### Başvuru
+
+| Bölüm | İçerik |
+|---|---|
+| [Mappet API](api/index.md) | 43 sınıf, ne işe yaradıklarına göre gruplu; tek dosyalık özeti [ai/api.txt](ai/api.txt) |
+| [Kopya kâğıtları](kopya-kagidi/index.md) | 12 özet sayfa: çağrı tabloları, parçacık, ses ve iksir adları, renkler, komutlar, hazır fonksiyonlar |
+| [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
+| [Güvenlik](guvenlik/index.md) | Sınıf süzgecinin engellediği Java sınıfları ve etkilenen scriptler |
+| [Modeller](modeller/index.md) | OBJ dokuları ve 3B model döndürme |
+
+### Örnekler ve gerçek scriptler
+
+131 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
+
+| Grup | Script |
+|---|---|
+| [Güç setleri ve saldırılar](wiki.md#güç-setleri-ve-saldırılar) | 22 |
+| [Patlama, alan ve blok etkileri](wiki.md#patlama-alan-ve-blok-etkileri) | 16 |
+| [Kilitleme, tutma ve kontrol](wiki.md#kilitleme-tutma-ve-kontrol) | 18 |
+| [Hareket ve ışınlanma](wiki.md#hareket-ve-ışınlanma) | 8 |
+| [Morph, klon ve animasyon](wiki.md#morph-klon-ve-animasyon) | 16 |
+| [Görünmezlik, gökyüzü ve ekran](wiki.md#görünmezlik-gökyüzü-ve-ekran) | 14 |
+| [NPC ve muhafızlar](wiki.md#npc-ve-muhafızlar) | 7 |
+| [Mini oyunlar](wiki.md#mini-oyunlar) | 7 |
+| [Eşya, envanter ve market](wiki.md#eşya-envanter-ve-market) | 6 |
+| [Rol yapma sistemleri ve paneller](wiki.md#rol-yapma-sistemleri-ve-paneller) | 12 |
+| [Yönetim ve yardımcı araçlar](wiki.md#yönetim-ve-yardımcı-araçlar) | 5 |
+
+### Yeni sürüm
+
+Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır.
+
+| Bölüm | İçerik |
+|---|---|
+| [Deneme rehberi](yeni-surum/index.md) | Yeni arayüz, ses, doku, diyalog, üretim ve güvenlik özelliklerini oyunda sırayla denemek için 10 sayfa |
+| [Ayrıntılı başvuru](yenilikler/index.md) | Aralık 2026 değişiklikleri, metot metot ve ayar ayar: 23 script, 14 arayüz, 5 paket ve güvenlik konusu |
+| [Nashorn script motoru](nashorn/index.md) | Motor, script dosyası, kütüphaneler, hata akışı |
 
 ## Yapay zekâ ile kullanma
 
@@ -67,21 +96,23 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
 | `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
-| [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin ve bölümlerin mutlak adresli dizini. |
+| [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin, yaptıkları işe göre gruplu ve mutlak adresli dizini. |
 | [index.html](index.html) | GitHub Pages için giriş sayfası. |
 
-Bu dosyalar elle düzenlenmez. Rehberler, çalışmalar, kopya kâğıtları, sık sorulanlar, sözlük, teknikler yeni sürüm rehberi ya da yeni sürüm başvurusu değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
+Bu dosyalar elle düzenlenmez. Bir rehber, çalışma, kopya kâğıdı, teknik ya da `wiki.md` tablosu değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
 
 ```
 python tools/ai-sayfa-uret.py
 ```
+
+Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını da `wiki.md` tablolarından kurar; eskimiş sayı ya da tabloda satırı olmayan script varsa `UYARI` yazar.
 
 Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. API dosyaları Mappet Javadoc metin dökümlerinden üretilir; yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
 
 ## Depo yapısı
 
 ```
-wiki.md            tek giriş sayfası, her şeye buradan gidilir
+wiki.md            ana sayfa: kategoriler, işe göre bulma tabloları, script ve API tabloları
 rehberler/         nasıl yapılır tarifleri: rehberler/<konu>/<tarif>.md
 calismalar/        çözümlü çalışmalar: calismalar/<bölüm>/<çalışma>.md
 kopya-kagidi/      özet sayfalar: çağrı tabloları, ad listeleri, hazır fonksiyonlar
@@ -108,8 +139,10 @@ Wiki'ye sayfa eklerken ya da sayfa düzenlerken:
 - Her `.md` dosyası UTF-8 (BOM'lu) ve CRLF satır sonludur.
 - `wiki.md` ve `README.md` dışındaki her `.md` 2 KB'ın altında kalır. Uzun sayfa `ad.md`, `ad-2.md`, `ad-3.md` diye bölünür ve başına `Parça 1/3 · [sonraki](ad-2.md)` satırı konur.
 - Yalnızca büyük küçük harfle ayrılan iki dosya adı kullanılmaz; depo Windows'ta da açılıyor.
+- Yeni bir script sayfası eklenince `wiki.md` içinde yaptığı işe uyan gruba bir satır eklenir; yeni rehber, çalışma ya da kopya kâğıdı kendi bölümünün tablosuna yazılır.
 - Yazılar Türkçedir.
 - Depo herkese açıktır: sayfalara oyuncu adı, yetkili listesi, şifre ya da anahtar yazılmaz.
+- Sayfa ekledikten sonra depo kökünde `python tools/kontrol.py` çalıştır; hata kalmamalı (kod denetimi için Node gerekir).
 - Üretilen dosyalar (`llms.txt`, `llms-full.txt`, `ai/`, `index.html`) UTF-8 (BOM'suz) ve LF satır sonludur.
 
 ## Kaynak

@@ -60,24 +60,24 @@ function main(c)
 Konu konu "nasıl yapılır" tarifleri: 19 konu, 120 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
 
 - [Temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): 7 tarif. Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları
-- [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 10 tarif. Menü açma, bileşenler, handler, canlı güncelleme, HUD
-- [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt): 8 tarif. AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü
-- [Grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt): 7 tarif. Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
 - [Zamanlama ve döngüler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt): 7 tarif. scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer
 - [Veri saklama: state ve JSON](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt): 7 tarif. Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi
+- [Sohbet ve komutlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt): 5 tarif. Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma
+- [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 10 tarif. Menü açma, bileşenler, handler, canlı güncelleme, HUD
+- [Grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt): 7 tarif. Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
+- [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt): 8 tarif. AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü
 - [Hedef bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt): 6 tarif. Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları
 - [Hareket ve konum](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt): 6 tarif. Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş
-- [Morph ve görünüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt): 6 tarif. Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon
-- [Efektler: parçacık, ses, iksir](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt): 6 tarif. Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım
-- [Sohbet ve komutlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt): 5 tarif. Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma
-- [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt): 6 tarif. Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık
+- [Hasar, can ve ölüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt): 5 tarif. Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış
 - [Eşya ve envanter](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt): 5 tarif. Eşya oluşturma, envanter okuma, envanter arayüzü, eşya kaydetme, eşyayla ödeme
 - [Scriptli eşyalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt): 8 tarif. Tetikleyiciler ve gönderdikleri değerler, blok türleri, scripti bağlama, sağ tık, vuruş, tutma, sık hatalar
-- [Hasar, can ve ölüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt): 5 tarif. Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış
+- [Morph ve görünüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt): 6 tarif. Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon
+- [Efektler: parçacık, ses, iksir](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-efektler.txt): 6 tarif. Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım
+- [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt): 6 tarif. Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık
 - [NPC yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt): 5 tarif. NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon
 - [Mini oyunlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt): 5 tarif. Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu
-- [Java sınıfları ve oyun içi nesneler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt): 4 tarif. Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar
 - [Büyük sistemler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt): 7 tarif. Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini
+- [Java sınıfları ve oyun içi nesneler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt): 4 tarif. Java.type, izinli ve engelli sınıflar, Java koleksiyonları, Minecraft nesnelerine erişim, karışık adlar
 
 ## Çalışmalar
 
@@ -166,7 +166,7 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Gerçek scriptler
 
-- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 131 sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 131 gerçek script, yaptıkları işe göre gruplu (güç setleri ve saldırılar; patlama, alan ve blok etkileri; kilitleme, tutma ve kontrol; hareket ve ışınlanma; morph, klon ve animasyon; görünmezlik, gökyüzü ve ekran; NPC ve muhafızlar; mini oyunlar; eşya, envanter ve market; rol yapma sistemleri ve paneller; yönetim ve yardımcı araçlar): her birinin ne yaptığı, tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
 - [Wiki ana sayfası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/` eklenir.
 
 ## Optional
