@@ -232,7 +232,7 @@ q: Başlık sürelerinin üç sayısı neyi söyler? = Belirme, kalma ve kaybolm
 # Bölge ve koşul
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Kod yazmadan çalışan sistemler; script yalnız gerektiğinde eklenir.
 
-@ bolge-kur | Bölge: girince, çıkınca, içerideyken | yeni
+@ bolge-kur
 h: Bölge bloğuyla alan tanımlamak, girişte ve çıkışta iş çalıştırmak.
 k: bölge bloğunu koyma; şekiller (kutu, silindir, küre) ve kayma; giriş, çıkış ve tick tetikleyicisi; güncelleme sıklığı ve gecikme; geçilebilir kapalıysa duvar; varlıkları da denetleme; içeride olanı state'e yazma
 s: Oyuncu köy kapısından geçince "Köye hoş geldin" başlığı ve müzik gelir; çıkınca "Yolun açık olsun" yazar.
@@ -257,7 +257,7 @@ function cikis(c)
 }
 ```
 
-@ kosul-kur | Koşul: kod yazmadan "eğer" | yeni
+@ kosul-kur
 h: Koşul düzenleyicisinde şart kurmak, ifadeyle aynı şartı tek satırda yazmak.
 k: koşul blokları (görev, state, diyalog, fraksiyon, eşya, saat, varlık, morph, başka koşul, ifade); ve / ya da / değil; kimin üstünde sorulur (hedef); ifade kipi; hazır ifade fonksiyonları; aynı koşulu her yerde kullanma
 s: Bölgeye elinde meşale olan girer, olmayan görünmez duvara çarpar. Gece kural tersine döner.
@@ -268,11 +268,11 @@ z: Yalnız 10 puanı ve üstünde olanlara açılan kapı.
 q: Bölgenin Etkin koşulu boş bırakılırsa? = Bölge hep açıktır; boş koşul alanın varsayılanını kullanır.
 ```
 world_is_day() && !inv_holds("minecraft:torch")
-state("puan") >= 10 || quest_completed("koruyucu")
-faction_score("koylu") > 50 && player_is_alive()
+state("puan", "@p") >= 10 || quest_completed("koruyucu", "@p")
+faction_score("koylu", "@p") > 50 && player_is_alive("@p")
 ```
 
-@ dunya-durumlari | Durum bloğu, yayıcı ve koşullu model | yeni
+@ dunya-durumlari
 h: State'i panelden yazıp okumak; redstone, ışık ve görünümü state'e bağlamak.
 k: Sunucu ayarları panelinde durumlar; tetikleyicide state bloğu; yayıcı blok ve redstone sinyali; koşullu model bloğu ve sıra kuralı; özel işlevsellik bloğu (hepsi birden); özel blok: kendi görünümün ve sertliğin; durum değişince çalışan state_changed
 s: Şalter indirilir, "kapi_acik" 1 olur: redstone kapı açılır, muhafız heykeli kılıcını indirir.
@@ -338,7 +338,7 @@ z: Yalnız anahtarı olana görünen gizli yanıt ekle.
 q: Oyuncu bu konuşmayı daha önce yapmış mı, nasıl sorulur? = dialogue_read ifadesiyle.
 ```
 /mp dialogue open @p demirci
-dialogue_read("demirci")
+dialogue_read("demirci", "@p")
 ```
 
 @ npc-script | NPC'ye scriptle emir ver | yeni
@@ -388,7 +388,7 @@ q: Eşya dışında ödül nasıl verilir? = Tamamlanma tetikleyicisiyle (komut,
 ```
 /mp quest accept @p koruyucu
 /mp quest complete @p koruyucu
-quest_present("koruyucu")
+quest_present("koruyucu", "@p")
 ```
 
 @ gorev-zinciri | Görev zinciri ve teslim | yeni
@@ -434,8 +434,8 @@ z: 100 itibarda indirim yapan satıcı ekle.
 q: Oyuncunun puanı ilk kaçtır? = Fraksiyondaki varsayılan puan.
 ```
 /mp faction add @p koylu 10
-faction_friendly("koylu")
-faction_score("koylu") >= 100
+faction_friendly("koylu", "@p")
+faction_score("koylu", "@p") >= 100
 ```
 
 @ uretim-masasi | Üretim masası: kendi tariflerin | yeni

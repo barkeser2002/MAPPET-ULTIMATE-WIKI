@@ -435,7 +435,9 @@
       kullan: function () { if (!self.adim || (self.adim.ortam || {}).tetik !== 'sagtik') return false; self.olay({ tur: 'sagtik' }); return true; },
       sohbet: function () { var i = sec('.tz-sohbet input', self.kontrol); if (i) i.focus(); return !!i; },
       gezi: secenek.gezi || BOS,
-      tikla: function (b, n) { return self.dunyaTikla(b, n); }
+      tikla: function (b, n) { return self.dunyaTikla(b, n); },
+      cizgiler: function () { return self.bolgeCizgileri(); },
+      kaydir: function () { return self.mp && self.mp.acik && self.mp.bosYer(); }
     });
     this.panel = new window.BootPanel(sec('.oyun', kutu), {
       renkli: renkli, yolla: function (veri, son) { self.yolla({ t: 'arayuz', veri: veri, son: son }, true); },
@@ -517,6 +519,7 @@
         Editor: Editor,
         kaydet: function () { self.is(null, null, true); },
         calistir: function (ad) { self.is({ tur: 'calistir', ad: ad }, 'calistir:' + ad); },
+        is: function (i, ad) { self.is(i, ad); }, oyun: function () { return self.oyun.d; },
         degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); self.kutu.classList.toggle('mp-acik', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
       });
       this.mp.kur(k, this.adim.bolumler);
@@ -531,19 +534,38 @@
       if (is) this.s.calisti();
       this.yolla({ t: 'panel', no: ++this.no, kurulum: kaydet ? this.kurulum : null, yapilan: y, is: is, denetim: this.adim.denetim || null }, true);
     },
+    /** Oyunda kendiliğinden olan ve denetimin bilmesi gereken iş: bölgeye girmek, NPC'ye bakmak... */
+    yapildi: function (ad) { if (this.panelli && this.kurulum.yapilan.indexOf(ad) < 0) this.is(null, ad); },
     /** Hazır çözüm: kurulumu değiştiren küçük kod (k, yap). */
     cozumKoy: function (kod) {
       var y = this.kurulum.yapilan;
       this.mp.kapat();
       new Function('k', 'yap', kod)(this.kurulum, function (ad) { y.push(ad); });
-      this.mp.kur(this.kurulum, this.adim.bolumler); this.is(null, null, true); this.mp.ac(this.adim.ac);
+      this.mp.kur(this.kurulum, this.adim.bolumler); this.is(null, null, true);
+      // Çözümün elle yapılan işleri dünyada da görünsün: komutlar ve panelden yazılan durumlar.
+      y.forEach(function (ad) {
+        var d = /^durum:(~?)([^=]+)=(.*)$/.exec(ad);
+        if (d) this.is({ tur: 'durum', hedef: d[1] ? 'sunucu' : 'oyuncu', anahtar: d[2], deger: d[3] !== '' && !isNaN(Number(d[3])) ? Number(d[3]) : d[3] });
+        else if (/^komut:/.test(ad)) this.is({ tur: 'komut', yazi: ad.slice(6) });
+      }, this);
+      if (!y.some(function (ad) { return /^durum:/.test(ad); })) this.mp.ac(this.adim.ac);
     },
     blokNo: function (n) { var l = (this.kurulum || {}).blocks || []; for (var i = 0; n && i < l.length; i++) if (l[i].x === n.x && l[i].y === n.y && l[i].z === n.z) return i; return -1; },
+    /** Yaratıcı modda bölgelerin çerçevesi görünür (oyunda F3 ve Bölgeler paneli gösterir). Panelde yazılan ölçü hemen çizilir. */
+    bolgeCizgileri: function () {
+      if (!this.panelli || !this.kurulum || !this.oyun.d || this.oyun.d.ben.kip !== 1) return null;
+      var l = [], sc = this.mp && this.mp.acik && this.mp.bolum === 'regions' ? this.mp.secili.regions : null;
+      (this.kurulum.blocks || []).forEach(function (b, i) {
+        if (b.id === 'region') (b.sekiller || []).forEach(function (s) { l.push({ tur: s.tur, x: b.x + 0.5 + (s.x || 0), y: b.y + 0.5 + (s.y || 0), z: b.z + 0.5 + (s.z || 0), bx: s.bx || 0, by: s.by || 0, bz: s.bz || 0, renk: String(i) === String(sc) ? '#2f8cff' : '#ffffff' }); });
+      });
+      return l;
+    },
     /** Mappet bloğuna tıklama: yaratıcı modda, eğilmeden sağ tık düzenleme ekranını açar. */
     blokTikla: function (i, el) {
       var b = this.kurulum.blocks[i], ben = this.oyun.d ? this.oyun.d.ben : {};
       if (ben.kip === 1 && el === 'sol') return;
-      if (ben.kip === 1 && !ben.egil) { this.mp.ac('blocks/' + i); return; }
+      if (ben.kip === 1 && (!ben.egil || b.id !== 'trigger')) { this.mp.ac('blocks/' + i); return; }
+      if (b.id !== 'trigger') return;
       this.is({ tur: 'blok', x: b.x, y: b.y, z: b.z, el: el }, 'blok:' + el);
     },
     /** 3B ekrandan: true dönerse tıklama burada harcandı. */
@@ -561,12 +583,17 @@
       istenen.forEach(function (ad) {
         if (ad === 'f6') d('Son scripti çalıştır (F6)', 'f6', function () { if (self.mp.sonScript) self.is({ tur: 'calistir', ad: self.mp.sonScript }, 'f6:' + self.mp.sonScript); else self.oyun.satir('(F6 panelde en son açılan scripti çalıştırır; önce birini aç)', 'sistem'); });
         else if (ad === 'sag') d('Bloğa sağ tıkla', 'blokSag', function () { self.blokTikla(0, 'sag'); }, true);
+        else if (ad === 'yuru') ((self.adim.ortam || {}).yerler || []).forEach(function (y, i) { d(y[0], 'yer/' + i, function () { if (self.mp.acik) self.mp.kapat(); self.yolla({ t: 'git', x: y[1], z: y[2] }); }, true); });
+        else if (/^(blok|sol):/.test(ad)) {
+          var no = Number(ad.split(':')[1]), sol = /^sol/.test(ad), e = d('', (sol ? 'sol/' : 'blok/') + no, function () { self.blokTikla(no, sol ? 'sol' : 'sag'); }, true);
+          e.dataset.blok = no; if (sol) e.dataset.sol = 1; self.blokYazisi(e, (self.adim.ortam || {}).kip);
+        }
         else if (ad === 'sol') d('Bloğa sol tıkla', 'blokSol', function () { self.blokTikla(0, 'sol'); });
         else if (ad === 'esya') d('Elindekine sağ tıkla', 'esyaSag', function () { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.is({ tur: 'esya', nerede: 'hava' }, 'esya:sag'); }, true);
         else if (ad === 'esyaAc') d('Eşya düzenleyici (END)', 'esyaAc', function () {
           var i = self.oyun.d.ben.secili, e = self.oyun.d.ben.esyalar[i];
           if (!e) { self.oyun.satir('(Elin boş: END, elindeki eşyanın düzenleyicisini açar)', 'sistem'); return; }
-          self.kurulum.items = self.kurulum.items || {}; self.kurulum.items[i] = self.kurulum.items[i] || { id: e.id, n: e.n, ad: '', lore: [] }; self.mp.temiz = JSON.stringify(self.kurulum); self.mp.ac('items/' + i);
+          self.kurulum.items = self.kurulum.items || {}; self.kurulum.items[i] = self.kurulum.items[i] || { id: e.id, n: e.n, ad: '', lore: [] }; self.mp.temiz = self.mp.yazi(); self.mp.ac('items/' + i);
         });
         else if (ad === 'giris') d('Sunucuya gir', 'giris', function () { self.is({ tur: 'giris' }, 'giris'); }, true);
         else if (ad === 'kip') {
@@ -574,9 +601,21 @@
           [['0', 'Hayatta kalma'], ['1', 'Yaratıcı']].forEach(function (x) { var o = yap('option', '', x[1]); o.value = x[0]; s.append(o); });
           s.value = String((self.adim.ortam || {}).kip || 0); l.append('Mod', s); k.appendChild(l);
           s.addEventListener('change', function () { self.isci.postMessage({ t: 'ayar', ad: 'kip', deger: Number(s.value) }); });
+        } else if (ad === 'el') {
+          var ll = yap('label', 'tz-ayar'), ss = yap('select'); ss.dataset.p = 'el';
+          ((self.adim.ortam || {}).esyalar || []).forEach(function (x, i) { var o = yap('option', '', x ? S.ad(x.id || x) : 'Boş'); o.value = i; ss.append(o); });
+          ll.append('Elinde', ss); k.appendChild(ll);
+          ss.addEventListener('change', function () { self.oyun.sahne.sec(Number(ss.value)); });
         } else if (ad === 'sohbet') self.komutKutusu(k);
       });
       d('Baştan kur', 'bastan', function () { self.oyun.temizle(); self.panelKur(); self.s.degisti(JSON.stringify(self.kurulum)); self.dugmeler(); });
+    },
+    /** Blok düğmesinin yazısı: yaratıcı mod düzenler, hayatta kalma modu kullanır. */
+    blokYazisi: function (e, kip) {
+      var b = this.kurulum.blocks[e.dataset.blok] || {}, ad = b.ad || 'Blok';
+      e.hidden = kip === 1 && !!e.dataset.sol;
+      e.textContent = kip === 1 ? ad + ' düzenle' : e.dataset.sol ? b.solYazi || ad + ': sol tık' : b.sagYazi || ad + ': sağ tık';
+      if (kip !== 1 && b.id !== 'trigger') e.hidden = true;
     },
     /** Sohbet kutusu: / ile başlayan yazı komuttur. Adaylar Minecraft'ın Sekme tuşundaki gibi son parçayı tamamlar. */
     komutKutusu: function (k) {
@@ -671,7 +710,7 @@
     olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t }, true); },
 
     gelen: function (m) {
-      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
+      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
       else if (m.t === 'tamamlandi') { if (this.adaylar) this.adaylar(m.liste); }
       else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
@@ -735,6 +774,9 @@
       });
     },
     ayarlariEsle: function (b) {
+      var self = this, el = sec('select[data-p="el"]', this.kontrol);
+      if (el && el.value !== String(b.secili)) el.value = b.secili;
+      hepsi('button[data-blok]', this.kontrol).forEach(function (e) { self.blokYazisi(e, b.kip); });
       hepsi('input[data-ad]', this.kontrol).forEach(function (i) {
         var v = i.dataset.ad === 'can' ? Math.ceil(b.can) : Math.round(b[i.dataset.ad]);
         if (document.activeElement !== i) i.value = v;
