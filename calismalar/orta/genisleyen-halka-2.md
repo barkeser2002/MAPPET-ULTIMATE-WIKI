@@ -40,6 +40,6 @@ function dalga(c, S)
     vur(c, S);
 
     S.r += ADIM;
-    c.scheduleScript(1, function (ctx) { dalga(ctx, S); });
+    c.scheduleScript(0, function (ctx) { dalga(ctx, S); });   // döngüde 0 = sonraki tick
 }
 ```

@@ -6,7 +6,7 @@ Son Mappet sürümündeki arayüz, ses, doku, diyalog ve güvenlik değişiklikl
 
 **Yalnızca yeni sürümde.** Bu bölümdeki ayarlar, paneller, komutlar ve script yöntemleri (`playAudio`, `getAudioError`, `mp.tex:` adresleri) v1.2.451 ve üstü Mappet derlemesinde vardır, genel Mappet'te yoktur. Wiki'nin geri kalanı genel Mappet'i anlatır.
 
-Ad, komut ve imzalar Mappet kaynak koduyla (v1.2.483) karşılaştırıldı; sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
+Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı (v1.2.483, 22 Aralık 2026'da v1.3.20); sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
 
 ## Hazırlık ve ayarlar
 
@@ -29,7 +29,7 @@ Ses ve doku ayarları sunucu tarafındadır:
 
 - Ses bölümü: `audio.max_uploads_mb` (yüklenen sesler için disk, 1024) ve `audio.max_downloads_mb` (adreslerden indirilen sesler, 2048).
 - Doku bölümü: `textures.max_file_mb` (8), `textures.max_side` (4096), `textures.max_megapixels` (8).
-- Bir doku oyuncu girer girmez insin diye Dokular panelinde **Önceden yükle** işaretlenir; dokunun ayar dosyasına `"preload": true` yazılır.
+- Bir doku oyuncu girer girmez insin diye Dokular panelinde **Önceden yükle** işaretlenir ve **Ayarları kaydet**'e basılır; dokunun ayar dosyasına `"preload": true` yazılır.
 
 Bu sınırlar sunucu açılırken okunur; değiştirdiysen sunucuyu yeniden başlat.
 
@@ -37,15 +37,15 @@ Bu sınırlar sunucu açılırken okunur; değiştirdiysen sunucuyu yeniden baş
 
 Sayfa: yeni-surum/arayuz.md
 
-Eski simge şeridi yerine sol tarafta metinli gezinme gelir. Paneller aynı sırayla kayıtlıdır, bu yüzden numpad kısayolların değişmez. Üstte ince bir yol çubuğu vardır: panelin adı, kayıt durumu ve Kaydet düğmesi.
+Eski simge şeridi yerine sol tarafta metinli gezinme gelir. Paneller aynı sırayla kayıtlıdır, bu yüzden numpad kısayolların değişmez. Üstte ince bir yol çubuğu vardır: panelin adı, seçili içerik, kayıt durumu ve Kaydet düğmesi. Koşul modelleri, Bölgeler, Sesler, Dokular, Modeller, Sunucu ayarları ve Loglar panellerinin çubuğunda Kaydet düğmesi yoktur.
 
 ```text
-+-------------------+----------------------------------------+
-| İÇERİK            | Bölgeler / spawn / Ana alan            |
-|   Görevler        |                  Kaydedildi  [Kaydet]  |
-|   Diyaloglar      +-------------+--------------------------+
-|   NPC'ler         | spawn       | +- Bölge ayarları -----+ |
-| MANTIK            | arena_giris | |                      | |
++-------------------+-------------+--------------------------+
+| İÇERİK            | v koy       | Görevler / koy / odun    |
+|   Görevler        |     kuyu    |    Kaydedildi  [Kaydet]  |
+|   Diyaloglar      |     odun    +--------------------------+
+|   NPC'ler         | giris       | +- Hedefler -----------+ |
+| MANTIK            |             | |                      | |
 |   Scriptler       |             | +----------------------+ |
 |   Bölgeler        |             |                          |
 | GÖRSEL            |             |                          |
@@ -67,9 +67,9 @@ Gezinmenin grupları ve sırası:
 #### Deneme adımları
 
 1. Bir dünyada Mappet panelini aç. Sol tarafta gruplu metin menüsü geldiğini gör.
-2. Bir bölgeyi seç. Üst çubukta yolun `Bölgeler / ...` biçiminde göründüğünü kontrol et.
-3. Bir alanı değiştir. Durum **Kaydedilmedi** olmalı. Kaydet'e bas: durum **Kaydedildi** olur; kayıt yazısı birkaç saniye kalabilir.
-4. Ekranı dar tut: pencereyi küçült. Gezinme simgelere dönüşmeli; metin kesilmemeli.
+2. Görevler panelinde bir görev seç. Üst çubukta yolun `Görevler / ...` biçiminde göründüğünü kontrol et.
+3. Bir alanı değiştir. Durum **Kaydedilmedi** olmalı. Kaydet'e bas: durum **Kaydedildi** olur; kayıt yazısı birkaç saniye kalabilir. Bölgeler panelinde bu yazı yoktur: bölge, başka bir bölge seçince ya da panel kapanınca kendiliğinden kaydedilir.
+4. Ekranı dar tut: pencereyi küçült. Gezinme simgelere dönüşmeli; metin kesilmemeli. Yazılı menü için ekran en az 700 x 400 arayüz pikseli olmalı: 1920 x 1080'de GUI ölçeği 2 yeter, 3'te yalnız simgeler görünür.
 5. Ayarlardan `gui.new_look`'u kapatıp paneli yeniden aç. Eski görünüm gelmeli. Sonra tekrar aç.
 
 #### Bilinen durum
@@ -82,19 +82,23 @@ Diğer bilinen açıklar: kontrol listesi (bu dosyada).
 
 Sayfa: yeni-surum/ses-paneli.md
 
-Ses paneli artık kendi çubuğuna ve 200 piksel genişliğinde bir liste sütununa sahip. Üç sekme var: **Dosya sesleri** (sunucudaki ses dosyaları), **URL sesleri** (dış adres) ve **Yüklemeler** (senin bilgisayarından gelen dosyalar). Sağ üstte, dosyalar sunucudan indiği sırada ilerleme çubuğu görünür.
+Ses paneli artık kendi çubuğuna sahip. Dosya sesleri ve URL sesleri sekmelerinde solda 200 piksel genişliğinde bir liste sütunu, Yüklemeler sekmesinde kartlar vardır. Üç sekme var: **Dosya sesleri** (sunucudaki ses dosyaları), **URL sesleri** (dış adres) ve **Yüklemeler** (senin bilgisayarından gelen dosyalar). Modeller ve kısa sesler sunucudan inerken ilerleme çubuğu panelde değil, oyun ekranının sağ üst köşesinde görünür ("Model ve ses dosyaları senkronize ediliyor" ve yüzde).
 
 ```text
 +--------------------------------------------------------------+
-| [Dosya sesleri] [URL sesleri] [Yüklemeler]     Senkron 3 / 8 |
-+--------------------+-----------------------------------------+
-| kapi_sesi          | Kimlik: kapi_sesi                       |
-| boss_muzigi        | Dosya:  kapi.mp3                        |
-| kilic_vurus        | [Dosya seç...] [Yükle] [Dinle] [Durdur] |
-+--------------------+-----------------------------------------+
+| Sesler       [Dosya sesleri] [URL sesleri] [Yüklemeler]      |
++--------------------------------------------------------------+
+| Yüklenen sesler: sınırlar, kullanılan yer, durum satırı      |
++-------------------------+------------------------------------+
+| Yükleme klasörü         | [Dosya seç...]                     |
+| [Klasörü aç] [Yenile]   | kapi.mp3 (120 KB)                  |
+|   kapi.mp3              | Ses kimliği: kapi_sesi             |
+| Sunucuda                | [Yükle]                            |
+|   boss_muzigi  hazır    |                                    |
++-------------------------+------------------------------------+
 ```
 
-Maket: Yüklemeler sekmesi, Dosya seç düğmesi ve sağ üstte senkron ilerlemesi. Liste sekmeye göre değişir.
+Maket: Yüklemeler sekmesi. **Sunucuda** listesinden bir ses seçince sağda **Yükle** yerine **Dinle**, **Durdur**, **Sil** ve **Kimliği kopyala** çıkar.
 
 - **Dosya seç...** dosya seçiciyi açar. Dosyayı seçince kimliğini yaz ve **Yükle**'ye bas; dosya kendiliğinden yüklenmez. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
 - Kimlik: a-z, 0-9, `_`, `.` ve `-` (en fazla 64 karakter, `.` ile başlayamaz).
@@ -103,9 +107,9 @@ Maket: Yüklemeler sekmesi, Dosya seç düğmesi ve sağ üstte senkron ilerleme
 
 1. Kendi Minecraft klasöründeki `config/mappet/audio_upload/` klasörüne bir .mp3, .ogg ya da .wav koy (Yüklemeler sekmesinde **Klasörü aç** onu açar). Ya da daha kolayı: Yüklemeler sekmesinde **Dosya seç...** düğmesine bas.
 2. Dosyayı seç. Kimlik olarak küçük harf, rakam ve `_` kullan (örnek: `kapi_sesi`), sonra **Yükle**'ye bas.
-3. Sağ üstteki ilerleme çubuğunu izle. Sunucu dosyayı OGG'ye çevirir ve tüm oyunculara yollar; çubuk dolunca bitmiştir.
-4. **Dinle** ile sesi kendi istemcinde dinle. Panelden çıkınca önizleme durur; bu bilerek böyle.
-5. Sekmeyi kapatıp tekrar aç. Yüklenen ses listede kalmalı. Sonra oyundan çık ve gir: senkron baştan yapılmamalı, çubuk kısa sürede dolmalı.
+3. Üst karttaki durum satırını izle: önce gönderme yüzdesi, sonra dönüştürme, en sonda `"kapi_sesi" yüklendi. Script'ler artık çalabilir.` yazar. Sunucu dosyayı OGG'ye çevirir. 5 saniyeden kısa sesler oyunculara önceden iner, uzunlar ilk çalındıklarında iner.
+4. Sesi **Sunucuda** listesinden seç ve **Dinle** ile kendi istemcinde dinle. Panelden çıkınca önizleme durur; bu bilerek böyle.
+5. Sekmeyi kapatıp tekrar aç. Yüklenen ses listede kalmalı. Sonra oyundan çık ve gir: daha önce inen dosyalar yeniden istenmez, bu yüzden senkron çubuğu kısa sürer ya da hiç görünmez.
 6. Ayarlara gidip herhangi bir ses ayarını değiştir. Eskiden her ayar kaydında ses sistemi yeniden başlardı; bu sürümde yalnızca değişen sesler yeniden yüklenmeli. Oyunda "sound reload" görüyorsan bunu not al.
 
 #### Sunucuda
@@ -119,7 +123,7 @@ Yüklenen sesi scriptten çalmak: scriptte ses (bu dosyada).
 
 Sayfa: yeni-surum/script-ses.md
 
-Ses çalmak için script API'si şu hale geldi. Dosya adı yerine kimliği yazabilirsin; `upload:` ön ekini de kullanabilirsin (`"upload:kapi_sesi"` her zaman Yüklemeler'deki sestir). `https://` ile başlayan bir mp3, ogg ya da wav adresi de olur.
+Ses çalmak için script API'si şu hale geldi. Dosya adı yerine kimliği yazabilirsin; `upload:` ön ekini de kullanabilirsin (`"upload:kapi_sesi"` her zaman Yüklemeler'deki sestir). `http://` ya da `https://` ile başlayan bir mp3, ogg ya da wav adresi de olur.
 
 ```javascript
 function main(c)
@@ -154,6 +158,7 @@ Her çağrı bir çalma kimliği döndürür; ses yüklenemezse ya da sınır do
 | `p.playStaticAudio(ses[, döngü[, seviye, perde]])` | Yalnızca o oyuncuya, uzaklıkla azalmadan |
 | `w.stopAudio(h)`, `w.stopAllAudio()` | Durdurur |
 | `w.setAudioVolume(h, v)`, `w.setAudioPitch(h, perde)`, `w.fadeAudio(h, v, tik)` | Çalan sesi değiştirir |
+| `w.seekAudio(h, ms)`, `w.pauseAudio(h)`, `w.resumeAudio(h)`, `w.getAudioPosition(h)` | Atlatır, duraklatır, sürdürür, konumu okur (v1.3.19 ve üstü); ayrıntı: [ses konumu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) |
 
 #### Bir sorun mu var? Sebebini gör
 
@@ -165,27 +170,29 @@ if (hata != null) mappet.getLogger().warning("Ses hatası: " + hata);
 
 Örnek hata metni: `HTTP_ERROR: HTTP 403`. Ses hazırsa, hâlâ hazırlanıyorsa ya da hiç istenmediyse `null` döner. Bir sesin URL'den gelmesi bekleniyorsa ve çalmıyorsa önce bu fonksiyonu çağır.
 
-Bir sunucuda aynı anda en fazla 256 ses çalabilir (başlamayı bekleyenler de sayılır). Ses başına en fazla 8 bekleyen çalma olur. Sınır aşılınca dakikada en çok bir uyarı satırı loglanır: `[Mappet-Audio] too many sounds are playing (256)`.
+Bir sunucuda aynı anda en fazla 256 ses çalabilir (başlamayı bekleyenler de sayılır). Henüz hazır olmayan bir ses için en fazla 8 çalma bekler; dokuzuncusu gelince en eski bekleyen bırakılır. Sınır aşılınca dakikada en çok bir uyarı satırı loglanır: `[Mappet-Audio] too many sounds are playing (256)`.
 
 ## Doku kütüphanesi (mp.tex)
 
 Sayfa: yeni-surum/dokular.md
 
-Texture'lar artık sunucudaki kütüphaneden gelir. Bir dokuya `mp.tex:<kimlik>.png` adresiyle başvurursun. Dokular oyuncuların bilgisayarına önceden indirilir ve önbelleğe alınır, bu yüzden ilk girişte kısa bir bekleme olabilir.
+Texture'lar artık sunucudaki kütüphaneden gelir. Bir dokuya `mp.tex:<kimlik>.png` adresiyle başvurursun. Oyuncu girince önce **Önceden yükle** işaretli dokular, sonra en küçükler iner (toplam 16 MB'a kadar); kalanlar ilk kez görüldüklerinde iner. İnen doku oyuncunun bilgisayarında önbelleğe alınır.
 
 ```text
-+------------------+---------------------------------------------+
-| KÜTÜPHANE        | Adres: mp.tex:zemin/tas_01.png              |
-| v zemin          |                          [Adresi kopyala]   |
-|     tas_01       | +-------------+  +--------------+           |
-|     kum_02       | | tas_01      |  | logo_kirmizi |           |
-| v tabela         | | 512 x 512   |  |              |           |
-|     logo_kirmizi | +-------------+  +--------------+           |
-| [Yükle]          |                                             |
-+------------------+---------------------------------------------+
++----------------------------------------------------------------+
+| Dokular / zemin / tas_01.png                                   |
+|                       [Dosya seç...] [Klasörü aç] [Yenile]     |
++----------------------+-----------------------------------------+
+| Bu bilgisayardaki    | Seçim: kimlik, durum, boyut             |
+| dosyalar             | Önizleme                                |
+|   logo.png           | Doku ayarları                           |
+| Sunucuda             |   [ ] Önceden yükle [Ayarları kaydet]   |
+|   tabela/logo.png    |   [Adresi kopyala] [Sil]                |
+|   zemin/tas_01.png   | Adresten yükle                          |
++----------------------+-----------------------------------------+
 ```
 
-Maket: Dokular paneli, kütüphane ağacı, küçük resimler ve adres kutusu. Dokular paneli GÖRSEL grubunda, Sesler'in altındadır.
+Maket: Dokular paneli. Solda kendi klasöründeki dosyalar ve sunucudaki dokular, sağda seçilen dokunun kartları. Dokular paneli GÖRSEL grubunda, Sesler'in altındadır.
 
 - Sınırlar: kaynak 8 MB, kenar 4096 px, 8 MP. Desteklenen: PNG, JPG, GIF (GIF hareketli doku olur).
 - Oyuncu tarafındaki önbellek en fazla 256 MB.
@@ -193,18 +200,18 @@ Maket: Dokular paneli, kütüphane ağacı, küçük resimler ve adres kutusu. D
 
 #### Deneme adımları
 
-1. Panelde GÖRSEL > Dokular bölümüne gir. Yalnızca TEXTURES (Dokular) izni olan oyuncular yükleyebilir.
-2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**) ve **Yenile**'ye bas, ya da **Dosya seç...** ile doğrudan bilgisayarından seç. Sonra kimlik ver ve **Yükle**'ye bas. Kart listeye düşmeli.
+1. Panelde GÖRSEL > Dokular bölümüne gir. Güvenlik modu açıksa yalnızca **Dokular** izni olan oyuncular, kapalıysa yalnızca op'lar yükleyebilir.
+2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**) ve **Yenile**'ye bas, ya da **Dosya seç...** ile doğrudan bilgisayarından seç. Sonra kimlik ver ve **Yükle**'ye bas. Doku soldaki **Sunucuda** listesinde görünmeli.
 3. **Adresi kopyala** ile `mp.tex:<kimlik>.png` metnini kopyala.
 4. Bir blok ya da varlık editöründe bu adresi doku alanına yapıştır. Oyunda texture'ın göründüğünü kontrol et.
-5. Eski bir https doku adresi kullandıysan artık ona oyuncunun bilgisayarından değil sunucudan erişiliyor. Doku yer tutucu olarak göründüyse birkaç saniye bekle.
+5. Eski bir https doku adresi kullandıysan artık ona oyuncunun bilgisayarından değil sunucudan erişiliyor. Doku yer tutucu olarak göründüyse birkaç saniye bekle. Adresteki resim değişirse sunucu onu son denetimden 10 dakika sonraki ilk istekte yeniden indirir.
 
 #### Scriptten
 
 - `mappet.texture("zemin/tas_01.png")` adresi verir: `mp.tex:zemin/tas_01.png`.
 - `mappet.loadTexture("tabela/logo.png", "https://...")` bir adresteki resmi kütüphaneye alır; hazır olunca `mappet.isTextureReady("tabela/logo.png")` true döner.
 
-Dünyanın `mappet/textures` klasörüne konan resimler de kütüphaneye girer.
+Dünyanın `mappet/textures` klasörüne konan resimler de kütüphaneye girer. Klasöre sunucu açılırken bakılır; sunucu açıkken eklediysen `/mp textures refresh` yaz.
 
 ## Diyalog yazı efekti
 
@@ -216,27 +223,27 @@ Diyalog metinleri harf harf yazılır (saniyede 40 karakter). Yanıt düğmeleri
 +--------------------------------------------+
 | Bekçi Ahmet                                |
 | Bu kapıdan geçmek için parolayı            |
-| bilmen gerek. Biliyor musun?_              |
+| bilmen gerek. Biliyor musun?               |
 +--------------------------------------------+
 | 1. Hayır, bilmiyorum                       |
 +--------------------------------------------+
   Boşluk, Enter, tıklama: metni tamamla. 1-9: yanıt seç.
 ```
 
-Maket: harf harf yazılan metin, imleç ve yanıt kısayolları.
+Maket: harf harf yazılan metin ve yanıt kısayolları.
 
 #### Deneme adımları
 
 1. Bir NPC ile konuş. Metnin harf harf aktığını gör.
 2. Tıklayarak ya da Boşluk'a basarak metni hemen tamamla. Yanıt düğmeleri belirmeli.
-3. Bir yanıta 1-9 tuşlarıyla bas. Uzun bir metinde yanıt alanının ekranın en fazla yarısını kapladığını kontrol et.
+3. Bir yanıta 1-9 tuşlarıyla bas. Çok yanıtlı bir diyalogda yanıt alanının diyalog sütununun en fazla yüzde 45'ini kapladığını, sığmayan yanıtların kaydırılarak görüldüğünü kontrol et.
 4. Ayarlardan `gui.dialogue_typewriter`'ı kapat. Metin anında gelmeli. Açıp tekrar dene.
 
 ## Üretim masası kategorileri
 
 Sayfa: yeni-surum/uretim-kategorileri.md
 
-Tariflere kategori verilebilir. Üretim masasında üstte sekmeler görünür: Tümü, kendi kategorilerin ve Diğer. Kategori boş bırakılan tarifler Diğer altında kalır. Üretim paketinin formatı değişmedi; eski tarifler olduğu gibi çalışır (kategori, kayıtta yalnızca doluysa `Category` anahtarıyla yazılır).
+Tariflere kategori verilebilir. En az bir tarifin kategorisi varsa üretim masasında üstte sekmeler görünür: Tümü, kendi kategorilerin ve Diğer. Kategori boş bırakılan tarifler Diğer altında kalır; böyle tarif yoksa Diğer sekmesi de çıkmaz. Hiçbir tarifte kategori yoksa sekme görünmez. Üretim paketinin formatı değişmedi; eski tarifler olduğu gibi çalışır (kategori, kayıtta yalnızca doluysa `Category` anahtarıyla yazılır).
 
 ```text
 [Tümü] [Silah] [Blok] [Yiyecek] [Diğer]
@@ -262,19 +269,18 @@ Script API'de kategori henüz yok; kategori yalnızca tarif editöründen verili
 
 Sayfa: yeni-surum/guvenlik-paneli.md
 
-Güvenlik paneli sekmeleri üst çubuğa taşındı: Genel bakış, Kullanıcılar, Yetkiler, Denetim, Sağlık ve Kılavuz. Ekle ve sil düğmeleri yalnızca Kullanıcılar ve Yetkiler sekmelerinde görünür. Yetki sütunları yan yana durur.
+Güvenlik paneli sekmeleri üst çubuğa taşındı: Genel bakış, Kullanıcılar, Yetkiler, Denetim, Sağlık ve Kılavuz. Ekle ve sil düğmeleri yalnızca Kullanıcılar ve Yetkiler sekmelerinde görünür. Yetkiler sekmesinde sağdaki yetki kutuları iki sütunda, başlıklar altında durur.
 
 ```text
 [Genel bakış] [Kullanıcılar] [Yetkiler] [Denetim] [Sağlık] [Kılavuz]
-[Ekle] [Sil]
-+------------+-------+-------+---------+
-| Ad         | Okuma | Yazma | Yönetim |
-| admin      |  [x]  |  [x]  |   [x]   |
-| ziyaretci  |  [x]  |  [ ]  |   [ ]   |
-+------------+-------+-------+---------+
++----------------+----------------------------------------+
+| Kullanıcılar+- | Hızlı roller       Hikâye ve dünya     |
+| Ayse           |  [ ] Tüm yetkiler   [x] Diyaloglar     |
+| Mehmet         |  [ ] Yönetici       [x] Bölgeler       |
++----------------+----------------------------------------+
 ```
 
-Maket: sekmeler çubukta, kullanıcı tablosu ve ekle düğmesi.
+Maket: Yetkiler sekmesi. Solda kullanıcı listesi, sağda seçilen kullanıcının yetki kutuları.
 
 #### Deneme adımları
 
@@ -285,7 +291,7 @@ Maket: sekmeler çubukta, kullanıcı tablosu ve ekle düğmesi.
 
 #### Enforce kipi
 
-Güvenlik ayarlarında "enforce" kipi kapalıdır. Yeni kontroller yalnızca log yazar. Değiştirmek istersen sunucu konsolunda `/mp security set <anahtar> enforce` kullanılır; değer yazmazsan şimdiki kipi gösterir. Bu komut yalnızca konsoldan çalışır ve kararı sunucu sahibi verir.
+Script hapsi (`ScriptSandbox`) ve komut filtresi (`CommandGuard`) varsayılan olarak `enforce` kipindedir, yani engeller. Kipli öteki anahtarlar `log` kipindedir, yani yalnızca kaydeder. Değiştirmek istersen sunucu konsolunda `/mp security set <anahtar> enforce` kullanılır; değer yazmazsan şimdiki kipi gösterir. `ScriptSandbox` yeniden başlatma ister. Tam liste: [sertleştirme ayarları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt). Bu komut yalnızca konsoldan çalışır ve kararı sunucu sahibi verir.
 
 ## Paket dışa/içe aktarma ve script bütünlüğü
 
@@ -319,7 +325,7 @@ Denedikçe işaretle.
 - [ ] Yeni arayüzde gezinme ve yol çubuğu çalışıyor
 - [ ] Dar ekranda gezinme simgelere dönüyor
 - [ ] `gui.new_look` kapatılınca eski görünüm geliyor
-- [ ] Dosya seç ile ses yükleniyor, senkron çubuğu doluyor
+- [ ] Dosya seç ile ses yükleniyor, panel "yüklendi" yazıyor
 - [ ] Yüklenen ses oyundan çıkıp girince listede kalıyor
 - [ ] Ayar değişince "sound reload" görünmüyor
 - [ ] `getAudioError` ile hata sebebi okunuyor
@@ -331,8 +337,7 @@ Denedikçe işaretle.
 
 #### Bilinen açıklar
 
-- Fonksiyon düğümü seçilince düzenleyici açılmayabilir (eski hata).
-- Gezinmenin arka planı bazı panellerin üstünü örtebilir.
+- Yalnız 1.2.453'ten eski derlemelerde: olay düzenleyicisinde fonksiyon düğümü seçilince düzenleyici açılmaz. 1.2.453'te düzeltildi.
 - Metin alanları ve açma/kapama düğmeleri eski görünümde kalır.
 - Ses çalma sebebi bazı URL'lerde hâlâ belirsiz; `getAudioError` ile sebebi gör ve not al.
 

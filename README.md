@@ -32,7 +32,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | [Mappet API](api/index.md) | 51 sınıf, 733 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
 | [Kopya kâğıtları](kopya-kagidi/index.md) | 22 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
 | [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
-| [Güvenlik](guvenlik/index.md) | Sınıf süzgecinin engellediği Java sınıfları ve etkilenen scriptler |
+| [Güvenlik](guvenlik/index.md) | Scripte açık ve kapalı Java sınıfları, kod taraması, komut ve dosya sınırları, etkilenen scriptler |
 | [Modeller](modeller/index.md) | OBJ dokuları ve 3B model döndürme |
 
 ### Örnekler ve gerçek scriptler
@@ -68,7 +68,7 @@ Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üst�
 | Bölüm | İçerik |
 |---|---|
 | [Deneme rehberi](yeni-surum/index.md) | Yeni arayüz, ses, doku, diyalog, üretim ve güvenlik özelliklerini oyunda sırayla denemek için 10 sayfa |
-| [Ayrıntılı başvuru](yenilikler/index.md) | Aralık 2026 değişiklikleri, metot metot ve ayar ayar: 23 script, 14 arayüz, 5 paket ve güvenlik konusu |
+| [Ayrıntılı başvuru](yenilikler/index.md) | Aralık 2026 değişiklikleri, metot metot ve ayar ayar: 25 script, 14 arayüz, 5 paket ve güvenlik konusu |
 | [Nashorn script motoru](nashorn/index.md) | Motor, script dosyası, kütüphaneler, hata akışı |
 
 ## Yapay zekâ ile kullanma
@@ -145,7 +145,7 @@ ornekler/          hazır örnek scriptler: ornekler/<bölüm>/<örnek>.md
 scripts/           sunucu scriptleri, fonksiyon fonksiyon
 root-scripts/      kök scriptler, fonksiyon fonksiyon
 raw/               scriptlerin tam kaynak dosyaları; örneklerinki raw/ornekler/<bölüm>/ içinde
-guvenlik/          çalışmayan Java sınıfları
+guvenlik/          scripte açık ve kapalı olanlar: Java sınıfları, komutlar, dosyalar
 yeni-surum/        yeni Mappet sürümünün özelliklerini deneme rehberi
 yenilikler/        yeni sürümün ayrıntılı başvurusu: yenilikler/<bölüm>/<konu>.md
 nashorn/           Nashorn script motoru

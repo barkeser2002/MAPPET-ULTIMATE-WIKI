@@ -1294,6 +1294,8 @@ Sunucu yavaşlarsa tick uzar: 20 tick gerçekte bir saniyeden uzun sürebilir.
 | `c.scheduleScript("script", "adim", 20)` | Başka scriptin fonksiyonu. |
 | `c.scheduleScript(20)` | Şu an çalışan fonksiyon, yeniden. |
 
+Zamanlanmış bir fonksiyonun içinden yazılan n, n + 1 tick bekler: döngüde her tick için `0`, saniyede bir için `19` yaz ([nedeni](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)).
+
 `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır; sonra yazılan değer zamanlanan çağrıya ulaşmaz ([hata avı H4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
 
 #### Hangi saat
@@ -1317,7 +1319,7 @@ function dongu(c)
 
     // ... her turda yapılacak iş
 
-    c.scheduleScript("dongu", 10);
+    c.scheduleScript("dongu", 9);     // içeriden 9 = 10 tick'te bir
 }
 ```
 

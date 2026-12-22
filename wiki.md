@@ -275,7 +275,7 @@ Scriptlerden çıkarılmış 17 yeniden kullanılabilir kalıp. İlk kaynak: [do
 
 ### Güvenlik: çalışmayacak sınıflar
 
-Sunucudaki Nashorn sınıf süzgeci `Java.type` ile dosya, ağ, süreç, iş parçacığı, yansıma ve Bukkit sınıflarını engeller; `mappet` API'si, `java.util.*` ve temel `java.lang` türleri çalışır. Tam liste ve etkilenen scriptler: [guvenlik/index.md](guvenlik/index.md)
+Sunucudaki sınıf süzgeci bir izin listesidir: `Java.type` ile yalnız listedeki sınıflar alınır (`java.util.*`, temel `java.lang` türleri, bazı paket ve NBT sınıfları), kalanı kapalıdır. `java.net.URL` de kapalıdır; internet için `c.httpGet` kullanılır. Kodunda yasak ifade geçen script kaydedilmez ve çalışmaz. `mappet` ve `c` bu sınırlardan etkilenmez. Tam liste, komut ve dosya sınırları, etkilenen scriptler: [guvenlik/index.md](guvenlik/index.md)
 
 ### Modeller
 
@@ -323,16 +323,16 @@ Tek yetenek ya da menüyle yönetilen güç setleri: ışın, yumruk, mermi, ala
 
 | Script | Ne yapar | Parça | Java |
 |---|---|---|---|
-| [bariskeser_skills.js](root-scripts/bariskeser_skills/index.md) | Hector_Tudors.js ile aynı 20 yetenekli setin daha yeni sürümü | 99 | evet |
+| [bariskeser_skills.js](root-scripts/bariskeser_skills/index.md) | Hector_Tudors.js ile aynı 100 yetenekli setin daha yeni sürümü | 99 | evet |
 | [doom.js](root-scripts/doom/index.md) | Doom güç seti: iki enerji havuzu, tuşsuz yetenek çubuğu, üç kademeli uçuş, resimli HUD ve ayar paneli | 289 | - |
-| [ezoic_radyasyon.js](scripts/ezoic_radyasyon/index.md) | Lanetli güçler: sahte klon, kamera kilitleme, blok kaldırıp fırlatma, mermi dondurma | 12 | - |
-| [ezoic_radyasyon.js](root-scripts/ezoic_radyasyon/index.md) | Radyasyon güçleri: patlama, ışın, yere vurma, yansıtıcı kalkan ve süper hız; ortak 3 saniyelik şarj | 18 | - |
-| [ezoic_viltrumite.js](scripts/ezoic_viltrumite/index.md) | Yakın dövüş gücü seti: yumruk, alkış dalgası, kafa atma, öfke, yere vurma, savrulmama; her yetenek ayrı fonksiyon | 26 | - |
+| [ezoic_radyasyon.js](scripts/ezoic_radyasyon/index.md) | Lanetli güçler: sahte klon, kamera kilitleme, blok kaldırıp fırlatma; mermi dondurma yeni sürümde çalışmaz | 12 | - |
+| [ezoic_radyasyon.js](root-scripts/ezoic_radyasyon/index.md) | Radyasyon güçleri: patlama, ışın, yere vurma, mermi çeviren kalkan ve süper hız; ortak şarjla başlar | 18 | - |
+| [ezoic_viltrumite.js](scripts/ezoic_viltrumite/index.md) | Yakın dövüş gücü seti: yumruk, alkış dalgası, kafa atma, öfke, yere vurma, ışınlanarak vurma, savrulmama; her yetenek ayrı fonksiyon | 26 | - |
 | [gojo_skills.js](scripts/gojo_skills/index.md) | Gojo güç seti: mavi, kırmızı, mor, alan ve sonsuzluk; menüden seçilir | 18 | - |
 | [gojo_skills.js](root-scripts/gojo_skills/index.md) | Aynı güç setinin ikinci kopyası | 18 | - |
 | [guas.js](root-scripts/guas/index.md) | On altı gücü üç sütunda toplayan Süperman tarzı güç menüsü: uçuş, hız, lazer gözler, buz nefesi ve şok dalgası | 13 | - |
 | [guctasi.js](root-scripts/guctasi/index.md) | Güç Taşı: dev yumruk, mor ışın, yer parçalama, aşırı güçlenme ve büyük patlama olmak üzere beş güç | 103 | - |
-| [Hector_Tudors.js](scripts/Hector_Tudors/index.md) | 20 yetenekli menülü güç seti: eğilip sağ tık menüyü açar, düz sağ tık seçili yeteneği kullanır; sunucudaki sürüm | 86 | - |
+| [Hector_Tudors.js](scripts/Hector_Tudors/index.md) | 100 yetenekli menülü güç seti: eğilip sağ tık menüyü açar, düz sağ tık seçili yeteneği kullanır; sunucudaki sürüm | 86 | - |
 | [spawn.js](root-scripts/spawn/index.md) | Necroplasm küresi, cehennem ateşi sütunları, ölümcül ışın ve yeşil auradan oluşan Spawn güç seti | 79 | - |
 | [spawnpelerin.js](root-scripts/spawnpelerin/index.md) | Spawn'ın yaşayan kostümü: zincirle çekme, diken patlaması, kanatla fırlama ve kol topu olmak üzere dört form | 83 | - |
 | [teknolojiamasyali.js](root-scripts/teknolojiamasyali/index.md) | Çevredeki elektronik cihazları ve robotları tarayıp ele geçiren, uzaktan yöneten siber güç paneli | 96 | - |
@@ -342,12 +342,12 @@ Tek yetenek ya da menüyle yönetilen güç setleri: ışın, yumruk, mermi, ala
 | Script | Ne yapar | Parça | Java |
 |---|---|---|---|
 | [amasyalienerjiisini.js](root-scripts/amasyalienerjiisini/index.md) | En fazla beş hedef işaretleyip hepsine sırayla lazer ışını atan güç; ayrıca yaklaşan mermileri yok eden enerji kalkanı kurar | 73 | - |
-| [commandhava.js](scripts/commandhava/index.md) | Çarptığı oyuncuda bir Mappet olayı tetikleyen hasarsız mermi | 1 | - |
-| [commandparaly.js](scripts/commandparaly/index.md) | commandhava.js mermisinin felç olayını tetikleyen sürümü | 1 | - |
+| [commandhava.js](scripts/commandhava/index.md) | En yakın oyuncuda bir Mappet olayı tetikleyen hasarsız mermi | 1 | - |
+| [commandparaly.js](scripts/commandparaly/index.md) | commandhava.js mermisinin felç olayını tetikleyen sürümü (en yakın oyuncu) | 1 | - |
 | [ezo10.js](root-scripts/ezo10/index.md) | İki elin üstünde büyüyen dev yeşil enerji topunu bakılan bloğa fırlatır; alan patlar ve 10 saniye sonra onarılır | 37 | evet |
 | [ezo3.js](root-scripts/ezo3/index.md) | "Green Cosmic Blast": bakılan oyuncuyu izleyen yeşil enerji topu fırlatan, kol pozlu ve şarj aşamalı saldırı | 45 | evet |
-| [gojo_blue.js](scripts/gojo_blue/index.md) | Yatay girdapla çeken mavi küre; 35 blok ilerler, bozduğu bloklar geri gelir | 1 | - |
-| [gojo_purple.js](scripts/gojo_purple/index.md) | 30 blok ilerleyip menzil sonunda içine çöken mor küre | 4 | - |
+| [gojo_blue.js](scripts/gojo_blue/index.md) | Merkezine çeken mavi küre; 35 blok ilerler, bozduğu bloklar geri gelir | 1 | - |
+| [gojo_purple.js](scripts/gojo_purple/index.md) | 30 blok ilerleyip menzil sonunda içine çöken mor küre; yeni sürüm bu hâliyle kabul etmez (kod taraması) | 4 | - |
 | [GrimSlash.js](scripts/GrimSlash/index.md) | Animasyon olayından 3 saniye sonra 70 blok ilerleyen kılıç kesiği; kırdığı bloklar geri gelir | 1 | - |
 | [hollow_purple.js](scripts/hollow_purple/index.md) | Bina boyunda mor küre; giderken her 20 blokta bir patlar | 2 | - |
 | [hollow_purple.js](root-scripts/hollow_purple/index.md) | Aynı mor kürenin ikinci kopyası | 2 | - |
@@ -366,7 +366,7 @@ Tek yetenek ya da menüyle yönetilen güç setleri: ışın, yumruk, mermi, ala
 | [ezo4.js](root-scripts/ezo4/index.md) | Hedefin önünde belirip yeşil parçacıklı bir yumruk atar; hedef 100 hasar alıp geriye savrulur | 36 | evet |
 | [ezo9.js](root-scripts/ezo9/index.md) | Hedefin içinden iskelet çekip çıkaran çok aşamalı pozlu saldırı; hedef fırlatılır ve bir süre izleyici modunda kalır | 44 | evet |
 | [ezo_kiskac.js](root-scripts/ezo_kiskac/index.md) | "Yeşil Kıskaç": hedefi uzaktan enerjiyle kavrar, enerji bedenini kaplar ve patlayarak çevredeki blokları dağıtır | 54 | evet |
-| [infablevurunca.js](scripts/infablevurunca/index.md) | Vuruş tetikleyicisi: vurulan oyuncuya kalıcıya yakın iksir etkileri verir | 2 | - |
+| [infablevurunca.js](scripts/infablevurunca/index.md) | Vuruş tetikleyicisi: olayın nesnesine kalıcıya yakın iksir etkileri verir (oyuncuya bağlandığında vuran etkilenebilir) | 2 | - |
 | [kaosparcalama.js](root-scripts/kaosparcalama/index.md) | Hedefi kızıl kaos enerjisiyle kavrayıp havaya kaldıran ve parçalarına ayırıyormuş gibi gösteren büyü | 77 | - |
 | [KaranlikKollar.js](root-scripts/KaranlikKollar/index.md) | Sırttan çıkan iki parçacık kolla vuruş yapar; vurulan kişi 10 blok fırlatılır ve 50 ek hasar alır | 34 | - |
 | [Titanpoweramasyali.js](root-scripts/Titanpoweramasyali/index.md) | Açıkken her yumrukta seçilen komutu çalıştıran güç; paneli, ayarları ve vuruş olayını tanıyan kalibrasyonu vardır | 68 | - |
@@ -389,7 +389,7 @@ Tek yetenek ya da menüyle yönetilen güç setleri: ışın, yumruk, mermi, ala
 | [darbeemilimi.js](root-scripts/darbeemilimi/index.md) | Alınan ağır hasarı enerji olarak biriktirir ve tuşa basınca bakılan hedefe tek seferde geri verir | 6 | - |
 | [enerjikalkanibypolat.js](root-scripts/enerjikalkanibypolat/index.md) | Çalıştırınca açılan, tekrar çalıştırınca kapanan enerji kalkanı; içeri girmek isteyenleri dışarı atar ve hasarı keser | 17 | - |
 | [ezo6.js](root-scripts/ezo6/index.md) | Vurulunca hasarı iptal eden, saldırganın kolunu yakalayıp geriye fırlatan karşı saldırı | 37 | evet |
-| [ezoickalkan.js](scripts/ezoickalkan/index.md) | İki yetenek: mermileri geri sektiren kalkan ve blokları içine çeken kara delik | 5 | - |
+| [ezoickalkan.js](scripts/ezoickalkan/index.md) | İki yetenek: parçacıklı kalkan ve blokları içine çeken kara delik | 5 | - |
 | [kalkan.js](scripts/kalkan/index.md) | Aç/kapa kalkan: yaklaşanı iter, gelen mermiyi geri çevirir | 6 | - |
 | [YeniTanriGazabi.js](root-scripts/YeniTanriGazabi/index.md) | 8 saniyelik kalkan: kullananın kaybettiği can geri yüklenir, alınan hasar 10 blok içindeki en yakın varlığa yansıtılır | 14 | - |
 
@@ -412,7 +412,7 @@ Alan büyüleri, kraterler, yarıklar, blok yayılması ve kırılan yeri geri g
 | [alan2.js](scripts/alan2/index.md) | alan.js, hasarsız sürüm | 7 | - |
 | [cekim_kuyusu.js](root-scripts/cekim_kuyusu/index.md) | Bakılan noktada karadelik açar; 20 blok içindeki varlıkları merkeze çeker, merkeze gelenleri ezer | 18 | - |
 | [chroma_trail.js](root-scripts/chroma_trail/index.md) | Yürürken ayak altında bir süre sonra kaybolan renkli blok izi; ayar menülü | 35 | evet |
-| [denem.js](scripts/denem/index.md) | alan.js, 30 hasarlı deneme sürümü | 7 | - |
+| [denem.js](scripts/denem/index.md) | alan.js, 30 hasarlı deneme sürümü; ilk hedeften sonra hata verir | 7 | - |
 | [Grim2.js](scripts/Grim2/index.md) | Sohbet komutuyla çevredeki blokları halka halka başka bloğa çevirir, 3 dakika sonra geri alır | 19 | - |
 | [havalinis.js](root-scripts/havalinis/index.md) | Ayağın altında patlama yapıp zeminde sığ yarıklar açar; çevredekilere hasar verir ve 10 saniye sonra onarır | 9 | - |
 | [Jade.js](scripts/Jade/index.md) | Dönen siyah aura, çok hızlı mermi ve kendini onaran 15 blokluk krater; morph parçalanması | 9 | - |
@@ -424,7 +424,7 @@ Alan büyüleri, kraterler, yarıklar, blok yayılması ve kırılan yeri geri g
 | [pirt2.js](scripts/pirt2/index.md) | pirt.js, kraterin onarılması olmadan | 8 | - |
 | [pirt3.js](scripts/pirt3/index.md) | pirt.js, morph parçalanması olmadan | 9 | - |
 | [potion_rain.js](root-scripts/potion_rain/index.md) | Gökten seçilen türü yağdırır: iksir, örs, tavuk, resim, skin; menülü | 7 | - |
-| [radiation_explosion.js](root-scripts/radiation_explosion/index.md) | Dalga dalga büyüyen 50 blokluk radyasyon patlaması; bloklar 1,5 dakika sonra geri gelir | 10 | - |
+| [radiation_explosion.js](root-scripts/radiation_explosion/index.md) | Dalga dalga büyüyen radyasyon patlaması: 30 blokta yıkım, 50 blokta hasar; bloklar 1,5 dakika sonra geri gelir | 10 | - |
 | [RadrasyonPatlamasiPolat.js](root-scripts/RadrasyonPatlamasiPolat/index.md) | Panelden girilen yarıçapta zehirli bir patlama yapar; çukur açılır, yeşil parçacıklar yükselir, bloklar 15 saniye sonra döner | 21 | - |
 | [sasara.js](root-scripts/sasara/index.md) | Vurulan kişinin savrulup durduğu noktada yarık açar, çevresine hasar verir ve blokları geri koyar | 9 | - |
 | [seismic.js](root-scripts/seismic/index.md) | Bakılan yöne doğru sütun sütun ilerleyen derin bir yarık açar; üstünde duranlar fırlar ve bloklar 15 saniye sonra döner | 4 | - |
@@ -487,7 +487,7 @@ Oyuncuyu dondurma, bir yöne baktırma, taşıma, telekinezi, zamanı durdurma. 
 | [TelekinesiLal.js](scripts/TelekinesiLal/index.md) | Telekinezi: bakılan oyuncuyu havada tutar, tıklayınca blokları kırarak fırlatır | 47 | - |
 | [TelekineziByPolat.js](root-scripts/TelekineziByPolat/index.md) | Bakılan oyuncuyu ya da NPC'yi havada tutup bakış yönüne taşıyan, kırmızı parçacık animasyonlu telekinezi gücü | 23 | - |
 | [TelekineziByPolat2.js](root-scripts/TelekineziByPolat2/index.md) | Telekinezinin iki renkli sürümü: SHIFT ile açılan menüden 24 hazır renk ya da HEX koduyla parçacık renkleri seçilir | 31 | - |
-| [Test (2).js](scripts/Test__2_/index.md) | Sessiz tuzaklar: basanı kilitler; menüden çek, yer değiştir, serbest bırak | 49 | - |
+| [Test (2).js](scripts/Test__2_/index.md) | Sessiz tuzaklar: üstünden zıplayanı ya da düşeni kilitler; menüden çek, yer değiştir, serbest bırak | 49 | - |
 | [zincirkanca.js](root-scripts/zincirkanca/index.md) | Zincir kancası: 18 blok içindeki oyuncuyu kendine çeker; hedef eğilerek kurtulabilir | 8 | - |
 
 #### Zaman ve zihin güçleri
@@ -516,7 +516,7 @@ Uçuş, atılma, kaçınma, duvardan geçme, portal ve ışınlanma menüsü. Ke
 | [m3rhaba.js](root-scripts/m3rhaba/index.md) | Vuruluş anında hasarı iptal edip oyuncuyu animasyonlu bir hamleyle yana kaçıran, Wesker tarzı kaçınma | 23 | evet |
 | [phaseherobrinewhitegoku.js](root-scripts/phaseherobrinewhitegoku/index.md) | Duvara bakıp eğilince arkasındaki ilk boş noktaya geçiren mod | 12 | evet |
 | [portalgunwhiteezoic.js](root-scripts/portalgunwhiteezoic/index.md) | Portal tabancası: seçilen iki nokta arasında iki yönlü ışınlanma | 18 | evet |
-| [Saydam.js](scripts/Saydam/index.md) | Oyuncuya paketle uçuş, hasar almama ve bloktan geçme verir | 1 | evet |
+| [Saydam.js](scripts/Saydam/index.md) | Oyuncuya paketle uçuş ve hasar almama verir; görünmezlik vermez | 1 | evet |
 | [sekmeasasiwhiteezoic.js](root-scripts/sekmeasasiwhiteezoic/index.md) | Sekme asası: bakış yönüne zıplatır, düşme hasarını önler | 8 | - |
 | [TP.js](scripts/TP/index.md) | Işınlanma menüsü: ada göre ışınlanma, son 5 hedef, önceki konuma dönüş | 8 | - |
 | [uzaytasi.js](root-scripts/uzaytasi/index.md) | Uzay Taşı: bakılan yere atlama, varlık çekme, yer değiştirme, süreli portal, çekim kuyusu, kafes ve boyut geçişi | 141 | evet |
@@ -551,11 +551,11 @@ Kılık değiştirme, skin uygulama, klon, hologram, emote ve sahne animasyonu. 
 | [hologram2.js](root-scripts/hologram2/index.md) | İzleyici modunda gezerken oyuncunun yerinde onu izleyen bir hologram gösterir; tekrar çalıştırınca eski hale döner | 5 | - |
 | [HologramByPolat.js](root-scripts/HologramByPolat/index.md) | Kullanıcının o anki görünümünden hologram bırakır; ayar ekranı vardır ve süre boyunca izleyici moduna geçirebilir | 16 | - |
 | [impact_morph.js](root-scripts/impact_morph/index.md) | Merminin çarptığı yerde geçici resim morph'u gösterir | 3 | - |
-| [impact_morph_block.js](root-scripts/impact_morph_block/index.md) | impact_morph.js işinin, oyuncuya bakan ve dönen resimli sürümü | 5 | - |
+| [impact_morph_block.js](root-scripts/impact_morph_block/index.md) | impact_morph.js işinin dönen resimli sürümü | 5 | - |
 | [klon_siluet.js](root-scripts/klon_siluet/index.md) | Koşarken arkada kalan siluet izi; ayar menülü | 43 | - |
 | [KlonlanmaLal.js](scripts/KlonlanmaLal/index.md) | Oyuncunun çevresinde onu taklit eden klonlar; sohbet komutuyla sayı, yenileme, temizleme | 47 | evet |
 | [lokiiluzyon.js](root-scripts/lokiiluzyon/index.md) | Kullanıcının o anki görünümünü, bakış yönünü, canını ve elindeki eşyayı taşıyan bir NPC kopyası bırakır | 2 | - |
-| [tft.js](scripts/tft/index.md) | Hologram.js ile aynı iş, satırlara bölünmüş; tırnak hatası var | 3 | - |
+| [tft.js](scripts/tft/index.md) | Hologram.js ile aynı iş, satırlara bölünmüş | 3 | - |
 | [VoidMultitoolPolat.js](root-scripts/VoidMultitoolPolat/index.md) | Kullanıcıyı izleyici moduna alıp yerine bir model bloğu koyar; blok kırılıp yeniden konunca oyuncu oraya döner | 18 | - |
 
 #### Emote, poz ve sahne
@@ -564,7 +564,7 @@ Kılık değiştirme, skin uygulama, klon, hologram, emote ve sahne animasyonu. 
 |---|---|---|---|
 | [animasyonamasyali.js](root-scripts/animasyonamasyali/index.md) | Kullanıcının morph'una Doctor Doom tarzı duruş, yürüyüş, koşu ve uçuş pozları ekleyen animasyon paketi | 58 | evet |
 | [codemanemote.js](root-scripts/codemanemote/index.md) | Emote menüsü, gerçek butonlu ve tek listeden ayarlanan sürüm | 6 | - |
-| [dovus.js](root-scripts/dovus/index.md) | İki oyunculu, 22 saniyelik dövüş sahnesi: pozlar, replikler, yıldırımlı son yumruk | 68 | evet |
+| [dovus.js](root-scripts/dovus/index.md) | İki oyunculu, 440 adımlık (yaklaşık 44 saniye) dövüş sahnesi: pozlar, replikler, yıldırımlı son yumruk | 68 | evet |
 | [EmoteMenu.js](scripts/EmoteMenu/index.md) | Emote menüsü: listeden seçilen emote olayını tetikler | 4 | - |
 | [EmoteMenu.js](root-scripts/EmoteMenu/index.md) | Tek panelli emote menüsü: çizilmiş butonlara basınca oturma, yatma, kalkma ve işaret olayları tetiklenir | 4 | - |
 | [IstanbulBeyefendisi.js](root-scripts/IstanbulBeyefendisi/index.md) | Kullanıcının morph'una vakur bir beyefendinin durma, yürüme, koşma ve eğilme pozlarını ekleyen animasyon paketi | 60 | evet |
@@ -585,12 +585,12 @@ Oyuncunun gördüğünü değiştiren scriptler: gizlenme, gök dokusu, sis, kor
 | [kanyamur.js](root-scripts/kanyamur/index.md) | 50 saniye boyunca oyuncunun çevresine kırmızı parçacık yağdırıp yakındakilere düzenli hasar veren kan yağmuru | 3 | - |
 | [mask.js](root-scripts/mask/index.md) | Eşyaya mühür basıp maske yapan script: maskeyi takanları seçilen oyuncu göremez ve 20 saniyeliğine sersemletilebilir | 87 | - |
 | [MercanElArosSky.js](scripts/MercanElArosSky/index.md) | 50 blok içindeki oyuncuların gökyüzünü özel dokuyla değiştirir | 12 | evet |
-| [MercanElArosWorldFade.js](scripts/MercanElArosWorldFade/index.md) | 100 blokluk gri bölge: sis, birbirini görmeme, ses ve sohbet kesilmesi | 29 | evet |
+| [MercanElArosWorldFade.js](scripts/MercanElArosWorldFade/index.md) | 100 blokluk gri bölge: sis, birbirini görmeme ve ses kesilmesi | 29 | evet |
 | [MercanMappetSkyChanger.js](scripts/MercanMappetSkyChanger/index.md) | Gökyüzü ve sis menüsü: doku adresi, renk, menzil, sıfırlama | 19 | evet |
 | [sez.js](root-scripts/sez/index.md) | Bütün sunucuya aynı anda oynatılan sezon finali sinematiği: karakter konuşmaları, sesler, kamera ve yazılar | 64 | - |
 | [simbiyotkubbe.js](root-scripts/simbiyotkubbe/index.md) | Gökyüzünü karartıp fırtına çıkaran kubbe: açıkken muaf olmayan herkes düzenli donma hasarı alır | 62 | - |
 | [spatial_interference.js](root-scripts/spatial_interference/index.md) | Tanımlı bir bölgeye giren oyuncunun ekranında merkeze yaklaştıkça artan parazit, garip ses ve sahte kod hataları gösterir | 83 | - |
-| [spectator-auto20s.js](scripts/spectator-auto20s/index.md) | Süreli seyirci kipi: menüden süre seçilir, bitince eski kipe döner | 8 | - |
+| [spectator-auto20s.js](scripts/spectator-auto20s/index.md) | Süreli seyirci kipi: menüden süre seçilir, bitince hayatta kalma kipine geçer | 8 | - |
 | [spectator_timer.js](root-scripts/spectator_timer/index.md) | spectator-auto20s.js ile aynı script | 8 | - |
 | [tepme.js](root-scripts/tepme/index.md) | Silah ateşlendiğinde bakışı 2 tick'te 6 derece yukarı kaldırıp sonraki 3 tick'te 2 derece geri indiren tepme efekti | 4 | - |
 | [test.js](scripts/test/index.md) | Siyah sis, özel gökyüzü ve körlük döngüsü | 9 | evet |
@@ -607,14 +607,14 @@ Asker çağırma, takip ve koruma komutları, NPC'ye hedef verme. Kendin yazmak 
 
 | Script | Ne yapar | Parça | Java |
 |---|---|---|---|
-| [3NPC.js](scripts/3NPC/index.md) | NPC.js, başka asker adıyla ve daha kısa hâliyle | 17 | - |
+| [3NPC.js](scripts/3NPC/index.md) | NPC.js'in başka asker adlı, kısaltılmış hâli; bazı komutları eksik | 17 | - |
 | [birak.js](root-scripts/birak/index.md) | Koruma NPC'lerini sohbetten yönetir: `.birak` saldırıyı bıraktırıp takip ettirir, `.koru` korumayı yeniden başlatır | 4 | - |
 | [DwayneItem.js](root-scripts/DwayneItem/index.md) | Bakılan oyuncunun envanterinden bir eşya seçtirir, sonra o oyuncunun görünümünde ve o eşyayı tutan bir NPC getirir | 22 | - |
 | [FarawayDusmanUI.js](scripts/FarawayDusmanUI/index.md) | Oyuncu adını yazıp NPC'nin düşman listesine ekleyen menü | 2 | - |
 | [FarawayOrbAgg.js](scripts/FarawayOrbAgg/index.md) | NPC'yi 50 blok içindeki en yakın kayıtlı düşmana saldırtır | 2 | - |
 | [knullarmy.js](root-scripts/knullarmy/index.md) | Ritüelle karanlıktan asker çağıran ordu scripti: üç asker tipi, takip ve saldırı emirleri, müttefikler ve parçacık ejderhası | 46 | - |
 | [lokiiluzyontick.js](root-scripts/lokiiluzyontick/index.md) | Bağlandığı NPC'yi 200 tick (10 saniye) sonra kendiliğinden silen kısa tick scripti | 2 | - |
-| [NPC.js](scripts/NPC/index.md) | Sohbet komutlarıyla yönetilen üç kişilik NPC ordusu: takip, koru, getir, sıraya gir | 17 | - |
+| [NPC.js](scripts/NPC/index.md) | Sohbet komutlarıyla yönetilen altı kişilik NPC ordusu: takip, koru, getir, sıraya gir | 17 | - |
 | [npc.js](root-scripts/npc/index.md) | Zırh askısından muhafızlar: sohbetle çağır, takip ettir, saldırt, patlat | 8 | - |
 | [npcherobrinewhitegoku.js](root-scripts/npcherobrinewhitegoku/index.md) | sessizbotgokuwhite.js komutanının başka NPC şablonlu, daha yavaş sürümü | 48 | - |
 | [NPCPolat.js](root-scripts/NPCPolat/index.md) | Kendi bot ordunu kurduran büyük NPC scripti: menü, sohbet komutları, hedef ve takip emirleri, skin, yetki ve şifre ekranı | 101 | - |
@@ -632,9 +632,9 @@ Mappet arayüzünde oynanan oyunlar, düello arenası, çekiliş ve tıklama tes
 | [ceo_poster.js](root-scripts/ceo_poster/index.md) | Bütün oyunculara kasa açma animasyonlu ödül ruleti gösterir ve çıkan komik ödülü verir | 27 | - |
 | [ceo_rulet_tek.js](root-scripts/ceo_rulet_tek/index.md) | Fişle çalışan on farklı eğlence makinesi: rulet, slot ve benzerleri; ödül kaydı bağlantı kopsa da korunur | 75 | - |
 | [EBlackJack.js](scripts/EBlackJack/index.md) | Tek kişilik yirmi bir (blackjack) | 15 | - |
-| [EPaints.js](scripts/EPaints/index.md) | Çizim programı: fırça, palet, tuval | 4 | - |
+| [EPaints.js](scripts/EPaints/index.md) | Çizim programı: fırça ve tuval | 4 | - |
 | [Mayintarlasi.js](scripts/Mayintarlasi/index.md) | Mayın tarlası: 10x10 alan, 15 mayın, bayrak düğmesi | 13 | - |
-| [poker.js](scripts/poker/index.md) | Çok masalı poker: lobi, masa kurma, bahis, sıra | 18 | - |
+| [poker.js](scripts/poker/index.md) | Çok masalı poker: lobi, masa kurma, bahis, sıra; kazananı belirlemez | 18 | - |
 | [Power.js](scripts/Power/index.md) | 10 saniyelik güç testi: tıklama sayısından vuruş gücü | 5 | - |
 | [satranc.js](scripts/satranc/index.md) | Yapay zekâya karşı satranç | 20 | - |
 | [Tetris.js](root-scripts/Tetris/index.md) | Tam özellikli Tetris: hayalet parça, saklama, sonraki üç parça, duvar itmesi, kombo puanı ve seviye hızlanması | 46 | - |
@@ -666,7 +666,7 @@ Bilgisayar, telsiz, talep merkezi, strateji haritası, yetenek ağacı, telepati
 
 | Script | Ne yapar | Parça | Java |
 |---|---|---|---|
-| [Ae.js](scripts/Ae/index.md) | Sorgu alanı: hedefle alan açma, soru sorma, morph kilidi, yanına çağırma, bağ mesajı | 52 | - |
+| [Ae.js](scripts/Ae/index.md) | Sorgu alanı: hedefle alan açma, soru sorma, morph kilidi, yanına çağırma, bağ mesajı | 52 | evet |
 | [amasyalimentalhistory.js](root-scripts/amasyalimentalhistory/index.md) | Bağlanan karakterin sunucudaki geçmişini film gibi gösteren hafıza makinesi: arama, arşiv, anı defteri ve analiz | 121 | - |
 | [athenarpmerkezi2.js](root-scripts/athenarpmerkezi2/index.md) | Rol yapma sunucusu için talep merkezi: eşya, inşa, şikâyet ve destek talepleri, atama, notlar ve istatistikler | 91 | - |
 | [codemanbilgisayar.js](root-scripts/codemanbilgisayar/index.md) | AthenaOS 3: masaüstü ve dokuz uygulamalı oyun içi bilgisayar | 254 | - |
@@ -674,10 +674,10 @@ Bilgisayar, telsiz, talep merkezi, strateji haritası, yetenek ağacı, telepati
 | [codemanskilltree.js](root-scripts/codemanskilltree/index.md) | Kanlı Ay yetenek ağacı: altı dal, puanla açılan düğümler, HUD, yönetici komutları | 138 | - |
 | [Darklord.js](root-scripts/Darklord/index.md) | Kan gücü sistemi: göz komutları, telepati menüsü, kan havuzu, alan, zırh | 175 | evet |
 | [evren.js](root-scripts/evren/index.md) | Birlik kurma, bölge fethetme, ittifak ve savaş ilanı içeren kalıcı strateji haritası paneli | 101 | - |
-| [HologramMenu.js](scripts/HologramMenu/index.md) | Güvenlik paneli: altı kutulu menü ve bölgeyi dışarıdan koruyan kalkan | 9 | - |
+| [HologramMenu.js](scripts/HologramMenu/index.md) | Güvenlik paneli: altı kutulu menü ve bölgenin içindekileri dışarı atan kalkan | 9 | - |
 | [keyroom.js](scripts/keyroom/index.md) | Şifre tuş takımı: doğru şifreyle açılan kapı menüsü | 3 | - |
 | [KezarAda.js](root-scripts/KezarAda/index.md) | /ada komutuyla başlayan adak ritüeli: hedefi sahneye alır, sohbetten dilek bekler ve ritüeli aşama aşama yürütür | 62 | - |
-| [MercanRey1.js](scripts/MercanRey1/index.md) | Olasılık okuma: çevredeki oyuncuların eşya ve hareketinden sınıf ve hamle tahmini | 26 | - |
+| [MercanRey1.js](scripts/MercanRey1/index.md) | Olasılık okuma: çevredeki canlıların eşya ve hareketinden sınıf ve hamle tahmini | 26 | - |
 | [MercanRey2.js](scripts/MercanRey2/index.md) | Bilgi hırsızı: bakılan oyuncuyu izleyip alışkanlık, bağ ve zayıflık profili çıkarır | 34 | - |
 | [MercanRey4.js](scripts/MercanRey4/index.md) | Hedefi 10 saniye izler ve sıradaki hamlesini tahmin eder | 18 | - |
 | [MercanRey6.js](scripts/MercanRey6/index.md) | Toplanan profilden hedefin yapabileceği hamleleri ve bağlarını yazar | 19 | - |
@@ -741,7 +741,7 @@ Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.
 
 ### Yeni sürüm başvurusu (Aralık 2026)
 
-Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 44 konu, 246 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
+Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 44 konu, 254 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
 
 #### Script yenilikleri
 
@@ -749,27 +749,29 @@ Giriş: [yenilikler/script/index.md](yenilikler/script/index.md)
 
 | Konu | Parça |
 |---|---|
-| [Script ile ses çalma (playAudio, playStaticAudio)](yenilikler/script/ses-calma.md) | 5 |
+| [Script ile ses çalma (playAudio, playStaticAudio)](yenilikler/script/ses-calma.md) | 6 |
 | [Çalan sesi script ile kontrol](yenilikler/script/ses-kontrol.md) | 6 |
-| [Script ile ses hazırlama ve hata okuma (loadAudio, isAudioReady, getAudioError)](yenilikler/script/ses-hazirlama.md) | 6 |
+| [Sesi atlatma, duraklatma ve konumunu okuma](yenilikler/script/ses-konum.md) | 2 |
+| [Script ile ses hazırlama ve hata okuma (loadAudio, isAudioReady, getAudioError)](yenilikler/script/ses-hazirlama.md) | 7 |
 | [Tuş bypass (hotkey override)](yenilikler/script/tus-bypass.md) | 5 |
-| [Script kalıcı depolama (script storage)](yenilikler/script/depolama.md) | 4 |
+| [Kısayol tuşlarını scriptten kurma (setHotkey)](yenilikler/script/kisayol-tuslari.md) | 3 |
+| [Script kalıcı depolama (script storage)](yenilikler/script/depolama.md) | 5 |
 | [Süreli durumlar (timed states)](yenilikler/script/sureli-durumlar.md) | 4 |
 | [Tetikleyici: player_command (oyuncu komut çalıştırdı)](yenilikler/script/player-command.md) | 4 |
 | [Oyuncu boyut değiştirdi tetikleyicisi (`player_dimension_change`)](yenilikler/script/player-dimension-change.md) | 3 |
-| [Script modülleri: `require()`](yenilikler/script/require.md) | 5 |
+| [Script modülleri: `require()`](yenilikler/script/require.md) | 6 |
 | [Script'ten HTTP (c.httpGet, c.httpPost)](yenilikler/script/http.md) | 4 |
-| [Zamanlanmış script çağrıları](yenilikler/script/zamanlama.md) | 5 |
-| [TypeScript tanım dosyası (mappet.d.ts)](yenilikler/script/dts.md) | 4 |
+| [Zamanlanmış script çağrıları](yenilikler/script/zamanlama.md) | 6 |
+| [TypeScript tanım dosyası (mappet.d.ts)](yenilikler/script/dts.md) | 5 |
 | [Doku kütüphanesi ve script doku API'si](yenilikler/script/dokular.md) | 7 |
 | [Toplu blok işlemleri (fill, fillTileEntities, replaceBlocks) ve hacim sınırı](yenilikler/script/toplu-blok.md) | 5 |
 | [İlerleme çubuğu (progress bar) bileşeni](yenilikler/script/ui-ilerleme.md) | 5 |
 | [Script arayüzü ses bileşeni (sound)](yenilikler/script/ui-ses.md) | 5 |
 | [Script UI: bildirim (notify) ve kaydırma (scrollTo / scrollToEnd)](yenilikler/script/ui-bildirim-kaydirma.md) | 5 |
-| [Arayüz editörü paneli (GuiUIPanel)](yenilikler/script/ui-editoru.md) | 7 |
-| [/mp script komutları](yenilikler/script/mp-script-komutlari.md) | 4 |
+| [Arayüz editörü paneli (GuiUIPanel)](yenilikler/script/ui-editoru.md) | 8 |
+| [/mp script komutları](yenilikler/script/mp-script-komutlari.md) | 5 |
 | [Script bütünlüğü ve onay (Script Integrity)](yenilikler/script/script-butunlugu.md) | 4 |
-| [Script sandbox (hangi sınıflara erişilir, dosya hapishanesi, komut koruması)](yenilikler/script/sandbox.md) | 9 |
+| [Script sandbox (hangi sınıflara erişilir, dosya hapishanesi, komut koruması)](yenilikler/script/sandbox.md) | 10 |
 | [Varlık, oyuncu ve NPC script API'si: Aralık 2026 değişiklikleri](yenilikler/script/varlik-degisiklikleri.md) | 5 |
 | [Diğer script API değişiklikleri (Aralık 2026)](yenilikler/script/diger-degisiklikler.md) | 5 |
 
@@ -780,18 +782,18 @@ Giriş: [yenilikler/arayuz/index.md](yenilikler/arayuz/index.md)
 | Konu | Parça |
 |---|---|
 | [Yeni görünüm (Stil A)](yenilikler/arayuz/yeni-gorunum.md) | 6 |
-| [Sunucu ayarları, Loglar, Bölgeler ve Koşul modelleri paneli (Aralık 2026 yenilemesi)](yenilikler/arayuz/ayarlar-loglar-bolgeler.md) | 7 |
+| [Sunucu ayarları, Loglar, Bölgeler ve Koşul modelleri paneli (Aralık 2026 yenilemesi)](yenilikler/arayuz/ayarlar-loglar-bolgeler.md) | 8 |
 | [Görev paneli ve görev takipçisi (HUD)](yenilikler/arayuz/gorevler-takipci.md) | 5 |
 | [NPC paneli, NPC araç ve durum ekranları, fraksiyon paneli, durum düzenleyici (Aralık yeni görünümü)](yenilikler/arayuz/npc-fraksiyon-durumlar.md) | 6 |
 | [Diyalog ekranı (GuiInteractionScreen): yazı efekti, tuşlar, yanıtlar](yenilikler/arayuz/diyalog-ekrani.md) | 5 |
 | [Üretim masası tarif kategorileri](yenilikler/arayuz/uretim-kategorileri.md) | 4 |
-| [Düğüm (node) editörleri: olay, fonksiyon ve diyalog](yenilikler/arayuz/dugum-editorleri.md) | 5 |
+| [Düğüm (node) editörleri: olay, fonksiyon ve diyalog](yenilikler/arayuz/dugum-editorleri.md) | 6 |
 | [Tetikleyici ve koşul editörleri](yenilikler/arayuz/tetikleyici-kosul-editorleri.md) | 9 |
 | [Script editöründe otomatik tamamlama](yenilikler/arayuz/otomatik-tamamlama.md) | 7 |
 | [Script editörü: bul / değiştir ve satıra git](yenilikler/arayuz/bul-degistir.md) | 6 |
-| [Script REPL, kütüphane ve belge pencereleri](yenilikler/arayuz/repl-belgeler.md) | 7 |
+| [Script REPL, kütüphane ve belge pencereleri](yenilikler/arayuz/repl-belgeler.md) | 9 |
 | [HUD sahneleri](yenilikler/arayuz/hud-sahneleri.md) | 4 |
-| [Blok ekranları (tetikleyici, yayıcı, bölge, koşul modeli, özel işlevsellik, özel blok)](yenilikler/arayuz/blok-ekranlari.md) | 8 |
+| [Blok ekranları (tetikleyici, yayıcı, bölge, koşul modeli, özel işlevsellik, özel blok)](yenilikler/arayuz/blok-ekranlari.md) | 9 |
 | [Panelde kaydetme, yedekler ve bozuk dosya kurtarma](yenilikler/arayuz/kaydetme-yedekler.md) | 8 |
 
 #### İçerik paketi ve güvenlik

@@ -52,9 +52,9 @@ Mappet'in kendi ses motoruyla script'ten ses dosyası çalar. Harita yapımcıs�
 
 - `EVERYONE` modu (herkese konumsuz, sonradan girenlere de çalan döngü) script API'sinde **yoktur**. Yalnız `VoiceAudioTriggerBlock` ve `VoiceAudioNode` (tetikleyici/olay düğümü) tarafından kullanılır.
 - Her çağrı bir **tutamak** (handle, `String`) döndürür. Bu tutamakla `stopAudio`, `setAudioVolume`, `setAudioPitch`, `fadeAudio` çağrılır.
-- Ses dosyası şu kaynaklardan biri olabilir: `http(s)://` bağlantısı (mp3, ogg, wav), Mappet özel ses kimliği, Mappet URL ses kimliği veya sunucunun `sounds` klasöründeki dosya.
-- Ses sunucuda henüz hazır değilse, hazır olunca çalmaya başlar. Gecikmeyi önlemek için `mappet.loadAudio(...)` ile önceden yükleyin (`IScriptFactory` içinde geçer, `IScriptFactory.java:961` satırında anılır).
-- Tutamak `null` dönerse: ses yüklenemedi, sunucu nesne/oyuncu boş, konum sonlu değil, ya da aynı anda 256 ses (`AudioPlays.MAX_PLAYS`) çalıyor (bekleyenler de sayılır).
+- Ses dosyası şu kaynaklardan biri olabilir: `http(s)://` bağlantısı (mp3, ogg, wav), Mappet özel ses kimliği, Mappet URL ses kimliği, dünyanın `mappet/sounds` klasöründeki dosya veya panelden yüklenmiş ses (`upload:ID`).
+- Ses sunucuda henüz hazır değilse, hazır olunca çalmaya başlar. Gecikmeyi önlemek için `mappet.loadAudio(...)` ile önceden yükleyin (ses hazırlama (bu dosyada)).
+- Tutamak şu durumlarda `null` döner: ses adı bulunamadı ya da adres yasak, ses az önce hata verdi (nedeni `mappet.getAudioError` söyler), konum geçerli bir sayı değil, ya da aynı anda 256 ses (`AudioPlays.MAX_PLAYS`) çalıyor (bekleyenler de sayılır).
 
 #### Script API
 
@@ -158,7 +158,7 @@ Eski scriptler için tutuldu. Her zaman `true` döner. Ses artık ses sohbeti mo
 
 #### Ayarlar ve komutlar
 
-Bu konuda script ses çalmayı yöneten bir ayar anahtarı kodda bulunmadı.
+Ses çalmanın kendi ayarı yoktur. Dosya boyutu, süre ve izinli adres gibi `audio.*` ayarları ses hazırlama (bu dosyada) konusundadır.
 
 | Değer | Varsayılan | Aralık | Nerede |
 |---|---|---|---|
@@ -184,6 +184,19 @@ Bu konuda script ses çalmayı yöneten bir ayar anahtarı kodda bulunmadı.
 - Scriptte `null` kontrolü yapın: `if (handle) { ... }`.
 - `stopAudio` yalnız tutamağı bilinen ses için `true` döner; aynı tutamakla iki kez çağrı güvenlidir.
 
+#### Komutla çalma: `/mp playaudio`
+
+Script yazmadan aynı ses motorunu dener. İkinci seviye yetki (op) ister.
+
+| Komut | Ne yapar |
+|---|---|
+| `/mp playaudio <ses>` | Sesi komutu verenin durduğu yerde çalar, 48 blok uzağa kadar duyulur |
+| `/mp playaudio <ses> <x> <y> <z> <mesafe>` | Verilen noktada, verilen menzille çalar; `mesafe` yazılmazsa 48 |
+| `/mp playaudio stop <tutamaç>` | O sesi durdurur; tutamaç, çalma komutunun yanıtında yazar |
+| `/mp playaudio stopall` | Mappet'in çaldığı bütün sesleri durdurur |
+
+`<ses>` alanına `playAudio` ile aynı değerler yazılır; Tab tuşu adları tamamlar. Ses çalınamazsa yanıt nedenini söyler, bu yüzden bir adresi scripte koymadan önce denemek için kullanışlıdır.
+
 ---
 
 ## Çalan sesi script ile kontrol
@@ -201,9 +214,9 @@ Script ile başlatılan bir Mappet sesinin (`playAudio`) seviyesini, perdesini v
    ```
 
 2. Tutamakla kontrol et: `setAudioVolume`, `setAudioPitch`, `fadeAudio`. Atlatma, duraklatma ve konum okuma: Sesi atlatma ve duraklatma (bu dosyada).
-3. Durdurmak için `stopAudio(handle)` ya da tüm Mappet seslerini için `stopAllAudio()`.
+3. Tek sesi durdurmak için `stopAudio(handle)`, bütün Mappet seslerini durdurmak için `stopAllAudio()` kullan.
 4. Tutamak bilinmiyorsa (ses bitmiş, durdurulmuş ya da hiç başlamamış ve silinmiş) metotlar `false` döner, hata atmaz.
-5. Gecikmeli işlem için `c.scheduleScript(ticks, function (c) { ... })` içinde aynı tutamağı kullan (örnek `stopAudio` doc'unda var).
+5. Gecikmeli işlem için `c.scheduleScript(ticks, function (c) { ... })` içinde aynı tutamağı kullan.
 
 #### Script API
 
@@ -297,8 +310,8 @@ Arayüz yoktur; bu konu tamamen script API'sidir. Sunucu her tik (`ServerAudioPl
 | Paket | Ne zaman | İstemcide |
 |---|---|---|
 | `PacketAudioPlay` | Ses ilk kez başlar ya da yeni oyuncu duymaya başlar | Ses kaynağı açılır |
-| `PacketAudioControl` | `setAudioVolume`, `setAudioPitch`, `fadeAudio` | `AudioEngine.controlFromServer` seviyeyi/perdeyi değiştirir, fade'i yerel olarak tik tik işletir |
-| `PacketAudioStop` | `stopAudio`, `stopAllAudio`, fade 0'a ulaştı, süre bitti | Ses durur |
+| `PacketAudioControl` | `setAudioVolume`, `setAudioPitch`, `fadeAudio`, `seekAudio`, `pauseAudio`, `resumeAudio` | `AudioEngine.controlFromServer` seviyeyi/perdeyi değiştirir, fade'i yerel olarak tik tik işletir; ses atlar, duraklar ya da sürer |
+| `PacketAudioStop` | `stopAudio`, `stopAllAudio`, fade 0'a ulaştı, oyuncu döngünün menzilinden ya da konumlu sesin boyutundan çıktı, döngünün bağlı olduğu varlık yok oldu | Ses durur. Süresi biten tek seferlik ses için paket gitmez, istemcide kendiliğinden biter |
 
 Fade'in gerçek işleyişi:
 - Sunucu fade'i `from -> to` aralığı ve kalan tik sayısıyla (`ticks`) gönderir. İstemci `AudioFade` ile her tik seviyeyi hesaplar (`at(tick) = from + (to - from) * tick / ticks`).
@@ -438,7 +451,7 @@ Script, bir sesi oyuncuya çalmadan önce sunucuda hazırlamak için `mappet.loa
 - `loadAudio` hemen döner; indirme ve OGG'ye çevirme sunucunun işçi thread'lerinde yapılır (`ServerAudio`, 2 işçi, kuyruk 64).
 - Aynı ses için tekrar `loadAudio` çağırmak zararsızdır: zaten hazırsa ya da hazırlanıyorsa bir şey yapmaz.
 - Hazır olduğunu anlamak için `isAudioReady` ile yokla. Hazır değilse `getAudioError` ile nedenini oku.
-- Başarısız bir ses bir dakika (`RETRY_AFTER_MILLIS` = 60000 ms) dolmadan yeniden denenmez; hata sebebi değişmeyen dosyada dakikaya kadar iki katına çıkan beklemeyle tekrar denenir (en çok 6 kez iki katlama).
+- Başarısız bir ses ilk hatadan sonra 1 dakika yeniden denenmez; sonraki her hatada bekleme iki katına çıkar (1, 2, 4 ... en çok 64 dakika). Dosyanın kendisi yüzünden reddedilen ses (bozuk, çok uzun ya da ses olmayan dosya), dosya değişene kadar yeniden denenmez.
 - Ses adı şunlardan biri olabilir: `http(s)://` adresi, özel ses (sound event), URL ses kimliği, dünya `mappet/sounds` klasöründeki dosya (uzantı yazılmayabilir) veya panelin Uploads sekmesindeki yüklü sesin kimliği (`upload:ID`).
 - Script aynı adı `loadAudio`, `isAudioReady`, `getAudioError` ve oynatma metotlarında aynen vermelidir.
 
@@ -536,7 +549,7 @@ Sebebi olmayan hatalarda metin, IOException mesajı ya da Java'nın `toString()`
 #### Sunucu tarafı akışı (URL'den ses yükleme)
 
 1. `loadAudio(ad)` adı çözer (`ServerAudio.resolve`, sıra: `upload:` kimliği → adres → özel ses → URL ses kimliği → `mappet/sounds` dosyası → aynı adla yüklü ses). Çözülemezse `false` ve log satırı (bir kez).
-2. Adres ise `AudioPipeline.requestUrl` çağrılır; anahtar `url:<adres>`. Önceden hazırsa `true` döner.
+2. Adres ise `AudioPipeline.requestUrl` çağrılır; anahtar `url:<adres>`. Önceden hazırsa `true` döner. Hazır bir web sesi istendikçe en çok 10 dakikada bir arka planda yeniden indirilip denetlenir; dosya değiştiyse yenisi kullanılır, indirme başarısızsa eskisi kalır.
 3. Kuyruğa girer (kayıt `QUEUED`), işçi thread'inde `DOWNLOADING` durumuna geçer.
 4. İndirmeden önce adres denetlenir (`ServerAudio.allowed`): `UrlSounds.isAllowedUrl` (yalnızca http/https, özel IP ve DNS kontrolü; LAN için `integrations.allow_lan_sound_urls`) ve `audio.allowed_hosts` listesi. Her bağlantıda hedef IP tekrar denetlenir (`MappetSecurityJail.guardOutbound`).
 5. Dosya indirilir (`AudioDownloader`, boyut sınırı `audio.max_file_mb`), biçimi tanınır, `originals` klasörüne yazılır.
@@ -579,9 +592,9 @@ Bu konu GUI değildir; sunucu tarafı script API'sidir.
 #### Sınırlar ve dikkat edilecekler
 
 - `loadAudio` hemen döner; yüklemenin bittiğini varsaymayın. Önce `isAudioReady` ile kontrol edin.
-- Başarısız bir ses `loadAudio` ile yeniden denenir ancak 1 dakika içinde tekrar `false` döner. `getAudioError` ile sebebi okuyup script'i buna göre düzeltin (adresi, izinli alan adlarını, dosya biçimini).
-- Yeni konan dosya ya da düzeltilen ayar beklenmeden yeniden denenir; değişmeyen dosyanın reddi bir sonraki denemeyi bekletir.
-- Yerel ağ adresleri (`integrations.allow_lan_sound_urls` kapalıyken) reddedilir; `BLOCKED_URL` olarak görünür.
+- Başarısız bir ses için `loadAudio`, bekleme süresi dolana kadar `false` döner (ilk hatada 1 dakika, her yeni hatada iki katı). `getAudioError` ile sebebi okuyup script'i buna göre düzeltin (adresi, izinli alan adlarını, dosya biçimini).
+- Yeni konan ya da değiştirilen dosya beklenmeden yeniden denenir. Değişmeyen bozuk dosya, sunucu yeniden başlayana kadar yeniden denenmez.
+- Yerel ağ adresleri (`integrations.allow_lan_sound_urls` kapalıyken) reddedilir. Adreste yerel bir IP yazılıysa `loadAudio` hemen `false` döner ve `getAudioError` `not found: ...` metnini verir; yerel adrese çıkan bir alan adı ise indirme sırasında `BLOCKED_URL` olur.
 - Sunucu günlüğündeki metinler, uzak sunucunun döndürdüğü içerik taşıyabilir; `AudioLog.clean` satır sonlarını ve `${...}` kalıplarını temizler.
 - Sunucu kapanınca yarım kalan işler bir sonraki açılışta baştan yapılır.
 - Ses adı en çok 2048 karakter olabilir.
@@ -852,7 +865,7 @@ Bir script'in kendi kayıtlı değerlerini (sayaç, son oyuncu, ayar gibi) sunuc
 #### Nasıl kullanılır
 
 - Depolama yalnızca kayıtlı bir script'in içinden kullanılabilir (script dosyası olarak tanımlanmış olmalı).
-- Inline tetikleyici kodu ve REPL'de `c.getStorage()` çağrısı hata verir: `Only a saved script has storage (not inline trigger code or the REPL)`.
+- Inline tetikleyici kodu ve REPL'de `c.getStorage()` çağrısı hata verir: `Only a saved script has storage (not inline trigger code or the REPL)`. Zamanlanmış JavaScript fonksiyonunun ve HTTP callback'inin aldığı `c` de script adı taşımaz; orada da aynı hata çıkar. Depolamayı önce değişkene al (`var storage = c.getStorage();`) ve fonksiyonun içinde o değişkeni kullan.
 - Dünya çalışmıyorken de hata verir: `Script storage is only there while a world is running`.
 - Depolama, script ilk kez `c.getStorage()` çağırdığında diskten yüklenir; sonraki çağrılar aynı kaydı kullanır.
 - Her script kendi kimliğiyle (`c.getScript()`) eşleşir; aynı dünyada iki script birbirinin değerini okuyamaz.
@@ -966,7 +979,7 @@ Bu depolama için McLib ayar ekranında veya komutta bir ayar bulunmadı (kodda 
 - Dünya kapanırken (`Mappet.java`) kalan değişiklikler hemen yazılır.
 - Yazma geçici dosya üzerinden yapılır ve sonra asıl dosyanın yerine taşınır; yarıda kalan yazma eski dosyayı bozmaz.
 - Yazmadan önce mevcut dosya `.bak` olarak kopyalanır. Boş dosya (çökme kalıntısı) iyi bir yedeğin üzerine yazmaz.
-- Script çalışırken diske yazılmaz; yani bir script çöker ya da hata verirse, son 5 saniyedeki değişiklikler kaybolabilir (kayıt flush edilmemişse).
+- Script çalışırken diske yazılmaz. Script'in hata vermesi yapılan değişiklikleri silmez; değerler bellekte kalır ve sonraki yazmada diske gider. Yalnız sunucu çökerse ya da zorla kapatılırsa son yazmadan sonraki (en çok 5 saniyelik) değişiklikler kaybolur.
 
 #### Sınırlar ve dikkat edilecekler
 
@@ -974,7 +987,7 @@ Bu depolama için McLib ayar ekranında veya komutta bir ayar bulunmadı (kodda 
 - Limit aşılan `set` çağrısı script hatası üretir ve hiçbir değeri değiştirmez. Script'te bu çağrıyı `try/catch` ile yakalamak isteyebilirsiniz.
 - Bir script'in depolaması diğer script'lerden görünmez. Script'ler arası veri paylaşımı için bu depolama uygun değildir (başka bir yol gerekir).
 - Script dosyasını yeniden adlandırmak veya taşımak, o script'in eski depolamasını yeni kimlikle ayırır; eski dosya `script_data` klasöründe kalır.
-- Sunucu tick'inden önce kapanma, son 5 saniyedeki değişiklikleri kaybettirebilir.
+- Sunucu düzgün kapanınca bekleyen değişiklikler yazılır. Çökme ya da sürecin zorla kapatılması son 5 saniyedeki değişiklikleri kaybettirebilir.
 - Dosyanın içeriği bozuksa (geçersiz JSON) depolama boş yüklenir; sonraki yazmada bozuk içerik `.bak` dosyasına alınır. Dosya hiç okunamazsa çağrı script hatası verir.
 
 ---
@@ -1058,7 +1071,7 @@ function main(c) {
 
 #### Ayarlar ve komutlar
 
-Bu özellik için McLib ayar ekranında ve komutlarda bir ayar bulunmamıştır (kodda `xpiry` ile yapılan aramada yalnızca yukarıdaki dosyalar çıkmıştır). Süreler durumla birlikte saklanır (aşağıya bakın).
+Bu özelliğin ayarı ya da komutu yoktur. Süreler durumla birlikte saklanır (aşağıya bakın).
 
 #### Kalıcılık (NBT)
 
@@ -1075,12 +1088,12 @@ Bu özellik için McLib ayar ekranında ve komutlarda bir ayar bulunmamıştır 
 #### Sınırlar ve dikkat edilecekler
 
 - `setExpiry` bir durumun var olup olmadığına bakmaz. Olmayan bir durum için süre kaydedilir. Durum sonradan oluşturulursa, eski süre dolduğunda hemen silinir.
-- `setNumber` / `setString` süreyi sıfırlamaz. Süreyi bozmamak istiyorsan `setExpiry` tekrar çağırmalısın. Aynı değer atandığında (`optimizations.state_skip_unchanged` açıksa) olay da gitmez, bu süreyi etkilemez.
+- `setNumber` / `setString` süreyi sıfırlamaz. Eski süre işlemeye devam eder; süreyi baştan başlatmak istiyorsan `setExpiry` metodunu yeniden çağır. Aynı değer atandığında (`optimizations.state_skip_unchanged` açıksa) olay da gitmez, bu süreyi etkilemez.
 - `add()` süreyi değiştirmez. Süreli bir sayaç için `add` kullanırsan süre dolunca toplam da silinir.
 
 - `reset`, `clear` (ve `resetMasked("*")`), `copy` süreleri de temizler / kopyalar. `resetMasked("ad.*")` yalnızca eşleşen durumların süresini siler.
 - Süre dolumu `state_changed` tetikleyicisi olarak görünür (`current` = `null`). Bu olay, süresi dolan durumu dinleyen tetikleyicileri de çalıştırır.
-- Faction puanları `factions.` önekli normal durumlardır (`States.FACTIONS_PREFIX`). `setExpiry("factions.<id>", n)` çalışır ve süre dolunca puan silinir (`clearFactionScore` ile aynı). Bu kullanım kodda ayrıca test edilmemiştir.
+- Faction puanları `factions.` önekli normal durumlardır (`States.FACTIONS_PREFIX`). `setExpiry("factions.<id>", n)` çalışır ve süre dolunca puan silinir (`clearFactionScore` ile aynı).
 - Görev (`quests.`) ve diyalog (`dialogue.`) sayaçları da normal durumdur. Süresi dolarsa sayaç sıfırlanır. Bu, "bir kez tamamlandı" kaydını geri alabilir; dikkatli kullan.
 - Oyuncu süreleri yalnızca oyuncu çevrimiçiyken kontrol edilir. Süre çevrimdışıyken dolduysa giriş sonrası ilk kontrolde silinir.
 - Kontrol saniyede bir olduğu için süre tam saniyesinde silinmeyebilir (en fazla ~1 sn gecikme).
@@ -1095,7 +1108,7 @@ Global (sunucu geneli) bir tetikleyicidir. Bir oyuncu komut çalıştırdığın
 
 #### Ne zaman tetiklenir
 
-- Forge `CommandEvent` olayına bağlıdır (`EventHandler.onPlayerCommand`). Olay, komut çalıştırılmadan önce gelir.
+- Forge `CommandEvent` olayına bağlıdır (`EventHandler.onPlayerCommand`). Olay, komut çalıştırılmadan önce gelir. Olay yalnız sunucuda gerçekten var olan ve oyuncunun kullanma yetkisi bulunan komutlarda gelir; var olmayan bir komut adı bu tetikleyiciyi çalıştırmaz, yani tetikleyici tek başına yeni komut eklemez.
 - Yalnızca komutu oyuncu çalıştırdığında tetiklenir: gönderen `EntityPlayerMP` olmalıdır. Konsol ve komut bloğu gönderenleri tetiklemez.
 - Tetikleyicinin hiç script/bloğu yoksa olay erken döner, hiçbir şey yapılmaz.
 - Komut adı gizli listedeyse (aşağıdaki tablo) tetikleyici hiç çalışmaz.
@@ -1103,8 +1116,8 @@ Global (sunucu geneli) bir tetikleyicidir. Bir oyuncu komut çalıştırdığın
 
 #### Nasıl kullanılır
 
-1. Sunucu ayarlarını aç: dashboard'da **Server settings** (`mappet.gui.panels.settings`) sekmesi. Bu sekme yalnızca `SETTINGS` yetkisi olan kullanıcıya görünür.
-2. **Global triggers** (`mappet.gui.settings.title`) bölümünde listeden **Oyuncu: komut çalıştırdı** (`player_command`) kaydını seç.
+1. Sunucu ayarlarını aç: Mappet panelinde **Sunucu ayarları** (`mappet.gui.panels.settings`) sekmesi. Bu sekme yalnızca `SETTINGS` yetkisi olan kullanıcıya görünür.
+2. **Genel tetikleyiciler** (`mappet.gui.settings.title`) bölümünde listeden **Oyuncu: komut çalıştırdı** (`player_command`) kaydını seç.
 3. Sağdaki düzenleyicide bu tetikleyiciye bir script veya blok ekle.
 4. Script içinde `c.getValue("command")` ve `c.getValue("arguments")` ile komutu oku; gerekirse `c.cancel()` ile komutu durdur.
 
@@ -1114,7 +1127,7 @@ Olay değerleri `c.getValue(anahtar)` ile okunur. Tetikleyici şu anahtarları y
 
 | Anahtar | Tip | Değer |
 |---|---|---|
-| `command` | string | Komut adı, küçük harf, eklenti öneki olmadan (`essentials:` gibi) olmadan. Örn. `spawn`. |
+| `command` | string | Komutun asıl adı, küçük harfle ve eklenti öneki (`essentials:` gibi) olmadan. Örn. `spawn`. Oyuncu kısaltma yazsa da asıl ad gelir (ör. `/msg` için `tell`). |
 | `arguments` | string | Komuttan sonraki her şey, tek bir metin olarak, boşlukla birleşmiş. |
 | `event` | Forge `CommandEvent` | Ham Forge olayı (iptal için gerekmez, `c.cancel()` yeterli). |
 
@@ -1125,7 +1138,7 @@ Olay değerleri `c.getValue(anahtar)` ile okunur. Tetikleyici şu anahtarları y
 Olayı iptal eder: komut çalıştırılmaz. Tetikleyicinin kalan blokları da durur (`Trigger.trigger` içinde `context.isCanceled()` kontrolü). Olay iptal edilebilir olmalıdır; `EventHandler.trigger` içinde `event.isCancelable()` kontrolü yapılır.
 
 ```js
-// Sadece "/shop" komutunu, ödül yoksa engelle
+// VIP olmayan oyuncunun /shop komutunu engelle (/shop sunucuda var olan bir komut olmalı)
 function main(c)
 {
     if (c.getValue("command") === "shop" && c.getPlayer().getStates().getNumber("vip") < 1)
@@ -1160,7 +1173,7 @@ Bu tetikleyicinin ayrı bir ayar anahtarı veya komutu yoktur. Yönetim, sunucu 
 
 | Konum | Anahtar / metin | Açıklama |
 |---|---|---|
-| Sunucu ayarları sekmesi | `mappet.gui.panels.settings` = "Server settings" | Yetki: `SETTINGS` |
+| Sunucu ayarları sekmesi | `mappet.gui.panels.settings` = "Sunucu ayarları" | Yetki: `SETTINGS` |
 | Global tetikleyici listesi | `mappet.gui.settings.triggers.player_command` = "Oyuncu: komut çalıştırdı" | Kayıt anahtarı `player_command` |
 | Açıklama | `mappet.gui.settings.triggers.descriptions.player_command` | Iptal edilebilirlik, gizli komutlar |
 | Değişkenler | `mappet.gui.settings.triggers.variables.player_command` | `command`, `arguments` |
@@ -1206,6 +1219,7 @@ Oyuncu bir boyuttan diğerine geçtiğinde, işleme sırası şöyledir (`EventH
 4. **`player_dimension_change` tetikleyicisi çalışır** (yalnızca tetikleyici boş değilse).
 5. Hedef boyut kara listede mi diye bakılır; kara listedeyse oyuncuya mesaj gösterilir ve geri ışınlanır.
 6. Hedef boyuta ilk kez girilmişse `firstEnterTrigger` çalışır.
+7. Hedef boyutun `enterTrigger` tetikleyicisi her girişte çalışır (varsa).
 
 Sonuç: tetikleyici, oyuncu yeni boyutta olduğu anda (4. adım) çalışır. Kara liste adımından önce olduğu için, kara listedeki bir oyuncu için de tetiklenir.
 
@@ -1248,7 +1262,7 @@ Bu tetikleyici için ayrı bir ayar ya da komut yoktur. Ayar, sunucu ayarları i
 |---|---|---|---|
 | `player_dimension_change` (tetikleyici blokları) | Tetikleyici listesi | Boş | Sunucu |
 
-Dil dosyası metinleri (`tr_TR.lang`, satır 1035–1037):
+Panelde görünen metinler:
 - Başlık: "Oyuncu: boyut değiştirdi"
 - Açıklama: "Bu tetikleyici bir oyuncu başka bir boyuta geçtikten sonra tetiklenir."
 - Değişkenler: `from` (ayrıldığı boyutun kimliği), `to` (şimdi bulunduğu boyutun kimliği).
@@ -1285,7 +1299,7 @@ JavaScript scriptleri başka `.js` scriptlerini `require('ad')` ile modül olara
 
 #### Nasıl kullanılır
 
-1. Modül olacak scripti scripts klasörüne `.js` olarak kaydet (ör. `lib/util.js`). Yalnız `.js` scriptleri modül olabilir.
+1. Modül olacak scripti scripts klasörüne `.js` olarak kaydet (ör. `lib/util.js`). Yalnız `.js` scriptleri modül olabilir. Panelde bu scriptin **Benzersiz** seçeneğini kapat: açık kalırsa sunucu açılışında ve `/mp script reload *` sonrasında modül tek başına da başlatılır, `module` tanımlı olmadığı için konsola hata yazılır.
 2. Kullanan scriptte adı metin sabiti olarak yaz: `require('lib/util')` veya `require("lib/util")`.
 3. Ad, scripts klasörünün kökünden alınan script kimliğidir. Şu üçü aynı modüldür: `lib/util`, `lib/util.js`, `./lib/util.js`.
 4. Modül `module.exports` ya da `exports` ile değer dışa aktarır. Kullanan script `require` dönüşünü değişken olarak tutar.
@@ -1312,6 +1326,9 @@ Kurallar:
 | Önbellek kapsamı | Her script başlatılmasında yeni JS motoru kurulur ve modüller o motorda yeniden çalışır. Modül değeri scriptler arasında paylaşılmaz. |
 | Dışa aktarma | Modül fabrikası `function (module, exports, require)` biçiminde sarılır. `exports` yalnız başlangıç nesnesidir; `exports = ...` ataması dışa aktarmaz, `module.exports = ...` dışa aktarır. |
 | Çalışma zamanı | `require` yalnız önceden toplanmış modülleri çalıştırır; dosya okumaz. Adı değişkenle üretirsen (`require(ad)`) "not found" hatası alırsın. |
+
+| Konu | Davranış (koddan) |
+|---|---|
 | Eksik modül | Dosya yoksa ya da `.js` değilse `require` hatası verir: `require: module '...' not found. ...` |
 | Hata | Modül çalışırken hata olursa önbellek temizlenir ve hata yeniden fırlatılır. |
 
@@ -1392,7 +1409,10 @@ Not: Sıra yalnız açılış başlatmasını etkiler. Bir scriptin bir modülü
 | Dışa aktarma | Yok; kütüphanedeki her üst düzey değişken scripte doğrudan girer. | `module.exports` / `exports`; değişkenler kapsamlıdır. |
 | Çalışma sayısı | Her script başlatmasında bir kez, düz kod olarak. | Modül kendi içinde önbelleğe alınır, aynı script içinde bir kez çalışır. |
 | Denetim | `ScriptIntegrityGate.check(ad, true)` | Aynı denetim, modül için. |
-| Yenileme | Global kütüphane değişince tüm scriptler yeniden başlar (`reload`). | Modül değişince, onu kullanan script `/mp script reload` ile yeniden başlar. |
+
+| Konu | Kütüphane (`libraries` / `globalLibrary`) | `require()` modülü |
+|---|---|---|
+| Yenileme | Global kütüphane `/mp script reload <id>` ile yenilenince bütün scriptler yeniden başlar. Yalnız panelde kaydetmek, çalışan scriptleri yeniden başlatmaz. | Modül değişince, onu kullanan script `/mp script reload` ile yeniden başlar. |
 
 Kısaca: büyük ortak kod ve her yerde gereken tanımlar için kütüphane; isim alanı ayrı, paylaşımlı yardımcılar için `require`.
 
@@ -1443,7 +1463,7 @@ Asenkron: `c.httpGet` hemen döner, cevabı beklemez. Sonuç daha sonra callback
 
 ##### Callback imzası
 
-`callback(IScriptHttpResponse response, IScriptEvent c)`. İkinci parametre, isteği yapan script'in bağlamının kopyasıdır (`c.send(...)` gibi çağrılar bu bağlamla çalışır).
+`callback(IScriptHttpResponse response, IScriptEvent c)`. İkinci parametre, isteği yapan script'in bağlamının kopyasıdır (`c.send(...)` gibi çağrılar bu bağlamla çalışır). Bu `c` script adı taşımaz: `c.getScript()` boş döner ve `c.getStorage()` hata verir. Depolama gerekiyorsa istekten önce `var storage = c.getStorage();` ile al ve callback içinde o değişkeni kullan.
 
 ##### `IScriptHttpResponse` — callback'in `response` parametresi
 
@@ -1527,8 +1547,8 @@ Bir scriptin belirli sayıda tick (1 saniye = 20 tick) sonra başka bir script f
 - Zamanlama, `c` (IScriptEvent) üzerinden yapılır: `c.scheduleScript(...)`.
 - Her overload bir **tutamaç (handle)** sayısı döner. Bu sayı `c.cancelScheduled(handle)` ile iptal için kullanılır.
 - Zamanlanan iş, zamanlandığı andaki bağlamın kopyasıyla çalışır: subject, object, world, server ve `setValue` ile konan değerler. Değerleri zamanlamadan **önce** `c.setValue` ile koymak gerekir; sonradan konan değerler kopyaya yansımaz.
-- Tick başına bir kez işlenir. Zamanlanmış iş `0` ya da negatif gecikmeyle bir sonraki tick'te çalışır.
-- Zamanlanmış iş, zamanlandığı scriptin hatalarını ve durdurma ayarını kullanır.
+- Kuyruk her tick'in sonunda bir kez işlenir. Tetikleyiciden `0` yazılan iş aynı tick'in sonunda çalışır. Zamanlanmış bir işin içinden yazılan gecikme bir tick uzar: `0` sonraki tick, `19` ise 20 tick sonra demektir ([ayrıntı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/dongu-suresi.md)).
+- Zamanlanan JavaScript fonksiyonunun hatası onu zamanlayan scripte yazılır; o script durdurulmuşsa fonksiyon çalışmaz. Adıyla zamanlanan scriptin hatası ise kendi adına yazılır.
 
 #### Script API
 
@@ -1634,17 +1654,17 @@ Komut: bu bölümde yeni bir komut yoktur.
 
 #### Sınırlar ve dikkat edilecekler
 
-- `scheduleScript` iki durumda hata fırlatır: script başına sınır aşılırsa (`scripts.max_scheduled`) ve geçersiz (boş) fonksiyon verilirse. Genel kuyruk dolarsa hata yerine `0` döner. Dönüş değerini kontrol etmeden `cancelScheduled` çağırmak yeterli değildir.
+- `scheduleScript` iki durumda hata fırlatır: script başına sınır aşılırsa (`scripts.max_scheduled`) ve geçersiz (boş) fonksiyon verilirse. Genel kuyruk dolarsa hata yerine `0` döner. Dönen `0` bir tutamaç değildir: `cancelScheduled(0)` hiçbir şeyi iptal etmez ve `false` döner.
 - `cancelScheduled` herhangi bir scriptin tutamacını iptal edebilir; tutamaç sahibi kontrolü yoktur (`removeByHandle`). Tutamaçlar sunucu genelinde tek sayaçla üretilir.
 - Scriptin durdurulması (`/mp script` ile durdurulmuş script) JavaScript geri çağrısı için bekleyen işleri de durdurur (`ScriptExecutionFork.update`).
 - JavaScript fonksiyonu olarak zamanlanan işte bağlamın script adı boştur: `c.getScript()` boş string döner, `c.getStorage()` hata verir.
-- Oyuncu çıkınca iptal ayarı kapalıysa bekleyen iş çalışmaya devam eder; oyuncu yoksa `c.getPlayer()` `null` döner. Her zaman `null` kontrolü yapın.
+- Oyuncu çıkınca iptal ayarı kapalıysa bekleyen iş çalışmaya devam eder. `c.getPlayer()` o zaman `null` dönmez, çıkmış oyuncunun eski nesnesini verir; ona yapılan değişiklik oyuncunun yeni girişine yansımaz. Oyuncunun hâlâ içeride olduğunu `c.getServer().isOnline(ad)` ile denetleyin. `null` yalnız iş oyuncusuz zamanlandıysa döner.
 - Bir iş çalışırken kendini ya da başka bir bekleyen işi iptal edebilir; iptal edilen iş bir daha çalışmaz.
-- Varsayılan `scheduleScript(int delay)` yalnızca fonksiyon adı dolu olan kodda anlamlıdır; satır içi tetikleyici kodunda `scheduleScript(String, int)` ya da `scheduleScript(int, function)` kullanın.
+- `scheduleScript(int delay)` ve `scheduleScript(String function, int delay)` bulunduğu scripti adıyla yeniden çağırır. Satır içi tetikleyici kodunun script adı olmadığı için ikisi de orada hiçbir şey çalıştırmaz ve hata da vermez. Satır içi kodda `scheduleScript(String script, String function, int delay)` ya da `scheduleScript(int, function)` kullanın.
 
 ##### Arka plan: `ExecutableQueue`
 
-- Her tick'te bekleyen işler sırayla çalışır. Tick sırasında eklenenler bir sonraki tick'ten itibaren çalışır.
+- Her tick'te bekleyen işler sırayla çalışır. İşler çalışırken eklenen işe ilk kez sonraki tick'te bakılır; içeriden yazılan gecikme bu yüzden bir tick uzar.
 - Çalışan iş `false` dönerse (bitmemiş) bir sonraki tick'e kalır; bitince (`true`) kuyruktan çıkar. Hata atan iş de kuyruktan çıkar.
 - Kuyrukta her iş bir tutamaç (`getHandle`), bir sahip oyuncu (`getOwner`) ve bir grup (`getGroup`) taşır. Grup, scriptin adı ile oyuncunun birleşimidir (`owner#oyuncuUUID`); sınır bu gruba göre sayılır.
 - Yeni iş eklenirken kuyruk dolu ise iş eklenmez ve `false` döner.
@@ -1682,7 +1702,7 @@ Sayfa: yenilikler/script/dts.md
 | Başarı mesajı | `mappet.success.scripts.dts`: dosyanın mutlak yolunu gösterir |
 | Hata mesajı | `mappet.error.script.dts_failed`: "Could not write mappet.d.ts: %s" (ör. `docs.json` jar içinde bulunamazsa) |
 
-Dosya script klasörüne (dünya içindeki `mappet/scripts`) yazılmaz. Orada `.json` olmayan her dosya script sayılır (`ScriptManager`, `isData`), bu yüzden `.d.ts` oraya konursa script olarak yüklenmeye çalışılır.
+Dosya script klasörüne (dünya içindeki `mappet/scripts`) yazılmaz. Orada `.json` olmayan her dosya bütünlük listesinde script sayılır; `.d.ts` oraya konursa sunucu açılışında ve `/mp security integrity` çıktısında onaysız (NEW) script olarak görünür. Script'leri bilgisayarındaki ayrı bir klasörde düzenleyip tanım dosyasını oraya koy.
 
 #### İçerik nasıl üretiliyor
 
@@ -1741,6 +1761,7 @@ Generic kısım (`<...>`) atılır: ham tip alınır. Dizi (`X[]`) için eleman 
 ```js
 /// <reference path="mappet.d.ts" />
 
+/** @param {IScriptEvent} c */
 function main(c) {
     var player = c.getPlayer();   // IScriptPlayer ya da null olabilir
     var world = c.getWorld();     // IScriptWorld
@@ -1748,14 +1769,14 @@ function main(c) {
 }
 ```
 
-Not: Script'lerin `c` değişkeni doğrudan `IScriptEvent` olarak tanımlanmaz. Editörün tipleri görebilmesi için dosya JavaScript olarak kontrol edilmelidir (bkz. "VS Code'da kullanım").
+Not: Tanım dosyası `c`nin türünü kendiliğinden bildirmez. Editörün `c.` yazınca metotları önermesi için fonksiyonun üstüne `/** @param {IScriptEvent} c */` satırını ekle. `mappet` ve `require` için bir şey eklemek gerekmez.
 
 #### VS Code'da kullanım
 
-Repoda bir `jsconfig.json` ya da `tsconfig.json` örneği yoktur. Aşağıdakiler öneridir ve kodda doğrulanmamıştır.
+Mappet hazır bir `jsconfig.json` vermez; aşağıdakiler VS Code için öneridir.
 
-- Yöntem 1 (önerilen): script dosyasının başına `/// <reference path="mappet.d.ts" />` ekle. Lang dosyası bu satırın kullanılmasını ve `.d.ts` dosyasının script'in yanında olmasını söyler.
-- Yöntem 2 (öneri): script klasörüne bir `jsconfig.json` koy. Böylece her `.js` dosyasında tanımlar ayrıca eklenmeden yüklenir:
+- Yöntem 1 (önerilen): script dosyasının başına `/// <reference path="mappet.d.ts" />` ekle. Komutun başarı mesajı da bu satırı ve `.d.ts` dosyasının script'in yanında durmasını söyler.
+- Yöntem 2 (öneri): script'leri düzenlediğin çalışma klasörüne bir `jsconfig.json` koy. Sunucudaki `mappet/scripts` klasörüne koyma: orada her `.json` dosyası bir script sayılır ve listede boş bir `jsconfig` script'i görünür. Çalışma klasöründeki `jsconfig.json` sayesinde her `.js` dosyasında tanımlar ayrıca eklenmeden yüklenir:
 
 ```json
 {
@@ -1770,13 +1791,13 @@ Repoda bir `jsconfig.json` ya da `tsconfig.json` örneği yoktur. Aşağıdakile
 
 | Komut | Sözdizimi | Argüman | Açıklama |
 |---|---|---|---|
-| `/mp script dts` | `{l}{6}/{r}mp {8}script dts` | yok (0) | `config/mappet/mappet.d.ts` dosyasını yazar |
+| `/mp script dts` | `/mp script dts` | yok | `config/mappet/mappet.d.ts` dosyasını yazar |
 
 Komut `CommandScript` içinde kayıtlıdır. Üst komut `CommandMappet` yetki seviyesini `2` döndürür. Ayar anahtarı yoktur.
 
 #### Sınırlar ve dikkat edilecekler
 
-- **Tanımlar build anındaki `docs.json` ile sınırlıdır.** Yeni bir API metodu eklendiğinde `docs.json` yeniden üretilmeli ve mod yeniden derlenmelidir. Belgede olmayan metot tamamlanmaz.
+- **Tanımlar build anındaki `docs.json` ile sınırlıdır.** Yeni bir API metodu eklendiğinde `docs.json` yeniden üretilmeli ve mod yeniden derlenmelidir. Belgede olmayan metot tamamlanmaz. v1.3.20'de `c.getStorage`, `c.httpGet`, `c.httpPost`, durumların `setExpiry` ve `getExpiry` metotları ile Athena arayüz metotları tanım dosyasında yoktur: editör bunları önermez ya da altını çizer, ama oyunda çalışırlar.
 - **Elle düzenleme kaybolur.** Dosya her çalıştırmada üzerine yazılır. Başlık yorumu da bunu söyler.
 - **Tip güvenliği sınırlıdır.** Minecraft sınıfları ve `Object`, `any` olur; `java.util.List` gibi koleksiyonlar `any[]` döner. Editör sadece belgelenmiş tipleri denetler.
 - **Çalışma zamanı denetimi yoktur.** `.d.ts` yalnızca editör yardımıdır; script'i çalıştırmaz ve hata yakalamaz.
@@ -1789,7 +1810,7 @@ Komut `CommandScript` içinde kayıtlıdır. Üst komut `CommandMappet` yetki se
 
 Sayfa: yenilikler/script/dokular.md
 
-Sunucunun doku kütüphanesi, dünyanın `mappet/textures` klasöründeki resimleri ve script'lerin `loadTexture` ile indirttiği resimleri tutar. Harita yapımcısı, script'lerle bir resmi UI'da, morph'ta ya da HUD'da kullanmak için bu API'yi kullanır. Sunucu sahibi indirme ve dönüştürme sınırlarını `Mappet.java` içindeki `textures` ayarlarıyla belirler.
+Sunucunun doku kütüphanesi, dünyanın `mappet/textures` klasöründeki resimleri ve script'lerin `loadTexture` ile indirttiği resimleri tutar. Harita yapımcısı, script'lerle bir resmi UI'da, morph'ta ya da HUD'da kullanmak için bu API'yi kullanır. Sunucu sahibi indirme ve dönüştürme sınırlarını McLib ayar ekranının `textures` (Dokular) bölümünden belirler.
 
 #### Nasıl kullanılır
 
@@ -1907,20 +1928,20 @@ function main(c) {
 }
 ```
 
-Animasyon bilgisi bir `.json` yan dosyasından gelir: `doom/fire.png.json` içinde `{"frames": 16, "frameTime": 50}` (`TextureSidecar`). `frameTime` 10 ile 60000 ms arasına sıkıştırılır. `preload: true` ise yükleme sırasını öne alır.
+GIF dosyası kendi kareleri ve süresiyle gelir. Kareleri alt alta dizili PNG ya da JPEG için kare sayısı bir `.json` yan dosyasına yazılır: `doom/fire.png` için `doom/fire.png.json` içinde `{"frames": 16, "frameTime": 50}` (`TextureSidecar`). `frameTime` yazılmazsa 50 ms kullanılır; değer 10 ile 60000 ms arasına sıkıştırılır ve GIF'te GIF'in kendi süresinin yerine geçer. `"preload": true` olan dokuyu oyuncular girince önce indirir.
 
 #### Adres nasıl kullanılır (UI, morph, HUD)
 
 - Script'in verdiği `mp.tex:...` adresi bir Minecraft `ResourceLocation` olarak kullanılır: alan adı `mp.tex`, yol id'dir (`ClientTextures.location`).
 - İstemci tarafında `ClientTextures` bu alan adını karşılar. Dosya sunucudan oyuncuya aktarılır, istemci önbelleğinde tutulur ve kullanıldığında (`MappetTexture.request`) yüklenir.
-- Morph ve diğer McLib yerleri web adreslerini (`http(s)://...`) ayrıca `UrlTextureHook` ile yakalar. Bu adresler sunucuya `loadForPlayer` üzerinden bildirilir ve sunucu kütüphaneye alır. Oyuncu bağlantı başına en çok `UrlAsks.MAX_URLS` adres bildirebilir.
 
+- Morph ve diğer McLib yerleri web adreslerini (`http(s)://...`) ayrıca `UrlTextureHook` ile yakalar. Bu adresler sunucuya `loadForPlayer` üzerinden bildirilir ve sunucu kütüphaneye alır. Oyuncu bağlantı başına en çok `UrlAsks.MAX_URLS` adres bildirebilir.
 - Kütüphanedeki resimler McLib'in doku seçicisinde de listelenir (`MappetTextureTree`). Oyuncu bunları elle seçebilir.
-- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için adres bu üç yerde kullanılır. `mp.tex:` adresi oyunun kendi doku adı olarak kaydedilir; doku adı isteyen her alana yazılabilir.
+- `mp.tex:` adresi arayüz resminde, morph skin'inde ve HUD sprite'ında kullanılır. Oyun onu normal bir doku adı gibi görür, bu yüzden doku adı isteyen her alana yazılabilir.
 
 #### Ayarlar ve komutlar
 
-Ayarlar `Mappet.java` içinde okunur. Ayar ekranında kategori `textures`. Sunucu açılırken uygulanır (bazıları değişince dokular yeniden denetlenir).
+Ayar ekranında kategori `textures` (Dokular). `textures.*` sınırları yalnız sunucu açılırken okunur; `max_side` ya da `max_megapixels` değiştiyse dokular o açılışta yeniden denetlenir. Tablodaki son iki ayar her indirmede okunur, yeniden başlatma gerekmez.
 
 | Ayar yolu | Tür | Varsayılan | Aralık | Ne için |
 |---|---|---|---|---|
@@ -1931,36 +1952,34 @@ Ayarlar `Mappet.java` içinde okunur. Ayar ekranında kategori `textures`. Sunuc
 | `integrations.allow_lan_sound_urls` | açık/kapalı | kapalı | — | Yerel ağ adreslerine izin |
 | `audio.allowed_hosts` | metin | boş | — | İndirme alan adı listesi (virgüllü). Boşsa her genel adres kabul edilir |
 
-Not: `max_side` ve `max_megapixels` kodda `builder.getInt` ile yazılmıştır. Kategori `textures` olarak kalır (kod yapısından çıkarıldı).
+Komutlar:
+- `/mp textures`: alt komutları listeler.
+- `/mp textures refresh`: `mappet/textures` klasörünü kütüphaneyle karşılaştırır. Yeni ve değişen resimleri dönüştürür, silinmişleri düşürür. İş arka planda yapılır, sorunlar log'a yazılır.
 
-Komut: `mp textures` alt komutları. Lang dosyasına göre:
-- `mp textures` (yardım): kütüphanenin ne tuttuğunu anlatır.
-- `mp textures refresh`: `mappet/textures` klasörünü kütüphaneyle karşılaştırır. Yeni ve değişen resimleri dönüştürür, silinmişleri düşürür. İş arka planda yapılır, sorunlar log'a yazılır.
-
-Yetki/kısıt: Lang metinlerinde komutun yetki seviyesi yazmıyor. Kod kontrolü `CommandTextures*.java` içinde yapılmadı.
+Yetki: komut, öteki `/mp` komutları gibi yetki seviyesi 2 (operatör) ister. Kütüphane çalışmıyorsa ya da meşgulse hata verir.
 
 #### Arayüz nasıl çalışır
 
 Doku kütüphanesi paneli sunucu sahibine dokuları yüklemek ve listelemek için bir panel sunar (`GuiTexturePanel`, dashboard içinde `GuiMappetDashboard` tarafından açılır).
 
-- Başlık (lang `mappet.gui.textures.title`): "Texture library" (en_US) / tr_TR karşılığı `mappet.gui.textures.title` anahtarında.
+- Panelin adı **Dokular**, başlığı "Doku kütüphanesi"dir. Kullanmak için Dokular izni gerekir.
 - Üst bilgi metni: klasör yolu, dosya başına en çok boyut, kenar ve megapiksel; kütüphanedeki doku sayısı ve disk durumu.
-- Yerel dosyalar ("Files on this computer") listesi, "Open folder" ve "Refresh" düğmeleri.
+- **Bu bilgisayardaki dosyalar** listesi ile **Klasörü aç**, **Yenile** ve **Dosya seç...** düğmeleri. Seçilen dosya, bir kimlik yazılıp **Yükle** düğmesiyle gönderilir. **Adresten yükle** bölümü bir internet adresini sunucuya indirtir.
 - Dokular sunucudan sayfa sayfa gelir (`PacketTextures`); yükleme `PacketTextureUploadBegin` / `Chunk` ile yapılır, durum `PacketTextureUploadStatus` ile döner.
 
-Kaydetme: Panelde yapılan yükleme ve düzenleme sunucuya hemen gider. Ayrı bir "kaydet" adımı yok (kod incelenmedi).
+Kaydetme: Yükleme ve silme hemen sunucuya gider. Kare sayısı, kare süresi ve **Önceden yükle** seçeneği ise **Ayarları kaydet** düğmesine basınca gönderilir. Bu ayarlar yalnız dosyadan gelen dokularda değiştirilebilir, adresten indirilenlerde değiştirilemez.
 
 #### Sınırlar ve dikkat edilecekler
 
 - `texture(id)` adres döner ama dokunun var olduğunu garanti etmez. Önce `isTextureReady` ya da `getTextureInfo` ile kontrol et.
+
 - `loadTexture` istek hemen hazır olmaz. Script'in tek seferde `loadTexture` çağırıp hemen kullanması boş/eksik resim gösterir. Her tick ya da bir zamanlayıcıdan `isTextureReady` yokla.
 - Başarısız istek sessizce düşmez: adres döner ama hazır olmaz. Sebep sunucu log'unda. Aynı adres bir dakika sonra yeniden denenir.
 - İndirilen dokular disk sınırı dolunca silinir (en uzun süredir istenmeyen). Script yeniden ister, yeniden indirilir. `mappet/textures` klasöründeki dosyalar hiç silinmez.
 - Aynı id farklı adresle `loadTexture` edilirse eskisinin yerine geçer.
 - `getTextureInfo` bir kopya döner. Sonradan değişen doku için tekrar çağır.
-
 - Büyük harf id'de küçültülür, ama boşluk ve Türkçe karakter (ç, ğ, ı, ö, ş, ü) geçersizdir. Bu tür bir dosya adı ya da id `mp.tex:invalid.png` döner.
-- Sunucu sahibi `max_*` ayarlarını değiştirirse etkisi sunucu açılışında (ya da değişince yeniden denetimde) görünür.
+- Sunucu sahibi `max_*` ayarlarını değiştirirse etkisi sunucu yeniden başlatılınca görünür.
 
 ---
 
@@ -2052,7 +2071,7 @@ function main(c) {
 }
 ```
 
-Not: `IScriptWorld` içinde yarıçaplı (`Vector3d pos, int radius`) `replaceBlocks` yoktur. `ScriptWorld` sınıfında bu iki metot `//@Override` yorumuyla durur ve `force = false` ile hacim kontrolünü kullanır.
+Not: Eski scriptlerdeki yarıçaplı biçim (`replaceBlocks(eski, yeni, konum, yaricap)` ve `tileData` alan hâli) tanım dosyasında yoktur ama çağrılınca çalışır: verilen noktanın çevresindeki küre içinde eşleşen blokları değiştirir. Bu biçim `force` almaz.
 
 #### Sınır ve force
 
@@ -2064,7 +2083,7 @@ Hacim sınırı iki ayarla kontrol edilir (`Mappet.java`):
 | `scripts.max_fill_volume_enforce` | evet/hayır | `false` | — | sunucu |
 
 - `max_fill_volume = 0` sınırsız demektir.
-- Ayar adları `Mappet.java` içindeki `builder.getInt("max_fill_volume", ...)` ve `builder.getBoolean("max_fill_volume_enforce", ...)` çağrılarından alınmıştır. Dil dosyasında (`mappet.config.scripts.max_fill_volume`) aynı yol kullanılır.
+- Ayar ekranında **Scriptler** bölümünde **Doldurma boyutu sınırı** ve **Çok büyük doldurmaları durdur** adlarıyla görünürler.
 - Komut yoktur; ayar yalnızca yapılandırma ekranından ya da config dosyasından değişir.
 
 Kontrol akışı (`ScriptWorld.checkVolume`):
@@ -2089,10 +2108,11 @@ Hata ve log metni (örnek biçim):
 - **Uyarı sıklığı:** Uyarı en fazla 10 saniyede bir loglanır. Bu sınır **tüm sunucu genelinde tek bir zaman damgasıdır** (`static lastVolumeWarning`), script başına değildir. Aynı 10 saniye içinde başka büyük bir çağrı sessiz kalır.
 - **Enforce açıkken:** Büyük çağrı script hatası verir. Hata, script'in normal hata akışına girer ve `scripts.disable_after_errors` açıksa oradaki sayıya eklenir.
 - **force bilinçli kullanılmalı:** `true` yalnızca alan gerçekten o kadar büyükse verilmeli. Bir döngü içinde `true` ile büyük kutu doldurmak sunucu tick'ini uzatır.
-- **Yarıçaplı replaceBlocks:** Interface'te yoktur; sınıfta kendi hacim hesabı (`minX..maxX` kutusu) vardır.
-- **Chunk yüklü değilse:** `replaceBlocks` yüklü olmayan chunk'lardaki blokları atlar. Hacim kontrolü yine tüm kutu için yapılır.
+- **Yarıçaplı replaceBlocks:** Hacim, küreyi çevreleyen kutuya göre hesaplanır. `force` verilemediği için sınırı bilerek aşacaksan iki köşeli biçimi kullan.
+- **Chunk yüklü değilse:** `fill` ve `replaceBlocks` yüklü olmayan chunk'lardaki blokları sessizce atlar. `fillTileEntities` ise yüklü olmayan bir chunk'a gelince script hatasıyla yarıda kalır; önce alanın yüklü olduğundan emin ol. Hacim kontrolü yine tüm kutu için yapılır.
+- **Tile entity taşımayan blok:** `fillTileEntities` ve `tileData` alan `replaceBlocks`, tile entity'si olmayan bir blok verilirse script hatası verir.
 
-- **Kutu hacmi ile iterasyon:** Hacim ve döngü aynı sınırları (`(int) Math.min`, `Math.max`) kullanır. Ayrıca `getEntities(..., ignoreVolumeLimit)` farklı bir sınırdır (`MAX_VOLUME = 100`) ve bu hacim sınırıyla karıştırılmamalıdır.
+- **`getEntities` ayrı bir sınır kullanır:** `getEntities(x1, y1, z1, x2, y2, z2)` kutunun bir kenarı 100 bloktan uzunsa boş liste döndürür; sınırı kaldırmak için son argüman olarak `true` ver. `scripts.max_fill_volume` bu metodu etkilemez.
 
 ---
 
@@ -2277,7 +2297,7 @@ Bu bileşenin McLib ayar ekranında ya da komut olarak ayarı yoktur. Yalnız sc
 - `barColor` ve `trackColor` yalnız tam sayı hex değerle çalışır; metin (ör. `"#44cc44"`) verilemez.
 - Çubuğu işleyicide değiştirmek için `id` mutlaka verilmelidir; yoksa `get` `null` döner.
 - Etiket metni ile değer ayrı tutulur: `value` çubuğu doldurur, yüzde metnini sen `label` ile yazarsın.
-- Kayıt ve dönüşüm: UI script'i dışa aktarılırken (`UIScriptExporter`) değer 0 değilse `value`, `barColor`, `trackColor` (varsayılandan farklıysa), `hasBackground(false)`, `vertical(true)` yazılır. İçe aktarma (`UIScriptImporter`) `progress`, `value`, `barColor`, `trackColor`, `hasBackground`, `vertical`, `smooth` çağrılarını tanır.
+- Kayıt ve dönüşüm: UI script'i dışa aktarılırken (`UIScriptExporter`) değer 0 değilse `value`, `barColor`, `trackColor` (varsayılandan farklıysa), `hasBackground(false)`, `vertical(true)`, `smooth(false)` yazılır. İçe aktarma (`UIScriptImporter`) `progress`, `value`, `barColor`, `trackColor`, `hasBackground`, `vertical`, `smooth` çağrılarını tanır.
 
 ---
 
@@ -2443,7 +2463,7 @@ Script UI (`mappet.createUI(...)`) içinde oyuncuya kısa bildirim göstermek (`
 
 - Bildirim: UI handler script'inde (`function handler(c)` içinde) ya da başka bir script'te `uiContext` üzerinden `notify(...)` çağır. Mesaj hemen gönderilir; `sendToPlayer()` gerekmez.
 - Bildirim, UI kapandıysa gösterilmez. Metin boşsa (veya yalnızca boşluksa) gönderilmez.
-- Kaydırma: kaydırılabilir bir kolon (`scroll()` açık olan `column`/`layout`) veya bir metin listesi (`stringlist`) için `uiContext.get("id")` ile bileşeni al, `scrollTo(...)` ya da `scrollToEnd()` çağır. Değişiklik, handler script'i bittiğinde oyuncuya gider (diğer bileşen değişiklikleri gibi).
+- Kaydırma: kaydırılabilir bir kolon (`scroll()` açık olan `column`/`layout`) veya bir metin listesi (`stringList(...)`) için `uiContext.get("id")` ile bileşeni al, `scrollTo(...)` ya da `scrollToEnd()` çağır. Değişiklik, handler script'i bittiğinde oyuncuya gider (diğer bileşen değişiklikleri gibi).
 - Bileşenin `id(...)` değeri olmalıdır; `get` yalnızca ID ile bulur.
 
 #### Script API
@@ -2569,7 +2589,7 @@ Kaydırma hedefi tek bir `int` olarak (`ScrollTo` anahtarıyla) istemciye gider:
 - Yeni mesaj listeye en sona eklenir ve çizimde yukarıdan aşağıya dizilir; her mesaj solarak girer ve sona doğru soluk çıkar.
 
 **Kaydırma:**
-- Kolon (`GuiUIScrollElement`) ve liste (`GuiUIStringListElement`) hedefi hemen uygulamaz; `scrollLater` ile bekletir ve ekran yeniden boyutlandığında (`resize`) uygular, çünkü içerik boyutu o zaman bilinir.
+- Kolon (`GuiUIScrollElement`) ve liste (`GuiUIStringListElement`) hedefi hemen uygulamaz; `scrollLater` ile bekletir. İstemci gelen değişikliklerin hepsini işledikten sonra ekranı kendiliğinden yeniden yerleştirir (`resize`) ve hedef o anda uygulanır, çünkü içerik boyutu o zaman bilinir.
 - Liste için indeks, `scroll.scrollItemSize` ile piksele çevrilir (`UIScrollTarget.item`).
 
 **Bileşen (sunucu ve istemci):** `UILayoutComponent` ve `UIStringListComponent` hedefi `ScrollTo` anahtarıyla NBT'ye yazar; istemcide `applyProperty` aynı anahtarı işler.
@@ -2579,10 +2599,9 @@ Kaydırma hedefi tek bir `int` olarak (`ScrollTo` anahtarıyla) istemciye gider:
 - Bildirim yalnızca açık bir script UI'da görünür. UI kapalıysa ya da oyuncu sunucu tarafında `EntityPlayerMP` değilse hiçbir şey gönderilmez.
 - Bildirim fazla gelirse en eski görünenler hemen kaybolur (en fazla 4). Uzun mesajlar 6 satırda kesilir.
 - `scrollTo` / `scrollToEnd` yalnızca `scroll()` açık kolonda ve liste bileşeninde anlamlıdır. `uiContext.get(...)` tipini `UIComponent` olarak döner; başka bir bileşende bu metodu çağırmak script hatası verir (JavaScript'te metot yok).
-- Liste kaydırması, `values(...)` ile aynı handler'da değiştirildiyse yeni içerik sayılır; bunun için kaydırma istemcide yeniden boyutlandırmaya kadar bekler.
+- Aynı handler'da hem `values(...)` hem kaydırma çağrılırsa liste yeni içeriğe göre kaydırılır.
 - `scrollToEnd` yalnızca "sona" gider; belirli bir öğeye değil.
-- Kaydırma ofseti, istemcide ekran değişince bekleyen olarak tutulur; ekran yeniden boyutlanmazsa uygulanmaz.
-- UIBindingRule (Aralık değişikliği): özellik adları artık `Locale.ROOT` ile küçük harfe çevrilir (`UIBindingRule` kurucusu ve `deserializeNBT`). Bu, Türkçe yerel ayarda `I` harfinin yanlış dönüşmesini önler; kullanıcıya görünen bir davranış değişikliği değildir.
+- Oyuncunun pencereyi yeniden boyutlandırması gerekmez; kaydırma, değişiklik oyuncuya ulaşınca hemen uygulanır.
 
 ---
 
@@ -2594,36 +2613,40 @@ Harita yapımcısının `UIScreen` (ekran) verisini görsel olarak düzenlediği
 
 #### Nasıl kullanılır
 
-1. Dashboard'da arayüz (UI) kategorisinden bir ekran seç. Ekran seçilmeden araç çubuğu düğmeleri ve denetçi görünmez (`fill()` içinde `hasData` kontrolü).
-2. Bileşen ekle: araç çubuğundaki **Bileşen ekle** (`Icons.ADD`) düğmesi bağlam menüsü açar. Menüde şu türler var: label, text, button, icon, graphics, textbox, textarea, toggle, trackpad, strings, item, morph, clickarea, progress, sound, layout, column, row, grid.
+1. Mappet panelinde **Arayüzler** bölümünden bir ekran seç. Ekran seçilmeden araç çubuğu düğmeleri ve denetçi görünmez (`fill()` içinde `hasData` kontrolü).
+2. Bileşen ekle: denetçinin en üstündeki **Bileşen ekle** (`Icons.ADD`) düğmesi bağlam menüsü açar. Menüde şu türler var: label, text, button, icon, graphics, textbox, textarea, toggle, trackpad, strings, item, morph, clickarea, progress, sound, layout, column, row, grid.
 3. Bileşen seçimi: bileşen listesinden bir satıra tıkla. Seçili bileşen denetçide açılır. Hiçbir bileşen seçili değilse denetçi **Arayüz kökü** (`ui_root`) özelliklerini gösterir.
 4. Ağaç düzeni: **Bileşeni kaldır**, **yukarı taşı**, **aşağı taşı** düğmeleri. Kök (root) silinemez ve taşınamaz (`removeSelectedComponent` ve `moveSelectedComponent` kökte çıkar). Kapsayıcı (layout, column, row, grid) seçiliyken eklenen bileşen o kapsayıcının içine girer; değilse seçili bileşenin kardeşi olarak eklenir.
-5. Denetçi sekmeleri: **Özellikler** (`properties`) ve **Davranış** (`behavior`). Davranış sekmesinde tetikleyici eylemleri (`GuiTriggerElement`), JS işleyicisi (`GuiTextEditor`) ve kısayol tuşları alanı bulunur.
+5. Denetçi sekmeleri: **Özellikler** (`properties`) ve **Davranış** (`behavior`). Davranış sekmesinde tetikleyici eylemleri (`GuiTriggerElement`) ve JS işleyicisi (`GuiTextEditor`) bulunur; ikisi de yalnız kimliği olan bileşende ve kökte (kapanış için) kullanılabilir. Kısayol tuşları ve sağ tık menüsü öğeleri **Özellikler** sekmesinin **Etkileşimler** bölümündedir.
 
 6. Canlı önizleme: sol üstteki alan (`previewPanel`) ekranın istemci tarafı çizimini gösterir (`refreshPreview()`). Önizleme kırpılmış bir düzenleyici görünümüdür; oyunda gerçek davranışı göstermez. Gerçek test için **Oyunda aç** (`Icons.PLAY`) kullan.
 7. Kaydet: düzenlemeler panel içinde anında veri modeline yazılır. Sunucuya gönderme `GuiMappetDashboardPanel.saveChanges()` ile yapılır. Ctrl+S (`saveNow`) hemen kaydeder. Başka girdiye geçmek, paneli değiştirmek ve dashboard'u kapatmak da kaydeder.
 8. **Oyunda aç** önce kaydeder, sonra oyuncunun sohbetine `/mp ui open <oyuncu> <ekranId>` komutunu gönderir (`preview()`). `/mp` komutları yetki seviyesi 2 (operatör) ister.
 
-##### Araç çubuğu (üstten alta, sağ kenarda)
+##### Araç çubuğu
+
+Yeni görünümde (`gui.new_look` açık, varsayılan) düğmeler editörün üstündeki çubukta, **Kaydet** düğmesinin solunda yan yana durur. Eski görünümde sağ kenarda alt alta sıralanır.
 
 | Simge | Tooltip anahtarı (tr_TR) | Ne yapar |
 |---|---|---|
 | Oynat (`PLAY`) | `ui_editor.open_in_game` = Oyunda aç | Kaydet + `/mp ui open` |
 | Kopyala (`COPY`) | `ui_editor.copy_generated_ui_script` = Üretilen arayüz scriptini kopyala | `UIScriptExporter.export` çıktısını panoya koyar |
 | Yapıştır (`PASTE`) | `ui_editor.import_ui_script_from_clipboard` = Panodan arayüz scripti içe aktar | Panodaki scripti içe aktarır |
-| Kitaplık (`DUPE`) | `ui_editor.open_prefab_library` = Hazır yapı kitaplığını aç | Hazır ekran ayarı menüsü |
+| Kitaplık (`DUPE`) | `ui_editor.open_prefab_library` = Hazır yapı kitaplığını aç | Hazır ekran ve hazır parça menüsü |
 | Geri al (`LEFTLOAD`) | `ui_editor.undo` = Geri al | Geçmişten bir önceki durum |
 | Yinele (`RIGHTLOAD`) | `ui_editor.redo` = Yinele | İleri al |
-| Ekle / Kaldır / Yukarı / Aşağı | bkz. yukarıdaki adım 2 ve 4 | Bileşen ağacı düzenleme |
+| Ekle / Kaldır / Yukarı / Aşağı | bkz. adım 2 ve 4 | Bileşen ağacını düzenler. Bu dört düğme araç çubuğunda değil, denetçinin en üstündedir |
 
 ##### Hazır ekran ayarları (kitaplık menüsü)
 
-Menü şu hazır ayarları uygular (`applyPreset`): `reactive_form` (Tepkisel form), `centered_modal` (Ortalanmış pencere), `sidebar_workspace` (Kenar çubuklu çalışma alanı), `chat_dock` (Sohbet alanı), `quest_board` (Görev panosu), `shop_window` (Dükkan penceresi), `character_sheet` (Karakter sayfası). Her biri `createXxxPreset()` ile üretilir.
+Menü şu hazır ayarları uygular (`applyPreset`): `reactive_form` (Tepkisel form), `centered_modal` (Ortalanmış pencere), `sidebar_workspace` (Kenar çubuklu çalışma alanı), `chat_dock` (Sohbet alanı), `quest_board` (Görev panosu), `shop_window` (Dükkan penceresi), `character_sheet` (Karakter sayfası). Hazır ayar, açık ekranın bütün içeriğinin yerine geçer; vazgeçersen **Geri al** ile önceki hâline dönersin.
+
+Aynı menüdeki **Hazır parça ekle** satırları ise ekranı silmeden seçili yere bir bileşen grubu ekler: Görev kartı, Diyalog kutusu, Bildirim balonu, Sekme menüsü, Dükkan satırı, Büyük başlık, Eylem alt çubuğu, Arama çubuğu, Gösterge kutusu ve Boş durum.
 
 #### Dışa aktarma (UIScriptExporter)
 
 - Giriş: `UIScriptExporter.export(UIScreen screen)` → `String`. Public constructor `UIScriptExporter(UIScreen)` da var; asıl iş `generate()` içinde.
-- Üretilen script biçimi: `function main(c) { ... }` ve içinde `function uiHandler(c) { ... }`.
+- Üretilen script biçimi: `function main(c) { ... }` ve ondan sonra ayrı bir `function uiHandler(c) { ... }`.
 - Başlık yorumu şunları içerir: kullanım notu (`component.bind("name", "component_id")` ve `${name}`) ve varsa kütüphane listesi (`// Libraries: ...`).
 - `main` içinde sırayla: `mappet.createUI(c, "uiHandler")`, sonra ekran ayarları (`ui.background()`, `ui.closable(false)`, `ui.paused(true)`, `ui.transition(...)`), yer tutucular (`ui.bind(...)`), tepkisel kurallar (`ui.bindProp(...)`), bileşen ağacı, ve en sonda `c.getSubject().openUI(ui)`. Her ayar yalnız değeri varsayılandan farklıysa yazılır.
 - `uiHandler(c)` içinde: `var uiContext = c.getSubject().getUIContext();`, kapanış kontrolü (`uiContext.isClosed()`, varsa `onClose` kodu ve tetikleyici yorumu), sonra `var last = uiContext.getLast();` ve bileşen başına `if (last === "id") { ... }` / `else if` zinciri. Yalnız kimliği olan ve işleyicisi ya da tetikleyicisi olan bileşenler için blok yazılır.
@@ -2671,7 +2694,7 @@ Kısayol satırı biçimi (`parseKeybinds`): `tuş | eylem | etiket | ctrl | shi
 - Yeni değişiklik yapılınca yinele geçmişi temizlenir.
 - Geçmiş durumu: ekran verisi (NBT kopyası), seçili yol, seçili yer tutucu ve tepkisel kural, denetçi sekmesi.
 - Ekran değişince geçmiş temizlenir (`fill()`).
-- Klavyede Geri al/Yinele kısayolu yok: `GuiUIPanel` içinde Ctrl+Z / Ctrl+Y tuşu kaydı bulunmadı, yalnız araç çubuğu düğmeleri var.
+- Bileşen düzenlemeleri için Geri al/Yinele klavye kısayolu yoktur, yalnız araç çubuğu düğmeleri vardır.
 
 #### Script API
 
@@ -2710,7 +2733,7 @@ Not: `uiContext` tipi `GuiUIPanel` içinde JS tamamlama için `IMappetUIContext`
 - Önizleme gerçek oyun davranışı değildir; tetikleyiciler ve JS işleyicileri çalışmaz. Gerçek test için **Oyunda aç** kullanılır.
 - Ctrl+S kaydetme dashboard tarafından yakalanır; metin alanına yazarken de çalışır (`keyTyped`).
 - Yapıştırma sonrası rapor oyuncunun sohbetine `[Arayüz Editörü] ...` satırlarıyla yazılır (`reportImport`). Panel içinde ayrıca bir özet etiketi (`import.summary`) ve uyarı kutusu var.
-- Yeni ekran (`data == null`) için tüm araç çubuğu düğmeleri gizli ya da devre dışıdır.
+- Hiç ekran seçili değilken araç çubuğu düğmeleri gizlidir. Ekranı düzenleme yetkin yoksa yalnız scripti kopyalama düğmesi kullanılabilir.
 
 #### Arayüz nasıl çalışır (özet akış)
 
@@ -2744,7 +2767,7 @@ Sunucuda scriptleri izlemek, hata veren scriptleri görmek, durdurmak, yeniden y
 | `enable` | `/mp script enable <id>` | Durdurulmuş scripti yeniden çalıştırır ve hata sayısını sıfırlar. Script durdurulmamışsa bilgi mesajı verir. |
 | `disable` | `/mp script disable <id>` | Scripti durdurur. Script yoksa hata verir. |
 | `reload` | `/mp script reload <id or *>` | Scripti (ya da `*` ile hepsini) diskten yeniden okur, hata sayısını sıfırlar. Durdurulmuş script yeniden yüklenince durdurulmuş kalır ve uyarı verilir. |
-| `eval` | `/mp script eval <code...>` | JS kod parçacığını çalıştırır. `c` değişkeni (IScriptEvent) sağlanır: oyuncu çalıştırdıysa özne oyuncu, konsoldan çalıştırdıysa sunucu. |
+| `eval` | `/mp script eval <code...>` | JS kod parçacığını çalıştırır. `c` (IScriptEvent), `s` (özne) ve `mappet` hazırdır. Oyuncu çalıştırdıysa özne o oyuncudur. Konsoldan çalıştırıldıysa özne yoktur (`c.getSubject()` `null` döner), sunucuya `c.getServer()` ile ulaşılır. |
 | `exec` | `/mp script exec <target> <id> [function] [data]` | Scripti hedef oyuncular üzerinde (`~` ise sunucu üzerinde) çalıştırır. `function` yoksa `main` çağrılır. `data` NBT olarak olaya verilir. |
 | `engines` | `/mp script engines` | Bulunan script motorlarını listeler. |
 | `dts` | `/mp script dts` | Script belgelerinden TypeScript tanımlarını `config/mappet/mappet.d.ts` dosyasına yazar. |
@@ -2814,10 +2837,10 @@ Bu konu arayüz (GUI) değildir. Dashboard tarafında kaydetme ve durdurma davra
 - Durdurma bellekte tutulur. Sunucu yeniden başlayınca bütün scriptler yeniden çalışır ve hata sayıları sıfırlanır.
 - `eval` (REPL dahil) durdurulmuş kontrolünü atlar. `exec` ise durdurulmuş scripti reddeder.
 - `disable` yalnızca var olan scriptleri kabul eder; geçici (inline trigger, zamanlanmış fonksiyon) kimlikler otomatik durdurulamaz.
-- Durdurulan script çağırdığı diğer scriptler de o çağrıda hata verir; zamanlanmış fonksiyonları durur.
-- `reload *` tüm scriptlerin hata sayılarını ve durdurmalarını siler. Durdurulmuş script `reload` ile de yeniden çalışmaz; `enable` gerekir.
-- `dts` dosyayı `config/mappet/` altına yazar, scriptler klasörüne değil (scripts klasöründeki her uzantısız olmayan dosya script sayılır).
-- Oyuncuya gösterilen listeler 50 satırla sınırlıdır; tam liste için sunucu konsolu kullanılmalıdır.
+- Durdurulmuş bir scripti çağıran script o çağrıda hata verir. Durdurulmuş scriptin zamanlanmış fonksiyonları da çalışmaz.
+- `reload *` bütün scriptlerin hata sayılarını sıfırlar ama durdurmaları kaldırmaz. Durdurulmuş script `reload` ile yeniden çalışmaz; `enable` gerekir.
+- `dts` dosyayı `config/mappet/` altına yazar, scriptler klasörüne değil (scripts klasöründe `.json` olmayan her dosya bütünlük listesinde script sayılır).
+- Oyuncuya gösterilen listeler 50 satırla sınırlıdır; tam liste için sunucu konsolu kullanılmalıdır. `list` ve sekme tamamlama yalnız `.json` ayar dosyası olan scriptleri gösterir; klasöre elle konmuş tek başına bir `.js` dosyası listede çıkmaz ama `exec` ile çalışır.
 
 ---
 
@@ -2899,13 +2922,14 @@ Hepsi yalnız sunucu konsolunda çalışır. Oyundan kullanılamaz.
 
 Sayfa: yenilikler/script/sandbox.md
 
-Sunucunun scriptlerini sınırlayan dört katman: hangi Java sınıfına erişilebileceği, hangi dosyaya yazılabileceği, hangi komutların çalışabileceği ve hangi ham Minecraft nesnelerinin kullanıldığının ölçümü. Harita yapımcısı için asıl soru: "script neden hata veriyor ya da bir şey yapmıyor?" Bu bölüm o soruya cevap verir. Sunucu sahibi ayarları `/mp security` komutuyla değiştirir.
+Sunucunun scriptlerini sınırlayan katmanlar: hangi Java sınıfına erişilebileceği, kodda hangi ifadelerin geçemeyeceği, hangi dosyaya yazılabileceği, hangi komutların çalışabileceği ve hangi ham Minecraft nesnelerinin kullanıldığının ölçümü. Harita yapımcısı için asıl soru: "script neden hata veriyor ya da bir şey yapmıyor?" Bu bölüm o soruya cevap verir. Sunucu sahibi ayarları `/mp security` komutuyla değiştirir.
 
 #### Katmanlar (hangisi neyi engeller)
 
 | Katman | Sınıf | Ne engeller | Varsayılan kip |
 |---|---|---|---|
 | Sınıf filtresi | `MappetClassFilter` | `Java.type(...)` ve `Packages` ile yalnızca izinli Java sınıfları açılır | (kip yok, her zaman açık) |
+| Kod taraması | `MappetScriptGuard` | Metninde yasak bir ifade geçen script (`java.io.FileOutputStream`, `java.net.URL`, süreç başlatma) ne kaydedilir ne çalışır | (kip yok, her zaman açık) |
 | Dosya/süreç hapishanesi | `MappetSecurityJail` + `JailPaths` + `JailPolicy` | Script thread'inde dosya yazma/okuma, süreç başlatma, JVM kapatma, native kütüphane, soket dinleme | `ScriptSandbox`: enforce |
 | Komut koruması | `MappetCommandGuard` | Script'in çalıştırdığı tehlikeli komutlar (`op`, `ban`, `stop`...) | `CommandGuard`: enforce |
 | Ölçüm | `ScriptRawAccess` | Hiçbir şey engellemez; ham Minecraft nesnesi kullanımını sayar | (her zaman, hapis açıkken) |
@@ -2923,6 +2947,7 @@ Sunucunun scriptlerini sınırlayan dört katman: hangi Java sınıfına erişil
 | Belirti / log satırı | Neden | Ne yapmalı |
 |---|---|---|
 | `[Mappet-Guard] BLOCKED Java.type: <sınıf>` | Sınıf izin listesinde değil (`MappetClassFilter`) | Aynı işi Mappet API'si ile yapın. Listeye ekleme sunucu geliştiricisinin işidir |
+| `[Mappet-Guard] KAYIT REDDEDILDI` ya da `CALISTIRILMADI: <ifade>` | Kod taraması yasak bir ifade buldu; yorumdaki ifade de sayılır (`MappetScriptGuard`) | Günlükte yazan ifadenin geçtiği bölümü silin. İnternet isteği için `c.httpGet` (bu dosyada) kullanın |
 | `[Mappet-Jail] YAZMA reddedildi: <yol>` | Yazılan yol izinli köklerin dışında (`JailPaths.Verdict.OUTSIDE`) | Dosya yazmayın; veriyi Mappet depolarına (ör. `ScriptStorage`) yazın. Hapis yalnızca dünya klasörüne ve sistem geçici klasörüne izin verir, o da ayrı kuralla |
 | `[Mappet-Jail] OKUMA reddedildi: <yol>` | Okunan yol izinli kökün dışında | Yalnızca dünya klasöründeki dosyaları okuyun |
 | `[Mappet-Jail] YAZMA reddedildi: ...` `texture_store` / `audio` klasörü | Salt okunur depo: ses ve doku dosyaları oyunculara dağıtıldığı için yazılamaz (`READ_ONLY`) | Kendi doku dosyalarınızı Mappet'in doku yöneticisi üzerinden ekleyin |
@@ -2943,9 +2968,10 @@ Varsayılan red. İzin verilen sınıflar, yalnızca Mappet API'sinin dönüş t
 - **İstisnalar:** `Exception`, `RuntimeException`, `Error`, `Throwable`, `IllegalArgumentException`, `IllegalStateException`, `ClassCastException`, `ClassNotFoundException`, `NullPointerException`, `IndexOutOfBoundsException`, `NumberFormatException`, `UnsupportedOperationException`, `ArithmeticException`.
 - **Önek izinleri:** `java.util.function.*`, `java.util.stream.*`, `java.math.*`, `net.minecraft.network.play.server.*`, `net.minecraftforge.fml.common.network.*`.
 - **`java.util.*`:** genel olarak izinli, ama `java.util.zip.`, `jar.`, `prefs.`, `logging.`, `concurrent.`, `ServiceLoader`, `ResourceBundle` ve `PropertyResourceBundle`/`ListResourceBundle` yasak.
-- **Açıkça izinli tekil sınıflar (örnek):** `java.io.File`, `java.net.URL`, `java.util.Scanner`, `java.lang.Thread`, `java.lang.Runnable`, `java.io.OutputStreamWriter`, `net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`, `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`.
-- **Her zaman yasak (red listesi, izin listesini ezer):** `java.util.Formatter`, `java.io.FileOutputStream`, `java.io.FileWriter`, `java.io.PrintWriter`, `java.io.PrintStream`, `java.io.RandomAccessFile`, `java.io.ObjectOutputStream`, `java.io.ObjectInputStream`.
+- **Açıkça izinli tekil sınıflar (örnek):** `java.io.File`, `java.util.Scanner`, `java.lang.Thread`, `java.lang.Runnable`, `java.io.OutputStreamWriter`, `net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`, `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`.
+- **`java.net.URL`:** listede vardır, ama kod taraması bu adı içeren scripti reddeder; `c.httpGet` kullanın.
 
+- **Her zaman yasak (red listesi, izin listesini ezer):** `java.util.Formatter`, `java.io.FileOutputStream`, `java.io.FileWriter`, `java.io.PrintWriter`, `java.io.PrintStream`, `java.io.RandomAccessFile`, `java.io.ObjectOutputStream`, `java.io.ObjectInputStream`.
 - `ScriptUtils`, `Mappet`, `Forge` sunucu nesnesi ve `log4j` yasaktır.
 
 Pratik sonuç: Mappet'in kendi `c`, `mappet` ve `s` nesneleri etkilenmez. Yani normal bir script `Java.type` kullanmadan da çalışır. `Java.type` kullanan script'ler yalnızca yukarıdaki listeye girebilir.
@@ -2972,6 +2998,7 @@ Mappet API'sinde bazı nesneler Minecraft'ın kendi nesnesini döndürür. Bunla
 
 - Sayım yalnızca hapis kurulu ve açıkken yapılır (`MappetSecurityJail.isJailed()`).
 - Her metot için en fazla saniyede dört kez yığın okunur (`SAMPLE_NANOS = 250_000_000`).
+
 - Bir `script dosyası:satır` ve metot çifti ilk görüldüğünde konsola `[Mappet-Raw] <metot> script'ten cagrildi: <dosya:satır> (ham Minecraft nesnesi; olcum, engellenmedi)` yazılır.
 - En fazla 4096 çift tutulur.
 - Tablo sunucu açık kaldıkça birikir. Sunucu kapanınca ya da `reset` ile silinir.
@@ -3002,6 +3029,7 @@ Ek kurallar:
 
 - Yollar gerçek (canonical) hâlleriyle karşılaştırılır. `..` ve sembolik bağlantılar izinli kökten çıkamaz.
 - Script bağlantı (symlink, hard link) oluşturamaz (`BAGLANTI`).
+
 - `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json` dosyalarına reddedilen yazım, script bitince diskten geri yüklenir (`ScriptSinkGuard.restoreLists`).
 - Script'in kendi thread'leri de hapse tabidir. Mappet'in kendi iş parçacıkları tabi değildir.
 
@@ -3077,11 +3105,11 @@ Oyuncular ve op'lar bu ayarları oyun içinden değiştiremez.
 
 Sayfa: yenilikler/script/varlik-degisiklikleri.md
 
-Bu bölüm, Aralık 2026'da varlık (`c.getSubject()` dahil), oyuncu ve NPC script API'sinde eklenen, değişen ya da düzelten metotları anlatır. Yazar: harita yapımcısı ve script yazan kişi.
+Bu bölüm, Aralık 2026'da varlık (`c.getSubject()` dahil), oyuncu ve NPC script API'sinde eklenen, değişen ya da düzeltilen metotları anlatır. Harita yapımcıları ve script yazanlar içindir.
 
 - Yeni metotlar: 2 ses metodu ve 2 hotkey metodu. Ses ayrıntısı ses çalma (bu dosyada), ses kontrolü (bu dosyada) ve ses hazırlama (bu dosyada) sayfalarında, hotkey ayrıntısı Tuş bypass (bu dosyada) sayfasında.
 - Değişen davranış: `executeCommand` artık komut engel filtresinden geçer. Eski NPC/oyuncu komut metotları bundan etkilenir.
-- Düzeltmeler: AI devriye ve tekrarlayan komut (repeating command) artık aynı filtreyi kullanır. Hata raporlama, NPC durum paketleri ve büyük/küçük harf (locale) düzeltmeleri de bu commit'te.
+- Düzeltmeler: AI devriye ve tekrarlayan komut (repeating command) artık aynı filtreyi kullanır. Hata raporlama, NPC durum paketleri ve büyük/küçük harf (locale) düzeltmeleri de bu değişikliklerin içindedir.
 
 #### Yeni ve değişen metotlar
 
@@ -3133,7 +3161,7 @@ function main(c) {
 
 ##### `getMinecraftEntity()`, `getMinecraftPlayer()`, `getMappetNpc()` — davranış değişmedi, ölçüm eklendi
 
-- Dönüş değeri aynıdır. Her çağrıda `ScriptRawAccess.note(...)` çalışır. Script hapisteyken çağrıldığında sayaç artar. Yeni bir script ve metot çifti için konsola `[Mappet-Raw]` yazılır. Engellenmez.
+- Dönüş değeri aynıdır. Her çağrıda `ScriptRawAccess.note(...)` çalışır. Çağrıyı bir script yaptığında sayaç artar. Yeni bir script ve metot çifti için konsola `[Mappet-Raw]` yazılır. Engellenmez.
 - Konsol tablosu: `/mp security rawusage`.
 
 ##### `moveTo(...)` ve `getSkin()` — düzeltme
@@ -3162,22 +3190,22 @@ function main(c) {
 
 #### Ayarlar ve komutlar
 
-Komut filtresi ayarı. Kod `Mappet.java` ve `SecurityHardening.java` içinde okunur.
+Komut filtresi ve NPC paket birleştirme ayarları:
 
 | Ayar | Tür | Varsayılan | Taraf | Açıklama |
 |---|---|---|---|---|
-| `config/mappet_security.json` > Hardening > `CommandGuard` | `off` / `log` / `enforce` | eski anahtardan türer | sunucu | Kip. Konsoldan `/mp security set` ile hemen değiştirilir (kod yorumu). |
-| `security.script_command_guard` (eski anahtar) | boolean | `true` | sunucu | Kapalıysa `off`. |
-| `security.script_command_guard_log_only` (eski anahtar) | boolean | `false` | sunucu | `true` ise `log` (engelleme yok, yalnızca konsola yazılır). |
+| `config/mappet_security.json` > Hardening > `CommandGuard` | `off` / `log` / `enforce` | eski anahtardan türer | sunucu | Kip. Sunucu konsolundan `/mp security set CommandGuard <kip>` ile değiştirilir ve hemen geçerli olur. |
+| `security.script_command_guard` (eski anahtar) | boolean | `true` | sunucu | Kapalıysa kip `off` olur. Yalnız ilk açılışta yukarıdaki dosyaya aktarılmak için okunur, sonra yok sayılır. |
+| `security.script_command_guard_log_only` (eski anahtar) | boolean | `false` | sunucu | `true` ise kip `log` olur (engelleme yok, yalnızca konsola yazılır). Bu da yalnız ilk açılışta okunur. |
 | `optimizations.npc_state_coalesce` | boolean | `true` | sunucu | NPC durum paketlerini birleştirir (kod: `Mappet.optNpcStateCoalesce`). |
 
-Konsol komutları (kod yorumlarında geçer): `/mp security set`, `/mp security rawusage`.
+Yalnız sunucu konsolundan çalışan komutlar: `/mp security set <anahtar> [değer]` ve `/mp security rawusage [reset]`.
 
 #### Sınırlar ve dikkat edilecekler
 
 - `executeCommand` engellenen komutta hata fırlatmaz. Script "başarılı" sanır. Engel konsola `[Mappet-CommandGuard]` olarak yazılır, bu yüzden log'a bakılmalıdır.
-- Filtre yalnızca kök komut adına bakar. Kendi mod komutları (ör. başka bir modun `op` benzeri komutu) kapsam dışıdır.
-- `getMinecraft*` metotları hâlâ ham Minecraft nesnesi döndürür. Filtre bunları kısıtlamaz, yalnızca ölçer.
+- Filtre komutun adına bakar; yukarıdaki listede olmayan komutlar serbesttir.
+- `getMinecraft*` metotları eskisi gibi ham Minecraft nesnesi döndürür, yalnız kullanımları sayılır. Script'in ham nesneler ya da başka bir mod üzerinden çalıştırdığı komutlar da aynı filtreden geçer.
 - `setMorph` dahil NPC setter'ları aynı tick içinde birden çok kez çağrılsa da coalesce açıkken istemciye tek paket gider. Anlık görsel değişiklik bir tick gecikebilir.
 - Yeni ses metotlarında `volume` 0–1, `pitch` 0.5–2 aralığına sıkıştırılır. Ayrıntı: Çalan sesi script ile kontrol (bu dosyada).
 
@@ -3213,7 +3241,7 @@ Bu değişikliklerin çoğu otomatiktir; script yazarının bir şey açması ge
 ##### `scheduleScript(String script, String function, int delay)` — `IScriptEvent`
 
 - Başka bir script'in fonksiyonunu zamanlar. Dönüş: `int` (handle).
-- Zamanlanmış iş, zamanlayan script'in ve oyuncunun (varsa) adına kuyruğa girer. Sınır, zamanlayan script başına bekleyen iş sayısıdır.
+- Zamanlanmış iş, zamanlayan script'in ve oyuncunun (varsa) adına kuyruğa girer. Sınır, zamanlayan script ile oyuncu çifti başına bekleyen iş sayısıdır (oyuncu yoksa sunucu için sayılır).
 - Sınır aşılırsa `IllegalStateException` fırlar: `Script "<ad>" already has N scheduled functions waiting (scripts.max_scheduled)`.
 
 ```js
@@ -3291,7 +3319,7 @@ Ayrıntılar kendi bölümlerinde. Bu bölümde yalnızca eklendiklerini bilin:
 ##### `IScriptItemStack.setCount(int)` — `ScriptItemStack` (değişti)
 
 - Sayı artık `0..127` aralığına kırpılır (`Math.max(0, Math.min(count, 127))`). Sebep: stack boyutu diskte byte olarak saklanır; 127 üstü değerler yüklemede bozulurdu.
-- Aynı kırpma `setCount`'un kullandığı artırma yolunda da uygulanır (`Math.min(newCount, 127)`).
+- `add(int)` de sayıyı en çok 127'ye çıkarır. Sonuç 0 ya da altına inerse eşya biter.
 - Örnek: `stack.setCount(200)` → stack boyutu 127 olur.
 
 ##### `IScriptItemStack` lore metotları — `ScriptItemStack` (değişti)
