@@ -14,8 +14,8 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 | Yapmak istediğin | Rehber | Hazır örnek | Gerçek scriptler | Açık tut |
 |---|---|---|---|---|
 | İlk scripti yazmak, tetikleyiciye bağlamak | [Temeller](rehberler/temeller/index.md) | [Başlangıç örnekleri](ornekler/index.md) | [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Olay nesnesi](kopya-kagidi/olay-nesnesi.md), [Tetikleyiciler](kopya-kagidi/tetikleyiciler.md) |
-| Menü, panel ya da HUD yapmak | [Arayüz](rehberler/arayuz/index.md), [Grafik](rehberler/grafik/index.md) | - | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller) | [Arayüz](kopya-kagidi/arayuz.md) |
-| AthenaRP istemcisinde özel tuval çizmek | [Athena UI](rehberler/athena-arayuz/index.md) | - | - | [Athena UI](kopya-kagidi/athena-ui.md) |
+| Menü, panel ya da HUD yapmak | [Arayüz](rehberler/arayuz/index.md), [Grafik](rehberler/grafik/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller) | [Arayüz](kopya-kagidi/arayuz.md) |
+| AthenaRP istemcisinde özel tuval çizmek | [Athena UI](rehberler/athena-arayuz/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | - | [Athena UI](kopya-kagidi/athena-ui.md) |
 | Saldırı ya da yetenek yazmak | [Hedef bulma](rehberler/hedefleme/index.md), [Hasar](rehberler/hasar/index.md), [Efektler](rehberler/efektler/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Güç setleri ve saldırılar](#güç-setleri-ve-saldırılar) | [Efekt adları](kopya-kagidi/efekt-adlari.md) |
 | Yeteneği bir eşyaya bağlamak | [Scriptli eşyalar](rehberler/esya-tetikleyici/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Güç setleri ve saldırılar](#güç-setleri-ve-saldırılar) | [Olay nesnesi](kopya-kagidi/olay-nesnesi.md), [Eşya ve envanter](kopya-kagidi/esya-ve-envanter.md) |
 | Patlama, krater, geri gelen blok yapmak | [Bloklar ve dünya](rehberler/bloklar/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Patlama, alan ve blok etkileri](#patlama-alan-ve-blok-etkileri) | [Efekt adları](kopya-kagidi/efekt-adlari.md), [Dünya ve blok](kopya-kagidi/dunya-ve-blok.md) |
@@ -26,8 +26,8 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 | Sohbet komutu yazmak | [Sohbet ve komutlar](rehberler/sohbet-ve-komut/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Komutlar](kopya-kagidi/komutlar.md), [Tetikleyiciler](kopya-kagidi/tetikleyiciler.md) |
 | Veri saklamak: puan, seviye, ayar | [Veri saklama](rehberler/veri-saklama/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller) | [State](kopya-kagidi/state.md) |
 | Bekleme süresi, döngü, geri sayım kurmak | [Zamanlama](rehberler/zamanlama/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Güç setleri ve saldırılar](#güç-setleri-ve-saldırılar) | [Zamanlama](kopya-kagidi/zamanlama.md) |
-| Market, çanta ya da ödül menüsü yapmak | [Eşya ve envanter](rehberler/envanter/index.md), [Büyük sistemler](rehberler/sistemler/index.md) | - | [Eşya, envanter ve market](#eşya-envanter-ve-market) | [Arayüz](kopya-kagidi/arayuz.md), [Eşya ve envanter](kopya-kagidi/esya-ve-envanter.md) |
-| Oyun içinde oyun yapmak | [Mini oyunlar](rehberler/oyunlar/index.md) | - | [Mini oyunlar](#mini-oyunlar) | [Arayüz](kopya-kagidi/arayuz.md) |
+| Market, çanta ya da ödül menüsü yapmak | [Eşya ve envanter](rehberler/envanter/index.md), [Büyük sistemler](rehberler/sistemler/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md), [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Eşya, envanter ve market](#eşya-envanter-ve-market) | [Arayüz](kopya-kagidi/arayuz.md), [Eşya ve envanter](kopya-kagidi/esya-ve-envanter.md) |
+| Oyun içinde oyun yapmak | [Mini oyunlar](rehberler/oyunlar/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Mini oyunlar](#mini-oyunlar) | [Arayüz](kopya-kagidi/arayuz.md) |
 | Sunucu düzeni kurmak: rol, meslek, bölge, yetkili aracı | [Büyük sistemler](rehberler/sistemler/index.md), [Sohbet ve komutlar](rehberler/sohbet-ve-komut/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller), [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Komutlar](kopya-kagidi/komutlar.md) |
 
 ### Aradığın bilgi
@@ -287,12 +287,13 @@ OBJ ve Blockbuster modelleri: [model listesi](modeller/index.md), [OBJ parçalar
 
 ### Örnek scriptler
 
-126 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
+173 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
 
 | Bölüm | Neler var | Örnek |
 |---|---|---|
 | [Güç ve efekt](ornekler/guc-efekt/index.md) | Vuruş ve mermi güçleri, alan büyüleri, hareket, dönüşüm ve destek güçleri, parçacık gösterileri | 36 |
 | [NPC ve görev](ornekler/npc-gorev/index.md) | Konuşan NPC, diyalog, görev, boss savaşı, fraksiyon ve hikâye sahnesi | 33 |
+| [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | Menü, form, HUD, Athena UI ekranı; menüde ve dünyada oynanan mini oyunlar | 47 |
 | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | Para, meslek, ışınlanma, bölge, kapı, ödül, etkinlik, yönetim ve oyuncu verisi | 57 |
 
 ### Gerçek scriptler

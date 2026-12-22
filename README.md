@@ -37,12 +37,13 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 ### Örnekler ve gerçek scriptler
 
-Öğrenmek ve kopyalayıp değiştirmek için yazılmış 126 hazır örnek ([bölümler](ornekler/index.md)):
+Öğrenmek ve kopyalayıp değiştirmek için yazılmış 173 hazır örnek ([bölümler](ornekler/index.md)):
 
 | Bölüm | Örnek |
 |---|---|
 | [Güç ve efekt](ornekler/guc-efekt/index.md) | 36 |
 | [NPC ve görev](ornekler/npc-gorev/index.md) | 33 |
+| [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | 47 |
 | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | 57 |
 
 Sunucuda kullanılan 262 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.

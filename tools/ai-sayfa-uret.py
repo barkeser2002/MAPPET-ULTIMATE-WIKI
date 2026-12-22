@@ -905,7 +905,7 @@ def ornek_kategorileri():
     """-> [(kısa ad, başlık, giriş, [(konu, [(ad, sayfa, açıklama, düzey)])])], wiki.md'deki sırayla"""
     if not os.path.isdir(tam_yol('ornekler')):
         return []
-    sira = re.findall(r'\]\(ornekler/([^/)]+)/index\.md\)', oku('wiki.md'))
+    sira = re.findall(r'^\| \[[^\]]+\]\(ornekler/([^/)]+)/index\.md\)', oku('wiki.md'), flags=re.M)
     adlar = sorted((ad for ad in os.listdir(tam_yol('ornekler')) if var_mi('ornekler/%s/index.md' % ad)),
                    key=lambda ad: (sira.index(ad) if ad in sira else len(sira), ad))
     liste = []
@@ -917,7 +917,7 @@ def ornek_kategorileri():
         konu = ''
         for s in g.split('\n'):
             if s.startswith('## '):
-                konu = s[3:].strip()
+                konu = re.sub(r' \(devam\)$', '', s[3:].strip())
             m = ORNEK_SATIRI.match(s.strip())
             if m:
                 if not konu_listesi or konu_listesi[-1][0] != konu:
