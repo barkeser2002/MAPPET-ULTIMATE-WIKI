@@ -135,7 +135,7 @@ onmessage = function (m) {
       }
       h = h || tetikle(i.tetik);
       gonder();
-      postMessage({ t: 'oldu', hata: h });
+      postMessage({ t: 'oldu', hata: h, olay: true });
       break;
     }
     case 'arayuz': {

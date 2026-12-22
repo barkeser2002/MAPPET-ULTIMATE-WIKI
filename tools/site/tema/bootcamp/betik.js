@@ -127,10 +127,10 @@
   /** Bütünlük: panel dışından değişmiş script log kipinde çalışır ve bildirilir, enforce kipinde çalışmaz. */
   var calistir = P.calistir;
   P.calistir = function (ad, f, b) {
-    var k = this.k, d = k.guvenlik && G.butunluk(k)[ad], durdu = !G.calisir(k, ad), kip = d && k.guvenlik.ayar.ScriptIntegrity;
-    if (durdu || d && d !== 'APPROVED' && kip === 'log') {
-      this.bildir('§eMappet: §7' + ad + '§e script\'i panel dışından ' + (d === 'NEW' ? 'eklendi' : 'değiştirildi') + ' ve onaylı değil. ' + (durdu ? 'Çalıştırılmadı.' : 'Bütünlük listesi şimdilik yalnızca kaydettiği için çalıştırıldı.') +
-        ' Bakın, sonra sunucu konsolunda onaylayın: §7/mp security approve ' + ad + '§e (ya da panelde kaydedin).');
+    var k = this.k, suclu = G.onaysiz(k, ad), kip = suclu !== null && k.guvenlik.ayar.ScriptIntegrity, durdu = kip === 'enforce', d = kip && G.butunluk(k)[suclu];      // suclu: scriptin kendisi ya da istediği modül
+    if (durdu || kip === 'log') {
+      this.bildir('§eMappet: §7' + suclu + '§e script\'i panel dışından ' + (d === 'NEW' ? 'eklendi' : 'değiştirildi') + ' ve onaylı değil. ' + (durdu ? 'Çalıştırılmadı.' : 'Bütünlük listesi şimdilik yalnızca kaydettiği için çalıştırıldı.') +
+        ' Bakın, sonra sunucu konsolunda onaylayın: §7/mp security approve ' + suclu + '§e (ya da panelde kaydedin).');
       if (durdu) return { hata: null, durdu: true };
     }
     return calistir.call(this, ad, f, b);

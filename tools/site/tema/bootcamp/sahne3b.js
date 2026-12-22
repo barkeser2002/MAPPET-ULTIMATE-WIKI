@@ -26,7 +26,11 @@
     this.yazi = yap('canvas', 'oy-yazi'); this.yazi.setAttribute('aria-hidden', 'true'); tuval.after(this.yazi); this.c = this.yazi.getContext('2d');
     this.nisan = yap('i', 'oy-nisan'); this.yazi.after(this.nisan);
     this.boyutla();
-    if ('ResizeObserver' in window) new ResizeObserver(function () { self.boyutla(); self.uyan(); }).observe(this.kutu);
+    if ('ResizeObserver' in window) new ResizeObserver(function () {
+      self.boyutla();
+      // Tuvalin boyu değişince resmi silinir: aynı karede yeniden çiz, siyah görünmesin.
+      if (self.o && self.d && !self.bitti && !document.hidden) { self.degisti = performance.now(); self.don(); } else self.uyan();
+    }).observe(this.kutu);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (g) { self.gorunur = g[g.length - 1].isIntersecting; if (!self.gorunur) self.birak(); self.uyan(); }).observe(this.kutu);
     document.addEventListener('visibilitychange', function () { if (document.hidden) self.birak(); else self.uyan(); });
     if (!secenek.seyir) this.kumanda();

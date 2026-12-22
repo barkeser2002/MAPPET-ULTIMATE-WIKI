@@ -57,7 +57,7 @@ yap("profil:top:12:60");
 ```
 
 ```denetim
-dene("Ölçümü başlattın", function (d) { d.olsun(d.yapti(/^komut:\/?mp profile start/), "Önce ölçümü başlat: sohbete /mp profile start 60"); });
+dene("Ölçümü başlattın", function (d) { d.olsun(d.yapti(/^komut:\/?mp profile start(\s+\d+)?\s*$/), "Önce ölçümü başlat: sohbete /mp profile start 60"); });
 dene("Sunucu doluydu", function (d) { d.olsun(d.yapti(/^profil:top:([89]|\d\d):/), d.yapti(/^profil:top:/) ? "Tabloyu yazdırdın ama o sırada sunucuda 8'den az oyuncu vardı. Önce oyuncular girsin, sonra start yaz." : "Tabloyu daha yazdırmadın: /mp profile top 5"); });
 dene("En az 30 saniye ölçtün", function (d) { d.olsun(d.yapti(/^profil:top:([89]|\d\d):([3-9]\d|\d{3,})/), "Dolu sunucuda en az 30 saniyelik bir ölçüm görünmüyor. start yazdıktan sonra 1 dakika ilerlet, sonra top yaz."); });
 ```
@@ -213,7 +213,7 @@ yap("profil:top:12:60");
 dene("Bölge artık ucuz", function (d) { d.kalabalik(11); var t = d.sure(d.profil(10), /^tick region/); d.olsun(t < 40, "12 oyuncuyla 10 saniyede bölge " + Math.round(t) + " ms sürdü; 40 ms altına inmeli. Bakılan varlık sayısını ya da bakma sıklığını azalt."); });
 dene("Giren hâlâ karşılanıyor", function (d) { d.bekle(25); d.isinla(3.5, 10.5); d.bekle(40); d.olsun(d.aksiyon().some(function (m) { return m.indexOf("Pazara hoş geldin") >= 0; }), "Pazara giren oyuncu 2 saniye içinde 'Pazara hoş geldin' yazısını görmedi. Güncelleme sıklığı çok seyrek olabilir ya da giriş tetikleyicisi gitmiş."); }, { konum: [0.5, -3.5] });
 dene("Kapalı pazarda yazı yok", function (d) { d.isinla(3.5, 10.5); d.bekle(60); d.olsun(!d.aksiyon().length, "pazar_acik 0 iken de karşılama yazısı çıktı. Etkin koşulu kalmalı; süre ondan değil, ona kaç kez bakıldığından geliyor."); }, { konum: [0.5, -3.5], sunucuDefter: { pazar_acik: 0 } });
-dene("Yeniden ölçtün", function (d) { d.olsun(d.yapti(/^profil:top:([89]|\d\d):([3-9]\d|\d{3,})/), "Düzeltmeyi ölçümle göster: oyuncular varken start 60, bir dakika, top 5."); });
+dene("Yeniden ölçtün", function (d) { var y = d.k.yapilan || [], k = y.lastIndexOf("kaydet"), s = y.slice(k + 1); d.olsun(s.some(function (x) { return /^profil:top:([89]|\d\d):([3-9]\d|\d{3,})/.test(x); }) && (k < 0 || s.some(function (x) { return /^komut:\/?mp profile start/.test(x); })), "Düzeltmeyi ölçümle göster: oyuncular varken start 60, bir dakika, top 5."); });
 ```
 
 ```baska
@@ -261,7 +261,7 @@ bravo: Takılma bitti. Sıklığa dokunmadan, işin kendisini küçülttün.
 bolumler: scripts, logs, settings
 ortam: {"kontrol": ["ilerlet", "sohbet"], "varliklar": [], "sunucuDefter": {"pazar_acik": 1}, "konum": [0.5, -3.5], "bloklar": [["planks", -9, 64, 4], ["planks", -8, 64, 4], ["planks", -7, 64, 4], ["log", -9, 65, 4], ["log", -7, 65, 4], ["wool", -9, 66, 4, 14], ["wool", -8, 66, 4, 14], ["wool", -7, 66, 4, 14], ["planks", -9, 64, 9], ["planks", -8, 64, 9], ["planks", -7, 64, 9], ["log", -9, 65, 9], ["log", -7, 65, 9], ["wool", -9, 66, 9, 14], ["wool", -8, 66, 9, 14], ["wool", -7, 66, 9, 14], ["planks", 8, 64, 4], ["planks", 9, 64, 4], ["planks", 10, 64, 4], ["log", 8, 65, 4], ["log", 10, 65, 4], ["wool", 8, 66, 4, 4], ["wool", 9, 66, 4, 4], ["wool", 10, 66, 4, 4]]}
 
-Oyuncular "arada bir donuyor" diyor. Toplamda dördüncü sıradaki script suçlu: `tezgah`, 15 saniyede bir çalışıyor ve bir seferi yaklaşık **100 ms** sürüyor. Bir tickin hakkı 50 ms.
+Oyuncular "arada bir donuyor" diyor. Suçlu, toplam süreye göre dikkat çekmeyen bir script: `tezgah`. 15 saniyede bir çalışıyor ve bir seferi yaklaşık **100 ms** sürüyor. Bir tickin hakkı 50 ms.
 
 Bunu yakalamak için başında durman gerekmez. **Yavaş çağrı uyarısı (ms)** ayarı (`profiler.slow_call_ms`, ilk değeri 50) bu kadar süren her işi Loglar bölümüne yazar.
 
@@ -274,7 +274,7 @@ Tuzak: "Daha seyrek çalışsın" bu işi çözmez. Dakikada bir donmak da donma
 ```
 
 ```gorev
-Bir seferi 50 ms altına insin. Sayı doğru kalsın ve yine 15 saniyede bir yenilensin.
+`tezgah` scriptinin bir seferi 50 ms altına insin. Yünler yalnız y = 64, 65 ve 66 yüksekliğinde. Sayı doğru kalsın ve yine 15 saniyede bir yenilensin. Sonra yeniden ölç.
 ```
 
 ```adimlar
@@ -299,10 +299,13 @@ Döngü 60'tan başlayıp 73'e kadar gidiyor. Yün 64'ten 66'ya kadar var: üç 
 dene("Bir seferi 50 ms altında", function (d) { d.profil(1); var t = d.profil(31).filter(function (r) { return r.tur === "script" && /^tezgah:/.test(r.id) && r.id !== "tezgah:(load)"; }), n = t.reduce(function (e, r) { return Math.max(e, r.enUzun); }, 0); d.olsun(t.length, "31 saniyede tezgah scripti hiç çalışmadı. 15 saniyede bir çalışmalı."); d.olsun(n < 50, "tezgah scriptinin en uzun çağrısı " + Math.round(n) + " ms sürdü. Bir seferde baktığın blok sayısını azalt."); });
 dene("Sayı doğru", function (d) { d.bekle(640); d.olsun(d.durum("tezgah") === 11, "Pazarda 11 yün var, sunucunun defterinde tezgah = " + d.durum("tezgah") + ". Alanın köşelerini ve 64, 65, 66 yüksekliklerini atlamadığından emin ol."); }, { bloklar: [["wool", -20, 64, -12], ["wool", 19, 66, 27], ["wool", -20, 66, 27], ["wool", 19, 64, -12], ["wool", 5, 65, 5], ["wool", 6, 65, 5], ["wool", 7, 65, 5], ["wool", -9, 66, 9], ["wool", -8, 66, 9], ["wool", -7, 66, 9], ["wool", 3, 64, 20], ["planks", 3, 65, 20]] });
 dene("15 saniyede bir yenileniyor", function (d) { d.bekle(640); delete d.ortam.bloklar["5,65,5"]; d.bekle(640); d.olsun(d.durum("tezgah") === 1, "Bir yün kaldırıldı ama 30 saniye sonra defterde " + d.durum("tezgah") + " yazıyor, 1 olmalı. Script 15 saniyede bir yeniden saymalı."); }, { bloklar: [["wool", 5, 65, 5], ["wool", 6, 65, 5]] });
+dene("Sıklık aynı kaldı", function (d) { d.profil(1); var n = d.profil(31).filter(function (r) { return r.tur === "script" && /^tezgah:/.test(r.id) && r.id !== "tezgah:(load)"; }).reduce(function (e, r) { return e + r.cagri; }, 0); d.olsun(n >= 2, "31 saniyede tezgah " + n + " kez çalıştı, en az 2 olmalıydı. Sıklık 300 kalsın; seyrek donmak da donmaktır."); });
+dene("Yeniden ölçtün", function (d) { var y = d.k.yapilan || [], k = y.lastIndexOf("kaydet"), s = y.slice(k + 1); d.olsun(s.some(function (x) { return /^profil:top:\d+:([3-9]\d|\d{3,})/.test(x); }) && (k < 0 || s.some(function (x) { return /^komut:\/?mp profile start/.test(x); })), "Düzeltmeyi ölçümle göster: start 60, bir dakika ilerlet, top 5 script."); });
 ```
 
 ```baska
 k.scripts["tezgah"] = "var X = -20,\n    Z = -12,\n    BOY = 40,\n    DILIM = 10;\n\nfunction main(c)\n{\n    say(c, 0, 0);\n}\n\nfunction say(c, ilk, n)\n{\n    var d = c.getWorld(),\n        x,\n        y,\n        z;\n\n    for (x = X + ilk; x < X + ilk + DILIM; x++)\n    {\n        for (z = Z; z < Z + BOY; z++)\n        {\n            for (y = 64; y < 67; y++)\n            {\n                if (d.getBlock(x, y, z).getBlockId() === \"minecraft:wool\") n++;\n            }\n        }\n    }\n\n    if (ilk + DILIM >= BOY)\n    {\n        c.getServer().getStates().setNumber(\"tezgah\", n);\n        return;\n    }\n\n    c.scheduleScript(1, function (olay)\n    {\n        say(olay, ilk + DILIM, n);\n    });\n}\n";
+yap("profil:top:1:60");
 ```
 
 ```yanlis
@@ -333,7 +336,7 @@ Tuzak: üç düzeltmeyi birden yapıp bir kez ölçme. Birini yap, ölç, sonra 
 ```
 
 ```gorev
-Üç işi de hızlandır, hiçbirini bozma: inek yazısı ekranda kesilmesin, `acik_saniye` her saniye artsın, `ekin` bütün tarlayı saysın.
+Üç işi de hızlandır, hiçbirini bozma: `agil` 12 kişiyle 10 saniyede 120 ms altına insin ama inek yazısı ekranda kesilmesin, `saat` bir kez yüklensin, `acik_saniye` her saniye artsın, `ekin` bir seferde 50 ms altında kalsın ve bütün tarlayı saysın.
 ```
 
 ```adimlar
@@ -362,7 +365,7 @@ Alan daralmıyor, çünkü tarla gerçekten o kadar yüksek. İşi ticklere yay:
 dene("Sık olan ucuzladı", function (d) { d.kalabalik(11); var t = d.sure(d.profil(10), /^script agil:/); d.olsun(t < 120, "agil scripti 12 oyuncuyla 10 saniyede " + Math.round(t) + " ms sürdü; 120 ms altına inmeli. Bu yazı ekranda 3 saniye durur, her tick yollamak gerekmez."); d.temizle(); d.bekle(200); d.olsun(d.aksiyon().length >= 4, "10 saniyede inek yazısı " + d.aksiyon().length + " kez geldi. 3 saniyede kaybolur; ekranda kesilmesin diye en az 4 kez gelmeli."); });
 dene("Yüklenen artık bir kez yükleniyor", function (d) { d.profil(3); var l = d.profil(10).filter(function (r) { return r.id === "saat:(load)"; })[0]; d.olsun(!l, "saat scripti 10 saniyede " + (l || {}).cagri + " kez baştan yüklendi. Script ayarlarına bak."); });
 dene("Saniye sayacı doğru", function (d) { d.bekle(400); var n = d.puan("acik_saniye", true); d.olsun(n >= 19 && n <= 21, "20 saniyede acik_saniye " + n + " oldu, 20 olmalı."); });
-dene("Ağır olan donduramıyor", function (d) { d.profil(1); var n = d.profil(31).filter(function (r) { return r.tur === "script" && /^ekin:/.test(r.id) && r.id !== "ekin:(load)"; }).reduce(function (e, r) { return Math.max(e, r.enUzun); }, 0); d.olsun(n > 0 && n < 50, n ? "ekin scriptinin en uzun çağrısı " + Math.round(n) + " ms. Bir tickte 50 ms altında kalmalı." : "ekin scripti 31 saniyede hiç çalışmadı."); d.olsun(d.durum("ekin") === 7, "Tarlanın 40 x 40 x 14 kutuluk alanında 7 ekin var, defterde ekin = " + d.durum("ekin") + ". Alanın her köşesi sayılmalı."); }, { bloklar: [["wheat", -20, 60, -12, 7], ["wheat", 19, 73, 27, 7], ["wheat", -20, 73, 27, 7], ["wheat", 19, 60, -12, 7], ["wheat", 0, 64, 6, 7], ["wheat", 11, 66, 6, 7], ["wheat", -3, 64, 6, 7]] });
+dene("Ağır olan donduramıyor", function (d) { d.profil(1); var n = d.profil(31).filter(function (r) { return r.tur === "script" && /^ekin:/.test(r.id) && r.id !== "ekin:(load)"; }).reduce(function (e, r) { return Math.max(e, r.enUzun); }, 0); var h = d.olay("scripthatasi")[0]; d.olsun(!h, "ekin scripti hata verdi: " + (h || { hata: {} }).hata.mesaj); d.olsun(n > 0 && n < 50, n ? "ekin scriptinin en uzun çağrısı " + Math.round(n) + " ms. Bir tickte 50 ms altında kalmalı." : "ekin scripti 31 saniyede hiç çalışmadı."); d.olsun(d.durum("ekin") === 7, "Tarlanın 40 x 40 x 14 kutuluk alanında 7 ekin var, defterde ekin = " + d.durum("ekin") + ". Alanın her köşesi sayılmalı."); }, { bloklar: [["wheat", -20, 60, -12, 7], ["wheat", 19, 73, 27, 7], ["wheat", -20, 73, 27, 7], ["wheat", 19, 60, -12, 7], ["wheat", 0, 64, 6, 7], ["wheat", 11, 66, 6, 7], ["wheat", -3, 64, 6, 7]] });
 ```
 
 ```baska
