@@ -14,7 +14,12 @@ def fs(self,h,position_emb,position_id,kv_cache):
 A.forward_step=lambda self,hidden_states,position_emb,position_id,kv_cache: fs(self,hidden_states,position_emb,position_id,kv_cache)
 from voxcpm import VoxCPM
 SURUM='7936080b41163874f38610f46f438e2c0757f9fd' # bütün derslerde aynı ses için sabit
+def bf16():
+    try: return 'bf16' in open('/proc/cpuinfo').read()
+    except OSError: return True
 def yukle(th=4):
     torch.set_num_threads(th)
+    if not bf16():   # bfloat16 bilmeyen işlemcide float32 iki kat hızlı (GitHub makinelerinin bir kısmı böyle)
+        import voxcpm.model.voxcpm2 as V; V.pick_runtime_dtype=lambda cihaz,d:'float32'
     from huggingface_hub import snapshot_download
     return VoxCPM.from_pretrained(snapshot_download("openbmb/VoxCPM2",revision=SURUM),load_denoiser=False,optimize=False)
