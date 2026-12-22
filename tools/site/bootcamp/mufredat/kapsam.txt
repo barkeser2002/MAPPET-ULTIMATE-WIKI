@@ -1,0 +1,131 @@
+# Mappet'in kapsamı: hangi bölüm hangi parçada. Biçim: tür | ad | slug, slug
+panel | Sunucu ayarları (genel tetikleyiciler, durumlar, tuşlar) | esyaya-ve-olaya-baglama, dunya-durumlari, tus-atama
+panel | Scriptler | panel-turu, loglar-ve-repl, moduller-require
+panel | Loglar ve REPL | loglar-ve-repl
+panel | Bölgeler | bolge-kur
+panel | NPC'ler | ilk-npc, npc-davranisi, npc-script
+panel | Diyaloglar | diyalog-kur
+panel | Görevler | gorev-paneli
+panel | Görev zincirleri | gorev-zinciri
+panel | Fraksiyonlar | fraksiyonlar
+panel | Üretim masaları | uretim-masasi
+panel | Olaylar | olay-dugumleri
+panel | Fonksiyonlar | fonksiyon-paneli
+panel | Koşullu modeller | dunya-durumlari
+panel | HUD sahneleri | doku-ve-hud, hud-verisi
+panel | Sesler | kendi-sesin
+panel | Dokular | doku-ve-hud
+panel | Modeller | morph-giydir
+panel | Arayüzler (görsel editör) | yerlesim
+panel | Boyutlar | boyutlar
+panel | Güvenlik | guvenlik-paneli
+blok | Tetikleyici bloğu | tetikleyici-blogu
+blok | Bölge bloğu | bolge-kur
+blok | Yayıcı | dunya-durumlari
+blok | Koşullu model bloğu | dunya-durumlari
+blok | Özel işlevsellik bloğu | dunya-durumlari
+blok | Özel blok | dunya-durumlari
+eşya | NPC aracı | ilk-npc
+eşya | Scriptli eşya | esyaya-ve-olaya-baglama, kutuyu-oyuna-koy
+sistem | Koşullar (Checker) ve ifadeler | kosul-kur
+sistem | Durumlar (state) ve süreli durumlar | hatirlama, dunya-durumlari, sureli-durumlar
+sistem | Script deposu | script-deposu
+sistem | Zamanlama (scheduleScript) | bekletme, kendini-kuran-dongu, ust-uste-binme
+sistem | Mappet arayüzü | ilk-panel, yerlesim, bilesenler, panelden-veri, form-denetimi, canli-panel, grafik-ciz, market-paneli
+sistem | Athena UI | athena-kavramlar, athena-menu, athena-tuval
+sistem | Kısayol tuşları ve tuş bypass | tus-atama
+sistem | Komutlar (/mp) | komutla-calistir, loglar-ve-repl, profil-cikar, yedek-ve-geri-al, icerik-paketi
+sistem | Profil çıkarma | profil-cikar
+sistem | HTTP istekleri | http-ile-baglan
+sistem | İçerik paketleri | icerik-paketi
+sistem | Yedekler | yedek-ve-geri-al
+sistem | Sunucu kurulumu ve lisans | kurulum, sunucuya-kur
+sınıf | IScriptEvent | satir-satir-oku, esyaya-ve-olaya-baglama, bekletme
+sınıf | IScriptFactory | nokta-ve-api, ozel-esya, morph-giydir
+sınıf | IScriptServer | yakindakileri-bul, tus-atama
+sınıf | IScriptWorld | blok-oku-ve-yaz, parcacikla-ciz, toplu-blok
+sınıf | IScriptEntity | nokta-ve-api, bakilan-yon, itme-ve-cekme
+sınıf | IScriptPlayer | satir-satir-oku, al-ve-ver, hud-verisi
+sınıf | IScriptNpc | npc-script
+sınıf | IScriptEntityItem | ozel-esya
+sınıf | IMappetStates | hatirlama, sureli-durumlar
+sınıf | IMappetQuests | gorev-paneli, gorev-zinciri
+sınıf | IMappetSchematic | toplu-blok
+sınıf | IMappetLogger | tahmin-ve-gunluk, loglar-ve-repl
+sınıf | IScriptStorage | script-deposu
+sınıf | IScriptHttpResponse | http-ile-baglan
+sınıf | IScriptRayTrace | isin-izle
+sınıf | IScriptBlockState | blok-oku-ve-yaz
+sınıf | IScriptTileEntity | sandiga-dokun
+sınıf | IScriptItem | envanteri-oku
+sınıf | IScriptItemStack | ozel-esya, envanteri-oku
+sınıf | IScriptInventory | envanteri-oku, sandiga-dokun
+sınıf | IScriptTextureInfo | doku-ve-hud
+sınıf | INBT | ozel-esya, morph-uret
+sınıf | INBTCompound | ozel-esya, morph-uret
+sınıf | INBTList | ozel-esya
+sınıf | ScriptVector | bakilan-yon, yakindakileri-bul
+sınıf | ScriptBox | yakindakileri-bul
+sınıf | IMappetUIBuilder | ilk-panel, yerlesim
+sınıf | IMappetUIContext | panelden-veri, canli-panel
+sınıf | Graphic | grafik-ciz
+sınıf | UIComponent | yerlesim, canli-panel
+sınıf | UIParentComponent | yerlesim
+sınıf | UILayoutComponent | yerlesim
+sınıf | UILabelBaseComponent | ilk-panel
+sınıf | UILabelComponent | ilk-panel
+sınıf | UIButtonComponent | ilk-panel
+sınıf | UIIconButtonComponent | bilesenler
+sınıf | UITextComponent | bilesenler
+sınıf | UITextboxComponent | bilesenler, form-denetimi
+sınıf | UITextareaComponent | bilesenler
+sınıf | UIToggleComponent | bilesenler
+sınıf | UITrackpadComponent | bilesenler
+sınıf | UIStringListComponent | bilesenler
+sınıf | UIStackComponent | bilesenler, market-paneli
+sınıf | UIMorphComponent | bilesenler
+sınıf | UIProgressComponent | bilesenler, canli-panel
+sınıf | UISoundComponent | bilesenler
+sınıf | UIGraphicsComponent | grafik-ciz
+sınıf | UIClickComponent | grafik-ciz
+sınıf | IAthenaUIBuilder | athena-kavramlar, athena-menu
+sınıf | IAthenaUIElement | athena-menu
+sınıf | IAthenaUIContext | athena-menu, athena-tuval
+wiki | Rehber: temeller | satir-satir-oku, yakala-ve-surdur, yetki
+wiki | Rehber: zamanlama | bekletme, kendini-kuran-dongu, ust-uste-binme
+wiki | Rehber: veri saklama | hatirlama, json-ile-sakla, script-deposu
+wiki | Rehber: sohbet ve komut | komutu-parcala, komut-enjeksiyonu
+wiki | Rehber: envanter | envanteri-oku, al-ve-ver, sandiga-dokun
+wiki | Rehber: eşya tetikleyici | esyaya-ve-olaya-baglama, tetikleyici-blogu
+wiki | Rehber: bloklar | blok-oku-ve-yaz, gizli-kapi, toplu-blok
+wiki | Rehber: hareket | itme-ve-cekme, isin-izle
+wiki | Rehber: hedefleme | bakilan-yon, yakindakileri-bul, isin-izle
+wiki | Rehber: hasar | hasar-sistemi, isabet
+wiki | Rehber: efektler | parcacikla-ciz, ses-ve-an
+wiki | Rehber: npc | ilk-npc, npc-davranisi, npc-script
+wiki | Rehber: morph | morph-giydir, morph-uret, poz-ve-animasyon, hologram-ve-kamera
+wiki | Rehber: arayüz ve grafik | ilk-panel, yerlesim, canli-panel, grafik-ciz
+wiki | Rehber: Athena arayüz | athena-kavramlar, athena-menu, athena-tuval
+wiki | Rehber: oyunlar | sans-kutusu, athena-tuval, arena-tasarimi
+wiki | Rehber: sistemler | market-paneli, gecis-tablosu, yetenek-cercevesi
+wiki | Rehber: java | java-ve-minecraft
+wiki | Teknikler ve kalıplar | poz-ve-animasyon, yetenek-animasyonu, zaman-asimi, tus-atama, guvenli-sarmalayici
+wiki | Güvenlik: çalışmayacak sınıflar | guvenlik-paneli, java-ve-minecraft
+wiki | Nashorn başvurusu | hatayi-oku, moduller-require, java-ve-minecraft
+wiki | Yeni sürüm başvurusu | loglar-ve-repl, sureli-durumlar, script-deposu, http-ile-baglan, icerik-paketi, guvenlik-paneli
+wiki | Örnek scriptler ve gerçek scriptler | gorev-tasarimi, yetenek-cercevesi, arena-tasarimi
+olay | player_login, player_logout, player_death, player_respawn | esyaya-ve-olaya-baglama, oyuncu-basina-durum, katki-ve-odul
+olay | player_chat, player_command | komutu-parcala, komut-enjeksiyonu
+olay | entity_damaged, entity_attacked, entity_death, living_knockback, projectile_impact | hasar-sistemi, gorev-ilerlemesi, isabet
+olay | block_break, block_place, block_interact, block_click | sandiga-dokun, blok-oku-ve-yaz
+olay | player_lmb, player_rmb, player_entity_interact | tus-atama, npc-script
+olay | player_item_pickup, player_item_toss, player_open_container, player_close_container | sandiga-dokun, envanteri-oku
+olay | state_changed | dunya-durumlari
+olay | server_load, server_tick | kendini-kuran-dongu, tick-butcesi
+olay | player_dimension_change, player_journal, living_equipment_change, player_entity_leash | boyutlar, gorev-paneli
+disarida | Mappet'in kendi Java kodunu değiştirmek, yeni tetikleyici ya da düğüm türü eklemek | Bu script yazmak değil mod geliştirmektir; Java ve Forge bilgisi ister. İstersen ayrı bir kurs olur.
+disarida | Blockbuster ve Aperture'da model, sahne ve kamera hazırlamak | Başka modların kendi editörleri. Kurs hazırlanmış morph'u ve sahneyi scriptten kullanmayı öğretir, hazırlamayı öğretmez.
+disarida | Minecraft ve Forge sınıflarının tamamı | Sınırsızdır ve sürüme bağlıdır. java-ve-minecraft parçası ne zaman ve nasıl kullanılacağını, adın nasıl aranacağını öğretir.
+disarida | Güvenliği aşan ya da kapatılmış Java sınıfları | Yeni sürümde çalışmaz. guvenlik-paneli parçası hangilerinin kapalı olduğunu ve yerine ne kullanılacağını gösterir.
+disarida | Lisans anahtarının nasıl üretildiği | Oyuncunun ve script yazanın işi değildir. Anahtarın nereye yazılacağı sunucuya-kur parçasında vardır.
+disarida | API'deki her yöntemin tek tek anlatılması | 750 yöntemin çoğu birbirine benzer. Her sınıf en az bir parçada kullanılır; kalanını API sayfasından bulup kullanmak ayrıca öğretilir (nokta-ve-api).

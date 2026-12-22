@@ -7,7 +7,10 @@ python tools/site/bootcamp.py --json     dersleri JSON olarak yazar, biçim hata
 python tools/site/bootcamp.py --dizin    wiki'deki ders listesini (bootcamp/index-N.md) yeniler
 node tools/site/bootcamp/sina.js [slug]  her görevi çalıştırır (--ayrinti: kalanların mesajları)
 python tools/site/uret.py --sun          siteyi üretip yerelde açar
+python tools/site/mufredat.py cikti.md   müfredatı tek dosyada toplar, kapsamını denetler
 ```
+
+Hangi parçanın ne öğrettiği `mufredat/` içindedir (kolay, orta, zor-1, zor-2); `kapsam.txt` Mappet'in her panelini ve API sınıfını bir parçaya bağlar. Yeni ders yazmadan önce oradaki parçaya bak; ders yayına girince satırından `| Başlık | yeni` kısmını sil.
 
 ## Ders dosyası
 

@@ -1,0 +1,385 @@
+# Temiz kod
+Ortam: tarayıcı.
+
+@ ad-ve-tek-is
+h: Çalışan ama okunmayan kodu davranışını bozmadan okunur hale getirmek.
+k: soruya ad verme (uygunMu); neden yorumu; tek iş ilkesi; üçüncü tekrarda fonksiyon; küçük adımda değiştirip deneme
+s: Aynı düğme önce ve sonra aynı işi yapar; yanda 40 satırlık yığın dört adlı parçaya iner.
+a: Uzun if'e ad verilir; tekrar eden üç mesaj fonksiyona alınır; yorum "ne"den "neden"e çevrilir; her adımdan sonra Çalıştır'a basılır
+y: Hem düzenleyip hem yeni özellik eklemek: bozulursa hangisi bozdu bilinmez.
+g: VIP satın alma scriptini parçalara böl.
+z: Fonksiyonların hiçbiri 12 satırı geçmesin.
+q: İyi bir yorum neyi anlatır? = Kodun ne yaptığını değil, neden öyle yaptığını.
+
+@ isi-arguman-ver
+h: Fonksiyonu bilgi gibi başka fonksiyona vermek, genel araçlar yazmak.
+k: fonksiyonun adı ile çağrısı; geri çağırma; herkeseYap; tekrarla(kac, ara, is); argüman sırası
+s: Tek satırla herkese elma, tek satırla üç turlu duyuru.
+a: Aynı döngü iki yerde görülür; değişen kısım is adıyla dışarı alınır; parantez farkı gösterilir; zamanlı tekrar aracı kurulur
+y: herkeseYap(elmaVer()) yazmak: fonksiyonu değil sonucunu verirsin.
+g: İki genel aracı yaz ve üç işte kullan.
+z: Bir hedefte hata olsa da ötekilere devam eden sürüm.
+q: Parantezsiz ad ne taşır? = Fonksiyonun kendisini.
+
+@ kapanis
+h: Doğduğu yeri hatırlayan fonksiyon yazmak, döngüdeki var tuzağını tanımak.
+k: kapanış; kendi sayacı; döngüde var; ara fonksiyonla çözme; seyreltme (en çok saniyede bir)
+s: Üç saat üç ayrı sayı sayar; hızlı basılan asa saniyede bir kez vurur.
+a: sayacYap iki kez çağrılır, sayılar karışmaz; döngüde üç gecikme kurulur, hepsi son sayıyı yazar; iş fonksiyona alınınca düzelir
+y: Döngü içinde zamanlanan işte i'yi doğrudan kullanmak.
+g: Sayaç yapan ve işi seyrelten iki fonksiyon.
+z: Her oyuncuya ayrı seyreltme.
+q: Kapanıştaki değer sunucu kapanınca kalır mı? = Hayır, kalıcı olan yalnız defterdir.
+
+@ modul-kalibi
+h: Birbirine ait fonksiyonları tek nesnede toplamak, iç işleri kapatmak.
+k: nesne içinde fonksiyon; dışarı açılan ad ile iç yardımcı; kuralı kapıya koyma; tek yerden günlük
+s: Cüzdan modülü: eksi harcama reddedilir, her harcama günlüğe düşer.
+a: Dağınık getNumber'lar Cuzdan'a toplanır; harca yetmeyince false döner; iç yazma fonksiyonu gizlenir; günlük tek satırla eklenir
+y: Modülü yazıp yine defteri doğrudan değiştirmek: kural delinir.
+g: Cüzdan modülünü tamamla.
+z: Aynı kalıpla Enerji modülü yaz.
+q: Kuralı neden modülün içine koyuyoruz? = Çağıran herkes unutsa bile işlesin diye.
+
+@ moduller-require | Dosyalara böl: require ve kütüphaneler | yeni
+h: Ortak kodu ayrı scripte alıp birçok scriptten kullanmak.
+k: require ve module.exports; ad kuralı (lib/cuzdan); Benzersiz ayarı; önbellek ve yeniden yükleme; scriptin kütüphaneler listesi ile farkı; döngüsel bağ; klasör düzeni; .js ES5
+s: Market, görev ve günlük ödül scripti aynı cüzdanı kullanır; tek dosyada yapılan düzeltme üçüne de geçer.
+a: Cüzdan lib/cuzdan.js'e taşınır; exports yazılır; üç scriptin başına require konur; kütüphane düzeltilir, /mp script reload ile yenilenir
+y: Modül içinde oyuncuya özel bilgi tutmak: modül herkes için tektir.
+g: Üç scriptin ortak kodunu modüle çıkar.
+z: Ayar dosyasını da ayrı modül yap.
+q: require ile kütüphaneler listesi arasındaki fark? = Biri istediğin adla değer verir, öteki kodu aynı scriptin içine ekler.
+```
+// lib/cuzdan.js
+function bakiye(p) { return p.getStates().getNumber("altin"); }
+
+function harca(p, n)
+{
+    if (!(n > 0) || bakiye(p) < n) return false;
+    p.getStates().add("altin", -n);
+    return true;
+}
+
+module.exports = { bakiye: bakiye, harca: harca };
+
+// market.js
+var Cuzdan = require("lib/cuzdan");
+
+function main(c)
+{
+    var p = c.getSubject();
+    p.send(Cuzdan.harca(p, 30) ? "§aAldın" : "§cAltının yetmiyor");
+}
+```
+
+# Hata yönetimi
+Ortam: tarayıcı.
+
+@ yakala-ve-surdur
+h: Bir parça bozulunca gerisini çalıştırmak, hatayı saklamadan.
+k: try ve catch; boş catch tehlikesi; hata günlüğü; finally; neyi yakalamalı neyi yakalamamalı
+s: Beş efektten biri bozuk; dördü oynar, bozuk olanın adı günlükte yazar.
+a: Hata bütün scripti durdurur; döngünün içine try konur; mesaj günlüğe yazılır; kilit açma işi finally'ye alınır
+y: catch içini boş bırakmak: hata kaybolur, sorun kalır.
+g: Bozuk efekti atlayan döngüyü yaz.
+z: Aynı efekt üç kez bozulursa listeden çıkar.
+q: finally ne zaman çalışır? = Hata olsa da olmasa da.
+
+@ sozlesme
+h: Yanlış bilgiyi kapıda durdurmak, anlaşılır hata fırlatmak.
+k: fonksiyonun beklediği; throw new Error; iyi hata mesajı; programcı hatası ile oyuncu hatası; sınırda karşılama
+s: Yanlış çağrı "bagisYap: miktar pozitif sayı olmalı, gelen: NaN" der; oyuncu ise yalnız kullanım satırını görür.
+a: Sessizce bozulan kod izlenir; baştaki denetim yazılır; mesaj gelen değeri de söyler; komut kapısında yakalanıp oyuncuya çevrilir
+y: Oyuncunun yazım hatasına throw kullanmak.
+g: Bağış fonksiyonunu sözleşmeli yaz.
+z: Üç denetimi tek yardımcıda topla.
+q: Hata mesajında neden gelen değer yazılır? = Sorunun nereden geldiği hemen görülsün diye.
+
+@ guvenli-sarmalayici
+h: Hata yakalamayı bir kez yazıp her işe geçirmek.
+k: işi argüman alma; ad ve bağlam; oyuncu yoksa da çalışma; zamanlanan işi sarma
+s: Üç ayrı düğme bozulur, üçünde de aynı düzgün mesaj ve aynı biçimli günlük çıkar.
+a: guvenli(ad, c, is) yazılır; main içi ona verilir; oyuncusuz çağrıda c.send yerine günlük kullanılır; scheduleScript içi ayrıca sarılır
+y: Zamanlanan fonksiyonu sarmayı unutmak: dıştaki try orayı kapsamaz.
+g: Sarmalayıcıyı yaz ve iki işte kullan.
+z: Hataları sayıp beşincide yöneticiye haber ver.
+q: Dıştaki try üç saniye sonraki işi neden yakalamaz? = O iş çalışırken try çoktan bitmiştir.
+
+@ yarim-kalan-is
+h: Ortasında bozulsa da kimseyi zarara sokmayan işlem yazmak.
+k: ya hepsi ya hiçbiri; önce bütün denetimler; geri alma; sıranın önemi; sunucu ortada kapanırsa
+s: Bozuk ürün istenir, altın eksilir ve aynı anda geri gelir; oyuncuya nedeni yazılır.
+a: Para alınıp eşya verilirken hata çıkarılır; denetim öne alınır; catch içinde iade edilir; sıralama iki ihtimalle tartışılır
+y: Denetimi işin ortasına koymak.
+g: Güvenli satın almayı tamamla.
+z: İki oyunculu takas: ikisi de onaylayınca tek seferde olsun.
+q: Sunucu tam ortada kapanırsa hangi sıra daha iyi? = Önce kayıt, sonra verme: çift ödül çıkmaz.
+
+# Hata ayıklama yöntemi
+Ortam: tarayıcı; son parça panelde.
+
+@ hatayi-tekrar-uret
+h: "Bazen bozuluyor"u her seferinde bozulan denemeye çevirmek.
+k: doğru soruları sorma; şartları tek tek değiştirme; en küçük deneme; düzeltmeyi aynı denemeyle doğrulama
+s: On denemede bir çıkan hata, eldeki çubuk değişince her basışta çıkar hale gelir.
+a: Oyuncudan üç bilgi alınır; şartlar tabloya yazılır; tek tek değiştirilir; suçlu şart bulunur; düzeltilip aynı deneme yapılır
+y: Hatayı görmeden "düzelttim" demek.
+g: Şikâyeti tekrar üretilen denemeye çevir ve düzelt.
+z: Denemeyi scriptin içine küçük bir test fonksiyonu olarak ekle.
+q: İlk soru nedir? = En son ne yaptın ve elinde ne vardı.
+
+@ tahmin-ve-gunluk
+h: Düşünmek yerine ölçmek; günlüğü tek düğmeyle açıp kapatmak.
+k: getLogger ve düzeyler; değeri türüyle yazma; tahmini doğrulama; HATA_AYIKLA anahtarı; işi bitince temizleme
+s: 10 + 5 = 105 çıkar; tek günlük satırı "10 (string)" diyerek suçluyu gösterir.
+a: Tahmin yazılır; günlük satırı konur; türü görülür; düzeltilir; anahtarla susturulur
+y: Beş yere birden günlük koyup hangisi hangisi bilmemek. Her satırın adı olsun.
+g: Tahminini tek satırla doğrula.
+z: Günlüğü yalnız seçtiğin oyuncu için aç.
+q: Neden türü de yazıyoruz? = "10" ile 10 ekranda aynı görünür.
+
+@ ikiye-bol
+h: Büyük listede ya da uzun kodda suçluyu birkaç denemede bulmak.
+k: yarıya bölme; deneme sayısı; elle bölme; koda yaptırma; iki suçlu varsa
+s: 40 eşyalık listede bozuk ad altı denemede bulunur.
+a: Liste ortadan bölünür; bozuk yarı seçilir; yine bölünür; aynı iş fonksiyona yazılır, ölçüm sayısı ekranda sayar
+y: Her seferinde bir satır kapatmak: 40 satırda 40 deneme.
+g: Bozuk eşyayı koda buldur.
+z: İki bozuk eşyayı da bulsun.
+q: 1000 satırda kaç deneme yeter? = Yaklaşık 10.
+
+@ sinir-durumlari
+h: Yayından önce kenar durumları denemek.
+k: boş; bir tane; son eleman; sıfır ve eksi; ortadan kaybolan varlık; beş soruluk liste
+s: Aynı script boş sunucuda, tek kişiyle ve ölen zombiyle denenir; üçünde de düzgün cevap verir.
+a: Ortalama sıfıra bölünür, NaN çıkar; denetim konur; son ödülün hiç çıkmadığı görülür; ölen zombiye can verilir, denetim eklenir
+y: Yalnız her şey yolundayken denemek.
+g: Üç tuzağı kapat.
+z: Bu beş soruyu kendi şans kutuna sor.
+q: Varlık hâlâ var mı, nasıl sorulur? = entityExists ve can denetimiyle.
+
+@ loglar-ve-repl | Loglar, REPL ve editörün araçları | yeni
+h: Panelin hata ayıklama araçlarını kullanmak.
+k: Loglar paneli, düzey süzgeci ve arama; /mp script errors; REPL'de tek satır deneme; print ve son değer; belgeler penceresi; bul ve değiştir, satıra git; otomatik tamamlama; mappet.d.ts ile dışarıdaki editör
+s: Hata Loglar'da süzülür, satır numarasına tıklar gibi gidilir, REPL'de tek satırla nedeni kanıtlanır.
+a: Loglar açılır, yalnız hatalar bırakılır; script adı aranır; REPL'e geçilir, oyuncunun state'i yazdırılır; düzeltme denenir; editörde bütün yerlerde değiştirilir
+y: REPL'de denemeyi canlı sunucuda yapmak: REPL gerçek dünyayı değiştirir.
+g: Verilen günlükten hangi scriptin, hangi satırda, neden bozulduğunu bul.
+z: VS Code'da mappet.d.ts ile tamamlama aç.
+q: REPL'de print yoksa ne yazılır? = Son satırın değeri.
+```
+// REPL'de denenecek satırlar
+c.getServer().getAllPlayers().size()
+c.getServer().getStates().getNumber("kapi_acik")
+mappet.dump(c.getSubject())
+```
+
+# Kalıcı veri
+Ortam: tarayıcı.
+
+@ json-ile-sakla
+h: Koca bir nesneyi tek defter sayfasında tutmak.
+k: JSON.stringify ve parse; neler kaybolur; oku, değiştir, yaz; nesneyi büyütmeden tasarlama
+s: "!ev kamp" ev kaydeder, "!ev git kamp" oraya götürür; istediğin kadar ev eklenir.
+a: Nesne yazıya çevrilir, defterde görünür; geri okunur; yeni ev eklenip yeniden yazılır; fonksiyon ve tarih alanının kaybolduğu gösterilir
+y: Okuyup değiştirip yazmayı unutmak.
+g: Çok evli kayıt sistemini yaz.
+z: En çok üç ev, dolunca en eskisi silinsin.
+q: JSON'a ne konmaz? = Fonksiyon, oyuncu, eşya nesnesi.
+
+@ eksik-alan
+h: Yeni alan eklendiğinde eski oyuncuların kaydını bozmamak.
+k: varsayılan kayıt; eksikleri tamamlama; || tuzağı (0 ve boş yazı); her oyuncuya ayrı kopya
+s: Geçen aydan kalan kayıt açılır, yeni "rozet" alanı 0 olarak gelir, eski puan durur.
+a: Eski kayıt okunur, undefined çıkar; varsayılanla birleştirilir; || ile 0'ın ezildiği görülür; ortak kutu tuzağı iki oyuncuyla gösterilir
+y: Varsayılan nesneyi kopyalamadan vermek: iki oyuncu aynı kaydı değiştirir.
+g: Eksik alan tamamlayan okuma fonksiyonu.
+z: İç içe nesnede de çalışsın.
+q: Puanı 0 olan oyuncuda || 100 ne yapar? = 0'ı yok sayıp 100 verir.
+
+@ veri-surumu
+h: Kökten değişen biçimi eski kayıtlarla birlikte yaşatmak.
+k: surum alanı; tek adımlık taşıma; zincir; taşımayı okurken yapma; sürümsüz kayıt
+s: Birinci sürümden kalan kayıt okunur, iki adımda üçüncü sürüme taşınır, altını ve evi yerindedir.
+a: Biçim farkı gösterilir; 1'den 2'ye taşıma yazılır; 2'den 3'e eklenir; döngüyle sırayla çalıştırılır
+y: Bütün taşımaları tek if içinde yazmak.
+g: Üç sürümlü zinciri kur.
+z: Taşımadan önce yedeğini al.
+q: Neden doğrudan 1'den 3'e yazmıyoruz? = Her yeni sürümde bütün eskiler için yeni yol yazmak gerekir.
+
+@ bozuk-kayit
+h: Okunamayan kaydı silmeden kenara koymak, son sağlam kopyaya dönmek.
+k: parse hatası; kenara koyma; okunuyor ama saçma; son sağlam kopya; yöneticiye haber
+s: Bozuk kayıtla giren oyuncu sıfırdan başlamaz, dünkü kaydıyla devam eder; bozuk olan ayrı sayfada durur.
+a: Kayıt bozulur, script durur; try ile yakalanır; bozuk yazı ayrı sayfaya konur; her yazmadan önce öncekini saklama eklenir
+y: catch içinde sıfırlayıp hemen kaydetmek: kurtarılabilir kayıt silinir.
+g: Yedeğe dönen okuma fonksiyonunu yaz.
+z: Son üç sağlam kopyayı döndürerek tut.
+q: Bozuk kaydı neden silmiyoruz? = İçinden elle kurtarılacak bilgi olabilir.
+
+@ script-deposu | Script deposu: defterden ayrı kayıt | yeni
+h: Scriptin kendi kalıcı kaydını tutmak, hangi kaydın nereye yazılacağını seçmek.
+k: c.getStorage(); set, get, getNumber, has; yalnız kayıtlı scriptte çalışması; dosyanın yeri; oyuncu defteri, sunucu defteri, eşya etiketi ve depo karşılaştırması; ne zaman hangisi
+s: Etkinlik scripti sunucu kapanıp açılınca "bu ay 14 kez oynandı, rekor 92" der.
+a: Aynı bilgi önce sunucu defterine yazılır, liste kalabalıklaşır; depoya taşınır; karşılaştırma tablosu doldurulur
+y: REPL'de ya da satır içi kodda getStorage çağırmak: kayıtlı script ister.
+g: Rekor tutan mini oyun kaydını depoya taşı.
+z: Depoya da sürüm alanı ekle.
+q: Başka script bu depoyu okuyabilir mi? = Hayır, her scriptin deposu kendine aittir.
+```
+function main(c)
+{
+    var p = c.getSubject();
+    var depo = c.getStorage();
+    var puan = Math.floor(Math.random() * 100);
+
+    depo.set("oyun_sayisi", depo.getNumber("oyun_sayisi") + 1);
+
+    if (puan > depo.getNumber("rekor"))
+    {
+        depo.set("rekor", puan);
+        depo.set("rekor_sahibi", String(p.getName()));
+        p.sendTitle("§6Yeni rekor: " + puan);
+    }
+
+    p.send("§7Rekor: " + depo.getNumber("rekor") + " (" + depo.getString("rekor_sahibi") + ")");
+}
+```
+
+@ sureli-durumlar | Süreli durumlar | yeni
+h: Kendi kendine silinen kayıtla bekleme süresi, geçici güç ve abonelik yapmak.
+k: setExpiry ve getExpiry; gerçek zamanla sayma; sunucu kapalıyken de akması; state_changed olayı; oyuncu çevrimdışıyken silinme anı; Date.now yöntemiyle karşılaştırma
+s: On dakikalık çift deneyim başlar; oyuncu çıkıp girer, kalan süre doğru azalmıştır; süre bitince mesaj gelir.
+a: Eski Date.now hesabı gösterilir; setExpiry ile tek satıra iner; kalan süre getExpiry ile yazılır; bitiş mesajı state_changed'e bağlanır
+y: Yeniden setNumber yapınca sürenin yenileneceğini sanmak: süreyi yalnız setExpiry değiştirir.
+g: Süreli çift deneyim iksiri yaz.
+z: İkinci iksir kalan sürenin üstüne eklensin.
+q: Süre biterken oyuncu çevrimdışıysa? = Girince ilk denetimde silinir.
+```
+function main(c)
+{
+    var defter = c.getSubject().getStates();
+    var kalan = defter.has("cift_xp") ? defter.getExpiry("cift_xp") : 0;
+
+    defter.setNumber("cift_xp", 1);
+    defter.setExpiry("cift_xp", Math.max(0, kalan) + 600);
+    c.getSubject().send("§bÇift deneyim: " + Math.round(defter.getExpiry("cift_xp") / 60) + " dakika");
+}
+```
+
+# Performans
+Ortam: tarayıcı; son parça sunucuda.
+
+@ tick-butcesi
+h: Scriptin saniyede kaç pahalı çağrı yaptığını hesaplamak ve azaltmak.
+k: 50 milisaniye; pahalı ve ucuz çağrılar; oyuncu sayısıyla çarpma; seyrek çalışma; bir kez sorup çok kullanma
+s: Çağrı sayacı 1200'den 60'a iner, ekrandaki gösterge yine canlı görünür.
+a: Çağrılar sayılır; on oyuncuyla çarpılır; her tick yerine saniyede bir yapılır; aynı arama döngü dışına alınır
+y: Ucuz satırları düzeltmekle uğraşmak. Önce en pahalıyı bul.
+g: Göstergenin çağrısını yirmide birine indir.
+z: Kimse yakında değilken hiç çalışmasın.
+q: Bir tick geçilirse ne olur? = Sunucu geride kalır, herkes gecikme görür.
+
+@ erken-cik
+h: Soruların sırasını değiştirerek işin çoğunu yaptırmamak.
+k: ucuz soru önce; bulunca dur (return, break); yarıçapı seçme; ilk elenen
+s: Aynı kapı kontrolü 300 blok okumadan 4 blok okumaya iner.
+a: Sıra ölçülür; eldeki eşya sorusu öne alınır; tarama bulunca durur; yarıçap 10'dan 3'e iner, blok sayısı karşılaştırılır
+y: Yarıçapı iki katına çıkarmanın sekiz kat iş olduğunu unutmak.
+g: Taramayı yüzde doksandan fazla azalt.
+z: En yakın bloktan dışa doğru tara.
+q: Yarıçap 5 küpte kaç blok var? = 11 x 11 x 11, yani 1331.
+
+@ onbellek
+h: Pahalı cevabı saklamak ve ne zaman tazeleneceğine karar vermek.
+k: süreli önbellek; mappet.set ve get; bayat bilgi; değişince atma; anahtar seçimi
+s: Lider tablosu ilk açılışta hesaplanır, sonraki 30 saniye anında gelir.
+a: Hesap ölçülür; sonuç saatle birlikte saklanır; süre dolunca yenilenir; puan değişince kayıt silinir
+y: Bakiyeyi önbelleğe almak: bayat para sahte paradır.
+g: Lider tablosu önbelleğini yaz.
+z: Hesap sürerken gelenlere eski tabloyu göster.
+q: Önbellek sunucu kapanınca ne olur? = Silinir, olması gereken de budur.
+
+@ isi-ticklere-yay
+h: Büyük işi dilimlere bölmek, istekleri sıraya koymak.
+k: dilim boyu; kaldığı yeri taşıma; ilerleme bilgisi; tek kuyruk; iş bitince haber
+s: 10.000 blokluk zemin dalga gibi yayılır, oyun hiç takılmaz.
+a: Tek seferde denenir, dünya donar; 200'erlik dilime bölünür; kalan yer argümanla taşınır; iki istek kuyruğa alınır
+y: Her isteğe ayrı döngü açmak: on istek yine sunucuyu dondurur.
+g: Dilimli ve sıralı zemin kurucu yaz.
+z: Kısmen kurulanı iptal edince geri al.
+q: Dilim nasıl seçilir? = Ölçerek: tick'in küçük bir payını harcayacak kadar.
+
+@ profil-cikar | Ölç: /mp profile ile yavaş scripti bul | yeni
+h: Sunucuda gerçekten yavaş olanı ölçüp bulmak, düzeltince yeniden ölçmek.
+k: /mp profile start, top, stop, reset; toplam süre, ortalama, çağrı sayısı; ne ölçülür (script, olay, fonksiyon, ifade, tetikleyici, NPC, blok); öncesi ve sonrası; sık çağrılan ucuz iş ile nadir pahalı iş
+s: Tablo gelir: birinci sırada bölge koşulu. Düzeltilir, ikinci ölçümde listeden düşer.
+a: 60 saniyelik ölçüm başlatılır; tablo okunur; suçlu bulunur; iki farklı çözüm denenir; yeniden ölçülür
+y: Boş sunucuda ölçmek: sorun oyuncu sayısıyla ortaya çıkar.
+g: Verilen profil tablosunu oku, önce hangisinin düzeltileceğini seç.
+z: Gerçek sunucuda kendi üç yavaş işini bul.
+q: Ortalama 0,1 ms olan iş neden birinci olabilir? = Saniyede binlerce kez çağrıldığı için.
+```
+/mp profile start 60
+/mp profile top 10
+/mp profile stop
+```
+
+# Güvenlik
+Ortam: tarayıcı; son parça panelde.
+
+@ oyuncuya-guvenme
+h: Scripti hileci gözüyle okumak; kararı sunucudaki bilgiyle vermek.
+k: iddia ile gerçek; eksi miktar; çok büyük sayı; fiyatı sunucudan alma; sınır ve tam sayı
+s: Önce öğrenci hile yapar: -5 elma alıp altın kazanır. Sonra aynı hile reddedilir.
+a: Açık bulunur ve kullanılır; miktar denetlenir; fiyat tablodan okunur; ekrandan gelen fiyat yok sayılır
+y: "Panelde eksi yazılamıyor" diye güvenmek.
+g: Marketi hileye kapat.
+z: Aynı oyuncudan saniyede en çok iki istek kabul et.
+q: Fiyat nereden gelir? = Sunucudaki tablodan, oyuncudan asla.
+
+@ yetki
+h: Yönetici işini tek yerden denetlemek; unutulanı kapalı bırakmak.
+k: tek yetki fonksiyonu; gizlemek ile kapatmak farkı; izinli komut tablosu; varsayılan kapalı; listeyi koda gömmeme
+s: Sıradan oyuncu gizli komutu yazar, "yetkin yok" cevabı gelir; yazılmamış komut da kapalıdır.
+a: Yetki sorusu fonksiyona alınır; komut tablosuna yetki alanı eklenir; alanı unutulan komut denenir, kapalı kalır
+y: Yetkiyi yalnız menüde denetlemek: komut elle yazılabilir.
+g: Yetkili komut tablosunu yaz.
+z: Üç kademeli yetki (oyuncu, yardımcı, yönetici).
+q: Mappet scriptinde "op mu" diye hazır soru var mı? = Yok; yetkiyi state ya da panel izniyle kendin tutarsın.
+
+@ komut-enjeksiyonu
+h: Oyuncu yazısının komuta karışmasını önlemek.
+k: executeCommand kimin yetkisiyle çalışır; seçiciler (@a); komut yerine API; şartsa beyaz liste; yazıyı JSON ile kaçırma
+s: "!hediye @a" yazan herkese elma dağıtır; kapatıldıktan sonra "böyle bir oyuncu yok" denir.
+a: Açık kullanılır; oyuncu getPlayer ile bulunur; giveItem'a geçilir; komut şart olan başlıkta yazı temizlenir
+y: Yalnız boşlukları silmek: seçici yine geçer.
+g: Komutu iki yoldan güvene al.
+z: Birden çok komutu olan yönetici panelini tara, açık bul.
+q: En güvenli çözüm? = Oyuncu yazısını hiç komuta koymamak.
+
+@ cift-odeme
+h: Aynı isteğin iki kez gelmesine dayanmak.
+k: önce işaretle; ödül verilemezse; kendine yollama; aynı ödülün iki kapısı; işlem numarası
+s: Ödül düğmesine on kez basılır, tek kılıç gelir.
+a: Hızlı basış canlandırılır; işaret öne alınır; hata olunca geri açılır; bağışta aynı kişi denetlenir
+y: İşareti gecikmeli açılışın sonuna koymak.
+g: Sağlam ödeme yaz.
+z: Aynı işlem numarası iki kez gelirse ikincisini yok say.
+q: İşaretledik ama ödül verilemedi, ne yaparız? = İşareti kaldırır, nedenini günlüğe yazarız.
+
+@ guvenlik-paneli | Güvenlik paneli, izinler ve script onayı | yeni
+h: Sunucuda kimin neyi düzenleyebileceğini ayarlamak, script değişikliklerini denetlemek.
+k: güvenlik modu ve sahip; izin grupları; hazır ayarlar (admin, content, audit); kara liste; denetim kaydı; script bütünlüğü ve onay; enforce kipi; scriptte açık ve kapalı Java sınıfları; ham nesne kullanımı raporu
+s: "content" ayarlı yardımcı görev düzenler ama Güvenlik sekmesine giremez; dışarıdan değişen script "onaysız" görünür.
+a: Güvenlik modu açılır, sahip atanır; yardımcı eklenir, hazır ayar verilir; denetim sekmesinde yaptığı iş görülür; dosyadan değiştirilen script konsoldan onaylanır
+y: Herkese op vermek: güvenlik modu kapalıyken her op panele girer.
+g: Üç kişilik ekibe doğru izinleri dağıt.
+z: enforce kipine geç ve onaysız bir scripti onayla.
+q: Yardımcıya hepsini vermek yerine ne yapılır? = Hazır ayar ya da yalnız gereken izinler.
+```
+/mp security owner <oyuncu>
+/mp security integrity
+/mp security approve <script>
+```

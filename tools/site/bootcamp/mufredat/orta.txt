@@ -1,0 +1,583 @@
+# Veriyi düzenle
+Ortam: tarayıcı. Büyüyen scriptin ilk ihtiyacı: bilgi koddan ayrılır.
+
+@ ayar-tablosu
+h: Sayıları ve mesajları koddan ayırıp tek yerden yönetmek.
+k: "sihirli sayı" sorunu; AYAR nesnesi; anlamlı ad verme; yeni ayar ekleme; ayarın birimini ada yazma (BEKLEME_SN)
+s: Aynı şifa düğmesi iki farklı denge ayarıyla çalışır; değişen tek yer scriptin tepesindeki üç satırdır.
+a: Kodda dağılmış 5, 10 ve mesaj tek tek işaretlenir; tepeye AYAR nesnesi açılır; sayılar taşınır, yerlerine AYAR.bedel yazılır; değer değiştirilip oyunda sonucu görülür
+y: Sayıyı tabloya taşıyıp eskisini kodda unutmak: ayar değişir, davranış değişmez.
+g: Üç değeri tabloya taşı, dördüncü bir ayar ekle.
+z: VIP oyuncu için ikinci bir ayar tablosu kullan.
+q: Ayar tablosu neden scriptin en üstünde durur? = Denge ayarı yapan kişi kodu okumadan bulsun diye.
+
+@ ada-gore-bul
+h: On if yerine tek satırla doğru kaydı bulmak; olmayan adı yakalamak.
+k: nesneyi sözlük gibi kullanma; köşeli parantezle okuma; olmayan anahtar undefined; hasOwnProperty; for in ile hepsini gezme
+s: Oyuncu "elma", "elmas", "uzay gemisi" ister; ilk ikisinin fiyatı gelir, üçüncüsüne "böyle bir ürün yok" denir.
+a: Beş if silinir, yerine URUNLER tablosu yazılır; URUNLER[ad] okunur; olmayan ad denenir, hata çıkar; denetim eklenir; bütün ürünler listelenir
+y: URUNLER.ad yazmak: "ad" adlı ürünü arar, kutunun içindekini değil.
+g: Fiyat soran ve olmayan ürünü reddeden bir satıcı yaz.
+z: Takma ad ekle: "ekmek" de "bread" de aynı ürünü bulsun.
+q: tablo["toString"] neden tehlikelidir? = Her nesnede hazır bulunur, ürün sanılır; hasOwnProperty bunu eler.
+
+@ suz-ve-sirala
+h: Listeyi üç adımda lider tablosuna çevirmek.
+k: Java listesini diziye çevirme; filter; sort ve karşılaştırma fonksiyonu; map; ilk üçü alma; eşitlik durumu
+s: Dağınık sekiz oyuncu puanı sırayla dizilir, ekranda ilk üç altın, gümüş, bronz renkle çıkar.
+a: getAllPlayers diziye çevrilir; puanı sıfır olanlar süzülür; b - a ile büyükten küçüğe dizilir; döngüyle ilk üç yazılır
+y: sort() içini boş bırakmak: sayılar yazı gibi dizilir, 100 ile 20 yer değiştirir.
+g: Puanı olanların ilk üçünü yaz.
+z: Eşit puanlılara aynı sıra numarasını ver.
+q: Java listesinde neden filter çalışmaz? = JavaScript dizisi değildir; önce Java.from ile çevrilir.
+
+# Sohbet komutları
+Ortam: tarayıcı.
+
+@ komutu-parcala
+h: "!ver elma 3" cümlesini parçalarına ayırıp doğru işe yönlendirmek.
+k: player_chat olayı ve message değeri; split; fazladan boşluk; toLowerCase; komut tablosu; cancel ile sohbette gizleme
+s: Üç farklı yazım ("!VER  Elma 3" gibi) aynı işi yapar; komut sohbette görünmez.
+a: Mesaj yazdırılır; split ile kutulara düşer; trim ve toLowerCase ile temizlenir; if zinciri komut tablosuna dönüşür; ikinci komut tek satırla eklenir
+y: Sıradan sohbeti de komut sanmak. İlk harf ! değilse hemen çık.
+g: İki komutu olan bir sohbet sistemi yaz.
+z: Bilinmeyen komutta en yakın komutu öner.
+q: cancel çağrılmazsa ne olur? = Komut çalışır ama yazı herkesin sohbetinde görünür.
+
+@ girdiyi-denetle
+h: Yazıyı sayıya çevirmek, saçma değerleri reddetmek, doğru kullanımı göstermek.
+k: parseInt ve taban; isNaN; alt ve üst sınır; varsayılan değer; kullanım mesajı; hata mesajında ne yanlış ne doğru
+s: "!ver elma çok", "!ver elma -5", "!ver" ve "!ver elma 3" sırayla yazılır, dört ayrı anlaşılır cevap gelir.
+a: Yazı sayıya çevrilir, NaN görülür; isNaN ile yakalanır; en az 1, en çok 64 konur; eksik bilgide kullanım satırı yazılır
+y: "10" + 5 yapıp 105 elma vermek.
+g: Dört yanlış girdiye de doğru cevap veren komutu tamamla.
+z: "!ver elma yarım" gibi yazıları sayıya çeviren küçük bir sözlük ekle.
+q: isNaN neyi sorar? = Bu değer sayı olarak anlamsız mı.
+
+# Eşya ve envanter
+Ortam: tarayıcı.
+
+@ envanteri-oku
+h: Oyuncunun gözlerini gezip hangi eşyadan kaç tane olduğunu saymak.
+k: IScriptInventory; göz numaraları; boş göz ve isEmpty; getItem().getId(); toplama döngüsü; yetiyor mu sorusu
+s: Çanta açılır, elmas gözleri tek tek parlar, sayaç 3, 5, 8 diye artar.
+a: 0. göz okunur; for ile bütün gözler gezilir; id karşılaştırılır; sayac += getCount; say(p, id) fonksiyonuna alınır
+y: Göz sayısını saymak: 64 elmas tek gözde durur, cevap 1 çıkar.
+g: "5 elması var mı" sorusunu cevaplayan fonksiyonu yaz.
+z: Birden çok eşya isteyen bir tarif listesi denetle.
+q: Boş göz null mudur? = Hayır, boş bir yığın döner; isEmpty ile sorulur.
+
+@ al-ve-ver
+h: Tam sayıda eşya alıp karşılığını vermek; yarım ödeme bırakmamak.
+k: yığından eksiltme; birkaç gözden alma; kalan sayacı; önce denetle, öde, ver; envanter doluysa yere bırakma
+s: 7 zümrüt iki ayrı gözden eksilir, bir altın elma gelir. 6 zümrütle denenince hiçbir şey eksilmez.
+a: Tek gözden alınır; yetmeyince ikinci göze geçilir; kalan sıfırlanınca döngü biter; denetim en öne konur; ödül verilir
+y: Alırken sayıp yetmediğini sonda fark etmek: oyuncunun zümrütü gitmiş olur.
+g: 7 zümrüt karşılığı altın elma takasını yaz.
+z: Çantada yer yoksa takası hiç başlatma.
+q: Denetim neden ayrı bir turda yapılır? = Yetmezse hiçbir şeye dokunulmamış olsun diye.
+
+@ ozel-esya
+h: Adı, açıklaması ve gizli etiketi olan eşya yapmak; sahtesini tanımak.
+k: setDisplayName; addLore; NBT ve setData; gizli etiket; örsle isim değiştirme hilesi; elindeki eşyayı okuma
+s: Gerçek anahtar kapıyı açar; örste aynı adla yapılmış sahtesi "bu anahtar sahte" der.
+a: Eşya oluşturulur, adı ve açıklaması yazılır; createCompound ile etiket eklenir; kapı önce ada bakar, sahtesi açar; etikete bakacak şekilde düzeltilir
+y: Eşyayı adıyla tanımak. Adı oyuncu da verebilir, etiketi veremez.
+g: Zindan anahtarı yap ve sahtesini reddet.
+z: Üç kullanımlık anahtar yap: her açışta etiketteki sayı düşsün.
+q: addLore neden bazen görünmez? = Etiketi hiç olmayan eşyada önce setData gerekir.
+
+@ sandiga-dokun | Sandığa dokun: kaplar ve tile entity | yeni
+h: Dünyadaki bir sandığın içini okumak, doldurmak ve bir kerelik ganimet sandığı yapmak.
+k: tile entity nedir; hasInventory ve getInventory(x, y, z); setStack ile göz doldurma; rastgele göz seçme; sandığın verisi (getTileData); kime açık, bir kerelik kayıt
+s: Boş sandığa sağ tıklanır; içi rastgele gözlere serpilmiş ganimetle dolar. İkinci kez tıklanınca "bugün açtın" yazar.
+a: Sandığın yeri block_interact olayından okunur; hasInventory ile sorulur; üç eşya rastgele gözlere konur; oyuncunun defterine sandığın yeri yazılır
+y: Aynı göze iki ganimet koymak: ikincisi birincisini siler. Dolu göz atlanır.
+g: Her oyuncuya günde bir kez dolan ganimet sandığı yaz.
+z: Nadir eşya için yüzde beş şans ekle.
+q: Sandık olmayan yerde getInventory çağrılırsa? = Boş döner; önce hasInventory sorulur.
+```
+var GANIMET = ["minecraft:bread", "minecraft:iron_ingot", "minecraft:emerald"];
+
+function main(c)
+{
+    var p = c.getSubject();
+    var x = c.getValue("x"), y = c.getValue("y"), z = c.getValue("z");
+    var dunya = c.getWorld();
+    if (!dunya.hasInventory(x, y, z)) return;
+
+    var defter = p.getStates();
+    var sayfa = "sandik_" + x + "_" + y + "_" + z;
+    if (defter.has(sayfa))
+    {
+        p.sendActionBar("§cBu sandığı bugün açtın");
+        return;
+    }
+
+    defter.setNumber(sayfa, 1);
+    defter.setExpiry(sayfa, 86400);
+
+    var kap = dunya.getInventory(x, y, z);
+    for (var i = 0; i < GANIMET.length; i++)
+    {
+        var goz = Math.floor(Math.random() * kap.size());
+        if (!kap.getStack(goz).isEmpty()) continue;
+        kap.setStack(goz, mappet.createItem(GANIMET[i], 1));
+    }
+}
+```
+
+# Dünya ve bloklar
+Ortam: tarayıcı.
+
+@ blok-oku-ve-yaz
+h: Tek bloğu okuyup değiştirmek, alanı döngüyle doldurmak.
+k: koordinat ve tam sayı; negatifte Math.floor; getBlock, setBlock; createBlockState ve meta; iç içe iki döngü; kenar şartı
+s: Oyuncunun altındaki çimen altına döner, sonra çevresinde 5x5 taş platform belirir.
+a: Ayağın altı okunur; tek blok değişir; x döngüsü bir sıra koyar; içine z döngüsü girer, kare dolar; şartla yalnız kenarlar kalır
+y: Eksi koordinatta (-3.5) doğrudan kullanmak: yanındaki blok değişir.
+g: 5x5 platform kur, sonra yalnız çerçevesini bırak.
+z: Damalı platform yap: iki renk sırayla.
+q: Üç katlı küp için kaç döngü gerekir? = Üç.
+
+@ gizli-kapi
+h: Dünyadaki değişikliği iz bırakmadan geri almak.
+k: eskisini saklama; scheduleScript ile geri koyma; iki kez basılınca bozulan kayıt; kilit
+s: Kitaplık duvarı üç saniyeliğine açılır, sonra bloklar aynen yerine gelir.
+a: Kapıdaki bloklar diziye okunur; hava konur; üç saniye sonra dizi geri yazılır; iki kez basılınca hava kaydedildiği görülür; açık mı kilidi eklenir
+y: Açıkken yeniden basınca "eski blok" olarak havayı saklamak: kapı kalıcı delik olur.
+g: Kitaplık kapısını yaz, art arda basmaya dayanıklı yap.
+z: Kapı kapanırken içinde duran oyuncuyu dışarı it.
+q: Saklanan blokta yalnız kimlik yeter mi? = Hayır, yönü ve rengi taşıyan meta da gerekir.
+
+# Yön ve varlıklar
+Ortam: tarayıcı.
+
+@ bakilan-yon
+h: Bakışı üç sayıya çevirip atılma, ışınlanma ve nişanda kullanmak.
+k: getLook ve yön vektörü; vektörü sayıyla çarpma; setMotion; yukarı bileşeni sınırlama; önündeki nokta
+s: Oyuncu bakıp sağ tıklar, o yöne atılır; sonra beş blok ötesinde bir ışık belirir.
+a: getLook yazdırılır, oyuncu dönünce sayılar değişir; 2 ile çarpılıp setMotion'a verilir; yukarı bakınca göğe fırlar, y sınırlanır; konum + yön * 5 noktası işaretlenir
+y: Yönü değil konumu setMotion'a vermek: oyuncu haritadan çıkar.
+g: Tüyle ileri atılma yeteneği yaz.
+z: Havadayken ikinci atılmaya izin verme.
+q: Yön vektörünün uzunluğu kaçtır? = 1; çarptığın sayı doğrudan güç olur.
+
+@ yakindakileri-bul
+h: Çevredekileri almak, kendini ayıklamak, en yakını bulmak.
+k: getEntities ve yarıçap; isSame ile kendini eleme; türe göre seçme; uzaklık hesabı; en küçüğü arama kalıbı; kutu alanı (mappet.box) ve noktalar (mappet.vector)
+s: Asa vurulunca yalnız dost oyuncular iyileşir; en yakın zombi parlar.
+a: Beş blok içindekiler yazdırılır, listede kendisi de vardır; isSame ile çıkarılır; oyuncular seçilip can verilir; en yakın kalıbı satır satır kurulur
+y: En yakını ararken ilk değeri 0 vermek: hiçbir şey 0'dan yakın değildir.
+g: Grup şifası ve en yakın zombiyi bulan fonksiyonu yaz.
+z: Duvar arkasındakileri sayma.
+q: 50'den büyük yarıçapta ne olur? = Boş liste gelir.
+
+@ itme-ve-cekme
+h: İki nokta arasındaki yönü bulup herkese aynı gücü uygulamak.
+k: hedef eksi kaynak; normalize; sıfır uzaklık tuzağı; addMotion ile setMotion farkı; eksiyle çekme
+s: Şok dalgası çevredeki dört zombiyi dışarı savurur; aynı kod eksi güçle kara deliğe döner.
+a: Fark vektörü çizilir; normalize edilmeden denenir, uzaktaki daha çok uçar; normalize edilir; y'ye küçük pay eklenir; güç eksi yapılır
+y: Tam üstünde duran varlıkta yön yoktur (0, 0, 0): bölme bozulur, önce denetlenir.
+g: Şok dalgası yaz, işaretle kara deliğe çevir.
+z: Merkeze yakın olan daha çok savrulsun.
+q: normalize ne yapar? = Yönü korur, uzunluğu 1 yapar.
+
+# Tekrarlayan işler
+Ortam: tarayıcı.
+
+@ kendini-kuran-dongu
+h: Zamana yayılan tekrarı kurmak ve durdurmak.
+k: fonksiyonun kendini yeniden kurması; bitiş şartı; 19 kuralı; sayacı argümanla taşıma; oyuncu çıkınca durma; server_load ve server_tick: oyuncusu olmayan olaylar
+s: Ekranda 5'ten 1'e geri sayım, sonra altı saniye boyunca yavaşça dolan kalpler.
+a: Tek adım yazılır; sonuna scheduleScript ile kendisi konur; bitiş şartı eklenir; 20 yazınca yavaşladığı saatle gösterilir, 19 yapılır
+y: Bitiş şartını unutmak: döngü sunucu kapanana kadar sürer.
+g: Geri sayım ve zamanla iyileşme yaz.
+z: Hasar alınca iyileşme kesilsin.
+q: Zamanlanmış fonksiyonun içinden 0 yazınca ne zaman çalışır? = Bir sonraki tickte.
+
+@ ust-uste-binme
+h: Aynı işin iki kez başlamasını önlemek, takılmayan kilit kurmak.
+k: çakışan döngü; "çalışıyor" kaydı; sunucu kapanınca takılan kilit; süresi dolan kilit
+s: Saate hızlı hızlı basılır, yine tek geri sayım akar.
+a: Beş kez basılır, beş sayaç birbirine girer; kilit eklenir; sunucu yeniden başlatılır, kilit takılı kalır; kilide bitiş saati yazılır
+y: Kilidi yalnız iş bitince silmek: iş yarıda kalırsa kimse silmez.
+g: Süresi dolan kilidi yaz.
+z: Her oyuncuya ayrı kilit ver.
+q: Kilide neden 1 yerine saat yazılır? = Takılsa bile zamanı gelince kendiliğinden geçersiz olur.
+
+# His ve geri bildirim
+Ortam: tarayıcı.
+
+@ parcacikla-ciz
+h: Noktaları formülle dizip çizgi, halka ve sarmal çizmek.
+k: spawnParticles ve sayıları; iki nokta arası adım; açı, Math.cos, Math.sin; radyan; yükseklik ekleme; parçacık sayısının bedeli
+s: Oyuncunun çevresinde önce halka çizilir, sonra yukarı kıvrılan bir sarmal döner.
+a: Tek parçacık konur; döngüyle çizgi olur; açı kutusu eklenir, çizgi halkaya kıvrılır; her adımda y artar, sarmal çıkar
+y: Dereceyi radyan sanmak: halka yerine dağınık noktalar çıkar.
+g: Üç şekli de çiz.
+z: Halkayı zamanla büyüt: dalga gibi yayılsın.
+q: 36 parçacıkla halka için açı adımı kaçtır? = 2 * Math.PI / 36.
+
+@ ses-ve-an
+h: Ses, başlık ve parçacığı aynı ana toplamak.
+k: playSound, perde ve ses düzeyi; yükselen perde; sendTitleDurations; hepsini aynı tickte çalma; az ama yerinde efekt
+s: Üç nota yükselir, dördüncü anda başlık, ışık ve ses birlikte patlar.
+a: Tek nota çalınır; perde 0.8, 1.0, 1.2 diye artar; başlık süresi kısaltılır; hepsi aynı ana alınır, önce ve sonra yan yana dinletilir
+y: Her şeye ses koymak. Sık çalan ses rahatsız eder, önemli an kaybolur.
+g: Büyük ödül anını kur.
+z: Yalnız kazanan büyük sesi, çevredekiler hafifini duysun.
+q: Başlık sürelerinin üç sayısı neyi söyler? = Belirme, kalma ve kaybolma tick'i.
+
+# Bölge ve koşul
+Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Kod yazmadan çalışan sistemler; script yalnız gerektiğinde eklenir.
+
+@ bolge-kur | Bölge: girince, çıkınca, içerideyken | yeni
+h: Bölge bloğuyla alan tanımlamak, girişte ve çıkışta iş çalıştırmak.
+k: bölge bloğunu koyma; şekiller (kutu, silindir, küre) ve kayma; giriş, çıkış ve tick tetikleyicisi; güncelleme sıklığı ve gecikme; geçilebilir kapalıysa duvar; varlıkları da denetleme; içeride olanı state'e yazma
+s: Oyuncu köy kapısından geçince "Köye hoş geldin" başlığı ve müzik gelir; çıkınca "Yolun açık olsun" yazar.
+a: Bölge bloğu konur, sağ tıkla panel açılır; yarı ölçü 5 3 5 yapılır, dünyada çerçeve büyür; giriş tetikleyicisine script eklenir; çıkışa komut eklenir; yürünüp denenir
+y: Bölge bloğu kendi ortasından ölçülür: "yarı ölçü" 5 yazınca alan 10 blok olur.
+g: Köy girişine karşılama, çıkışına veda yazan bir bölge kur.
+z: İçerideyken her iki saniyede can veren kaplıca yap; ayrılınca dursun.
+q: Kısa süreliğine sınıra değen oyuncuda giriş neden çalışmayabilir? = Gecikme dolmadan çıkmıştır.
+```
+// Bölgenin giriş tetikleyicisi: script = koy, fonksiyon = giris
+function giris(c)
+{
+    var p = c.getSubject();
+    p.sendTitleDurations(10, 40, 10);
+    p.sendTitle("§6Çınar Köyü");
+    p.sendSubtitle("§7Hoş geldin " + p.getName());
+}
+
+function cikis(c)
+{
+    c.getSubject().sendActionBar("§7Yolun açık olsun");
+}
+```
+
+@ kosul-kur | Koşul: kod yazmadan "eğer" | yeni
+h: Koşul düzenleyicisinde şart kurmak, ifadeyle aynı şartı tek satırda yazmak.
+k: koşul blokları (görev, state, diyalog, fraksiyon, eşya, saat, varlık, morph, başka koşul, ifade); ve / ya da / değil; kimin üstünde sorulur (hedef); ifade kipi; hazır ifade fonksiyonları; aynı koşulu her yerde kullanma
+s: Bölgeye elinde meşale olan girer, olmayan görünmez duvara çarpar. Gece kural tersine döner.
+a: Etkin alanındaki düğmeye basılır; eşya bloğu eklenir, meşale seçilir; "değil" işaretlenir, duvar çalışır; saat bloğu eklenir; aynı şart ifadeyle yazılır
+y: Ve ile ya da'yı karıştırıp hiç doğru olmayan şart kurmak. Önce Türkçe cümlesini yaz.
+g: "Gündüz ve elinde meşale yoksa kapalı" şartını iki yoldan kur.
+z: Yalnız 10 puanı ve üstünde olanlara açılan kapı.
+q: Bölgenin Etkin koşulu boş bırakılırsa? = Bölge hep açıktır; boş koşul alanın varsayılanını kullanır.
+```
+world_is_day() && !inv_holds("minecraft:torch")
+state("puan") >= 10 || quest_completed("koruyucu")
+faction_score("koylu") > 50 && player_is_alive()
+```
+
+@ dunya-durumlari | Durum bloğu, yayıcı ve koşullu model | yeni
+h: State'i panelden yazıp okumak; redstone, ışık ve görünümü state'e bağlamak.
+k: Sunucu ayarları panelinde durumlar; tetikleyicide state bloğu; yayıcı blok ve redstone sinyali; koşullu model bloğu ve sıra kuralı; özel işlevsellik bloğu (hepsi birden); özel blok: kendi görünümün ve sertliğin; durum değişince çalışan state_changed
+s: Şalter indirilir, "kapi_acik" 1 olur: redstone kapı açılır, muhafız heykeli kılıcını indirir.
+a: Durum panelde elle yazılır; tetikleyici bloğu aynı durumu değiştirir; yayıcıya ifade konur, lamba yanar; koşullu modelde iki görünüm sıralanır; state_changed mesaj verir
+y: Koşullu modelde genel şartı en alta koymak: son tutan kazanır, özel görünüm hiç çıkmaz.
+g: Şalterle açılan kapı ve ona göre değişen heykel kur.
+z: Üç şalterin doğru sırasını isteyen küçük bir bulmaca yap.
+q: Sunucu durumu ile oyuncu durumu ne zaman ayrı seçilir? = Herkes aynı kapıyı görecekse sunucu, kişiye özelse oyuncu.
+```
+// Yayıcının sinyal koşulu
+state("kapi_acik", "~") == 1
+
+// Şalterin scripti
+function main(c)
+{
+    var defter = c.getServer().getStates();
+    defter.setNumber("kapi_acik", defter.getNumber("kapi_acik") === 1 ? 0 : 1);
+}
+```
+
+# NPC ve konuşma
+Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi.
+
+@ ilk-npc | İlk NPC'n | yeni
+h: NPC tasarlamak, dünyaya koymak, konuşunca iş yaptırmak.
+k: NPC panelinde oluşturma; durum (state) ve default; görünüm (morph); can, yenilmez, öldürülebilir; NPC aracıyla koyma, düzenleme, silme; etkileşim tetikleyicisi; /mp npc summon; panel ayarı ile dünyadaki NPC'nin farkı
+s: Boş köşeye araçla tıklanır, demirci Ayla belirir, oyuncuya döner; sağ tıklanınca selam verir.
+a: Panelde "ayla" açılır; ad ve görünüm seçilir; yenilmez işaretlenir; etkileşime script eklenir; araçla dünyaya konur; komutla ikincisi çağrılır
+y: Dünyadaki NPC'yi düzenleyip panele geçti sanmak. Kalıcı ayar paneldedir; yeni çağrılan eskisiyle gelir.
+g: Yenilmez, oyuncuya bakan ve selam veren bir demirci kur.
+z: Aynı NPC'nin gece uyuyan ikinci bir durumunu ekle.
+q: Araçla Shift + sağ tık ne yapar? = NPC'yi siler.
+```
+function main(c)
+{
+    var npc = c.getSubject();
+    var p = c.getObject();
+    if (!p || !p.isPlayer()) return;
+
+    p.send("§e[" + npc.getName() + "] §fHoş geldin " + p.getName() + ", kılıcın körelmiş.");
+    npc.swingArm();
+}
+```
+
+@ npc-davranisi | NPC davranışı: nöbet, devriye, savaş | yeni
+h: NPC'nin nerede durduğunu, kime saldırdığını ve nasıl öldüğünü ayarlamak.
+k: nöbet noktası ve yarıçapı; devriye noktaları ve dönüşü; hız ve yol bulma uzaklığı; görüş, hasar, hasar aralığı, geri çekilme; yeniden doğma ve süresi; düşen eşya; ölüm, hasar ve hedef tetikleyicileri
+s: Muhafız dört nokta arasında yürür, zombiyi görünce koşup vurur, sonra devriyesine döner.
+a: Nöbet noktası konur; dört devriye noktası dünyada işaretlenir; görüş ve hasar girilir; yeniden doğma 30 saniye yapılır; ölüm tetikleyicisine ödül konur
+y: Devriye ile nöbeti birlikte açmak: NPC iki yer arasında kararsız kalır.
+g: Köy çevresinde devriye gezen muhafız kur.
+z: Canı yarıya inince kaçan bir haydut yap.
+q: Yeniden doğan NPC'nin defteri silinir mi? = Yeni varlık sayılır; saklanacak bilgi sunucu defterine yazılır.
+
+@ diyalog-kur | Diyalog: seçenekli konuşma | yeni
+h: Düğümlerle konuşma kurmak, seçeneğe göre dallanmak, iş çalıştırmak.
+k: diyalog paneli ve düğüm grafiği; giriş düğümü; tepki (NPC) ve yanıt (oyuncu); düğüm bağlama kısayolları; koşul düğümü; tetikleyici, görev ve üretim masası düğümü; okundu bilgisi; konuşma sesi (voice_audio); kapatılabilir ayarı; 1-9 tuşları
+s: Demirciyle konuşulur, üç yanıttan biri seçilir; "kılıç yaptır" üretim masasını açar, ikinci gelişte farklı karşılar.
+a: Tepki düğümü eklenip giriş yapılır; iki yanıt bağlanır; birine tetikleyici bağlanır; koşul düğümü araya konur, ikinci gelişte başka cümle çıkar; NPC'nin etkileşimine diyalog bloğu eklenir
+y: Giriş düğümünü işaretlememek: konuşma hiç açılmaz.
+g: İki yanıtlı, birinde ödül veren konuşma kur.
+z: Yalnız anahtarı olana görünen gizli yanıt ekle.
+q: Oyuncu bu konuşmayı daha önce yapmış mı, nasıl sorulur? = dialogue_read ifadesiyle.
+```
+/mp dialogue open @p demirci
+dialogue_read("demirci")
+```
+
+@ npc-script | NPC'ye scriptle emir ver | yeni
+h: NPC'yi koddan doğurmak, durumunu değiştirmek, yol arkadaşı ve boss yapmak.
+k: spawnNpc; isNPC ve IScriptNpc; setNpcState; follow ve setTarget; setDamage, setAttackRange; NPC'nin kendi defteri; sahibini kaydetme; sayıyı sınırlama ve temizleme
+s: Düdük çalınır, kurt belirir, oyuncuyu izler; zombi yaklaşınca saldırır; ikinci düdükte gider.
+a: spawnNpc ile çağrılır; follow ile peşine takılır; sahibin adı defterine yazılır; ikinci basışta eskisi bulunur ve silinir; hedef verilir
+y: Her basışta yeni NPC doğurmak: yüz kurt sunucuyu yavaşlatır.
+g: Çağır / gönder yapan yol arkadaşı yaz.
+z: Canı azalınca sahibine haber versin.
+q: NPC'nin kimliği nereden saklanır? = getUniqueId yazıya çevrilip oyuncunun defterine konur.
+```
+function main(c)
+{
+    var p = c.getSubject();
+    var defter = p.getStates();
+    var sunucu = c.getServer();
+    var eski = defter.getString("kurt");
+
+    if (eski && sunucu.entityExists(eski))
+    {
+        sunucu.getEntity(eski).remove();
+        defter.reset("kurt");
+        p.sendActionBar("§7Kurdun ormana döndü");
+        return;
+    }
+
+    var k = p.getPosition();
+    var kurt = c.getWorld().spawnNpc("kurt", k.x + 1, k.y, k.z);
+    kurt.follow(p.getName());
+    defter.setString("kurt", String(kurt.getUniqueId()));
+}
+```
+
+# Görev, fraksiyon, üretim
+Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Aynı işin bir de scriptle nasıl yapıldığı gösterilir.
+
+@ gorev-paneli | Görev paneli: hedef ve ödül | yeni
+h: Panelden görev yapmak, hedef ve ödül koymak, oyuncuya vermek.
+k: görev kartları (genel, hedefler, ödüller, tetikleyiciler); öldürme, toplama, durum ve diyalog hedefi; eşya ödülü; iptal edilebilir, anında, görünür; hedef mesajı değişkenleri; takipçi ve J günlüğü; /mp quest accept
+s: Görev kabul edilir, sağda takipçi çıkar: "Zombi öldür (0/3)". Üçüncü zombide yazı altına döner, ödül gelir.
+a: "koruyucu" oluşturulur; öldürme hedefi 3 yapılır; toplama hedefi eklenir; ödül konur; tamamlanma tetikleyicisine başlık eklenir; Çalıştır ile kendine verilir
+y: Anında kapalıyken ödülü beklemek: görev bir NPC'ye ya da diyaloğa teslim edilmek ister.
+g: Üç zombi ve beş kemik isteyen, demir kılıç veren görev kur.
+z: Hedef olarak "köyün üç köşesini gez" yap: durum hedefi ve üç bölge.
+q: Eşya dışında ödül nasıl verilir? = Tamamlanma tetikleyicisiyle (komut, state ya da script).
+```
+/mp quest accept @p koruyucu
+/mp quest complete @p koruyucu
+quest_present("koruyucu")
+```
+
+@ gorev-zinciri | Görev zinciri ve teslim | yeni
+h: Görevleri sıraya dizmek, diyalogdan verip diyalogda teslim almak, scriptten sormak.
+k: görev zinciri paneli; giriş görevi ve sonrakiler; diyalogda görev ve zincir düğümü; veren ve teslim alan NPC; tekrar yapılabilen görev; IMappetQuests (has, add, isComplete, complete, decline)
+s: Muhtar birinci görevi verir; teslim edilince ikinci görev açılır; hepsi bitince kapı açılır.
+a: İki görev zincire bağlanır; diyaloğa zincir düğümü konur; oyuncu kabul eder, bitirir, teslim eder; script p.getQuests() ile bakar ve kapıyı açar
+y: Zincir düğümünü yanıta bağlamamak: konuşma açılır ama görev görünmez.
+g: Üç görevlik bir köy zinciri kur.
+z: Zinciri bitirene kalıcı unvan ver.
+q: Görevin bittiğini koddan nasıl sorarsın? = isComplete ile; elinden alınmışsa has false döner.
+```
+function main(c)
+{
+    var p = c.getSubject();
+    var gorevler = p.getQuests();
+
+    if (!gorevler.has("koruyucu"))
+    {
+        gorevler.add("koruyucu");
+        p.send("§aYeni görev: §fKoruyucu");
+    }
+    else if (gorevler.isComplete("koruyucu"))
+    {
+        gorevler.complete("koruyucu");
+        p.sendTitle("§6Görev tamam");
+    }
+    else
+    {
+        p.sendActionBar("§7Görevin sürüyor");
+    }
+}
+```
+
+@ fraksiyonlar | Fraksiyon: dost, düşman, itibar | yeni
+h: Gruplar arası tutum kurmak, oyuncunun itibarını değiştirmek ve ona göre davranmak.
+k: fraksiyon paneli; varsayılan puan; saldırgan, pasif, dost; oyunculara karşı tutum; fraksiyonlar arası ilişki; puan eşikleri ve renkleri; NPC'yi fraksiyona bağlama; /mp faction add; scriptte getFactions
+s: Haydut öldürdükçe köylü itibarı artar, çubuk yeşile döner; muhafızlar artık yol verir. Köylüye vurunca hepsi saldırır.
+a: Köylü ve haydut fraksiyonu açılır; birbirine saldırgan yapılır; NPC'lere atanır; ölüm tetikleyicisine /mp faction add konur; eşikler yazılır; J günlüğünde çubuk gösterilir
+y: Yalnız bir tarafı düşman yapmak: biri vurur, öteki bakar.
+g: Köylü ile haydut arasında çalışan bir itibar sistemi kur.
+z: 100 itibarda indirim yapan satıcı ekle.
+q: Oyuncunun puanı ilk kaçtır? = Fraksiyondaki varsayılan puan.
+```
+/mp faction add @p koylu 10
+faction_friendly("koylu")
+faction_score("koylu") >= 100
+```
+
+@ uretim-masasi | Üretim masası: kendi tariflerin | yeni
+h: Kendi tariflerini kuran, koşulla açılan bir üretim masası yapmak.
+k: üretim masası paneli; tarif, malzeme, sonuç; kategori ve sekmeler; NBT'yi yok sayma; görünürlük koşulu; tarif tuşu; üretince çalışan tetikleyici; açma yolları (diyalog, komut)
+s: Demircide masa açılır: Silah ve Zırh sekmeleri. Malzeme eksikken düğme sönük; tamamlanınca kılıç gelir, örs sesi duyulur.
+a: "demirci" masası açılır; iki tarif yazılır; kategori verilir; ustalık tarifine koşul konur; tetikleyiciye ses eklenir; komutla açılır
+y: Özel eşyada NBT'yi yok saymak: sahte malzeme de kabul edilir.
+g: İki kategorili demirci masası kur.
+z: Yalnız "koruyucu" görevini bitirene görünen tarif ekle.
+q: Masayı komutla kim açar? = /mp crafting open oyuncu demirci.
+
+# Görünüm, ses, HUD
+Ortam: tarayıcı + oyunda kontrol listesi. Kendi dosyanı eklemek bu konuda öğrenilir.
+
+@ morph-giydir | Morph: başka bir şeye dönüş | yeni
+h: Oyuncuyu ve NPC'yi morph ile değiştirmek, eski görünümüne güvenle döndürmek.
+k: morph nedir, Metamorph ve Blockbuster; oyunda hazırla, scriptte metnini al; createMorph ve tırnak kuralı; setMorph ve null; eskisini saklama; tetikleyicide morph bloğu; morph'un canı ve boyu; Modeller paneli ile kendi modelini yükleme
+s: İksir içilir, oyuncu kurda dönüşür (Görüş düğmesiyle arkadan izlenir); on saniye sonra eski haline gelir.
+a: Oyundaki morph seçilir; metni sohbete yazdırılır; scriptte sabit yapılır; setMorph verilir; eskisi deftere konur; süre bitince geri yüklenir
+y: Dönüşürken yine dönüşmek: "eski" olarak kurdu saklarsın. Kayıt doluysa üstüne yazma.
+g: On saniyelik kurt iksiri yaz.
+z: Kurtken daha hızlı koşsun, insana dönünce hız normale gelsin.
+q: Morph metni neden tek tırnağa alınır? = İçinde çift tırnak vardır.
+```
+var KURT = '{Name:"minecraft:wolf"}';
+
+function main(c)
+{
+    var p = c.getSubject();
+    var defter = p.getStates();
+    if (defter.has("morph_eski")) return;
+
+    var m = p.getMorph();
+    defter.setString("morph_eski", m ? mappet.toNBT(m).stringify() : "");
+    p.setMorph(mappet.createMorph(KURT));
+
+    var ad = p.getName();
+    c.scheduleScript(200, function (c2)
+    {
+        var o = c2.getServer().getPlayer(ad);
+        if (o) don(o);
+    });
+}
+
+function don(p)
+{
+    var metin = p.getStates().getString("morph_eski");
+    p.setMorph(metin ? mappet.createMorph(metin) : null);
+    p.getStates().reset("morph_eski");
+}
+```
+
+@ kendi-sesin | Kendi sesin ve müziğin | yeni
+h: Kendi ses dosyasını sunucuya ekleyip panelden ve scriptten çalmak.
+k: Sesler paneli ve yükleme; ogg biçimi ve boyut sınırı; oyunculara senkron; konumlu ve konumsuz çalma; playAudio, playStaticAudio; tutamaç ile durdurma; fadeAudio; döngü; hazır mı, hata ne; telifli müzik koymama
+s: Köye girince müzik usulca başlar, çıkınca iki saniyede kısılıp susar.
+a: Dosya panele sürüklenir, senkron çubuğu dolar; dinle düğmesine basılır; bölge girişinde playStaticAudio; dönen tutamaç deftere yazılır; çıkışta fadeAudio ve stopAudio
+y: Tutamacı saklamamak: her girişte yeni müzik başlar, üst üste biner.
+g: Bölgeye giren oyuncuya müzik çal, çıkınca kıs ve durdur.
+z: Gündüz ve gece için iki ayrı parça.
+q: Ses çalmıyorsa nereden öğrenirsin? = mappet.getAudioError(dosya) nedenini yazar.
+```
+function giris(c)
+{
+    var p = c.getSubject();
+    var tutamac = p.playStaticAudio("koy_muzigi.ogg", true, 0.6, 1.0);
+    p.getStates().setString("muzik", tutamac || "");
+}
+
+function cikis(c)
+{
+    var p = c.getSubject();
+    var tutamac = p.getStates().getString("muzik");
+    if (!tutamac) return;
+
+    p.getStates().reset("muzik");
+    c.getWorld().fadeAudio(tutamac, 0, 40);
+    c.scheduleScript(45, function (c2) { c2.getWorld().stopAudio(tutamac); });
+}
+```
+
+@ doku-ve-hud | Kendi dokun ve HUD sahnesi | yeni
+h: Resim yükleyip kullanmak, ekranda kalıcı gösterge kurmak.
+k: Dokular paneli ve mp.tex adresi; boyut sınırı; mappet.texture; HUD sahnesi paneli; ortografik morph ve yer; F1'de gizleme, genel sahne, sona erme; setupHUD, closeHUD; changeHUDMorph ile güncelleme; /mp hud
+s: Ekranın sol üstünde sunucu amblemi belirir, yanında altın sayısı oyuncu kazandıkça değişir.
+a: Resim panele yüklenir, adresi kopyalanır; HUD sahnesi açılır, resim morph'u eklenir, köşeye taşınır; script setupHUD ile açar; puan değişince morph yenilenir
+y: Yanlış sahne adı: setupHUD sessizce false döner. Dönen değeri denetle.
+g: Girişte açılan amblemli göstergeyi kur.
+z: Can azalınca kırmızı çerçeve sahnesi aç, iyileşince kapat.
+q: Genel (global) sahne kimlere görünür? = Aynı dünyadaki bütün oyunculara.
+```
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p.setupHUD("amblem"))
+    {
+        mappet.getLogger().warning("HUD sahnesi yok: amblem");
+    }
+}
+```
+
+# Seviye projesi: günlük görev ve yaşayan köy
+Ortam: ilk üç parça tarayıcıda, son parça gerçek oyunda.
+
+@ gorev-tasarimi
+h: Kod yazmadan önce bilgiyi ve halleri planlamak.
+k: hangi bilgi nerede durur; görevin halleri; state adları; başlatma; durum yazısı
+s: Plan kâğıdında üç kutu (yok, sürüyor, bitti) oklarla bağlanır, sonra "!görev" yazınca görev başlar.
+a: Halleri çizer; her hal için defter sayfası seçilir; başlat(p) yazılır; durum sorusu cevaplanır
+y: Her şeyi deftere yazmak: hesaplanabilen bilgi saklanmaz.
+g: Görevi başlat, durumunu yaz.
+z: İki farklı görevden rastgele biri gelsin.
+q: Görevde bugünün tarihi neden saklanır? = Yarın yenileneceğini bilmek için.
+
+@ gorev-ilerlemesi
+h: Yalnız sayılması gerekeni, doğru kişiye saymak.
+k: entity_death; öldüreni bulma; tür denetimi; görevi olmayanı atlama; tam bitince bir kez
+s: Domuz ölür, sayaç kıpırdamaz; zombi ölür, "Zombi: 3 / 5" yazar.
+a: Olay yazdırılır; öldüren bulunur; tür denetlenir; görevi olmayan elenir; beşincide bitiş mesajı bir kez verilir
+y: Beşinciden sonra da saymak ve bitişi her seferinde duyurmak.
+g: Sayacı tamamla.
+z: Grup arkadaşlarına da ilerleme ver.
+q: Oyuncu ölünce hangi olay gelir? = player_death; entity_death gelmez.
+
+@ gorev-odulu
+h: Ödülü tam bir kez vermek, görevi her gün yenilemek.
+k: önce işaretle sonra ver; gün anahtarı; yenileme; sistemi baştan sona deneme
+s: Ödül alınır, ikinci istekte "yarın gel" denir; bir gün ilerletilince yeni görev gelir.
+a: Ödül satırının üstüne işaret konur; gün anahtarı karşılaştırılır; yenile fonksiyonu yazılır; bütün akış tek seferde oynanır
+y: Yenilemeyi gece yarısı çalışan bir döngüye bırakmak. Oyuncu gelince bakmak yeter.
+g: Projeyi bitir.
+z: Yedi gün üst üste yapana büyük ödül.
+q: Önce verip sonra işaretlemek ne zaman zarar verir? = Arada hata olursa ödül tekrar alınır.
+
+@ yasayan-koy | Seviye projesi: yaşayan köy | yeni
+h: Bölge, NPC, diyalog, görev, fraksiyon, üretim ve sesi tek köyde birleştirmek.
+k: önce kâğıtta plan; adlandırma kuralı (koy_ öneki); kurma sırası (bölge, NPC, diyalog, görev, zincir); scriptin gerektiği yer; kontrol listesiyle deneme; paketleyip yedekleme
+s: Baştan sona bir tur: köye giriş, muhtarla konuşma, haydut avı, itibar artışı, demircide üretim, köyün teşekkürü.
+a: Boş alanda bölge kurulur; üç NPC konur; muhtarın diyaloğu göreve bağlanır; haydutlar fraksiyona alınır; demirci masası açılır; bir arkadaş gözüyle baştan oynanır
+y: Her şeyi kurup sonra denemek. Her parça konunca bir kez oyna.
+g: Gerçek oyunda on iki maddelik listeyi tamamla: giriş yazısı, müzik, üç NPC, konuşma, görev kabulü, ilerleme, teslim, ödül, itibar, üretim, çıkıp girince sürme, iki oyuncuyla deneme.
+z: Köye gece saldırısı ekle: haydutlar yalnız gece gelsin.
+q: Neden bütün adlar koy_ ile başlar? = Karışmasın ve sonra tek seferde bulunup taşınabilsin.
