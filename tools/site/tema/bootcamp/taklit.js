@@ -1,0 +1,641 @@
+/* Mappet Bootcamp: tarayıcıda çalışan taklit Mappet dünyası.
+
+   Gerçek Mappet değildir. Derslerde geçen emirlerin Mappet kaynağında yazan
+   davranışını taklit eder: sohbet, can, eşya, state, zamanlama, basit düşme.
+   Taklit edilmeyen bir yöntem çağrılırsa bunu açıkça söyler (derleyici.js).
+
+   Hem Web Worker'da (self.Taklit) hem Node'da (module.exports) çalışır. */
+(function (kok, kur) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'));
+  else kok.Taklit = kur(kok.Derleyici);
+})(typeof self !== 'undefined' ? self : this, function (D) {
+  'use strict';
+
+  var JavaListe = D.JavaListe;
+
+  // ---- Oyundaki adlar (1.12.2) ----
+  // Yanlış adla çağrılan eşya gerçek oyunda da boş gelir; bu yüzden liste tam tutulur.
+
+  var BLOKLAR = ('air stone grass dirt cobblestone planks sapling bedrock flowing_water water flowing_lava lava sand gravel gold_ore ' +
+    'iron_ore coal_ore log leaves sponge glass lapis_ore lapis_block dispenser sandstone noteblock bed golden_rail detector_rail ' +
+    'sticky_piston web tallgrass deadbush piston wool yellow_flower red_flower brown_mushroom red_mushroom gold_block iron_block ' +
+    'stone_slab brick_block tnt bookshelf mossy_cobblestone obsidian torch fire mob_spawner oak_stairs chest redstone_wire diamond_ore ' +
+    'diamond_block crafting_table wheat farmland furnace lit_furnace ladder rail stone_stairs lever stone_pressure_plate iron_door ' +
+    'wooden_pressure_plate redstone_ore redstone_torch stone_button snow_layer ice snow cactus clay reeds jukebox fence pumpkin ' +
+    'netherrack soul_sand glowstone portal lit_pumpkin stained_glass trapdoor monster_egg stonebrick iron_bars glass_pane melon_block ' +
+    'vine fence_gate brick_stairs stone_brick_stairs mycelium waterlily nether_brick nether_brick_fence nether_brick_stairs ' +
+    'enchanting_table cauldron end_portal_frame end_stone dragon_egg redstone_lamp lit_redstone_lamp wooden_slab sandstone_stairs ' +
+    'emerald_ore ender_chest tripwire_hook emerald_block spruce_stairs birch_stairs jungle_stairs command_block beacon cobblestone_wall ' +
+    'flower_pot wooden_button skull anvil trapped_chest light_weighted_pressure_plate heavy_weighted_pressure_plate daylight_detector ' +
+    'redstone_block quartz_ore hopper quartz_block quartz_stairs activator_rail dropper stained_hardened_clay stained_glass_pane ' +
+    'leaves2 log2 acacia_stairs dark_oak_stairs slime barrier iron_trapdoor prismarine sea_lantern hay_block carpet hardened_clay ' +
+    'coal_block packed_ice double_plant red_sandstone red_sandstone_stairs stone_slab2 end_rod chorus_plant chorus_flower purpur_block ' +
+    'purpur_pillar purpur_stairs purpur_slab end_bricks grass_path magma nether_wart_block red_nether_brick bone_block observer ' +
+    'white_shulker_box concrete concrete_powder structure_block spruce_fence birch_fence jungle_fence dark_oak_fence acacia_fence').split(' ');
+
+  var ESYALAR = ('iron_shovel iron_pickaxe iron_axe flint_and_steel apple bow arrow coal diamond iron_ingot gold_ingot iron_sword ' +
+    'wooden_sword wooden_shovel wooden_pickaxe wooden_axe stone_sword stone_shovel stone_pickaxe stone_axe diamond_sword diamond_shovel ' +
+    'diamond_pickaxe diamond_axe stick bowl mushroom_stew golden_sword golden_shovel golden_pickaxe golden_axe string feather gunpowder ' +
+    'wooden_hoe stone_hoe iron_hoe diamond_hoe golden_hoe wheat_seeds bread leather_helmet leather_chestplate leather_leggings ' +
+    'leather_boots chainmail_helmet chainmail_chestplate chainmail_leggings chainmail_boots iron_helmet iron_chestplate iron_leggings ' +
+    'iron_boots diamond_helmet diamond_chestplate diamond_leggings diamond_boots golden_helmet golden_chestplate golden_leggings ' +
+    'golden_boots flint porkchop cooked_porkchop painting golden_apple sign wooden_door bucket water_bucket lava_bucket minecart saddle ' +
+    'redstone snowball boat leather milk_bucket brick clay_ball paper book slime_ball chest_minecart furnace_minecart egg compass ' +
+    'fishing_rod clock glowstone_dust fish cooked_fish dye bone sugar cake repeater cookie filled_map shears melon pumpkin_seeds ' +
+    'melon_seeds beef cooked_beef chicken cooked_chicken rotten_flesh ender_pearl blaze_rod ghast_tear gold_nugget nether_wart potion ' +
+    'glass_bottle spider_eye fermented_spider_eye blaze_powder magma_cream brewing_stand ender_eye speckled_melon spawn_egg ' +
+    'experience_bottle fire_charge writable_book written_book emerald item_frame carrot potato baked_potato poisonous_potato map ' +
+    'golden_carrot carrot_on_a_stick nether_star pumpkin_pie fireworks firework_charge enchanted_book comparator netherbrick quartz ' +
+    'tnt_minecart hopper_minecart prismarine_shard prismarine_crystals rabbit cooked_rabbit rabbit_stew rabbit_foot rabbit_hide ' +
+    'armor_stand iron_horse_armor golden_horse_armor diamond_horse_armor lead name_tag command_block_minecart mutton cooked_mutton ' +
+    'banner end_crystal chorus_fruit popped_chorus_fruit beetroot beetroot_seeds beetroot_soup dragon_breath splash_potion ' +
+    'spectral_arrow tipped_arrow lingering_potion shield elytra totem_of_undying shulker_shell iron_nugget knowledge_book ' +
+    'record_13 record_cat').split(' ');
+
+  var VARLIKLAR = ('pig cow sheep chicken wolf ocelot horse rabbit villager zombie skeleton creeper spider enderman slime witch blaze ' +
+    'ghast wither_skeleton husk stray endermite silverfish cave_spider magma_cube guardian shulker bat squid mooshroom snowman ' +
+    'villager_golem donkey mule llama parrot polar_bear zombie_villager zombie_pigman vex evocation_illager vindication_illager ' +
+    'armor_stand lightning_bolt tnt fireball arrow snowball').split(' ');
+
+  var PARCACIKLAR = ('explode largeexplode hugeexplosion fireworksSpark bubble splash wake suspended depthsuspend crit magicCrit smoke ' +
+    'largesmoke spell instantSpell mobSpell mobSpellAmbient witchMagic dripWater dripLava angryVillager happyVillager townaura note ' +
+    'portal enchantmenttable flame lava footstep cloud reddust snowballpoof snowshovel slime heart barrier iconcrack blockcrack ' +
+    'blockdust droplet take mobappearance dragonbreath endRod damageIndicator sweepAttack fallingdust totem spit').split(' ');
+
+  var IKSIRLER = ('speed slowness haste mining_fatigue strength instant_health instant_damage jump_boost nausea regeneration resistance ' +
+    'fire_resistance water_breathing invisibility blindness night_vision hunger weakness poison wither health_boost absorption ' +
+    'saturation glowing levitation luck unluck').split(' ');
+
+  function kume(liste) { var k = Object.create(null); liste.forEach(function (x) { k[x] = 1; }); return k; }
+  var BLOK_K = kume(BLOKLAR), ESYA_K = kume(ESYALAR), VARLIK_K = kume(VARLIKLAR), PARCACIK_K = kume(PARCACIKLAR), IKSIR_K = kume(IKSIRLER);
+
+  function kisa(id) { return String(id).toLowerCase().replace(/^minecraft:/, ''); }
+
+  function hataAt(mesaj, aciklama) { throw new D.ScriptHatasi(D.hata('calisma', null, null, mesaj, aciklama)); }
+
+  function sayi(x, ad) {
+    var n = x === null || x === undefined || x === '' ? NaN : Number(x);
+    if (isNaN(n)) {
+      hataAt('Can not invoke method ' + ad + ' with the passed arguments; they do not match any of its method signatures.',
+        ad + ' burada bir sayı bekliyordu, ' + (x === undefined ? 'boş (undefined) bir değer' : '"' + x + '"') + ' geldi.');
+    }
+    return n;
+  }
+
+  /** Yöntemleri sınıf adıyla işaretler; derleyici imzaları bu ada göre denetler. */
+  function sinif(ad, yontemler, ust) {
+    var temel = Object.create(ust || Object.prototype);
+    for (var k in yontemler) temel[k] = yontemler[k];
+    Object.defineProperty(temel, '__sinif', { value: ad });
+    return temel;
+  }
+
+  function yeni(temel, ham) {
+    var o = Object.create(temel);
+    Object.defineProperty(o, '_', { value: ham });
+    return o;
+  }
+
+  function Konum(x, y, z) { this.x = x; this.y = y; this.z = z; }
+  Konum.prototype.toString = function () { return '(' + this.x + ', ' + this.y + ', ' + this.z + ')'; };
+
+  // ---- State defteri ----
+
+  var Defter = sinif('IMappetStates', {
+    add: function (k, v) {
+      if (typeof v !== 'number') sayi(v, 'add');
+      var n = (typeof this._.d[k] === 'number' ? this._.d[k] : 0) + Number(v);
+      this._.d[k] = n; this._.o.kirli = true; return n;
+    },
+    setNumber: function (k, v) { this._.d[k] = sayi(v, 'setNumber'); this._.o.kirli = true; },
+    setString: function (k, v) { this._.d[k] = String(v); this._.o.kirli = true; },
+    getNumber: function (k) { return typeof this._.d[k] === 'number' ? this._.d[k] : 0; },
+    getString: function (k) { return typeof this._.d[k] === 'string' ? this._.d[k] : ''; },
+    isNumber: function (k) { return typeof this._.d[k] === 'number'; },
+    isString: function (k) { return typeof this._.d[k] === 'string'; },
+    has: function (k) { return Object.prototype.hasOwnProperty.call(this._.d, k); },
+    reset: function (k) { delete this._.d[k]; this._.o.kirli = true; },
+    clear: function () { for (var k in this._.d) delete this._.d[k]; this._.o.kirli = true; },
+    keys: function () { return new JavaListe(Object.keys(this._.d)); }
+  });
+  function defter(ortam) { return yeni(Defter, { d: {}, o: ortam }); }
+
+  // ---- Eşya ve blok ----
+
+  var EsyaTuru = sinif('IScriptItem', { getId: function () { return 'minecraft:' + this._.id; } });
+
+  var Esya = sinif('IScriptItemStack', {
+    isEmpty: function () { return this._.id === 'air' || this._.n <= 0; },
+    getItem: function () { return yeni(EsyaTuru, { id: this.isEmpty() ? 'air' : this._.id }); },
+    getCount: function () { return this.isEmpty() ? 0 : this._.n; },
+    setCount: function (n) { this._.n = Math.floor(sayi(n, 'setCount')); },
+    add: function (n) { this._.n = Math.max(0, this._.n + Math.floor(sayi(n, 'add'))); },
+    getMaxCount: function () { return 64; },
+    getMeta: function () { return this._.meta; },
+    setMeta: function (m) { this._.meta = m; },
+    getDisplayName: function () { return this._.ad || this._.id; },
+    setDisplayName: function (a) { this._.ad = String(a); },
+    getLoreList: function () { return new JavaListe(this._.lore); },
+    addLore: function (s) { if (this._.ad) this._.lore.push(String(s)); },
+    copy: function () { return kopya(this); }
+  });
+  function esya(id, n, meta) {
+    id = kisa(id);
+    var var_ = (ESYA_K[id] || BLOK_K[id]) && id !== 'air';
+    return yeni(Esya, { id: var_ ? id : 'air', yazilan: id, n: n === undefined ? 1 : Math.floor(sayi(n, 'createItem')), meta: meta || 0, ad: null, lore: [] });
+  }
+  function kopya(e) {
+    var y = esya(e._.id, e._.n, e._.meta);
+    y._.ad = e._.ad; y._.lore = e._.lore.slice();
+    return y;
+  }
+
+  var Blok = sinif('IScriptBlockState', {
+    getBlockId: function () { return 'minecraft:' + this._.id; },
+    getMeta: function () { return this._.meta; },
+    isAir: function () { return this._.id === 'air'; },
+    isSame: function (o) { return !!o && o._.id === this._.id && o._.meta === this._.meta; },
+    hasCollision: function () { return !/^(air|tallgrass|torch|fire|yellow_flower|red_flower|water|lava)$/.test(this._.id); }
+  });
+  function blok(id, meta) { id = kisa(id); return yeni(Blok, { id: BLOK_K[id] ? id : 'air', meta: meta || 0 }); }
+
+  var Envanter = sinif('IScriptInventory', {
+    size: function () { return this._.y.length; },
+    isEmpty: function () { return this._.y.every(function (e) { return !e; }); },
+    getStack: function (i) { return this._.y[i] || esya('air', 0); },
+    setStack: function (i, e) { if (i >= 0 && i < this._.y.length) { this._.y[i] = e && !e.isEmpty() ? e : null; this._.o.kirli = true; } },
+    removeStack: function (i) { var e = this.getStack(i); this._.y[i] = null; this._.o.kirli = true; return e; },
+    clear: function () { for (var i = 0; i < this._.y.length; i++) this._.y[i] = null; this._.o.kirli = true; }
+  });
+
+  // ---- Varlık ve oyuncu ----
+
+  var Varlik = sinif('IScriptEntity', {
+    getWorld: function () { return this._.o.dunya; },
+    getPosition: function () { return new Konum(this._.x, this._.y, this._.z); },
+    setPosition: function (x, y, z) {
+      this._.x = sayi(x, 'setPosition'); this._.y = sayi(y, 'setPosition'); this._.z = sayi(z, 'setPosition');
+      this._.vx = this._.vy = this._.vz = 0;
+      this._.o.kirli = true;
+    },
+    getDimension: function () { return 0; },
+    getMotion: function () { return new Konum(this._.vx, this._.vy, this._.vz); },
+    setMotion: function (x, y, z) { this._.vx = sayi(x, 'setMotion'); this._.vy = sayi(y, 'setMotion'); this._.vz = sayi(z, 'setMotion'); this._.o.kirli = true; },
+    addMotion: function (x, y, z) { this._.vx += sayi(x, 'addMotion'); this._.vy += sayi(y, 'addMotion'); this._.vz += sayi(z, 'addMotion'); this._.o.kirli = true; },
+    getRotations: function () { return new Konum(0, this._.yaw, this._.yaw); },
+    getPitch: function () { return 0; },
+    getYaw: function () { return this._.yaw; },
+    getYawHead: function () { return this._.yaw; },
+    getLook: function () { var a = this._.yaw * Math.PI / 180; return new Konum(-Math.sin(a), 0, Math.cos(a)); },
+    getEyeHeight: function () { return 1.62; },
+    getWidth: function () { return 0.6; },
+    getHeight: function () { return 1.8; },
+    getHp: function () { return this._.can; },
+    setHp: function (n) { this._.can = Math.max(0, Math.min(sayi(n, 'setHp'), this._.enCok)); this._.o.kirli = true; if (!this._.can) this._.o.oldu(this); },
+    getMaxHp: function () { return this._.enCok; },
+    setMaxHp: function (n) { this._.enCok = sayi(n, 'setMaxHp'); this._.can = Math.min(this._.can, this._.enCok); this._.o.kirli = true; },
+    isInWater: function () { return !!this._.suda; },
+    isInLava: function () { return false; },
+    isBurning: function () { return this._.yan > 0; },
+    setBurning: function (sn) { this._.yan = Math.max(0, sayi(sn, 'setBurning') * 20); this._.o.kirli = true; },
+    isSneaking: function () { return !!this._.egil; },
+    isSprinting: function () { return !!this._.kos; },
+    isOnGround: function () { return this._.y <= this._.o.zemin(this._.x, this._.y, this._.z) + 0.001; },
+    getMainItem: function () { return this._.elde || esya('air', 0); },
+    setMainItem: function (e) { this._.elde = e; },
+    giveItem: function (e) { if (e && !e.isEmpty()) this._.o.kirli = true; },
+    getUniqueId: function () { return this._.uuid; },
+    getEntityId: function () { return this._.tur === 'player' ? '' : 'minecraft:' + this._.tur; },
+    getTicks: function () { return this._.o.tick - this._.dogum; },
+    getName: function () { return this._.ad; },
+    setName: function (a) { this._.ad = String(a); this._.o.kirli = true; },
+    setInvisible: function (b) { this._.gorunmez = !!b; this._.o.kirli = true; },
+    isPlayer: function () { return this._.tur === 'player'; },
+    isNPC: function () { return false; },
+    isItem: function () { return this._.tur === 'item'; },
+    isLivingBase: function () { return this._.tur !== 'item'; },
+    isSame: function (o) { return !!o && o._ === this._; },
+    isEntityInRadius: function (o, r) { return Math.hypot(o._.x - this._.x, o._.y - this._.y, o._.z - this._.z) <= r; },
+    damage: function (n) { this._.o.hasar(this, sayi(n, 'damage'), null); },
+    damageAs: function (kim, n) { this._.o.hasar(this, sayi(n, 'damageAs'), kim); },
+    getFallDistance: function () { return this._.dusus; },
+    setFallDistance: function (n) { this._.dusus = sayi(n, 'setFallDistance'); },
+    remove: function () { this._.o.sil(this); },
+    kill: function () { this._.can = 0; this._.o.oldu(this); },
+    swingArm: function () { this._.o.yay({ t: 'kol', kim: this._.uuid }); },
+    applyPotion: function (iksir, sure, guc) {
+      if (!iksir) hataAt('java.lang.NullPointerException', 'Verilen iksir türü boş. Adı yanlış yazılınca mappet.getPotion null döner.');
+      this._.iksir[iksir.ad] = { sure: sayi(sure, 'applyPotion'), guc: guc || 0 }; this._.o.kirli = true;
+      this._.o.yay({ t: 'iksir', kim: this._.uuid, ad: iksir.ad, sure: sure });
+    },
+    hasPotion: function (i) { return !!i && !!this._.iksir[i.ad]; },
+    removePotion: function (i) { var v = !!i && !!this._.iksir[i.ad]; if (v) delete this._.iksir[i.ad]; return v; },
+    clearPotions: function () { this._.iksir = {}; },
+    getStates: function () { return this._.defter; },
+    executeCommand: function (k) { this._.o.yay({ t: 'komut', yazi: String(k) }); }
+  });
+
+  var Oyuncu = sinif('IScriptPlayer', {
+    send: function (m) { this._.o.sohbet(this, m); },
+    sendActionBar: function (m) { this._.o.yay({ t: 'aksiyon', kim: this._.uuid, yazi: String(m) }); },
+    sendTitle: function (m) { this._.o.yay({ t: 'baslik', kim: this._.uuid, yazi: String(m), sure: this._.baslikSure }); },
+    sendSubtitle: function (m) { this._.o.yay({ t: 'altbaslik', kim: this._.uuid, yazi: String(m) }); },
+    sendTitleDurations: function (a, b, c) { this._.baslikSure = [a, b, c]; },
+    playStaticSound: function (ses) { var a = arguments; this._.o.yay({ t: 'ses', kim: this._.uuid, ad: kisa(ses), perde: a.length > 3 ? a[3] : a[2] }); },
+    playSound: function (ses) { var a = arguments; this._.o.yay({ t: 'ses', kim: this._.uuid, ad: kisa(ses), perde: a.length === 7 ? a[6] : a.length === 6 ? a[5] : 1 }); },
+    stopAllSounds: function () { },
+    stopSound: function () { },
+    getGameMode: function () { return this._.kip; },
+    setGameMode: function (k) { this._.kip = sayi(k, 'setGameMode'); this._.o.kirli = true; },
+    getInventory: function () { return this._.env; },
+    getHotbarIndex: function () { return this._.secili; },
+    setHotbarIndex: function (i) { this._.secili = Math.max(0, Math.min(8, Math.floor(i))); this._.o.kirli = true; },
+    getMainItem: function () { return this._.env.getStack(this._.secili); },
+    setMainItem: function (e) { this._.env.setStack(this._.secili, e); },
+    giveItem: function (e) {
+      if (!e || e.isEmpty()) { this._.o.yay({ t: 'bosesya', yazi: e && e._ ? e._.yazilan : '' }); return; }
+      var y = this._.env._.y, kalan = e._.n, i;
+      for (i = 0; i < 36 && kalan > 0; i++) {
+        if (y[i] && y[i]._.id === e._.id && !y[i]._.ad && !e._.ad && y[i]._.n < 64) { var s = Math.min(kalan, 64 - y[i]._.n); y[i]._.n += s; kalan -= s; }
+      }
+      for (i = 0; i < 36 && kalan > 0; i++) if (!y[i]) { y[i] = kopya(e); y[i]._.n = Math.min(64, kalan); kalan -= y[i]._.n; }
+      this._.o.yay({ t: 'esya', kim: this._.uuid, id: e._.id, n: e._.n });
+      this._.o.kirli = true;
+    },
+    getXpLevel: function () { return this._.seviye; },
+    getXpPoints: function () { return this._.xp; },
+    setXp: function (l, p) { this._.seviye = Math.max(0, Math.floor(sayi(l, 'setXp'))); this._.xp = 0; if (p) this.addXp(p); this._.o.kirli = true; },
+    addXp: function (n) {
+      var h = this._; h.xp += Math.max(0, Math.floor(sayi(n, 'addXp')));
+      while (h.xp >= xpSinir(h.seviye)) { h.xp -= xpSinir(h.seviye); h.seviye++; }
+      h.o.kirli = true;
+    },
+    getHunger: function () { return this._.aclik; },
+    setHunger: function (n) { this._.aclik = Math.max(0, Math.min(20, Math.floor(sayi(n, 'setHunger')))); this._.o.kirli = true; },
+    getSaturation: function () { return this._.doygun; },
+    setSaturation: function (n) { this._.doygun = sayi(n, 'setSaturation'); },
+    isFlying: function () { return false; }
+  }, Varlik);
+
+  function xpSinir(l) { return l >= 30 ? 112 + (l - 30) * 9 : l >= 15 ? 37 + (l - 15) * 5 : 7 + l * 2; }
+
+  // ---- Dünya ----
+
+  var Dunya = sinif('IScriptWorld', {
+    getBlock: function (x, y, z) { if (x && typeof x === 'object') { z = x.z; y = x.y; x = x.x; } return this._.o.blokAl(Math.floor(x), Math.floor(y), Math.floor(z)); },
+    setBlock: function (b, x, y, z) {
+      if (!b || !b._) hataAt('java.lang.NullPointerException', 'setBlock ilk olarak bir blok ister: mappet.createBlockState("minecraft:stone", 0)');
+      this._.o.blokKoy(b, sayi(x, 'setBlock'), sayi(y, 'setBlock'), sayi(z, 'setBlock'));
+    },
+    removeBlock: function (x, y, z) { this._.o.blokKoy(blok('air'), x, y, z); },
+    fill: function (b, x1, y1, z1, x2, y2, z2) {
+      var n = 0;
+      for (var x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) for (var y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) for (var z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+        if (++n > 40000) hataAt('Can\'t keep up!', 'Bu alan 40.000 bloktan büyük; gerçek sunucu da burada takılır.');
+        this._.o.blokKoy(b, x, y, z);
+      }
+    },
+    testForBlock: function (x, y, z, id, meta) { var b = this._.o.blokAl(x, y, z); return b._.id === kisa(id) && b._.meta === meta; },
+    hasTileEntity: function () { return false; },
+    hasInventory: function () { return false; },
+    isRaining: function () { return this._.o.yagmur; },
+    setRaining: function (b) { this._.o.yagmur = !!b; this._.o.kirli = true; },
+    getTime: function () { return this._.o.zaman; },
+    setTime: function (t) { this._.o.zaman = sayi(t, 'setTime'); this._.o.kirli = true; },
+    getTotalTime: function () { return 240000 + this._.o.tick; },
+    getDimensionId: function () { return 0; },
+    spawnParticles: function (tur) {
+      var a = Array.prototype.slice.call(arguments), k = typeof a[1] === 'boolean' ? 0 : 1;
+      if (!a[k]) hataAt('java.lang.NullPointerException', 'Parçacık türü boş. Adı yanlış yazılınca mappet.getParticleType null döner.');
+      this._.o.yay({ t: 'parcacik', ad: a[k].ad, x: a[k + 2], y: a[k + 3], z: a[k + 4], n: Math.min(200, a[k + 5]), dx: a[k + 6], dy: a[k + 7], dz: a[k + 8], hiz: a[k + 9] });
+    },
+    spawnEntity: function (id, x, y, z) {
+      id = kisa(id);
+      if (!VARLIK_K[id]) { this._.o.yay({ t: 'uyari', yazi: '"' + id + '" adında bir yaratık yok; spawnEntity null döndürdü.' }); return null; }
+      return this._.o.varlikEkle(id, sayi(x, 'spawnEntity'), sayi(y, 'spawnEntity'), sayi(z, 'spawnEntity'));
+    },
+    getEntities: function (a, b, c, d, e, f) {
+      var hepsi = this._.o.hepsi();
+      if (arguments.length === 4) return new JavaListe(d > 50 ? [] : hepsi.filter(function (v) { return Math.hypot(v._.x - a, v._.y + 0.9 - b, v._.z - c) <= d; }));
+      return new JavaListe(hepsi.filter(function (v) { return v._.x >= a && v._.x <= d && v._.y >= b && v._.y <= e && v._.z >= c && v._.z <= f; }));
+    },
+    playSound: function (ses, x, y, z, guc, perde) { this._.o.yay({ t: 'ses', kim: null, ad: kisa(ses), perde: perde === undefined ? 1 : perde }); },
+    stopAllSounds: function () { },
+    explode: function (x, y, z, guc) {
+      if (x && x._) { x = arguments[1]; y = arguments[2]; z = arguments[3]; guc = arguments[4]; }
+      this._.o.patlat(x, y, z, guc);
+    }
+  });
+
+  var Sunucu = sinif('IScriptServer', {
+    getPlayer: function (ad) { ad = String(ad).toLowerCase(); return this._.o.oyuncular.filter(function (p) { return p._.ad.toLowerCase() === ad; })[0] || null; },
+    getAllPlayers: function () { return new JavaListe(this._.o.oyuncular); },
+    isOnline: function (ad) { return !!this.getPlayer(ad); },
+    getEntity: function (u) { return this._.o.hepsi().filter(function (v) { return v._.uuid === String(u); })[0] || null; },
+    entityExists: function (u) { return !!this.getEntity(u); },
+    getStates: function () { return this._.o.defter; },
+    getWorld: function () { return this._.o.dunya; }
+  });
+
+  // ---- Olay (c) ----
+
+  var Olay = sinif('IScriptEvent', {
+    getScript: function () { return this._.script; },
+    getFunction: function () { return this._.fonksiyon; },
+    getSubject: function () { return this._.ozne; },
+    getObject: function () { return this._.nesne; },
+    getPlayer: function () { var a = this._.ozne, b = this._.nesne; return a && a.isPlayer() ? a : b && b.isPlayer() ? b : null; },
+    getNPC: function () { return null; },
+    getWorld: function () { return this._.o.dunya; },
+    getServer: function () { return this._.o.sunucu; },
+    getValue: function (k) { return Object.prototype.hasOwnProperty.call(this._.deger, k) ? this._.deger[k] : null; },
+    setValue: function (k, v) { this._.deger[k] = v; },
+    cancel: function () { this._.iptal.oldu = true; },
+    send: function (m) { var o = this._.o; o.oyuncular.forEach(function (p) { o.sohbet(p, m, true); }); },
+    executeCommand: function (k) { this._.o.yay({ t: 'komut', yazi: String(k) }); return 1; },
+    scheduleScript: function (a, b, c) {
+      var o = this._.o, f, n, ben = this._;
+      if (arguments.length === 1) { f = ben.fonksiyon; n = a; }
+      else if (typeof b === 'function' || (typeof a === 'number' && typeof b !== 'number')) { f = b; n = a; }
+      else if (arguments.length === 2) { f = a; n = b; }
+      else { f = b; n = c; }
+      if (typeof f !== 'function' && typeof f !== 'string') {
+        hataAt('java.lang.IllegalStateException: Given object is null in script ' + ben.script + '!',
+          'scheduleScript bir fonksiyon ister. Fonksiyonun sonuna parantez koyduysan kaldır: adim() yerine adim.');
+      }
+      n = Math.floor(sayi(n, 'scheduleScript'));
+      if (o.kuyruk.length >= 5000) hataAt('Too many scheduled scripts', 'Binlerce iş sıraya girdi. Fonksiyon kendini durmadan çoğaltıyor olabilir.');
+      // Zamanlanmış bir işin içinden verilen süre Mappet'te bir tick geç sayılır.
+      o.kuyruk.push({ kalan: o.sirada ? n : n - 1, f: f, olay: ben });
+      return o.kuyruk.length;
+    }
+  });
+
+  // ---- Fabrika (mappet) ----
+
+  function rastgele(o) { return o.rastgele(); }
+  var Fabrika = sinif('IScriptFactory', {
+    createItem: function (id, n, meta) { return esya(id, n, meta); },
+    createBlockItem: function (id, n, meta) { return esya(BLOK_K[kisa(id)] ? id : 'air', n, meta); },
+    createBlockState: function (id, meta) { return blok(id, meta); },
+    getParticleType: function (ad) { return PARCACIK_K[ad] ? { ad: String(ad) } : null; },
+    getPotion: function (ad) { ad = kisa(ad); return IKSIR_K[ad] ? { ad: ad } : null; },
+    vector: function (x, y, z) { return new Konum(x, y, z); },
+    random: function (a, b) { return b === undefined ? rastgele(this._.o) * a : a + rastgele(this._.o) * (b - a); },
+    get: function (k) { return Object.prototype.hasOwnProperty.call(this._.o.genel, k) ? this._.o.genel[k] : null; },
+    set: function (k, v) { this._.o.genel[k] = v; },
+    getLogger: function () { return yeni(Kayitci, this._); }
+  });
+  var Kayitci = sinif('IMappetLogger', {
+    info: function (m) { this._.o.yay({ t: 'kayit', yazi: String(m) }); },
+    warning: function (m) { this._.o.yay({ t: 'kayit', yazi: String(m) }); },
+    error: function (m) { this._.o.yay({ t: 'kayit', yazi: String(m) }); }
+  });
+
+  // ---- Ortam: bir dünya, oyuncuları ve saati ----
+
+  var AGACLAR = [[-5, -4], [6, -6], [-7, 5]];
+
+  function Ortam(ayar) {
+    ayar = ayar || {};
+    var self = this;
+    this.api = ayar.api || {};
+    this.dinle = ayar.dinle || null;
+    this.olaylar = [];
+    this.tick = 0;
+    this.bas = ayar.bas || Date.now();
+    this.zaman = ayar.zaman === undefined ? 4000 : ayar.zaman;
+    this.yagmur = !!ayar.yagmur;
+    this.kuyruk = [];
+    this.oyuncular = [];
+    this.varliklar = [];
+    this.bloklar = {};
+    this.genel = {};
+    this.sayac = 1;
+    this.kirli = true;
+    this.zamanlanmisHata = null;
+    this.rastgele = ayar.rastgele || Math.random;
+    this.defter = defter(this);
+    this.dunya = yeni(Dunya, { o: this });
+    this.sunucu = yeni(Sunucu, { o: this });
+    this.mappet = yeni(Fabrika, { o: this });
+    this.script = null;
+
+    AGACLAR.forEach(function (a) {
+      for (var y = 64; y < 68; y++) self.bloklar[[a[0], y, a[1]]] = blok('log');
+      for (var dx = -2; dx <= 2; dx++) for (var dz = -2; dz <= 2; dz++) for (var dy = 66; dy <= 69; dy++) {
+        var uz = Math.abs(dx) + Math.abs(dz) + (dy > 67 ? 1 : 0);
+        var k = [a[0] + dx, dy, a[1] + dz];
+        if (uz <= 3 && !(dy === 69 && uz > 2) && !self.bloklar[k]) self.bloklar[k] = blok('leaves');
+      }
+    });
+    (ayar.bloklar || []).forEach(function (b) { self.bloklar[[b[1], b[2], b[3]]] = blok(b[0]); });
+
+    this.ben = this.oyuncu(ayar.ad || 'Oyuncu', 0.5, 64, 0.5);
+    ['can', 'aclik', 'seviye', 'egil', 'kos', 'suda', 'enCok'].forEach(function (k) { if (ayar[k] !== undefined) self.ben._[k] = ayar[k]; });
+    (ayar.esyalar || []).forEach(function (e, i) { self.ben._.env._.y[i] = esya(e[0], e[1] || 1); });
+    if (ayar.elde) this.ben._.env._.y[0] = esya(ayar.elde, 1);
+    (ayar.oyuncular || []).forEach(function (ad, i) {
+      var o = typeof ad === 'string' ? { ad: ad } : ad;
+      var p = self.oyuncu(o.ad, [2.5, -1.5, 3.5, -2.5][i % 4], 64, [-1.5, 2.5, 2.5, -2.5][i % 4]);
+      for (var k in o) if (k !== 'ad') p._[k] = o[k];
+    });
+    for (var ad in ayar.defter || {}) this.ben._.defter._.d[ad] = ayar.defter[ad];
+
+    this.Date = function () { return new (Function.prototype.bind.apply(Date, [null].concat(arguments.length ? Array.prototype.slice.call(arguments) : [self.simdi()])))(); };
+    this.Date.now = function () { return self.simdi(); };
+    this.Date.UTC = Date.UTC; this.Date.parse = Date.parse; this.Date.prototype = Date.prototype;
+    this.Java = {
+      from: function (l) { return l && l._d ? l._d.slice() : Array.prototype.slice.call(l); },
+      type: function (ad) { throw new D.ScriptHatasi(D.hata('taklit', null, null, 'Java.type("' + ad + '")', 'Java sınıfları bu sayfadaki taklit oyunda yok. Bu derslerde gerekmez; oyunda dene.')); },
+      to: function (l) { return l; }
+    };
+  }
+
+  Ortam.prototype = {
+    simdi: function () { return this.bas + this.tick * 50; },
+    yay: function (e) { e.tick = this.tick; this.olaylar.push(e); if (this.dinle) this.dinle(e); },
+    sohbet: function (p, m, herkese) { this.yay({ t: 'sohbet', kim: p._.uuid, ad: p._.ad, yazi: String(m), herkese: !!herkese }); },
+
+    varlikEkle: function (tur, x, y, z) {
+      var h = {
+        o: this, tur: tur, ad: tur.charAt(0).toUpperCase() + tur.slice(1).replace(/_/g, ' '), uuid: 'v' + this.sayac++, x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, yaw: 0, dusus: 0, can: 20, enCok: 20,
+        yan: 0, iksir: {}, dogum: this.tick, defter: defter(this)
+      };
+      var v = yeni(tur === 'player' ? Oyuncu : Varlik, h);
+      if (tur === 'player') {
+        h.kip = 0; h.seviye = 0; h.xp = 0; h.aclik = 20; h.doygun = 5; h.secili = 0;
+        h.env = yeni(Envanter, { y: new Array(41).fill(null), o: this });
+        this.oyuncular.push(v);
+      } else {
+        this.varliklar.push(v);
+        this.yay({ t: 'varlik', tur: tur });
+      }
+      this.kirli = true;
+      return v;
+    },
+    oyuncu: function (ad, x, y, z) { var p = this.varlikEkle('player', x === undefined ? 3.5 : x, y || 64, z === undefined ? 0.5 : z); p._.ad = ad; return p; },
+    hepsi: function () { return this.oyuncular.concat(this.varliklar); },
+    sil: function (v) {
+      this.varliklar = this.varliklar.filter(function (x) { return x._ !== v._; });
+      this.oyuncular = this.oyuncular.filter(function (x) { return x._ !== v._; });
+      this.kirli = true;
+    },
+    oldu: function (v) {
+      if (!v.isPlayer()) { this.sil(v); return; }
+      this.yay({ t: 'olum', kim: v._.uuid });
+      v._.can = v._.enCok; v._.x = 0.5; v._.y = 64; v._.z = 0.5; v._.vx = v._.vy = v._.vz = v._.dusus = 0;
+      this.kirli = true;
+    },
+    hasar: function (v, n, vuran) {
+      if (n <= 0) return;
+      if (this.hasarTetigi && !this.hasarda) {
+        this.hasarda = true;
+        var iptal = this.tetikle(this.hasarTetigi, v, { damage: n }, vuran).iptal;
+        this.hasarda = false;
+        if (iptal) return;
+      }
+      v._.can = Math.max(0, v._.can - n);
+      this.yay({ t: 'hasar', kim: v._.uuid, n: n });
+      this.kirli = true;
+      if (v._.can <= 0) this.oldu(v);
+    },
+
+    // Zemin y=63'e kadar düzdür: 63 çimen, altı toprak ve taş.
+    blokAl: function (x, y, z) {
+      var b = this.bloklar[[x, y, z]];
+      if (b) return b;
+      return blok(y === 63 ? 'grass' : y < 60 && y >= 1 ? 'stone' : y < 63 && y >= 1 ? 'dirt' : y === 0 ? 'bedrock' : 'air');
+    },
+    blokKoy: function (b, x, y, z) {
+      this.bloklar[[Math.floor(x), Math.floor(y), Math.floor(z)]] = b;
+      this.yay({ t: 'blok', id: b._.id, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
+      this.kirli = true;
+    },
+    zemin: function (x, y, z) {
+      var bx = Math.floor(x), bz = Math.floor(z);
+      for (var by = Math.floor(y + 0.001) - 1; by >= 0; by--) if (this.blokAl(bx, by, bz).hasCollision()) return by + 1;
+      return -64;
+    },
+    patlat: function (x, y, z, guc) {
+      var r = Math.min(8, sayi(guc, 'explode')), self = this;
+      this.yay({ t: 'patlama', x: x, y: y, z: z, guc: r });
+      for (var i = Math.floor(x - r); i <= x + r; i++) for (var j = Math.max(1, Math.floor(y - r)); j <= y + r; j++) for (var k = Math.floor(z - r); k <= z + r; k++) {
+        if (Math.hypot(i + 0.5 - x, j + 0.5 - y, k + 0.5 - z) < r * 0.8 && !this.blokAl(i, j, k).isAir()) this.bloklar[[i, j, k]] = blok('air');
+      }
+      this.hepsi().forEach(function (v) {
+        var u = Math.hypot(v._.x - x, v._.y - y, v._.z - z);
+        if (u < r * 2) self.hasar(v, Math.floor((1 - u / (r * 2)) * r * 5), null);
+      });
+      this.kirli = true;
+    },
+
+    // ---- Script ----
+
+    /** Kodu derler ve bu dünyanın scripti yapar. Hata bilgisini ya da null döndürür. */
+    yukle: function (kod, ad) {
+      var s = D.derle(kod, this);
+      this.scriptAd = ad || 'ilk';
+      if (s.hata) { this.script = null; return s.hata; }
+      this.script = s;
+      return null;
+    },
+
+    olay: function (ozne, deger, nesne, fonksiyon) {
+      var d = {};
+      for (var k in deger || {}) d[k] = deger[k];
+      return yeni(Olay, { o: this, ozne: ozne || null, nesne: nesne || null, deger: d, iptal: { oldu: false }, script: this.scriptAd, fonksiyon: fonksiyon });
+    },
+
+    /** Bir fonksiyonu olayla çalıştırır: { hata, iptal } */
+    tetikle: function (fonksiyon, ozne, deger, nesne) {
+      if (!this.script) return { hata: null, iptal: false };
+      var ad = fonksiyon || 'main';
+      var c = this.olay(ozne === undefined ? this.ben : ozne, deger, nesne, ad);
+      var h = this.script.cagir(ad, [c]);
+      if (h) this.yay({ t: 'hata', hata: h });
+      return { hata: h, iptal: c._.iptal.oldu };
+    },
+
+    /** Bir sunucu turu. Zamanlanmış işler, sonra düşme. */
+    birTick: function () {
+      var self = this;
+      this.tick++;
+      this.zaman = (this.zaman + 1) % 24000;
+      var sira = this.kuyruk;
+      this.kuyruk = [];
+      this.sirada = true;
+      var kalan = [];
+      sira.forEach(function (k) {
+        // Mappet'teki sıra: süresi dolmuş işi çalıştır, dolmamışsa bir azalt.
+        if (k.kalan > 0) { k.kalan--; kalan.push(k); return; }
+        var c = yeni(Olay, { o: self, ozne: k.olay.ozne, nesne: k.olay.nesne, deger: Object.assign({}, k.olay.deger), iptal: { oldu: false }, script: k.olay.script, fonksiyon: typeof k.f === 'string' ? k.f : null });
+        if (!self.script) return;
+        var h = self.script.cagir(k.f, [c]);
+        if (h) { self.zamanlanmisHata = h; self.yay({ t: 'hata', hata: h, zamanlanmis: true }); }
+      });
+      this.sirada = false;
+      this.kuyruk = kalan.concat(this.kuyruk);
+      this.hepsi().forEach(function (v) { self.hareket(v); });
+    },
+    ilerle: function (n) { for (var i = 0; i < n; i++) this.birTick(); },
+
+    hareket: function (v) {
+      var h = v._, yer = this.zemin(h.x, h.y, h.z), eski = [h.x, h.y, h.z].join();
+      if (h.yan > 0 && --h.yan % 20 === 0) this.hasar(v, 1, null);
+      if (h.y > yer || h.vy > 0) {
+        // Minecraft'taki sıra: önce o anki hızla git, sonra yerçekimini uygula.
+        var y = h.y + h.vy;
+        if (y <= yer) {
+          // Yere değilen son adım düşme mesafesine katılmaz.
+          var n = Math.ceil(h.dusus - 3);
+          h.y = yer; h.vy = 0; h.dusus = 0;
+          if (n > 0 && h.kip !== 1 && !h.iksir.levitation) this.hasar(v, n, null);
+        } else {
+          if (h.vy < 0) h.dusus -= h.vy;
+          h.y = y;
+          h.vy = h.iksir.levitation ? 0.05 : (h.vy - 0.08) * 0.98;
+        }
+      } else h.dusus = 0;
+      if (Math.abs(h.vx) + Math.abs(h.vz) > 0.005) {
+        var sur = h.y > yer ? 0.91 : 0.55;
+        var nx = h.x + h.vx, nz = h.z + h.vz;
+        if (!this.blokAl(Math.floor(nx), Math.floor(h.y), Math.floor(nz)).hasCollision()) { h.x = nx; h.z = nz; } else h.vx = h.vz = 0;
+        h.vx *= sur; h.vz *= sur;
+      } else h.vx = h.vz = 0;
+      if ([h.x, h.y, h.z].join() !== eski) this.kirli = true;
+    },
+    kimildiyor: function () {
+      var self = this;
+      return this.kuyruk.length > 0 || this.hepsi().some(function (v) { return v._.vy || v._.vx || v._.vz || v._.yan > 0 || v._.y > self.zemin(v._.x, v._.y, v._.z) + 0.001; });
+    },
+
+    /** Ekranda gösterilecek her şey. */
+    anlik: function () {
+      function varlik(v) {
+        var h = v._;
+        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez };
+      }
+      var b = this.ben._, bloklar = [];
+      for (var k in this.bloklar) {
+        var y = k.split(',').map(Number), id = this.bloklar[k]._.id;
+        bloklar.push([id, y[0], y[1], y[2]]);
+      }
+      return {
+        tick: this.tick, zaman: this.zaman, yagmur: this.yagmur, bekleyen: this.kuyruk.length,
+        ben: Object.assign(varlik(this.ben), {
+          aclik: b.aclik, seviye: b.seviye, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
+          esyalar: b.env._.y.slice(0, 9).map(function (e) { return e ? { id: e._.id, n: e._.n, ad: e._.ad } : null; }),
+          iksir: Object.keys(b.iksir)
+        }),
+        varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik),
+        cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
+        bloklar: bloklar,
+        defter: Object.assign({}, b.defter._.d), sunucuDefteri: Object.assign({}, this.defter._.d)
+      };
+    }
+  };
+
+  return { Ortam: Ortam, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa };
+});

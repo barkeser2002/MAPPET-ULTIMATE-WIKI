@@ -24,6 +24,8 @@ Elle tutulan liste yoktur; her şey depodan okunur:
 - raw/ gibi yerlerdeki .js, .json ve .txt dosyaları için ayrıca kopyalanabilir
   kaynak sayfası (`dosya.js.html`) üretilir; dosyanın kendisi de aynı adreste durur.
 - llms.txt, llms-full.txt ve ai/ olduğu gibi kopyalanır.
+- bootcamp/ sayfaları wiki'den değil tools/site/bootcamp/ altındaki derslerden
+  gelir (bootcamp.py); bootcamp/index.md yalnızca GitHub'da görünür.
 
 Kırık bağlantılar siteyi durdurmaz; sonda listelenir.
 """
@@ -50,6 +52,8 @@ from pygments.lexers import get_lexer_by_name
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
 from pygments.util import ClassNotFound
 
+import bootcamp
+
 DEPO = 'barkeser2002/MAPPET-ULTIMATE-WIKI'
 DAL = 'main'
 GITHUB = 'https://github.com/' + DEPO
@@ -62,7 +66,7 @@ TEMA = os.path.join(BURASI, 'tema')
 
 # Site içeriği sayılmayan üst klasörler ve olduğu gibi kopyalananlar.
 ATLANAN = {'tools', 'node_modules', 'docs'}
-AYNEN = ('llms.txt', 'llms-full.txt', 'ai')
+AYNEN = ('llms.txt', 'llms-full.txt', 'ai', 'bootcamp/anlatim')
 
 # Kendi sayfasında gösterilen kaynak dosyalar.
 KAYNAK_DILI = {'.js': 'javascript', '.json': 'json', '.txt': 'text', '.py': 'python', '.snbt': 'text'}
@@ -330,7 +334,7 @@ def topla():
         bagil = os.path.relpath(kok, KOK).replace(os.sep, '/')
         bagil = '' if bagil == '.' else bagil
         klasorler[:] = sorted(k for k in klasorler if not k.startswith(('.', '_'))
-                              and not (not bagil and (k in ATLANAN or k in AYNEN)))
+                              and not (not bagil and k in ATLANAN) and posixpath.join(bagil, k) not in AYNEN)
         for ad in sorted(dosyalar):
             yol = posixpath.join(bagil, ad)
             if ad.lower().endswith('.md'):
@@ -642,6 +646,8 @@ class Site:
     dosya_sayfasi = {}      # raw/x.js -> raw/x.js.html
     ham_script = {}         # raw/x.js -> script klasörünün giriş sayfası
     api = {}                # yöntem adı -> [Sayfa]
+    kurs = []               # Bootcamp sayfaları: [(ad, çıktı, açıklama)]
+    kurs_hatalari = []      # ders metinlerindeki kırık bağlantılar
     cikti = ''
     adres = SITE
     surum = ''
@@ -846,8 +852,8 @@ SIMGELER = '''<svg hidden xmlns="http://www.w3.org/2000/svg">
 </svg>'''
 
 
-def cerceve(cikti, baslik, aciklama, govde, *, klasor_yolu='', sinif='', kok=None, menu=True, endeks=True):
-    """Ortak HTML iskeleti."""
+def cerceve(cikti, baslik, aciklama, govde, *, klasor_yolu='', sinif='', kok=None, menu=True, endeks=True, ek_bas=''):
+    """Ortak HTML iskeleti. ek_bas: <head> sonuna eklenecek etiketler."""
     kok = goreli(cikti, 'index.html') if kok is None else kok
     tam_baslik = baslik if baslik == SITE_ADI else '%s · %s' % (baslik, SITE_ADI)
     adres = Site.adres + goreli('index.html', cikti).removeprefix('./')
@@ -880,7 +886,7 @@ def cerceve(cikti, baslik, aciklama, govde, *, klasor_yolu='', sinif='', kok=Non
 <link rel="stylesheet" href="{kok}tema/stil.css?{s}">
 <script>try{{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}}catch(e){{}}</script>
 <script src="{kok}tema/site.js?{s}" defer></script>
-</head>
+{ek_bas}</head>
 <body class="{sinif}">
 <a class="atla" href="#icerik">İçeriğe geç</a>
 {SIMGELER}
@@ -888,6 +894,7 @@ def cerceve(cikti, baslik, aciklama, govde, *, klasor_yolu='', sinif='', kok=Non
 {'<button class="dugme menu-ac" type="button" aria-label="Menüyü aç" aria-controls="menu" aria-expanded="false">' + simge('menu') + '</button>' if menu else ''}
 <a class="marka" href="{kok}"><img src="{kok}tema/logo.svg" alt="" width="26" height="26"><span>Mappet <b>Ultimate Wiki</b></span></a>
 <button class="ara-ac" type="button">{simge('ara')}<span>Wiki'de ara</span><kbd>/</kbd></button>
+{'<a class="ust-bag kurs-bag" href="' + kok + 'bootcamp/">Bootcamp</a>' if Site.kurs else ''}
 <a class="ust-bag" href="{kok}yapay-zeka/">Yapay zekâ</a>
 <a class="ust-bag" href="{GITHUB}" rel="noopener">GitHub</a>
 <button class="dugme tema-degis" type="button" aria-label="Açık ya da koyu görünüm">{simge('tema')}</button>
@@ -1069,7 +1076,8 @@ def ana_sayfa():
     api_sinif = Site.agac.altlar['api'] if 'api' in Site.agac.altlar else None
     kisayol = [('rehberler/temeller/index.md', 'İlk scriptimi yazacağım'), ('ornekler/index.md', 'Hazır örnek arıyorum'),
                ('sss/index.md', 'Scriptim çalışmıyor')]
-    kisayollar = ''.join('<a href="%s">%s</a>' % (goreli(cikti, Site.sayfalar[y].cikti), ad)
+    kisayollar = '<a href="%s">Hiç kod bilmiyorum</a>' % goreli(cikti, bootcamp.GIRIS) if Site.kurs else ''
+    kisayollar += ''.join('<a href="%s">%s</a>' % (goreli(cikti, Site.sayfalar[y].cikti), ad)
                          for y, ad in kisayol if y in Site.sayfalar)
     if api_sinif:
         kisayollar += '<a href="%s">API\'ye bakacağım</a>' % goreli(cikti, api_sinif.cikti)
@@ -1184,11 +1192,14 @@ def arama_dizini():
         ad = sayfa.baslik if sayfa.index_mi else sayfa.etiket or sayfa.baslik
         kayit.append([ad, goreli('index.html', sayfa.cikti), ust, bolum_adi(sayfa),
                       1 if sayfa.ham and not sayfa.index_mi else 0])
+    for ad, adres, _ in Site.kurs[1:]:
+        kayit.append([ad, goreli('index.html', adres), 'Bootcamp', 'Bootcamp', 0])
     yaz('arama.json', json.dumps(kayit, ensure_ascii=False, separators=(',', ':')))
 
 
 def site_haritasi():
     adresler = ['index.html', AI_SAYFASI] + [s.cikti for s in Site.sayfalar.values()]
+    adresler += [c for _, c, _ in Site.kurs if c not in adresler]
     yaz('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % ''.join(
         '<url><loc>%s</loc></url>\n' % kacir(Site.adres + goreli('index.html', a).removeprefix('./')) for a in adresler))
 
@@ -1344,8 +1355,14 @@ def main():
 
     hazirla()
     kopyala()
+    try:
+        Site.kurs = bootcamp.sayfalar()
+    except bootcamp.DersHatasi as e:
+        sys.exit('Bootcamp ders dosyası hatalı: %s' % e)
     hatalar = hepsini_ciz()
     ana_sayfa()
+    bootcamp.uret(sys.modules[__name__])
+    hatalar += Site.kurs_hatalari
     ai_sayfasi()
     yontem_dizini()
     bulunamadi()

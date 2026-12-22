@@ -1,0 +1,158 @@
+/* Mappet Bootcamp: görev denetimi.
+
+   Derslerdeki ```denetim blokları burada çalışır. Her dene(...) boş bir dünyada
+   öğrencinin kodunu çalıştırıp sonuca bakar; ekrandaki dünyaya dokunmaz.
+
+       dene("Etiket", function (d) {
+         d.calistir();
+         d.olsun(d.gordu("merhaba"), "Sohbete merhaba yazmalı.");
+       }, { can: 6 });                      // isteğe bağlı dünya ayarı
+
+   Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
+(function (kok, kur) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'));
+  else kok.Denetim = kur(kok.Derleyici, kok.Taklit);
+})(typeof self !== 'undefined' ? self : this, function (D, T) {
+  'use strict';
+
+  var YOK = { 'yazdı': 'yazmadı', 'yazıyor': 'yazmıyor', 'gördü': 'görmedi', 'çıktı': 'çıkmadı' };
+  function Kaldi(neden) {
+    this.denetim = true;
+    // Boş sohbeti alıntılayan cümleleri düzeltir: '"" yazdı' yerine 'hiçbir şey yazmadı'.
+    this.neden = String(neden).replace(/"(?:hiçbir şey)?" (yazdı|yazıyor|gördü|çıktı)/g, function (_, f) { return 'hiçbir şey ' + YOK[f]; });
+  }
+
+  /** Renk kodlarını atar. */
+  function duz(s) { return String(s).replace(/§./g, ''); }
+
+  /** Büyük küçük harfe, Türkçe harflere ve fazla boşluklara bakmadan karşılaştırmak için. */
+  function sade(s) {
+    return duz(s).replace(/İ/g, 'i').replace(/I/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
+  }
+
+  function hataYazisi(h) { return (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
+
+  function Deneme(kod, ayar) {
+    this.ortam = new T.Ortam(ayar);
+    var h = this.ortam.yukle(kod);
+    if (h) throw new Kaldi(hataYazisi(h));
+    this.oyuncu = this.ortam.ben;
+    this.ben = this.ortam.ben._;
+  }
+
+  Deneme.prototype = {
+    olsun: function (kosul, neden) { if (!kosul) throw new Kaldi(neden); },
+    _bak: function (s) { if (s.hata) throw new Kaldi(hataYazisi(s.hata)); return s; },
+
+    /** main'i (ya da verilen fonksiyonu) oyuncu olarak çalıştırır. */
+    calistir: function (fonksiyon, deger) { return this._bak(this.ortam.tetikle(fonksiyon || 'main', this.oyuncu, deger)); },
+    /** Oyuncu olmadan: konsol ya da komut bloğu. */
+    konsol: function () { return this._bak(this.ortam.tetikle('main', null)); },
+    /** Oyuncu olmayan bir varlıkla. */
+    varlikla: function (tur) { return this._bak(this.ortam.tetikle('main', this.ortam.varlikEkle(tur || 'cow', 2, 64, 2))); },
+    /** Sohbete yazar (player_chat). */
+    yaz: function (mesaj, kim) { return this._bak(this.ortam.tetikle('main', kim || this.oyuncu, { message: mesaj })); },
+    /** Hasar tetikleyicisi: subject hasar alan, object vuran. */
+    vurus: function (alan, vuran, n) { return this._bak(this.ortam.tetikle('main', alan, { damage: n }, vuran)); },
+    bekle: function (tick) {
+      this.ortam.ilerle(tick);
+      if (this.ortam.zamanlanmisHata) throw new Kaldi('Zamanlanmış işte ' + hataYazisi(this.ortam.zamanlanmisHata));
+    },
+    baskasi: function (ad, x, y, z) { return this.ortam.oyuncu(ad, x, y, z); },
+    cik: function (p) { this.ortam.sil(p || this.oyuncu); },
+    /** Öğrencinin yazdığı bir fonksiyonu çağırıp cevabını alır. */
+    fonk: function (ad) {
+      if (!this.ortam.script.varMi(ad)) throw new Kaldi('"' + ad + '" adında bir fonksiyon bulunamadı. Adını harfi harfine aynı yaz.');
+      try { return this.ortam.script.deger(ad, Array.prototype.slice.call(arguments, 1)); } catch (e) {
+        if (e.bilgi) throw new Kaldi(hataYazisi(e.bilgi));
+        throw e;
+      }
+    },
+
+    _liste: function (t, kim) {
+      var u = (kim || this.oyuncu)._.uuid;
+      return this.ortam.olaylar.filter(function (e) { return e.t === t && (e.kim === u || e.kim === null); });
+    },
+    sohbet: function (kim) { return this._liste('sohbet', kim).map(function (e) { return e.yazi; }); },
+    aksiyon: function (kim) { return this._liste('aksiyon', kim).map(function (e) { return e.yazi; }); },
+    baslik: function (kim) { return this._liste('baslik', kim).map(function (e) { return e.yazi; }); },
+    altbaslik: function (kim) { return this._liste('altbaslik', kim).map(function (e) { return e.yazi; }); },
+    ses: function (kim) { return this._liste('ses', kim).map(function (e) { return e.ad; }); },
+    olay: function (t) { return this.ortam.olaylar.filter(function (e) { return e.t === t; }); },
+    temizle: function () { this.ortam.olaylar.length = 0; },
+    /** Bundan sonra Math.random() hep bu sayıyı verir (0 ile 1 arası). dene bitince eskisine döner. */
+    sans: function (v) { Math.random = this.ortam.rastgele = function () { return v; }; },
+
+    /** Sohbette bu metin geçti mi? Yazı ya da düzenli ifade (düz, küçük harfli, Türkçe harfsiz metinde aranır). */
+    gordu: function (ne, kim) { return this.sohbet(kim).some(function (m) { return uyar(m, ne); }); },
+    /** Sohbet, aksiyon çubuğu, başlık ya da alt başlıkta. */
+    ekranda: function (ne, kim) {
+      return this.sohbet(kim).concat(this.aksiyon(kim), this.baslik(kim), this.altbaslik(kim)).some(function (m) { return uyar(m, ne); });
+    },
+    sonMesaj: function (kim) { var l = this.sohbet(kim); return l.length ? duz(l[l.length - 1]) : ''; },
+    /** Oyuncunun üstündeki eşya sayısı. */
+    esya: function (id) {
+      id = id && T.kisa(id);
+      return this.ben.env._.y.reduce(function (n, e) { return n + (e && (!id || e._.id === id) ? e._.n : 0); }, 0);
+    }
+  };
+
+  function uyar(m, ne) { m = sade(m); return ne instanceof RegExp ? ne.test(m) : m.indexOf(sade(ne)) >= 0; }
+
+  /** Kodun yazısı hakkında sorular: hangi yapıyı kullanmış. */
+  function KodBilgisi(metin, agac) {
+    this.metin = metin;
+    this.agac = agac;
+    // Yorumları at: tırnak içleri kalır.
+    this.temiz = metin.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, function (m) { return m[0] === '/' ? ' ' : m; });
+  }
+  KodBilgisi.prototype = {
+    say: function (tur) { var n = 0; D.gez(this.agac, function (d) { if (d.type === tur) n++; }); return n; },
+    dongu: function () { return this.say('ForStatement') + this.say('WhileStatement') + this.say('ForInStatement') + this.cagri('forEach'); },
+    /** Bu adla kaç çağrı var: p.send(...) için "send", topla(...) için "topla" */
+    cagri: function (ad) {
+      var n = 0;
+      D.gez(this.agac, function (d) {
+        if (d.type === 'CallExpression' && ((d.callee.type === 'Identifier' && d.callee.name === ad) ||
+          (d.callee.type === 'MemberExpression' && !d.callee.computed && d.callee.property.name === ad))) n++;
+      });
+      return n;
+    },
+    fonksiyonlar: function () {
+      var l = [];
+      D.gez(this.agac, function (d) { if (d.type === 'FunctionDeclaration') l.push(d.id.name); });
+      return l;
+    },
+    degisken: function (ad) {
+      var var_ = false;
+      D.gez(this.agac, function (d) { if (d.type === 'VariableDeclarator' && d.id.name === ad) var_ = true; });
+      return var_;
+    },
+    geciyor: function (re) { return re.test(this.temiz); }
+  };
+
+  /** Bütün denetimleri çalıştırır: { hata, sonuc: [{ etiket, gecti, neden }] } */
+  function denetle(kod, kaynak, ayar) {
+    var sonuc = [];
+    var a = D.ayristir(kod);
+    if (a.hata) return { hata: a.hata, sonuc: null };
+    var bilgi = new KodBilgisi(kod, a.agac);
+    function dene(etiket, f, dunya) {
+      var s = { etiket: etiket, gecti: true, neden: '' }, eski = Math.random;
+      try {
+        var d = new Deneme(kod, Object.assign({}, ayar, dunya || {}));
+        f(d, bilgi);
+      } catch (e) {
+        if (!e || !e.denetim) throw e;
+        s.gecti = false; s.neden = e.neden;
+      } finally { Math.random = eski; }
+      sonuc.push(s);
+    }
+    new Function('dene', 'duz', 'sade', kaynak)(dene, duz, sade);
+    return { hata: null, sonuc: sonuc };
+  }
+
+  return { denetle: denetle, duz: duz, sade: sade };
+});
