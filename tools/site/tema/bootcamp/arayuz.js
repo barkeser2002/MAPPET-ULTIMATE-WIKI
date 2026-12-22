@@ -167,7 +167,7 @@
     this.kaydir.addEventListener('scroll', function () { self.oneriKapat(); });
   }
   Editor.prototype = {
-    ayarla: function (kod) { this.y.value = kod; this.ciz(); this.hata(0); this.kaydir.scrollTop = 0; },
+    ayarla: function (kod) { this.y.value = kod; this.ciz(); this.hata(0); this.kaydir.scrollTop = this.kaydir.scrollLeft = 0; },
     deger: function () { return this.y.value; },
     ciz: function () {
       var k = this.y.value;
@@ -184,6 +184,8 @@
       var y = (satir - 1) * h;
       if (y < this.kaydir.scrollTop || y > this.kaydir.scrollTop + this.kaydir.clientHeight - h * 2) this.kaydir.scrollTop = Math.max(0, y - this.kaydir.clientHeight / 2);
     },
+    /** Bütün kodu değiştirir, başını gösterir. Geri al (Ctrl+Z) eskisini getirir. */
+    degistir: function (kod) { this.y.focus(); this.y.select(); this.yaz(kod); this.kaydir.scrollTop = this.kaydir.scrollLeft = 0; },
     yaz: function (metin, geri) {
       this.y.focus();
       // execCommand geri alma geçmişini korur; olmayan tarayıcıda doğrudan yazılır.
@@ -452,7 +454,7 @@
       degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
     });
     sec('.tz-calis', kutu).addEventListener('click', function () { self.calistir(); });
-    sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.y.focus(); self.ed.y.select(); self.ed.yaz(self.adim.baslangic); self.ed.kaydir.scrollTop = 0; });
+    sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.degistir(self.adim.baslangic); });
     sec('.tz-kopya', kutu).addEventListener('click', function (o) {
       var d = o.currentTarget;
       function de(y) { d.textContent = y; setTimeout(function () { d.textContent = 'Kopyala'; }, 1600); }
@@ -1042,7 +1044,7 @@
     }
 
     hepsi('.ileri', kutu).forEach(function (d) { d.addEventListener('click', function () { if (veri.adimlar[simdiki] && veri.adimlar[simdiki].tur === 'giris') kazan(simdiki); sonraki(); }); });
-    hepsi('.cozum-koy', kutu).forEach(function (d) { d.addEventListener('click', function () { var v = veri.adimlar[simdiki]; if (v.tur === 'panel') { tz.cozumKoy(v.cozum); return; } tz.ed.y.focus(); tz.ed.y.select(); tz.ed.yaz(v.cozum); }); });
+    hepsi('.cozum-koy', kutu).forEach(function (d) { d.addEventListener('click', function () { var v = veri.adimlar[simdiki]; if (v.tur === 'panel') { tz.cozumKoy(v.cozum); return; } tz.ed.degistir(v.cozum); }); });
     hepsi('.soru', kutu).forEach(function (f) {
       var i = adimlar.indexOf(f.closest('.adim')), v = veri.adimlar[i];
       hepsi('button', f).forEach(function (d, n) {
