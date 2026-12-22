@@ -85,6 +85,10 @@ function main(c)
 ```denetim
 dene("Doğudaki doğuya gidiyor", function (d) { var z = d.varlik("zombie", 3.5, 0.5); d.fonk("it", d.oyuncu, z); d.olsun(z._.vx > 0.1, "Zombi doğunda ama x itişi " + z._.vx.toFixed(2) + ": sana doğru geliyor."); });
 dene("Kuzeydeki kuzeye gidiyor", function (d) { var z = d.varlik("zombie", 0.5, -3.5); d.fonk("it", d.oyuncu, z); d.olsun(z._.vz < -0.1, "Zombi kuzeyinde ama z itişi " + z._.vz.toFixed(2) + ". Kuzey eksi z'dir."); });
+dene("Başka bir yerde dururken de doğru", function (d) {
+  d.isinla(10.5, 8.5); var z = d.varlik("zombie", 7.5, 5.5); d.fonk("it", d.oyuncu, z);
+  d.olsun(z._.vx < -0.1 && z._.vz < -0.1, "Oyuncu x: 10.5, z: 8.5 noktasında, zombi 3 blok batısında ve kuzeyinde; itiş x: " + Number(z._.vx).toFixed(2) + ", z: " + Number(z._.vz).toFixed(2) + " oldu, ikisi de eksi olmalıydı. Fark: hedefin yeri eksi oyuncunun yeri.");
+});
 ```
 
 ## Herkese aynı güç
@@ -256,6 +260,10 @@ Kısa karar satırı: `guc = p.isSneaking() ? -0.8 : 1.2;` "Eğiliyorsa -0.8, de
 dene("Ayaktayken itiyor", function (d) { var z = d.varlik("zombie", 3.5, 0.5); d.calistir(); d.olsun(Math.abs(z._.vx - 1.2) < 0.001, "Ayaktayken doğudaki zombinin itişi " + z._.vx.toFixed(2) + ", 1.20 olmalı."); });
 dene("Eğilince çekiyor", function (d) { var z = d.varlik("zombie", 3.5, 0.5); d.calistir(); d.olsun(Math.abs(z._.vx + 0.8) < 0.001, "Eğilirken doğudaki zombinin itişi " + z._.vx.toFixed(2) + ", -0.80 olmalı."); }, { egil: true });
 dene("Oyuncunun kendisi kıpırdamıyor", function (d) { d.varlik("zombie", 3.5, 0.5); d.calistir(); d.olsun(!d.ben.vx && !d.ben.vz && !d.ben.vy, "Dalga oyuncunun kendisini de fırlattı."); });
+dene("Çaprazdaki de aynı güçle gidiyor", function (d) {
+  var z = d.varlik("zombie", 3.5, 4.5); d.calistir();
+  d.olsun(Math.abs(z._.vx - 0.72) < 0.001 && Math.abs(z._.vz - 0.96) < 0.001, "Çaprazdaki zombinin itişi x: " + Number(z._.vx).toFixed(2) + ", z: " + Number(z._.vz).toFixed(2) + " oldu; 0.72 ve 0.96 olmalı. guc hem x hem z satırında çarpılmalı.");
+});
 ```
 
 ## Son

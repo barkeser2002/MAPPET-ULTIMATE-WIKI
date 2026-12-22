@@ -481,6 +481,10 @@ dene("Güneşli günde eğilen gizlenemiyor", function (d) {
   d.calistir();
   d.olsun(!d.ben.iksir.invisibility, "Gündüz, yağmur yokken de gizlendi.");
 }, { egil: true, zaman: 6000, yagmur: false, elde: "stick" });
+dene("Yağmursuz gecede de gizleniyor", function (d) {
+  d.calistir();
+  d.olsun(d.ben.iksir.invisibility, "Gece, yağmur yokken eğilen gizlenemedi. Gece tek başına da yetmeli: gece || yagmur");
+}, { egil: true, zaman: 18000, yagmur: false, elde: "stick" });
 ```
 
 ```yanlis

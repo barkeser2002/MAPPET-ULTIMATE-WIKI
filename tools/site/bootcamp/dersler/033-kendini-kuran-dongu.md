@@ -173,6 +173,10 @@ function main(c)
 ```denetim
 dene("2000 tick tam 100 saniye", function (d) { d.calistir(); d.bekle(2001); d.olsun(d.aksiyon().length === 100, "2000 tick (100 saniye) sonunda sayaç " + d.aksiyon().length + " gösteriyordu."); });
 dene("İlk saniye 20. tickte", function (d) { d.calistir(); d.bekle(18); d.olsun(!d.aksiyon().length, "İlk saniye erken geldi; main içindeki 20 değişmemeli."); d.bekle(4); d.olsun(d.aksiyon().length === 1, "22 tick geçti, ilk saniye yazmadı."); });
+dene("Yolun ortasında da tam saat gibi", function (d) {
+  d.calistir(); d.bekle(1001); var n = d.aksiyon().length;
+  d.olsun(n === 50, "1000 tick (50 saniye) sonunda sayaç " + n + " gösteriyordu, 50 olmalıydı. " + (n > 50 ? "Süre fazla kısalmış." : "Süre hâlâ uzun.") + " İçerideki sayı 19 olmalı.");
+});
 ```
 
 ## Zamanla iyileşme

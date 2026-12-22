@@ -125,6 +125,10 @@ dene("İçeride çıplak 5 ve 10 kalmadı", function (d, kod) {
   d.olsun(!/\b10\b/.test(govde), "main içinde hâlâ 10 yazıyor. Yerine AYAR.sifa koy.");
   d.olsun(!/\b5\b/.test(govde), "main içinde hâlâ 5 yazıyor (mesajın içindekine de bak). Yerine AYAR.ucret koy.");
 });
+dene("Tam 5 seviye de yetiyor", function (d) {
+  d.calistir();
+  d.olsun(d.ben.seviye === 0 && d.ben.can === 16, "Seviyesi tam 5 olan oyuncu şifa alamadı. Ücret 5, yani 5 yetmeli: < kalsın, <= olmasın.");
+}, { can: 6, seviye: 5 });
 ```
 
 ## Yeni bir ayar ekle

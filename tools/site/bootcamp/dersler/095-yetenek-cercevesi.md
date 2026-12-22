@@ -2995,6 +2995,13 @@ dene("Şifa çalışıyor, bedeli 30", function (d) { d.calistir(); d.tus("H", 2
 dene("Can doluysa bedel yok", function (d) { d.ben.can = 20; d.calistir(); d.tus("H", 2); d.olsun(d.puan("enerji") >= 100, "Canın doluydu ama enerji " + d.puan("enerji") + " kaldı. sifa bu durumda false döndürmeli."); }, ORT);
 dene("İt herkesi senden uzaklaştırıyor", function (d) { d.calistir(); var l = d.ortam.varliklar.map(function (v) { return v._; }), once = l.map(function (v) { return uzak(d, v); }), y = d.ben.y; d.tus("J", 1); d.bekle(3); d.olsun(Math.abs(d.ben.y - y) < 0.1, "İtme seni de havaya kaldırdı."); d.bekle(12); l.forEach(function (v, i) { d.olsun(uzak(d, v) > once[i] + 1, (i + 1) + ". zombi " + once[i].toFixed(1) + " blok uzaktaydı, şimdi " + uzak(d, v).toFixed(1) + ". Senden uzaklaşmalıydı."); }); }, ORT);
 dene("İt 5 saniye, şifa 8 saniye bekliyor", function (d) { d.calistir(); d.tus("J", 1); d.tus("H", 1); d.bekle(112); d.ben.can = 4; d.oyuncu.getStates().setNumber("enerji", 100); d.tus("H", 1); d.olsun(d.ben.can === 4, "Şifa 8 saniye beklemeliydi, 5,5 saniyede yeniden çalıştı."); d.tus("J", 1); d.olsun(d.puan("enerji") < 65, "İt 5 saniyede dolmalıydı, 5,5 saniyede hâlâ bekliyor."); }, ORT);
+dene("Her yönde aynı güçle itiyor", function (d) {
+  d.ben.x = 10.5; d.ben.z = -9.5; d.calistir();
+  var l = d.ortam.varliklar.map(function (v) { return v._; }); [[3, 2], [2, -3], [-2, 2]].forEach(function (k, i) { l[i].x = 10.5 + k[0]; l[i].z = -9.5 + k[1]; });
+  d.tus("J", 1); d.bekle(3);
+  [[3, 2], [2, -3], [-2, 2]].forEach(function (k, i) { var x = l[i].x - 10.5 - k[0], z = l[i].z + 9.5 - k[1], u = Math.sqrt(k[0] * k[0] + k[1] * k[1]), n = Math.sqrt(x * x + z * z); d.olsun(n > 0.5 && n < 5 && (x * k[0] + z * k[1]) / u / n > 0.9, "Senden (" + k.join(", ") + ") blok uzakta duran zombi (" + x.toFixed(1) + ", " + z.toFixed(1) + ") kadar savruldu. Yön, zombinin yeri eksi senin yerin; x ve z'nin ikisi de uzaklığa bölünmeli."); });
+}, ORT);
+dene("Uzaktakine dokunmuyor", function (d) { d.calistir(); var v = d.ortam.varliklar[0]._; v.x = 0.5; v.z = 8.5; d.tus("J", 1); d.bekle(5); d.olsun(Math.abs(v.z - 8.5) < 0.3 && Math.abs(v.x - 0.5) < 0.3, "Sekiz blok ötedeki zombi de savruldu. Yalnız 4 blok içindekileri it."); }, ORT);
 ```
 
 ## Zor hali: seviyeli yetenek

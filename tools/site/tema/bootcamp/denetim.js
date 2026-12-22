@@ -196,7 +196,7 @@
     /** Öğrencinin yazdığı bir fonksiyonu çağırıp cevabını alır. */
     fonk: function (ad) {
       if (!this.ortam.script.varMi(ad)) throw new Kaldi('"' + ad + '" adında bir fonksiyon bulunamadı. Adını harfi harfine aynı yaz.');
-      try { return this.ortam.script.deger(ad, Array.prototype.slice.call(arguments, 1)); } catch (e) {
+      try { return (this._son = { ad: ad, v: this.ortam.script.deger(ad, Array.prototype.slice.call(arguments, 1)) }).v; } catch (e) {
         if (e.bilgi) throw new Kaldi(hataYazisi(e.bilgi));
         throw e;
       }
@@ -217,6 +217,8 @@
     ses: function (kim) { return this._liste('ses', kim).map(function (e) { return e.ad; }); },
     olay: function (t) { return this.ortam.olaylar.filter(function (e) { return e.t === t; }); },
     temizle: function () { this.ortam.olaylar.length = 0; },
+    /** getEntities listesi oyuncuyla başlamaz; oyunda da sıra belli değildir. continue yerine return yazanı yakalar. */
+    karistir: function () { var o = this.ortam; o.hepsi = function () { return o.varliklar.concat(o.oyuncular); }; },
     /** Bundan sonra Math.random() hep bu sayıyı verir (0 ile 1 arası). dene bitince eskisine döner. */
     sans: function (v) { Math.random = this.ortam.rastgele = function () { return v; }; },
 
@@ -271,6 +273,17 @@
     geciyor: function (re) { return re.test(this.temiz); }
   };
 
+  function turu(v) { return v === null ? 'boş (null)' : Array.isArray(v) ? v.length + ' elemanlı bir dizi' : { number: 'bir sayı: ' + v, string: 'bir yazı: "' + v + '"', boolean: String(v), 'function': 'bir fonksiyon' }[typeof v] || 'bir nesne'; }
+
+  /** Denetim, öğrencinin beklenmedik değeri yüzünden yarıda kaldıysa ne olduğunu söyler. */
+  function yarida(d, e) {
+    if (e && e.bilgi) return hataYazisi(e.bilgi);
+    var s = d && d._son;
+    if (s && s.v === undefined) return s.ad + ' cevap vermedi (undefined). Sonucu geri veren return satırı eksik olabilir.';
+    if (s) return s.ad + ' fonksiyonunun cevabı ' + turu(s.v) + '. Görevin istediği türde bir cevap değil ya da içinde eksik bir şey var.';
+    return 'Kodun beklenmeyen bir değer üretti ve sonucu ölçülemedi. Unutulmuş bir parantez, eksik bir satır ya da yazıyla toplanmış bir sayı olabilir.';
+  }
+
   /** Bütün denetimleri çalıştırır: { hata, sonuc: [{ etiket, gecti, neden }] } */
   function denetle(kod, kaynak, ayar) {
     var sonuc = [];
@@ -278,13 +291,13 @@
     if (a.hata) return { hata: a.hata, sonuc: null };
     var bilgi = new KodBilgisi(kod, a.agac);
     function dene(etiket, f, dunya) {
-      var s = { etiket: etiket, gecti: true, neden: '' }, eski = Math.random;
+      var s = { etiket: etiket, gecti: true, neden: '' }, eski = Math.random, d;
       try {
-        var d = new Deneme(kod, Object.assign({}, ayar, dunya || {}));
+        d = new Deneme(kod, Object.assign({}, ayar, dunya || {}));
         f(d, bilgi);
       } catch (e) {
-        if (!e || !e.denetim) throw e;
-        s.gecti = false; s.neden = e.neden;
+        s.gecti = false;
+        if (e && e.denetim) s.neden = e.neden; else { s.neden = yarida(d, e); s.ic = String(e && (e.stack || e.message) || e); }
       } finally { Math.random = eski; }
       sonuc.push(s);
     }

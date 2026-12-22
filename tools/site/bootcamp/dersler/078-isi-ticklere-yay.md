@@ -194,6 +194,7 @@ Sonunda: `if (kuyruk.length) c.scheduleScript(0, isle); else calisiyor = false;`
 dene("Tick başına en çok 10 blok", function (d) { d.calistir(); d.bekle(30); d.olsun(d.enCokBlok() <= 10, "Bir tickte " + d.enCokBlok() + " blok kondu."); });
 dene("İki istek de bitiyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.olay("blok").length === 60, "Toplam 60 blok konmalı, " + d.olay("blok").length + " kondu."); d.olsun(d.blok(-7, 64, 2) === "glass" && d.blok(7, 64, 6) === "glass", "İki duvardan biri eksik kaldı."); });
 dene("Bitince yeniden başlayabiliyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.al("calisiyor") === false, "Kuyruk boşaldı ama calisiyor hâlâ true. Bir daha kimse iş başlatamaz."); d.temizle(); d.calistir(); d.bekle(30); d.olsun(d.olay("blok").length === 60, "İkinci kullanımda blok konmadı."); });
+dene("Kuyrukta azıcık iş kalınca da bozulmuyor", function (d) { d.ata("DILIM", 7); d.calistir(); d.bekle(40); d.olsun(d.olay("blok").length === 60 && d.al("calisiyor") === false, "DILIM 7 iken 60 bloktan " + d.olay("blok").length + " tanesi kondu. Son turda kuyrukta 4 blok kalır; döngü kuyruk boşalınca da durmalı."); });
 ```
 
 ## Son

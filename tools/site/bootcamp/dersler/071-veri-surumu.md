@@ -188,6 +188,7 @@ Döngü: `while (kayit.surum < SURUM) { ADIMLAR[kayit.surum](kayit); kayit.surum
 dene("Birinci sürümden", function (d) { d.calistir(); d.olsun(d.gordu("surum 3, altin 50, ev sayisi 1"), "\"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(JSON.stringify(k.evler) === "[[5,64,5]]", "evler alanı " + JSON.stringify(k.evler) + " oldu; [[5,64,5]] olmalı. Sayılar tırnaksız olsun."); }, { defter: { profil: "{\"altin\":50,\"ev\":\"5 64 5\"}" } });
 dene("İkinci sürümden", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 } }); d.olsun(k.surum === 3 && k.para.altin === 8 && k.para.elmas === 1, "2. sürümdeki kaydın parası bozuldu: birinci adım yeniden çalışmış olabilir."); d.olsun(k.evler && k.evler.length === 0, "Evi olmayan kayıtta evler boş dizi olmalı."); });
 dene("Bugünkü kayıt olduğu gibi", function (d) { var k = d.fonk("tasi", { surum: 3, para: { altin: 1, elmas: 1 }, evler: [[1, 2, 3], [4, 5, 6]] }); d.olsun(k.evler.length === 2 && k.surum === 3, "3. sürümdeki kayıt değişti."); });
+dene("Eski ev alanı siliniyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 }, ev: "5 64 5" }); d.olsun(k.ev === undefined, "ev alanı hâlâ kayıtta duruyor. Listeye taşıdıktan sonra delete k.ev ile sil."); });
 ```
 
 ## Son

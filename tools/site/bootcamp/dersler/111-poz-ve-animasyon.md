@@ -1539,6 +1539,12 @@ dene("Kuzeye bakarken", function (d) { var s = kol(d, 180, 4.5, 4.5); d.olsun(s 
 dene("Kuzeye bakarken öbür yan", function (d) { var s = kol(d, 180, -3.5, 4.5); d.olsun(s === "sol", "Muhafız kuzeye bakıyor, sen batısındasın, yani solunda. " + s + " kolunu kaldırdı."); });
 dene("Güneye dönünce yanlar değişiyor", function (d) { var s = kol(d, 0, 4.5, 4.5); d.olsun(s === "sol", "Muhafız güneye döndü, doğusunda duran sen artık solundasın. " + s + " kolunu kaldırdı. Hesaba getYaw() girmeli."); });
 dene("Güneydoğuya bakarken", function (d) { var s = kol(d, -60, -3.5, 8.5); d.olsun(s === "sağ", "Muhafız güneydoğuya bakıyor, sen güneybatısındasın, yani sağında. " + s + " kolunu kaldırdı. getYaw() derece verir, Math.cos radyan ister."); });
+dene("Başka yönler ve başka yerler", function (d) {
+  [[-60, 4.5, 8.5, "sol"], [120, 4.5, 6.5, "sağ"], [90, 0.8, 9, "sol"], [90, 0.2, 4.2, "sağ"], [45, 3.5, 7, "sol"], [45, -4.5, 3.6, "sağ"]].forEach(function (k) {
+    var n = d.npc("muhafiz")._; n.x = 20.5; n.z = -12.5; k[1] += 20; k[2] -= 15.7; var a = k[0] * Math.PI / 180, yan = (k[1] - n.x) * -Math.cos(a) + (k[2] - n.z) * -Math.sin(a), dogru = yan > 0 ? "sağ" : "sol", s = kol(d, k[0], k[1], k[2]);
+    d.olsun(s === dogru, "Muhafızın yaw değeri " + k[0] + ", sen x " + k[1] + ", z " + k[2].toFixed(1) + " noktasındasın, yani " + dogru + "ında. " + s + " kolunu kaldırdı."); d.bekle(200);
+  });
+});
 ```
 
 ```yanlis

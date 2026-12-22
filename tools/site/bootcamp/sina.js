@@ -25,6 +25,8 @@ function dene(yer, tur, kod, a, gecmeli) {
   if (gecmeli && kalan.length) hata.push(yer + ' ' + tur + ' geçmeliydi:\n    ' + kalan.join('\n    '));
   if (!gecmeli && !kalan.length) hata.push(yer + ' ' + tur + ' kalmalıydı ama geçti');
   if (process.argv.indexOf('--ayrinti') >= 0 && !gecmeli) console.log(yer + ' [' + tur + ']\n    ' + kalan.join('\n    '));
+  // Denetimin kendisi çökerse öğrenciye genel bir cümle kalır; başlangıçta ve yazılı yanlışlarda olmamalı.
+  (s.sonuc || []).forEach(function (x) { if (x.ic) hata.push(yer + ' ' + tur + ' denetimi yarıda kesti (' + x.etiket + '): ' + x.ic.split('\n').slice(0, 2).join(' ')); });
   if (!s.hata && s.sonuc.length !== a.etiketler.length) hata.push(yer + ': etiket sayısı denetimle uyuşmuyor');
 }
 

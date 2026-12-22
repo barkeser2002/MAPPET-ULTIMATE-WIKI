@@ -170,6 +170,7 @@ Eksi sayıya izin verirsen `harca(p, -100)` para **kazandırır**. `if (!(n > 0)
 dene("Yeterse harcıyor", function (d) { d.calistir(); d.olsun(d.gordu("kilic senin") && d.gordu("kalan: 10"), "40 altınla 30 harcayınca: " + d.sohbet().map(duz).join(" | ")); }, { defter: { altin: 40 } });
 dene("Yetmezse dokunmuyor", function (d) { d.calistir(); d.olsun(d.gordu("yetmiyor") && d.gordu("kalan: 12"), "12 altınla 30 harcamak istenince: " + d.sohbet().map(duz).join(" | ")); }, { defter: { altin: 12 } });
 dene("Eksi harcama para kazandırmıyor", function (d) { var m = d.ortam.script.degisken("Cuzdan"), s = m.harca(d.oyuncu, -100); d.olsun(s === false && m.oku(d.oyuncu) === 40, "harca(p, -100) sonrası bakiye " + m.oku(d.oyuncu) + " oldu."); }, { defter: { altin: 40 } });
+dene("Sıfır geçmiyor, paranın hepsi harcanabiliyor", function (d) { var m = d.ortam.script.degisken("Cuzdan"); d.olsun(m.harca(d.oyuncu, 0) === false, "harca(p, 0) false vermeli: sıfır altınlık alışveriş olmaz."); d.olsun(m.harca(d.oyuncu, 40) === true && m.oku(d.oyuncu) === 0, "40 altını olan oyuncu 40 harcayabilmeli."); }, { defter: { altin: 40 } });
 ```
 
 ## Kapıcının defteri

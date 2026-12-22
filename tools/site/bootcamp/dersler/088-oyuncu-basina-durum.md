@@ -2139,6 +2139,7 @@ var IKI = { oyuncular: [{ ad: "Ece", x: 2.5, z: 1.5 }], olaylar: { player_logout
 dene("Çıkan oyuncu parkurdan düşüyor", function (d) { d.calistir(); d.gotur("Ece", -5.5, 8.5); d.cikis("Ece"); d.bekle(40); var e = d.giris("Ece"); d.bekle(4); d.olsun(!e._.defter.has("parkur") && !e._.defter.has("parkur_bas"), "Ece çıkıp döndü ama defterinde parkur satırları duruyor."); }, IKI);
 dene("Çökmeden sonra da temiz", function (d) { d.calistir(); d.yenidenBaslat(60); d.bekle(4); d.olsun(!d.kisi("Ece")._.defter.has("parkur"), "Sunucu çökünce çıkış olayı gelmez. Ece yeniden girdi ama hâlâ parkurda görünüyor: girişte de temizle."); }, IKI);
 dene("Oyuncunun başka kayıtlarına dokunmuyor", function (d) { d.calistir(); d.kisi("Ece")._.defter.setNumber("para", 250); d.cikis("Ece"); var e = d.giris("Ece"); d.olsun(e._.defter.getNumber("para") === 250, "Ece'nin 250 parası vardı, çıkıp dönünce " + e._.defter.getNumber("para") + " kaldı. Yalnız parkur satırlarını sil."); }, IKI);
+dene("Çıkarken hemen siliniyor", function (d) { d.calistir(); var e = d.kisi("Ece"); d.cikis("Ece"); d.olsun(!e._.defter.has("parkur") && !e._.defter.has("parkur_bas"), "Ece çıktı ama defterinde parkur satırları kaldı. cikti(c) de temizle çağırmalı."); }, IKI);
 ```
 
 ## Zor hali: sıralama
@@ -2628,6 +2629,7 @@ function satirlar(d) { return d.sohbet().map(duz).filter(function (s) { return /
 dene("Hızlı olan önde", function (d) { d.calistir(); d.bekle(180); tur(d, "Mert"); d.bekle(40); d.temizle(); tur(d, "Ece"); var l = satirlar(d); d.olsun(l.length === 2 && /Mert/.test(l[0]) && /Ece/.test(l[1]), "Mert yaklaşık 10, Ece 12 saniyede bitirdi. Beklenen sıra Mert, Ece. Duyurulan: " + (l.join(" / ") || "hiçbir şey")); }, DORT);
 dene("Kısa ve uzun süre karışmıyor", function (d) { d.ortam.defter.setString("parkur_sira", JSON.stringify([{ ad: "Ada", sure: 100.5 }, { ad: "Mert", sure: 9.8 }])); d.calistir(); d.bekle(380); d.temizle(); tur(d, "Ece"); var l = satirlar(d); d.olsun(l.length === 3 && /Mert/.test(l[0]) && /Ece/.test(l[1]) && /Ada/.test(l[2]), "Listede Ada 100.5 ve Mert 9.8 vardı, Ece 20 saniyede bitirdi. Sıra Mert, Ece, Ada olmalı. Duyurulan: " + (l.join(" / ") || "hiçbir şey")); }, DORT);
 dene("Tekrar koşan listede bir kez", function (d) { d.calistir(); tur(d); d.calistir("yeniden"); d.bekle(100); d.temizle(); tur(d); var l = satirlar(d); d.olsun(l.length === 1, "Aynı oyuncu iki kez bitirdi, listede " + l.length + " satır var. 1 olmalı."); d.olsun(/ 0[.,]\d| 1[.,]\d/.test(l[0]), "İlk koşu daha hızlıydı, listede en iyi süre kalmalı. Yazan: " + l[0]); }, DORT);
+dene("Daha iyi süre eskisinin yerine geçiyor", function (d) { d.ortam.defter.setString("parkur_sira", JSON.stringify([{ ad: d.oyuncu.getName(), sure: 99.5 }])); d.calistir(); d.temizle(); tur(d); var l = satirlar(d); d.olsun(l.length === 1 && !/99/.test(l[0]), "Eski süren 99.5 saniyeydi, bu kez çok daha hızlı bitirdin ama listede " + (l[0] || "hiçbir şey") + " yazıyor."); }, DORT);
 ```
 
 ## Son

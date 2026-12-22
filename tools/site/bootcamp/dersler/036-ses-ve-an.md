@@ -132,7 +132,7 @@ dene("Alt başlık 5 elmas", function (d) { d.calistir(); d.olsun(d.altbaslik().
 
 ## Hepsi aynı anda
 ortam: {"tetik": "sagtik", "elde": "gold_ingot"}
-bravo: Sessizlik, yükseliş, patlama. Büyük oyunların ödül anı da bu üç adımdır.
+bravo: Yükseliş, kısa bir sessizlik, patlama. Büyük oyunların ödül anı da bu üç adımdır.
 
 Şimdi birleştir. Kural: önce **beklet**, sonra hepsini **aynı tickte** patlat.
 
@@ -220,6 +220,14 @@ dene("Hepsi aynı tickte", function (d) {
   d.calistir(); d.bekle(30); var b = d.olay("baslik")[0], e = d.olay("esya")[0], q = d.olay("parcacik")[0], s = d.olay("ses").filter(function (x) { return /levelup/.test(x.ad); })[0];
   d.olsun(e && d.esya("diamond") === 5, "5 elmas gelmedi."); d.olsun(s, "levelup sesi çalmadı."); d.olsun(q && q.ad === "totem", "totem parçacığı çıkmadı.");
   d.olsun(b && b.tick === e.tick && e.tick === s.tick && s.tick === q.tick, "Başlık, elmas, ses ve parçacık aynı tickte gelmeli.");
+});
+dene("Patlama tam 18. tickte", function (d) {
+  d.calistir(); d.bekle(40); var n = d.olay("ses").filter(function (x) { return !/levelup/.test(x.ad); })[2], b = d.olay("baslik")[0], f = b && n ? b.tick - n.tick : 0;
+  d.olsun(f === 8, "Son nota 10. tickte; başlık ondan " + f + " tick sonra geldi, 8 olmalıydı: 18. tick.");
+});
+dene("Parçacık 30 tane, saçılma 0.5, hız 0.2", function (d) {
+  d.calistir(); d.bekle(40); var q = d.olay("parcacik")[0] || {};
+  d.olsun(q.n === 30, "Parçacık sayısı " + q.n + ", 30 olmalı."); d.olsun(q.dx === 0.5 && q.dy === 0.5 && q.dz === 0.5, "Saçılma " + [q.dx, q.dy, q.dz].join(", ") + "; üçü de 0.5 olmalı."); d.olsun(q.hiz === 0.2, "Hız " + q.hiz + ", 0.2 olmalı.");
 });
 ```
 

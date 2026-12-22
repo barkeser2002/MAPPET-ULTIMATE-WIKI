@@ -285,6 +285,10 @@ dene("Olmayan eşya söyleniyor", function (d) { d.yaz("!ver ejderha 1"); d.olsu
 dene("Saçma adetler dönüyor", function (d) {
   ["çok", "-5", "0", "999"].forEach(function (a) { d.temizle(); d.yaz("!ver elma " + a); d.olsun(!d.esya() && d.sohbet().length === 1, "!ver elma " + a + " yazınca eşya verildi ya da uyarı gelmedi."); });
 });
+dene("Her yanlışa tek cevap", function (d) {
+  d.yaz("!ver"); d.olsun(d.sohbet().length === 1, "Yalnız !ver yazınca " + d.sohbet().length + " mesaj geldi, 1 gelmeliydi. Uyarıdan sonra return ile bitir.");
+  d.temizle(); d.yaz("!ver ejderha 1"); d.olsun(d.sohbet().length === 1, "!ver ejderha 1 yazınca " + d.sohbet().length + " mesaj geldi, 1 gelmeliydi. Uyarıdan sonra return ile bitir.");
+});
 ```
 
 ## Son

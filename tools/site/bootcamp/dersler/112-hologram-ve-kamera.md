@@ -778,6 +778,7 @@ dene("Duran oyuncuya bakıyor", function (d) { [[0.5, 0.5], [4.5, 0.5], [-3.5, 1
 dene("Yürüyünce de dönüyor", function (d) { d.isinla(4.5, 0.5); d.calistir(); d.bekle(11); d.isinla(-3.5, 0.5); d.bekle(10); var f = fark(d); d.olsun(f < 10, "Oyuncu öbür yana geçti, yarım saniye sonra figür hâlâ " + f + " derece yana bakıyor."); });
 dene("Hiç kaybolmuyor", function (d) { var i; d.calistir(); d.bekle(1); for (i = 1; i < 99; i++) { d.olsun(d.goruntu().length, i + ". tickte figür yok."); d.bekle(1); } });
 dene("Paketler ölçülü", function (d) { d.calistir(); d.bekle(130); var n = d.cagri("displayMorph"); d.olsun(n <= 26, "Beş saniyelik görüntü için displayMorph " + n + " kez çağrıldı. Beş tickte bir yeter."); d.olsun(!d.goruntu().length, "100 tick doldu, figür hâlâ orada."); });
+dene("Figürün her yanından doğru", function (d) { [[4.5, 6.5], [-3.5, 9.5], [6.5, 2.5], [2.5, 9.5]].forEach(function (y) { d.isinla(y[0], y[1]); d.calistir(); d.bekle(2); var f = fark(d); d.olsun(f < 10, f === 999 ? "Figür görünmüyor." : "Oyuncu " + y.join(", ") + " noktasında, figür " + f + " derece yana bakıyor. Hem x hem z farkı figürün yerinden hesaplanmalı."); d.bekle(120); }); });
 ```
 
 ```yanlis

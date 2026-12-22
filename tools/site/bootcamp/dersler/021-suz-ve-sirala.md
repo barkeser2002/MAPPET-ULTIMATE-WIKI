@@ -299,6 +299,10 @@ dene("Sunucuda iki kişi varken de çalışıyor", function (d) {
   d.calistir();
   d.olsun(d.sohbet().length === 1, "Biri 5, biri 0 seviyeyken " + d.sohbet().length + " satır çıktı; 0 seviye olan tabloya girmemeli.");
 }, { seviye: 5, oyuncular: [{ ad: "Ece", seviye: 0 }] });
+dene("Önce sıralıyor, sonra ilk üçü alıyor", function (d) {
+  d.calistir(); var l = d.sohbet().map(duz);
+  ["1. Naz 40", "2. Ece 5", "3. Oyuncu 2"].forEach(function (s, i) { d.olsun(sade(l[i] || "") === sade(s), "Naz listenin sonunda ama en yüksek seviye onda (40). " + (i + 1) + ". satır \"" + (l[i] || "") + "\" oldu, \"" + s + "\" olmalıydı. slice, sort'tan sonra gelmeli."); });
+}, { ad: "Oyuncu", seviye: 2, oyuncular: [{ ad: "Ece", seviye: 5 }, { ad: "Kaan", seviye: 0 }, { ad: "Mert", seviye: 1 }, { ad: "Naz", seviye: 40 }] });
 ```
 
 ## Son

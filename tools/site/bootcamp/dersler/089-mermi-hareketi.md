@@ -583,6 +583,7 @@ function at(d, z) { d.ben.z = z; d.calistir(); d.bekle(25); d.olsun(d.gordu("hed
 dene("Çizgiden atınca değiyor", function (d) { at(d, 0.5); }, { bloklar: TAHTA });
 dene("Bir blok ileriden de değiyor", function (d) { at(d, 1.5); at(d, 1.2); }, { bloklar: TAHTA });
 dene("Hız aynı kaldı", function (d) { d.calistir(); d.bekle(4); var l = d.iz("flame"), t0 = l[0][3], son = l.filter(function (a) { return a[3] === t0 + 3; }).pop(); d.olsun(son && Math.abs(son[2] - 8.5) < 0.6, "Dört tickte 8 blok gitmeliydi, " + (son ? (son[2] - 0.5).toFixed(1) : 0) + " blok gitti. Adımı PARCA sayısına böl."); });
+dene("Yana ve yukarı da aynı hızda", function (d) { d.ben.yaw = -45; d.ben.pitch = -30; d.calistir(); d.bekle(4); var l = d.iz("flame"), t0 = l[0][3], s = l.filter(function (a) { return a[3] === t0 + 3; }).pop() || [0, 0, 0]; d.olsun(Math.abs(s[0] - 5.4) < 0.4 && Math.abs(s[1] - 69.62) < 0.4 && Math.abs(s[2] - 5.4) < 0.4, "Yukarı ve çapraz atılan mermi dört tick sonra (" + s.slice(0, 3).map(function (n) { return Number(n).toFixed(1); }).join(", ") + ") noktasında, (5.4, 69.6, 5.4) olmalıydı. x, y ve z satırları aynı kalıpta olsun."); }, { bloklar: [] });
 ```
 
 ## Ateş topu
@@ -801,6 +802,7 @@ function son(c, m)
 dene("Yirmi blok uçuyor", function (d) { d.calistir(); d.bekle(40); var l = d.iz("flame"); d.olsun(l.length >= 18, "Top " + l.length + " adımda göründü, 20 beklenir."); var z = l[l.length - 1][2]; d.olsun(Math.abs(l[0][1] - 65.62) < 0.1, "Top göz hizasında (y 65.6) uçmalı, şu an y " + l[0][1].toFixed(1) + "."); d.olsun(z > 18.9 && z < 21.6, "Top yirmi blok gitmeliydi, " + (z - 0.5).toFixed(1) + " blok gitti."); });
 dene("Sonunda sönüyor", function (d) { d.calistir(); d.bekle(70); d.olsun(d.iz("largesmoke").length === 1, d.iz("largesmoke").length ? "Sönme efekti birden çok kez geldi." : "Ömrü bitti ama son(c, m) çağrılmadı."); d.olsun(!d.ortam.kuyruk.length, "Top söndü ama döngüsü hâlâ sürüyor."); });
 dene("Art arda iki atış karışmıyor", function (d) { d.calistir(); d.bekle(8); d.ben.yaw = 90; d.calistir(); d.bekle(50); var l = d.iz("flame"); d.olsun(l.length, "Hiç top çıkmadı."); var g = Math.max.apply(null, l.map(function (a) { return a[2]; })), b = Math.min.apply(null, l.map(function (a) { return a[0]; })); d.olsun(g > 18, "İkinci atışı yapınca ilk top " + (g - 0.5).toFixed(0) + " blokta kayboldu. Her atışın kendi kaydı olmalı."); d.olsun(b < -18, "İkinci top batıya yirmi blok gitmeliydi, " + (0.5 - b).toFixed(0) + " blok gitti."); });
+dene("Yukarı atılan top yükseliyor", function (d) { d.ben.pitch = -30; d.calistir(); d.bekle(40); var l = d.iz("flame"), s = l[l.length - 1] || [0, 0, 0]; d.olsun(Math.abs(s[1] - 75.6) < 1.1, "30 derece yukarı atılan top yirmi adım sonra y " + s[1].toFixed(1) + " yüksekliğinde, 75.6 olmalıydı. y de yon.y kadar değişmeli."); });
 ```
 
 ## Zor hali: düşen top
