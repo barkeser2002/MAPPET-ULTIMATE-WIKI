@@ -1,12 +1,9 @@
 ﻿# IScriptItemStack.getCanDestroyBlocks
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getCanDestroyBlocks()
+```java
+List<String> getCanDestroyBlocks()
+```
 
-java.util.List<java.lang.String> Get a list of all blocks the item stack can destroy.
-
-
-
-java.util.List<java.lang.String> getCanPlaceOnBlocks()
-Get a list of all blocks the item stack can place on.
+Macera kipinde kırılabilen blokların listesini döndürür.

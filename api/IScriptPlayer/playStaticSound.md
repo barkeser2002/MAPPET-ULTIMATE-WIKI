@@ -1,14 +1,21 @@
 ﻿# IScriptPlayer.playStaticSound
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-playStaticSound(java.lang.String event, float volume, float pitch)
+```java
+void playStaticSound(String event, float volume, float pitch)
+void playStaticSound(String event, String soundCategory, float volume, float pitch)
+```
 
-void Play a sound event to this player stationary.
+Oyun sesini konumsuz çalar: oyuncu ışınlansa bile kesilmez ve kısılmaz. Müzik ve arayüz sesi için uygundur.
 
----
+## Örnek
 
-playStaticSound(java.lang.String event, java.lang.String soundCategory,
+```javascript
+function main(c)
+{
+    c.getSubject().playStaticSound("minecraft:ui.toast.challenge_complete", 1, 1);
+}
+```
 
-void float volume, float pitch)
-Play a sound event to this player stationary at specific channel.
+Ayrıca bak: [Ses çalma](../../rehberler/efektler/ses-calma.md)

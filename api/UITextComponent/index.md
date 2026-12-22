@@ -1,11 +1,13 @@
 ﻿# UITextComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UITextComponent.txt`
+Satır kaydıran çok satırlı yazı. Boyu her yerde yazıya göre kendiliğinden ayarlanır; `h` ya da `wh` ile verilen yükseklik yok sayılır. `rh` ve `rwh` kullanma.
 
-This component allows you to input lots of text. This text can have multiple lines and Minecraft's formatting using "(" symbol instead of section field. Beside that this text component is
+- Nasıl alınır: `ui.text("Yazı")`
+- Üst sınıf: [UILabelBaseComponent](../UILabelBaseComponent/index.md); oradaki yöntemler burada da çağrılır
+- Özgün İngilizce Javadoc: [ai/api/UITextComponent.txt](../../ai/api/UITextComponent.txt)
 
-- [giriş metni](_giris.md)
-- [`UITextComponent`](UITextComponent.md)
-- [`textAnchor`](textAnchor.md) (2 parça)
+## Hizalama
+
+- [`textAnchor`](textAnchor.md): Satırların yatay yerini seçer: 0 sol, 0.5 orta, 1 sağ

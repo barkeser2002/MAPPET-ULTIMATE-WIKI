@@ -1,7 +1,20 @@
 ﻿# IScriptServer.entityExists
 
-[← IScriptServer](index.md) · [← Master](../../wiki.md)
+[← IScriptServer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-entityExists(java.lang.String uuid)
+```java
+boolean entityExists(String uuid)
+```
 
-boolean Check if an entity with given UUID exists.
+Verilen UUID'li varlık şu anda var mı, söyler. Döngülerde hedefin yok olduğunu anlamak için kullanılır. Metin geçerli bir UUID değilse `false` dönmez, hata oluşur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var id = c.getSubject().getStates().getString("hedef");
+
+    if (!id || !c.getServer().entityExists(id)) c.getSubject().send("Hedef artık yok.");
+}
+```

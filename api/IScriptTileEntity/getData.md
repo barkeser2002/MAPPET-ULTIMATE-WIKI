@@ -1,7 +1,22 @@
 ﻿# IScriptTileEntity.getData
 
-[← IScriptTileEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptTileEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getData()
+```java
+INBTCompound getData()
+```
 
-INBTCompound Get (a copy of) this tile entity's NBT data.
+Tile entity verisinin **kopyasını** döndürür. Değişikliği uygulamak için `setData` çağır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(100, 64, 200);
+
+    if (te) c.getSubject().send(te.getData().stringify());
+}
+```
+
+Ayrıca bak: [INBTCompound](../INBTCompound/index.md)

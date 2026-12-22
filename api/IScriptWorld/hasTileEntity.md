@@ -1,7 +1,18 @@
 ﻿# IScriptWorld.hasTileEntity
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-hasTileEntity(int x, int y, int z)
+```java
+boolean hasTileEntity(int x, int y, int z)
+```
 
-boolean Whether a tile entity is present at given XYZ.
+Noktada tile entity (sandık, tabela, model bloğu, Mappet bölge bloğu) var mı, söyler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().hasTileEntity(100, 64, 200)) c.getSubject().send("Burada verisi olan bir blok var.");
+}
+```

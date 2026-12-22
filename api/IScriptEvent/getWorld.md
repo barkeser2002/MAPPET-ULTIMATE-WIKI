@@ -1,9 +1,25 @@
 ﻿# IScriptEvent.getWorld
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getWorld()
+```java
+IScriptWorld getWorld()
+```
 
-IScriptWorld Get the world in which this event happened.
+Olayın geçtiği dünyayı döndürür. Blok, parçacık, ses ve varlık doğurma işleri bu nesneyle yapılır.
 
-Scriptte kullanım: dovus.js → [main()](../../root-scripts/dovus/main.md), [dovusBaslat()](../../root-scripts/dovus/dovusBaslat-2.md) (her tick yeniden alınır)
+Sunucu olaylarında ve `c.getServer().executeScript(...)` ile çalışan scriptte `null` gelir; o zaman `c.getServer().getWorld(0)` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+    var pos = c.getSubject().getPosition();
+
+    w.playSound("minecraft:entity.player.levelup", pos.x, pos.y, pos.z);
+}
+```
+
+Ayrıca bak: [IScriptWorld](../IScriptWorld/index.md)

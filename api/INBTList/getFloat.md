@@ -1,7 +1,21 @@
 ﻿# INBTList.getFloat
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getFloat(int index)
+```java
+float getFloat(int index)
+```
 
-float Get float (32-bit floating point number) value at given index
+Verilen sıradaki değeri ondalık sayı (32 bit) olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addFloat(0.5);
+    print(liste.getFloat(0));
+}
+```

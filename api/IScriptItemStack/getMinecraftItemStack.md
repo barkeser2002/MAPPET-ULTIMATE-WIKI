@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.getMinecraftItemStack
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftItemStack()
+```java
+ItemStack getMinecraftItemStack()
+```
 
-ItemStack Get Minecraft item stack instance.
+Ham Minecraft `ItemStack` nesnesini döndürür. Yöntem adları karışıktır (SRG).

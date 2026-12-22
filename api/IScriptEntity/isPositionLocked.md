@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.isPositionLocked
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isPositionLocked()
+```java
+boolean isPositionLocked()
+```
 
-boolean Check if the entity's position is locked.
+Konum kilidi açık mı, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+if (c.getSubject().isPositionLocked())
+{
+    // Do something
+}
+```

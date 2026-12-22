@@ -1,37 +1,39 @@
 ﻿# UIComponent.keybind
 
-[← UIComponent](index.md) · [← Master](../../wiki.md)
+[← UIComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-keybind(int keyCode, java.lang.String action, java.lang.String label,
+```java
+UIComponent keybind(int keyCode, String action, String label)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift, boolean alt)
+```
 
-UIComponent boolean ctrl)
-Add a keybind with optional Control modifier.
+Ekran açıkken çalışan klavye kısayolu ekler. Basılınca handler çağrılır ve `ctx.getHotkey()` `action` değerini verir.
 
----
+- `keyCode`: tuş numarası (57 boşluk, 28 Enter)
+- `label`: kısayol listesinde görünen ad
+- `ctrl`, `shift`, `alt`: birlikte basılı tutulması gereken tuşlar
 
-keybind(int keyCode, java.lang.String action, java.lang.String label,
+Her kısayola farklı bir `label` ver; aynı adlı iki kısayol tek tuşu paylaşır. Oyuncu bir kutuya yazarken kısayollar çalışmaz.
 
-UIComponent boolean ctrl, boolean shift)
-Add a keybind with optional Control and/or Shift modifier(s).
+## Örnek
 
----
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
 
-keybind(int keyCode, java.lang.String action, java.lang.String label,
-boolean ctrl, boolean shift, boolean alt)
+    // Ctrl + S (31)
+    ui.getCurrent().keybind(31, "kaydet", "Kaydet", true);
+    ui.label("Ctrl + S ile kaydet").xy(10, 10).wh(140, 20);
+    c.getSubject().openUI(ui);
+}
 
-UIComponent Add a keybind optionally with Control, Shift, and Alt key modifiers (i.e. while
-holding).
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
 
-UIComponent margin(int margin)
-Set margin to all sides.
-
-UIComponent marginBottom(int margin)
-Set bottom margin.
-
-UIComponent marginLeft(int margin)
-Set left margin.
-
-
-
-UIComponent marginRight(int margin)
-Set right margin.
+    if (String(ctx.getHotkey()) === "kaydet") c.getSubject().send("Kaydedildi.");
+}
+```

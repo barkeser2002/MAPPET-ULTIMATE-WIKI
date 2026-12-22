@@ -1,7 +1,22 @@
 ﻿# IScriptItemStack.addCanPlaceOnBlock
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addCanPlaceOnBlock(java.lang.String block)
+```java
+void addCanPlaceOnBlock(String block)
+```
 
-void Add a block that the item stack can place on.
+Macera kipinde bu eşyanın üstüne konabileceği bir blok ekler. Eşyada hiç NBT yoksa **hata** oluşur; önce ad ya da boş veri ver.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var mesale = mappet.createItem("minecraft:torch", 16);
+
+    mesale.setData(mappet.createCompound()); // NBT yoksa hata oluşur
+    mesale.addCanPlaceOnBlock("minecraft:stonebrick");
+    c.getSubject().giveItem(mesale);
+}
+```

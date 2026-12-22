@@ -1,8 +1,18 @@
 ﻿# IScriptPlayer.getFactions
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getFactions()
+```java
+Set<String> getFactions()
+```
 
-java.util.Set<java.lang.String> Returns the faction of the npc as a string for each (var faction in
-c.getSubject().getFactions()){ c.send(faction) }
+Oyuncunun fraksiyon adlarını Java `Set` olarak döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getFactions().contains("muhafizlar")) c.getSubject().send("Kapıdan geçebilirsin.");
+}
+```

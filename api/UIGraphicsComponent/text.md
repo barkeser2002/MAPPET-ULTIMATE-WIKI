@@ -1,64 +1,30 @@
 ﻿# UIGraphicsComponent.text
 
-[← UIGraphicsComponent](index.md) · [← Master](../../wiki.md)
+[← UIGraphicsComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/5 · [sonraki](text-2.md)
+```java
+Graphic text(String text, int x, int y, int color)
+Graphic text(String text, int x, int y, int color, float anchorX, float anchorY)
+Graphic text(String text, int x, int y, int w, int h, int color, float anchorX, float anchorY)
+```
 
-text(java.lang.String text, int x, int y, int color)
-Graphic Draw a text label relative to graphics component's frame.
+Yazı çizer. `anchorX` ve `anchorY` hizalama noktasıdır (0.5 orta); `w`, `h` verilirse yazı o kutunun içinde hizalanır.
 
----
+## Örnek
 
-text(java.lang.String text, int x, int y, int color, float anchorX, float anchorY)
-Graphic Draw a text label with an anchor relative to graphics component's frame.
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
 
----
+    var g = ui.graphics();
 
-text(java.lang.String text, int x, int y, int w, int h, int color, float anchorX, float anchorY)
-Graphic Draw a text label with an anchor relative to graphics component's frame.
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0xcc101018);
+    g.text("Başlık", 100, 8, 0xffffffff, 0.5, 0);
+    g.text("Ortada", 0, 0, 200, 100, 0xffffcc00, 0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
 
-Methods inherited from class mchorse.mappet.api.ui.components.UIComponent
-anchor, anchor, anchorX, anchorY, apply, applyKeybinds, change, clearChanges, context, context, createContext, enabled, getChanges, getChildComponents, getDefaultUpdateDelay, h,
-handleChanges, id, isDataReserved, keybind, keybind, keybind, keybind, margin, marginBottom, marginLeft, marginRight, marginTop, populateData, resetContext, rh, rh, rw, rw, rwh, rx, rx,
-rxy, ry, ry, serializeNBT, tooltip, tooltip, updateDelay, visible, w, wh, x, xy, y
-
-Methods inherited from class java.lang.Object
-clone, equals, finalize, getClass, hashCode, notify, notifyAll, toString, wait, wait, wait
-
-Field Detail
-graphics
-
-public java.util.List<Graphic> graphics
-
-Constructor Detail
-UIGraphicsComponent
-
-public UIGraphicsComponent()
-
-Method Detail
-removeAll
-
-public UIGraphicsComponent removeAll()
-
-rect
-
-public Graphic rect(int color)
-
-Draw a solid colored rectangle.
-
-Parameters:
-color - ARGB color that fills the rectangle.
-
-rect
-
-public Graphic rect(int x,
- int y,
- int w,
- int h,
- int color)
-
-Draw a solid colored rectangle relative to graphics component's frame.
-
-Parameters:
-w - Width of the rectangle.
-h - Height of the rectangle.
+Ayrıca bak: [Graphic](../Graphic/index.md)

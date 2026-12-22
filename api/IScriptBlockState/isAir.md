@@ -1,6 +1,18 @@
 ﻿# IScriptBlockState.isAir
 
-[← IScriptBlockState](index.md) · [← Master](../../wiki.md)
+[← IScriptBlockState](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isAir()
-boolean Check whether given block state is air.
+```java
+boolean isAir()
+```
+
+Blok hava mı, söyler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().getBlock(100, 65, 200).isAir()) c.getSubject().send("Üstü boş.");
+}
+```

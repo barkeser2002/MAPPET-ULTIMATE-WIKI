@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.clearCanPlaceOnBlock
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearCanPlaceOnBlock(java.lang.String block)
+```java
+void clearCanPlaceOnBlock(String block)
+```
 
-void Clear a block that the item stack can place on.
+Üstüne konabilir bloklardan birini listeden çıkarır.

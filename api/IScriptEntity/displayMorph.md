@@ -1,25 +1,31 @@
 ﻿# IScriptEntity.displayMorph
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+```java
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)
+```
 
-default void Display a world morph to all players that see this entity (including themselves).
+Varlığa bağlı geçici bir morph gösterir; varlıkla birlikte hareket eder. Kanat, aura, hologram gibi efektler böyle yapılır.
 
----
+- `expiration`: ekranda kalma süresi (tick)
+- `x`, `y`, `z`: varlığa göre kayma; dünya eksenlerindedir, bakışla dönmez
+- `rotate`: varlığın bakışını izlesin mi; `yaw`, `pitch`: ek dönüş, yalnızca `rotate` doğruyken işler
+- `player`: yalnızca bu oyuncu görsün; `null` ise herkes
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)
+## Örnek
 
-default void Display a world morph to all players that see this entity (including themselves) with toggleable following rotation.
+```javascript
+function main(c)
+{
+    var kup = mappet.createMorph('{Name:"block",Block:"minecraft:diamond_block"}');
 
----
+    // Başının üstünde 5 saniye
+    c.getSubject().displayMorph(kup, 100, 0, 2.5, 0);
+}
+```
 
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)
-
-default void Display a world morph to all players that see this entity (including themselves) toggleable following rotation and rotation offsets.
-
----
-
-displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)
-
-void Display a world morph to given player that sees this entity toggleable following rotation and rotation offsets.
+Ayrıca bak: [Morph ve görünüm](../../rehberler/morph/index.md) · [IScriptPlayer](../IScriptPlayer/index.md)

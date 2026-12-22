@@ -1,14 +1,19 @@
 ﻿# ScriptBox
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/ScriptBox.txt`
+Eksenlere paralel kutu: bölge denetimi ve blok arama için. Alanları `minX`, `minY`, `minZ`, `maxX`, `maxY`, `maxZ`.
 
-Script box represents a box in the space
+- Nasıl alınır: `mappet.box(minX, minY, minZ, maxX, maxY, maxZ)`, `varlik.getBoundingBox()`
+- [Tam örnek](_giris.md)
+- Özgün İngilizce Javadoc: [ai/api/ScriptBox.txt](../../ai/api/ScriptBox.txt)
 
-- [giriş metni](_giris.md)
-- [`ScriptBox`](ScriptBox.md)
-- [`contains`](contains.md)
-- [`getBlocksPositions`](getBlocksPositions.md)
-- [`offset`](offset.md) (2 parça)
-- [`print`](print.md)
+## Denetim
+
+- [`contains`](contains.md): Nokta kutunun içinde mi (kenarlar dahil), söyler
+- [`isColliding`](isColliding.md): İki kutu kesişiyor mu, söyler
+
+## Değiştirme ve arama
+
+- [`offset`](offset.md): Kutuyu verilen kadar kaydırır
+- [`getBlocksPositions`](getBlocksPositions.md): Kutudaki, verilen blok durumuyla aynı olan bütün blokların konumlarını liste olarak döndürür

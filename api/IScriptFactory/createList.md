@@ -1,11 +1,24 @@
 ﻿# IScriptFactory.createList
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-createList()
-default INBTList Create an empty NBT list.
+```java
+INBTList createList()
+INBTList createList(String nbt)
+```
 
----
+Boş ya da verilen metinden bir NBT listesi oluşturur. Metin geçersizse boş liste döner.
 
-createList(java.lang.String nbt)
-INBTList Parse an NBT list data out of given string, if string NBT was invalid then an empty list will be returned.
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[1,2,3]");
+
+    liste.addInt(4);
+    c.getSubject().send("Öğe sayısı: " + liste.size());
+}
+```
+
+Ayrıca bak: [INBTList](../INBTList/index.md)

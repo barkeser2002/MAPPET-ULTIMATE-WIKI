@@ -1,13 +1,16 @@
 ﻿# IMappetLogger
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IMappetLogger.txt`
+Mappet günlüğü. Mesajlar Mappet panelindeki günlük ekranında düzeyine göre görünür; oyuncuya gitmez.
 
-This interface represents Mappet logger.
+- Nasıl alınır: `mappet.getLogger()`
+- Ayrıca bak: [Yeni sürüm: loglar](../../yenilikler/arayuz/ayarlar-loglar-bolgeler.md)
+- Özgün İngilizce Javadoc: [ai/api/IMappetLogger.txt](../../ai/api/IMappetLogger.txt)
 
-- [giriş metni](_giris.md)
-- [`debug`](debug.md)
-- [`error`](error.md)
-- [`info`](info.md)
-- [`warning`](warning.md)
+## Düzeyler
+
+- [`error`](error.md): Hata düzeyinde kayıt yazar
+- [`warning`](warning.md): Uyarı düzeyinde kayıt yazar: script çalışıyor ama beklenmeyen bir durum var
+- [`info`](info.md): Bilgi düzeyinde kayıt yazar
+- [`debug`](debug.md): Hata ayıklama düzeyinde kayıt yazar

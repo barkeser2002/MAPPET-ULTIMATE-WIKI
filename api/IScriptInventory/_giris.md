@@ -1,40 +1,28 @@
 ﻿# IScriptInventory — giriş
 
-[← IScriptInventory](index.md) · [← Master](../../wiki.md)
+[← IScriptInventory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-mchorse.mappet.api.scripts.user.items
+Envanter: oyuncunun envanteri, ender sandığı ya da dünyadaki bir sandık.
 
-Interface IScriptInventory
+Nasıl alınır: `oyuncu.getInventory()`, `oyuncu.getEnderChest()`, `world.getInventory(x, y, z)`
 
-public interface IScriptInventory
+```javascript
+function main(c)
+{
+    // Get player's inventory
+    if (c.getSubject().isPlayer())
+    {
+        var inventory = c.getSubject().getInventory();
 
-This interface represents an inventory.
+        // Do something with player's inventory
+    }
 
-See IScriptPlayer.getInventory() and IScriptWorld.getInventory(int, int, int) for ways to get inventories from player
-and world, respectively.
+    // Get chest's inventory in the world
+    if (c.getWorld().hasInventory(214, 4, 512))
+    {
+        var inventory = c.getWorld().getInventory(214, 4, 512);
 
- function main(c)
- {
- // Get player's inventory
- if (c.getSubject().isPlayer())
- {
- var inventory = c.getSubject().getInventory();
-
- // Do something with player's inventory
- }
-
- // Get chest's inventory in the world
- if (c.getWorld().hasInventory(214, 4, 512))
- {
- var inventory = c.getWorld().getInventory(214, 4, 512);
-
- // Do something with chest's inventory
- }
- }
-
-
-Method Summary
-All Methods Instance Methods Abstract Methods
-
-Modifier and
-Type Method and Description
+        // Do something with chest's inventory
+    }
+}
+```

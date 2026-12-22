@@ -1,9 +1,22 @@
 ﻿# IScriptEntity.getName
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getName()
+```java
+String getName()
+```
 
-java.lang.String Get entity name.
+Varlığın adını döndürür; oyuncuda kullanıcı adıdır.
 
-Scriptte kullanım: dovus.js → [pName()](../../root-scripts/dovus/pName.md)
+Java metni döner. `===` ile karşılaştırmadan önce `String(...)` ile sar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ad = String(c.getSubject().getName());
+
+    c.send(ad + " geldi!");
+}
+```

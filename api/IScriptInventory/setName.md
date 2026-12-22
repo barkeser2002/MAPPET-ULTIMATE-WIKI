@@ -1,7 +1,20 @@
 ﻿# IScriptInventory.setName
 
-[← IScriptInventory](index.md) · [← Master](../../wiki.md)
+[← IScriptInventory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setName(java.lang.String name)
+```java
+void setName(String name)
+```
 
-void Set basic inventory's name.
+Adlandırılabilen envanterin (sandık gibi) adını değiştirir; diğerlerinde etkisizdir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var sandik = c.getWorld().getInventory(100, 64, 200);
+
+    if (sandik) sandik.setName("Hazine");
+}
+```

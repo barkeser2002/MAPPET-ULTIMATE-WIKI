@@ -1,101 +1,18 @@
 ﻿# IMappetSchematic.saveToFile
 
-[← IMappetSchematic](index.md) · [← Master](../../wiki.md)
+[← IMappetSchematic](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-saveToFile(java.lang.String name)
+```java
+IMappetSchematic saveToFile(String name)
+```
 
-IMappetSchematic Uses to save schematic.
+Kopyayı verilen adla dosyaya kaydeder. Aynı ad varsa üstüne yazar.
 
-Method Detail
-loadFromWorld
+## Örnek
 
-IMappetSchematic loadFromWorld(int x1,
- int y1,
- int z1,
- int x2,
- int y2,
- int z2)
-
-Uses to copy blocks from world to schematic.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromWorld(0, 4, 0, 4, 8, 4).saveToFile("mySchematic").place(0, 4, 4).place(0, 4, 8);
- }
-
-
-
-
-place
-
-IMappetSchematic place(int x,
- int y,
- int z,
- boolean replaceBlocks,
- boolean placeAir)
-
-Places schematic's blocks into the world.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromFile("myTestSchematic").place(0, 0, 0, true, true);
- }
-
-
-place
-
-IMappetSchematic place(int x,
- int y,
- int z,
- boolean replaceBlocks)
-
-Places schematic's blocks into the world.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromFile("myTestSchematic").place(0, 0, 0, true);
- }
-
-
-place
-
-IMappetSchematic place(int x,
- int y,
- int z)
-
-Places schematic's blocks into the world.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromFile("myTestSchematic").place(0, 0, 0);
- }
-
-
-saveToFile
-
-IMappetSchematic saveToFile(java.lang.String name)
-
-Uses to save schematic.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromWorld(0, 4, 0, 4, 8, 4).saveToFile("mySchematic");
- }
-
-
-loadFromFile
-
-IMappetSchematic loadFromFile(java.lang.String name)
-
-Uses to get schematic from file.
-
- function main(c)
- {
- var schematic = c.world.createSchematic();
- schematic.loadFromFile("mySchematic").place(0, 4, 4);
- }
+```javascript
+function main(c)
+{
+    c.getWorld().createSchematic().loadFromWorld(0, 60, 0, 10, 70, 10).saveToFile("ev");
+}
+```

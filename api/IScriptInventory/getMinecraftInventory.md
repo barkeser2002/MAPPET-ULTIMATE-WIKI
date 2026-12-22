@@ -1,6 +1,9 @@
 ﻿# IScriptInventory.getMinecraftInventory
 
-[← IScriptInventory](index.md) · [← Master](../../wiki.md)
+[← IScriptInventory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftInventory()
-IInventory Get Minecraft inventory instance.
+```java
+IInventory getMinecraftInventory()
+```
+
+Ham Minecraft envanter nesnesini döndürür. Yöntem adları karışıktır (SRG).

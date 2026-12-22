@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.hasData
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-hasData()
+```java
+boolean hasData()
+```
 
-boolean Check whether an item stack has an NBT compound tag.
+Eşyanın NBT verisi var mı, söyler.

@@ -1,9 +1,31 @@
 ﻿# IMappetUIBuilder.closable
 
-[← IMappetUIBuilder](index.md) · [← Master](../../wiki.md)
+[← IMappetUIBuilder](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-closable(boolean closable)
+```java
+IMappetUIBuilder closable(boolean closable)
+```
 
-IMappetUIBuilder Toggle closability of this UI screen.
-default column(int margin)
-IMappetUIBuilder Create and insert a column layout UI component into UI being built by this builder.
+Ekranın Esc ile kapanıp kapanmayacağını seçer (olağan: kapanır). Kapatılamaz ekranda mutlaka bir çıkış yolu bırak.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.closable(false);
+    ui.button("Kapat").id("kapat").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "kapat") c.getSubject().closeUI();
+}
+```
+
+Ayrıca bak: [Kapanış ve ayarlar](../../rehberler/arayuz/kapanis-ve-ayarlar.md)

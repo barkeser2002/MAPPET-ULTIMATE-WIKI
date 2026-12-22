@@ -1,18 +1,26 @@
 ﻿# IScriptInventory
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IScriptInventory.txt`
+Envanter: oyuncunun envanteri, ender sandığı ya da dünyadaki bir sandık.
 
-See IScriptPlayer.getInventory() and IScriptWorld.getInventory(int, int, int) for ways to get inventories from player
+- Nasıl alınır: `oyuncu.getInventory()`, `oyuncu.getEnderChest()`, `world.getInventory(x, y, z)`
+- [Tam örnek](_giris.md)
+- Ayrıca bak: [Envanter okuma](../../rehberler/envanter/envanter-okuma.md)
+- Özgün İngilizce Javadoc: [ai/api/IScriptInventory.txt](../../ai/api/IScriptInventory.txt)
 
-- [giriş metni](_giris.md)
-- [`clear`](clear.md)
-- [`getMinecraftInventory`](getMinecraftInventory.md)
-- [`getName`](getName.md)
-- [`getStack`](getStack.md)
-- [`isEmpty`](isEmpty.md)
-- [`removeStack`](removeStack.md)
-- [`setName`](setName.md)
-- [`setStack`](setStack.md)
-- [`size`](size.md) (2 parça)
+## Yuvalar
+
+- [`size`](size.md): Yuva sayısını döndürür
+- [`getStack`](getStack.md): Yuvadaki eşya yığınını döndürür; yuva boşsa boş yığın gelir (`null` değil)
+- [`setStack`](setStack.md): Yuvadaki yığını değiştirir; `null` ya da boş yığın yuvayı boşaltır
+- [`removeStack`](removeStack.md): Yuvadaki yığını çıkarır ve döndürür
+- [`clear`](clear.md): Bütün yuvaları boşaltır; eşyalar kaybolur
+- [`isEmpty`](isEmpty.md): Envanter tümüyle boş mu, söyler
+
+## Ad ve ham nesne
+
+- [`getName`](getName.md): Envanterin adını döndürür
+- [`setName`](setName.md): Adlandırılabilen envanterin (sandık gibi) adını değiştirir; diğerlerinde etkisizdir
+- [`hasCustomName`](hasCustomName.md): Envantere özel ad verilmiş mi, söyler
+- [`getMinecraftInventory`](getMinecraftInventory.md): Ham Minecraft envanter nesnesini döndürür

@@ -1,58 +1,21 @@
 ﻿# INBT.stringify
 
-[← INBT](index.md) · [← Master](../../wiki.md)
+[← INBT](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-stringify()
+```java
+String stringify()
+```
 
-java.lang.String Convert this NBT structure to string.
+Veriyi NBT metnine çevirir. State'te saklamak ve sonra `mappet.createCompound` ile geri okumak için kullanılır.
 
-Method Detail
-isCompound
+## Örnek
 
-boolean isCompound()
+```javascript
+function main(c)
+{
+    var nbt = mappet.createCompound();
 
-Check whether this NBT data is an NBT compound.
-
-isList
-
-
-
-boolean isList()
-
-Check whether this NBT data is an NBT list.
-
-stringify
-
-java.lang.String stringify()
-
-Convert this NBT structure to string.
-
-isEmpty
-
-boolean isEmpty()
-
-Check whether this NBT tag is empty.
-
-size
-
-int size()
-
-Get the size (amount of elements) in this NBT tag.
-
-copy
-
-INBT copy()
-
-Create a copy of this NBT tag.
-
-combine
-
-void combine(INBT nbt)
-
-Add given NBT data's values on top of this one.
-
-isSame
-
-boolean isSame(INBT nbt)
-
-Check whether given NBT tag is same as this one.
+    nbt.setInt("puan", 5);
+    c.getSubject().getStates().setString("kayit", nbt.stringify()); // {puan:5}
+}
+```

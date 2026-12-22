@@ -1,7 +1,9 @@
 ﻿# INBTCompound.getNBTTagCompound
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getNBTTagCompound()
+```java
+NBTTagCompound getNBTTagCompound()
+```
 
-NBTTagCompound Get raw NBT tag compound.
+Ham Minecraft NBT nesnesini döndürür; oyunun kendi yöntemlerine NBT verirken gerekir. `getNBTTagComound()` (yazım hatalı) eski addır, kullanma.

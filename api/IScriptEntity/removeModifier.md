@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.removeModifier
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-removeModifier(java.lang.String modifierName)
+```java
+void removeModifier(String modifierName)
+```
 
-void Remove entity's modifier.
+`setModifier` ile konan tek bir eki kaldırır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().removeModifier("generic.movementSpeed");
+}
+```

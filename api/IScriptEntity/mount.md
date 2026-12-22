@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.mount
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-mount(IScriptEntity entity)
+```java
+void mount(IScriptEntity entity)
+```
 
-void Mount this entity to given entity.
+Bu varlığı başka bir varlığa bindirir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var binek = c.getSubject().rayTrace(16).getEntity();
+
+    if (binek) c.getSubject().mount(binek);
+}
+```

@@ -1,7 +1,20 @@
 ﻿# IScriptPlayer.setFlySpeed
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setFlySpeed(float speed)
+```java
+void setFlySpeed(float speed)
+```
 
-void Set the flight speed of the player.
+Uçuş hızını değiştirir; olağan değer 0.05'tir.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().setFlySpeed(0.1);
+}
+```

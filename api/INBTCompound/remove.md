@@ -1,7 +1,22 @@
 ﻿# INBTCompound.remove
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-remove(java.lang.String key)
+```java
+void remove(String key)
+```
 
-void Remove a value by given key.
+Anahtarı ve değerini siler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+    var veri = esya.getData();
+
+    veri.remove("ench");
+    esya.setData(veri);
+}
+```

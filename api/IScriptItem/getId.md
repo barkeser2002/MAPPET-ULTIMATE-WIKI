@@ -1,7 +1,20 @@
 ﻿# IScriptItem.getId
 
-[← IScriptItem](index.md) · [← Master](../../wiki.md)
+[← IScriptItem](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getId()
+```java
+String getId()
+```
 
-java.lang.String Get item's ID like "minecraft:stick" or "minecraft:diamond_hoe"
+Eşya kimliğini döndürür: `minecraft:stick` gibi. Karşılaştırmadan önce `String(...)` ile sar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (String(esya.getItem().getId()) === "minecraft:stick") c.getSubject().send("Elinde çubuk var.");
+}
+```

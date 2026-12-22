@@ -1,7 +1,18 @@
 ﻿# IMappetQuests.decline
 
-[← IMappetQuests](index.md) · [← Master](../../wiki.md)
+[← IMappetQuests](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-decline(java.lang.String id)
+```java
+boolean decline(String id)
+```
 
-boolean Remove the quest from these quests by given ID.
+Görevi ödül vermeden listeden siler. Görev listede yoksa `false` döner.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+if (c.getSubject().getQuests().decline("important_quest"))
+{
+    c.getSubject().send("You failed the objective... you'll need to retake quest  !");
+}
+```

@@ -1,13 +1,21 @@
 ﻿# IScriptFactory.matrix3
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-matrix3()
+```java
+Matrix3d matrix3()
+Matrix3d matrix3(Matrix3d m)
+```
 
-default Matrix3d Create an identity 3x3 matrix.
+Birim 3x3 matris oluşturur ya da verilen matrisi kopyalar. Yön vektörlerini döndürmek için kullanılır.
 
----
+## Örnek
 
-matrix3(Matrix3d m)
+```javascript
+var yon = mappet.vector3(0, 0, 1);
+var m = mappet.matrix3();
 
-default Matrix3d Copy a 3x3 matrix.
+m.rotY(Math.PI / 2); // 90 derece
+m.transform(yon);
+print(yon.x + ", " + yon.z);
+```

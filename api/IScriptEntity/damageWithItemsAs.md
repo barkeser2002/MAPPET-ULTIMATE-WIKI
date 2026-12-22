@@ -1,7 +1,23 @@
 ﻿# IScriptEntity.damageWithItemsAs
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-damageWithItemsAs(IScriptPlayer player)
+```java
+void damageWithItemsAs(IScriptPlayer player)
+```
 
-void Damage this entity as given player was the source of the attack with its equipment.
+Oyuncu elindeki eşyayla vurmuş gibi hasar verir; silahın hasarı, büyüleri ve bekleme süresi hesaba katılır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var hedef = p.rayTrace(8).getEntity();
+
+    if (hedef) hedef.damageWithItemsAs(p);
+}
+```
+
+Ayrıca bak: [IScriptPlayer](../IScriptPlayer/index.md)

@@ -1,7 +1,18 @@
 ﻿# IScriptItemStack.setMeta
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setMeta(int meta)
+```java
+void setMeta(int meta)
+```
 
-void Set item stack's meta.
+Meta değerini ayarlar. Alette 0 tam onarım demektir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().setMeta(0);
+}
+```

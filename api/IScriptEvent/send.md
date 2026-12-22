@@ -1,7 +1,18 @@
 ﻿# IScriptEvent.send
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-send(java.lang.String message)
+```java
+void send(String message)
+```
 
-void Send a message to all players in the chat.
+Mesajı sunucudaki **bütün** oyunculara gönderir. Tek oyuncuya yazmak için `c.getSubject().send(...)` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.send("§6[Duyuru] §f" + c.getSubject().getName() + " etkinliği başlattı!");
+}
+```

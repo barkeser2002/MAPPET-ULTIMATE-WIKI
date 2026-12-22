@@ -1,7 +1,18 @@
 ﻿# IScriptWorld.stopAllSounds
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-stopAllSounds()
+```java
+void stopAllSounds()
+```
 
-default void Stop all playing sound events for every player.
+Bütün oyun seslerini bütün oyuncularda keser. `playAudio` ile çalınanları kesmez.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getWorld().stopAllSounds();
+}
+```

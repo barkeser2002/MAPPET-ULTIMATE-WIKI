@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.clearAllCanDestroyBlocks
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearAllCanDestroyBlocks()
+```java
+void clearAllCanDestroyBlocks()
+```
 
-void Clear all blocks that the item stack can destroy.
+Kırılabilir blok listesini boşaltır.

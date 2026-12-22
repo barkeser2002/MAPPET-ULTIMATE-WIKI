@@ -1,42 +1,20 @@
 ﻿# INBTList
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/INBTList.txt`
+Parça 1/3 · [sonraki](index-2.md)
 
-Interface that represents an NBT list tag
+NBT listesi: sırayla numaralanan öğeler (`[1,2,3]`). Bütün öğeler **aynı türde** olmalıdır; ilk eklenen öğe türü belirler.
 
-- [giriş metni](_giris.md)
-- [`addBoolean`](addBoolean.md)
-- [`addByte`](addByte.md)
-- [`addCompound`](addCompound.md)
-- [`addDouble`](addDouble.md)
-- [`addFloat`](addFloat.md)
-- [`addInt`](addInt.md)
-- [`addList`](addList.md)
-- [`addLong`](addLong.md)
-- [`addShort`](addShort.md)
-- [`addString`](addString.md)
-- [`getBoolean`](getBoolean.md)
-- [`getByte`](getByte.md)
-- [`getDouble`](getDouble.md)
-- [`getFloat`](getFloat.md)
-- [`getInt`](getInt.md)
-- [`getList`](getList.md)
-- [`getLong`](getLong.md)
-- [`getNBTTagList`](getNBTTagList.md)
-- [`getShort`](getShort.md)
-- [`getString`](getString.md)
-- [`has`](has.md)
-- [`remove`](remove.md)
-- [`setBoolean`](setBoolean.md)
-- [`setByte`](setByte.md)
-- [`setCompound`](setCompound.md)
-- [`setDouble`](setDouble.md)
-- [`setFloat`](setFloat.md)
-- [`setInt`](setInt.md)
-- [`setList`](setList.md)
-- [`setLong`](setLong.md)
-- [`setShort`](setShort.md)
-- [`setString`](setString.md)
-- [`toArray`](toArray.md) (3 parça)
+- Nasıl alınır: `mappet.createList(...)`, `bilesik.getList("anahtar")`
+- Üst sınıf: [INBT](../INBT/index.md); oradaki yöntemler burada da çağrılır
+- Özgün İngilizce Javadoc: [ai/api/INBTList.txt](../../ai/api/INBTList.txt)
+
+Yöntem grupları: [Liste](index.md) · [Sayı, metin ve doğru/yanlış](index-2.md) · [İç içe veri](index-3.md)
+
+## Liste
+
+- [`has`](has.md): Bu sırada öğe var mı, söyler
+- [`remove`](remove.md): Verilen sıradaki öğeyi siler; sonrakiler bir öne kayar
+- [`toArray`](toArray.md): Listeyi Java dizisine çevirir
+- [`getNBTTagList`](getNBTTagList.md): Ham Minecraft NBT listesini döndürür

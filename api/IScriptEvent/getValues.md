@@ -1,14 +1,24 @@
 ﻿# IScriptEvent.getValues
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getValues()
+```java
+Map<String,Object> getValues()
+```
 
-java.util.Map<java.lang.String,java.lang.Object> Get a map of extra context values that was passed into the
-event.
+Olayın taşıdığı bütün ek değerleri Java `Map` olarak döndürür. Bir tetikleyicinin hangi değerleri gönderdiğini görmek için yazdırmak en kolay yoldur.
 
-IScriptWorld getWorld()
+## Örnek
 
+```javascript
+function main(c)
+{
+    var it = c.getValues().keySet().iterator();
 
-
-Get the world in which this event happened.
+    while (it.hasNext())
+    {
+        var ad = it.next();
+        print(ad + " = " + c.getValue(ad));
+    }
+}
+```

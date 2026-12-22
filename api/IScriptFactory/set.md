@@ -1,7 +1,22 @@
 ﻿# IScriptFactory.set
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-set(java.lang.String key, java.lang.Object object)
+```java
+void set(String key, Object object)
+```
 
-void Set a global arbitrary object during server's existence (other scripts can access this data too).
+Scriptler arası ortak belleğe değer yazar. Her türde nesne (fonksiyon, dizi, Java nesnesi) konabilir.
+
+Sunucu kapanınca **silinir**. Kalıcı veri için state ya da JSON dosyası kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    mappet.set("acilis_sayaci", (mappet.get("acilis_sayaci") || 0) + 1);
+}
+```
+
+Ayrıca bak: [Veri saklama](../../rehberler/veri-saklama/index.md)

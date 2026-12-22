@@ -1,7 +1,18 @@
 ﻿# IScriptPlayer.sendActionBar
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-sendActionBar(java.lang.String title)
+```java
+void sendActionBar(String title)
+```
 
-void Send a message to this player that will be displayed in action bar.
+Hızlı erişim çubuğunun üstünde yaklaşık 3 saniye yazı gösterir. Sık yenilenen bilgiler (mana, sayaç) için sohbetten uygundur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().sendActionBar("§bMana: §f80/100");
+}
+```

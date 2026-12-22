@@ -1,23 +1,24 @@
 ﻿# IScriptEntity.setMotion
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setMotion(double x, double y, double z)
+```java
+void setMotion(double x, double y, double z)
+```
 
-void Set entity's motion.
+Varlığın hızını değiştirir. `y` için 0.4 yaklaşık bir zıplama, 1.0 belirgin bir fırlatmadır. Oyuncuda her eksen en çok 3.9 olabilir.
 
-Örnek (Javadoc):
+## Örnek
 
 ```javascript
-var motion = c.getSubject().getMotion();
-
-if (motion.y < 0)
+function main(c)
 {
-    // Reverse the falling motion into a jumping up motion
-    c.getSubject().setMotion(motion.x, -motion.y, motion.z);
+    // Baktığı yöne atılma
+    var s = c.getSubject();
+    var bak = s.getLook();
+
+    s.setMotion(bak.x * 1.5, 0.4, bak.z * 1.5);
 }
 ```
 
-Not: `dovus.js` hızı sıfırlamak için `setVelocity(0, 0, 0)` adını dener (typeof ile korumalı); bu ad Javadoc'ta yok, belgeli karşılığı `setMotion`'dır.
-
-Scriptte kullanım: dovus.js → [dovusBaslat()](../../root-scripts/dovus/dovusBaslat-3.md)
+Ayrıca bak: [Atılma ve fırlatma](../../rehberler/hareket/atilma-ve-firlatma.md)

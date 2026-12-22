@@ -1,7 +1,9 @@
 ﻿# INBTList.getNBTTagList
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getNBTTagList()
+```java
+NBTTagList getNBTTagList()
+```
 
-NBTTagList Get raw NBT tag list.
+Ham Minecraft NBT listesini döndürür. Yöntem adları karışıktır (SRG).

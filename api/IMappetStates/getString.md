@@ -1,7 +1,20 @@
 ﻿# IMappetStates.getString
 
-[← IMappetStates](index.md) · [← Master](../../wiki.md)
+[← IMappetStates](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getString(java.lang.String id)
+```java
+String getString(String id)
+```
 
-java.lang.String Get a string value of a state by given ID.
+Metin değerini döndürür. State yoksa ya da değeri sayıysa boş metin gelir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var meslek = c.getSubject().getStates().getString("meslek");
+
+    c.getSubject().send(meslek ? "Mesleğin: " + meslek : "Henüz mesleğin yok.");
+}
+```

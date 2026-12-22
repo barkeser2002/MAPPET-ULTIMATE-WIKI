@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.setCount
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setCount(int count)
+```java
+void setCount(int count)
+```
 
-void Set item stack's count.
+Adedi ayarlar; 0 yığını boşaltır. Eldeki eşyayı harcamak için kullanılır. En çok 127 olur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    esya.setCount(esya.getCount() - 1);
+}
+```

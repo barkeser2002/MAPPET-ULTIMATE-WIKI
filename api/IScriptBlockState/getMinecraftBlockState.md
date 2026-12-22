@@ -1,6 +1,9 @@
 ﻿# IScriptBlockState.getMinecraftBlockState
 
-[← IScriptBlockState](index.md) · [← Master](../../wiki.md)
+[← IScriptBlockState](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftBlockState()
-IBlockState Get Minecraft block state instance.
+```java
+IBlockState getMinecraftBlockState()
+```
+
+Ham Minecraft blok durumu nesnesini döndürür. Yöntem adları karışıktır (SRG).

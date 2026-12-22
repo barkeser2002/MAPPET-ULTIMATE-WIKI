@@ -1,13 +1,24 @@
 ﻿# IScriptWorld.dropItemStack
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-dropItemStack(IScriptItemStack stack, double x, double y, double z)
+```java
+IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)
+IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)
+```
 
-default IScriptEntityItem Drop item stack at given XYZ position with no velocity applied.
+Verilen noktaya eşya düşürür ve düşen varlığı ([IScriptEntityItem](../IScriptEntityItem/index.md)) döndürür; yığın boşsa `null`. `mx`, `my`, `mz` başlangıç hızıdır.
 
----
+## Örnek
 
-dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
 
-IScriptEntityItem Drop an item stack at given XYZ position in this world with desired velocity.
+    // Yukarı fırlayan ödül
+    c.getWorld().dropItemStack(mappet.createItem("minecraft:emerald", 5), pos.x, pos.y + 1, pos.z, 0, 0.5, 0);
+}
+```
+
+Ayrıca bak: [IScriptItemStack](../IScriptItemStack/index.md)

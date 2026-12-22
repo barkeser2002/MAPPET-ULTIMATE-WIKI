@@ -1,6 +1,20 @@
 ﻿# INBTList.addList
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addList(INBTList value)
-void Add NBT list at the end of the list
+```java
+void addList(INBTList value)
+```
+
+Listenin sonuna iç liste ekler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var tablo = mappet.createList();
+
+    tablo.addList(mappet.createList("[1,2]"));
+}
+```

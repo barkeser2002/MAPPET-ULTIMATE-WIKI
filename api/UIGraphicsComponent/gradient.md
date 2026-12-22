@@ -1,28 +1,30 @@
 ﻿# UIGraphicsComponent.gradient
 
-[← UIGraphicsComponent](index.md) · [← Master](../../wiki.md)
+[← UIGraphicsComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-gradient(int primary, int secondary)
-Graphic
+```java
+Graphic gradient(int primary, int secondary)
+Graphic gradient(int primary, int secondary, boolean horizontal)
+Graphic gradient(int x, int y, int w, int h, int primary, int secondary)
+Graphic gradient(int x, int y, int w, int h, int primary, int secondary, boolean horizontal)
+```
 
+İki renk arasında geçişli dikdörtgen çizer. `horizontal` doğruysa soldan sağa, değilse yukarıdan aşağıya.
 
+## Örnek
 
-Draw a vertical gradient rectangle.
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
 
----
+    var g = ui.graphics();
 
-gradient(int primary, int secondary, boolean horizontal)
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.gradient(0, 0, 200, 40, 0xff3949ab, 0xff101018);
+    g.gradient(0, 50, 200, 20, 0xffff0000, 0xff00ff00, true);
+    c.getSubject().openUI(ui);
+}
+```
 
-Graphic Draw a vertical/horizontal gradient rectangle.
-
----
-
-gradient(int x, int y, int w, int h, int primary, int secondary)
-
-Graphic Draw a vertical gradient rectangle relative to graphics component's frame.
-
----
-
-gradient(int x, int y, int w, int h, int primary, int secondary, boolean horizontal)
-
-Graphic Draw a gradient rectangle relative to graphics component's frame.
+Ayrıca bak: [Graphic](../Graphic/index.md)

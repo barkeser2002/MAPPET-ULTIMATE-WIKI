@@ -1,15 +1,21 @@
 ﻿# IMappetUIBuilder.label
 
-[← IMappetUIBuilder](index.md) · [← Master](../../wiki.md)
+[← IMappetUIBuilder](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-label(java.lang.String label)
+```java
+UILabelComponent label(String label)
+```
 
+Tek satırlık yazı ekler ([UILabelComponent](../UILabelComponent/index.md)). Renk kodu için `§` ya da `[` kullanılır. Köşeli parantezin kendisi için JavaScript metninde `\\[` yaz.
 
+## Örnek
 
-UILabelComponent Create and insert a label UI component into UI being built by this builder.
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
 
-IMappetUIBuilder layout()
-Create and insert a layout UI component into UI being built by this builder.
-
-default morph(AbstractMorph morph)
-UIMorphComponent Create and insert a morph UI component into UI being built by this builder.
+    ui.label("[6Dükkân").rx(0.5).y(20).wh(120, 20).anchorX(0.5).labelAnchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

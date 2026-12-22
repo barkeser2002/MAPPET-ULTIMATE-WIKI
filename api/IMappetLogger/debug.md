@@ -1,7 +1,18 @@
 ﻿# IMappetLogger.debug
 
-[← IMappetLogger](index.md) · [← Master](../../wiki.md)
+[← IMappetLogger](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-debug(java.lang.String message)
+```java
+void debug(String message)
+```
 
-void Logging a message with DEBUG level.
+Hata ayıklama düzeyinde kayıt yazar. Geliştirme sırasında ara değerleri görmek içindir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().debug("Değerler: " + c.getValues());
+}
+```

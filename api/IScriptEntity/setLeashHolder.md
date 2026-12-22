@@ -1,36 +1,20 @@
 ﻿# IScriptEntity.setLeashHolder
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setLeashHolder(IScriptEntity leashHolder)
+```java
+boolean setLeashHolder(IScriptEntity leashHolder)
+```
 
-boolean Sets the leash holder of this entity.
+Bu varlığı `leashHolder` tutuyormuş gibi tasmaya bağlar. Tasma yeni takıldıysa `true` döner. Varlık zaten bağlıysa tutan kişi değişir ama `false` döner; tasmaya uygun olmayan varlıkta da `false` gelir.
 
-void setLeggings(IScriptItemStack itemStack)
-Set the entity's leggings.
+## Örnek
 
-void setMainItem(IScriptItemStack stack)
-Set item held in main hand.
+```javascript
+function main(c)
+{
+    var hayvan = c.getSubject().rayTrace(8).getEntity();
 
-void setMaxHp(float hp)
-Set entity's maximum health points.
-
-void setModifier(java.lang.String modifierName, double value)
-Set entity's modifier to a certain value.
-
-boolean setMorph(AbstractMorph morph)
-Set entity's morph (works with player and NPCs).
-
-void setMotion(double x, double y, double z)
-Set entity's motion.
-
-void setName(java.lang.String name)
-Set entity name.
-
-void setOffItem(IScriptItemStack stack)
-Set item held in off hand.
-
-
-
-void setPosition(double x, double y, double z)
-Set entity's position (teleport).
+    if (hayvan && !hayvan.isPlayer()) hayvan.setLeashHolder(c.getSubject());
+}
+```

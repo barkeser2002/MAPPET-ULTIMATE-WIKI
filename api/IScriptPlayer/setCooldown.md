@@ -1,13 +1,25 @@
 ﻿# IScriptPlayer.setCooldown
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setCooldown(int inventorySlot, int ticks)
+```java
+void setCooldown(int inventorySlot, int ticks)
+void setCooldown(IScriptItemStack item, int ticks)
+```
 
-void Set cooldown of a particular inventory index of the player.
+Eşyaya bekleme koyar; yuvada beyaz perde görünür. Bekleme eşya **türüne** uygulanır: aynı türden bütün eşyalar birlikte bekler.
 
----
+`ticks`: süre (20 = 1 saniye).
 
-setCooldown(IScriptItemStack item, int ticks)
+## Örnek
 
-void Set cooldown for given item.
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.setCooldown(p.getHotbarIndex(), 60);
+}
+```
+
+Ayrıca bak: [IScriptItemStack](../IScriptItemStack/index.md)

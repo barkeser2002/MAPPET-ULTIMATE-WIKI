@@ -1,7 +1,22 @@
 ﻿# IScriptEvent.getScript
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getScript()
+```java
+String getScript()
+```
 
-java.lang.String Get script's ID to which this event was passed to.
+Çalışan scriptin kimliğini (dosya adını) döndürür. Aynı scripti başka yerden çağırırken adı elle yazmamak için kullanılır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c.getScript(), "handler").background();
+
+    c.getSubject().openUI(ui);
+}
+
+function handler(c) {}
+```

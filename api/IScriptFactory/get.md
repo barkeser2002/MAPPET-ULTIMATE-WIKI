@@ -1,7 +1,20 @@
 ﻿# IScriptFactory.get
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-get(java.lang.String key)
+```java
+Object get(String key)
+```
 
-java.lang.Object Get a global arbitrary object.
+Scriptler arası ortak bellekten değer okur; yoksa `null`.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var sayac = mappet.get("acilis_sayaci") || 0;
+
+    c.send("Sayaç: " + sayac);
+}
+```

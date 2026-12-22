@@ -1,7 +1,22 @@
 ﻿# IScriptWorld.summonFallingBlock
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-summonFallingBlock(double x, double y, double z, java.lang.String blockId, int meta)
+```java
+IScriptEntity summonFallingBlock(double x, double y, double z, String blockId, int meta)
+```
 
-IScriptEntity Summon a falling block with a specific block id and meta.
+Verilen noktada düşen blok varlığı oluşturur ve döndürür. Dünyadaki bloklara dokunmaz.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getWorld().summonFallingBlock(pos.x, pos.y + 20, pos.z, "minecraft:anvil", 0);
+}
+```
+
+Ayrıca bak: [IScriptEntity](../IScriptEntity/index.md)

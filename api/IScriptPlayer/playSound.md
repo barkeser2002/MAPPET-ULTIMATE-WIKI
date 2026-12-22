@@ -1,27 +1,30 @@
 ﻿# IScriptPlayer.playSound
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-playSound(java.lang.String event, double x, double y, double z)
-default void Play a sound event only to this player.
+```java
+void playSound(String event, double x, double y, double z)
+void playSound(String event, String soundCategory, double x, double y, double z)
+void playSound(String event, String soundCategory, double x, double y, double z, float volume, float pitch)
+void playSound(String event, double x, double y, double z, float volume, float pitch)
+```
 
----
+Oyun sesini yalnızca bu oyuncuya, verilen noktadan çalar. Uzaktaki noktadan gelen ses kısılır.
 
-playSound(java.lang.String event, double x, double y, double z, float volume,
-void float pitch)
+- `event`: `"minecraft:block.note.pling"` gibi ses kimliği
+- `soundCategory`: hangi ses ayarına bağlı (`master`, `music`, `player`...)
+- `volume`, `pitch`: ses düzeyi ve perde (1 olağan)
 
-Play a sound event only to this player with volume and pitch.
+## Örnek
 
----
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
 
-playSound(java.lang.String event, java.lang.String soundCategory, double x,
+    p.playSound("minecraft:block.note.pling", pos.x, pos.y, pos.z, 1, 1.5);
+}
+```
 
-void double y, double z)
-Play a sound event only to this player at specific sound channel.
-
----
-
-playSound(java.lang.String event, java.lang.String soundCategory, double x,
-
-void double y, double z, float volume, float pitch)
-Play a sound event only to this player with volume and pitch at specific channel.
+Ayrıca bak: [Ses çalma](../../rehberler/efektler/ses-calma.md)

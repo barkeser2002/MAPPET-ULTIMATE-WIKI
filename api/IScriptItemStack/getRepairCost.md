@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.getRepairCost
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getRepairCost()
+```java
+int getRepairCost()
+```
 
-int Get repair cost of the item stack.
+Örste onarım için gereken ek seviye maliyetini döndürür.

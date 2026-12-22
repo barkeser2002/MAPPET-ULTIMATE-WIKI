@@ -1,13 +1,21 @@
 ﻿# IScriptNpc.canFallDamage
 
-[← IScriptNpc](index.md) · [← Master](../../wiki.md)
+[← IScriptNpc](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-canFallDamage()
+```java
+boolean canFallDamage()
+void canFallDamage(boolean canFallDamage)
+```
 
-boolean Gets the status if the NPC can take fall damage.
+Parametresiz çağrı düşme hasarı alıp almadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir.
 
----
+## Örnek
 
-canFallDamage(boolean canFallDamage)
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
 
-void Sets the status if the NPC can take fall damage.
+    if (npc && npc.isNPC()) npc.canFallDamage(false);
+}
+```

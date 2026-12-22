@@ -1,7 +1,22 @@
 ﻿# INBTList.setString
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setString(int index, java.lang.String value)
+```java
+void setString(int index, String value)
+```
 
-void Set string value at given index
+Verilen sıradaki öğeyi metin ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addString` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addString("kule");
+    liste.setString(0, "kule");
+    print(liste.stringify());
+}
+```

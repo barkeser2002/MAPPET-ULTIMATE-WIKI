@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.isRotationLocked
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isRotationLocked()
+```java
+boolean isRotationLocked()
+```
 
-boolean Check if the entity's rotation is locked.
+Bakış kilidi açık mı, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+if (c.getSubject().isRotationLocked())
+{
+    // Do something
+}
+```

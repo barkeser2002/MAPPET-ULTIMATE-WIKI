@@ -1,7 +1,20 @@
 ﻿# IMappetStates.getNumber
 
-[← IMappetStates](index.md) · [← Master](../../wiki.md)
+[← IMappetStates](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getNumber(java.lang.String id)
+```java
+double getNumber(String id)
+```
 
-double Get a numeric value of a state by given ID.
+Sayı değerini döndürür. State yoksa ya da değeri metinse 0 gelir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var para = c.getSubject().getStates().getNumber("para");
+
+    c.getSubject().send("Paran: " + para);
+}
+```

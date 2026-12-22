@@ -1,13 +1,22 @@
 ﻿# UIComponent.ry
 
-[← UIComponent](index.md) · [← Master](../../wiki.md)
+[← UIComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-ry(float value)
-UIComponent Set Y relative in percents to parent component.
+```java
+UIComponent ry(float value)
+UIComponent ry(float value, int offset)
+```
 
----
+Y konumunu üst bileşenin yüksekliğine oranla ayarlar: 0 üst, 0.5 orta, 1 alt. `offset` piksel olarak eklenir, eksi olabilir.
 
-ry(float value, int offset)
-UIComponent Set Y relative in percents to parent component with offset.
-NBTTagCompound serializeNBT()
-void serializeNBT(NBTTagCompound tag)
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).ry(1, -30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```

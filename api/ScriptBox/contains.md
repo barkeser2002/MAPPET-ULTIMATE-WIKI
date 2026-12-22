@@ -1,21 +1,24 @@
 ﻿# ScriptBox.contains
 
-[← ScriptBox](index.md) · [← Master](../../wiki.md)
+[← ScriptBox](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-contains(double x, double y, double z)
-Checks if given coordinates are inside of this box function main(c) { var box =
-
-boolean mappet.box(-10, 4, -10, 10, 6, 10); if (box.contains(0, 4, 0)){ c.send("this point is
-inside the box") } if (box.contains(0, 7, 0)){ c.send("this point is outside the
-box") } }
-
----
-
-contains(ScriptVector vector)
-Checks if given coordinates are inside of this box function main(c) { var subject =
-
-boolean c.getSubject(); var subjectPosition = subject.getPosition(); var box =
-mappet.box(-10, 4, -10, 10, 6, 10); if (box.contains(subjectPosition)){ c.send("the
-player in in the box") } }
-
+```java
+boolean contains(double x, double y, double z)
+boolean contains(ScriptVector vector)
 boolean contains(Vector3d vector)
+```
+
+Nokta kutunun içinde mi (kenarlar dahil), söyler. Üç sayı, `ScriptVector` ya da `Vector3d` verilebilir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var arena = mappet.box(-20, 60, -20, 20, 90, 20);
+
+    if (!arena.contains(c.getSubject().getPosition())) c.getSubject().send("Arenadan çıktın!");
+}
+```
+
+Ayrıca bak: [ScriptVector](../ScriptVector/index.md)

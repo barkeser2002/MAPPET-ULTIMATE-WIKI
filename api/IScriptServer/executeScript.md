@@ -1,20 +1,23 @@
 ﻿# IScriptServer.executeScript
 
-[← IScriptServer](index.md) · [← Master](../../wiki.md)
+[← IScriptServer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-executeScript(java.lang.String scriptName)
+```java
+void executeScript(String scriptName)
+void executeScript(String scriptName, String function)
+void executeScript(String scriptName, String function, Object... args)
+```
 
-void Execute a script with a given script name and the default function "main".
+Başka bir scripti hemen çalıştırır. Fonksiyon verilmezse `main` çalışır. Ek argüman verirsen fonksiyona **yalnızca** o argümanlar gider; `c` kendiliğinden eklenmez, gerekiyorsa ilk argüman olarak sen ver.
 
----
+Argümansız biçimlerde **özne ve dünya yoktur** (`c.getSubject()` ve `c.getWorld()` `null`). Oyuncuyla çalışan script için `oyuncu.executeScript(...)` kullan. Çağrılan scriptteki hata, çağıran scripti de durdurur; script adı yanlışsa hata çıkmaz, hiçbir şey çalışmaz.
 
-executeScript(java.lang.String scriptName, java.lang.String function)
+## Örnek
 
-void Execute a script with a given script name and a specified function.
-
----
-
-executeScript(java.lang.String scriptName, java.lang.String function,
-
-void java.lang.Object... args)
-Execute a script with a given script name, a specified function and arguments.
+```javascript
+// Script "duyuru":  function yaz(c, metin, renk) { c.send(renk + metin); }
+function main(c)
+{
+    c.getServer().executeScript("duyuru", "yaz", c, "Sunucu yeniden başlıyor", "§c");
+}
+```

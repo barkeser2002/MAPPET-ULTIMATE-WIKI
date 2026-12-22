@@ -1,13 +1,23 @@
 ﻿# IScriptNpc.canGetBurned
 
-[← IScriptNpc](index.md) · [← Master](../../wiki.md)
+[← IScriptNpc](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-canGetBurned()
+```java
+boolean canGetBurned()
+void canGetBurned(boolean canGetBurned)
+```
 
-boolean Gets the burnable status of the NPC.
+Parametresiz çağrı yanabilir olup olmadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir.
 
----
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
 
-canGetBurned(boolean canGetBurned)
+## Örnek
 
-void Sets the burnable status of the NPC.
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC()) npc.canGetBurned(false); // yeniden yüklenince ateşten etkilenmez
+}
+```

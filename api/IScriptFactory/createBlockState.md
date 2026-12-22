@@ -1,13 +1,26 @@
 ﻿# IScriptFactory.createBlockState
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-createBlockState(java.lang.String blockId)
-IScriptBlockState Create a block state that can with the default meta value.
+```java
+IScriptBlockState createBlockState(String blockId, int meta)
+IScriptBlockState createBlockState(String blockId)
+```
 
----
+Dünyaya koymak ya da karşılaştırmak için blok durumu oluşturur. `meta` verilmezse 0 kabul edilir.
 
-createBlockState(java.lang.String blockId, int meta)
-IScriptBlockState Get a block state that can be used to place and compare blocks in the IScriptWorld.
-default createCompound()
-INBTCompound Create an empty NBT compound.
+Kimlik yanlışsa hata vermez, **hava** döner; `setBlock` ile kullanılırsa oradaki blok silinir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var blok = mappet.createBlockState("minecraft:wool", 11); // mavi yün
+
+    c.getWorld().setBlock(blok, Math.floor(pos.x), Math.floor(pos.y) - 1, Math.floor(pos.z));
+}
+```
+
+Ayrıca bak: [Blok okuma ve koyma](../../rehberler/bloklar/blok-okuma-ve-koyma.md) · [IScriptBlockState](../IScriptBlockState/index.md)
