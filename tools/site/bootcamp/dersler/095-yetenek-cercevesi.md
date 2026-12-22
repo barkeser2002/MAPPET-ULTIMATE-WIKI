@@ -38,7 +38,7 @@ bravo: Üç yetenek, tek gişe. Bir kuralı değiştirmek istersen bakacağın t
 `kullan(c, p, ad)` gişe olacak. Sıra önemli: önce **bütün sorular**, sonra ödeme, en son iş. Saati enerjiye bakmadan yazarsan enerjisi yetmeyen oyuncu bir de boşuna bekler.
 
 ```gorev
-`kullan` fonksiyonunu tamamla. Sersemse, bekliyorsa ya da enerjisi yetmiyorsa neden olmadığını yaz ve çık. Hiçbiri değilse saati yaz, enerjiyi düş, yeteneği çalıştır.
+`kullan` fonksiyonunu tamamla. Sersemse (defterinde `sersem` satırı varsa), bekliyorsa ya da enerjisi yetmiyorsa neden olmadığını yaz ve çık. Hiçbiri değilse saati yaz, enerjiyi düş, yeteneği çalıştır.
 ```
 
 ```baslangic
@@ -389,6 +389,7 @@ dene("Yetenek çalışıyor, bedeli düşüyor", function (d) { d.tus("H", 2); d
 dene("Beklerken çalışmıyor", function (d) { d.tus("H", 2); d.bekle(10); d.tus("H", 2); d.olsun(d.ben.can === 10 && d.puan("enerji") === 70, "Şifaya yarım saniye arayla iki kez basıldı. İkincisi de çalıştı: can " + d.ben.can + ", enerji " + d.puan("enerji") + "."); d.bekle(110); d.tus("H", 2); d.olsun(d.ben.can === 16, "5 saniye geçti ama şifa yeniden çalışmadı."); }, ORT);
 dene("Enerji yetmezse bekleme de başlamıyor", function (d) { yaz(d, "enerji", 10); d.tus("H", 2); d.olsun(d.ben.can === 4 && d.puan("enerji") === 10, "Enerji 10'du, şifa 30 ister ama yetenek çalıştı."); yaz(d, "enerji", 100); d.tus("H", 2); d.olsun(d.ben.can === 10, "Enerjisi yetmeyen deneme saati yazdı. Enerji dolunca da beklemek zorunda kaldı."); }, ORT);
 dene("Sersemken hiçbiri çalışmıyor", function (d) { d.calistir("sersemle"); d.tus("H", 2); d.tus("K", 2); d.olsun(d.ben.can === 4 && !d.puan("kalkan"), "Oyuncu sersemken yetenek çalıştı. Sorulardan biri d.has(\"sersem\") olmalı."); }, ORT);
+dene("Her yeteneğin saati ayrı", function (d) { d.tus("H", 2); d.bekle(2); d.tus("K", 2); d.olsun(d.puan("kalkan"), "Şifadan hemen sonra kalkana basıldı, kalkan çalışmadı. Bekleme her yetenek için ayrı sayılmalı: satırın adı \"son_\" + ad olsun."); }, ORT);
 ```
 
 ## Bütün tuşlar tek fonksiyona
@@ -1365,7 +1366,7 @@ Oyuncu hangi yeteneğin hazır olduğunu basmadan görmeli. Hızlı çubuğun ü
 Döngü hazır: yarım saniyede bir enerjiyi 1 artırıyor ve `gosterge(p)` çağırıyor. Jetonu da var, iki kez başlatınca ikiye katlanmıyor. Oyuncu çıkınca kendi durur.
 
 ```gorev
-`gosterge(p)` tabloyu gezsin ve her yetenek için tuşunu yazsın: bekliyorsa gri ve yanında kalan saniye, enerji yetmiyorsa kırmızı, hazırsa yeşil. Sonda enerji dursun.
+`gosterge(p)` tabloyu gezsin ve her yetenek için tuşunu yazsın: bekliyorsa gri ve yanında yukarı yuvarlanmış kalan saniye (`§7K 10`), enerji yetmiyorsa kırmızı (`§cK`), hazırsa yeşil (`§aK`). Sonda enerji dursun.
 ```
 
 ```baslangic
@@ -1968,6 +1969,7 @@ dene("Hazır olanlar yeşil", function (d) { d.calistir(); tamam(d, "§aR", "R h
 dene("Bekleyen gri ve sayıyor", function (d) { d.calistir(); d.tus("K", 2); d.bekle(12); tamam(d, "§7K 10", "K'ye az önce basıldı, gri ve kalan saniyesiyle (§7K 10) görünmeli."); d.bekle(60); tamam(d, "§7K 7", "Üç saniye daha geçti, §7K 7 görünmeli."); }, ORT);
 dene("Enerjisi yetmeyen kırmızı", function (d) { d.calistir(); d.oyuncu.getStates().setNumber("enerji", 25); d.bekle(12); tamam(d, "§cK", "Enerji 26, kalkan 40 ister: K kırmızı (§cK) olmalı."); tamam(d, "§aR", "Atılma 20 ister, enerji 26: R yeşil kalmalı."); }, ORT);
 dene("Yeni yetenek kendiliğinden görünüyor", function (d) { d.al("TABLO").dene = { kod: 34, tus: "G", bekleme: 1, enerji: 5, is: function () { } }; d.calistir(); tamam(d, "§aG", "Tabloya G tuşuyla bir yetenek eklendi ama göstergede yok."); }, ORT);
+dene("Her yetenek bir kez yazılıyor", function (d) { d.calistir(); d.tus("K", 2); d.bekle(12); d.olsun(son(d).split("K").length === 2, "K bekliyor ama aynı yazıda bir kez daha geçiyor: \"" + son(d) + "\". Bekliyorsa yalnız gri yazılsın, renkleri else ile ayır."); }, ORT);
 ```
 
 ## Beşinci yetenek
@@ -3016,7 +3018,7 @@ Seviye arttıkça şifa daha çok iyileştirsin, daha az enerji istesin. Bunu `i
 Seviye oyuncunun defterinde `seviye_sifa` gibi satırlarda. Hiç yoksa oyuncu birinci seviyededir. Gişe, gösterge ve yetenekler sayıyı artık doğrudan tablodan değil, `deger(p, ad, alan)` ile alıyor.
 
 ```gorev
-`deger(p, ad, alan)` yaz. Tablodaki şey liste değilse aynen versin. Listeyse oyuncunun seviyesine düşen sayıyı versin, seviye listeden uzunsa **son** sayıda kalsın.
+`deger(p, ad, alan)` yaz. Tablodaki şey liste değilse aynen versin. Listeyse oyuncunun seviyesine (defterinde `seviye_` + yetenek adı, yoksa 1) düşen sayıyı versin, seviye listeden uzunsa **son** sayıda kalsın.
 ```
 
 ```baslangic
@@ -3679,6 +3681,7 @@ dene("Seviyesi olmayan birinci seviyede", function (d) { var r = sifa(d); d.olsu
 dene("İkinci seviye ikinci sayı", function (d) { var r = sifa(d); d.olsun(r[0] === 6 && Math.abs(r[1] - 30) <= 1, "2. seviyede şifa 6 can vermeli, 30 enerji almalı. " + r[0] + " can verdi, " + r[1] + " enerji aldı."); }, ORT(2));
 dene("Listeden yüksek seviye sonda kalıyor", function (d) { var r = sifa(d); d.olsun(r[0] === 10 && Math.abs(r[1] - 20) <= 1, "9. seviyede liste biter, son sayılar geçerli: 10 can, 20 enerji. " + r[0] + " can verdi, " + r[1] + " enerji aldı."); }, ORT(9));
 dene("Bekleme de seviyeye bağlı", function (d) { d.calistir(); d.tus("R", 1); d.bekle(45); var z = d.ben.z; d.tus("R", 1); d.bekle(10); d.olsun(d.ben.z - z > 1, "3. seviyede atılma 2 saniyede dolar, 2,3 saniye sonra hâlâ çalışmadı."); }, ORT(3));
+dene("Liste olmayan sayı aynen", function (d) { d.calistir(); d.tus("R", 1); var n = d.puan("enerji"); d.olsun(Math.abs(n - 80) <= 1, "Atılmanın enerjisi liste değil, tek bir sayı: 20. Atılınca 100'den 80 kalmalıydı, defterde " + n + " var. Liste değilse v'yi aynen ver: Array.isArray(v)"); }, ORT(2));
 ```
 
 ## Kendi oyununda yap

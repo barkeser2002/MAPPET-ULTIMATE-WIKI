@@ -414,7 +414,7 @@
       else if (e.t === 'uyari' || e.t === 'sistem') this.satir('(' + e.yazi + ')', 'sistem');
       else if (e.t === 'not') this.satir('Bootcamp notu: ' + e.yazi, 'not');
       else if (e.t === 'komut') this.satir('/' + e.yazi + (e.yetkisiz ? '  (oyuncunun bu komuta yetkisi yok)' : e.bilinen ? '' : '  (bu komut taklit edilmiyor)'), 'sistem');
-      else if (e.t === 'hata' && e.zamanlanmis) this.satir('(sunucu günlüğü) ' + (e.hata.satir ? 'satır ' + e.hata.satir + ': ' : '') + e.hata.mesaj, 'kirmizi');
+      else if (e.t === 'hata' && (e.zamanlanmis || e.gunluk)) this.satir('(sunucu günlüğü) ' + (e.hata.satir ? 'satır ' + e.hata.satir + ': ' : '') + e.hata.mesaj, 'kirmizi');
     }
   };
 
