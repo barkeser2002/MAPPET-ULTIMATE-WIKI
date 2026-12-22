@@ -8,7 +8,7 @@ const SITE = 'https://mappet.bariskeser.com';
 const WORKER = 'https://mappet-discord.bariskeser.com';
 const AYAR = {
   SITE, DISCORD_CLIENT_ID: '111', DISCORD_SUNUCU: '222',
-  DISCORD_ROLLER: { ogrenci: '330', kolay: '333', orta: '334', zor: '335' }, DISCORD_KANALLAR: { hosgeldin: '51', yardim: '52', genel: '53' },
+  DISCORD_ROLLER: { ogrenci: '330', kolay: '333', orta: '334', zor: '335' }, DISCORD_KANALLAR: { hosgeldin: '51', yardim: '52', kutlama: '53' },
   DISCORD_CLIENT_SECRET: 'gizli-istemci', DISCORD_BOT_TOKEN: 'gizli-bot',
 };
 
