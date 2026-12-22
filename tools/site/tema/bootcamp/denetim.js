@@ -295,6 +295,9 @@
       try {
         d = new Deneme(kod, Object.assign({}, ayar, dunya || {}));
         f(d, bilgi);
+        // Panel derslerinde olaydan çalışan scriptin hatası denetimi durdurmaz; sonuç doğru görünse de adım geçmez.
+        var h = d.sistem && !d.hataBekleniyor && d.olay('scripthatasi')[0];
+        if (h) throw new Kaldi('"' + h.ad + '" scriptinde ' + hataYazisi(h.hata));
       } catch (e) {
         s.gecti = false;
         if (e && e.denetim) s.neden = e.neden; else { s.neden = yarida(d, e); s.ic = String(e && (e.stack || e.message) || e); }

@@ -691,7 +691,7 @@
   .mp { flex-direction: column; } .mp-nav { width: auto; display: flex; overflow: auto hidden; padding: 4px; } .mp .mp-nav button { flex: none; width: auto; min-height: 40px; } .mp-nav button:not([aria-current="true"]) span { display: none; }
   .mp.seffaf .mp-nav { width: auto; } .mp.seffaf .mp-nav button[aria-current="true"] span { display: inline; } .mp.seffaf .mp-govde > .mp-ic { grid-template: ". " minmax(0, 1fr) "liste" auto "form" 52% / minmax(0, 1fr); } .panelli.mp-acik:has(.mp.seffaf) .oyun { height: min(165vw, 76vh); }
   .mp.grafli .mp-nav { width: auto; } .mp.grafli .mp-nav button[aria-current="true"] span { display: inline; } .mp.grafli .mp-govde > .mp-ic:has(> .mp-liste > button[aria-pressed="false"]) { grid-template: "liste" auto "ekle" auto "form" minmax(0, 1fr) / minmax(0, 1fr); } .panelli.mp-acik:has(.mp.grafli) .oyun { height: min(185vw, 82vh); }
-  .mp-form:has(> .mp-graf) { grid-template: "alt" auto "graf" minmax(170px, 1fr) "yan" minmax(110px, 40%) / minmax(0, 1fr); overflow-y: auto; } .mp-graf-alt { gap: 4px; padding: 5px 6px; } .mp-graf-alt button { min-height: 32px; padding-block: 3px; } .mp-graf-form { border-left: 0; border-top: 1px solid #39404f; } .mp-graf-alt kbd { display: none; }
+  .mp-form:has(> .mp-graf) { grid-template: "alt" auto "graf" minmax(170px, 1fr) "yan" minmax(110px, 40%) / minmax(0, 1fr); overflow-y: auto; } .mp-graf-alt { gap: 4px; padding: 5px 6px; } .mp-graf-alt button:disabled { display: none; } .mp-graf-alt button { min-height: 32px; padding-block: 3px; } .mp-graf-form { border-left: 0; border-top: 1px solid #39404f; } .mp-graf-alt kbd { display: none; }
   .mp-kaplama { inset: 6px; } .mp-ic { grid-template: "liste" auto "ekle" auto "form" minmax(0, 1fr) / minmax(0, 1fr); } .mp-liste { max-height: 118px; padding: 6px; } .mp-ekle { padding: 5px 6px 7px; } .mp-ust { flex-wrap: wrap; }
   .boot-ders.iki .adim { padding-bottom: 20px; }
   .boot-ders.canli { --oy: 4fr; --metin: 3fr; --ed: 4fr; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, var(--oy)) minmax(0, var(--metin)) minmax(0, var(--ed)) auto auto auto; grid-template-areas: "serit" "oyun" "metin" "ed" "calis" "durum" "cubuk"; }
@@ -704,6 +704,9 @@
   .canli .serit-adim a { width: 29px; }
   .canli-tahta { grid-area: 2 / 1 / 7 / 2; }
   .canli .tz-kontrol > :is(.tz-ses, .tz-ses + button) { display: none; }
+  /* Düğüm çizerken yer tahtanındır: oyunun düğmeleri panel kapanınca geri gelir */
+  .canli .panelli.mp-acik:has(.mp-graf) .tz-kontrol, .canli.panelli.mp-acik:has(.mp-graf) .tz-kontrol { display: none; }
+  .canli .tz-defter:not([hidden]) { display: flex; align-items: baseline; gap: 4px 12px; max-height: 56px; padding: 5px 12px; } .canli .tz-defter p { flex: none; margin: 0; font-size: 13px; } .canli .tz-defter dl { gap: 0 14px; }
   .canli[data-duzen="oyun"] { --oy: 1fr; --metin: 0fr; --ed: 0fr; }
   .canli[data-duzen="kod"] { --oy: 0fr; --metin: 0fr; --ed: 1fr; }
   .canli[data-duzen="soru"] { --oy: 0fr; --metin: 1fr; --ed: 0fr; }

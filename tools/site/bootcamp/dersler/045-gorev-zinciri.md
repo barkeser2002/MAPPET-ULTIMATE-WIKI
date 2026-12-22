@@ -177,6 +177,7 @@ dene("Muhtar haberi veriyor", function (d) { var l = d.zincir("koy", "muhtar"); 
 dene("Sırası gelmeden verilmiyor", function (d) { var l = d.zincir("koy", "muhtar"); d.olsun(l.length === 1 && l[0] === "koruyucu:sunulur", "Yeni oyuncuya haber de sunuluyor. kemik kutusunu haber kutusuna bağla."); }, { defter: {} });
 dene("Bekçi teslim alıyor", function (d) { d.gorevAl("haber"); d.diyalog("bekci"); var g = d.yanitla("Muhtar"); d.olsun(g && g.gorevler, "Bekçinin \"Muhtar gönderdi.\" yanıtından sonra görev ekranı çıkmıyor. Zincir düğümünü ekle ve yanıta bağla."); d.olsun(g.gorevler.length, "Bekçi \"başka görev yok\" diyor. Halkadaki görev alıcı ile bu düğümün Özne yazısı aynı olmalı: bekci"); d.gorevDugme("haber"); d.olsun(d.oyuncudaki("compass"), "Teslimden sonra pusula gelmedi."); });
 dene("Bekçiye teslim ettin", function (d) { d.olsun(d.yapti(/^gorev:bitti:haber/), "Muhtardan haber görevini al, bekçiye götür, Tamamla'ya bas."); });
+dene("Kemik bitmeden haber yok", function (d) { var l = d.zincir("koy", "muhtar"); d.olsun(!l.some(function (x) { return /^haber/.test(x); }), "Kemik görevi bitmeden haber de sunuluyor. haber kutusunun oku koruyucu'dan değil, kemik kutusundan gelmeli."); }, { defter: { "quests.koruyucu": 1 } });
 ```
 
 ```yanlis
@@ -262,6 +263,7 @@ Sıra önemli. `has` sorusunu en başa koyarsan, görevi teslim etmiş oyuncu da
 dene("Görevi yokken muhtara gönderiyor", function (d) { d.isinla(0.5, 4); d.bekle(4); d.olsun(!d.kapiAcik(0, 64, 6), "Görevi olmayan oyuncuya kapı açıldı."); d.olsun(d.ekranda("muhtarla konuş"), "Görevi olmayan oyuncu \"muhtarla konuş\" yazısını görmedi."); }, { varliklar: [] });
 dene("Sürerken ve bitince ayrı söz", function (d) { d.gorevAl("koruyucu"); d.isinla(0.5, 4); d.bekle(4); d.olsun(d.ekranda("sürüyor"), "Görevi süren oyuncu \"sürüyor\" yazısını görmedi."); d.isinla(1, -1.5); d.bekle(4); d.oldurt("zombie", 3); d.isinla(0.5, 4); d.bekle(4); d.olsun(d.ekranda("teslim et"), "Hedefler tamam, oyuncu \"teslim et\" yazısını görmedi."); d.bekle(10); d.olsun(!d.kapiAcik(0, 64, 6), "Görev teslim edilmeden kapı açıldı. isComplete, \"hedefler tamam ama görev hâlâ elinde\" demektir."); }, { varliklar: [] });
 dene("Teslim edince kapı açılıyor", function (d) { d.gorevAl("koruyucu"); d.oldurt("zombie", 3); d.sistem.gorevVer(d.oyuncu, "koruyucu"); d.isinla(0.5, 4); d.bekle(12); d.olsun(d.kapiAcik(0, 64, 6), "Görev teslim edildi, kapı kapalı kaldı. Teslimden sonra has ve isComplete yanlış döner; quests.koruyucu satırına bak."); }, { varliklar: [] });
+dene("Başkasının görevi sana kapı açmıyor", function (d) { var a = d.baskasi("Ece", 3, 64, -3); d.sistem.gorevAl(a, "koruyucu"); d.sistem.gorevVer(a, "koruyucu"); d.isinla(0.5, 4); d.bekle(12); d.olsun(!d.kapiAcik(0, 64, 6), "Görevi Ece bitirdi, kapı sana açıldı. quests.koruyucu satırını sunucunun değil oyuncunun defterinden oku: p.getStates()"); }, { varliklar: [] });
 ```
 
 ```yanlis
@@ -302,7 +304,7 @@ Zinciri bitiren oyuncu köyde tanınsın. İki parça gerekiyor:
 ```
 
 ```cozum
-k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"yaz","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"subject"}];
+k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"ayarla","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"subject"}];
 k.scripts.karsila = "function main(c)\n{\n    var p = c.getSubject();\n    var unvan = p.getStates().getString(\"unvan\");\n\n    if (!unvan) return;\n\n    c.send(\"§6\" + unvan + \" §f\" + p.getName() + \" §7köye döndü.\");\n}";
 yap("giris");
 ```
@@ -320,18 +322,19 @@ yap("giris");
 
 ```denetim
 dene("Zincir bitince unvan yazılıyor", function (d) { d.gorevAl("haber"); d.sistem.gorevVer(d.oyuncu, "haber"); d.bekle(3); d.olsun(d.durum("unvan") === null, "Unvan sunucunun defterine yazıldı: herkesin olur. Hedefi Özne yap."); d.olsun(String(d.durum("unvan", false) || "").indexOf("Köyün Koruyucusu") >= 0, "Görev bitti, oyuncunun defterinde unvan satırı " + (d.durum("unvan", false) === null ? "yok." : "\"" + d.durum("unvan", false) + "\".")); });
-dene("Unvanlı girince herkes görüyor", function (d) { var a = d.baskasi("Ece", 3, 64, 3); d.gorevAl("haber"); d.sistem.gorevVer(d.oyuncu, "haber"); d.bekle(3); d.is({ tur: "giris" }); d.bekle(2); var s = d.sohbet(a).join(" "); d.olsun(s.indexOf("Köyün Koruyucusu") >= 0, "Ece sohbette unvanı görmedi. Herkese yazan c.send, tek kişiye yazan p.send."); d.olsun(s.indexOf(d.oyuncu.getName()) >= 0, "Unvan yazıldı ama oyuncunun adı yok."); });
+dene("Unvanlı girince herkes görüyor", function (d) { var a = d.baskasi("Ece", 3, 64, 3); d.gorevAl("haber"); d.sistem.gorevVer(d.oyuncu, "haber"); d.bekle(3); d.is({ tur: "giris" }); d.bekle(2); var s = d.sohbet(a).join(" "); d.olsun(s || d.sohbet().length, "Unvanı olan oyuncu girdi, sohbete hiçbir şey yazılmadı. karsila scriptinde unvanı oku, doluysa c.send ile herkese yaz."); d.olsun(s.indexOf("Köyün Koruyucusu") >= 0, "Ece sohbette unvanı görmedi. Herkese yazan c.send, tek kişiye yazan p.send."); d.olsun(s.indexOf(d.oyuncu.getName()) >= 0, "Unvan yazıldı ama oyuncunun adı yok."); });
 dene("Unvansız girince sessiz", function (d) { var a = d.baskasi("Ece", 3, 64, 3); d.is({ tur: "giris" }); d.bekle(2); d.olsun(!d.sohbet(a).length, "Unvanı olmayan girince de yazı çıktı: \"" + d.sohbet(a)[0] + "\""); });
+dene("Unvan görev bitmeden gelmiyor", function (d) { d.gorevAl("haber"); d.bekle(3); d.olsun(d.durum("unvan", false) === null && d.durum("unvan") === null, "Görev daha alınırken unvan yazıldı. Durum bloğu Tamamlandığında tetikleyicisinde olmalı."); });
 ```
 
 ```yanlis
-k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"yaz","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"global"}];
+k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"ayarla","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"global"}];
 k.scripts.karsila = "function main(c)\n{\n    var p = c.getSubject();\n    var unvan = p.getStates().getString(\"unvan\");\n\n    if (!unvan) return;\n\n    c.send(\"§6\" + unvan + \" §f\" + p.getName() + \" §7köye döndü.\");\n}";
 yap("giris");
 ```
 
 ```yanlis
-k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"yaz","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"subject"}];
+k.quests.haber.bitti = [{"tur":"state","siklik":1,"mod":"ayarla","anahtar":"unvan","deger":"Köyün Koruyucusu","hedef":"subject"}];
 k.scripts.karsila = "function main(c)\n{\n    var p = c.getSubject();\n    var unvan = p.getStates().getString(\"unvan\");\n\n    c.send(\"§6\" + unvan + \" §f\" + p.getName() + \" §7köye döndü.\");\n}";
 yap("giris");
 ```

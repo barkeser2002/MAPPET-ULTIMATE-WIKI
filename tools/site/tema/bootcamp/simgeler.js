@@ -73,6 +73,7 @@
     iron_door: '..kkkkkkkk..|..kllllllk..|..klkklkkk..|..klkklkkk..|..kllllllk..|..kllllllk..|..klllllyk..|..kllllllk..|..klgggglk..|..klgggglk..|..kllllllk..|..kkkkkkkk..',
     map: '............|.kkkkkkkkkk.|.kNNNNNNNNk.|.kNeeNNUUNk.|.kNeeeNNUNk.|.kNNeENNNNk.|.kNNNNNrNNk.|.kNUNNrNrNk.|.kNUUNNrNNk.|.kNNNNNNNnk.|.kkkkkkkkkk.|............',
     paper: '............|...kkkkkkk..|..kwwwwwwwk.|..kwggggwwk.|..kwwwwwwk..|..kwggggwk..|.kwwwwwwwk..|.kwgggwwk...|.kwwwwwwk...|.klwwwwwk...|..kkkkkk....|............',
+    sugar: '............|............|.....kk.....|....kwwk....|...kwwwwk...|..kwwlwwlk..|..kwwwwwwk..|.kwlwwwwlwk.|.kwwwwlwwwk.|kwwlwwwwwllk|kkllllllllkk|..kkkkkkkk..',
     shears: '........kkk.|.......klwk.|......klwk..|.....klwkkk.|.kkkklwkwlk.|kggkklkwlk..|kgkkkkwlk...|kggggklk....|.kkkgdkk....|...kgdgk....|...kggdk....|....kkk.....',
     iron_helmet: '............|............|..kkkkkkkk..|.klllllllgk.|.kllllllggk.|.kllllllggk.|.kllkkkkggk.|.klgk..kggk.|.klgk..kggk.|.kkkk..kkkk.|............|............',
     leather: '............|..kk....kk..|.kbbkkkkbbk.|.kbbbbbbbbk.|..kbbbbbbk..|..kbbBbbbk..|..kbbbbBbk..|.kbbbbbbbbk.|.kbbbbbbBbk.|.kBBkkkkBBk.|..kk....kk..|............',
@@ -89,7 +90,7 @@
     iron_pickaxe: 'Demir kazma', diamond_pickaxe: 'Elmas kazma', book: 'Kitap', writable_book: 'Kitap ve tüy', compass: 'Pusula', clock: 'Saat',
     arrow: 'Ok', ender_pearl: 'Ender incisi', cooked_beef: 'Biftek', beef: 'Çiğ et', chest: 'Sandık', redstone_torch: 'Kızıltaş meşalesi',
     potion: 'İksir', nether_star: 'Nether yıldızı', feather: 'Tüy', redstone: 'Kızıltaş', bucket: 'Kova', bow: 'Yay', melon: 'Karpuz', carrot: 'Havuç',
-    hopper: 'Huni', lever: 'Şalter', ender_chest: 'Ender sandığı', blaze_rod: 'Alaz çubuğu',
+    sugar: 'Şeker', tripwire_hook: 'Kanca', hopper: 'Huni', lever: 'Şalter', ender_chest: 'Ender sandığı', blaze_rod: 'Alaz çubuğu',
     stone: 'Taş', dirt: 'Toprak', grass: 'Çimen', cobblestone: 'Kırık taş', planks: 'Tahta', log: 'Odun', glass: 'Cam', gold_block: 'Altın bloğu',
     diamond_block: 'Elmas bloğu', iron_block: 'Demir bloğu', emerald_block: 'Zümrüt bloğu', tnt: 'TNT', wool: 'Yün', sand: 'Kum', obsidian: 'Obsidyen'
   };

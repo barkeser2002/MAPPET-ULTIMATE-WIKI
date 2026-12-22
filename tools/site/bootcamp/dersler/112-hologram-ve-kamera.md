@@ -29,7 +29,7 @@ Yazı için `label` morph'u kullanılır. İki küçük kuralı var:
 `label` harfleri isim etiketi kadar küçüktür, uzağa asarsan okunmaz. Morph'ta büyütme ayarı da yoktur; yakına koyarsın.
 
 ```gorev
-Yazı 3 **saniye** dursun ve her yönden düz okunsun.
+Yazı 3 **saniye** dursun ve her yönden düz okunsun (`Billboard:1b`).
 ```
 
 ```baslangic

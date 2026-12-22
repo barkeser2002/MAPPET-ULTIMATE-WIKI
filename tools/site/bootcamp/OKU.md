@@ -102,6 +102,8 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 `d` ve `kod` neler yapabilir: `../tema/bootcamp/denetim.js` (varlık ekleme, öldürme, gün atlama, blok okuma dahil). Neden cümlesi öğrenciye gösterilir: ne beklendiğini ve ne olduğunu söyle, suçlama.
 
 - Anlatım, öğrencinin hatasına verdiği cevabı neden cümlesinden tanır ve sayfa ilk düşen denetimi gösterir. Var olan cümleleri değiştirme, yeni `dene(...)` satırını adımın sonuna ekle.
+- Sesli derste adımın metni gizlidir, yalnız görev kutusu görünür. Öğrencinin yazacağı her sabit değer (sayı, kimlik, morph metni, süre) görev metninde ya da başlangıç kodunda dursun.
+- Panel derslerinde olaydan çalışan bir script hata verirse denetim, sonuç doğru görünse de geçmez. Bilerek hata verdiren denetimde `d.hataBekleniyor = true` yaz.
 - Denetimin kendisi yarıda kesilirse (öğrenci `return` unutmuş, metin yerine nesne saklamış) sayfa genel bir cümle yazar: hangi fonksiyondan ne döndüğünü söyler. Asıl hata konsoldadır, `sina.js` de "denetimi yarıda kesti" diye sayar.
 - Yön, yer ve sınır iste: oyuncu 0,0'dan uzakta ve çapraz bakarken, eksi koordinatta, tam sınırdaki sayıyla. `continue` yerine `return` yazanı yakalamak için `d.karistir()` çağır: `getEntities` listesinde oyuncular sona geçer.
 

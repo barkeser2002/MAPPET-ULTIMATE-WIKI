@@ -226,7 +226,7 @@ Animation:{Animates:1b,Duration:10,Interp:3}
 | 3 | Yavaş başlar, yavaş biter: selam, nefes |
 
 ```gorev
-`pozVer` üçüncü bilgi olarak `sure` alıyor. `veri` içine `Animation` alanını koy: süre `sure` olsun, eğri 3. Kol 10 tickte kalksın.
+`pozVer` üçüncü bilgi olarak `sure` alıyor. `veri` içine `Animation` alanını koy: süre `sure` olsun, eğri 3. Alanın biçimi: `Animation:{Animates:1b,Duration:10,Interp:3}` Kol 10 tickte kalksın.
 ```
 
 ```baslangic

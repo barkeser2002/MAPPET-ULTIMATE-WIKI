@@ -1991,7 +1991,10 @@ bravo: İki kayıt, iki kısa fonksiyon. Beklemeyi, enerjiyi ve göstergeyi bir 
 Fonksiyonların içine bekleme ya da enerji **yazma**. Yazarsan gişeyle kavga eder: gişe saati az önce yazdı, içerideki kontrol de "daha yeni kullandın" der ve yetenek hiç çalışmaz.
 
 ```gorev
-Tabloya `sifa` ve `it` kayıtlarını ekle, iki fonksiyonu yaz.
+Tabloya iki kayıt ekle, iki fonksiyonu yaz.
+
+- `sifa`: tuşu **H** (35), bekleme 8 saniye, enerji 30. Canı 6 artırsın, can doluysa `return false` desin.
+- `it`: tuşu **J** (36), bekleme 5 saniye, enerji 40. 4 blok içindeki varlıkları senden uzağa itsin.
 ```
 
 ```baslangic

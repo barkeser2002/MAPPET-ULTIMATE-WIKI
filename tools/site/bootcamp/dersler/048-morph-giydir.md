@@ -34,7 +34,7 @@ Script metni doğrudan giydiremez. Önce onu nesneye çevirirsin:
 Uzun metinleri elle yazmazsın. Oyunda, script düzenleyicisinde sağ tıklayıp **Morph NBT'sini yapıştır...** dersin; menüden seçtiğin morph'un metni koda gelir.
 
 ```gorev
-Oyuncuya kurt morph'unu giydir.
+Oyuncuya kurt morph'unu giydir. Kurdun metni: `{Name:"minecraft:wolf"}`
 ```
 
 ```baslangic
@@ -524,7 +524,7 @@ Doğru yer morph'un kendisidir: `Settings` içindeki `Speed`. Olağan hız `0.1f
 `Settings` yazınca kurdun hazır ayarı kullanılmaz. Canının yine 8 olmasını istiyorsan `HP:8` de yaz.
 
 ```gorev
-İksirle kurt olan oyuncu iki kat hızlı yürüsün (`0.2`), canı 8 olsun. İnsana dönünce hız `0.1` olsun.
+İksirle kurt olan oyuncu iki kat hızlı yürüsün (`0.2`), canı 8 olsun. İnsana dönünce hız `0.1` olsun. Morph metninde can ile hızın yeri: `Settings:{HP:8,Speed:0.2f}`
 ```
 
 ```baslangic

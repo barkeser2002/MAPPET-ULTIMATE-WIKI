@@ -175,7 +175,7 @@ yap("uretildi:demirci:Demir Kılıç");
 ```
 
 ```yanlis
-k.crafting.demirci = {"baslik":"§6Demirci Tezgâhı","eylem":"","tarif":[{"baslik":"Demir Kılıç","kategori":"Silah","girdi":[{"id":"iron_ingot","n":2},{"id":"stick","n":1}],"cikti":[{"id":"iron_sword","n":1}],"tetik":[{"tur":"sound","siklik":1,"ses":"block.anvil.land","hedef":"subject"},{"tur":"state","siklik":1,"mod":"yaz","anahtar":"ustalik","deger":"1","hedef":"subject"}]},{"baslik":"Demir Miğfer","kategori":"Zırh","girdi":[{"id":"iron_ingot","n":5}],"cikti":[{"id":"iron_helmet","n":1}]},{"baslik":"Usta Kılıcı","kategori":"Silah","girdi":[{"id":"iron_sword","n":1},{"id":"diamond","n":2}],"cikti":[{"id":"diamond_sword","n":1}],"gorunur":{"kip":"kosul","ifade":"","bloklar":[{"tur":"state","degil":false,"veya":false,"id":"ustalik","kiyas":">=","deger":2,"metin":"","hedef":"subject"}]}}]};
+k.crafting.demirci = {"baslik":"§6Demirci Tezgâhı","eylem":"","tarif":[{"baslik":"Demir Kılıç","kategori":"Silah","girdi":[{"id":"iron_ingot","n":2},{"id":"stick","n":1}],"cikti":[{"id":"iron_sword","n":1}],"tetik":[{"tur":"sound","siklik":1,"ses":"block.anvil.land","hedef":"subject"},{"tur":"state","siklik":1,"mod":"ayarla","anahtar":"ustalik","deger":"1","hedef":"subject"}]},{"baslik":"Demir Miğfer","kategori":"Zırh","girdi":[{"id":"iron_ingot","n":5}],"cikti":[{"id":"iron_helmet","n":1}]},{"baslik":"Usta Kılıcı","kategori":"Silah","girdi":[{"id":"iron_sword","n":1},{"id":"diamond","n":2}],"cikti":[{"id":"diamond_sword","n":1}],"gorunur":{"kip":"kosul","ifade":"","bloklar":[{"tur":"state","degil":false,"veya":false,"id":"ustalik","kiyas":">=","deger":2,"metin":"","hedef":"subject"}]}}]};
 yap("uretildi:demirci:Demir Kılıç");
 ```
 
@@ -236,12 +236,16 @@ yap("uretildi:demirci:Yıldız Kılıcı");
 ```
 
 ## Tezgâh Ayla'da
-bravo: Konuş, sor, üret, geri dön. Masa artık köyün bir parçası.
+bravo: Konuş, sor, üret. Masa artık köyün bir parçası.
 bolumler: dialogues, crafting
 ac: dialogues/demirci
 ortam: {"dunya":"demirci","kip":0,"kontrol":["npc","sohbet"],"konum":[0.5,2.5]}
 
 Oyuncu komut yazamaz. Masa bir diyaloğun içinden açılsın: Diyalog düzenleyicisinde **Üretim masası** düğümü var. Görev düğümü gibi, **yanıtın** altına bağlanır.
+
+Masadaki **Geri**, bu düğümün altına bağladığın düğümü açar. Altı boşsa konuşma kapanır.
+
+Bir de tuzak var: masa Ayla'dan açılınca tariflerin tetikleyicisinde **Özne** oyuncu değil, Ayla'dır. Ustalık puanını oyuncuya yazacaksan Durum bloğunun hedefini **Oyuncu** yap.
 
 ```kurulum
 {"items": {"0": {"id": "iron_ingot", "n": 7, "ad": "", "lore": []}, "1": {"id": "stick", "n": 3, "ad": "", "lore": []}}, "npcs": {"ayla": {"durumlar": {"default": {"morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/demirci.png\"}", "yenilmez": true, "bak": true, "baslatma": [{"tur": "script", "satirici": true, "kod": "c.getSubject().setName(\"§6Demirci Ayla\");"}], "etkilesim": [{"tur": "dialogue", "ad": "demirci"}]}}}}, "canlilar": [{"npc": "ayla", "x": 0.5, "z": 5.5}], "dialogues": {"demirci": {"ana": 1, "dugum": [{"no": 1, "tur": "tepki", "x": 190, "y": 10, "metin": "Hoş geldin ${player_name}. Ocak sıcak."}, {"no": 2, "tur": "yanit", "x": 20, "y": 110, "metin": "Tezgâhı kullanabilir miyim?"}, {"no": 3, "tur": "yanit", "x": 360, "y": 110, "metin": "Sonra gelirim."}], "bag": [[1, 2], [1, 3]]}}, "crafting": {"demirci": {"baslik": "§6Demirci Tezgâhı", "eylem": "", "tarif": [{"baslik": "Demir Kılıç", "kategori": "Silah", "girdi": [{"id": "iron_ingot", "n": 2}, {"id": "stick", "n": 1}], "cikti": [{"id": "iron_sword", "n": 1}]}, {"baslik": "Demir Miğfer", "kategori": "Zırh", "girdi": [{"id": "iron_ingot", "n": 5}], "cikti": [{"id": "iron_helmet", "n": 1}]}]}}}
@@ -291,7 +295,7 @@ Her isteği en uygun yola koy.
 ```
 
 ```tasi
-- Demirciyle konuşunca açılsın => Diyalog düğümü :: Konuşmanın içinde açılır, Geri ile konuşmaya dönülür.
+- Demirciyle konuşunca açılsın => Diyalog düğümü :: Konuşmanın içinde açılır, oyuncu komut yazmaz.
 - Büyülü örs bloğuna sağ tıklayınca açılsın => Komut tetikleyicisi :: Tetikleyici bloğuna komut koyarsın: mp crafting open @p demirci
 - Panelde tarifi yeni yazdın, hemen deneyeceksin => Panelin ▶ düğmesi :: Komutu senin yerine gönderir.
 - Haftada bir gelen tüccar NPC'si satış yapsın => Diyalog düğümü :: Dükkân da bir üretim masasıdır: malzeme zümrüt, sonuç mal.
@@ -347,6 +351,7 @@ dene("Görevi almamış görmüyor", function (d) { d.olsun(!d.masa("demirci").t
 dene("Sürdüren görmüyor", function (d) { d.gorevAl("koruyucu"); d.olsun(!d.masa("demirci").tarif.some(function (x) { return x.baslik === "Koruyucu Kalkanı"; }), "Görevi süren oyuncu tarifi görüyor. Koşul Tamamlandı olmalı."); });
 dene("Bitiren görüyor ve üretiyor", function (d) { d.gorevAl("koruyucu"); d.sistem.gorevVer(d.oyuncu, "koruyucu"); d.olsun(d.masa("demirci").tarif.some(function (x) { return x.baslik === "Koruyucu Kalkanı"; }), "Görevi bitiren oyuncu tarifi görmüyor. Görev kimliğine ve hedefin Özne olduğuna bak."); d.olsun(d.uret("Koruyucu Kalkanı"), "Tarif görünüyor ama üretmiyor."); });
 dene("Kalkanı ürettin", function (d) { d.olsun(d.yapti(/^uretildi:demirci:.*Koruyucu/), "Görevi komutla bitir, masayı yeniden aç ve kalkanı üret."); });
+dene("Başkasının görevi sana yetmiyor", function (d) { var a = d.baskasi("Ece", 3, 64, 3); d.sistem.gorevAl(a, "koruyucu"); d.sistem.gorevVer(a, "koruyucu"); d.olsun(!d.masa("demirci").tarif.some(function (x) { return x.baslik === "Koruyucu Kalkanı"; }), "Görevi Ece bitirdi, tarif sana göründü. Koşulun hedefi Özne olmalı."); });
 ```
 
 ```yanlis

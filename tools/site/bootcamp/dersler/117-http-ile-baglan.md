@@ -543,7 +543,7 @@ bravo: Duyuru gitse de gitmese de ödül çantada, adres scriptin dışında, ka
 - Listede olmayan adres, dolu sıra, bozuk adres `httpPost` satırında **hemen** hata verir ve altındaki satırlar çalışmaz: oyuncu ödülünü alamaz.
 
 ```gorev
-`duyur` fonksiyonunu düzelt. Son duyurunun saatini sunucunun defterine `duyuru.son` adıyla yaz. Duyuru hangi sebeple gitmezse gitmesin oyuncu 5 elmasını alsın.
+`duyur` fonksiyonunu düzelt. Adres sunucunun defterindeki `gizli.duyuru` satırından okunsun, JSON'u `JSON.stringify` yazsın, dakikada en çok bir duyuru gitsin. Son duyurunun saatini sunucunun defterine `duyuru.son` adıyla yaz. Duyuru hangi sebeple gitmezse gitmesin oyuncu 5 elmasını alsın.
 ```
 
 ```adimlar
