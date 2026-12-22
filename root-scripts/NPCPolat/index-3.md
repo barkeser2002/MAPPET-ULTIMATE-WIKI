@@ -1,0 +1,16 @@
+﻿# NPCPolat.js (3)
+
+[← index](index-2.md) · [← Master](../../wiki.md)
+
+- [morphHandler()](morphHandler.md) (2 parça)
+- [skiniKaydetVeUygula()](skiniKaydetVeUygula.md)
+- [olusturHandler()](olusturHandler.md) (2 parça)
+- [komutEkraniAc()](komutEkraniAc.md)
+- [komutHandler()](komutHandler.md)
+- [beyazEkraniAc()](beyazEkraniAc.md)
+- [beyazHandler()](beyazHandler.md)
+- [botTick()](botTick.md) (5 parça)
+- [rahatDizilim()](rahatDizilim.md)
+- [rahatBaslat()](rahatBaslat.md)
+- [rahatTick()](rahatTick.md) (2 parça)
+- [rahatEmredersiniz()](rahatEmredersiniz.md)

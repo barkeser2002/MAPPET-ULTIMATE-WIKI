@@ -1,0 +1,10 @@
+﻿# uzaytasi.js — simdi() (satır 66)
+
+[← uzaytasi.js](index.md) · [← Master](../../wiki.md)
+
+```javascript
+// ---------------------------------------------------------------------
+//  YARDIMCILAR
+// ---------------------------------------------------------------------
+function simdi() { return new Date().getTime(); }
+```

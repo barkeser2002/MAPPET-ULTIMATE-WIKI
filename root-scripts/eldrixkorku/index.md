@@ -1,0 +1,58 @@
+﻿# eldrixkorku.js
+
+[← Master](../../wiki.md) · Ham kod: [eldrixkorku.js](../../raw/eldrixkorku.js)
+
+Hedefe yalnızca onun gördüğü sahte blok, morph, ses ve ekran bozulmaları gönderen büyük korku gösterisi paneli.
+
+Mappet API: `getStates`, `get`, `getBlock`, `toNBT`, `createMorph`, `displayMorph`, `getParticleType`, `spawnParticles`, `playSound`, `getPotion`, `closeUI`, `createUI`, `openUI`, `getUIContext`, `rayTrace`, `getEntity`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md) (2 parça)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (11 parça)
+- [simdi()](simdi.md)
+- [kucuk()](kucuk.md)
+- [sinirla()](sinirla.md)
+- [say()](say.md)
+- [kirp()](kirp.md)
+- [kisalt()](kisalt.md)
+- [kopya()](kopya.md)
+- [T()](T.md)
+- [argb()](argb.md)
+- [lerp()](lerp.md)
+- [radyan()](radyan.md)
+- [rint()](rint.md)
+- [rastgeleSec()](rastgeleSec.md)
+- [uiMetin()](uiMetin.md)
+- [sunucuState()](sunucuState.md)
+- [jsonOku()](jsonOku.md)
+- [jsonYaz()](jsonYaz.md)
+- [tumOyuncular()](tumOyuncular.md)
+- [oyuncuBul()](oyuncuBul.md)
+- [yetkili()](yetkili.md)
+- [hataBildir()](hataBildir.md)
+- [jetonOku()](jetonOku.md)
+- [jetonArtir()](jetonArtir.md)
+- [sonra()](sonra.md)
+- [dongu()](dongu.md)
+- [jetonluSonra()](jetonluSonra.md)
+- [adlar()](adlar.md)
+- [SPEC](SPEC.md) (5 parça)
+- [varsayilanlar()](varsayilanlar.md)
+- [yonVektoru()](yonVektoru.md)
+- [bakisYaw()](bakisYaw.md)
+- [kardinal()](kardinal.md)
+- [noktaBul()](noktaBul.md)
+- [zeminY()](zeminY.md)
+- [skinTemizle()](skinTemizle.md)
+- [oyuncuSkin()](oyuncuSkin.md)
+- [skinKutuphanesi()](skinKutuphanesi.md)
+- [skinAdlari()](skinAdlari.md)
+- [skinCoz()](skinCoz.md)
+- [klonNbt()](klonNbt.md)
+- [nbtSkinEkle()](nbtSkinEkle.md)
+- [gercekMorph()](gercekMorph.md)
+- [morfNbt()](morfNbt.md)
+
+[sonraki → index-2](index-2.md)

@@ -1,0 +1,17 @@
+﻿# amasyalimentalhistory.js (3)
+
+[← index](index-2.md) · [← Master](../../wiki.md)
+
+- [aksiyon()](aksiyon.md) (8 parça)
+- [bilgiAl()](bilgiAl.md)
+- [ozetSatirlari()](ozetSatirlari.md)
+- [ozetGonder()](ozetGonder.md)
+- [arsivListe()](arsivListe.md)
+- [arsivOku()](arsivOku.md)
+- [arsivEkle()](arsivEkle.md)
+- [arsivSil()](arsivSil.md)
+- [mhSinema()](mhSinema.md) (2 parça)
+- [mhSinemaDur()](mhSinemaDur.md)
+- [mhOynat()](mhOynat.md)
+- [main()](main.md)
+- [mhAni()](mhAni.md)

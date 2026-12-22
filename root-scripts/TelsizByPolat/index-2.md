@@ -1,0 +1,17 @@
+﻿# TelsizByPolat.js (2)
+
+[← index](index.md) · [← Master](../../wiki.md)
+
+- [handler()](handler.md) (2 parça)
+- [numaraOnayla()](numaraOnayla.md)
+- [gizleDegistir()](gizleDegistir.md)
+- [kimeOnayla()](kimeOnayla.md)
+- [mesajGonder()](mesajGonder.md)
+- [kutuyuTemizle()](kutuyuTemizle.md)
+- [ozelMesajGonder()](ozelMesajGonder.md)
+- [grupTaslagaEkle()](grupTaslagaEkle.md)
+- [grupKur()](grupKur.md)
+- [grupMesajGonder()](grupMesajGonder.md)
+- [yonetAc()](yonetAc.md)
+- [uyeEkle()](uyeEkle.md)
+- [uyeAt()](uyeAt.md)

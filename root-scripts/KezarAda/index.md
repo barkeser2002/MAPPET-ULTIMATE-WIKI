@@ -1,0 +1,55 @@
+﻿# KezarAda.js
+
+[← Master](../../wiki.md) · Ham kod: [KezarAda.js](../../raw/KezarAda.js)
+
+/ada komutuyla başlayan adak ritüeli: hedefi sahneye alır, sohbetten dilek bekler ve ritüeli aşama aşama yürütür.
+
+Mappet API: `rayTrace`, `getEntity`, `spawnParticles`, `playSound`, `get`, `set`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md)
+- [main()](main.md)
+- [commandAda()](commandAda.md)
+- [commandCancel()](commandCancel.md)
+- [commandFinish()](commandFinish.md)
+- [acceptWish()](acceptWish.md)
+- [scheduleLoop()](scheduleLoop.md)
+- [ritualLoop()](ritualLoop.md) (3 parça)
+- [beginRitual()](beginRitual.md)
+- [renderPrepare()](renderPrepare.md)
+- [renderRitual()](renderRitual.md)
+- [renderDecisionIdle()](renderDecisionIdle.md)
+- [renderDeathWait()](renderDeathWait.md)
+- [renderWishIdle()](renderWishIdle.md)
+- [renderClosing()](renderClosing.md)
+- [collapseAt()](collapseAt.md)
+- [softFizzle()](softFizzle.md)
+- [ring()](ring.md)
+- [pillarPoints()](pillarPoints.md)
+- [drawPillar()](drawPillar.md)
+- [drawBeamToTarget()](drawBeamToTarget.md)
+- [forceLockTarget()](forceLockTarget.md)
+- [releaseTarget()](releaseTarget.md)
+- [getLookTarget()](getLookTarget.md)
+- [particle()](particle.md)
+- [titleTarget()](titleTarget.md)
+- [titleRaw()](titleRaw.md)
+- [playAtState()](playAtState.md)
+- [playAtEntity()](playAtEntity.md)
+- [parseAdaCommand()](parseAdaCommand.md)
+- [normalizeCmd()](normalizeCmd.md)
+- [isCommandLike()](isCommandLike.md)
+- [getMessage()](getMessage.md)
+- [getPlayer()](getPlayer.md)
+- [findPlayer()](findPlayer.md)
+- [runCommand()](runCommand.md)
+- [cancelEvent()](cancelEvent.md)
+- [loadState()](loadState.md)
+- [saveState()](saveState.md)
+- [clearState()](clearState.md)
+- [getPos()](getPos.md)
+
+[sonraki → index-2](index-2.md)
