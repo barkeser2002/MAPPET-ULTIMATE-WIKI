@@ -13,8 +13,9 @@ python tools/site/uret.py --sun          siteyi üretip yerelde açar
 ```text
 # Başlık
 slug: sayfa-adi            adres; yayına girince değiştirme, öğrencinin ilerlemesi buna bağlı
-bolum: Kodun dili          aynı konudaki dersler aynı adı taşır
-sure: 20                   dakika
+seviye: kolay              kolay, orta ya da zor
+bolum: Kodun dili          seviyenin konusu; liste bootcamp.py, SEVIYELER
+sure: 4                    sesli anlatımın hedef süresi, dakika
 simge: chest               tema/bootcamp/simgeler.js içindeki bir eşya
 hedef: ...                 dersin başında yazar
 ozet: ...                  kurs sayfasında yazar

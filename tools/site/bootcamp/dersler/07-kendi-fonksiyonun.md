@@ -1,7 +1,8 @@
 # Kendi fonksiyonunu yaz
 slug: kendi-fonksiyonun
+seviye: kolay
 bolum: Kodun dili
-sure: 25
+sure: 4
 simge: crafting_table
 ozet: Aynı satırları tekrar yazmak yerine onlara bir ad ver, adıyla çağır.
 hedef: Tekrar eden satırları kendi fonksiyonuna toplayacak, ona bilgi verecek ve ondan cevap alacaksın.

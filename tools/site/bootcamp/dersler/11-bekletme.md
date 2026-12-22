@@ -1,7 +1,8 @@
 # Bekletme: 3 saniye sonra
 slug: bekletme
+seviye: kolay
 bolum: Oyuna bağla
-sure: 25
+sure: 4
 simge: clock
 ozet: Gecikmeli mesaj ve sırayla konuşan karakter. Sunucuyu dondurmadan bekletmenin yolu.
 hedef: Bir işi istediğin kadar sonraya bırakacak ve bunu sunucuyu dondurmadan yapacaksın.

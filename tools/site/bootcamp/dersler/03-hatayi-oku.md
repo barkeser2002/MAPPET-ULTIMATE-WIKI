@@ -1,7 +1,8 @@
 # Hata mesajını oku, kendin düzelt
 slug: hatayi-oku
+seviye: kolay
 bolum: İlk scriptin
-sure: 15
+sure: 4
 simge: redstone_torch
 ozet: Beş bozuk script. Mesajdaki satır numarasını ve anahtar kelimeyi bulup düzeltirsin.
 hedef: Kırmızı bir hata gördüğünde nereye bakacağını bilecek, en sık yapılan beş hatayı kendin düzelteceksin.

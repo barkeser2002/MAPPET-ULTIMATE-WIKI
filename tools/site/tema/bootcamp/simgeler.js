@@ -11,6 +11,8 @@
 
   // Her simge 12 satır, satırda 12 harf; nokta saydamdır.
   var SIMGE = {
+    kafa: 'kkkkkkkkkkkk|kBBBBBBBBBBk|kBBBBBBBBBBk|kBBBBBBBBBBk|kBnnnnnnnnBk|knnnnnnnnnnk|knwwunnuwwnk|knwwunnuwwnk|knnnnbbnnnnk|knnbnnnnbnnk|knnnbbbbnnnk|kkkkkkkkkkkk',
+    kilit: '............|...kkkkkk...|..kggggggk..|..kgkkkkgk..|..kgk..kgk..|.kkkkkkkkkk.|.kyyyyyyyyk.|.kyyykkyyYk.|.kyyykkyyYk.|.kyyyyyyYYk.|.kkkkkkkkkk.|............',
     kalp: '............|..kkk..kkk..|.krrpkkrrrk.|.krpprrrrrk.|.krrrrrrrRk.|.krrrrrrrRk.|..krrrrrRk..|...krrrRk...|....krRk....|.....kk.....|............|............',
     yarimkalp: '............|..kkk..kkk..|.krrpkkhhhk.|.krpprhhhhk.|.krrrrhhhhk.|.krrrrhhhhk.|..krrrhhhk..|...krrhhk...|....krhk....|.....kk.....|............|............',
     boskalp: '............|..kkk..kkk..|.khhhkkhhhk.|.khhhhhhhhk.|.khhhhhhhhk.|.khhhhhhhhk.|..khhhhhhk..|...khhhhk...|....khhk....|.....kk.....|............|............',
@@ -184,5 +186,8 @@
     return t;
   }
 
-  window.BootSimge = { simge: simge, kup: kup, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
+  /** Bloğun yan yüzü, 8x8 PNG adresi (sayfa zemini için). */
+  function zemin(id) { return doku(id, 'yan', 1).toDataURL(); }
+
+  window.BootSimge = { simge: simge, kup: kup, zemin: zemin, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
 })();

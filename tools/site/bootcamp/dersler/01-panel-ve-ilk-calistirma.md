@@ -1,7 +1,8 @@
 # İlk scriptini çalıştır
 slug: panel-ve-ilk-calistirma
+seviye: kolay
 bolum: İlk scriptin
-sure: 10
+sure: 4
 simge: stick
 ozet: Script nedir, nasıl çalıştırılır. İlk mesajını oyuna yazdırırsın.
 hedef: Dersin sonunda kendi yazdığın cümle oyunun sohbetinde görünecek ve bunu gerçek Mappet'te nerede yapacağını bileceksin.

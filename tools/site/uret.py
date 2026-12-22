@@ -1076,8 +1076,9 @@ def ana_sayfa():
     api_sinif = Site.agac.altlar['api'] if 'api' in Site.agac.altlar else None
     kisayol = [('rehberler/temeller/index.md', 'İlk scriptimi yazacağım'), ('ornekler/index.md', 'Hazır örnek arıyorum'),
                ('sss/index.md', 'Scriptim çalışmıyor')]
-    kisayollar = '<a href="%s">Hiç kod bilmiyorum</a>' % goreli(cikti, bootcamp.GIRIS) if Site.kurs else ''
-    kisayollar += ''.join('<a href="%s">%s</a>' % (goreli(cikti, Site.sayfalar[y].cikti), ad)
+    oyun = '<a class="oyuna-basla" href="%s">Mappet öğrenmeye başla<small>Hiç kod bilmeyenler için, tarayıcıda, oyun gibi</small></a>\n' % goreli(
+        cikti, bootcamp.GIRIS) if Site.kurs else ''
+    kisayollar = ''.join('<a href="%s">%s</a>' % (goreli(cikti, Site.sayfalar[y].cikti), ad)
                          for y, ad in kisayol if y in Site.sayfalar)
     if api_sinif:
         kisayollar += '<a href="%s">API\'ye bakacağım</a>' % goreli(cikti, api_sinif.cikti)
@@ -1086,7 +1087,7 @@ def ana_sayfa():
 <div>
 <h1>Mappet script yazmanın Türkçe kaynağı</h1>
 <p>Minecraft 1.12.2 için tarifler, çözümlü çalışmalar, API başvurusu ve gerçek sunucu scriptleri. Hepsi aranabilir, hepsi kopyalanabilir.</p>
-<button class="ara-ac buyuk" type="button">{simge('ara')}<span>Yöntem, konu ya da hata mesajı ara</span><kbd>/</kbd></button>
+{oyun}<button class="ara-ac buyuk" type="button">{simge('ara')}<span>Yöntem, konu ya da hata mesajı ara</span><kbd>/</kbd></button>
 <div class="kisayol">{kisayollar}</div>
 </div>
 {vitrin}

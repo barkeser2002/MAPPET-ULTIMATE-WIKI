@@ -1,7 +1,8 @@
 # Kodun her parçası ne işe yarar
 slug: satir-satir-oku
+seviye: kolay
 bolum: İlk scriptin
-sure: 15
+sure: 4
 simge: book
 ozet: Süslü parantez, nokta, tırnak ve noktalı virgül. Renkli yazı, ekranın ortasında başlık.
 hedef: Bir scripti satır satır okuyabilecek, oyuncuya üç ayrı yerden ve renkli yazı gösterebileceksin.

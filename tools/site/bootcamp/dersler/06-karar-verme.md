@@ -1,7 +1,8 @@
 # Karar verme: if ve else
 slug: karar-verme
+seviye: kolay
 bolum: Kodun dili
-sure: 25
+sure: 4
 simge: iron_sword
 ozet: Canı azsa uyar, eğiliyorsa farklı davran, oyuncu değilse hiç çalışma.
 hedef: Scriptin duruma göre farklı davranacak; ödeme isteyen bir sistemi doğru sırayla kurabileceksin.

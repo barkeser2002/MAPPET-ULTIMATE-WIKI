@@ -1,7 +1,8 @@
 # Nokta ne demek: oyuna emir ver
 slug: nokta-ve-api
+seviye: kolay
 bolum: Kodun dili
-sure: 20
+sure: 4
 simge: compass
 ozet: Oyuncunun yerini sor, canını doldur, havaya ışınla. API sayfasını kendin okumayı öğren.
 hedef: Oyuna soru soracak ve emir vereceksin; bilmediğin bir emri API sayfasından okuyup kullanabileceksin.
