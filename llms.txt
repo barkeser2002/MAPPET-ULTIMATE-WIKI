@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 93 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -81,7 +81,7 @@ Konu konu "nasıl yapılır" tarifleri: 19 konu, 120 tarif. Her tarif tek bir i�
 
 ## Hazır örnekler
 
-- [Örnek scriptler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt): 93 hazır script (Güç ve efekt örnekleri; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun `.js` adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.
+- [Örnek scriptler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt): 126 hazır script (Güç ve efekt örnekleri; NPC, boss ve görev örnekleri; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun `.js` adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.
 
 ## Çalışmalar
 

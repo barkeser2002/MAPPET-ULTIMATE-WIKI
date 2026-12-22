@@ -1,10 +1,10 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 93 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 22 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (90 sayfa) ve 93 hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 22 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (90 sayfa) ve 126 hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Asistan için talimat
 

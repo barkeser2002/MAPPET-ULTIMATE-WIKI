@@ -1,6 +1,6 @@
 # Mappet örnek scriptleri
 
-> MAPPET ULTIMATE WIKI içindeki 93 hazır örnek scriptin listesi. İşe en yakın örneği seç, ".js" adresini aç ve kodu ona göre uyarla; ".md" adresi aynı örneğin açıklamalı sayfasıdır. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki 126 hazır örnek scriptin listesi. İşe en yakın örneği seç, ".js" adresini aç ve kodu ona göre uyarla; ".md" adresi aynı örneğin açıklamalı sayfasıdır. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Güç ve efekt örnekleri (36)
 
@@ -59,6 +59,61 @@ Güçler, dövüş, parçacık, dönüşüm, hareket ve scriptli eşyalar için 
 - Gece dönüşümü (orta): Gece olunca kurda dönüştürüp güç verir, gün doğunca eski haline getirir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/guc-efekt/gece-donusumu.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/gece-donusumu.md
 - Can bağı (ileri): İki oyuncunun canını bağlar; birinin aldığı hasar ikisine bölünür. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/guc-efekt/can-bagi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/can-bagi.md
 - Dönüşüm sahnesi (ileri): Havalanıp güç toplama, patlama, süreli üst biçim ve geri dönüş: baştan sona dönüşüm. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/guc-efekt/donusum-sahnesi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/donusum-sahnesi.md
+
+## NPC, boss ve görev örnekleri (33)
+
+NPC, boss, diyalog, görev, fraksiyon, state ve hikâye sahnesi için 33 hazır script. Her sayfada ne yaptığı, panelde nasıl bağlanacağı, kodun tamamı, ayarları ve geliştirme fikirleri var.
+
+### Basit NPC'ler
+
+- Karşılayan NPC (başlangıç): Oyuncuyu günün saatine ve ne kadar tanıdığına göre selamlar. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/karsilayan-npc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/karsilayan-npc.md
+- Sırayla konuşan NPC (başlangıç): Her sağ tıkta sıradaki cümleyi söyler, sonunda bir kez hediye verir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/sirali-konusma.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/sirali-konusma.md
+- Yaklaşınca laf atan NPC (başlangıç): Yanından geçen oyuncuya kendiliğinden seslenir, aynı kişiyi sürekli rahatsız etmez. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/yaklasinca-konusan.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/yaklasinca-konusan.md
+- Günlük programı olan NPC (orta): Oyun saatine göre evi, işi ve hanı arasında yürür, ne yaptığını söyler. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/gunluk-program.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/gunluk-program.md
+- Kapı bekçisi (orta): Görev, fraksiyon puanı, state ya da belge koşulu sağlanınca oyuncuyu kapıdan geçirir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/kapi-bekcisi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/kapi-bekcisi.md
+- Teslim olan NPC (orta): Canı azalınca silahını bırakır; oyuncu bağışlar, konuşturur ya da öldürür. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/teslim-olan-npc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/teslim-olan-npc.md
+
+### Diyalog ve ilişki
+
+- Diyalog seçici (başlangıç): Panelde hazırladığın diyaloglardan oyuncunun durumuna uyanı açar. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/diyalog-secici.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/diyalog-secici.md
+- Dallanan diyalog penceresi (orta): Seçenekleri oyuncunun yaptıklarına göre değişen, tamamı scriptte yazılı konuşma. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/dallanan-diyalog.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/dallanan-diyalog.md
+- İkna zarı (orta): 20'lik zar ve yetenek puanıyla ikna, tehdit ya da rüşvet dener. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/ikna-zari.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/ikna-zari.md
+- Kendi aralarında konuşan NPC'ler (orta): Yakında oyuncu varken iki NPC sırayla konuşur; ipucu ve dedikodu için. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/iki-npc-sohbeti.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/iki-npc-sohbeti.md
+- Hediye ve yakınlık (orta): Hediye verdikçe yakınlaşan NPC: kalpler, günlük sınır, seviye ödülleri. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/hediye-ve-yakinlik.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/hediye-ve-yakinlik.md
+- Bilmece soran NPC (orta): Bilmece sorar, cevabı sohbetten okur; üç hak ve süre sınırı vardır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/bilmece-soran-npc.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/bilmece-soran-npc.md
+
+### Görevler
+
+- Görev veren NPC (başlangıç): Panelde hazırlanan görevleri sırayla verir, takip eder, teslim alır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/gorev-veren.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/gorev-veren.md
+- Takımla paylaşılan öldürme sayacı (başlangıç): Öldürmeleri state'e yazar, yakındaki takım arkadaşlarına da sayar. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/oldurme-sayaci.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/oldurme-sayaci.md
+- Keşif defteri (başlangıç): Haritadaki gizli yerleri ilk kez bulana başlık, deneyim ve koleksiyon ödülü verir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/kesif-gorevi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/kesif-gorevi.md
+- Süreli teslimat (orta): Bir NPC'den alınan mektubu süresi dolmadan başka bir NPC'ye götürme. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/teslimat-gorevi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/teslimat-gorevi.md
+- Dedektif görevi (orta): İz ve tanık toplanır, defterden şüpheli seçilip suçlanır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/dedektif-gorevi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/dedektif-gorevi.md
+- Günlük görev panosu (orta): Her gün havuzdan üç görev seçer; ilerleme çubuğu ve ödül butonu vardır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/gunluk-gorev-panosu.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/gunluk-gorev-panosu.md
+- Topluluk görevi (orta): Bütün sunucunun bağışıyla dolan ortak hedef, katkı sıralaması ve kişisel ödül. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/topluluk-gorevi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/topluluk-gorevi.md
+- Görev pusulası (orta): Aktif görevin yönünü ok ve metre olarak ekranın altında gösterir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/gorev-pusulasi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/gorev-pusulasi.md
+- Eskort görevi (ileri): Seni takip eden kervancıyı pusulardan geçirip hedefe ulaştırma. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/eskort-gorevi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/eskort-gorevi.md
+- Görev motoru (ileri): Panelde görev açmadan bütün görevleri tek tablodan yürütür: günlük, ön koşul, ödül. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/gorev-motoru.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/gorev-motoru.md
+
+### Boss ve savaş
+
+- Üç aşamalı boss (orta): Canı azaldıkça panelde hazırlanan başka durumlara geçer, yandaş çağırır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/uc-asamali-boss.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/uc-asamali-boss.md
+- Boss sunağı (orta): Anahtar eşyayla sunağa tıklanınca geri sayımla boss çağırır, ölünce soğumaya girer. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/boss-sunagi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/boss-sunagi.md
+- Ganimet paylaşımı (orta): Boss'a verilen hasarı oyuncu oyuncu sayar, ganimeti katkıya göre dağıtır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/ganimet-paylasimi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/ganimet-paylasimi.md
+- Dalga savaşı (ileri): Dalga dalga gelen düşmanlara karşı köy savunması, son dalgada reis. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/dalga-savasi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/dalga-savasi.md
+- Yetenekli arena boss'u (ileri): Önceden uyarı veren saldırılar, yandaş kalkanı, öfke süresi, can çubuğu ve sıfırlanma. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/yetenekli-boss.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/yetenekli-boss.md
+
+### Fraksiyon, state ve hikâye
+
+- İtibar sistemi (orta): Öldürülen NPC'nin fraksiyonuna göre bütün fraksiyon puanlarını değiştirir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/itibar-sistemi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/itibar-sistemi.md
+- Üniformayla sızma (orta): Düşman üniformasını tam giyene saldırmazlar; subay yaklaşırsa ya da vurursan yakalanırsın. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/uniforma-ile-sizma.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/uniforma-ile-sizma.md
+- Hikâye bölümleri (orta): Oyuncunun hangi bölümde olduğunu tutar, koşul sağlanınca sonrakine geçirir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/hikaye-bolumleri.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/hikaye-bolumleri.md
+
+### Sahneler ve araçlar
+
+- Anı sahnesi (orta): Eski bir eşyaya dokununca iki hayalet belirir, konuşur ve kaybolur. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/ani-sahnesi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/ani-sahnesi.md
+- Ara sahne (ileri): Zaman çizelgesiyle kamera, aktör NPC, konuşma, ses ve efekt; Shift ile geçilir. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/ara-sahne.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/ara-sahne.md
+- Yakındaki NPC'ler aracı (orta): Harita yapımcısı için: çevredeki NPC'leri listeler, ışınlar, iyileştirir, durum değiştirir, siler. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/npc-gorev/yakindaki-npcler.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/npc-gorev/yakindaki-npcler.md
 
 ## Sunucu ve roleplay (57)
 
