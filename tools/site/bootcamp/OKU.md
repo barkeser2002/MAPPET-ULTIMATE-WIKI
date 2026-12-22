@@ -87,4 +87,21 @@ Oyun ekranı birinci şahıstır: `sahne3b.js` bakmayı, yürümeyi ve vurmayı 
 
 ## Sesli anlatım
 
-`bootcamp/anlatim/<slug>.json` varsa dersin başında oynatıcı çıkar. Dosyaları anlatım işi üretir. `duraklar` içindeki `adim`, bu dosyadaki `##` başlığının sırasıdır; adımların sırasını değiştirirsen anlatımı da güncelle.
+Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. `bootcamp/anlatim/yonetmen.js` ve `bootcamp/anlatim/<slug>.json` yayındaysa dersin başında **Derse başla** düğmesi çıkar; yoksa ders okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
+
+- `yonetmen.js`: ses, zaman, altyazı, sanal fare ve öğrenciye verilen cevaplar. `ac(yuzey, { taban, ders, surum })` dışa verir, `{ basla(kisim), duraklat(), kapat() }` döner.
+- `tema/bootcamp/yuzey.js`: yönetmenin dokunduğu tek yer. Gerçek editörü, oyunu ve denetimi açar.
+
+| Yüz | İşi |
+| --- | --- |
+| `kok`, `tahta`, `cubuk` | Ders ekranı, kavram animasyonlarının kutusu, alttaki çubuk |
+| `duzen(ad)` | Hangi parça büyük: `esit`, `oyun`, `kod`, `tahta`, `soru` |
+| `adim(n, { kod, ortam })`, `simdiki()`, `adimSayisi`, `bilgi(n)` | Adımı ekrana getirir; ikinci değer yalnız gösteride geçerlidir |
+| `gosteri(true/false)` | Gösteri kipi: editör ve oyun kapanır, taslak ve ilerleme korunur |
+| `ed.ayarla, deger, odak, imlec, yaz, sil, yer, isaretle` | Odak almadan yazma, satırın ya da metnin yeri |
+| `calistir()`, `olay({ tur, yazi })` | Düğmeyle aynı yol; sonuç Promise ile döner |
+| `kamera(f)`, `yer(ne)` | Kamerayı yönetme, ekranda bir şeyin yeri |
+| `gec(n)`, `hatirla(o)`, `hatirlanan()`, `cik()` | Adımı bitmiş sayma, kalınan yer, dersten çıkma |
+| `dinle(f)` | `yazdi`, `calisti`, `sonuc`, `cevap`, `devam`, `adim`, `oyunda`, `dokundu` |
+
+`sonuc` olayı `{ gecti, hata, denetim, sohbet, ayni, benzer, degismedi }` taşır. `hata.cins` hatanın cinsidir (`tirnak`, `parantez`, `buyuk-kucuk`...), liste `yuzey.js` başındadır.
