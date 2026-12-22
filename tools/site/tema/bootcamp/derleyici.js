@@ -370,8 +370,11 @@
         if (hepsi.indexOf(ad) >= 0) {
           at('taklit', satir, kaynak + '.' + ad + '(...)', '"' + ad + '" gerçek Mappet\'te var ama bu sayfadaki taklit oyun onu bilmiyor. Kodun yanlış değil; oyunda dene.');
         }
-        if (s === 'IScriptEntity' && api.IScriptPlayer && api.IScriptPlayer[ad]) {
-          at('calisma', satir, mesaj, '"' + ad + '" yalnızca oyuncularda var, "' + kaynak + '" ise burada oyuncu değil: ' + o.getName() + '. Önce ' + kaynak + '.isPlayer() ile denetle.');
+        if ((s === 'IScriptEntity' || s === 'IScriptPlayer') && api.IScriptNpc && api.IScriptNpc[ad]) {
+          at('calisma', satir, mesaj, '"' + ad + '" yalnızca NPC\'lerde var, "' + kaynak + '" ise burada NPC değil: ' + String(o.getName()).replace(/§./g, '') + '. Önce ' + kaynak + '.isNpc() ile denetle.');
+        }
+        if ((s === 'IScriptEntity' || s === 'IScriptNpc') && api.IScriptPlayer && api.IScriptPlayer[ad]) {
+          at('calisma', satir, mesaj, '"' + ad + '" yalnızca oyuncularda var, "' + kaynak + '" ise burada oyuncu değil: ' + String(o.getName()).replace(/§./g, '') + '. Önce ' + kaynak + '.isPlayer() ile denetle.');
         }
         var b = benzer(ad, hepsi);
         at('calisma', satir, mesaj, '"' + ad + '" adında bir emir yok.' + (b ? ' Şunu mu demek istedin: ' + b + '? Büyük ve küçük harf de aynı olmalı.' : ' Adını API sayfasından denetle.'), { oneri: b });

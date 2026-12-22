@@ -551,7 +551,7 @@ Kartları dizmek için küçük bir hesap yeter. Üç sütunda:
 Kartların hepsini `ui.layout()` kutusuna koyunca kutuyu ortalamak yeter, kartlar onunla gelir.
 
 ```gorev
-1. `kart` fonksiyonunda ürünün adını, fiyatını ve eşyasını göster; tıklama alanı `al_` + ürünün kimliği olsun.
+1. `kart` fonksiyonunda ürünün adını, fiyatını (`4 altın` gibi) ve eşyasını göster; tıklama alanı `al_` + ürünün kimliği olsun.
 2. `main`de altı ürünü 3 sütun, 2 satır diz. Sütun arası 80, satır arası 60 piksel.
 3. Tıklanan ürünün adını `Elma seçildi` gibi yaz.
 ```

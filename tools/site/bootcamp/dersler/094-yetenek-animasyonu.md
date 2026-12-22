@@ -1117,10 +1117,10 @@ p.removeModifier("generic.movementSpeed");       // ek silinir
 ```gorev
 Dört işi yaz:
 
-- `hazirlan`: yavaşlat, `POZ.hazir` 10 tick
+- `hazirlan`: yavaşlat (`generic.movementSpeed` ekini `-0.07` yap), `POZ.hazir` 10 tick
 - `vur`: `POZ.inik` 3 tick
 - `degdi`: `etki(c, p)` ve `sarsinti(c, p.getName())`
-- `toparlan`: `POZ.duz` 12 tick, hızı geri ver, `yetenek` state'ini sil
+- `toparlan`: `POZ.duz` 12 tick, hızı geri ver (eki sil), `yetenek` state'ini sil
 ```
 
 ```baslangic

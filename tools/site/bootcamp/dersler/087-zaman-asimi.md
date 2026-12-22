@@ -1006,7 +1006,7 @@ Kurallar:
 - Vazgeçilen isteğin süresi, sonradan açılan isteğe dokunmaz.
 
 ```gorev
-`istek` ve `dusur` fonksiyonlarını yaz. Defterdeki adlar aynı kalsın: `duello` (isteyenin adı) ve `duello_no` (jeton).
+`istek` ve `dusur` fonksiyonlarını yaz. İstek 15 saniye sonra düşsün, isteyene `zaman aşımına uğradı` geçen bir mesaj gitsin. Bekleyen istek varken ikincisi açılmasın, isteyene nedeni söylensin. Defterdeki adlar aynı kalsın: `duello` (isteyenin adı) ve `duello_no` (jeton).
 ```
 
 ```baslangic

@@ -223,7 +223,7 @@ Satırın içindekilere genişlik yazarsan o kadar yer alırlar. Yazmadıkların
 Bir tuzak var: satırın ve sütunun içinde **oran geçmez**. `rw(0.3)` satırın yüzde otuzu demek değildir, Mappet onu yok sayar. İçeride `w` ve `h` ile piksel yaz.
 
 ```gorev
-1. Ekranın altına, yukarıdaki ölçülerle bir satır aç.
+1. Ekranın altına bir satır aç: üst kenarı ekranın dibinden 28 piksel yukarıda (`ry(1, -28)`), ekrandan 16 piksel dar (`rw(1, -16)`), 20 piksel yüksek ve ortada.
 2. İçine sırayla koy: `Bakiye: 120 altın` yazan bir `label`, id'si `al` olan **Al** düğmesi, id'si `kapat` olan **Kapat** düğmesi.
 3. İki düğme de 50 piksel geniş olsun. Yazıya genişlik verme, `labelAnchor(0, 0.5)` ile dikeyde ortala.
 ```

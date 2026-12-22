@@ -114,7 +114,7 @@ Pazarcı her gün bir ürünü indirime koyuyor. `Math.random()` burada işe yar
 **Küçük bir tuzak:** art arda gelen tohumlarda listenin uzunluğu 4 ya da 8 ise ilk sayı haftalarca aynı çıkar. Öyle bir listede önce `r.nextInt();` ile bir sayı çekip at.
 
 ```gorev
-Günün ürünü `new Random(gun)` ile seçilsin: aynı gün herkes aynı ürünü görsün, günler geçtikçe ürün değişsin.
+Günün ürünü Java'nın `java.util.Random` sınıfıyla, `new Random(gun)` ile seçilsin: aynı gün herkes aynı ürünü görsün, günler geçtikçe ürün değişsin.
 ```
 
 ```adimlar

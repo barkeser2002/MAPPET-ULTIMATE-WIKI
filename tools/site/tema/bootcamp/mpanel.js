@@ -103,7 +103,7 @@
       this.v = kurulum; this.izin = bolumler || []; this.bolum = this.izin[0] || 'settings'; this.secili = {}; this.hatalar = {}; this.bildirim = null; this.graf = null;
       var l = Object.keys(kurulum.scripts || {}); this.sonScript = null;
       if (l.length === 1) this.secili.scripts = l[0];
-      window.Kayit.hazirla(kurulum); this.npcSekme = 0; this.npcDurum = null; this.durumAcik = false;
+      window.Kayit.hazirla(kurulum); this.npcSekme = 0; this.npcDurum = null; this.durumAcik = this.esikAcik = false;
       this.kaplama = null; this.acik = null; this.k.hidden = true; this.k.replaceChildren(); this.s.degisti(false);
       this.temiz = this.yazi();
     },
@@ -358,7 +358,7 @@
     }
   };
 
-  function girdi(tip, deger, yaz) { var i = yap('input'); i.type = tip; i.value = deger === undefined ? '' : deger; i.autocomplete = 'off'; i.spellcheck = false; i.addEventListener('input', function () { yaz(i.value); }); return i; }
+  function girdi(tip, deger, yaz) { var i = yap('input'); i.type = tip; i.value = deger === undefined ? '' : deger; i.autocomplete = 'off'; i.spellcheck = false; function de() { yaz(i.value); } i.addEventListener('input', de); if (tip === 'color') i.addEventListener('change', de); return i; }
   function secmeli(secenek, deger, yaz) {
     var s = yap('select');
     secenek.forEach(function (x) { var o = yap('option', '', x[1]); o.value = x[0]; s.append(o); });

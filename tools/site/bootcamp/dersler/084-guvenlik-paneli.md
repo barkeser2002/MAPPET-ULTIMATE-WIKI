@@ -180,6 +180,10 @@ Ekibin işleri:
 
 ```gorev
 Herkese işine yetecek izinleri ver, fazlasını verme.
+
+- **Ece**: görevler, diyaloglar ve NPC'ler.
+- **Can**: denetim kaydı ve loglar, yalnız bakacak.
+- **Naz**: scriptler, fonksiyonlar ve loglar.
 ```
 
 ```adimlar
