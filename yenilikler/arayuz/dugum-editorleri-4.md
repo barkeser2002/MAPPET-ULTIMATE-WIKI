@@ -8,6 +8,8 @@ Parça 4/6 · [önceki](dugum-editorleri-3.md) · [sonraki](dugum-editorleri-5.m
 
 Yeni görünümde kayıt durumu ve Kaydet düğmesi üst çubuktadır. Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.
 
+**Bu sürümde çalışmaz:** `/mp` komutuna `function` alt komutu eklenmemiş (`CommandMappet`), sohbette yalnız hata görünür. Fonksiyonu scriptten [`c.executeFunction`](../../api/IScriptEvent/executeFunction.md) ile dene.
+
 ## Fonksiyon düğümü paneli (`GuiFunctionNodePanel`)
 
 Fonksiyon düğümü (`FunctionNode`) başka bir fonksiyonu çağırır. Panel şu alanları içerir:
