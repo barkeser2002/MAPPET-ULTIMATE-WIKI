@@ -611,6 +611,7 @@
     this.oyuncular = [];
     this.varliklar = [];
     this.bloklar = {};
+    this.blokSurum = 1;       // bloklar değiştikçe artar; ekrana yalnız değişince yollanır
     this.genel = {};
     this.sayac = 1;
     this.kirli = true;
@@ -761,6 +762,7 @@
     },
     blokKoy: function (b, x, y, z) {
       this.bloklar[[Math.floor(x), Math.floor(y), Math.floor(z)]] = b;
+      this.blokSurum++;
       this.yay({ t: 'blok', id: b._.id, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
       this.kirli = true;
     },
@@ -773,7 +775,7 @@
       var r = Math.min(8, sayi(guc, 'explode')), self = this;
       this.yay({ t: 'patlama', x: x, y: y, z: z, guc: r });
       for (var i = Math.floor(x - r); i <= x + r; i++) for (var j = Math.max(1, Math.floor(y - r)); j <= y + r; j++) for (var k = Math.floor(z - r); k <= z + r; k++) {
-        if (Math.hypot(i + 0.5 - x, j + 0.5 - y, k + 0.5 - z) < r * 0.8 && !this.blokAl(i, j, k).isAir()) this.bloklar[[i, j, k]] = blok('air');
+        if (Math.hypot(i + 0.5 - x, j + 0.5 - y, k + 0.5 - z) < r * 0.8 && !this.blokAl(i, j, k).isAir()) { this.bloklar[[i, j, k]] = blok('air'); this.blokSurum++; }
       }
       this.hepsi().forEach(function (v) {
         var u = Math.hypot(v._.x - x, v._.y - y, v._.z - z);
@@ -863,16 +865,39 @@
       return this.kuyruk.length > 0 || this.kapanacak.length > 0 || this.hepsi().some(function (v) { return v._.vy || v._.vx || v._.vz || v._.yan > 0 || v._.y > self.zemin(v._.x, v._.y, v._.z) + 0.001; });
     },
 
-    /** Ekranda gösterilecek her şey. */
-    anlik: function () {
+    /** Oyuncuyu ekrandan yürütür: g = { ileri, yan (-1..1), zipla, egil, kos, tirman }. Hızlar oyundakiyle aynıdır. */
+    yuru: function (g) {
+      var h = this.ben._, self = this, yer = this.zemin(h.x, h.y, h.z), yerde = h.y <= yer + 0.001 && h.vy <= 0;
+      if (this.oyuncular.indexOf(this.ben) < 0) return;
+      if (!!g.egil !== !!h.egil && (g.egil || h.elleEgil)) { h.egil = h.elleEgil = !!g.egil; this.kirli = true; }
+      var u = Math.hypot(g.ileri, g.yan);
+      if (u > 0.01) {
+        var k = (yerde ? 0.1 : 0.02) * Math.min(1, u) / u * (g.egil ? 0.3 : g.kos && g.ileri > 0 ? 1.3 : 1), a = h.yaw * Math.PI / 180;
+        h.vx += (-Math.sin(a) * g.ileri + Math.cos(a) * g.yan) * k;
+        h.vz += (Math.cos(a) * g.ileri + Math.sin(a) * g.yan) * k;
+      }
+      function dolu(x, y, z) {
+        for (var i = 0; i < 4; i++) for (var j = 0.05; j < 1.8; j += 0.85) if (self.blokAl(Math.floor(x + (i & 1 ? 0.29 : -0.29)), Math.floor(y + j), Math.floor(z + (i & 2 ? 0.29 : -0.29))).hasCollision()) return true;
+        return false;
+      }
+      var engel = false;
+      if (h.vx && dolu(h.x + h.vx, h.y, h.z) && !dolu(h.x, h.y, h.z)) { h.vx = 0; engel = true; }
+      if (h.vz && dolu(h.x + h.vx, h.y, h.z + h.vz) && !dolu(h.x + h.vx, h.y, h.z)) { h.vz = 0; engel = true; }
+      if (yerde && (g.zipla || engel && g.tirman && u > 0.5 && !dolu(h.x, h.y + 1.05, h.z))) { h.vy = 0.42; this.kirli = true; }
+      // Çayırın sınırı: ötesi yalnız manzara
+      ['x', 'z'].forEach(function (e) { var u = h[e] - Math.round(h[e] / 48) * 48; if (Math.abs(u + h['v' + e]) > 23 && u * h['v' + e] > 0) h['v' + e] = 0; });
+    },
+
+    /** Ekranda gösterilecek her şey. bilinen: ekrandaki blokların sürümü aynıysa bloklar yeniden yollanmaz. */
+    anlik: function (bilinen) {
       function varlik(v) {
         var h = v._;
-        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez, yaw: h.yaw };
+        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez, yaw: h.yaw, elde: h.tur === 'item' && h.esya ? h.esya._.id : undefined };
       }
       var b = this.ben._, bloklar = [];
-      for (var k in this.bloklar) {
-        var y = k.split(',').map(Number), id = this.bloklar[k]._.id;
-        bloklar.push([id, y[0], y[1], y[2]]);
+      if (bilinen !== this.blokSurum) for (var k in this.bloklar) {
+        var y = k.split(',').map(Number), id = this.bloklar[k]._.id, meta = this.bloklar[k]._.meta;
+        bloklar.push(meta ? [id, y[0], y[1], y[2], meta] : [id, y[0], y[1], y[2]]);
       }
       function parca(p) {
         var h = p._, y = { tur: h.tur, x: h.x, y: h.y, w: h.w, h: h.h, m: [h.mu, h.msa, h.ma, h.mso], gorunur: h.gorunur, acik: h.acik };
@@ -892,7 +917,7 @@
         }),
         varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik),
         cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
-        bloklar: bloklar, yon: this.yon,
+        bloklar: bilinen === this.blokSurum ? null : bloklar, yon: this.yon,
         defter: Object.assign({}, b.defter._.d), sunucuDefteri: Object.assign({}, this.defter._.d)
       };
     }

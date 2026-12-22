@@ -249,7 +249,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'panel', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
@@ -394,7 +394,7 @@ def _seviye_ozeti(kimlik, dersler):
     """Ders sayfasının "seviye bitti" diyebilmesi için: ad, bütün dersleri yayında mı, dersler ve adım sayıları."""
     ad, plan = [(s[1], sum(k[2] for k in s[4])) for s in SEVIYELER if s[0] == kimlik][0]
     benim = {d['slug']: len(d['adimlar']) + 1 for d in dersler if d['seviye'] == kimlik}
-    return {'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
+    return {'kimlik': kimlik, 'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
 
 
 def _sayfa(u, cikti):

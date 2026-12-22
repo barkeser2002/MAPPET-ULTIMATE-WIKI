@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 1/4 · [sonraki](index-2.md)
+Parça 1/6 · [sonraki](index-2.md)
 
 Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir; **kolay** (12 ders) ve **orta** (20 ders) açık, zor seviye hazırlanıyor.
 

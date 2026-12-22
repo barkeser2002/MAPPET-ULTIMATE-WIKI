@@ -60,6 +60,20 @@
     hopper: '............|kkkkkkkkkkkk|kgllllllllgk|kdhhhhhhhhdk|kddddddddddk|.kddddddddk.|..kkddddkk..|....kddk....|....kddk....|....kdddkk..|....kkkkkk..|............',
     lever: '.........kk.|........kbBk|.......kbBk.|......kbBk..|.....kbBk...|....kbBk....|...kbBk.....|.kkkkkkkkk..|kglgglgglgk.|kgdggdggdgk.|kdddddddddk.|.kkkkkkkkk..',
     ender_chest: 'chest:b=d,o=H,O=h,l=e,g=E', blaze_rod: 'stick:b=o,B=Y',
+    anvil: '............|.kkkkkkkkkk.|.klllllllgk.|.kggggggggk.|..kkgggdkk..|....kgdk....|....kgdk....|...kkgdkk...|..kgggggdk..|.kggggggddk.|.kddddddddk.|.kkkkkkkkkk.',
+    bone: '........kk..|.......kwwk.|.......kwwkk|.......kwwwk|......kwwwk.|.....kwwkk..|....kwwk....|..kkwwk.....|.kwwwk......|kwwwk.......|kkwwk.......|..kk........',
+    brick: '............|............|........kk..|......kkRrk.|....kkRrrrk.|..kkRrrrrOk.|.kRrrrrrOOk.|.krrrrOOkk..|.kOrOOkk....|..kOkk......|...k........|............',
+    chainmail_helmet: '............|............|..kkkkkkkk..|.klglglglgk.|.kglglglglk.|.klglglglgk.|.kglkkkklgk.|.klgk..kglk.|.kglk..klgk.|.kkkk..kkkk.|............|............',
+    chest_minecart: '...kkkkkk...|...knbbbk...|...kbbbbk...|...kkllkk...|k..kbllbk..k|kk.kbbbbk.kk|kgkkkkkkkkgk|kggggggggggk|kdggggggggdk|.kddddddddk.|..kkk..kkk..|..klk..klk..',
+    ender_eye: '............|....kkkk....|..kkeeEEkk..|..keeEEEEk..|.keeEkkEEEk.|.keEkyykEEk.|.kEEkyykEEk.|.kEEEkkEEEk.|..kEEEEEEk..|..kkEEEEkk..|....kkkk....|............',
+    iron_boots: '............|............|.kkkk..kkkk.|.kllk..kllk.|.kwgk..kwgk.|.kwgk..kwgk.|.kllk..kllk.|kklgk..kglkk|kwlgk..kglwk|kgggk..kgggk|kkkkk..kkkkk|............',
+    iron_door: '..kkkkkkkk..|..kllllllk..|..klkklkkk..|..klkklkkk..|..kllllllk..|..kllllllk..|..klllllyk..|..kllllllk..|..klgggglk..|..klgggglk..|..kllllllk..|..kkkkkkkk..',
+    map: '............|.kkkkkkkkkk.|.kNNNNNNNNk.|.kNeeNNUUNk.|.kNeeeNNUNk.|.kNNeENNNNk.|.kNNNNNrNNk.|.kNUNNrNrNk.|.kNUUNNrNNk.|.kNNNNNNNnk.|.kkkkkkkkkk.|............',
+    paper: '............|...kkkkkkk..|..kwwwwwwwk.|..kwggggwwk.|..kwwwwwwk..|..kwggggwk..|.kwwwwwwwk..|.kwgggwwk...|.kwwwwwwk...|.klwwwwwk...|..kkkkkk....|............',
+    shears: '........kkk.|.......klwk.|......klwk..|.....klwkkk.|.kkkklwkwlk.|kggkklkwlk..|kgkkkkwlk...|kggggklk....|.kkkgdkk....|...kgdgk....|...kggdk....|....kkk.....',
+    shield: '............|.kkkkkkkkkk.|.kbbbggbbBk.|.kbbbggbbBk.|.kbbggggbBk.|.kbggwwggBk.|.kbbggggbBk.|.kbbbggbbBk.|.kkbbggbBkk.|..kkbggBkk..|...kkkkkk...|............',
+    sign: '............|kkkkkkkkkkkk|knnnnnnnnnnk|knkkkknkkknk|knnnnnnnnnnk|knkknkkkkknk|kbbbbbbbbbbk|kkkkkkkkkkkk|.....kBk....|.....kBk....|.....kBk....|.....kkk....',
+    spyglass: '............|.........kk.|........kcCk|.......kycCk|......knYkk.|.....kbnOk..|....kbbBk...|...kbbBk....|..kybBk.....|..kYYk......|...kk.......|............',
     bilinmeyen: '............|.kkkkkkkkkk.|.kHHHHHHHHk.|.kHHlllHHHk.|.kHHHHHlHHk.|.kHHHHlHHHk.|.kHHHlHHHHk.|.kHHHHHHHHk.|.kHHHlHHHHk.|.kHHHHHHHHk.|.kkkkkkkkkk.|............'
   };
 

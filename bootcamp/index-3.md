@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
+Parça 3/6 · [önceki](index-2.md) · [sonraki](index-4.md)
 
 Orta seviye, 20 ders. Kendi sistemlerini kur: komut, envanter, özel eşya, varlıklar ve günlük görev.
 

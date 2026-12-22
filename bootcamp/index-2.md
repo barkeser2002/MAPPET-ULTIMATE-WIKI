@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 2/4 · [önceki](index.md) · [sonraki](index-3.md)
+Parça 2/6 · [önceki](index.md) · [sonraki](index-3.md)
 
 Kolay seviye, 12 ders. Hiç kod yazmamış olana. Sonunda kendi şans kutunu yazmış olursun. Yazılı hali: [ilk adımlar](../calismalar/ilk-adimlar/index.md).
 
