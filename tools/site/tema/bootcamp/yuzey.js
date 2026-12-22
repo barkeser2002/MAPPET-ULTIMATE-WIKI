@@ -151,7 +151,7 @@
       return r && r.width && r.height ? r : null;
     },
 
-    hatirla: function (o) { if (!this.demo) this.ic.hatirla(o); },
+    hatirla: function (o) { this.ic.hatirla(o); },
     hatirlanan: function () { return this.ic.hatirlanan(); },
     /** Canlı dersi kapatır, okuma görünümüne döner. */
     cik: function () { this.ic.cik(); },
