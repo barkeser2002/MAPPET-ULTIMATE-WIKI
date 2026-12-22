@@ -20,7 +20,7 @@
   // ---- İlerleme: yalnız bu tarayıcıda durur ----
 
   var ANAHTAR = 'mappet-bootcamp';
-  var kayit = { ad: '', adim: {}, taslak: {}, son: '', ses: 1 };
+  var kayit = { ad: '', adim: {}, taslak: {}, canli: {}, son: '', ses: 1 };
   function oku() {
     try {
       var k = JSON.parse(localStorage.getItem(ANAHTAR) || '{}');
@@ -154,7 +154,7 @@
   function Editor(kutu, degisti, calistir) {
     var self = this;
     this.kutu = kutu;
-    kutu.innerHTML = '<div class="ed-kaydir"><pre class="ed-no" aria-hidden="true"></pre><div class="ed-alan"><div class="ed-isik" hidden></div><pre class="ed-boya" aria-hidden="true"></pre>' +
+    kutu.innerHTML = '<div class="ed-kaydir"><pre class="ed-no" aria-hidden="true"></pre><div class="ed-alan"><div class="ed-isik" hidden></div><pre class="ed-boya" aria-hidden="true"></pre><i class="ed-imlec" hidden></i>' +
       '<textarea spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Kod editörü" aria-describedby="ed-bilgi"></textarea></div></div>' +
       '<p id="ed-bilgi" class="gizli">Çalıştırmak için Ctrl ve Enter. Sekme tuşu girinti ekler; editörden çıkmak için önce Escape, sonra Sekme.</p><ul class="ed-oneri" role="listbox" aria-label="Öneriler" hidden></ul>';
     this.kaydir = sec('.ed-kaydir', kutu); this.no = sec('.ed-no', kutu); this.boya = sec('.ed-boya', kutu); this.y = sec('textarea', kutu); this.isik = sec('.ed-isik', kutu); this.oneri = sec('.ed-oneri', kutu);
@@ -224,6 +224,54 @@
       }
     },
 
+    // Canlı ders: odak almadan, kendi imleciyle yazar (yuzey.js).
+
+    olcu: function () {
+      var stil = getComputedStyle(this.boya), o = yap('span', '', '0000000000');
+      o.style.cssText = 'position:absolute;visibility:hidden;font:' + stil.font;
+      this.boya.appendChild(o); var gen = o.getBoundingClientRect().width / 10; o.remove();
+      return { gen: gen, boy: parseFloat(stil.lineHeight), sol: parseFloat(stil.paddingLeft), ust: parseFloat(stil.paddingTop) };
+    },
+    /** satir 1'den, sutun 0'dan başlar; sutun metinse onun başı, yoksa satırın sonu. satir null: imleç kalkar. */
+    yazImleci: function (satir, sutun) {
+      if (!satir) { this.yi = null; sec('.ed-imlec', this.kutu).hidden = true; return; }
+      var l = this.y.value.split('\n'), s = l[satir - 1] || '';
+      this.yi = l.slice(0, satir - 1).join('\n').length + (satir > 1 ? 1 : 0) + (typeof sutun === 'string' ? Math.max(0, s.indexOf(sutun)) : Math.min(sutun === undefined ? s.length : sutun, s.length));
+      this.imlecCiz();
+    },
+    yazar: function (metin, sil) {
+      var k = this.y.value, p = this.yi === null || this.yi === undefined ? k.length : Math.min(this.yi, k.length), b = Math.max(0, p - sil);
+      this.y.value = k.slice(0, b) + metin + k.slice(p); this.yi = b + metin.length;
+      this.ciz(); this.hata(0); this.imlecCiz();
+    },
+    imlecCiz: function () {
+      var once = this.y.value.slice(0, this.yi).split('\n'), o = this.olcu(), i = sec('.ed-imlec', this.kutu), x = o.sol + once[once.length - 1].length * o.gen;
+      i.style.cssText = 'left:' + x + 'px;top:' + (o.ust + (once.length - 1) * o.boy) + 'px;height:' + o.boy + 'px';
+      i.hidden = false; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = '';
+      this.gorunsun(once.length, x);
+    },
+    gorunsun: function (satir, x) {
+      var k = this.kaydir, o = this.olcu(), y = (satir - 1) * o.boy, no = this.no.offsetWidth;
+      if (y < k.scrollTop) k.scrollTop = y; else if (y + o.boy * 2.5 > k.scrollTop + k.clientHeight) k.scrollTop = y + o.boy * 2.5 - k.clientHeight;
+      if (x < k.scrollLeft + 20) k.scrollLeft = Math.max(0, x - 60); else if (x + 30 > k.scrollLeft + k.clientWidth - no) k.scrollLeft = x + 60 + no - k.clientWidth;
+    },
+    /** Satırın ya da içindeki metnin ekrandaki yeri. Kaydırma dışındaysa önce görünür yapar. */
+    yer: function (satir, metin) {
+      var l = this.y.value.split('\n'), s = l[satir - 1], o = this.olcu(), c, n;
+      if (s === undefined) return null;
+      c = metin ? s.indexOf(metin) : /^\s*/.exec(s)[0].length; n = metin ? metin.length : s.trim().length;
+      if (c < 0) return null;
+      this.gorunsun(satir, o.sol + c * o.gen);
+      var r = this.boya.getBoundingClientRect();
+      return new DOMRect(r.left + o.sol + c * o.gen, r.top + o.ust + (satir - 1) * o.boy, Math.max(1, n) * o.gen, o.boy);
+    },
+    isaretle: function (satirlar) {
+      var self = this, o = this.olcu();
+      hepsi('.ed-isaret', this.kutu).forEach(function (e) { e.remove(); });
+      satirlar.forEach(function (n) { var e = yap('div', 'ed-isaret'); e.style.cssText = 'top:' + (o.ust + (n - 1) * o.boy) + 'px;height:' + o.boy + 'px'; self.isik.after(e); });
+      if (satirlar.length) this.gorunsun(satirlar[0], this.kaydir.scrollLeft + 21);
+    },
+
     onerileriAc: function () {
       var y = this.y, once = y.value.slice(0, y.selectionStart), m = /([\w$.()"]+)\.(\w*)$/.exec(once.slice(once.lastIndexOf('\n') + 1));
       var liste = m && !/\/\/|"[^"]*$/.test(once.slice(once.lastIndexOf('\n') + 1).replace(/"[^"]*"/g, '')) ? emirler(m[1], y.value) : null;
@@ -238,12 +286,9 @@
         return li;
       }));
       this.oneri.hidden = false;
-      var stil = getComputedStyle(this.boya), satirlar = once.split('\n'), olcer = yap('span', '', '0000000000');
-      olcer.style.cssText = 'position:absolute;visibility:hidden;font:' + stil.font;
-      this.boya.appendChild(olcer); var gen = olcer.getBoundingClientRect().width / 10; olcer.remove();
-      var alan = this.y.getBoundingClientRect(), k = this.kutu.getBoundingClientRect(), h = parseFloat(stil.lineHeight);
-      var sol = alan.left - k.left + parseFloat(stil.paddingLeft) + (satirlar[satirlar.length - 1].length - m[2].length) * gen;
-      var ust = alan.top - k.top + parseFloat(stil.paddingTop) + satirlar.length * h + 2;
+      var satirlar = once.split('\n'), olc = this.olcu(), alan = this.y.getBoundingClientRect(), k = this.kutu.getBoundingClientRect(), h = olc.boy;
+      var sol = alan.left - k.left + olc.sol + (satirlar[satirlar.length - 1].length - m[2].length) * olc.gen;
+      var ust = alan.top - k.top + olc.ust + satirlar.length * h + 2;
       if (ust + this.oneri.offsetHeight > k.height + 60) ust -= this.oneri.offsetHeight + h + 4;
       this.oneri.style.left = Math.max(4, Math.min(sol, k.width - this.oneri.offsetWidth - 6)) + 'px';
       this.oneri.style.top = ust + 'px';
@@ -372,6 +417,7 @@
 
   // ---- Tezgâh: editör, çalıştır çubuğu, sonuç ve oyun ----
 
+  function BOS() { }
   function Tezgah(kutu, secenek) {
     var self = this;
     this.kutu = kutu; this.s = secenek; this.no = 0;
@@ -385,7 +431,8 @@
     this.oyun = new Oyun(sec('.oyun', kutu), {
       yolla: function (m, cevapli) { if (self.isci) self.yolla(m, cevapli); },
       kullan: function () { if (!self.adim || (self.adim.ortam || {}).tetik !== 'sagtik') return false; self.olay({ tur: 'sagtik' }); return true; },
-      sohbet: function () { var i = sec('.tz-sohbet input', self.kontrol); if (i) i.focus(); return !!i; }
+      sohbet: function () { var i = sec('.tz-sohbet input', self.kontrol); if (i) i.focus(); return !!i; },
+      gezi: secenek.gezi || BOS
     });
     this.panel = new window.BootPanel(sec('.oyun', kutu), {
       renkli: renkli, yolla: function (veri, son) { self.yolla({ t: 'arayuz', veri: veri, son: son }, true); },
@@ -429,6 +476,7 @@
         self.oyun.temizle();
         self.bildir('hata', 'Sunucu dondu', 'Kod birkaç saniye içinde bitmedi, bu yüzden taklit sunucuyu yeniden başlattık. Hiç bitmeyen bir döngü ara.');
         self.mesgul(false);
+        self.s.sonuclandi({ hata: { tur: 'sonsuz', satir: null, mesaj: 'Can\'t keep up!', aciklama: 'Kod birkaç saniye içinde bitmedi. Hiç bitmeyen bir döngü ara.' } });
       }, 5000);
     },
     dunya: function () { return Object.assign({}, this.adim.ortam || {}, { ad: kayit.ad || 'Oyuncu' }); },
@@ -489,6 +537,13 @@
       k.append(s, dugme('', 'Dünyayı sıfırla', function () { self.oyun.temizle(); self.yolla({ t: 'sifirla' }); self.dugmeler(); }));
     },
 
+    /** Canlı ders gösterirken editör ve oyun öğrenciye kapalıdır. */
+    gosteri: function (ac) {
+      this.kutu.inert = ac; this.ed.y.readOnly = ac; this.ed.oneriKapat();
+      if (!ac) this.ed.yazImleci(null);
+      if (ac && this.oyun.sahne.birak) this.oyun.sahne.birak();
+    },
+
     mesgul: function (b) { sec('.tz-calis', this.kutu).setAttribute('aria-busy', b); },
     calistir: function () {
       var a = this.adim.ortam || {}, t = a.tetik || 'calistir';
@@ -501,12 +556,12 @@
       this.yolla({ t: 'calistir', no: ++this.no, kod: this.ed.deger(), denetim: this.adim.denetim || null, tetik: tetik }, true);
       this.s.calisti();
       // Dar ekranda oyun aşağıda kalır; sonucu göster.
-      if (matchMedia('(max-width: 960px)').matches) sec('.tz-cubuk', this.kutu).scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (!this.s.canli() && matchMedia('(max-width: 960px)').matches) sec('.tz-cubuk', this.kutu).scrollIntoView({ block: 'start', behavior: 'smooth' });
     },
     olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t }, true); },
 
     gelen: function (m) {
-      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); }, this);
+      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); }, this);
       else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
@@ -526,6 +581,7 @@
     sonuc: function (m) {
       var d = m.denetim;
       if (d && d.ic) { this.bildir('hata', 'Denetim çalışamadı', 'Bu bizim hatamız: ' + d.ic); return; }
+      this.s.sonuclandi(m);
       if (d && d.sonuc) this.s.denetlendi(d.sonuc);
       if (m.hata) { this.hataGoster(m.hata); return; }
       this.ed.hata(0);
@@ -581,7 +637,7 @@
     var veri = JSON.parse(sec('#boot-veri').textContent), slug = veri.slug;
     var adimlar = hepsi('.adim', kutu), noktalar = hepsi('.serit-adim a', kutu), tz = null, simdiki = -1;
     var tezgahKutu = sec('.tezgah', kutu);
-    var anlatimKutu = sec('.anlatim', kutu), anlatim = null, duraklama = false;
+    var baslat = sec('.canli-baslat', kutu), canli = null;      // canli: { yuzey, yonetmen } canlı ders açıkken
     kutu.classList.add('etkin');
 
     function ad(i) { return adimlar[i].id; }
@@ -592,32 +648,38 @@
         a.setAttribute('aria-current', i === simdiki ? 'step' : 'false');
       });
     }
-    function git(i, odak) {
+    function tezgahKur() {
+      if (tz) return;
+      tz = window.bootTezgah = new Tezgah(tezgahKutu, {
+        degisti: function (kod) { var t = slug + '/' + simdiki; sakla(t, function (k) { k.taslak[t] = kod; }); if (canli) canli.yuzey.yay({ t: 'yazdi', kod: kod }); },
+        calisti: function () { if (canli) canli.yuzey.calisti(); },
+        denetlendi: function (l) {
+          hepsi('.denetim li', adimlar[simdiki]).forEach(function (li, n) { li.className = !l[n] ? '' : l[n].gecti ? 'gecti' : 'kaldi'; });
+        },
+        gecti: function () { basari(); },
+        sonuclandi: function (m) { if (canli) canli.yuzey.sonuclandi(m); },
+        oyunda: function (e) { if (canli) canli.yuzey.konusuldu(e); },
+        gezi: function (acik) { if (canli) canli.yuzey.yay({ t: 'oyunda', acik: acik }); },
+        canli: function () { return !!canli; }
+      });
+    }
+    /** gosteri: canlı ders bu adımı kendi kodu ve dünyasıyla gösteriyor { kod, ortam }; hiçbir şey kaydedilmez. */
+    function git(i, odak, gosteri) {
       i = Math.max(0, Math.min(adimlar.length - 1, i));
-      if (i === simdiki) return;
+      if (i === simdiki && !canli) return;
       simdiki = i;
       adimlar.forEach(function (a, j) { a.hidden = j !== i; });
       var v = veri.adimlar[i], kodlu = v && v.tur === 'kod';
-      if (anlatim && i) anlatim.duraklat();
-      if (!i) duraklama = false;
-      donus.hidden = !duraklama;
-      kutu.classList.toggle('iki', !!kodlu);
-      tezgahKutu.hidden = !kodlu;
-      if (kodlu) {
-        if (!tz) {
-          tz = new Tezgah(tezgahKutu, {
-            degisti: function (kod) { var t = slug + '/' + simdiki; sakla(t, function (k) { k.taslak[t] = kod; }); },
-            calisti: function () { },
-            denetlendi: function (l) {
-              hepsi('.denetim li', adimlar[simdiki]).forEach(function (li, n) { li.className = !l[n] ? '' : l[n].gecti ? 'gecti' : 'kaldi'; });
-            },
-            gecti: function () { basari(); }
-          });
-          window.bootTezgah = tz;
-        }
-        tz.kur(v, kayit.taslak[slug + '/' + i]);
-        if (bitti(slug, i)) hepsi('.denetim li', adimlar[i]).forEach(function (li) { li.className = 'gecti'; });
+      kutu.classList.toggle('iki', !!kodlu && !canli); kutu.classList.toggle('kodsuz', !kodlu && !gosteri);
+      tezgahKutu.hidden = !kodlu && !canli;
+      if (kodlu || gosteri) {
+        tezgahKur();
+        v = gosteri ? { ad: v.ad, baslangic: '', ortam: gosteri.ortam || v.ortam || {}, denetim: null } : v;
+        tz.kur(v, gosteri ? gosteri.kod || '' : kayit.taslak[slug + '/' + i]);
+        hepsi('.denetim li', adimlar[i]).forEach(function (li) { li.className = !gosteri && bitti(slug, i) ? 'gecti' : ''; });
       }
+      else if (tz) tz.bildir();
+      if (gosteri) { isaretle(); return; }
       if (i === adimlar.length - 1) { sonEkran(); }
       sakla('son', function (k) { k.son = slug + '#' + ad(i); });
       if (location.hash.slice(1) !== ad(i)) history.replaceState(null, '', '#' + ad(i));
@@ -625,42 +687,53 @@
       if (odak) { window.scrollTo(0, 0); sec('h1, h2', adimlar[i]).focus({ preventScroll: true }); }
     }
     function sonraki() { git(simdiki + 1, true); }
-    /** Adım bitince çıkan düğme: anlatım bu adımda durduysa oraya, yoksa sonraki adıma götürür. */
+    /** Adım bitince çıkan düğme. Canlı derste sırayı yönetmen bilir, düğme ona haber verir. */
     function ileriDugmesi() {
-      return duraklama ? dugme('ana', 'Anlatıma dön', anlatimaDon) : dugme('ana', simdiki + 1 === adimlar.length - 1 ? 'Dersi bitir' : 'Sonraki adım', sonraki);
+      if (canli) return dugme('ana', 'Devam', function () { canli.yuzey.yay({ t: 'devam' }); });
+      return dugme('ana', simdiki + 1 === adimlar.length - 1 ? 'Dersi bitir' : 'Sonraki adım', sonraki);
     }
-    function anlatimaDon() { git(0, true); anlatim.oynat(); }
-    var donus = dugme('anlatima-don', 'Anlatıma dön', anlatimaDon);
-    donus.hidden = true;
-    sec('.serit-adim', kutu).before(donus);
 
-    /** Canlı anlatım: oynatıcı ../bootcamp/anlatim/oynatici.js içindedir, ilk basışta yüklenir. */
-    function anlatimAc(o) {
-      var d = o.currentTarget, taban = new URL('bootcamp/anlatim/', kok).href, yer = sec('.anlatim-yer', anlatimKutu);
-      d.disabled = true;
-      sec('b', d).textContent = 'Yükleniyor';
-      import(taban + 'oynatici.js' + SURUM).then(function (m) {
-        d.hidden = true;
-        yer.hidden = false;
-        anlatim = m.ac(yer, { taban: taban, ders: slug });
-        anlatim.oynat();
-      }).catch(function () {
-        d.disabled = false; d.hidden = false; yer.hidden = true;
-        sec('b', d).textContent = 'Anlatım açılamadı, yeniden dene';
+    // ---- Canlı ders: sayfa sesle birlikte dersi oynar (yuzey.js ve bootcamp/anlatim/yonetmen.js) ----
+
+    var taban = new URL('bootcamp/anlatim/', kok).href, modul = null, hazir = null;
+    function canliHazirla() { return modul || (modul = import(taban + 'yonetmen.js' + SURUM).then(function (m) { return (hazir = m); })); }
+    function canliAc() {
+      document.documentElement.classList.add('canli-ders');
+      kutu.classList.add('canli'); kutu.classList.remove('iki');
+      canli = {};
+      tezgahKur(); tezgahKutu.hidden = false;
+      if (!tz.adim) tz.kur({ ad: 'Giriş', baslangic: '', ortam: (veri.adimlar.filter(function (v) { return v.ortam; })[0] || {}).ortam, denetim: null });
+      canli.yuzey = new window.BootYuzey({
+        kutu: kutu, veri: veri, tz: function () { return tz; }, simdiki: function () { return simdiki; }, git: git, kazan: kazan, cik: canliKapat,
+        bitti: function (n) { return bitti(slug, n); },
+        hatirla: function (o) { sakla('canli/' + slug, function (k) { if (o) k.canli[slug] = o; else delete k.canli[slug]; }); },
+        hatirlanan: function () { return kayit.canli[slug] || null; }
       });
+      canli.yonetmen = hazir.ac(canli.yuzey, { taban: taban, ders: slug, surum: SURUM });
+      canli.yonetmen.basla();
     }
-    if (anlatimKutu) {
-      sec('.anlatim-baslat', anlatimKutu).addEventListener('click', anlatimAc);
-      sec('.anlatim-yer', anlatimKutu).addEventListener('anlatim:dene', function (o) {
-        var n = Number(o.detail && o.detail.adim);
-        if (!(n >= 1 && n < adimlar.length - 1)) { anlatim.oynat(); return; }
-        // Bu adımı daha önce geçtiyse bekletme.
-        if (bitti(slug, n)) { anlatim.oynat(); return; }
-        if (document.fullscreenElement) document.exitFullscreen();
-        duraklama = true;
-        git(n, true);
+    function canliKapat() {
+      if (!canli) return;
+      var c = canli, i = simdiki;
+      canli = null;
+      try { if (c.yonetmen) c.yonetmen.kapat(); } finally {
+        if (c.yuzey) c.yuzey.kaldir();
+        document.documentElement.classList.remove('canli-ders');
+        kutu.classList.remove('canli', 'gosteri', 'metin-acik'); delete kutu.dataset.duzen;
+        simdiki = -1; git(i, true); baslatYaz();
+      }
+    }
+    function baslatYaz() { baslat.disabled = false; sec('b', baslat).textContent = kayit.canli[slug] ? 'Derse devam et' : 'Derse başla'; }
+    if (baslat) {
+      baslatYaz();
+      // Ses, düğmeye basıldığı anda açılabilsin diye yönetmen önceden yüklenir.
+      if ('requestIdleCallback' in window) requestIdleCallback(function () { canliHazirla().catch(function () { modul = null; }); });
+      baslat.addEventListener('click', function () {
+        if (hazir) { canliAc(); return; }
+        baslat.disabled = true; sec('b', baslat).textContent = 'Yükleniyor';
+        canliHazirla().then(canliAc).catch(function () { modul = null; canliKapat(); baslat.disabled = false; sec('b', baslat).textContent = 'Ders açılamadı, yeniden dene'; });
       });
-      sec('.anlatim-yer', anlatimKutu).addEventListener('anlatim:bitti', function () { kazan(0); });
+      sec('.serit-adim', kutu).before(dugme('canli-metin', 'Metni oku', function (o) { o.currentTarget.setAttribute('aria-pressed', kutu.classList.toggle('metin-acik')); }), dugme('canli-cik', 'Çık', canliKapat));
     }
     /** Adımı bitmiş sayar; dersin ya da seviyenin son adımıysa başarım gösterir. */
     function kazan(i) {
@@ -676,6 +749,7 @@
       }
     }
     function basari() {
+      if (canli && canli.yuzey.demo) { tz.bildir(); return; }
       var ilk = !bitti(slug, simdiki);
       kazan(simdiki);
       if (ilk) cal('entity.player.levelup', 1);
@@ -701,6 +775,7 @@
       hepsi('button', f).forEach(function (d, n) {
         d.addEventListener('click', function () {
           var s = v.secenek[n];
+          if (canli) canli.yuzey.yay({ t: 'cevap', no: i, secenek: n, dogru: !!s.dogru });
           d.classList.add(s.dogru ? 'dogru' : 'yanlis');
           var g = sec('.soru-cevap', f);
           g.replaceChildren(yap('p', '', s.aciklama));
@@ -718,10 +793,10 @@
       var a = o.target.closest('a[href^="#"]');
       if (!a) return;
       var h = a.getAttribute('href').slice(1);
-      for (var i = 0; i < adimlar.length; i++) if (ad(i) === h) { o.preventDefault(); git(i, true); return; }
+      for (var i = 0; i < adimlar.length; i++) if (ad(i) === h) { o.preventDefault(); if (canli) canli.yuzey.yay({ t: 'adim', no: i }); else git(i, true); return; }
     });
     function adresten() { for (var i = 0; i < adimlar.length; i++) if (ad(i) === location.hash.slice(1)) { git(i); return true; } return false; }
-    addEventListener('hashchange', adresten);
+    addEventListener('hashchange', function () { if (!canli) adresten(); });
     document.addEventListener('bootcamp:kayit-degisti', function () { oku(); isaretle(); });
     if (!adresten()) {
       // Yarım kalan derste ilk bitmemiş adımdan başla.
@@ -797,7 +872,7 @@
     ses.addEventListener('click', function () { var y = kayit.ses ? 0 : 1; sakla('ses', function (k) { k.ses = y; }); sesYaz(); });
     sesYaz();
     sil.addEventListener('click', function () {
-      if (sil.dataset.emin) { degisen = {}; sakla('sil', function (k) { k.adim = {}; k.taslak = {}; k.son = ''; }); haber('sifirlandi'); location.reload(); return; }
+      if (sil.dataset.emin) { degisen = {}; sakla('sil', function (k) { k.adim = {}; k.taslak = {}; k.canli = {}; k.son = ''; }); haber('sifirlandi'); location.reload(); return; }
       sil.dataset.emin = 1; sil.textContent = 'Emin misin? Kodların da silinir';
     });
 
@@ -854,7 +929,7 @@
   function serbest(kutu) {
     var ornekler = JSON.parse(sec('#boot-veri').textContent).ornekler, secim = sec('#ornek', kutu);
     var tz = window.bootTezgah = new Tezgah(sec('.tezgah', kutu), {
-      degisti: function (kod) { var t = 'serbest/' + secim.value; sakla(t, function (k) { k.taslak[t] = kod; }); }, calisti: function () { }, denetlendi: function () { },
+      degisti: function (kod) { var t = 'serbest/' + secim.value; sakla(t, function (k) { k.taslak[t] = kod; }); }, calisti: BOS, denetlendi: BOS, sonuclandi: BOS, oyunda: BOS, canli: BOS,
       gecti: function () { tz.bildir(); }
     });
     function ac() { var o = ornekler[secim.value]; tz.kur(o, kayit.taslak['serbest/' + secim.value]); sec('.ornek-not', kutu).textContent = o.not || ''; }

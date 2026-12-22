@@ -137,6 +137,23 @@
       this.s.yolla({ t: 'bak', yaw: y, pitch: e });
     },
 
+    /** Canlı ders kamerası: f(ms) -> { x, y, z, yon, egim, uzak }. Vermediği alan oyuncununkidir. null: yumuşakça oyuncuya döner. */
+    yonet: function (f) {
+      var t = performance.now();
+      if (!f && this.yonetici) { this.birakma = { k: this.sonKam, t: t }; this.uzak = 0; this.bildir(true); }
+      this.yonetici = f || null; this.yonetimBasi = t; this.donus = null; this.uyan();
+    },
+    /** Varlığın (uuid, ad ya da tür) ekrandaki yeri; görünmüyorsa null. */
+    varlikYeri: function (ad) {
+      if (!this.o || !this.d) return null;
+      var v = this.varliklar().filter(function (v) { return v.uuid === ad || v.ad === ad || v.isim === ad; })[0] || this.varliklar().filter(function (v) { return v.tur === ad; })[0], y = v && this.yer[v.uuid];
+      if (!y) return null;
+      var a = this.o.ekran(y.x1, y.y1 + 1.9, y.z1), b = this.o.ekran(y.x1, y.y1, y.z1), r = this.kutu.getBoundingClientRect();
+      if (!a || !b) return null;
+      var h = Math.max(12, (b.y - a.y) * r.height), g = h * 0.5, x = r.left + (a.x + b.x) / 2 * r.width;
+      return x < r.left || x > r.right ? null : new DOMRect(x - g / 2, r.top + a.y * r.height, g, h);
+    },
+
     // ---- Kumanda: klavye, fare, dokunma ----
 
     kumanda: function () {
@@ -223,7 +240,7 @@
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (a) { zip.addEventListener(a, function () { delete self.tus.zip; self.girdi(); }); });
       document.addEventListener('pointerdown', function (o) { if (self.aktif && !k.contains(o.target)) self.birak(); });
     },
-    basladi: function () { if (!this.aktif) { this.aktif = true; this.kutu.classList.add('oynuyor'); this.uyan(); } },
+    basladi: function () { if (!this.aktif) { this.aktif = true; this.kutu.classList.add('oynuyor'); this.uyan(); if (this.s.gezi) this.s.gezi(true); } },
     gir: function (kilitle) {
       this.t.focus({ preventScroll: true }); this.basladi(); this.sonBakis = performance.now();
       if (kilitle && !YAKIN && this.t.requestPointerLock) { try { var s = this.t.requestPointerLock(); if (s && s.catch) s.catch(function () { }); } catch (e) { } }
@@ -231,7 +248,7 @@
     birak: function () {
       if (this.kilit && document.exitPointerLock) document.exitPointerLock();
       this.kilit = false; this.tus = {}; this.kos = false; this.cubuk = { x: 0, y: 0 }; this.surukle = null;
-      if (this.aktif) { this.aktif = false; this.kutu.classList.remove('oynuyor'); this.girdi(); if (document.activeElement === this.t) this.t.blur(); }
+      if (this.aktif) { this.aktif = false; this.kutu.classList.remove('oynuyor'); this.girdi(); if (this.s.gezi) this.s.gezi(false); if (document.activeElement === this.t) this.t.blur(); }
     },
     girdi: function () {
       var t = this.tus, y = this.kutu.classList.contains('ui-acik'), g = y ? { ileri: 0, yan: 0 } : { ileri: (t.w ? 1 : 0) - (t.s ? 1 : 0) - this.cubuk.y, yan: (t.a ? 1 : 0) - (t.d ? 1 : 0) - this.cubuk.x, zipla: !!t.zip, egil: !!t.egil, kos: !!this.kos || Math.hypot(this.cubuk.x, this.cubuk.y) > 0.97 && this.cubuk.y < -0.8, tirman: YAKIN };
@@ -275,7 +292,7 @@
       var t = performance.now(), self = this, ara = t - this.sonKare, d = this.d;
       if (!this.w || !d) return;
       // Hiçbir şey kıpırdamıyorsa bulutlar için saniyede 12 kare yeter.
-      var hizli = this.aktif || this.donus || this.surukle || this.kumeler.length || this.sarsinti || this.yat || t - this.sallandi < 400 || t - this.degisti < 300 || d.yagmur || this.hareketli || this.s.seyir;
+      var hizli = this.aktif || this.donus || this.surukle || this.kumeler.length || this.sarsinti || this.yat || t - this.sallandi < 400 || t - this.degisti < 300 || d.yagmur || this.hareketli || this.s.seyir || this.yonetici || this.birakma;
       if (!hizli && ara < (this.az ? 1e9 : 80)) { if (!this.az) { clearTimeout(this.uyku); this.uyku = setTimeout(function () { self.uyan(); }, 80 - ara); if (this.cizildi === d) return; } else if (this.cizildi === d) return; }
       if (hizli && ara < 250) {
         this.ort += (ara - this.ort) * 0.08;
@@ -286,6 +303,8 @@
     },
     ciz: function (t, ara) {
       var d = this.d, self = this, b = d.ben, by = this.yer[b.uuid] || { x0: b.x, y0: b.y, z0: b.z, x1: b.x, y1: b.y, z1: b.z, t: 0, adim: 0, guc: 0 };
+      var g = this.yonetici ? this.yonetici(t - this.yonetimBasi) || {} : null;
+      if (g) { this.ilgi = []; if (g.yon !== undefined) { this.yon = g.yon; this.donus = null; } if (g.egim !== undefined) this.egim = g.egim; if (g.uzak !== undefined) this.uzak = g.uzak ? 1 : 0; }
       if (this.ilgi.length) this.ilgilen(t);
       if (this.donus) { var q = this.donus, a = sinir((t - q.t) / q.sure, 0, 1), y = a * a * (3 - 2 * a); this.yon = q.y0 + (q.y1 - q.y0) * y; this.egim = q.e0 + (q.e1 - q.e0) * y; if (a >= 1) { this.donus = null; if (q.haber) this.bildir(true); } }
       if (this.tus.sol || this.tus.sag) this.cevir(((this.tus.sag ? 1 : 0) - (this.tus.sol ? 1 : 0)) * ara * 0.13, 0);
@@ -309,6 +328,9 @@
       });
       var kon = this.nerede(by, t), goz = b.egil ? 1.54 : 1.62; this.gozY = this.gozY === undefined ? goz : this.gozY + (goz - this.gozY) * 0.35;
       var yr = this.yon * Math.PI / 180, er = this.egim * Math.PI / 180, bak = [-Math.sin(yr) * Math.cos(er), -Math.sin(er), Math.cos(yr) * Math.cos(er)], K = [kon[0], kon[1] + this.gozY, kon[2]];
+      if (g) K = [g.x === undefined ? K[0] : g.x, g.y === undefined ? K[1] : g.y, g.z === undefined ? K[2] : g.z];
+      else if (this.birakma) { var ba = sinir((t - this.birakma.t) / 450, 0, 1), bk = this.birakma.k; ba = ba * ba * (3 - 2 * ba); if (ba >= 1 || !bk) this.birakma = null; else K = K.map(function (n, i) { return bk[i] + (n - bk[i]) * ba; }); }
+      this.sonKam = K;
       var kam = { x: K[0], y: K[1], z: K[2], yon: this.yon, egim: this.egim, fov: this.w / this.h < 0.9 ? 80 : 70, adim: by.adim, adimGuc: this.az ? 0 : by.guc };
       if (this.s.seyir) { kam = this.s.seyir(t); this.kx = kam.x; this.kz = kam.z; }
       if (this.uzak && !this.s.seyir) {

@@ -249,7 +249,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
@@ -264,16 +264,16 @@ def _veri(nesne):
     return '<script type="application/json" id="boot-veri">%s</script>' % json.dumps(nesne, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 
-def _anlatim(u, slug, cikti, baslik):
-    """Dersin canlı anlatımı varsa başlat düğmesi ve oynatıcının yeri, yoksa boş."""
+def _canli(u, slug):
+    """Dersin seslendirmesi yayındaysa canlı dersi başlatan düğme, yoksa boş."""
     klasor = os.path.join(KOK, *ANLATIM.split('/'))
     yol = os.path.join(klasor, slug + '.json')
-    if not os.path.exists(yol) or not os.path.exists(os.path.join(klasor, 'oynatici.js')):
+    if not os.path.exists(yol) or not os.path.exists(os.path.join(klasor, 'yonetmen.js')):
         return ''
     with open(yol, encoding='utf-8') as d:
         sure = json.load(d).get('sure') or 0
-    return '''<div class="anlatim"><button class="anlatim-baslat" type="button" aria-label="%s, sesli anlatımı başlat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><b>Anlatımı başlat</b><span>%s</span></button><div class="anlatim-yer" hidden></div></div>''' % (
-        u.kacir(baslik), 'Sesli, %d dakika' % max(1, round(sure / 60)) if sure else 'Sesli')
+    return '<p class="canli-bas"><button class="canli-baslat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><b>Derse başla</b><span>%s</span></button></p>' % (
+        'Sesli ve canlı, %d dakika' % max(1, round(sure / 60)) if sure else 'Sesli ve canlı')
 
 
 def _yuva(simge):
@@ -358,11 +358,12 @@ def _giris(u, dersler):
 
 def _ders(u, dersler, ders, sonraki):
     cikti = ders['cikti']
+    canli = _canli(u, ders['slug'])
     serit_adim = []
     veri = [{'tur': 'giris', 'ad': 'Giriş'}]
-    parcalar = ['''<section class="adim" id="giris"><h1 tabindex="-1">%s</h1><p class="ders-hedef">%s</p>%s%s<p><button class="ileri" type="button">Derse başla</button></p></section>''' % (
+    parcalar = ['''<section class="adim" id="giris"><h1 tabindex="-1">%s</h1><p class="ders-hedef">%s</p>%s%s<p><button class="ileri" type="button">%s</button></p></section>''' % (
         u.kacir(ders['baslik']), u.kacir(ders['hedef']),
-        _anlatim(u, ders['slug'], cikti, ders['baslik']), _md(u, ders['giris'], cikti))]
+        canli, _md(u, ders['giris'], cikti), 'Okuyarak ilerle' if canli else 'Derse başla')]
     for no, a in enumerate(ders['adimlar'], 1):
         ic = '<h2 tabindex="-1">%s</h2>%s' % (u.kacir(a['ad']), _md(u, a['metin'], cikti))
         v = {'tur': a['tur'], 'ad': a['ad']}
