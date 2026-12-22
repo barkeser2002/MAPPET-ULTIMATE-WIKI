@@ -16,7 +16,7 @@ function dongu(c)
 
     // ... her turda yapılacak iş
 
-    c.scheduleScript("dongu", 10);
+    c.scheduleScript("dongu", 9);     // içeriden 9 = 10 tick'te bir
 }
 ```
 

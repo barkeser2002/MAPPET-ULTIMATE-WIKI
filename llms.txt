@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -24,14 +24,14 @@ Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 - `mappet` her scriptte hazır duran global nesnedir (IScriptFactory): `mappet.createUI`, `mappet.createMorph`, `mappet.createItem`, `mappet.createCompound`, `mappet.getLogger()`, `mappet.set` ve `mappet.get`.
 - Dosyalar: scriptler dünya klasöründe `mappet/scripts/ad.js` olarak durur; yanında NBT biçimli `ad.js.json` ayar dosyası bulunur (`Unique`, `GlobalLibrary`, `Libraries`). `Unique: 1b` iken dosyanın en üstündeki `var` değişkenleri çalıştırmalar arasında yaşar ve bütün oyuncular için ortaktır; oyuncuya özel veriyi orada tutma.
 - Kalıcı veri state'te saklanır: `p.getStates()` oyuncuya, `c.getServer().getStates()` sunucuya, `npc.getStates()` NPC'ye aittir. Değer sayı ya da dizgidir (`setNumber`, `getNumber`, `setString`, `getString`, `add`, `has`, `reset`); boolean yoktur, bayraklar 0 ve 1 yazılır. Yapılı veri `JSON.stringify` ile dizgiye çevrilir. Anahtarları script adıyla önekle.
-- Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
+- Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Süre tetikleyiciden çağrılınca n tick, zamanlanmış bir fonksiyonun içinden çağrılınca n + 1 ticktir: kendini yeniden zamanlayan döngüde her tick için 0, saniyede bir için 19 yaz (1 yazarsan döngü yarı hızda döner). Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
 - Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
 - Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
 - Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinin IAthenaUIBuilder, IAthenaUIElement ve IAthenaUIContext bölümlerinde, tarifleri rehberdedir (`ai/rehber-athena-arayuz.txt`). `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
 - Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
 - Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
 - Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
-- Java sınıfları `Java.type("java.util.HashMap")` ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır: dosya, ağ, süreç, iş parçacığı, yansıma ve Bukkit sınıfları engellidir; `java.util.*` ve temel türler serbesttir. API'de karşılığı olan işi Java ile yapma.
+- Java sınıfları `Java.type("java.util.HashMap")` ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır ve izin listesiyle çalışır: `java.util.*` ile temel türler açıktır, listede olmayan her sınıf (dosyaya yazma, ağ, süreç, yansıma, Bukkit, çoğu `net.minecraft` sınıfı) kapalıdır. `java.net.URL` yerine `c.httpGet` (yeni sürüm) kullan. Kodunda `java.net.URL`, `java.io.FileOutputStream`, `java.io.FileWriter` ya da süreç başlatma ifadesi geçen script, yorum satırında bile olsa, ne kaydedilir ne çalışır. API'de karşılığı olan işi Java ile yapma.
 
 En küçük çalışan script:
 
@@ -81,7 +81,7 @@ Konu konu "nasıl yapılır" tarifleri: 19 konu, 120 tarif. Her tarif tek bir i�
 
 ## Hazır örnekler
 
-- [Örnek scriptler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt): 126 hazır script (Güç ve efekt örnekleri; NPC, boss ve görev örnekleri; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun `.js` adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.
+- [Örnek scriptler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt): 173 hazır script (Güç ve efekt örnekleri; NPC, boss ve görev örnekleri; Arayüz ve mini oyunlar; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun `.js` adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.
 
 ## Çalışmalar
 
@@ -176,7 +176,7 @@ Tek bir sınıfın bütün yöntemleri, ayrıntılı açıklama ve örnekleriyle
 
 ## Güvenlik
 
-- [Çalışmayacak Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md): Nashorn sınıf süzgecinin engellediği ve izin verdiği sınıflar.
+- [Scripte açık ve kapalı olanlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md): sınıf süzgecinin izin listesi, kod taraması, engellenen komutlar ve dosya kuralları.
 
 ## Gerçek scriptler
 
@@ -185,5 +185,5 @@ Tek bir sınıfın bütün yöntemleri, ayrıntılı açıklama ve örnekleriyle
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 700 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 710 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

@@ -905,7 +905,7 @@ def ornek_kategorileri():
     """-> [(kısa ad, başlık, giriş, [(konu, [(ad, sayfa, açıklama, düzey)])])], wiki.md'deki sırayla"""
     if not os.path.isdir(tam_yol('ornekler')):
         return []
-    sira = re.findall(r'\]\(ornekler/([^/)]+)/index\.md\)', oku('wiki.md'))
+    sira = re.findall(r'^\| \[[^\]]+\]\(ornekler/([^/)]+)/index\.md\)', oku('wiki.md'), flags=re.M)
     adlar = sorted((ad for ad in os.listdir(tam_yol('ornekler')) if var_mi('ornekler/%s/index.md' % ad)),
                    key=lambda ad: (sira.index(ad) if ad in sira else len(sira), ad))
     liste = []
@@ -917,7 +917,7 @@ def ornek_kategorileri():
         konu = ''
         for s in g.split('\n'):
             if s.startswith('## '):
-                konu = s[3:].strip()
+                konu = re.sub(r' \(devam\)$', '', s[3:].strip())
             m = ORNEK_SATIRI.match(s.strip())
             if m:
                 if not konu_listesi or konu_listesi[-1][0] != konu:
@@ -1081,6 +1081,18 @@ def denetim(sayilar):
     kb = re.search(r'Yaklaşık (\d+) KB', oku('README.md'))
     if not kb or abs(int(kb.group(1)) - sayilar['tam_kb']) > sayilar['tam_kb'] * 0.05:
         uyari.append('README.md: llms-full.txt boyutu yaklaşık %d KB' % sayilar['tam_kb'])
+    satirli = set()
+    for m in re.finditer(r'^\| \[.*\]\(((?:yenilikler|nashorn)/\S+\.md)\) \| (\d+) \|$', oku('wiki.md'), flags=re.M):
+        satirli.add(m.group(1))
+        n = len(parca_dosyalari(m.group(1)))
+        if n != int(m.group(2)):
+            uyari.append('wiki.md: %s satırının parça sayısı %d değil' % (m.group(1), n))
+    for dizin in [d for d, _, _ in YENILIK_BOLUMLERI]:
+        for ad in sorted(os.listdir(tam_yol(dizin))):
+            sayfa = parca_koku('%s/%s' % (dizin, ad))
+            if ad.endswith('.md') and not ad.startswith('index') and sayfa not in satirli:
+                satirli.add(sayfa)
+                uyari.append('wiki.md: %s için satır yok' % sayfa)
     satirlar = dict((m.group(1), int(m.group(4))) for _, l in wiki_tablolari(API_SATIRI, 4) for m in l)
     for ad in api_siniflari():
         n = sum(len(l) for _, l in api_sinifi(ad)[2])

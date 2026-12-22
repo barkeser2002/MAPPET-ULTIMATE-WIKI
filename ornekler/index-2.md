@@ -4,6 +4,13 @@
 
 Parça 2/2 · [önceki](index.md)
 
+## Başlangıç: Arayüz ve mini oyunlar
+
+- **Menü ve form:** [Onay penceresi](arayuz-minioyun/onay-penceresi.md) · [Sunucu menüsü](arayuz-minioyun/sunucu-menusu.md) · [Rehber kitabı](arayuz-minioyun/rehber-kitabi.md) · [Ses tahtası](arayuz-minioyun/ses-tahtasi.md)
+- **HUD ve aksiyon çubuğu:** [Bilgi çubuğu](arayuz-minioyun/bilgi-cubugu.md) · [Hedef bilgisi](arayuz-minioyun/hedef-bilgisi.md) · [Kronometre](arayuz-minioyun/kronometre.md)
+- **Athena UI ekranları:** [Athena profil kartı](arayuz-minioyun/athena-profil-karti.md)
+- **Menüde oynanan oyunlar:** [Taş kağıt makas](arayuz-minioyun/tas-kagit-makas.md) · [Sayı tahmin](arayuz-minioyun/sayi-tahmin.md)
+
 ## Başlangıç: Sunucu ve roleplay
 
 - **Para ve ticaret:** [Zenginler listesi](sunucu-rp/zenginler.md)

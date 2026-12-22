@@ -4,7 +4,7 @@
 
 Parça 1/2 · [sonraki](index-2.md)
 
-Kopyalayıp kendine göre değiştirebileceğin 126 hazır örnek script. Her örneğin sayfası ne yaptığını, nasıl kurulduğunu ve kodunu anlatır; düzeyi listesinde yazar.
+Kopyalayıp kendine göre değiştirebileceğin 173 hazır örnek script. Her örneğin sayfası ne yaptığını, nasıl kurulduğunu ve kodunu anlatır; düzeyi listesinde yazar.
 
 Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-ve-gerçek-scriptler).
 
@@ -14,6 +14,7 @@ Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-v
 |---|---|---|---|---|
 | [Güç ve efekt örnekleri](guc-efekt/index.md) | 11 | 17 | 8 | 36 |
 | [NPC, boss ve görev örnekleri](npc-gorev/index.md) | 7 | 21 | 5 | 33 |
+| [Arayüz ve mini oyunlar](arayuz-minioyun/index.md) | 10 | 23 | 14 | 47 |
 | [Sunucu ve roleplay](sunucu-rp/index.md) | 9 | 31 | 17 | 57 |
 
 ## Başlangıç: Güç ve efekt örnekleri

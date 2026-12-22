@@ -116,13 +116,14 @@ npc.setAIEnabled(true);          // yapay zekâyı aç ya da kapat
 npc.setWander(false);            // boşta dolaşmasın
 npc.setLookAtPlayer(false);      // oyunculara dönüp bakmasın
 npc.setLookAround(false);        // etrafa bakınmasın
-npc.canPickUpLoot(false);        // yerden eşya toplamasın
 npc.setNpcSpeed(1.2);            // yürüme hızı
 npc.setDamage(8);                // vuruş hasarı
 npc.setPathDistance(32);         // hedefi ne kadar uzaktan izlesin
 npc.setKillable(true);           // öldürülebilir
 npc.setInvincible(false);        // hasar alır
 ```
+
+Hemen işlemeyenler var: `setWander`, `setLookAtPlayer`, `setLookAround`, `setCanSwim`, `setNpcSpeed`, `setPathDistance`, `setDamageDelay`, `setXpValue` ve `canGetBurned(...)` değeri kaydeder, ama yüklü NPC eski davranışıyla sürer; NPC yeniden yüklenince (chunk ya da sunucu) geçerli olur. Anında değişmesi için şablonda ayrı bir durum hazırla ve `setNpcState` ile geç. `canPickUpLoot(...)` ise hiçbir şeyi değiştirmez; eşya toplama şablondan ayarlanır.
 
 Saldırı ve takip:
 
@@ -132,6 +133,8 @@ npc.setTarget(null);             // saldırıyı bırak
 npc.follow("OyuncuAdi");         // bu oyuncuyu takip et ("@r" rastgele oyuncu)
 npc.follow("");                  // takibi bırak
 ```
+
+`follow` yalnız şablonunda takip zaten ayarlı NPC'de hemen işler: hedefi değiştirir. Takip etmeyen NPC takibe yeniden yüklenince başlar; hemen başlatmanın yolu [follow](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt) sayfasında.
 
 Devriye: NPC verilen noktalar arasında yürür.
 
@@ -286,6 +289,7 @@ Bayrak [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-
 
 Dikkat edilecekler:
 
+- `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. NPC davranışı (bu dosyada).
 - Kaynak script komut olmayan mesajları da iptal ediyor; yukarıdaki sürüm önce komutu tanır, sonra iptal eder, bkz. [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
 - Komutu yalnızca korunan oyuncu verebilmeli. Başa bir ad ya da yetki kontrolü ekle, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 - Bayrak sunucu genelidir: bir oyuncunun "bırak" demesi herkesin korumasını durdurur. Kişiye özel olması için anahtara oyuncunun adını ekle (`"koruma_aktif." + ad`).
