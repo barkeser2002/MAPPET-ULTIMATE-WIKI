@@ -20,6 +20,10 @@ on:
       dersler:
         description: 'Ders adları (boşlukla ayır). Boşsa hazir.json içinde değişmiş olanlar.'
         default: ''
+      prova:
+        description: 'Prova: yayındaki 1. dersin sesiyle kaydeder ve dener, hiçbir şey yayınlamaz.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,7 +61,9 @@ jobs:
         id: kilit
         env:
           SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+          PROVA: ${{ inputs.prova }}
         run: |
+          if [ "$PROVA" = true ]; then echo 'tamam=evet' >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$SES_ANAHTARI" ]; then
             echo '::warning title=Ses şifresi yok::Settings > Secrets and variables > Actions altına SES_ANAHTARI eklenince dersler seslendirilir.'
             exit 0
@@ -86,7 +92,7 @@ jobs:
     name: ${{ matrix.ders }}
     needs: plan
     if: needs.plan.outputs.dersler != '' && needs.plan.outputs.dersler != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04      # cila eklentileri (LSP 1.2.16) bu sürümün depolarından gelir
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -94,9 +100,9 @@ jobs:
         ders: ${{ fromJSON(needs.plan.outputs.dersler) }}
     env:
       DERS: ${{ matrix.ders }}
-      HF_HOME: ${{ github.workspace }}/../hf
+      HF_HOME: /home/runner/anlatim/hf
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
-      ANLATIM_SES: ${{ github.workspace }}/../ses
+      ANLATIM_SES: /home/runner/anlatim/ses
       PYTHON: python
     steps:
       - uses: actions/checkout@v7
@@ -112,6 +118,7 @@ jobs:
         run: |
           npm ci
           pip install --quiet -r ses/kilitli-paketler.txt -r ../site/requirements.txt
+          grep -rqs noble-backports /etc/apt/sources.list /etc/apt/sources.list.d || echo 'deb http://archive.ubuntu.com/ubuntu noble-backports main universe' | sudo tee /etc/apt/sources.list.d/backports.list
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
           sudo apt-get install -y -qq -t noble-backports lsp-plugins-vst3 > /dev/null
@@ -119,21 +126,22 @@ jobs:
       - name: Ses modeli
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}/../hf
+          path: /home/runner/anlatim/hf
           key: hf-voxcpm2-7936080b-turbo-0a363e9
       # Üretilen cümleler: metni değişmeyen cümle yeniden üretilmez, yarım kalan iş kaldığı yerden sürer
       - name: Hazır cümleler
         uses: actions/cache/restore@v6
         with:
-          path: ${{ github.workspace }}/../ses
-          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ses-${{ matrix.ders }}-
+          path: /home/runner/anlatim/ses
+          key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-
 
       - name: Seslendir
         env:
-          SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+          SES_ANAHTARI: ${{ !inputs.prova && secrets.SES_ANAHTARI || '' }}
+          PROVA: ${{ inputs.prova }}
         run: |
-          python ses/kilit.py ac "$RUNNER_TEMP/ornek"
+          if [ "$PROVA" = true ]; then python ses/prova.py "$RUNNER_TEMP/ornek"; else python ses/kilit.py ac "$RUNNER_TEMP/ornek"; fi
           node yap.mjs --metin --yalniz-ders "$DERS"
           env -u SES_ANAHTARI ANLATIM_REF="$RUNNER_TEMP/ornek" python ses/seslendir.py "$DERS" | tee "$RUNNER_TEMP/gunluk.txt"
           { echo "## $DERS"; echo '```'; grep '^DÜŞÜK PUAN' "$RUNNER_TEMP/gunluk.txt" || echo 'Bütün cümleler anlaşılır çıktı.'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -144,8 +152,8 @@ jobs:
         if: always()
         uses: actions/cache/save@v6
         with:
-          path: ${{ github.workspace }}/../ses
-          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /home/runner/anlatim/ses
+          key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Cilala ve paketle
         run: node yap.mjs "$DERS"
@@ -168,16 +176,17 @@ jobs:
           cp -r "../../bootcamp/anlatim/$DERS" "../../bootcamp/anlatim/$DERS.json" "$RUNNER_TEMP/paket/"
       - uses: actions/upload-artifact@v7
         with:
-          name: ders-${{ matrix.ders }}
+          name: ${{ inputs.prova && 'prova' || 'ders' }}-${{ matrix.ders }}
           path: ${{ runner.temp }}/paket
           retention-days: 14
 
+  # Seslendirmeyle birlikte çalışır: biten ders, sırası geldiyse beklemeden siteye çıkar.
   yayinla:
     name: Hazır dersleri yayınla
-    needs: seslendir
-    if: ${{ !cancelled() && needs.seslendir.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    needs: plan
+    if: ${{ needs.plan.outputs.dersler != '' && needs.plan.outputs.dersler != '[]' && !inputs.prova && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 358
     permissions:
       contents: write
       actions: write
@@ -188,23 +197,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: ders-*
-          path: ${{ runner.temp }}/paketler
-      - name: Sırayla yerleştir, gönder, siteyi yenile
+      - name: Biteni sırayla yerleştir, siteyi yenile
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/paketler"
-          konan=$(node ses/plan.mjs --topla "$RUNNER_TEMP/paketler")
-          git add ../../bootcamp/anlatim
-          if git diff --cached --quiet; then echo 'Yayınlanacak yeni ders yok.' | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Bootcamp: sesli dersler hazır ($konan)"
-          for i in 1 2 3 4; do
-            git push -q origin HEAD:main && break
-            git pull -q --rebase origin main
-          done
-          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
-          gh workflow run site.yml --ref main
-          echo "Yayına giren: $konan" >> "$GITHUB_STEP_SUMMARY"
+          DERSLER: ${{ needs.plan.outputs.dersler }}
+        run: ses/yayinla.sh "$DERSLER"

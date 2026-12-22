@@ -3,7 +3,7 @@ Kullanım: seslendir.py <slug> [sahne adları...] [--yeniden]   önce: node yap.
 Ses örneği depoda durmaz: ANLATIM_REF klasöründe r32.wav, p32.wav ve ref.json {"ben": ["r32.wav", "p32.wav", "p32.wav içinde okunan metin"]}.
 Üretilen parçalar ANLATIM_SES klasörüne yazılır (yoksa tools/anlatim/.ses)."""
 import sys,json,time,re,difflib,subprocess,os,hashlib,numpy as np,soundfile as sf
-A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SES=48000; DENEME=3
+A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SES=48000; DENEME=3; TABAN=.85 # bunun altındaki cümle anlaşılmıyordur: ders yayınlanmaz, yeniden çalıştırınca yeniden üretilir
 kc=lambda s:s.replace('I','ı').replace('İ','i').lower()
 ES={'fankşın':'function','meyn':'main','ritörn':'return','steyt':'state','els':'else','taytıl':'title','ekşın':'action','muppet':'mappet','skrip':'scrip','1':'bir','2':'iki','3':'üç','4':'dört','5':'beş','6':'altı','7':'yedi','8':'sekiz','9':'dokuz','10':'on','20':'yirmi','100':'yüz'}
 def sade(s):
@@ -70,9 +70,9 @@ if __name__=='__main__':
     if yalniz and s['ad'] not in yalniz: continue
     for pi,C in enumerate(parcala(s['cumleler'])):
       metin=metni(C); oz=anahtar(C,ses); yol=f"{SESLER}/{ses}/{oz}"
-      if os.path.exists(yol+'.json') and not yeni: continue
+      if os.path.exists(yol+'.json') and not yeni and json.load(open(yol+'.json'))['puan']>=TABAN: continue
       if M is None: M=yukle(4)
-      iyi=None; ek=int(time.time())%1000 if yeni else 0
+      iyi=None; ek=int(time.time())%1000 if yeni or os.path.exists(yol+'.json') else 0
       for d in range(DENEME):
         tohum=int(oz,16)%10000+d+ek; torch.manual_seed(tohum); np.random.seed(tohum); t=time.time()
         x=M.generate(text=metin,prompt_wav_path=ONC,prompt_text=RT,reference_wav_path=REF,cfg_value=2.0,inference_timesteps=10,max_len=int(len(metin)*1.15)+25)
@@ -86,4 +86,5 @@ if __name__=='__main__':
       sf.write(yol+'.wav',x,SES)
       json.dump({'metin':metin,'puan':p,'sure':len(x)/SES,'cumleler':hizala(C,k,len(x)/SES)},open(yol+'.json','w'),ensure_ascii=False,indent=1)
   for d in sorted(DUSUK): print('DÜŞÜK PUAN',*d,sep=' | ',flush=True)
+  if DUSUK and min(DUSUK)[0]<TABAN: sys.exit(f'{slug}: anlaşılmayan cümle var, metnini ya da okunuşunu düzelt.')
   print('BİTTİ',slug,flush=True)

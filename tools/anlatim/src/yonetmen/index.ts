@@ -3,7 +3,7 @@
 import {coz} from '../zamanlama';
 import bicim from './bicim.css';
 import {Ayar, Cubuk, Emir} from './cubuk';
-import {Hedef, Katman, panelEditoru} from './katman';
+import {Hedef, Katman, panelEditoru, kacinci} from './katman';
 import {Bilet, Kesildi, Saat, yumusak} from './saat';
 import {Ses} from './ses';
 import {tani, durumBul} from './tani';
@@ -292,11 +292,12 @@ class Yonetmen {
       // Mappet paneli: fare parçaya gider, basar / yazar / seçer
       case 'panelac': y.panel?.ac(a[0]); ses.efekt('tik'); return saat.sur(0.3, b);
       case 'panelkapat': return (async () => { await k.git('panel:kapat', on || 0.4, b); k.bas(); ses.efekt('tik'); y.panel?.kapat(); await saat.sur(0.3, b); })();
-      case 'panelbas': return (async () => { await k.git(`panel:${a[0]}`, on || 0.45, b); k.bas(); ses.efekt('tik'); if (!y.panel?.bas(a[0])) console.warn('Panelde yok:', a[0], p.ad); await saat.sur(0.3, b); })();
+      case 'panelbas': return (async () => { await k.git(`panel:${a[0]}`, on || 0.45, b); k.bas(); ses.efekt('tik'); if (/#\d+$/.test(a[0])) kacinci(y.kok, a[0])?.click(); else if (!y.panel?.bas(a[0])) console.warn('Panelde yok:', a[0], p.ad); await saat.sur(0.3, b); })();
       case 'panelyaz': return (async () => {
         await k.git(`panel:${a[0]}`, on || 0.4, b); k.bas(); ses.efekt('tik', 0.6); if (!k.yer(`panel:${a[0]}`)) console.warn('Panelde yok:', a[0], p.ad);
         if (a[2]) { y.panel?.yaz(a[0], '', a[2] as number); await saat.sur(0.15, b); }
-        for (const h of String(a[1])) { y.panel?.yaz(a[0], h); ses.tus(); await saat.sur(0.055 + ((h.charCodeAt(0) * 7) % 10) / 300, b); }
+        const sayi = y.kok.querySelector<HTMLInputElement>(`[data-p="${a[0]}"]`)?.type === 'number'; if (sayi) { y.panel?.yaz(a[0], String(a[1])); ses.tus(); } // sayı kutusu yarım yazılmış "-" kabul etmez
+        else for (const h of String(a[1])) { y.panel?.yaz(a[0], h); ses.tus(); await saat.sur(0.055 + ((h.charCodeAt(0) * 7) % 10) / 300, b); }
         await saat.sur(0.15, b);
       })();
       case 'panelsec': return (async () => { await k.git(`panel:${a[0]}`, on || 0.4, b); k.bas(); ses.efekt('tik'); await saat.sur(0.25, b); if (!y.panel?.sec(a[0], a[1])) console.warn('Panelde yok:', a[0], p.ad); await saat.sur(0.3, b); })();
@@ -443,7 +444,7 @@ class Yonetmen {
         } else {
           const t = tani(r, bilgi); if (t.yazim) { hatali++; this.hataYasandi = true; }
           this.ses.efekt('yanlis', 0.7);
-          const oz = durumBul(r, g.durum); let ad = oz?.ad ?? (g.tani && t.kod in g.tani ? g.tani[t.kod] : t.kod); if (ad === null || !this.bul(ad ?? '')) ad = r.hata ? 'hata' : 'eksik';
+          const oz = durumBul(r, g.durum); let ad = oz?.ad ?? (g.tani && t.kod in g.tani ? g.tani[t.kod] : t.kod); if (ad === null) ad = r.hata ? 'hata' : 'eksik'; else if (!this.bul(ad ?? '')) ad = r.hata ? 'hata' : (g.tani?.eksik ?? 'eksik');
           if (oz) { t.yer = oz.yer ?? t.yer; if (oz.yazi) t.yazi = oz.yazi; }
           const kac = (sayac[ad] = (sayac[ad] ?? 0) + 1); let yer = t.yer;
           if (!yer && (t.kod === 'degismedi' || t.kod === 'hicsohbet')) { const k = (bilgi.baslangic ?? '').split('\n').findIndex((x) => /\.send\(/.test(x)); if (k >= 0) yer = `${k + 1}:${bilgi.baslangic!.split('\n')[k].trim()}`; }

@@ -1,11 +1,11 @@
 // Ders dosyasındaki "dene" listesini gerçek sayfada dener: her yanlış kod beklenen cevabı alıyor mu? DERS=<slug> node dene/cevap.cjs [mas|tel]
 const {resolve} = require('path'), {pathToFileURL} = require('url'); const SLUG = process.env.DERS ?? 'panel-ve-ilk-calistirma';
 const {chromium, devices} = require('playwright'); const [,, kip = 'mas'] = process.argv;
-// Panel işleri: ['bas', yol] ['yaz', yol, metin] ['sec', yol, değer] ['kod', [satırlar]] ['sohbet', metin] ['ipucu']
+// Panel işleri: ['bas', yol] ['yaz', yol, metin] ['sec', yol, değer] ['kod', [satırlar]] ['sohbet', metin] ['ipucu'], kod adımında ['calistir']; aynı adlı düğmenin ikincisi 'tetik/blok#2'
 const panelIsi = async (p, is, a) => {
-  const e = a[0] && is !== 'kod' ? p.locator(`${is === 'sec' ? 'select' : ''}[data-p="${a[0]}"]`).filter({visible: true}).first() : null;
+  const [, yol, n] = /^(.*?)(?:#(\d+))?$/.exec(String(a[0] ?? '')) ?? [], e = yol && is !== 'kod' && is !== 'sohbet' ? p.locator(`${is === 'sec' ? 'select' : ''}[data-p="${yol}"]`).filter({visible: true}).nth((n ?? 1) - 1) : null;
   if (is === 'bas') await e.click(); else if (is === 'yaz') await e.fill(a[1]); else if (is === 'sec') await e.selectOption(a[1]);
-  else if (is === 'kod') await p.locator('.ed textarea').filter({visible: true}).last().fill(a[0].join('\n'));
+  else if (is === 'calistir') await p.click('.tz-calis'); else if (is === 'kod') await p.locator('.ed textarea').filter({visible: true}).last().fill(a[0].join('\n'));
   else if (is === 'sohbet') { await p.fill('.tz-sohbet input', a[0]); await p.keyboard.press('Enter'); }
   else if (is === 'ipucu') await p.click('.yn-cubuk [data-e="ipucu"]'); else throw new Error('bilinmeyen panel işi ' + is);
   await p.waitForTimeout(150);
@@ -21,7 +21,7 @@ const panelIsi = async (p, is, a) => {
       await p.evaluate(() => { document.querySelector('.boot-ders').dataset.tepki = ''; });
       if (Array.isArray(kod) && Array.isArray(kod[0])) for (const [is, ...a] of kod) await panelIsi(p, is, a);
       else if (typeof kod === 'number') await p.locator('.adim:not([hidden]) .soru button').nth(kod).click(); else { await p.fill('.ed textarea', kod.join('\n')); await p.click('.tz-calis'); }
-      const t = await p.waitForFunction(() => document.querySelector('.boot-ders').dataset.tepki, null, {timeout: 6000}).then((x) => x.jsonValue(), () => '(cevap yok)'); say++;
+      const t = await p.waitForFunction(() => document.querySelector('.boot-ders').dataset.tepki, null, {timeout: 9500}).then((x) => x.jsonValue(), () => '(cevap yok)'); say++;
       // Aynı cevap ikinci kez gelirse ipucuna döner; beklenen bir kez denenir
       if (t !== bekle) { kotu++; console.log(`  adım ${n}: beklenen ${bekle}, gelen ${t}\n${typeof kod === 'number' ? 'şık ' + kod : Array.isArray(kod[0]) ? JSON.stringify(kod).slice(0, 200) : kod.slice(4, -1).join('\n')}`); }
     }

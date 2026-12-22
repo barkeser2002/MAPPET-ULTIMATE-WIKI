@@ -72,7 +72,7 @@ for (const slug of secilen.length ? secilen : hepsi) {
     if (g.goster && a && turu(a) === 'kod') { const p = d.tepki[g.goster]; const son = parca(`${ad} göster`, p, p?.kod?.join('\n')); const o = (x) => (x ?? '').replace(/\s+/g, ''); if (o(son) !== o(a.blok('cozum'))) de(ad, `gösterinin sonucu çözümle aynı değil:\n${son}`); }
   }
   for (const k of Object.keys(d.tepki)) { const kul = JSON.stringify([d.gorevler, d.akis.map((s) => s.dokun)]); if (!kul.includes(`"${k}"`)) de(k, 'hiç kullanılmıyor'); }
-  const u = [...new Set(l)]; toplam += u.length; const harf = [...d.akis, ...Object.values(d.tepki)].flatMap((p) => p.c ?? []).reduce((t, c) => t + m0(c).length, 0);
-  console.log(`${slug}: ${d.akis.length} sahne, ${Object.keys(d.tepki).length} cevap, yaklaşık ${(harf / 14.5 / 60).toFixed(1)} dk konuşma, ${u.length ? u.length + ' sorun' : 'sorun yok'}`); u.forEach((x) => console.log('  - ' + x));
+  const u = [...new Set(l)]; toplam += u.length; const say = (l) => l.flatMap((p) => p.c ?? []).reduce((t, c) => t + m0(c).length, 0), harf = say(d.akis), tumHarf = harf + say(Object.values(d.tepki));
+  console.log(`${slug}: ${d.akis.length} sahne, ${Object.keys(d.tepki).length} cevap, yaklaşık ${(harf / 14.5 / 60).toFixed(1)} dk konuşma (cevaplarla ${(tumHarf / 14.5 / 60).toFixed(1)}), ${u.length ? u.length + ' sorun' : 'sorun yok'}`); u.forEach((x) => console.log('  - ' + x));
 }
 process.exitCode = toplam ? 1 : 0;

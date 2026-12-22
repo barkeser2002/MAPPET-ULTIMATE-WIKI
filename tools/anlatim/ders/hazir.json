@@ -1,1 +1,21 @@
-["ortak", "panel-ve-ilk-calistirma", "satir-satir-oku"]
+[
+  "ortak",
+  "panel-ve-ilk-calistirma",
+  "satir-satir-oku",
+  "hatayi-oku",
+  "degiskenler",
+  "nokta-ve-api",
+  "karar-verme",
+  "sartlari-birlestir",
+  "kendi-fonksiyonun",
+  "tekrar-ve-diziler",
+  "kurulum",
+  "panel-turu",
+  "komutla-calistir",
+  "hatirlama",
+  "esyaya-ve-olaya-baglama",
+  "tetikleyici-blogu",
+  "bekletme",
+  "sans-kutusu",
+  "kutuyu-oyuna-koy"
+]
