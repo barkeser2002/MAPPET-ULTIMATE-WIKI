@@ -31,7 +31,7 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 ## Temel kurallar
 
 - Ortam: Mappet, Minecraft 1.12.2 (Forge) modudur. Scriptler JavaScript ile yazılır ve sunucuda, Java 8'in Nashorn motorunda çalışır.
-- Dil ES5'tir: `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; her şey `var` ve `function` ile yazılır. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
+- Dil ES5'tir: ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; `let` ve `const` yalnız yeni Mappet sürümünde çalışır, eskisinde söz dizimi hatasıdır. Bu yüzden her şeyi `var` ve `function` ile yaz. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
 - Giriş noktası: Mappet seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır. `c` olay nesnesidir (IScriptEvent): `c.getSubject()` tetikleyen varlık, `c.getObject()` karşı taraf, `c.getWorld()` dünya, `c.getServer()` sunucu, `c.getValue("anahtar")` tetikleyicinin gönderdiği değer.
 - Subject her zaman oyuncu değildir (komut bloğu, NPC, zamanlanmış çağrı). Her fonksiyonun başında denetle: `if (!p || !p.isPlayer()) return;`
 - `mappet` her scriptte hazır duran global nesnedir (IScriptFactory): `mappet.createUI`, `mappet.createMorph`, `mappet.createItem`, `mappet.createCompound`, `mappet.getLogger()`, `mappet.set` ve `mappet.get`.

@@ -19,7 +19,7 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 ## Temel kurallar
 
 - Ortam: Mappet, Minecraft 1.12.2 (Forge) modudur. Scriptler JavaScript ile yazılır ve sunucuda, Java 8'in Nashorn motorunda çalışır.
-- Dil ES5'tir: `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; her şey `var` ve `function` ile yazılır. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
+- Dil ES5'tir: ok fonksiyonu (`=>`), şablon dizgisi ve `class` yoktur; `let` ve `const` yalnız yeni Mappet sürümünde çalışır, eskisinde söz dizimi hatasıdır. Bu yüzden her şeyi `var` ve `function` ile yaz. `JSON`, `Date.now()` ve dizi yardımcıları (`map`, `filter`, `forEach`, `indexOf`) vardır.
 - Giriş noktası: Mappet seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır. `c` olay nesnesidir (IScriptEvent): `c.getSubject()` tetikleyen varlık, `c.getObject()` karşı taraf, `c.getWorld()` dünya, `c.getServer()` sunucu, `c.getValue("anahtar")` tetikleyicinin gönderdiği değer.
 - Subject her zaman oyuncu değildir (komut bloğu, NPC, zamanlanmış çağrı). Her fonksiyonun başında denetle: `if (!p || !p.isPlayer()) return;`
 - `mappet` her scriptte hazır duran global nesnedir (IScriptFactory): `mappet.createUI`, `mappet.createMorph`, `mappet.createItem`, `mappet.createCompound`, `mappet.getLogger()`, `mappet.set` ve `mappet.get`.
@@ -11322,13 +11322,13 @@ Kopyalanacak küçük fonksiyonlar: hazır fonksiyonlar (kopya-kagidi/hazir-fonk
 
 Sayfa: kopya-kagidi/es5-karsiliklari.md
 
-Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+Mappet scriptleri Java 8'in Nashorn motorunda ES5 ile çalışır. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 
 #### Sözdizimi
 
 | Çalışmaz | Karşılığı |
 | --- | --- |
-| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
+| `let x = 1; const y = 2;` (eski sürüm) | `var x = 1; var y = 2;` |
 | `(a) => a * 2` | `function (a) { return a * 2; }` |
 | `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
 | `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |
@@ -11378,6 +11378,8 @@ Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnter
 #### Var olanlar
 
 Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
+
+`let` ve `const` Mappet'in yeni sürümünde çalışır, eskisinde sözdizimi hatasıdır. Bu wiki her sürümde açılsın diye `var` kullanır.
 
 `console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
 
@@ -12432,7 +12434,7 @@ Sunucu yavaşlarsa tick uzar: 20 tick gerçekte bir saniyeden uzun sürebilir.
 | `c.scheduleScript("script", "adim", 20)` | Başka scriptin fonksiyonu. |
 | `c.scheduleScript(20)` | Şu an çalışan fonksiyon, yeniden. |
 
-Zamanlanmış bir fonksiyonun içinden yazılan n, n + 1 tick bekler: döngüde her tick için `0`, saniyede bir için `19` yaz (nedeni (rehberler/zamanlama/dongu-kurma.md)).
+Zamanlanmış bir fonksiyonun **içinden** verilen süreye bir tick eklenir: `20` yazan döngü 21 tick'te bir döner. Tablosu: döngüde bir eksik yaz (kopya-kagidi/zamanlama.md).
 
 `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır; sonra yazılan değer zamanlanan çağrıya ulaşmaz ([hata avı H4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
 
@@ -12457,11 +12459,24 @@ function dongu(c)
 
     // ... her turda yapılacak iş
 
-    c.scheduleScript("dongu", 9);     // içeriden 9 = 10 tick'te bir
+    c.scheduleScript("dongu", 9);                              // içeriden 9 + 1 = 10 tick
 }
 ```
 
 Bekleyen `while` yazılmaz, sunucuyu dondurur ([hata avı H3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Aynı döngünün iki kez başlaması: [hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Döngüde bir eksik yaz
+
+`scheduleScript(n)` tetikleyiciden çağrılınca iş n tick sonra, zamanlanmış bir fonksiyonun içinden çağrılınca n + 1 tick sonra çalışır.
+
+| İstenen aralık | İçeriden yazılan |
+| --- | --- |
+| Her tick | `0` |
+| 2 tick | `1` |
+| Yarım saniye | `9` |
+| 1 saniye | `19` |
+
+Kaynak koddan okundu, oyunda ölçülmedi. Nedeni ve ölçme scripti: [döngü süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/dongu-suresi.md).
 
 #### Bekleme süresi
 
@@ -13214,7 +13229,7 @@ Hayır. Mappet yalnızca Java sürümünün 1.12.2'si için yazılmış bir Forg
 
 #### Java mı öğreneceğim, JavaScript mi?
 
-JavaScript. Adları benzer ama iki ayrı dildir. İnternette ararken dikkat: Mappet JavaScript'in eski yazımını kullanır (ES5). `let`, `const` ve `=>` gördüğün örnekler olduğu gibi çalışmaz; karşılıkları ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) sayfasındadır.
+JavaScript. Adları benzer ama iki ayrı dildir. İnternette ararken dikkat: Mappet JavaScript'in eski yazımını kullanır (ES5). `=>` ya da ters tırnak gördüğün örnekler olduğu gibi çalışmaz, `let` ve `const` yalnızca Mappet'in yeni sürümünde çalışır; karşılıkları ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) sayfasındadır.
 
 #### Panel açılmıyor
 
@@ -13283,7 +13298,7 @@ Aradığın işi bul, çağrıyı kopyala, ayrıntısı için bağlantıya git. 
 - **Açlığını nasıl doldururum?** `p.setHunger(20);` oyuncu ve varlık (kopya-kagidi/oyuncu-ve-varlik.md)
 - **Nasıl ışınlarım?** `p.setPosition(x, y, z);` ışınlanma (rehberler/hareket/isinlanma.md)
 - **Nasıl uçururum?** `p.setFlyingEnabled(true);` hız ve uçuş (rehberler/hareket/hiz-ve-ucus.md)
-- **Nasıl hızlandırırım?** `p.setWalkSpeed(0.2);` varsayılan 0.1'dir. hız ve uçuş (rehberler/hareket/hiz-ve-ucus.md)
+- **Nasıl hızlandırırım?** `p.setModifier("generic.movementSpeed", 0.05);` yarı kat hızlandırır, `0` geri alır. hız ve uçuş (rehberler/hareket/hiz-ve-ucus.md)
 - **Oyun modunu nasıl değiştiririm?** `p.setGameMode(1);` 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici.
 - **Baktığı yöne nasıl fırlatırım?** `var v = p.getLook(); p.setMotion(v.x * 2, v.y * 2, v.z * 2);` atılma (rehberler/hareket/atilma-ve-firlatma.md)
 - **Yerinde nasıl dondururum?** `p.lockPosition(x, y, z);` ve bitince `p.unlockPosition();` dondurma (rehberler/hareket/dondurma.md)
@@ -13408,7 +13423,7 @@ Asistan bağlantı açamıyorsa `llms-full.txt` dosyasını indirip sohbete yük
 
 Çalıştırmadan önce iki dakika ayır:
 
-1. `let`, `const`, `=>`, ters tırnak var mı? Varsa hiç yüklenmez (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md)).
+1. `=>` ya da ters tırnak var mı? Varsa hiç yüklenmez; `let` ile `const` da eski sürümde yüklenmez (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md)).
 2. Tanımadığın her çağrıyı [API özetinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt) ara. Yoksa uydurmadır.
 3. Her fonksiyonun başında oyuncu denetimi var mı (script iskeleti (rehberler/temeller/script-iskeleti.md))?
 4. Döngüsü nasıl duruyor? Bitiş koşulu yoksa çalıştırma.
@@ -13478,7 +13493,7 @@ Dosya hiç yüklenmez, hiçbir satır çalışmaz.
 
 | Mesajda geçen | Anlamı | İlk bakılacak |
 | --- | --- | --- |
-| `Expected ... but found ...` | Sözdizimi hatası; dosya hiç yüklenmedi. | O satırda `let`, `const`, `=>`, ters tırnak, eksik parantez ya da virgül. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) |
+| `Expected ... but found ...` | Sözdizimi hatası; dosya hiç yüklenmedi. | O satırda `=>`, ters tırnak, eksik parantez ya da virgül; eski sürümde `let`, `const`. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) |
 | `Expected } but found eof` | Dosya bitti (`eof`), açılan `{` kapanmadı. | Hata son satırı gösterir ama eksik yukarıdadır. Son eklediğin fonksiyondan başla. |
 | `Expected ident but found ...` | Ad olarak ayrılmış bir kelime kullanıldı. | `class`, `new`, `default`, `delete`, `in` değişken ya da fonksiyon adı olamaz. |
 | `Missing close quote` | Açılan tırnak o satırda kapanmadı. | Yazının içindeki kesme işareti ya da tırnak: `"Ali'nin"` olur, `'Ali'nin'` olmaz. |
@@ -13539,6 +13554,7 @@ function main(c)
 | --- | --- | --- |
 | `NullPointerException` | Bir API çağrısına boş değer verildi. | Yanlış adla çağrılan yaratık ya da alınan iksir türü (ikisi de `null` döner), bulunamayan oyuncu. |
 | `ClassNotFoundException` ya da sınıf süzgeci uyarısı | `Java.type` ile istenen sınıf yok ya da engelli. | İzinli ve engelli sınıflar |
+| `zararli imza` ya da `[Mappet-Guard]` | Güvenlik taraması scripti reddetti; kaydetmez de. | `java.net.URL`, `java.io.FileWriter`, `java.io.FileOutputStream` gibi ifadeleri yorumdan bile sil; internet için `c.httpGet`. Kod taraması |
 | `do not match any of its method signatures` | Yönteme yanlış sayıda ya da türde argüman verildi. | Argüman sayısı ve sırası; sayı yerine dizgi; `Number(...)` ve `Math.round(...)` ile çevir. |
 | `ClassCastException` | Değer beklenen türde değil. | Oyuncu bekleyen yere başka varlık, eşya ya da blok bekleyen yere yazı. |
 | `IllegalArgumentException` | Değer aralık dışında. | Örneğin `setDimension` yalnızca -1, 0 ve 1 kabul eder. |
@@ -13600,7 +13616,7 @@ Bu grupta hiçbir satır çalışmaz. Mesaj `Expected`, `Missing` ya da `Invalid
 
 | Yazılan | Mesajda geçen | Doğrusu |
 | --- | --- | --- |
-| `let puan = 5;` | `Expected ; but found puan` | `var puan = 5;` |
+| `let puan = 5;` (Mappet'in eski sürümünde) | `Expected ; but found puan` | `var puan = 5;` |
 | `function (e) => { ... }` ya da `e => ...` | `Expected ... but found ...` | `function (e) { ... }` |
 | `` `Selam ${ad}` `` (ters tırnak) | `Expected ... but found ...` | `"Selam " + ad` |
 | `p.send("Can: " can);` | `Expected , but found can` | `p.send("Can: " + can);` |
@@ -13892,7 +13908,9 @@ Süreyi tick sayarak ya da üst seviye değişkende tutuyorsan sunucu kapanınca
 
 #### Saniyede bir çalışsın istiyorum ama gecikiyor
 
-Tick süresi sabit değildir: sunucu yüklüyken 20 tick bir saniyeden uzun sürer. Gerçek süre önemliyse (geri sayım, yarış süresi) geçen zamanı tick sayarak değil `Date.now()` farkıyla hesapla; döngü yalnızca ekranı yenilesin ([çalışma İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)).
+Kendini yineleyen döngüde `20` yerine `19` yaz. Zamanlanmış bir fonksiyonun içinden verilen süreye bir tick eklenir; `20` yazan döngü 21 tick'te bir döner (döngüde bir eksik yaz (kopya-kagidi/zamanlama.md)).
+
+Tick süresi de sabit değildir: sunucu yüklüyken 20 tick bir saniyeden uzun sürer. Gerçek süre önemliyse (geri sayım, yarış süresi) geçen zamanı tick sayarak değil `Date.now()` farkıyla hesapla; döngü yalnızca ekranı yenilesin ([çalışma İ3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)).
 
 #### Çok sayıda döngü sunucuyu yoruyor
 
@@ -14228,7 +14246,7 @@ Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M 
 #### E - F
 
 - **Erken çıkış (early return)**: koşul tutmuyorsa fonksiyonun başında `return` ile bitirmek: `if (!p) return;`. İç içe `if` yazmaktan kurtarır. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
-- **ES5**: Nashorn'un konuştuğu JavaScript sürümü. `let`, `const`, ok fonksiyonu ve şablon dizgisi yoktur. Bkz. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md).
+- **ES5**: Nashorn'un konuştuğu JavaScript sürümü. Ok fonksiyonu ve şablon dizgisi yoktur; `let` ile `const` yalnızca Mappet'in yeni sürümünde çalışır. Bkz. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md).
 - **Eşitlik (`===`)**: iki değerin hem türünü hem kendisini karşılaştırır; farklı mı sorusu `!==` ile sorulur. İki varlık için kullanılmaz, onlarda `a.isSame(b)` vardır. Bkz. [hata avı H24](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **Fonksiyon (function)**: adı olan ve çağrılınca çalışan kod parçası. Mappet bir scripti çalıştırınca `main` adlı fonksiyonu çağırır. Bkz. [kendi fonksiyonun](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 
