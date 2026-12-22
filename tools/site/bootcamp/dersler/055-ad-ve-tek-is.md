@@ -17,7 +17,7 @@ Kod bir kez yazılır, yüz kez okunur. Okunur kodun iki kuralı vardır:
 Bu dersteki script çalışıyor. Çalışmasını bozmadan düzelteceğiz. Buna **yeniden düzenleme** denir.
 
 ## Soruya ad ver
-ortam: {"seviye": 7, "defter": {"altin": 80}, "defterGoster": true, "kontrol": ["seviye"]}
+ortam: {"taze": "kod", "seviye": 7, "defter": {"altin": 80}, "defterGoster": true, "kontrol": ["seviye"]}
 bravo: main artık bir cümle gibi okunuyor: alabilirse ver.
 
 Şu satırı oku: `if (s.getNumber("altin") >= 50 && p.getXpLevel() >= 5 && !s.has("vip"))`. Ne sorduğunu anlamak için üç parçayı da çözmen gerekiyor. Oysa bu tek bir sorudur: **bu oyuncu VIP alabilir mi?**
@@ -88,7 +88,7 @@ dene("alabilirMi doğru cevap veriyor", function (d) {
   d.olsun(d.fonk("alabilirMi", d.oyuncu) === true, "80 altını olan 7. seviye oyuncuya alabilirMi true vermeli.");
   d.oyuncu.getStates().setNumber("altin", 10); d.olsun(d.fonk("alabilirMi", d.oyuncu) === false, "10 altını olan oyuncuya alabilirMi false vermeli.");
 }, { seviye: 7, defter: { altin: 80 } });
-dene("main ona soruyor", function (d, kod) { d.olsun(kod.cagri("alabilirMi") >= 1, "main içinde alabilirMi(p) çağrılmıyor."); d.olsun((kod.temiz.match(/getXpLevel/g) || []).length === 1, "Seviye denetimi iki yerde duruyor; yalnız alabilirMi içinde kalmalı."); });
+dene("main ona soruyor", function (d, kod) { d.olsun(kod.cagri("alabilirMi") >= 1, "main içinde alabilirMi(p) çağrılmıyor."); var n = (kod.temiz.match(/getXpLevel/g) || []).length; d.olsun(n, "Seviye şartı kodda kalmamış. p.getXpLevel() >= EN_AZ_SEVIYE satırı alabilirMi içinde dursun."); d.olsun(n === 1, "Seviye denetimi iki yerde duruyor; yalnız alabilirMi içinde kalmalı."); });
 dene("Davranış aynı kaldı", function (d) { d.calistir(); d.olsun(d.gordu("artik vip") && d.oyuncu.getStates().getNumber("altin") === 30, "80 altınla satın alınca 30 altın kalmalı ve VIP mesajı gelmeli."); d.calistir(); d.olsun(d.gordu("alamazsin"), "İkinci kez alınabildi."); }, { seviye: 7, defter: { altin: 80 } });
 dene("Sınırdaki oyuncu ve VIP", function (d) {
   d.olsun(d.fonk("alabilirMi", d.oyuncu) === true, "Tam 50 altını olan tam 5. seviye oyuncu alabilmeli. Şart: >= FIYAT ve >= EN_AZ_SEVIYE");
@@ -97,7 +97,7 @@ dene("Sınırdaki oyuncu ve VIP", function (d) {
 ```
 
 ## Nedenini söyle
-ortam: {"seviye": 2, "defter": {"altin": 80}, "defterGoster": true, "kontrol": ["seviye"]}
+ortam: {"taze": "kod", "seviye": 2, "defter": {"altin": 80}, "defterGoster": true, "kontrol": ["seviye"]}
 bravo: Oyuncu artık ne yapması gerektiğini biliyor. main ise hâlâ dört satır.
 
 "VIP alamazsın" oyuncuya bir şey öğretmez. Üç ayrı neden var ve oyuncu hangisi olduğunu bilmeli. Bunu iç içe `if`lerle yazmak kodu merdivene çevirir.
@@ -182,6 +182,7 @@ dene("Altın engeli", function (d) { d.calistir(); d.olsun(d.gordu("50 altin ger
 dene("Zaten VIP", function (d) { d.calistir(); d.olsun(d.gordu("zaten vip"), "VIP oyuncuya \"" + d.sonMesaj() + "\" yazdı."); }, { seviye: 1, defter: { altin: 0, vip: 1 } });
 dene("Engel yoksa alıyor", function (d) { d.calistir(); d.olsun(d.gordu("artik vip"), "Engeli olmayan oyuncu VIP olamadı: \"" + d.sonMesaj() + "\""); }, { seviye: 9, defter: { altin: 80 } });
 dene("Tam sınırdaki oyuncu alabiliyor", function (d) { d.calistir(); d.olsun(d.gordu("artik vip"), "Tam 50 altını olan tam 5. seviye oyuncuya \"" + d.sonMesaj() + "\" yazdı. Yetmiyorsa demek < demektir, <= değil."); }, { seviye: 5, defter: { altin: 50 } });
+dene("Engeli olan VIP olmuyor", function (d) { d.calistir(); d.olsun(d.durum("vip", false) === null && d.puan("altin") === 80, "Sebebi yazdı ama oyuncu yine VIP oldu. engel(p) yazıyı göndermesin, return ile geri versin; gönderen main."); }, { seviye: 2, defter: { altin: 80 } });
 ```
 
 ## Aynı şeyi üç kez yazma

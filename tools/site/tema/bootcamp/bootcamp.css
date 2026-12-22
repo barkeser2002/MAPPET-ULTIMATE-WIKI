@@ -712,6 +712,8 @@
   /* Panel açıkken yer formundur: oyunun düğmeleri tek satırda yana kayar */
   .canli .mp-acik .tz-kontrol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .canli .mp-acik .tz-npc { display: contents; }
   .canli .mp-acik .tz-kontrol > i { display: none; } .canli .mp-acik .tz-kontrol button { flex: none; } .canli .mp-acik .tz-sohbet { flex: 0 0 250px; }
+  .canli .mp-govde > .mp-ic > :is(.mp-liste, .mp-ekle) { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; padding: 5px 6px; overflow-x: auto; scrollbar-width: none; } .canli .mp-govde > .mp-ic > :is(.mp-liste, .mp-ekle) > * { flex: none; white-space: nowrap; }
+  .canli .mp-ekle .mp-betikayar { flex-wrap: nowrap; align-items: center; padding: 0 0 0 8px; border: 0; } .canli .mp-ekle .mp-betikayar > span { display: none; }
   .canli .tezgah:not(.panelli) .tz-sohbet { flex-basis: 150px; min-width: 0; }
   /* Defter yazı gibi akar: iki satırda bütün kayıtlar */
   .canli .tz-defter { max-height: 54px; padding: 5px 12px; font-size: 13px; line-height: 21px; } .canli .tz-defter :is(p, dl, dt, dd) { display: inline; margin: 0; } .canli .tz-defter :is(p, dd) { margin-right: 10px; } .canli .tz-defter dt { margin-right: 6px; } .canli .tz-defter :is(dt, dd) { display: inline-block; }

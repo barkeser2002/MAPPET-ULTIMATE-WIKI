@@ -31,7 +31,7 @@ Bu derste ilk adım var. En çok atlanan da odur.
 ortam: {"defterGoster": true, "defter": {"altin": 100}, "elde": "stick"}
 bravo: Hatayı istediğin an çıkarabiliyorsun. İşin yarısı bitti.
 
-Oyuncu şunu yazdı: "Ödülü aldım ama kılıcım gelmedi. Arkadaşımınki geldi." İkisi arasındaki fark ne? Koda bak: `verilsinMi` bir şarta bağlı.
+Oyuncu şunu yazdı: "Ödülü aldım ama kılıcım gelmedi. Arkadaşımınki geldi." İkisi arasındaki fark ne? Koda bak: kılıç, `odul` içindeki `if` şartına bağlı, mesaj değil.
 
 Aşağıdaki `hazirla` fonksiyonu denemenin başlangıcını kurar. Hatayı çıkaracak durumu oraya yaz. `odul` fonksiyonuna **dokunma**; henüz düzeltmiyoruz.
 
@@ -135,6 +135,7 @@ Kılıç iki şartla geliyor: altın 0'dan büyük **ve** el boş. İkisinden bi
 dene("Mesaj var, kılıç yok", function (d) { d.calistir(); d.olsun(d.gordu("odulun verildi"), "Ödül mesajı çıkmalı."); d.olsun(d.esya("iron_sword") === 0, "Kılıç geldi: bu durumda hata çıkmıyor. Hangi şartlarda gelmez?"); });
 dene("Her seferinde aynı", function (d) { for (var i = 0; i < 3; i++) d.calistir(); d.olsun(d.esya("iron_sword") === 0, "Üç denemeden birinde kılıç geldi. Tekrar üretim her seferinde aynı sonucu vermeli."); });
 dene("odul fonksiyonu aynı", function (d, kod) { d.olsun(/getNumber\("altin"\)\s*>\s*0\s*&&\s*p\.getMainItem\(\)\.isEmpty\(\)/.test(kod.metin), "odul fonksiyonunu değiştirme. Önce hatayı çıkar, sonra düzeltirsin."); });
+dene("Durumu hazirla kuruyor", function (d) { var p = d.oyuncu; for (var i = 0; i < 10; i++) { d.bosalt(); p.getStates().setNumber("altin", 100); d.fonk("hazirla", p); d.fonk("odul", p); d.olsun(d.esya("iron_sword") === 0, "Eli boş ve 100 altını olan oyuncuda önce hazirla(p), sonra odul(p) çalıştı ve kılıç geldi. Hatayı çıkaran durum her seferinde hazirla içinde kurulmalı."); } });
 ```
 
 ## Düzelt ve aynı denemeyi yap
@@ -201,6 +202,8 @@ Kılıcı önce kutuya koy, sonra karar ver: el boşsa `setMainItem`, değilse `
 ```denetim
 dene("Eli doluyken de geliyor", function (d) { d.calistir(); d.olsun(d.esya("iron_sword") === 1, "Elinde sopa olan oyuncuya kılıç gelmedi. Kılıç sayısı: " + d.esya("iron_sword")); d.olsun(d.esya("stick") >= 1, "Oyuncunun elindeki eşya kayboldu."); }, { defter: { altin: 100 }, elde: "stick" });
 dene("Altını olmayana da geliyor", function (d) { d.calistir(); d.olsun(d.esya("iron_sword") === 1, "Altını olmayan oyuncuya kılıç gelmedi."); }, { elde: "stick" });
+dene("El boşsa eline geliyor", function (d) { d.bosalt(); d.calistir(); d.olsun(d.oyuncu.getMainItem().getItem().getId() === "minecraft:iron_sword", "Eli boş oyuncunun kılıcı eline gelmedi. El boşsa p.setMainItem(kilic)."); d.olsun(d.esya("iron_sword") === 1, "Eli boş oyuncuya " + d.esya("iron_sword") + " kılıç geldi, bir tane olmalı."); }, { elde: null });
+dene("Ödül mesajı duruyor", function (d) { d.calistir(); d.olsun(d.gordu("odulun verildi"), "Kılıç geldi ama ödül mesajı kaybolmuş. Son satır yerinde kalsın."); }, { elde: "stick" });
 ```
 
 ## Son

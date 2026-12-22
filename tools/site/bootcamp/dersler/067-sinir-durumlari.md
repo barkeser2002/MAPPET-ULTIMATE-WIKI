@@ -132,6 +132,7 @@ function main(c)
 ```denetim
 dene("Hiç boş gelmiyor, hepsi çıkıyor", function (d) { var f = d.ortam.script.degisken("sec"), g = {}; for (var i = 0; i < 300; i++) g[f(["a", "b", "c"])] = 1; d.olsun(!g["undefined"], "300 seçimin bazısında undefined geldi: listenin dışına çıkıyorsun."); d.olsun(g.a && g.b && g.c, "300 seçimde hep şunlar çıktı: " + Object.keys(g).join(", ") + ". Son elemana hiç sıra gelmiyor."); });
 dene("Boş listede null", function (d) { var f = d.ortam.script.degisken("sec"); d.olsun(f([]) === null, "sec([]) " + f([]) + " döndürdü, null olmalı."); });
+dene("Listenin boyunu soruyor", function (d) { var f = d.ortam.script.degisken("sec"), g = {}; for (var i = 0; i < 600; i++) g[f(["a", "b", "c", "d", "e"])] = 1; d.olsun(!g["undefined"], "Beş elemanlı listede undefined geldi."); d.olsun(g.d && g.e, "Beş elemanlı listede hep şunlar çıktı: " + Object.keys(g).sort().join(", ") + ". 3 yerine liste.length yaz."); d.olsun(f(["tek"]) === "tek", "Tek elemanlı listede " + f(["tek"]) + " geldi. 3 yerine liste.length yaz."); });
 ```
 
 ## Ortadan kaybolduysa
@@ -224,6 +225,7 @@ function main(c)
 dene("Yaşıyorsa iyileşiyor", function (d) { d.calistir(); d.bekle(45); var z = d.ortam.varliklar[0]; d.olsun(z && z.getHp() === 20 && d.gordu("zombi iyilesti"), "Zombi yaşıyordu ama iyileşmedi."); }, { varliklar: [["zombie", 2.5, 2.5]] });
 dene("Silindiyse fark ediyor", function (d) { d.calistir(); d.ortam.varliklar[0].remove(); d.bekle(45); d.olsun(d.gordu("hedef gitti"), "Zombi beklerken dünyadan silindi, \"" + d.sonMesaj() + "\" yazdı. Canına bakmak yetmez, dünyada olup olmadığını da sor."); }, { varliklar: [["zombie", 2.5, 2.5]] });
 dene("Öldüyse fark ediyor", function (d) { d.calistir(); d.ortam.varliklar[0].kill(); d.bekle(45); d.olsun(d.gordu("hedef gitti"), "Zombi beklerken öldü, \"" + d.sonMesaj() + "\" yazdı."); d.olsun(!d.gordu("zombi iyilesti"), "Ölü zombi iyileşti."); }, { varliklar: [["zombie", 2.5, 2.5]] });
+dene("Yeni ölen de ölü", function (d) { d.calistir(); d.bekle(38); d.ortam.varliklar[0]._.can = 0; d.bekle(7); d.olsun(d.gordu("hedef gitti"), "Zombi tam o sırada öldü. Gövdesi bir saniye daha dünyada durur, entityExists hâlâ true der. Canını da sor: z.getHp() <= 0"); }, { varliklar: [["zombie", 2.5, 2.5]] });
 ```
 
 ## Son

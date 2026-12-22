@@ -85,7 +85,7 @@ dene("Sayfa adı tek yerde", function (d, kod) { d.olsun((kod.metin.match(/"alti
 ```
 
 ## Kuralı kapıya koy
-ortam: {"defter": {"altin": 40}, "defterGoster": true}
+ortam: {"taze": "kod", "defter": {"altin": 40}, "defterGoster": true}
 bravo: Eksi bakiye artık yazılamaz. Kuralı unutmak mümkün değil, çünkü başka yol yok.
 
 Modülün asıl gücü: kural **kapıdadır**. `harca` yeterli para yoksa düşürmez ve `false` der. Kullanan kişi denetimi unutsa bile bakiye eksiye inmez.
@@ -174,7 +174,7 @@ dene("Sıfır geçmiyor, paranın hepsi harcanabiliyor", function (d) { var m = 
 ```
 
 ## Kapıcının defteri
-ortam: {"defter": {"altin": 100}, "defterGoster": true}
+ortam: {"taze": "kod", "defter": {"altin": 100}, "defterGoster": true}
 bravo: Bir satır ekledin, bütün sunucudaki harcamalar kayda geçti. Modülün ödülü bu.
 
 "Altınım kayboldu" diyen oyuncuya ne diyeceksin? Bütün harcamalar tek kapıdan geçtiği için kaydı **tek yere** koyman yeterli.

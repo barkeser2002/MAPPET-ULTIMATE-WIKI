@@ -9,7 +9,7 @@ importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, '
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
 function kur(yeniAyar) {
-  ayar = yeniAyar || ayar;
+  ayar = yeniAyar || ayar; ayar.elle = {};      // elle: denetim düğmelerinden seçilen değerler (savas.js, taze)
   blokSurum = 0;
   dunya = new Taklit.Ortam(Object.assign({}, ayar, { api: self.MAPPET_API, dinle: function (e) { yayinlanan.push(e); } }));
   if (kodu !== null) dunya.yukle(kodu);
@@ -59,7 +59,7 @@ onmessage = function (m) {
     case 'ayar':
       if (i.ad === 'yagmur') dunya.yagmur = !!i.deger;
       else if (i.ad === 'gece') dunya.zaman = i.deger ? 16000 : 4000;
-      else dunya.ben._[i.ad] = i.deger;
+      else dunya.ben._[i.ad] = ayar.elle[i.ad] = i.deger;
       dunya.kirli = true; gonder();
       break;
     // Ekrandaki oyuncu: bakış ve yürüme. Son girdi, yenisi gelene kadar her tickte uygulanır.

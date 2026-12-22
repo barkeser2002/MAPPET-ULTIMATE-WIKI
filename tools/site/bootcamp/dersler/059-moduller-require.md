@@ -36,7 +36,7 @@ Listede bir şey daha göreceksin: `lib/cuzdan` için **Benzersiz** kapalı. Bu 
 ```
 
 ```gorev
-`lib/cuzdan` modülü `bakiye` ve `harca` fonksiyonlarını dışarı versin. Sonra `market` scriptini çalıştırıp ekmek al.
+`lib/cuzdan` modülü `bakiye` ve `harca` fonksiyonlarını dışarı versin. Sonra sohbete `/mp script reload market` yaz, `market` scriptini çalıştırıp ekmek al.
 ```
 
 ```adimlar
@@ -48,11 +48,14 @@ Listede bir şey daha göreceksin: `lib/cuzdan` için **Benzersiz** kapalı. Bu 
             harca: harca
         };
 
-3. `market` scriptine dön, **Çalıştır**.
+3. **Kaydet**, paneli kapat, sohbete yaz: `/mp script reload market`. `market` modülün eski halini belleğinde tutuyor; nedeni 5. adımda.
+4. `market` scriptini yeniden çalıştır.
 ```
 
 ```cozum
 k.scripts["lib/cuzdan"] = "function bakiye(p)\n{\n    return p.getStates().getNumber(\"altin\");\n}\n\nfunction harca(p, tutar)\n{\n    if (bakiye(p) < tutar) return false;\n\n    p.getStates().add(\"altin\", -tutar);\n\n    return true;\n}\n\nmodule.exports = {\n    bakiye: bakiye,\n    harca: harca\n};\n";
+yap("calistir:market");
+yap("komut:/mp script reload market");
 yap("calistir:market");
 ```
 
@@ -65,10 +68,13 @@ dene("Modül iki işi dışarı veriyor", function (d) { var h = d.scriptHatasi(
 dene("12 altınla ekmek alınıyor, 7 kalıyor", function (d) { d.script("market"); d.olsun(d.puan("altin") === 7, "12 altından 5 düşmeliydi, defterde " + d.puan("altin") + " var."); d.olsun(d.oyuncudaki("bread") === 1, "Altın gitti ama ekmek gelmedi."); }, { defter: { altin: 12 } });
 dene("3 altınla ekmek yok", function (d) { d.script("market"); d.olsun(d.oyuncudaki("bread") === 0 && d.puan("altin") === 3, "Altın yetmediği halde satış oldu."); d.olsun(d.gordu(/3 altin var/), "Yetmeyince kesedeki altın yazmalıydı, ekranda: " + d.sonMesaj()); }, { defter: { altin: 3 } });
 dene("market scriptini çalıştırdın", function (d) { d.olsun(d.yapti(/^(calistir|f6):market/) || d.yapti(/^komut:\/?mp script exec \S+ market/), "market scriptini bir kez çalıştır ve ekmeği al."); });
+dene("Ekmek oyunda da geldi", function (d) { var y = d.k.yapilan || [], r = -1, c = -1; y.forEach(function (x, i) { if (/^komut:\/?mp script reload (market|\*)(\.js)?\s*$/.test(x)) r = i; if (/^(calistir|f6):market|^komut:\/?mp script exec \S+ market/.test(x)) c = i; }); d.olsun(r >= 0, "market modülün eski halini belleğinde tutuyor. Sohbete yaz: /mp script reload market"); d.olsun(c > r, "Yeniden yükledin. Şimdi market scriptini bir kez daha çalıştır, ekmek gelsin."); });
 ```
 
 ```baska
 k.scripts["lib/cuzdan"] = "function bakiye(p)\n{\n    return p.getStates().getNumber(\"altin\");\n}\n\nfunction harca(p, tutar)\n{\n    if (bakiye(p) < tutar) return false;\n\n    p.getStates().add(\"altin\", -tutar);\n\n    return true;\n}\n\nexports.bakiye = bakiye;\nexports.harca = harca;\n";
+yap("calistir:market");
+yap("komut:/mp script reload market");
 yap("calistir:market");
 ```
 
@@ -283,7 +289,7 @@ Bellekte eski modülü tutan, onu isteyen scripttir. Yeniden yüklenecek olan da
 
 ```denetim
 dene("Yazı gümüş oldu", function (d) { d.script("market"); d.olsun(d.gordu("12 gumus"), "Ekranda \"12 gümüş\" yazmalıydı, yazan: " + d.sonMesaj()); }, { defter: { altin: 12 } });
-dene("Değişiklik modülde, tek yerde", function (d) { d.olsun(/gümüş/.test(d.k.scripts["lib/cuzdan"]) && !/gümüş/.test(d.k.scripts.market), "Yazıyı market içinde değil lib/cuzdan içinde değiştir. Yarın onu gösteren ikinci bir script olacak."); });
+dene("Değişiklik modülde, tek yerde", function (d) { d.olsun(sade(d.k.scripts["lib/cuzdan"]).indexOf("gumus") >= 0 && sade(d.k.scripts.market).indexOf("gumus") < 0, "Yazıyı market içinde değil lib/cuzdan içinde değiştir. Yarın onu gösteren ikinci bir script olacak."); });
 dene("market yeniden yüklendi ve sonra çalıştı", function (d) { var y = d.k.yapilan || [], r = -1, c = -1; y.forEach(function (x, i) { if (/^komut:\/?mp script reload (market|\*)(\.js)?\s*$/.test(x)) r = i; if (/^(calistir|f6):market|^komut:\/?mp script exec \S+ market/.test(x)) c = i; }); d.olsun(r >= 0, y.some(function (x) { return /script reload lib\/cuzdan/.test(x); }) ? "Modülün kendisini yeniden yükledin. Bellekte eskisini tutan market: /mp script reload market" : "market hâlâ bellekteki eski modülle çalışıyor. Sohbete yaz: /mp script reload market"); d.olsun(c > r, "Yeniden yükledin. Şimdi market scriptini bir kez daha çalıştır ve yeni yazıyı gör."); });
 ```
 
@@ -572,6 +578,7 @@ dene("Eski sayılarla oyun aynı", function (d) { d.script("gorev"); d.script("m
 dene("Ödül ve ekmek fiyatı ayardan geliyor", function (d) { yeni(d); d.script("gorev"); d.olsun(d.puan("puan") !== 0, "Ayardaki PARA değişti, cüzdan hâlâ altın satırına yazıyor. lib/cuzdan da lib/ayarlar modülünü istemeli."); d.olsun(d.puan("puan") === 20, "GOREV 20 yapıldı, verilen " + d.puan("puan") + "."); d.script("market"); d.olsun(d.puan("puan") === 12, "EKMEK 8 yapıldı, marketten sonra 12 kalmalıydı, kalan " + d.puan("puan") + "."); });
 dene("Günlük ödül ayardan geliyor", function (d) { yeni(d); d.script("gunluk"); d.olsun(d.puan("puan") === 6, "GUNLUK 6 yapıldı, verilen " + d.puan("puan") + "."); });
 dene("Ayar dosyası da modül gibi duruyor", function (d) { d.olsun((((d.k.betik || {})["lib/ayarlar"]) || { benzersiz: true }).benzersiz === false, "lib/ayarlar için de Benzersiz kapalı olmalı."); });
+dene("Ekrandaki sayılar da ayardan", function (d) { yeni(d); d.script("market"); d.olsun(!/(^|\D)5(\D|$)/.test(d.sonMesaj()), "EKMEK 8 yapıldı, parası yetmeyene hâlâ \"" + d.sonMesaj() + "\" yazıyor. Yazıdaki 5 yerine ayar.EKMEK koy."); d.oyuncu.getStates().setNumber("puan", 100); d.script("gorev"); d.olsun(/(^|\D)20(\D|$)/.test(d.sonMesaj()), "GOREV 20 yapıldı, ekranda \"" + d.sonMesaj() + "\" yazıyor. Yazıdaki 10 yerine ayar.GOREV koy."); d.script("gunluk"); d.olsun(/(^|\D)6(\D|$)/.test(d.sonMesaj()), "GUNLUK 6 yapıldı, ekranda \"" + d.sonMesaj() + "\" yazıyor. Yazıdaki 3 yerine ayar.GUNLUK koy."); });
 ```
 
 ```yanlis
