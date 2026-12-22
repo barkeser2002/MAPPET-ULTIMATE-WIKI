@@ -262,7 +262,7 @@ export default ders(oku({
     3: {
       dogru: ['s3-dogru'], ipucu: ['s3-ipucu', 's3-ipucu2'], goster: 's3-goster', tani: {degismedi: 's3-oku', eksik: 's3-bicim'},
       durum: [
-        {hata: null, kod: 'stringify\\(\\s*depo|set\\([^\\n]*JSON\\.parse', ad: 's3-ters', yer: '~JSON.', yazi: 'Okurken JSON.parse, koyarken JSON.stringify'}, {hata: true, kod: 'parse\\(\\s*\\)|parse\\(\\s*"', ad: 's3-nereden', yer: '~JSON.parse', yazi: 'Çevrilecek yazı depoda: depo.getString("son_uc")'}, {hata: null, neden: 'Script storage keeps', kod: 'JSON\\.parse', ad: 's3-koy', yer: '~depo.set(', iyi: true}, {hata: true, neden: '^$', ad: 's3-kirli'}, {hata: true, yok: 'JSON\\.parse', ad: 's3-oku', yer: '~liste ='}, {hata: null, neden: 'Invalid JSON', kod: 'set\\([^\\n]*(?:join|String)\\(', ad: 's3-join', yer: '~depo.set('}, {yok: 'get(?:String)?\\("son_uc|getString', ad: 's3-okumadi', yer: '~liste ='},
+        {hata: null, kod: 'stringify\\(\\s*depo|set\\([^\\n]*JSON\\.parse', ad: 's3-ters', yer: '~JSON.', yazi: 'Okurken JSON.parse, koyarken JSON.stringify'}, {hata: true, kod: 'parse\\(\\s*\\)|parse\\(\\s*"', ad: 's3-nereden', yer: '~JSON.parse', yazi: 'Çevrilecek yazı depoda: depo.getString("son_uc")'}, {hata: null, neden: 'Script storage keeps', kod: 'JSON\\.parse', ad: 's3-koy', yer: '~depo.set(', iyi: true}, {hata: true, yok: 'JSON\\.parse', ad: 's3-oku', yer: '~liste ='}, {hata: null, neden: 'Invalid JSON', kod: 'set\\([^\\n]*(?:join|String)\\(', ad: 's3-join', yer: '~depo.set('}, {yok: 'get(?:String)?\\("son_uc|getString', ad: 's3-okumadi', yer: '~liste ='},
        
         {hata: null, neden: 'Invalid JSON', kod: '\\|\\|\\s*\\[', ad: 's3-tirnakli', yer: '~|| ['}, {hata: null, neden: 'Invalid JSON', ad: 's3-bos', yer: '~JSON.parse', iyi: true}, {yok: '(?:son_uc|\\bdepo)\\W[^\\n]*stringify', ad: 's3-kaydetmedi', yer: '~.send(', iyi: true}, {kod: '\\.push\\(', ad: 's3-son', yer: '~.push('}, {neden: 'Ekranda: [^\\n]*Can, Naz', ad: 's3-dort', yer: '~liste', iyi: true}, {neden: 'En yeni|yazmalıydı', ad: 's3-bicim', yer: '~.send('},
       ],
@@ -293,7 +293,7 @@ export default ders(oku({
     8: {
       dogru: ['s8-dogru'], ipucu: ['s8-ipucu', 's8-ipucu2'], goster: 's8-goster', tani: {degismedi: 's8-bosyazi', eksik: 's8-alan', hicsohbet: 's8-c2'},
       durum: [
-        {hata: true, neden: '^$', ad: 's8-kirli'}, {hata: true, neden: 'storage keeps', ad: 's8-cevir', yer: '~"rekorlar", liste', yazi: 'Liste yazıya döner: JSON.stringify(liste)'}, {hata: true, kod: 'depo\\.reset', ad: 's8-reset', yer: '~depo.reset', yazi: 'Depoda silme emri: depo.remove("rekor")'}, {hata: true, neden: 'push is not', kod: 'stringify\\(\\s*\\{', ad: 's8-koseli', yer: '~stringify({', yazi: 'Tek kişi bile olsa köşeli parantez: [ { ... } ]'}, {hata: true, neden: 'Invalid JSON', yok: 'set\\("rekorlar"[\\s\\S]*set\\("rekorlar"', ad: 's8-bosyazi', yer: '~return depo'},
+        {hata: true, neden: 'storage keeps', ad: 's8-cevir', yer: '~"rekorlar", liste', yazi: 'Liste yazıya döner: JSON.stringify(liste)'}, {hata: true, kod: 'depo\\.reset', ad: 's8-reset', yer: '~depo.reset', yazi: 'Depoda silme emri: depo.remove("rekor")'}, {hata: true, neden: 'push is not', kod: 'stringify\\(\\s*\\{', ad: 's8-koseli', yer: '~stringify({', yazi: 'Tek kişi bile olsa köşeli parantez: [ { ... } ]'}, {hata: true, neden: 'Invalid JSON', yok: 'set\\("rekorlar"[\\s\\S]*set\\("rekorlar"', ad: 's8-bosyazi', yer: '~return depo'},
         {hata: null, neden: 'Invalid JSON', ad: 's8-bos', yer: '~has("rekor")', iyi: true}, {hata: null, neden: 'Zamanlanmış işte', kod: 'c2\\.getStorage', ad: 's8-c2', yer: '~c2.getStorage', iyi: true}, {neden: 'Naz 120 ile birinci', ad: 's8-alan', yer: '~rekor_sahibi'}, {neden: 'silinmeli', yok: '"surum", *2', ad: 's8-surum', yer: '~"rekorlar"', iyi: true}, {neden: 'silinmeli', ad: 's8-sil', yer: '~"surum", 2', iyi: true},
         {neden: 'Boş depoda yalnız', ad: 's8-hayalet', yer: '~rekor_sahibi'}, {neden: 'Ece 200', ad: 's8-tekrar', yer: '~hazirla(depo)'},
       ],
@@ -349,7 +349,6 @@ export default ders(oku({
     's3-dogru': {c: ['Liste yazı olup sığdı, okurken yine liste oldu. En yeni de başta!'], i: [KUT, DEFT('@0:yazı')]},
     's3-oku': {c: ['Depodan gelen bir yazı, liste değil. Ona kimseyi ekleyemezsin. Okuduğun yerde listeye çevir.'], i: [DEFT('@0'), ...YER('@0:okuduğun')]},
     's3-koy': {c: ['Okuma tamam! Şimdi koyarken takıldı. Listeyi depoya vermeden yazıya çevir.'], i: YER('@0:listeyi')},
-    's3-kirli': {c: ['Kodun doğru! Takılan, önceki denemenin depoda bıraktığı bozuk kayıt. Oyunun altından dünyayı sıfırla, bir daha çalıştır.'], i: [DEFT('@0:takılan'), ['@0:oyunun', 'fare', 'oyun']]},
     's3-join': {c: ['Virgülle yapıştırılmış yazı listeye geri dönmez. Koyarken, yazıya çeviren emri kullan.'], i: YER('@0')},
     's3-okumadi': {c: ['Liste her oyunda bomboş başlıyor, öncekiler unutuluyor. Onu depodaki kayıttan aç.'], i: [DEFT('@0:öncekiler'), ...YER('@0:onu')]},
     's3-ters': {c: ['İki çevirici yer değiştirmiş. Okurken listeye çeviren, koyarken yazıya çeviren emir gerekir.'], i: YER('@0')},
@@ -375,7 +374,7 @@ export default ders(oku({
     's4-bilet': {c: ['Numara biletin üstünde yazmalı. Bileti sandığa koysan da numara onda kalsın.']},
     's4-cekilis': {c: ['Üç yüz ad uzun bir liste, onu yalnız çekiliş scripti kullanıyor. Kendi çekmecesi dururken nereye koyarsın?']},
     // ---- 5. Çekmecenin sahibi ----
-    's5-dogru': {c: ['Kodun bir adı oldu, çekmecesi de! Düğmeye bas, sayı artık onun deposunda birikiyor.'], i: [KUT, ['@0:düğmeye', 'fare', 'panel:blokSag'], DEFT('@0:birikiyor')]},
+    's5-dogru': {c: ['Kodun bir adı oldu, çekmecesi de! Her basışta sayı artık onun deposunda birikiyor.'], i: [KUT, ['@0:basışta', 'fare', 'panel:blokSag'], DEFT('@0:birikiyor')]},
     's5-adsiz': {c: ['İşte o hata. Satır içi kodun adı yok, deposu da yok. Yaratıcı moda geç ve bloğu aç.'], i: [SOH('@0'), ...IS('@0:yaratıcı', 'kip'), ['@0:bloğu', 'fare', 'panel:blokSag']]},
     's5-ikisi': {c: ['Script seçili, ama satır içi hâlâ açık. Adsız kod çalışmaya ve hata vermeye devam ediyor. Kutunun işaretini kaldır.'], i: [['@0:kutunun', 'fare', 'panel:alan/satirici'], ['@0:kutunun', 'isaret', 'panel:alan/satirici']]},
     's5-secilmedi': {c: ['Satır içi kapandı, blok şimdi bir script arıyor. Script kutusundan sayacı seç.'], i: [['@0:kutusundan', 'fare', 'panel:alan/ad'], ['@0:kutusundan', 'isaret', 'panel:alan/ad']]},
@@ -432,7 +431,6 @@ export default ders(oku({
     's8-bosyazi': {c: ['Okunan yer boş çıktı, liste daha depoya yazılmamış. Hazırlayan fonksiyonda listeyi kur ve yazıya çevirip koy.'], i: YER('@0:hazırlayan')},
     's8-bos': {c: ['Eski depo geçti! Bomboş depoda ise liste hiç yazılmıyor. Listeyi koyan satırı, rekor sorusunun dışına al.'], i: YER('@0:listeyi')},
     's8-cevir': {c: ['Depo listeyi olduğu gibi almaz. Koyarken yazıya çevir.'], i: YER('@0')},
-    's8-kirli': {c: ['Kodun doğru! Takılan, önceki denemenin depoda bıraktığı bozuk liste. Oyunun altından dünyayı sıfırla, bir daha çalıştır.'], i: [DEFT('@0:takılan'), ['@0:oyunun', 'fare', 'oyun']]},
     's8-reset': {c: ['Bu, defterin silme emri. Depoda silen emrin adı remove.'].map((x) => [x, x.replace('remove', 'rimuuv')]), i: YER('@0')},
     's8-koseli': {c: ['Tek bir kişi koydun, listeye benzemiyor. Çevresine köşeli parantez al.'], i: YER('@0')},
     's8-c2': {c: ['Depo hazır! İki saniye sonra takıldı, çünkü sonradan gelen olayın script adı yok. Dışarıdaki depo kutusunu kullan.'], i: YER('@0:sonradan')},
@@ -462,14 +460,14 @@ export default ders(oku({
       ['s2-sahip', K2('!depo.has("rekor") || ' + KISA, [YAZ2[0], YAZ2[2]])], ['s2-yalniz', K2('!depo.has("rekor")')], ['s2-hep', K2('sure !== depo.getNumber("rekor")')], ['s2-ipucu', IPU], ['s2-ipucu2', IPU], ['s2-dogru', K2('depo.get("rekor") === null || ' + KISA)],
     ],
     3: [
-      ['s3-oku', B3], ['s3-koy', K3(DOGRU3, undefined, undefined, 'liste')], ['s3-ters', K3('depo.has("son_uc") ? JSON.stringify(depo.getString("son_uc")) : []', undefined, undefined, 'JSON.parse(liste)')], ['s3-nereden', K3('depo.has("son_uc") ? JSON.parse("son_uc") : []')], ['s3-tirnakli', K3('JSON.parse(depo.getString("son_uc") || [])')], ['s3-bos', K3(CEV)], ['s3-join', K3(CEV, undefined, undefined, 'liste.join(", ")')], ['s3-kirli', C3], ['s3-okumadi', K3('[]')], ['s3-kaydetmedi', K3(DOGRU3, undefined, undefined, '')],
+      ['s3-oku', B3], ['s3-koy', K3(DOGRU3, undefined, undefined, 'liste')], ['s3-ters', K3('depo.has("son_uc") ? JSON.stringify(depo.getString("son_uc")) : []', undefined, undefined, 'JSON.parse(liste)')], ['s3-nereden', K3('depo.has("son_uc") ? JSON.parse("son_uc") : []')], ['s3-tirnakli', K3('JSON.parse(depo.getString("son_uc") || [])')], ['s3-bos', K3(CEV)], ['s3-join', K3(CEV, undefined, undefined, 'liste.join(", ")')], ['s3-okumadi', K3('[]')], ['s3-kaydetmedi', K3(DOGRU3, undefined, undefined, '')],
       ['s3-son', K3(DOGRU3, 'liste.push(p.getName());')], ['s3-dort', K3(DOGRU3, undefined, '')], ['s3-bicim', K3(DOGRU3, undefined, undefined, undefined, '","')], ['s3-ipucu', IPU], ['s3-ipucu2', IPU], ['s3-dogru', K3('JSON.parse(depo.getString("son_uc") || "[]")')],
     ],
     4: [['tasi-ipucu', IPU], ['s4-altin', [['tasi', 1, 4]]], ['s4-kapi', [['tasi', 2, 4]]], ['s4-kilic', [['tasi', 3, 1]]], ['s4-parkur', [['tasi', 4, 2]]], ['s4-egitim', [['tasi', 5, 4]]], ['s4-bilet', [['tasi', 6, 1]]], ['s4-cekilis', [['tasi', 7, 2]]], ['s4-dogru', [[1, 1], [2, 2], [3, 3], [4, 4], [5, 1], [6, 3], [7, 4]].map((x) => ['tasi', ...x])]],
     5: [
       ['k5-bas', IPU], ['s5-adsiz', b('blokSag')], ['k5-ac', IPU], ['k5-liste', [...YAP('1'), ...b('blokSag'), ...IPU]], ['k5-ici', [...b('tetik/sag'), ...IPU]],
       ['k5-sec', [...b('alan/satirici'), ...IPU]], ['s5-secilmedi', b('bitti', 'kapat')], ['k5-kapat', [...b('blokSag', 'tetik/sag'), ['sec', 'alan/ad', 'sayac'], ...IPU]], ['s5-ikisi', b('alan/satirici', 'bitti', 'kapat')], ['s5-defter', [...b('blokSag', 'tetik/sag'), ['sec', 'alan/ad', ''], ['yaz', 'alan/kod', BASILDI.join('\n').replace('c.getStorage()', DEF7).replace('depo.set(', 'depo.setNumber(')], ...b('bitti', 'kapat')]],
-      ['s5-bos', b('blokSag', 'tetik/sag', 'kaldir', 'bitti', 'kapat')], ['s5-sol', [...b('blokSag', 'tetik/sol', 'blok+', 'tur/script'), ['sec', 'alan/ad', 'sayac'], ...b('bitti', 'kapat')]], ['s5-dogru', [...b('blokSag', 'tetik/sol', 'kaldir', 'bitti', 'tetik/sag', 'blok+', 'tur/script'), ['sec', 'alan/ad', 'sayac'], ...b('bitti', 'kapat')]],
+      ['s5-bos', b('blokSag', 'tetik/sag', 'kaldir', 'bitti', 'kapat')], ['s5-sol', [...b('blokSag', 'tetik/sol', 'blok+', 'tur/script'), ['sec', 'alan/ad', 'sayac'], ...b('bitti', 'kapat')]], ['s5-dene', [...b('blokSag', 'tetik/sol', 'kaldir', 'bitti', 'tetik/sag', 'blok+', 'tur/script'), ['sec', 'alan/ad', 'sayac'], ...b('bitti', 'kapat')]], ['s5-dogru', [...YAP('0'), ...b('blokSag')]],
     ],
     6: [['s6-ad', 1], ['s6-hata', 2], ['s6-null', 3], ['s6-dogru', 0]],
     7: [
@@ -480,7 +478,7 @@ export default ders(oku({
     ],
     8: [
       ['s8-bosyazi', B8], ['s8-cevir', K8(SUR(...ESKI8, 'depo.set("rekorlar", liste);', ...SIL8, NO8))], ['s8-reset', K8(SUR(...ESKI8, YAZ8, ...DEG(SIL8, 'remove', 'reset'), NO8))], ['s8-koseli', K8(SUR('depo.set("rekorlar", JSON.stringify({ ad: depo.getString("rekor_sahibi"), puan: depo.getNumber("rekor") }));', ...SIL8, NO8))], ['s8-bos', K8(SUR(...ESKI8.slice(0, 2), ...IC([EKLE8, YAZ8]), '}', '', ...SIL8, NO8))],
-      ['s8-kirli', C8], ['s8-alan', K8(['depo.set("rekorlar", "[]");'])], ['s8-c2', K8(SUR(...TAM8), 'c2.getStorage()')], ['s8-surum', K8(SUR(...TAM8.slice(0, -1)))], ['s8-sil', K8(SUR(...ESKI8, YAZ8, NO8))], ['s8-hayalet', K8(SUR(EKLE8, '', ...TAM8.slice(5)))], ['s8-tekrar', K8(TAM8)], ['s8-ipucu', IPU], ['s8-ipucu2', IPU],
+      ['s8-alan', K8(['depo.set("rekorlar", "[]");'])], ['s8-c2', K8(SUR(...TAM8), 'c2.getStorage()')], ['s8-surum', K8(SUR(...TAM8.slice(0, -1)))], ['s8-sil', K8(SUR(...ESKI8, YAZ8, NO8))], ['s8-hayalet', K8(SUR(EKLE8, '', ...TAM8.slice(5)))], ['s8-tekrar', K8(TAM8)], ['s8-ipucu', IPU], ['s8-ipucu2', IPU],
       ['s8-dogru', K8(['if (depo.has("surum")) return depo;', '', ...TAM8])],
     ],
   },
