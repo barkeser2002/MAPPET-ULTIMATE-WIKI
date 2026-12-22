@@ -1,0 +1,270 @@
+# İlk scriptin
+Ortam: tarayıcı. Kurulum istemez; öğrenci ilk dakikada kod çalıştırır.
+
+@ panel-ve-ilk-calistirma
+h: Script çalıştırmak, tırnak içini değiştirip yeniden çalıştırmak, iki satırın sırasını anlamak.
+k: script nedir; editör ve Çalıştır düğmesi; tırnak içi yazıdır; satırlar yukarıdan aşağı çalışır; gerçek oyunda aynı kod nereye yazılır
+s: Boş sohbet. Çalıştır'a basılır, sohbete üç satırlık küçük bir karşılama düşer, üçüncü satırda oyuncunun kendi cümlesi vardır.
+a: Mouse Çalıştır'a gider, "Merhaba!" çıkar; imleç tırnağın içine girer, yazı silinip yeni cümle yazılır; satır kopyalanır, ikinci mesaj eklenir; iki satır yer değiştirir ve sohbetteki sıra da değişir
+y: Tırnağı da silmek. Editör kırmızıya döner; tırnak geri konunca düzelir.
+g: Sohbete kendi cümleni yazdır, sonra ikinci bir satır ekle.
+z: Üç satırlık bir fıkra anlat; bir satırı boş bırakıp araya boşluk koy.
+q: Yazının başındaki ve sonundaki işaret neyi söyler? = Arasındakinin kod değil yazı olduğunu.
+
+@ satir-satir-oku
+h: Bir scripti parça parça okumak; yazıyı sohbete, başlığa ve hotbar üstüne göndermek; renk vermek.
+k: function main(c) kapısı; süslü parantez gövdeyi sarar; nokta "onun şunu" demek; noktalı virgül cümle sonu; send, sendTitle, sendActionBar; § renk kodları; // ile satırı uyutma
+s: Aynı "Hoş geldin" yazısı üç yerde sırayla belirir: sohbette yeşil, ekranın ortasında kocaman altın, hotbar üstünde beyaz.
+a: Kod satır satır parlar, her parçanın görevi söylenir; send satırı sendTitle'a çevrilir, yazı ekranın ortasına taşınır; başına §6 konur; satırın önüne // yazılır ve yazı bir daha çıkmaz
+y: main'in kapanan parantezini silmek. Hata son satırı gösterir ama eksik yukarıdadır.
+g: Oyuncuya renkli bir başlık ve hotbar yazısı gönder; bir satırı silmeden kapat.
+z: Başlıkta iki renk kullan; alt başlık da ekle.
+q: Süslü parantez açıldıysa ne beklenir? = Aşağıda bir yerde kapanması.
+
+@ hatayi-oku
+h: Hata mesajından satır numarasını ve anahtar kelimeyi bulmak, beş yaygın hatayı düzeltmek.
+k: hata mesajının üç parçası (tür, açıklama, satır); is not a function; is not defined; kapanmayan tırnak; kapanmayan parantez; main bulunamadı
+s: Bozuk script çalışır, kırmızı hata çıkar. Aynı script düzeltilince sırayla beş tik yanar.
+a: Çalıştır'a basılır, mesaj büyütülür; mouse satır numarasını editördeki satırla eşler; "sned" düzeltilip "send" yapılır; tırnak ve parantez eksikleri aynı yöntemle bulunur
+y: Hata varken kodun her yerini değiştirmek. Kural: tek değişiklik, tek deneme.
+g: Beş bozuk scripti, çözüme bakmadan yalnız mesajı okuyarak düzelt.
+z: İçinde iki ayrı hata olan scripti düzelt; ikinci hata birincisi bitince görünür.
+q: Satır 5 diyen hata her zaman 5. satırda mıdır? = Hayır, kapanmayan parantezde eksik daha yukarıdadır.
+
+# Kodun dili
+Ortam: tarayıcı. Bütün scriptlerin kurulduğu altı yapı taşı.
+
+@ degiskenler
+h: Bilgiyi kutuda saklamak, yazıyla sayıyı birleştirmek, hesabı doğru sırada yapmak.
+k: var ile kutu açma; kutuya yeni değer koyma; yazı ile sayı farkı; + işaretinin iki anlamı; parantezle öncelik; Math.round; String()
+s: Canı 13 olan oyuncuya "Canın: %65" yazılır; can değiştirildikçe yüzde de değişir.
+a: "Merhaba" yazısının yanına ad kutusu eklenir; "2" + "3" önce 23 çıkar, sayıya çevrilince 5 olur; can / en çok can * 100 adım adım yazılır, araya Math.round konur
+y: "Toplam: " + 2 + 3 yazıp 23 görmek. Hesap paranteze alınır.
+g: Oyuncunun canını yüzde olarak yazdır.
+z: Yüzdeyi 30'un altındaysa eksik kalp sayısını da yaz.
+q: "5" + 1 kaç eder? = 51, çünkü tırnaklı 5 yazıdır.
+
+@ nokta-ve-api
+h: Oyuna soru sormak ve emir vermek; API sayfasından bilmediği bir emri bulup kullanmak.
+k: get ile soru, set ile emir; parantez içi bilgi; imza okuma (dönüş türü, ad, argümanlar); konum x y z; API sayfasında arama
+s: Oyuncu yerini söyler, canı dolar, on blok yukarı ışınlanıp düşer.
+a: p. yazılır, öneri listesi açılır; getPosition seçilip x y z yazdırılır; setHp ile kalpler dolar; wiki'nin API sayfası açılır, addXp bulunur, imzası okunur ve koda konur
+y: Oku ile değiştiri karıştırmak: getHp(20) hiçbir şey doldurmaz.
+g: Canını doldur, üç blok yukarı ışınlan, API sayfasından bulduğun bir emri kullan.
+z: Geldiğin yere geri dön: önce konumu kutuya koy.
+q: void setHp(float hp) imzasında void ne der? = Bu emir geriye bir cevap vermez.
+
+@ karar-verme
+h: Duruma göre farklı davranan ve gerekeni önce denetleyen script yazmak.
+k: if ve şart; karşılaştırma işaretleri; else; else if zinciri; erken return; önce denetle sonra al
+s: Aynı düğme üç farklı cevap verir: can azken kırmızı uyarı, ortada sarı, tamken "zaten iyisin".
+a: if yazılır, şart sesli okunur; can sürgüsü değiştirilip iki cevap görülür; else ve else if eklenir; bekçi gibi duran return yazılır; seviye yeter mi sorusu alma satırının önüne taşınır
+y: = ile == karıştırmak. Tek eşittir kutuya koyar, soru sormaz.
+g: Üç durumlu can uyarısı; 5 seviye karşılığı can dolduran satıcı.
+z: Satıcıya "canın zaten tam" durumunu ekle: boşuna ödeme alınmasın.
+q: Neden önce denetleyip sonra alıyoruz? = Yetmeyen oyuncudan yarım ödeme alınmasın diye.
+
+@ sartlari-birlestir | Şartları birleştir: ve, ya da, değil | yeni
+h: Birden çok şartı tek cümlede kurmak ve "yok" durumunu yakalamak.
+k: && ikisi de; || biri yeter; ! tersi; parantezle gruplama; boş sayılanlar (0, "", null, undefined); kısa devre: soldaki yeterse sağa bakılmaz; şarta ad verme
+s: Oyuncu eğilip gece olunca görünmez olur; yalnız eğilince ya da yalnız gece olunca bir şey olmaz.
+a: İki if iç içe yazılır, sonra && ile tek satıra iner; Gece kutusu işaretlenir, efekt başlar; ! ile "gece değilse" denenir; uzun şart "gizlenebilir" adlı kutuya alınır
+y: can < 5 || 10 yazmak. Her taraf tam bir soru olmalı: can < 5 || can > 10.
+g: Yalnız gece ve eğilirken görünmezlik ver.
+z: Yağmur yağıyorsa gündüz de çalışsın; elinde meşale varsa hiç çalışmasın.
+q: p && p.isPlayer() yazınca p yoksa ne olur? = İkinci soru hiç sorulmaz, hata çıkmaz.
+```
+function main(c)
+{
+    var p = c.getSubject();
+    if (!p || !p.isPlayer()) return;
+
+    var zaman = c.getWorld().getTime() % 24000;
+    var gece = zaman > 13000 && zaman < 23000;
+    var gizlenebilir = gece && p.isSneaking();
+
+    if (gizlenebilir)
+    {
+        p.applyPotion(mappet.getPotion("minecraft:invisibility"), 100, 0, false);
+        p.sendActionBar("§7Gölgelere karıştın");
+    }
+    else
+    {
+        p.sendActionBar("§cGece olmalı ve eğilmelisin");
+    }
+}
+```
+
+@ kendi-fonksiyonun
+h: Tekrarlanan satırları adlandırmak, bilgi vermek ve cevap almak.
+k: hazır fonksiyonu çağırma; kendi fonksiyonunu yazma; argüman; return; return yoksa undefined; bir fonksiyon tek iş yapar
+s: Üç ayrı oyuncuya üç ayrı renkte aynı karşılama gider; hepsi tek fonksiyondan çıkar.
+a: Aynı üç satır iki kez yazılıdır; kesilip selamla(p, renk) içine konur; iki çağrı kalır; yuzde(p) yazılır, return silinip undefined gösterilir, geri konur
+y: Fonksiyonu yazıp çağırmayı unutmak.
+g: Can yüzdesini veren ve bunu kullanan iki fonksiyon yaz.
+z: Fonksiyona "en az" değeri de ver; altındaysa true dönsün.
+q: Fonksiyon yazınca kendiliğinden çalışır mı? = Hayır, adıyla çağrılınca çalışır.
+
+@ tekrar-ve-diziler
+h: Bir işi istediği kadar tekrarlatmak, listeyi gezmek, listeden rastgele seçmek.
+k: for'un üç parçası; geri sayım; dizi ve 0'dan başlayan sıra; length; rastgele eleman; bütün oyuncuları gezme
+s: Sohbette 5'ten 1'e geri sayım akar, sonra listeden rastgele bir ödül düşer.
+a: for yazılır, i her turda ekranda görünür; ters çevrilir; dört ödüllük dizi kurulur, odul[0] gösterilir; Math.random ile sıra seçilir; aynı döngüyle bütün oyunculara mesaj gider
+y: i <= dizi.length yazmak. Son turda olmayan elemana bakılır.
+g: Geri sayım yap; listeden rastgele ödül ver.
+z: Aynı ödül art arda iki kez çıkmasın.
+q: Dört elemanlı dizinin son sırası kaçtır? = 3.
+
+# Gerçek oyunda
+Ortam: öğrencinin kendi Minecraft'ı. Tarayıcıda panelin birebir çalışan küçük bir kopyası üstünde önce prova yapılır, sonra oyunda kontrol listesiyle tekrarlanır.
+
+@ kurulum | Mappet'i bilgisayarına kur | yeni
+h: Minecraft 1.12.2 üstüne Forge, McLib, Metamorph ve Mappet kurup deneme dünyası açmak.
+k: 1.12.2 neden şart; Forge kurma; mods klasörü; üç mod ve sürüm uyumu; ilk açılış; yaratıcı modda, hileleri açık deneme dünyası; dünya klasöründeki mappet klasörü; yedek alma alışkanlığı
+s: Boş mods klasöründen açık dünyaya kadar süren kısa bir ekran turu: üç dosya sürüklenir, oyun açılır, = tuşuna basılır ve panel gelir.
+a: Forge kurulur, profil seçilir; mods klasörü açılır; mod dosyaları sürüklenir; mod listesinde üçü de görünür; yeni dünya açılır (yaratıcı, hileler açık); = tuşu paneli açar
+y: Eksik McLib ya da yanlış sürüm: oyun açılmadan düşer. Hata ekranında hangi modun eksik olduğu yazar.
+g: Doğru dosyaları doğru klasöre sürükle, sahte hata ekranından eksik modu bul.
+z: Gerçek oyunda: paneli aç, dünya klasöründe mappet klasörünü bul, dünyanın kopyasını yedek olarak sakla.
+q: Panel açılmıyorsa ilk bakılacak iki şey? = Yetkin var mı (hileler açık / op) ve = tuşu başka bir moda atanmış mı.
+
+@ panel-turu | Panel turu ve ilk gerçek scriptin | yeni
+h: Panelin bölümlerini tanımak, scripti gerçek oyunda kaydedip çalıştırmak.
+k: = ile açma; sol gezinme ve bölümler; script oluşturma ve adlandırma; Kaydet (Ctrl+S) ve kayıt durumu; Çalıştır; F6 ile son scripti çalıştırma; hatanın panelde görünüşü; otomatik tamamlama ve belgeler düğmesi
+s: Panel açılır, Scriptler'e geçilir, "merhaba" oluşturulur, kod yapıştırılır, Çalıştır'a basılır ve oyuna dönünce sohbet yazısı görünür.
+a: Sol menü baştan sona gezilir, her bölümün bir cümlelik işi söylenir; + ile script açılır; tarayıcıdaki kod Kopyala düğmesiyle alınıp yapıştırılır; kaydedilir; çalıştırılır; bilerek hata yapılıp mesaj panelde okunur
+y: Kaydetmeden kapatmayı beklemek ya da adı Türkçe harf ve boşlukla yazmak. Ad: küçük harf, rakam, alt çizgi.
+g: Panelin kopyasında script oluştur, kaydet, çalıştır, hatayı düzelt.
+z: Gerçek oyunda: 1. dersteki scripti panelden çalıştır, F6 ile tekrarla.
+q: Kaydedilmedi yazısı neyi söyler? = Ekrandaki kod sunucudakiyle aynı değil.
+```
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("§aPanelden çalışan ilk scriptim!");
+    p.sendTitle("§6Merhaba " + p.getName());
+}
+```
+
+@ komutla-calistir | Komutla çalıştır, defteri komutla oku | yeni
+h: /mp komutlarını kullanmak; scripti, state'i ve veriyi sohbetten yönetmek.
+k: /mp ve sekmeyle tamamlama; /mp script exec oyuncu ad fonksiyon; ~ sunucu demek; @p @a @s seçicileri; /mp state set, add, print, clear; /mp script errors; komut bloğundan çağırma
+s: Sohbete bir komut yazılır, script çalışır; ikinci komut puanı 10 yapar, üçüncüsü defteri ekrana döker.
+a: /mp script exec @p merhaba yazılır; fonksiyon adı eklenir, yalnız o fonksiyon çalışır; /mp state add @p puan 10; /mp state print @p; düğmeli komut bloğuna aynı satır konur
+y: Hedefi unutmak: /mp script exec merhaba. İlk sıra her zaman hedefindir.
+g: Verilen beş işi doğru komutla yap: çalıştır, puan ver, yazdır, sil, hataları göster.
+z: Gerçek oyunda: basınca scriptini çalıştıran bir komut bloğu kur.
+q: ~ hedefi kimdir? = Oyuncu değil, sunucunun kendisi.
+```
+/mp script exec @p merhaba
+/mp script exec @p merhaba selamla
+/mp state set @p puan 10
+/mp state add @p puan 5
+/mp state print @p
+/mp script errors merhaba
+```
+
+# Oyuna bağla
+Ortam: tarayıcı, sonunda oyunda kontrol listesi. Scriptler artık kendiliğinden çalışır.
+
+@ hatirlama
+h: Oyuncu çıkınca da unutulmayan bilgi tutmak, bir kerelik ödül vermek.
+k: kutular neden silinir; state defteri; setNumber, getNumber, add; has ile bir kerelik; oyuncunun ve sunucunun defteri; deftere ad verme
+s: Hediye düğmesi ilk basışta pasta verir, ikincide "zaten aldın" der. Dünya kapanıp açılır, cevap değişmez.
+a: Puan kutuda tutulur, script bitince sıfırlanır; defter açılır, puan sayfası yazılır; add ile her basışta artar; has ile kapı konur; Oyuncunun defteri penceresinde satırlar canlı görünür
+y: Önce hediyeyi verip sonra yazmak. Sıra önce yaz, sonra ver.
+g: Kalıcı puan tut; bir kerelik hediye yaz.
+z: Hediyeyi üç kere hakka çevir ve kalan hakkı göster.
+q: Bütün oyuncuların gördüğü sayaç hangi deftere yazılır? = Sunucununkine.
+
+@ esyaya-ve-olaya-baglama
+h: Scripti eşyaya, girişe, sohbete ve hasara bağlamak.
+k: tetikleyici nedir; scripted item ve sağ tık; Sunucu ayarları panelindeki genel tetikleyiciler; player_login; player_chat ve cancel; entity_damaged; subject ile object farkı
+s: Çubuğa sağ tıklanınca oyuncu havalanır; biri girince herkes karşılama görür; "!zıpla" yazınca komut çalışır, sohbette görünmez.
+a: Çubuk ele alınır, END tuşuyla eşya düzenleyici açılır, script seçilir; sağ tık, zıplama; Sunucu ayarları açılır, player_login'e script eklenir; sohbet tetikleyicisinde mesaj okunur, cancel ile gizlenir
+y: Yanlış ada bağlamak: yazım yanlışsa Mappet hiçbir şey söylemez.
+g: Zıplatan çubuk, giriş karşılaması ve bir sohbet komutu yaz.
+z: Vurulunca vuranı söyle; vuran yoksa (düşme) bozulma.
+q: entity_damaged olayında object kimdir? = Vuran.
+
+@ tetikleyici-blogu | Tetikleyici bloğu: basılan duvar | yeni
+h: Dünyadaki bir bloğu düğmeye çevirmek; script yazmadan komut, ses, eşya ve state çalıştırmak.
+k: tetikleyici bloğunu alma ve koyma; sağ ve sol tık kutuları; blok türleri (komut, ses, olay, diyalog, script, eşya, state, morph); sıra ve sıklık; satır içi script; sınırlayıcı kutu; Shift ile düzenlemeden kullanma
+s: Oyuncu duvardaki bloğa tıklar: ses çalar, bir elma düşer, "bugünkü hakkın bitti" yazar.
+a: Blok konur, sağ tıkla ekranı açılır; + ile ses bloğu eklenir; eşya bloğu eklenir; son olarak script bloğu seçilir; ekran kapanınca kaydolur; blok denenir
+y: Yaratıcı modda bloğa tıklayınca hep düzenleme ekranı açılır. Denemek için eğil ya da hayatta kalma moduna geç.
+g: Panelin kopyasında ses + eşya + script sırasını kur, dünyada tıkla.
+z: Aynı bloğa yalnız her üçüncü tıklamada çalışan bir ödül ekle (sıklık).
+q: Değişiklik ne zaman kaydolur? = Ekran kapanınca.
+```
+function main(c)
+{
+    var p = c.getSubject();
+    var defter = p.getStates();
+
+    if (defter.has("duvar_elma"))
+    {
+        p.sendActionBar("§cBugünkü hakkın bitti");
+        return;
+    }
+
+    defter.setNumber("duvar_elma", 1);
+    defter.setExpiry("duvar_elma", 86400);
+    p.giveItem(mappet.createItem("minecraft:apple", 1));
+}
+```
+
+@ bekletme
+h: Bir işi sonraya bırakmak ve sunucuyu dondurmamak.
+k: tick nedir, 20 tick bir saniye; scheduleScript; sırayla konuşma; arada çıkan oyuncu; beklerken döngüyle oyalamanın bedeli
+s: Bekçi üç cümleyi ikişer saniye arayla söyler, sonra kapı sesi gelir.
+a: scheduleScript(60, ...) yazılır, sayaç ekranda üç saniye sayar; ikinci ve üçüncü cümle 40 ve 80 tick'e konur; oyuncu arada çıkar, script bozulmaz; while ile bekleyen kötü örnek dünyayı dondurur
+y: 3 yazıp üç saniye beklemek. 3 tick göz açıp kapayana kadar geçer.
+g: Üç saniye sonra ödül ver; sırayla konuşan bir karakter yaz.
+z: Süre dolmadan oyuncu eğilirse iptal et.
+q: Beş saniye kaç tick? = 100.
+
+# Kendi sistemin
+Ortam: seviye projesi. Önce tarayıcıda parça parça yazılır, sonra gerçek oyuna taşınır.
+
+@ sans-kutusu
+h: Öğrendiği her şeyi tek scriptte birleştirmek.
+k: ödül tablosu (dizi içinde nesne); kutuyu açan fonksiyon; bekleme süresi; gecikmeli açılış; onuncu kutu garantisi
+s: Kutuya sağ tıklanır, "açılıyor..." yazar, bir buçuk saniye sonra başlık, ses ve ödül gelir. Onuncu kutuda her zaman elmas çıkar.
+a: Ödül tablosu yazılır; rastgele seçim fonksiyona alınır; Date.now ile bekleme süresi konur; açılış scheduleScript ile geciktirilir; sayaç eklenir, onuncuda dallanır
+y: Bekleme süresini ödülden sonra yazmak: hızlı basan iki ödül alır.
+g: Beş adımda kendi şans kutunu tamamla.
+z: Ödüllere farklı şans oranı ver; nadir ödülü bütün sunucuya duyur.
+q: Süre neden Date.now ile tutulur? = Sunucu kapanıp açılınca da doğru kalsın diye.
+
+@ kutuyu-oyuna-koy | Şans kutunu gerçek oyuna koy | yeni
+h: Tarayıcıda yazdığı sistemi gerçek dünyaya kurmak ve kontrol listesiyle denemek.
+k: scripti panele taşıma; sandık eşyasına bağlama (scripted item); tek oyunculu ile sunucu farkı; deneme listesi hazırlama; bekleme süresini denerken kısaltma; bulduğun hatayı satırıyla yazma
+s: Gerçek oyundan canlandırma: sandık eşyası elde, sağ tık, başlık ve ödül; yanında sekiz maddelik liste tek tek işaretlenir.
+a: Kod Kopyala ile alınır; panelde sans_kutusu oluşturulur; eşya düzenleyicide sağ tıka bağlanır; BEKLEME 5'e indirilip denenir; liste sırayla işaretlenir; süre eski değerine döner
+y: Yalnız yaratıcı modda denemek. Eşya verme ve envanter doluluğu hayatta kalma modunda farklı görünür.
+g: Sekiz maddelik kontrol listesini gerçek oyunda tamamla: açılıyor, ödül geliyor, bekleme çalışıyor, çıkıp girince sürüyor, envanter doluyken ne oluyor, iki oyuncu karışmıyor, onuncu kutu garantili, hata yok.
+z: Kutuyu eşya yerine tetikleyici bloğuna bağla.
+q: Denerken neden süreyi kısaltıyoruz, sonra ne yapmayı unutmuyoruz? = Hızlı denemek için; sonunda eski değere döndürmeyi.
+```
+var BEKLEME = 5; // deneme bitince 60 yap
+
+function main(c)
+{
+    var p = c.getSubject();
+    if (!p || !p.isPlayer()) return;
+
+    var defter = p.getStates();
+    var gecen = (Date.now() - defter.getNumber("kutu_son")) / 1000;
+
+    if (gecen < BEKLEME)
+    {
+        p.sendActionBar("§cYeni kutuya " + Math.ceil(BEKLEME - gecen) + " saniye");
+        return;
+    }
+
+    defter.setNumber("kutu_son", Date.now());
+    ac(c, p);
+}
+```
