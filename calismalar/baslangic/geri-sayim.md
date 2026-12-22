@@ -51,7 +51,7 @@ function say(c, ad, kalan)
     p.sendTitle("§e" + kalan);
     p.playStaticSound("minecraft:block.note.pling", 0.6, 1.0);
 
-    c.scheduleScript(20, function (ctx)
+    c.scheduleScript(19, function (ctx)      // 19 + 1 = 20 tick
     {
         say(ctx, ad, kalan - 1);
     });

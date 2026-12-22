@@ -12,7 +12,7 @@ Aradığın işi bul, çağrıyı kopyala, ayrıntısı için bağlantıya git. 
 - **Açlığını nasıl doldururum?** `p.setHunger(20);` [oyuncu ve varlık](../kopya-kagidi/oyuncu-ve-varlik.md)
 - **Nasıl ışınlarım?** `p.setPosition(x, y, z);` [ışınlanma](../rehberler/hareket/isinlanma.md)
 - **Nasıl uçururum?** `p.setFlyingEnabled(true);` [hız ve uçuş](../rehberler/hareket/hiz-ve-ucus.md)
-- **Nasıl hızlandırırım?** `p.setWalkSpeed(0.2);` varsayılan 0.1'dir. [hız ve uçuş](../rehberler/hareket/hiz-ve-ucus.md)
+- **Nasıl hızlandırırım?** `p.setModifier("generic.movementSpeed", 0.05);` yarı kat hızlandırır, `0` geri alır. [hız ve uçuş](../rehberler/hareket/hiz-ve-ucus.md)
 - **Oyun modunu nasıl değiştiririm?** `p.setGameMode(1);` 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici.
 - **Baktığı yöne nasıl fırlatırım?** `var v = p.getLook(); p.setMotion(v.x * 2, v.y * 2, v.z * 2);` [atılma](../rehberler/hareket/atilma-ve-firlatma.md)
 - **Yerinde nasıl dondururum?** `p.lockPosition(x, y, z);` ve bitince `p.unlockPosition();` [dondurma](../rehberler/hareket/dondurma.md)

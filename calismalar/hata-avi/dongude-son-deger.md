@@ -39,7 +39,7 @@ Saniyede bir başlık çıkıyor, ama dördünde de `undefined` yazıyor.
 
 Zamanlanan fonksiyon `i`'nin **değerini** değil, `i` **değişkeninin kendisini** taşır. Döngü bir anda biter ve `i` 4 olarak kalır. Bir saniye sonra çalışan fonksiyon o değişkene bakar ve `yazilar[4]` ister; öyle bir eleman yoktur.
 
-`var` ile tanımlanan değişken fonksiyon başına bir tanedir; döngünün her turu için ayrı bir `i` oluşmaz. Bunu çözen `let`, Nashorn'da çalışmaz.
+`var` ile tanımlanan değişken fonksiyon başına bir tanedir; döngünün her turu için ayrı bir `i` oluşmaz. Yeni JavaScript'te bunu `let` çözer, ama Mappet'in eski sürümü `let` okuyamaz, yeni sürümünde de bu davranış denenmedi. Aşağıdaki yol her sürümde çalışır.
 
 ## Düzeltilmiş
 

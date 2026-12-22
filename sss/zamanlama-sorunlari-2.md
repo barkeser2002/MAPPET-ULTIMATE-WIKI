@@ -14,7 +14,9 @@ Süreyi tick sayarak ya da üst seviye değişkende tutuyorsan sunucu kapanınca
 
 ## Saniyede bir çalışsın istiyorum ama gecikiyor
 
-Tick süresi sabit değildir: sunucu yüklüyken 20 tick bir saniyeden uzun sürer. Gerçek süre önemliyse (geri sayım, yarış süresi) geçen zamanı tick sayarak değil `Date.now()` farkıyla hesapla; döngü yalnızca ekranı yenilesin ([çalışma İ3](../calismalar/ileri/canli-menu.md)).
+Kendini yineleyen döngüde `20` yerine `19` yaz. Zamanlanmış bir fonksiyonun içinden verilen süreye bir tick eklenir; `20` yazan döngü 21 tick'te bir döner ([döngüde bir eksik yaz](../kopya-kagidi/zamanlama-2.md)).
+
+Tick süresi de sabit değildir: sunucu yüklüyken 20 tick bir saniyeden uzun sürer. Gerçek süre önemliyse (geri sayım, yarış süresi) geçen zamanı tick sayarak değil `Date.now()` farkıyla hesapla; döngü yalnızca ekranı yenilesin ([çalışma İ3](../calismalar/ileri/canli-menu.md)).
 
 ## Çok sayıda döngü sunucuyu yoruyor
 

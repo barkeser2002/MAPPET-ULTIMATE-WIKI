@@ -50,7 +50,7 @@ function tur(c, ad, bilinen)
 
     var uyeler = e.uyeler;
 
-    c.scheduleScript(ARALIK, function (ev) { tur(ev, ad, uyeler); });
+    c.scheduleScript(ARALIK - 1, function (ev) { tur(ev, ad, uyeler); });             // içeriden bir tick eklenir
 }
 ```
 

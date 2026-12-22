@@ -14,7 +14,7 @@ Dosya hiç yüklenmez, hiçbir satır çalışmaz.
 
 | Mesajda geçen | Anlamı | İlk bakılacak |
 | --- | --- | --- |
-| `Expected ... but found ...` | Sözdizimi hatası; dosya hiç yüklenmedi. | O satırda `let`, `const`, `=>`, ters tırnak, eksik parantez ya da virgül. [ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md) |
+| `Expected ... but found ...` | Sözdizimi hatası; dosya hiç yüklenmedi. | O satırda `=>`, ters tırnak, eksik parantez ya da virgül; eski sürümde `let`, `const`. [ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md) |
 | `Expected } but found eof` | Dosya bitti (`eof`), açılan `{` kapanmadı. | Hata son satırı gösterir ama eksik yukarıdadır. Son eklediğin fonksiyondan başla. |
 | `Expected ident but found ...` | Ad olarak ayrılmış bir kelime kullanıldı. | `class`, `new`, `default`, `delete`, `in` değişken ya da fonksiyon adı olamaz. |
 | `Missing close quote` | Açılan tırnak o satırda kapanmadı. | Yazının içindeki kesme işareti ya da tırnak: `"Ali'nin"` olur, `'Ali'nin'` olmaz. |

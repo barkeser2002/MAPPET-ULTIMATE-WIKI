@@ -16,11 +16,24 @@ function dongu(c)
 
     // ... her turda yapılacak iş
 
-    c.scheduleScript("dongu", 9);     // içeriden 9 = 10 tick'te bir
+    c.scheduleScript("dongu", 9);                              // içeriden 9 + 1 = 10 tick
 }
 ```
 
 Bekleyen `while` yazılmaz, sunucuyu dondurur ([hata avı H3](../calismalar/hata-avi/bekleyen-while.md)). Aynı döngünün iki kez başlaması: [hata avı H5](../calismalar/hata-avi/cift-dongu.md).
+
+## Döngüde bir eksik yaz
+
+`scheduleScript(n)` tetikleyiciden çağrılınca iş n tick sonra, zamanlanmış bir fonksiyonun içinden çağrılınca n + 1 tick sonra çalışır.
+
+| İstenen aralık | İçeriden yazılan |
+| --- | --- |
+| Her tick | `0` |
+| 2 tick | `1` |
+| Yarım saniye | `9` |
+| 1 saniye | `19` |
+
+Kaynak koddan okundu, oyunda ölçülmedi. Nedeni ve ölçme scripti: [döngü süresi](../ornekler/guc-efekt/dongu-suresi.md).
 
 ## Bekleme süresi
 

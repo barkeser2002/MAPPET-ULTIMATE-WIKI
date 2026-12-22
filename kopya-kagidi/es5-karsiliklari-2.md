@@ -19,6 +19,8 @@ Parça 2/2 · [önceki](es5-karsiliklari.md)
 
 Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
 
+`let` ve `const` Mappet'in yeni sürümünde çalışır, eskisinde sözdizimi hatasıdır. Bu wiki her sürümde açılsın diye `var` kullanır.
+
 `console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
 
 Java listesi dizi değildir: uzunluğu ve sırayla okuma çalışır ama `filter`, `map`, `push` yoktur ([hata avı H7](../calismalar/hata-avi/java-listesi.md)). Öteki kurallar: [Nashorn kuralları](../rehberler/temeller/nashorn-kurallari.md).

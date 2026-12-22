@@ -54,6 +54,6 @@ function adim(c, is)
 
     if (is.tur++ % 20 === 0) haber(c, is, "§7%" + Math.floor(is.n * 100 / is.toplam));
 
-    c.scheduleScript(0, function (e) { adim(e, is); });   // döngüde 0 = sonraki tick
+    c.scheduleScript(0, function (e) { adim(e, is); });      // içeriden 0 + 1: her tick
 }
 ```

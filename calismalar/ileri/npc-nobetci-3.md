@@ -19,7 +19,7 @@ function omur(c, ad, kimlik)
 
     if (hedef && (hedef.getHp() <= 0 || hedef.isSame(p))) npc.setTarget(null);
 
-    c.scheduleScript(ARALIK, function (e) { omur(e, ad, kimlik); });
+    c.scheduleScript(ARALIK - 1, function (e) { omur(e, ad, kimlik); });      // içeriden bir tick eklenir
 }
 
 // entity_damaged tetikleyicisine bağlanır

@@ -22,4 +22,4 @@ Hayır. Mappet yalnızca Java sürümünün 1.12.2'si için yazılmış bir Forg
 
 ## Java mı öğreneceğim, JavaScript mi?
 
-JavaScript. Adları benzer ama iki ayrı dildir. İnternette ararken dikkat: Mappet JavaScript'in eski yazımını kullanır (ES5). `let`, `const` ve `=>` gördüğün örnekler olduğu gibi çalışmaz; karşılıkları [ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md) sayfasındadır.
+JavaScript. Adları benzer ama iki ayrı dildir. İnternette ararken dikkat: Mappet JavaScript'in eski yazımını kullanır (ES5). `=>` ya da ters tırnak gördüğün örnekler olduğu gibi çalışmaz, `let` ve `const` yalnızca Mappet'in yeni sürümünde çalışır; karşılıkları [ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md) sayfasındadır.
