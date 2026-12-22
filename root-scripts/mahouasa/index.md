@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [mahouasa.js](../../raw/mahouasa.js)
 
-Bakılan noktanın 5 blok çevresindeki her oyuncu ve NPC'de aynı Mappet olayını tetikler.
+Bakılan noktanın 5 blok çevresindeki her oyuncuda aynı Mappet olayını tetikler.
 
 Mappet API: `getEntities`, `getBlock`
 
