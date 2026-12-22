@@ -191,5 +191,5 @@
   function zemin(id) { return doku(id, 'yan', 1).toDataURL(); }
 
   var VARLIK_ADI = { zombie: 'Zombi', skeleton: 'İskelet', creeper: 'Creeper', spider: 'Örümcek', cow: 'İnek', pig: 'Domuz', sheep: 'Koyun', chicken: 'Tavuk', villager: 'Köylü' };
-  window.BootSimge = { varlikAdi: function (id) { return VARLIK_ADI[id] || id; }, simge: simge, kup: kup, zemin: zemin, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
+  window.BootSimge = { varlikAdi: function (id) { return VARLIK_ADI[id] || id; }, simge: simge, piksel: harita, kup: kup, zemin: zemin, ad: function (id) { return ADLAR[id] || id.replace(/_/g, ' '); }, rasgele: rasgele, tohumla: tohumla };
 })();
