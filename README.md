@@ -37,21 +37,21 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 ### Örnekler ve gerçek scriptler
 
-131 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
+262 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
 
 | Grup | Script |
 |---|---|
-| [Güç setleri ve saldırılar](wiki.md#güç-setleri-ve-saldırılar) | 22 |
-| [Patlama, alan ve blok etkileri](wiki.md#patlama-alan-ve-blok-etkileri) | 16 |
-| [Kilitleme, tutma ve kontrol](wiki.md#kilitleme-tutma-ve-kontrol) | 18 |
-| [Hareket ve ışınlanma](wiki.md#hareket-ve-ışınlanma) | 8 |
-| [Morph, klon ve animasyon](wiki.md#morph-klon-ve-animasyon) | 16 |
-| [Görünmezlik, gökyüzü ve ekran](wiki.md#görünmezlik-gökyüzü-ve-ekran) | 14 |
-| [NPC ve muhafızlar](wiki.md#npc-ve-muhafızlar) | 7 |
-| [Mini oyunlar](wiki.md#mini-oyunlar) | 7 |
-| [Eşya, envanter ve market](wiki.md#eşya-envanter-ve-market) | 6 |
-| [Rol yapma sistemleri ve paneller](wiki.md#rol-yapma-sistemleri-ve-paneller) | 12 |
-| [Yönetim ve yardımcı araçlar](wiki.md#yönetim-ve-yardımcı-araçlar) | 5 |
+| [Güç setleri ve saldırılar](wiki.md#güç-setleri-ve-saldırılar) | 53 |
+| [Patlama, alan ve blok etkileri](wiki.md#patlama-alan-ve-blok-etkileri) | 27 |
+| [Kilitleme, tutma ve kontrol](wiki.md#kilitleme-tutma-ve-kontrol) | 38 |
+| [Hareket ve ışınlanma](wiki.md#hareket-ve-ışınlanma) | 16 |
+| [Morph, klon ve animasyon](wiki.md#morph-klon-ve-animasyon) | 31 |
+| [Görünmezlik, gökyüzü ve ekran](wiki.md#görünmezlik-gökyüzü-ve-ekran) | 23 |
+| [NPC ve muhafızlar](wiki.md#npc-ve-muhafızlar) | 12 |
+| [Mini oyunlar](wiki.md#mini-oyunlar) | 13 |
+| [Eşya, envanter ve market](wiki.md#eşya-envanter-ve-market) | 13 |
+| [Rol yapma sistemleri ve paneller](wiki.md#rol-yapma-sistemleri-ve-paneller) | 21 |
+| [Yönetim ve yardımcı araçlar](wiki.md#yönetim-ve-yardımcı-araçlar) | 15 |
 
 ### Yeni sürüm
 
