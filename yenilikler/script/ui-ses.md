@@ -11,7 +11,7 @@ Script arayüzüne görünmez bir ses bileşeni ekler. Ses, arayüzü açık tut
 1. Script içinde arayüzü `mappet.createUI(...)` ile oluşturun.
 2. `ui.sound("ses:olayi")` ile bileşeni ekleyin. Dönen `UISoundComponent` üzerinde ayarları zincirleme yapın.
 3. Arayüzü `c.getSubject().openUI(ui)` ile açın. Ses, arayüz ilk çizildiğinde başlar (`playing` varsayılan olarak `true`).
-4. Sonradan değiştirmek için bileşene `uiContext.get("id")` ile erişin. `get` `UIComponent` döndürür; çalışma zamanında nesne `UISoundComponent` olduğu için ses metotları çağrılabilir (doğrulanmadı).
+4. Sonradan değiştirmek için bileşene `uiContext.get("id")` ile erişin. `get` `UIComponent` döndürür; nesnenin gerçek tipi `UISoundComponent` olduğu için ses metotları (`play()`, `stop()`, `volume(...)`) doğrudan çağrılır.
 
 Kurallar (koddan):
 - Ses sadece arayüz açıkken çalar. Arayüz kapanınca (`GuiUserInterface.onGuiClosed`) `stopSounds()` çağrılır ve ses kalıcı olarak durur.

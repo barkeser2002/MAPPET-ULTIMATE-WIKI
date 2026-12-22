@@ -15,5 +15,5 @@ Parça 2/2 · [önceki](tus-bypass.md)
 - Yalnızca Tuş tetikleyicileri listesindeki tuşlar bastırılır. Doom'un tuşları (örneğin R, F, G, Q, E) o listede olmalıdır.
 - Listedeki BÜTÜN tuşlar bastırılır, başka scriptin tetikleyicisi olsa bile: istemci tetikleyicinin koşulunu bilmez.
 - Oyuncu Mappet ayarlarında "Sunucu tuşlarımı devralabilsin" seçeneğini kapatırsa bypass onda açılmaz. Tetikleyiciler yine çalışır, vanilla işlevler de çalışır.
-- ESC, F1, F3, ekran görüntüsü ve tam ekran tuşları hiçbir zaman bastırılmaz. Fare tuşları kapsam dışıdır.
+- ESC, F1, F3, ekran görüntüsü ve tam ekran tuşları hiçbir zaman bastırılmaz. Fare düğmeleri 1.3.13'ten beri tetikleyici olabilir ve bastırılır; tekerlek çevirme bastırılmaz.
 - `Keyboard.isKeyDown` ile klavyeyi doğrudan okuyan modlar etkilenmez.

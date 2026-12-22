@@ -20,4 +20,4 @@ Parça 4/4 · [önceki](depolama-3.md)
 - Bir script'in depolaması diğer script'lerden görünmez. Script'ler arası veri paylaşımı için bu depolama uygun değildir (başka bir yol gerekir).
 - Script dosyasını yeniden adlandırmak veya taşımak, o script'in eski depolamasını yeni kimlikle ayırır; eski dosya `script_data` klasöründe kalır.
 - Sunucu tick'inden önce kapanma, son 5 saniyedeki değişiklikleri kaybettirebilir.
-- Dosya bozuksa depolama boş olarak yüklenir (doğrulanmadı); sonraki yazmada bozuk içerik `.bak` dosyasına alınır.
+- Dosyanın içeriği bozuksa (geçersiz JSON) depolama boş yüklenir; sonraki yazmada bozuk içerik `.bak` dosyasına alınır. Dosya hiç okunamazsa çağrı script hatası verir.

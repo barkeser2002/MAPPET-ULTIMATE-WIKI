@@ -51,6 +51,6 @@ var bx = Math.floor(pos.x), by = Math.floor(pos.y), bz = Math.floor(pos.z);
 var altindaki = world.getBlock(bx, by - 1, bz);
 ```
 
-`Math.floor` kullan, `Math.round` değil: eksi koordinatlarda yuvarlama komşu bloğu verir.
+`Math.floor` kullan. `Math.round` bloğun ikinci yarısında komşu bloğu verir (10.7 için 11), `parseInt` de eksi koordinatlarda şaşar (-0.3 için 0; doğrusu -1).
 
 Kırılmaması gereken bloklar için liste tut (`havalinis.js`):

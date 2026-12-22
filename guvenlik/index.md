@@ -1,29 +1,25 @@
-﻿# Mappet Güvenlik Yaması (Nashorn ClassFilter)
+﻿# Güvenlik: scripte açık ve kapalı olanlar
 
 [← Master](../wiki.md)
 
-Kaynak: paste.bariskeser.com paste'i ve `pasted_content_2026-11-01_19-27-44-728_ce2b81.txt`.
+Parça 1/3 · [sonraki](index-2.md)
 
-## Ne çalışmaz hâle gelir
-Yama uygulanırsa `Java.type` ile şu sınıflar engellenir (ClassNotFoundException):
+Bu sunucunun Mappet'i scriptleri üç yerde sınırlar: `Java.type` ile alınan sınıflar, dosya ve süreç işlemleri, scriptin çalıştırdığı komutlar. `mappet`, `c` ve oradan gelen nesneler bu sınırlardan etkilenmez; `Java.type` kullanmayan bir script çoğu zaman hiçbirine takılmaz.
 
-- Bukkit / sunucu: `org.bukkit.*`, `org.spigotmc.*`, `net.md_5.*`, `net.minecraft.server.*`
-- OS / süreç: `java.lang.Runtime`, `ProcessBuilder`, `Process`, `System`, `Shutdown`, `Thread`, `ThreadGroup`
-- Reflection / yükleme: `java.lang.Class`, `ClassLoader`, `java.lang.reflect.*`, `java.lang.invoke.*`
-- Dosya / ağ: `java.io.FileOutputStream`, `FileWriter`, `PrintWriter`, `PrintStream`, `RandomAccessFile`, `Object*Stream`, `java.nio.file.*`, `java.nio.channels.*`, `java.net.*`
-- Motor kaçışı: `javax.script.*`, `jdk.nashorn.api.*`, `jdk.nashorn.internal.*`
-- Sunucu iç: `com.athena.guard.*`, `sun.*`, `com.sun.*`, `jdk.internal.*`, `org.mohistmc.*`, `com.mohistmc.*`, `red.mohist.*`
+Bu sayfa özettir ve Mappet 1.3.20 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](../yenilikler/script/sandbox.md). Genel Mappet'te bu süzgeçler yoktur.
 
-## Hâlâ çalışması beklenen
-- `mappet.*` ve `mchorse.mappet.*` API'si
-- `java.util.*`, `java.lang.String/Math/Integer/Long/Double/Float/Boolean/...`
-- ALLOW_EXACT: `java.io.File`, `NetworkRegistry`, `FMLProxyPacket`
+## Java sınıfları
 
-## Riskli scriptler (kaynak paste'e göre)
-`Hector_Tudors.js`, `Saydam.js`, `test2.js`, `untest2.js`, `restore.js`, `kilik.js`, `EmoteMenu.js`, `spectator-auto20s.js`, `a-train.js`: `Java.type` kullanıyor; yamada sınıf engellenirse ClassNotFoundException alırlar.
+Süzgeç izin listesiyle çalışır: listede olmayan sınıf kapalıdır.
 
-## Not
-Yama Kotlin (kts) ve Python (py) motorlarını kapsamıyor.
+| Durum | Sınıflar |
+|---|---|
+| Açık | `java.util.*` koleksiyonları, `UUID`, `Random`, `Timer`, `Scanner`; `java.util.function.*`, `java.util.stream.*`, `java.math.*` |
+| Açık | `java.lang` içinden `String`, `Math`, `Object`, sayı türleri, `StringBuilder`, `Thread`, `Runnable` ve sık istisnalar |
+| Açık | `NBTTagCompound`, `PotionEffect`, `EntityEquipmentSlot`, sunucudan istemciye giden paketler (`net.minecraft.network.play.server.*`), Forge ağ sınıfları |
+| Açık | `java.io.File`, `java.net.URL`, `OutputStreamWriter` |
+| Kapalı | `java.lang.System`, `Runtime`, `ProcessBuilder`, `Class`, `ClassLoader` ve yansıma (`getClass()`, `getDeclaredField`) |
+| Kapalı | Dosyaya yazan sınıflar (`FileOutputStream`, `FileWriter`, `PrintWriter`), `java.nio.file.*`, `java.util.zip.*`, `java.util.concurrent.*` |
+| Kapalı | `org.bukkit.*`, `net.minecraft.server.*`, `net.minecraft.util.*` (`BlockPos` gibi) ve listede olmayan bütün oyun ve Mappet sınıfları |
 
-## dovus.js notu
-`dovus.js` (kök script) `Java.type("net.minecraft.nbt.NBTTagCompound")` çağrısını yalnızca morph NBT'sini okurken yedek yol olarak, try/catch içinde yapar; `net.minecraft.nbt.*` yukarıdaki engel listesinde yok. `nowMs()` yardımcısı `java.lang.System`'e (engel listesinde) dokunur ama hata olursa `Date.now()`'a düşer ve scriptte hiç çağrılmaz.
+Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. Tam liste: [sınıf filtresi](../yenilikler/script/sandbox-4.md).

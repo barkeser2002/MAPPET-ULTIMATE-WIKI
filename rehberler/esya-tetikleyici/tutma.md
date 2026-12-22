@@ -21,6 +21,8 @@ Mappet kaynağında iki tetikleyicinin koşulu dardır:
 
 Oyuncu güç kılıcından doğrudan başka bir eşyaya geçerse (yan yana iki dolu yuva) `StoppedHolding` çalışmaz ve etki üzerinde kalır. Aynı şekilde dolu bir yuvadan kılıca geçince `StartedHolding` çalışmaz.
 
+İkisi zırh yuvalarını da dinler: scriptli bir göğüslüğü boş yuvaya giymek `StartedHolding`, çıkarmak `StoppedHolding` çalıştırır.
+
 Buna güvenen eşyalar için iki çıkış yolu var:
 
 - Etkiyi kısa süreli ver ve tick ile tazele: `OnHolderTick` içine sıklığı 20 olan `effect @s minecraft:strength 2 4 true`. Eşya elden çıkınca etki iki saniyede kendiliğinden biter, geri alma bloğu gerekmez.

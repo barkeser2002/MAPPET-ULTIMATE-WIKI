@@ -4,6 +4,10 @@
 
 Parça 2/2 · [önceki](vurus.md)
 
+## Vuruş sayarak açılan yetenek
+
+Sunucu kuralı sersemletme türü yeteneklerin ilk vuruşta değil, birkaç vuruştan sonra kullanılmasını ister. Bunu eşyanın kendisi uygulayabilir: vuruşları hedef başına say, eşik dolunca etkiyi ver.
+
 ```javascript
 var ESIK = 3, PENCERE_MS = 8000;
 

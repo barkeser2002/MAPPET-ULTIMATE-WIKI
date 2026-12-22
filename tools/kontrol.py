@@ -373,7 +373,8 @@ def main():
     dosyalar, klasorler = dosya_agaci()
     hepsi = sorted(d for d in dosyalar if d.endswith('.md') and not d.startswith('raw/'))
     if a.degisen:
-        secili = [d for d in hepsi if d in set(degisen_sayfalar())]
+        degisen = set(degisen_sayfalar())
+        secili = [d for d in hepsi if d in degisen]
     elif a.yol:
         istenen = [os.path.relpath(os.path.join(os.getcwd(), y), KOK).replace(os.sep, '/')
                    if os.path.exists(y) else y.replace(os.sep, '/').strip('/') for y in a.yol]

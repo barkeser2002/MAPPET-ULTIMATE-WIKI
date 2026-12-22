@@ -25,7 +25,3 @@ Oyuncu bir boyuttan diğerine geçtiğinde, işleme sırası şöyledir (`EventH
 6. Hedef boyuta ilk kez girilmişse `firstEnterTrigger` çalışır.
 
 Sonuç: tetikleyici, oyuncu yeni boyutta olduğu anda (4. adım) çalışır. Kara liste adımından önce olduğu için, kara listedeki bir oyuncu için de tetiklenir.
-
-## Script'e gelen değerler
-
-Bağlam (`DataContext`) oyuncunun kendisi ile iki anahtar içerir. Script tarafında `c.getValue("...")` ile okunur:

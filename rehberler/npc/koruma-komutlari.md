@@ -59,7 +59,7 @@ function korumalar(c, p)
     {
         var e = hepsi[i];
 
-        if (e && e.isNpc() && e.getName() === KORUMA_ADI) sonuc.push(e);
+        if (e && e.isNPC() && e.getName() === KORUMA_ADI) sonuc.push(e);
     }
 
     return sonuc;

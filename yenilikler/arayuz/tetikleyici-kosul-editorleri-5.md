@@ -15,6 +15,6 @@ Düzenleyicide otomatik tamamlama: `GuiTextEditor.completion(Map<String, String>
 - Panelde hedef listesinde yalnız `PLAYER` ve `GLOBAL` açıktır; diğerleri devre dışı bırakılır.
 - `string` boşsa hiçbir şey yapılmaz.
 - `loop` (`Loop`): NBT'ye yalnız `true` ise yazılır.
-- Panel: ses seçici `GuiSoundOverlayPanel` ile açılır; döngü ve hedef alanları, sıklık en altta.
+- Panel: ses seçici `GuiSoundPicker` ile açılır; döngü ve hedef alanları, sıklık en altta.
 
 Eski `GLOBAL` davranışında `context.server == null` kontrolü ve oyuncu listesinde tek tek döngü vardı; yeni kodda bu yok, `playEveryone` çağrılır.

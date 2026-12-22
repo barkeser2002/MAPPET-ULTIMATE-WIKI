@@ -15,6 +15,12 @@ c.scheduleScript(600, function (ctx)
 });
 ```
 
-Zamanlanmış çağrı iptal edilemez. İptal gerekiyorsa fonksiyonun başında bir bayrağa bak, bkz. [aç/kapa döngüsü](ac-kapa.md).
+İptal: genel Mappet'te zamanlanmış çağrı geri alınamaz; fonksiyonun başında bir bayrağa bakılır, bkz. [aç/kapa döngüsü](ac-kapa.md). Aralık 2026 Mappet'inde `scheduleScript` bir numara döndürür ve `cancelScheduled` ile iptal edilir ([başvuru](../../yenilikler/script/zamanlama.md)):
+
+```javascript
+var no = c.scheduleScript(200, function (ctx) { ctx.getSubject().send("§cSüre doldu"); });
+
+c.cancelScheduled(no);       // iptal edildiyse true
+```
 
 Kaynak scriptler: `sylox.js`, `bifrost.js`, `AbyssalGlitchDalga.js`, `nukleerpat.js`, `enerjikalkanibypolat.js`
