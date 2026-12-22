@@ -33,8 +33,6 @@ function main(c)
 }
 ```
 
-Tetikleyici hasar uygulanmadan önce çalışır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+Tetikleyici hasar uygulanmadan önce çalışır; `damage` zırh düşülmemiş hasardır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
 
-## Vuruş sayarak açılan yetenek
-
-Sunucu kuralı sersemletme türü yeteneklerin ilk vuruşta değil, birkaç vuruştan sonra kullanılmasını ister. Bunu eşyanın kendisi uygulayabilir: vuruşları hedef başına say, eşik dolunca etkiyi ver.
+Sınır: Mappet 1.3.11 ve üstünde bu tetikleyici oyuncu başına bir tick'te en çok 4, bir saniyede en çok 20 kez çalışır. Alan hasarı veren scriptte fazlası atlanır ve sunucu günlüğüne uyarı düşer.

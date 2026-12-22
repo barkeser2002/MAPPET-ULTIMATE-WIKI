@@ -19,7 +19,6 @@ function main(c)
     if (msg === "" || msg.charAt(0) === ".") return;      // komutlara karışma
 
     c.cancel();
-    c.setValue("message", "");
 
     var pp = p.getPosition();
     var liste = c.getServer().getAllPlayers();
@@ -37,7 +36,7 @@ function main(c)
 }
 ```
 
-`YaziStiliByPolat.js` iptalin yanında mesajı da boşaltır (`c.setValue("message", "")`); iptal herhangi bir nedenle işlemezse bile özgün metin görünmez.
+Özgün metni gizleyen tek şey `c.cancel()` çağrısıdır. `YaziStiliByPolat.js` ayrıca `c.setValue("message", "")` yazar, ama bu sohbeti etkilemez: Mappet değeri scripte kopyalar, geri okumaz. Yalnızca aynı tetikleyicide sonra çalışan blokların göreceği değeri değiştirir.
 
 Stil seçimi oyuncuya özeldir ve state'te tutulur. Script iki stil sunar: biri mesajı sade beyaz sohbet satırı olarak dağıtır, diğeri yakındakilerin ekranının ortasında başlık olarak gösterir:
 

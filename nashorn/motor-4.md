@@ -7,7 +7,7 @@ Parça 4/5 · [önceki](motor-3.md) · [sonraki](motor-5.md)
 ## ES5 sınırları ve `Java.type`
 
 - Scriptler ES5 tarzında yazılmalıdır: `var`, `function`. Ok fonksiyonu, şablon dizesi ve sınıf sözdizimi kullanılmamalıdır.
-- Not: motor `--language=es6` ve `-scripting` seçenekleriyle açılır (`ScriptSanitizer.java:23`). Yani ES6 sözdizimi motorda kabul edilebilir. Bu bölümdeki örnekler yine de ES5 kalır; ES6'nın sunucuda gerçekten çalıştığı doğrulanmadı.
+- Not: motor `--language=es6` ve `-scripting` seçenekleriyle açılır (`ScriptSanitizer.java`). Bu sayede `let` ve `const` çalışır (Mappet'in `ScriptSanitizerTest` testi bunu dener). ES6'nın kalanı Java 8'in Nashorn'unda tam değildir. Bu wiki'deki örnekler ES5 kalır.
 - `Java.type('sinif')` ile Java sınıfına erişim vardır, ama `MappetClassFilter` varsayılan olarak yasaklar:
   - Yalnız izin listesindeki sınıflar açılır (`String`, `Math`, sayı tipleri, bazı istisnalar, `java.io.File`, belirli oyun paketi sınıfları ve `java.util.*` bölümü).
   - Liste dışı bir sınıf denenirse hata verir ve sunucu konsoluna `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı yazılır.

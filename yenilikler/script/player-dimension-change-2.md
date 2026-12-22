@@ -4,6 +4,10 @@
 
 Parça 2/3 · [önceki](player-dimension-change.md) · [sonraki](player-dimension-change-3.md)
 
+## Script'e gelen değerler
+
+Bağlam (`DataContext`) oyuncunun kendisi ile iki anahtar içerir. Script tarafında `c.getValue("...")` ile okunur:
+
 | Anahtar | Tip (kodda) | Anlamı |
 |---|---|---|
 | `from` | sayı (`int` kimliği, Java'da `double` olarak saklanır) | Oyuncunun ayrıldığı boyutun kimliği (`event.fromDim`) |
@@ -29,7 +33,7 @@ function main(c) {
 }
 ```
 
-Not: karşılaştırmada `==` kullanmak güvenlidir (tip farkına karşı); `===` ile `0` gibi sayılar `Double` olarak geldiği için çalışabilir, ama bu doğrulanmadı.
+Not: `from` ve `to` ondalıklı sayı (`Double`) olarak gelir. JavaScript'te 1 ile 1.0 aynı sayıdır, `to == 1` karşılaştırması doğru çalışır.
 
 ## Ayarlar ve komutlar
 
@@ -38,8 +42,3 @@ Bu tetikleyici için ayrı bir ayar ya da komut yoktur. Ayar, sunucu ayarları i
 | Anahtar | Tür | Varsayılan | Taraf |
 |---|---|---|---|
 | `player_dimension_change` (tetikleyici blokları) | Tetikleyici listesi | Boş | Sunucu |
-
-Dil dosyası metinleri (`tr_TR.lang`, satır 1035–1037):
-- Başlık: "Oyuncu: boyut değiştirdi"
-- Açıklama: "Bu tetikleyici bir oyuncu başka bir boyuta geçtikten sonra tetiklenir."
-- Değişkenler: `from` (ayrıldığı boyutun kimliği), `to` (şimdi bulunduğu boyutun kimliği).

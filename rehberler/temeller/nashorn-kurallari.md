@@ -2,9 +2,12 @@
 
 [← Temeller](index.md) · [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Nashorn ES5 konuşur:
+Parça 1/2 · [sonraki](nashorn-kurallari-2.md)
 
-- `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi, `class` kullanılmaz. Hepsi `var` ve `function` ile yazılır.
+Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Bu wiki'deki bütün örnekler ES5 ile yazılır:
+
+- `var` ve `function` kullan. Mappet'in yeni sürümünde `let` ile `const` da çalışır, eskisinde söz dizimi hatası verir.
+- Ok fonksiyonu (`=>`), şablon dizgisi ve `class` kullanma; Java 8'in motoruna güvenme.
 - `Array.prototype` yardımcıları (`indexOf`, `map`, `filter`, `forEach`) ve `JSON` vardır.
 - `Date.now()` çalışır; bekleme süresi hesaplarında kullanılır.
 
@@ -34,7 +37,3 @@ var ad = String(p.getName());
 ```
 
 Sayı bekleyen Java yöntemlerine tam sayı gönder. Çizim çağrıları `int` ister; `arcade.js` bu yüzden bütün koordinatları `Math.round` içinden geçiren `R`, `GR`, `TX` sarmalayıcılarını kullanır, bkz. [renk ve çizim yardımcıları](../grafik/renk-yardimcilari.md).
-
-Türkçe karakterler dosya kodlaması bozulursa soru işaretine döner. Uzun ömürlü scriptlerde metinleri `\u` koduyla yazmak (`"Başla"`) kodlamadan bağımsız çalışır; `2048.js` ve `arcade.js` bu yolu kullanır.
-
-Kaynak scriptler: `arcade.js`, `SuperDuyma.js`, `KaranlikKollar.js`, `sandikbypolat.js`, `2048.js`

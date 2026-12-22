@@ -16,6 +16,6 @@ Dikkat edilecekler:
 
 - İçi olan blokları (sandık, tabela, kafa) taşıma dışı bırak: `world.hasTileEntity(x, y, z)`.
 - Durum state'te durduğu için oyuncu bloğu alıp çıkarsa blok kaybolmaz; yeniden girdiğinde hâlâ "elinde"dir. İstemiyorsan çıkışta bloğu alındığı yere geri koy; bunun için alındığı konumu da sakla.
-- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: alma ile bırakma arasında bir hata olursa blok hem dünyada hem state'te kalabilir. Önce sil, sonra kaydet değil; önce kaydet, sonra sil.
+- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: iki adımın arasında hata çıkarsa sonuç sıraya bağlıdır. Önce kaydedip sonra silersen (yukarıdaki gibi) blok kaybolmaz ama çoğalabilir; önce silip sonra kaydedersen çoğalmaz ama kaybolabilir. Değerli blokta ikincisini seç.
 
 Kaynak scriptler: `sentry_madde.js`

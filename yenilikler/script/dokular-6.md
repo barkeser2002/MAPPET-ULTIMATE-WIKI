@@ -4,6 +4,8 @@
 
 Parça 6/7 · [önceki](dokular-5.md) · [sonraki](dokular-7.md)
 
+Yetki/kısıt: Lang metinlerinde komutun yetki seviyesi yazmıyor. Kod kontrolü `CommandTextures*.java` içinde yapılmadı.
+
 ## Arayüz nasıl çalışır
 
 Doku kütüphanesi paneli sunucu sahibine dokuları yüklemek ve listelemek için bir panel sunar (`GuiTexturePanel`, dashboard içinde `GuiMappetDashboard` tarafından açılır).

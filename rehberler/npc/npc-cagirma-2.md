@@ -4,6 +4,8 @@
 
 Parça 2/2 · [önceki](npc-cagirma.md)
 
+Birden çok NPC üretirken ya hep ya hiç davran: biri üretilemezse o ana kadar üretilenleri kaldır.
+
 ```javascript
 var uretilen = [];
 

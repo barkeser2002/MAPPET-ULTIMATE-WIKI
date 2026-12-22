@@ -12,11 +12,11 @@ Ses paneli artık kendi çubuğuna ve 200 piksel genişliğinde bir liste sütun
 +--------------------+-----------------------------------------+
 | kapi_sesi          | Kimlik: kapi_sesi                       |
 | boss_muzigi        | Dosya:  kapi.mp3                        |
-| kilic_vurus        | [Dosya seç...]  [Dinle]  [Durdur]       |
+| kilic_vurus        | [Dosya seç...] [Yükle] [Dinle] [Durdur] |
 +--------------------+-----------------------------------------+
 ```
 
 Maket: Yüklemeler sekmesi, Dosya seç düğmesi ve sağ üstte senkron ilerlemesi. Liste sekmeye göre değişir.
 
-- **Dosya seç...** dosya seçiciyi açar; seçtiğin ses otomatik yüklenir. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
+- **Dosya seç...** dosya seçiciyi açar. Dosyayı seçince kimliğini yaz ve **Yükle**'ye bas; dosya kendiliğinden yüklenmez. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
 - Kimlik: a-z, 0-9, `_`, `.` ve `-` (en fazla 64 karakter, `.` ile başlayamaz).

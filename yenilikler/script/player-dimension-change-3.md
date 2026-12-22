@@ -4,24 +4,29 @@
 
 Parça 3/3 · [önceki](player-dimension-change-2.md)
 
+Dil dosyası metinleri (`tr_TR.lang`, satır 1035–1037):
+- Başlık: "Oyuncu: boyut değiştirdi"
+- Açıklama: "Bu tetikleyici bir oyuncu başka bir boyuta geçtikten sonra tetiklenir."
+- Değişkenler: `from` (ayrıldığı boyutun kimliği), `to` (şimdi bulunduğu boyutun kimliği).
+
 ## Aralık 2026'da eklenen diğer sunucu tetikleyicileri
 
-`git diff a51d2bb HEAD -- src/main/java/mchorse/mappet/api/misc/ServerSettings.java` sonucuna göre bu dosyaya Aralık'ta iki tetikleyici eklenmiştir:
+Sunucu ayarlarına Aralık'ta iki tetikleyici eklendi:
 
-| Anahtar | Alan | Kayıt satırı | Açıklama |
-|---|---|---|---|
-| `player_command` | `playerCommand` | `ServerSettings.java:151` | Oyuncu bir komut çalıştırınca tetiklenir. İptal edilebilir. Bağlam: `command` (komut adı, küçük harf, eklenti öneksiz), `arguments` (geri kalan metin). Giriş/parola komutları bu tetikleyiciyi çalıştırmaz. |
-| `player_dimension_change` | `playerDimensionChange` | `ServerSettings.java:152` | Bu bölümün konusu. |
+| Anahtar | Açıklama |
+|---|---|
+| `player_command` | Oyuncu bir komut çalıştırınca tetiklenir. İptal edilebilir. Bağlam: `command` (komut adı, küçük harf, eklenti öneksiz), `arguments` (geri kalan metin). Giriş/parola komutları bu tetikleyiciyi çalıştırmaz. |
+| `player_dimension_change` | Bu sayfanın konusu. |
 
-Aynı diff'te ek olarak: `trigger.profileId = key;` (kayıt sırasında), `profileId = "forge:" + key` (Forge tetikleyicileri için) ve dosya okuma/yazma değişiklikleri (`unreadable` bayrağı, `readRecovering`, `writeKeepingBackup`) yer alır. Bunlar yeni tetikleyici değildir.
+`player_command` ayrıntısı: [Tetikleyici: player_command](player-command.md).
 
 ## Arayüz nasıl çalışır
 
-Bu konu bir arayüz konusu değildir. Tetikleyici blokları, ayar ekranındaki tetikleyici listesinden (`mappet.gui.settings.triggers.*`) düzenlenir. Ekranın tam yolu doğrulanmadı.
+Tetikleyici blokları Mappet paneli > **Sunucu ayarları** bölümündeki tetikleyici listesinden düzenlenir.
 
 ## Sınırlar ve dikkat edilecekler
 
 - Tetikleyici yalnızca boyut değişikliği olduğunda çalışır. Oyuncu aynı boyutta ışınlanırsa çalışmaz (olay, boyut değişmediği sürece gönderilmez).
-- Kara liste ya da `DimensionRegistry.teleportBack` ile geri ışınlanma, yeni bir boyut değişikliği olayı üretir; bu durumda tetikleyici ikinci kez çalışabilir (doğrulanmadı).
+- Kara liste ya da `DimensionRegistry.teleportBack` ile geri ışınlanma, yeni bir boyut değişikliğidir: tetikleyici ikinci kez, bu kez dönüş yönüyle çalışır. Tetikleyici kara liste denetiminden önce çalıştığı için oyuncunun alınmadığı boyut da `to` olarak gelir.
 - Tetikleyici, oyuncu sunucuda değilse (istemci) çalışmaz.
 - Ağır bir script çalıştırılırsa her boyut değişiminde gecikme olur; oyuncu geçişleri sık ise hafif tutun.
