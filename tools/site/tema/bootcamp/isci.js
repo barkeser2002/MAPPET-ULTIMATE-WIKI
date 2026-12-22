@@ -17,6 +17,16 @@ function kur(yeniAyar) {
   gonder();
 }
 
+/** Editördeki kod yüklü olandan farklıysa önce o yüklenir: düğme hep ekranda görünen kodu çalıştırır. yerinde: dünya baştan kurulmaz. */
+function yeniKod(kod, yerinde) {
+  if (!kod || kod === kodu) return null;
+  if (kodu !== null) dunya.yay({ t: 'sistem', yazi: 'Yeni kodun kaydedildi' + (ayar.taze === true && !yerinde ? ', dünya baştan kuruldu' : '') });
+  kodu = kod;
+  if (yerinde) return dunya.yerindeYukle(kod);
+  dunya.kuyruk = [];
+  return dunya.yukle(kod);
+}
+
 /** Biriken olayları ve değişen dünyayı sayfaya yollar. */
 function gonder() {
   if (yayinlanan.length) {
@@ -126,14 +136,7 @@ onmessage = function (m) {
     case 'npcNo': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) { x._.no = i.no; dunya.sistem.konanNpc[i.no] = x; dunya.sistem.konanHal[i.no] = JSON.stringify([i.durum, i.hal]); } }); break;
     case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
     case 'olay': {
-      // Editördeki kod yüklü olandan farklıysa önce o yüklenir: düğme hep ekranda görünen kodu çalıştırır.
-      var h = null;
-      if (i.kod && i.kod !== kodu) {
-        if (kodu !== null) dunya.yay({ t: 'sistem', yazi: 'Yeni kodun kaydedildi' });
-        dunya.kuyruk = [];
-        h = dunya.yukle(kodu = i.kod);
-      }
-      h = h || tetikle(i.tetik);
+      var h = yeniKod(i.kod) || tetikle(i.tetik);
       gonder();
       postMessage({ t: 'oldu', hata: h, olay: true });
       break;
@@ -144,7 +147,15 @@ onmessage = function (m) {
       postMessage({ t: 'oldu', hata: a.hata });
       break;
     }
-    case 'ek': dunya.ekIs(i); gonder(); break;      // ekleri olan ekranlardan (kapekran.js) gelen iş
+    // Ekleri olan ekranlardan (kapekran.js, savas-ekran.js) gelen iş. Kod da geldiyse cevap beklenir.
+    case 'ek': {
+      // Giriş, çıkış, cevap ve tuş var olan dünyada denenir: çıkmış oyuncu, bekleyen istek, atanmış tuş yerinde kalsın.
+      var e = yeniKod(i.kod, /^(cik|gir|kapat|tus|soyle)$/.test(i.is));
+      if (!e) { dunya.olayHatasi = null; dunya.ekIs(i); e = dunya.olayHatasi || null; }
+      gonder();
+      if (typeof i.kod === 'string') postMessage({ t: 'oldu', hata: e, olay: i.is !== 'tus' || !!i.basili });
+      break;
+    }
     case 'gun': dunya.bas += i.ms || 86400000; dunya.yay({ t: 'sistem', yazi: i.yazi || 'Bir gün geçti' }); dunya.surelerGecti(); gonder(); break;
     case 'ilerlet': dunya.ilerle(i.tick); gonder(); postMessage({ t: 'ilerledi', tick: i.tick }); break;
   }

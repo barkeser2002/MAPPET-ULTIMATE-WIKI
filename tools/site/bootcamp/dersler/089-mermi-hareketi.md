@@ -122,7 +122,7 @@ function ciz(c, m)
 ```
 
 ```denetim
-function ilk(d) { var l = d.iz(); d.olsun(l.length > 0, "Hiç parçacık çıkmadı."); return l[0]; }
+function ilk(d) { var l = d.iz(); d.olsun(l.length > 0, "Hiç parçacık çıkmadı."); d.olsun(l[0].slice(0, 3).every(function (n) { return typeof n === "number" && isFinite(n); }), "Kıvılcımın yeri bir sayı çıkmadı. getEyeHeight ve öteki get fonksiyonları parantezle çağrılır: p.getEyeHeight()"); return l[0]; }
 function yakin(a, x, y, z) { return Math.abs(a[0] - x) < 0.12 && Math.abs(a[1] - y) < 0.12 && Math.abs(a[2] - z) < 0.12; }
 function yer(a) { return a.slice(0, 3).map(function (n) { return n.toFixed(1); }).join(", "); }
 dene("Göz hizasında, bir blok önde", function (d) { d.calistir(); var a = ilk(d); d.olsun(yakin(a, 0.5, 65.6, 1.5), "Düz bakınca kıvılcım 0.5, 65.6, 1.5 noktasında çıkmalı. Şu an " + yer(a) + "."); });
@@ -803,6 +803,7 @@ dene("Yirmi blok uçuyor", function (d) { d.calistir(); d.bekle(40); var l = d.i
 dene("Sonunda sönüyor", function (d) { d.calistir(); d.bekle(70); d.olsun(d.iz("largesmoke").length === 1, d.iz("largesmoke").length ? "Sönme efekti birden çok kez geldi." : "Ömrü bitti ama son(c, m) çağrılmadı."); d.olsun(!d.ortam.kuyruk.length, "Top söndü ama döngüsü hâlâ sürüyor."); });
 dene("Art arda iki atış karışmıyor", function (d) { d.calistir(); d.bekle(8); d.ben.yaw = 90; d.calistir(); d.bekle(50); var l = d.iz("flame"); d.olsun(l.length, "Hiç top çıkmadı."); var g = Math.max.apply(null, l.map(function (a) { return a[2]; })), b = Math.min.apply(null, l.map(function (a) { return a[0]; })); d.olsun(g > 18, "İkinci atışı yapınca ilk top " + (g - 0.5).toFixed(0) + " blokta kayboldu. Her atışın kendi kaydı olmalı."); d.olsun(b < -18, "İkinci top batıya yirmi blok gitmeliydi, " + (0.5 - b).toFixed(0) + " blok gitti."); });
 dene("Yukarı atılan top yükseliyor", function (d) { d.ben.pitch = -30; d.calistir(); d.bekle(40); var l = d.iz("flame"), s = l[l.length - 1] || [0, 0, 0]; d.olsun(Math.abs(s[1] - 75.6) < 1.1, "30 derece yukarı atılan top yirmi adım sonra y " + s[1].toFixed(1) + " yüksekliğinde, 75.6 olmalıydı. y de yon.y kadar değişmeli."); });
+dene("Her tick bir blok", function (d) { d.calistir(); d.bekle(10); var l = d.iz("flame"), n = l.length ? l[l.length - 1][2] - 0.5 : 0; d.olsun(n > 8.9, "Top 10 tickte " + n.toFixed(0) + " blok gitti, 10 civarı olmalı. Her tick çalışması için scheduleScript(0, ...) yaz: 1 yazınca araya boş bir tick girer."); });
 ```
 
 ## Zor hali: düşen top

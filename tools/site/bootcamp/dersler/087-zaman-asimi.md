@@ -1286,6 +1286,7 @@ dene("Bekleyen varken ikinci istek açılmıyor", function (d) { d.yaz("!duello 
 dene("Vazgeçilen isteğin süresi yenisini düşürmüyor", function (d) { d.yaz("!duello Ece"); d.bekle(200); d.yaz("!vazgec Ece"); d.yaz("!duello Ece"); d.bekle(150); d.olsun(d.puanYazi("Ece", "duello") === "Oyuncu", "Yeni istek 7 saniyelikken düştü: vazgeçilen isteğin zamanlanmış işi onu silmiş."); d.bekle(170); d.olsun(!d.puanYazi("Ece", "duello") && d.gordu("zaman asimi"), "Yeni istek kendi 15 saniyesi dolunca düşmeliydi."); }, IKI);
 dene("Kabul edilen istek sonradan düşmüyor", function (d) { d.yaz("!duello Ece"); d.bekle(40); d.soyle("Ece", "!kabul"); d.temizle(); d.bekle(320); d.olsun(!d.gordu("zaman asimi") && !d.sohbet(d.kisi("Ece")).length, "Ece isteği kabul etmişti ama süre dolunca yine de düştü mesajı geldi. Bekleyen istek yoksa dusur hiçbir şey yapmadan çıkmalı."); }, IKI);
 dene("Ece çıkınca hata çıkmıyor", function (d) { d.yaz("!duello Ece"); d.cikis("Ece"); d.temizle(); d.bekle(320); d.olsun(!d.gordu("zaman asimi"), "Ece oyunda yokken istek düştü mesajı yazıldı. Rakip yoksa dusur sessizce çıkmalı."); }, IKI);
+dene("Reddedilen istek ilkinin süresini bozmuyor", function (d) { d.yaz("!duello Ece"); d.bekle(100); d.yaz("!duello Ece"); d.bekle(230); d.olsun(!d.puanYazi("Ece", "duello"), "İlk istek 15 saniyede düşmeliydi ama hâlâ bekliyor: reddedilen ikinci istek numarayı artırmış. Önce bekleyen var mı diye sor, numarayı sonra artır."); }, IKI);
 ```
 
 ## Sunucu kapanıp açılınca
@@ -2005,6 +2006,7 @@ dene("Saniye saniye geri sayıyor", function (d) { d.yaz("!duello Ece"); d.bekle
 dene("Sayaç bitince istek düşüyor", function (d) { d.yaz("!duello Ece"); d.bekle(330); d.olsun(!d.puanYazi("Ece", "duello") && d.gordu("zaman asimi"), "Sayaç bitti ama istek düşmedi."); d.temizle(); d.bekle(60); d.olsun(!d.aksiyon().length, "İstek düştü ama sayaç hâlâ yazıyor."); }, IKI);
 dene("Kabulden sonra susuyor, yeni istekte tek sayaç var", function (d) { d.yaz("!duello Ece"); d.bekle(45); d.soyle("Ece", "!kabul"); d.yaz("!duello Ece"); d.bekle(5); d.temizle(); d.bekle(100); var n = d.aksiyon(d.kisi("Ece")).length; d.olsun(n >= 4 && n <= 6, "5 saniyede " + n + " yazı geldi. Fazlaysa ilk isteğin sayacı da sürüyor demektir: jetonu sor."); }, IKI);
 dene("Kabul edilince ya da Ece çıkınca sayaç duruyor", function (d) { d.yaz("!duello Ece"); d.bekle(25); d.soyle("Ece", "!kabul"); d.temizle(); d.bekle(60); d.olsun(!d.aksiyon().length, "Ece kabul etti ama sayaç hâlâ yazıyor. Bekleyen istek yoksa dur."); d.yaz("!duello Ece"); d.bekle(25); d.cikis("Ece"); d.temizle(); d.bekle(60); d.olsun(!d.aksiyon().length, "Ece oyundan çıktı ama sayaç hâlâ yazıyor."); }, IKI);
+dene("Kabulden sonra Ece'nin ekranı da susuyor", function (d) { d.yaz("!duello Ece"); d.bekle(25); d.soyle("Ece", "!kabul"); d.temizle(); d.bekle(60); d.olsun(!d.aksiyon(d.kisi("Ece")).length, "Ece kabul etti ama kendi ekranında sayaç hâlâ yazıyor. say içinde Ece'nin defterinde duello duruyor mu diye sor."); }, IKI);
 ```
 
 ## Son

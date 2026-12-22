@@ -872,15 +872,15 @@
     },
     defterCiz: function (d) {
       if (this.defter.hidden) return;
-      var k = JSON.stringify([d.defter, d.sunucuDefteri, d.sureler, d.depolar]);
+      var k = JSON.stringify([d.defter, d.sunucuDefteri, d.sureler, d.depolar, d.defterler]);
       if (k === this.defterEski) return;
       this.defterEski = k;
       var kutu = this.defter;
       kutu.replaceChildren();
       var sure = d.sureler || { oyuncu: {}, sunucu: {} };       // betik.js: süreli state'ler ve script depoları
-      [['Oyuncunun defteri', d.defter, sure.oyuncu], ['Sunucunun defteri', d.sunucuDefteri, sure.sunucu]].concat(Object.keys(d.depolar || {}).map(function (a) { return ['Depo: ' + a, d.depolar[a], {}]; })).forEach(function (t, i) {
+      [['Oyuncunun defteri', d.defter, sure.oyuncu], ['Sunucunun defteri', d.sunucuDefteri, sure.sunucu]].concat(Object.keys(d.defterler || {}).map(function (a) { return ['Defter: ' + a, d.defterler[a], {}, true]; }), Object.keys(d.depolar || {}).map(function (a) { return ['Depo: ' + a, d.depolar[a], {}]; })).forEach(function (t, i) {
         var ad = Object.keys(t[1]);
-        if (i && !ad.length) return;
+        if (i && !ad.length && !t[3]) return;
         kutu.appendChild(yap('p', '', t[0]));
         if (!ad.length) { kutu.appendChild(yap('p', 'bos', 'Boş. Henüz hiçbir şey yazılmadı.')); return; }
         var l = yap('dl');

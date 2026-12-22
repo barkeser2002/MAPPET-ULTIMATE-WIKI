@@ -70,7 +70,7 @@ ortam: {"kip": 1, "kontrol": ["sag", "kip"]}
 - `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`, `gece`, `el` (`esyalar` listesinden eline alma), `yuru` (`"yerler": [["Köye gir", x, z], ...]` için birer düğme; oyuncu kendisi yürür), `blok:N` ve `sol:N` (N. bloğa sağ / sol tık; yaratıcı modda düzenler). Blok düğmesinin yazısı kayıttaki `ad`, `sagYazi`, `solYazi` alanlarındandır.
 - NPC derslerinde: `npc` (dünyadaki her NPC için "sağ tık" düğmesi), `npcVur` ("vur" düğmesi), `cagir:muhafiz` ("yeniden koy": eskisini siler, paneldeki kaydın bugünkü halinden yenisini `"koy": [x, z]` noktasına koyar), `yere` ve `hava` (elde `mappet:npc_tool` varken). `"canavar": true` zombileri saldırgan yapar.
 - `"dunya": "demirci"` ya da `"meydan"` hazır blok listesini ekler (`dunyalar.py`); yeni dünya oraya bir işlevdir.
-- `"konum": [x, z]` oyuncunun başladığı yer, `"defterGoster": true` defteri ekranda tutar. Renkli blok: `["wool", x, y, z, 14]`.
+- `"konum": [x, z]` oyuncunun başladığı yer, `"defterGoster": true` defteri ekranda tutar, `"herkes"` öteki oyuncularınkini de gösterir. Renkli blok: `["wool", x, y, z, 14]`.
 - Dünya blokları (`blocks`): `trigger`, `region`, `emitter`, `condition_model`. Alanları `tema/bootcamp/bolge.js` başındadır. Koşullar: `{ "kip": "kosul", "bloklar": [...] }` ya da `{ "kip": "ifade", "ifade": "..." }`; blok türleri `kosul.js` ve `mpanel-dunya.js` içinde. İfade hesabı gerçek McLib motoruyla karşılaştırıldı.
 - NPC kaydı: `"npcs": { "ayla": { "durumlar": { "default": { "morph": "...", "yenilmez": true, "etkilesim": [...] } } } }`. Yazılmayan alanlar `kayit.js` içindeki `HAL` değerlerini alır; bütün alan adları oradadır. Dünyadakiler: `"canlilar": [{ "npc": "ayla", "x": 0.5, "z": 5.5, "hal": {...} }]`; `hal` yazılmazsa panelden kopyalanır. NPC aracının seçimi: `"arac": { "npc": "ayla", "durum": "default" }`.
 - Diyalog: `"dialogues": { "demirci": { "ana": 1, "dugum": [{ "no": 1, "tur": "tepki", "x": 0, "y": 0, "metin": "..." }], "bag": [[1, 2]] } }`. Düğüm türleri ve alanları `kayit.js` `DUGUM` içinde; `bag` sırası çocukların sırasıdır.
@@ -109,7 +109,7 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 
 ## Ortam
 
-Oyunun altındaki düğmeler ekrandaki kodu çalıştırır: öğrenci Çalıştır'a basmadan kodu değiştirmişse önce yeni kod yüklenir (`isci.js`, `olay` işi).
+Oyunun altındaki düğmeler ekrandaki kodu çalıştırır: öğrenci Çalıştır'a basmadan kodu değiştirmişse önce yeni kod yüklenir (`isci.js`, `yeniKod`). Tuşlar ve `savas-ekran.js` düğmeleri de böyledir. Yalnız `sonra`, `geri` ve `git` eski işi sürdürür; `cik`, `gir`, `kapat`, `soyle` ve tuşlar yeni kodu yükler ama `taze` dünyayı baştan kurmaz.
 
 `can, enCok, aclik, seviye, egil, kos, suda, yaw, pitch, elde, esyalar, oyuncular, varliklar, bloklar, defter, zaman, yagmur` dünyayı kurar.
 
