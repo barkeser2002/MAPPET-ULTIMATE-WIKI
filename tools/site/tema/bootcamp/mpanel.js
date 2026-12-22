@@ -109,7 +109,7 @@
     },
     /** yol: 'scripts', 'scripts/merhaba', 'blocks/0', 'items/0'. Boşsa son açık bölüm. */
     ac: function (yol) {
-      var p = String(yol || this.bolum).split('/');
+      var p = String(yol || this.bolum).split('/'); if (p[0] === 'scripts' && p.length > 2) p = [p[0], p.slice(1).join('/')];      // lib/cuzdan: adında / olan script
       var bl = p[0] === 'blocks' && this.v.blocks[p[1]], bolumu = bl && MPanel.BLOK_BOLUMU[bl.id];
       if (bolumu) { p = [bolumu, p[1]]; }          // bölge ve koşullu model kendi panel bölümünde açılır
       if (/^(blocks|items)$/.test(p[0]) && !(this.v[p[0]] || [])[p[1]]) { if (this.acik) this.kapat(); return; }      // hangi blok olduğu yazılmamış: açılacak ekran yok

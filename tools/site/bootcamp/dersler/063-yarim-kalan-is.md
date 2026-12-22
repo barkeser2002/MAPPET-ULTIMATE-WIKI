@@ -12,7 +12,7 @@ Satın alma iki adımdır: parayı al, eşyayı ver. Araya bir hata girerse para
 Bankalar bunu yüzyıllardır bilir: işlem ya **tamamen** olur ya **hiç olmamış gibi** kalır. Bunu sağlamanın iki yolu var ve ikisini birlikte kullanacağız.
 
 ## Önce her şeyi denetle
-ortam: {"defter": {"altin": 100}, "defterGoster": true, "tetik": "sohbet", "mesaj": "!al kalkan"}
+ortam: {"taze": "kod", "defter": {"altin": 100}, "defterGoster": true, "tetik": "sohbet", "mesaj": "!al kalkan"}
 bravo: Dünyayı değiştirmeden önce bütün soruları sordun.
 
 İlk yol en ucuzu: **değiştiren satırlar en sona**. Önce bütün sorular sorulur: ürün var mı, eşya gerçekten oluşuyor mu, para yetiyor mu. Hepsi tamamsa iki değişiklik arka arkaya yapılır.
@@ -95,7 +95,7 @@ dene("Tablo hâlâ bozuk", function (d, kod) { d.olsun(/minecraft:kalkan/.test(k
 ```
 
 ## Geri al
-ortam: {"defter": {"altin": 100}, "defterGoster": true}
+ortam: {"taze": "kod", "defter": {"altin": 100}, "defterGoster": true}
 bravo: İşlem ya tamamen oldu ya hiç olmadı.
 
 Her şeyi baştan denetleyemezsin. `teslimEt` başka birinin yazdığı uzun bir fonksiyon olsun ve ortasında bozulsun. O zaman ikinci yol: yaptığını **geri al**.
@@ -172,6 +172,8 @@ Geri alma: `s.add("altin", FIYAT);`
 dene("Para iade ediliyor", function (d) { d.calistir(); d.olsun(d.oyuncu.getStates().getNumber("altin") === 100, "Teslimat bozuldu, altın " + d.oyuncu.getStates().getNumber("altin") + " kaldı; 100 olmalı."); d.olsun(d.gordu("iade edildi") && !d.gordu("teslim edildi"), "Oyuncuya iade mesajı gitmeli, başarı mesajı gitmemeli."); }, { defter: { altin: 100 } });
 dene("Hata günlükte", function (d) { d.calistir(); d.olsun(d.kayit("error").length === 1, "Günlükte hata kaydı yok."); }, { defter: { altin: 100 } });
 dene("Parası yetmeyene iade yok", function (d) { d.calistir(); d.olsun(d.oyuncu.getStates().getNumber("altin") === 20, "20 altını olan oyuncunun bakiyesi " + d.oyuncu.getStates().getNumber("altin") + " oldu."); }, { defter: { altin: 20 } });
+dene("Alınan kadar geri veriliyor", function (d) { d.calistir(); d.olsun(d.puan("altin") === 250, "250 altını olan oyuncu iadeden sonra " + d.puan("altin") + " altınla kaldı. Sabit bir sayı yazma, alınanı geri ekle: s.add(\"altin\", FIYAT)"); }, { defter: { altin: 250 } });
+dene("Teslimat olunca iade yok", function (d, kod) { d.ortam.yukle(kod.metin.replace(/function teslimEt\(p\)\s*\{[\s\S]*?\n\}/, "function teslimEt(p) { }")); d.calistir(); d.olsun(d.puan("altin") === 40 && d.gordu("teslim edildi") && !d.gordu("iade edildi"), "teslimEt sorunsuz bitince de iade yapıldı, altın " + d.puan("altin") + " oldu. İade yalnız catch içinde olsun, finally her durumda çalışır."); }, { defter: { altin: 100 } });
 ```
 
 ## Sunucu ortada kapanırsa

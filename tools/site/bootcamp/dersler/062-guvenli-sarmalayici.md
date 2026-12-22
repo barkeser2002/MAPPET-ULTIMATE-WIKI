@@ -70,6 +70,7 @@ Dönen fonksiyonun içine `try { is(c); } catch (e) { ... }` yaz.
 dene("Oyuncu nazik mesaj görüyor", function (d) { d.calistir(); d.olsun(d.gordu("bir sorun oldu"), "Oyuncuya \"" + d.sonMesaj() + "\" yazıldı."); });
 dene("Günlükte adıyla duruyor", function (d) { d.calistir(); var l = d.kayit("error"); d.olsun(l.length === 1 && l[0].indexOf("[market] ") === 0, "Günlükteki kayıt: \"" + (l[0] || "yok") + "\". [market] ile başlamalı; adı ad bilgisinden al."); d.olsun(l[0].length > 12, "Kayıtta hatanın kendisi (e.message) yok."); });
 dene("Sağlam işe karışmıyor", function (d) { var n = 0, f = d.ortam.script.degisken("guvenli")("deneme", function () { n++; }); f(d.ortam.olay(d.oyuncu)); d.olsun(n === 1 && !d.sohbet().length && !d.kayit().length, "Hatasız işte mesaj ya da kayıt çıkmamalı, iş bir kez çalışmalı."); });
+dene("Her işi sarıyor", function (d) { var gelen = null, o = d.ortam.olay(d.oyuncu), f = d.ortam.script.degisken("guvenli")("kapi", function (c) { gelen = c; throw new Error("bum"); }); try { f(o); } catch (e) { d.olsun(false, "guvenli ile sarılan başka bir iş bozulunca hata dışarı kaçtı. try ve catch, guvenli içindeki function (c) bloğunda durmalı."); } d.olsun(gelen === o, "is çalıştı ama c ona verilmedi. is(c) yaz."); d.olsun(d.kayit("error").some(function (k) { return k.indexOf("[kapi] ") === 0; }), "guvenli(\"kapi\", ...) bozulunca günlüğe [kapi] ile başlayan satır düşmedi. Adı ad bilgisinden al."); });
 ```
 
 ## Oyuncu yoksa da çalış
@@ -149,6 +150,7 @@ Kısa karar: `kim = p ? p.getName() : "sunucu"`
 dene("Konsoldan çalışınca kayıt var", function (d) { d.konsol(); var l = d.kayit("error"); d.olsun(l.length === 1 && /\[market\] sunucu: /.test(l[0]), "Günlükteki kayıt: \"" + (l[0] || "yok") + "\""); });
 dene("Oyuncuyla adı yazıyor", function (d) { d.calistir(); var l = d.kayit("error"); d.olsun(l.length === 1 && l[0].indexOf(d.oyuncu.getName()) > 0, "Kayıtta oyuncunun adı yok: \"" + (l[0] || "yok") + "\""); d.olsun(d.gordu("bir sorun oldu"), "Oyuncuya mesaj gitmedi."); });
 dene("İnek tetikleyince de sağlam", function (d) { d.varlikla("cow"); d.olsun(d.kayit("error").length === 1, "Özne bir inekken kayıt düşmedi."); });
+dene("Önce günlük, sonra mesaj", function (d) { d.calistir(); var s = d.ortam.olaylar.map(function (e) { return e.t; }); d.olsun(s.indexOf("kayit") < s.indexOf("sohbet"), "Mesaj günlükten önce gitti. Mesaj bozulursa kayıt hiç yazılmaz: önce mappet.getLogger().error(...)."); });
 ```
 
 ## Sonraya bıraktığın iş

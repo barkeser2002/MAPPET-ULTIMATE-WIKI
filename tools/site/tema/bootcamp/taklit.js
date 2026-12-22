@@ -117,7 +117,8 @@
       var e = this._.d[k], n = (typeof e === 'number' ? e : 0) + Number(v);
       this._.d[k] = n; yazildi(this, k, e, n, true); return n;
     },
-    setNumber: function (k, v) { var e = this._.d[k]; this._.d[k] = sayi(v, 'setNumber'); yazildi(this, k, e, this._.d[k]); },
+    setNumber: function (k, v) { if (typeof v === 'number' && isNaN(v)) return; var e = this._.d[k];      // Mappet NaN'ı sessizce yazmaz; add ise yazar
+      this._.d[k] = sayi(v, 'setNumber'); yazildi(this, k, e, this._.d[k]); },
     setString: function (k, v) { var e = this._.d[k]; this._.d[k] = String(v); yazildi(this, k, e, this._.d[k]); },
     getNumber: function (k) { return typeof this._.d[k] === 'number' ? this._.d[k] : 0; },
     getString: function (k) { return typeof this._.d[k] === 'string' ? this._.d[k] : ''; },
