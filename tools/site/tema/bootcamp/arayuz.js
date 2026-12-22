@@ -546,7 +546,7 @@
       this.yolla({ t: 'panel', no: ++this.no, kurulum: kaydet ? this.kurulum : null, yapilan: y, is: is, denetim: this.adim.denetim || null }, true);
     },
     /** Oyunda kendiliğinden olan ve denetimin bilmesi gereken iş: bölgeye girmek, NPC'ye bakmak... */
-    yapildi: function (ad) { if (this.panelli && this.kurulum.yapilan.indexOf(ad) < 0) this.is(null, ad); },
+    yapildi: function (ad) { var y = this.panelli && this.kurulum.yapilan; if (y && y.lastIndexOf(ad) <= y.lastIndexOf('kaydet')) this.is(null, ad); },      // aynı iş yalnız panelde bir şey değiştikten sonra yeniden yazılır
     /** Hazır çözüm: kurulumu değiştiren küçük kod (k, yap). */
     cozumKoy: function (kod) {
       var y = this.kurulum.yapilan;
@@ -656,7 +656,7 @@
     panelDugmeleri: function (k, istenen) {
       var self = this;
       function d(yazi, p, f, ana) { var e = dugme(ana ? 'tz-tetik' : '', yazi, f); e.dataset.p = p; k.appendChild(e); return e; }
-      d('Paneli aç ( = )', 'panelAc', function () { if (self.mp.acik) self.mp.kapat(); else self.mp.ac(); }, true);
+      d('Paneli aç ( = )', 'panelAc', function () { var m = self.mp, baska = m.goz || m.acik && m.acik[0] === 'sunucu'; if (m.acik) { m.kapat(); if (!baska) return; } m.ac(); }, true);      // sunucu ekranı ya da başkasının paneli açıksa kendi panelin gelir
       istenen.forEach(function (ad) {
         if (ekler('dugme', self, ad, k)) return;
         if (ad === 'f6') d('Son scripti çalıştır (F6)', 'f6', function () { if (self.mp.sonScript) self.is({ tur: 'calistir', ad: self.mp.sonScript }, 'f6:' + self.mp.sonScript); else self.oyun.satir('(F6 panelde en son açılan scripti çalıştırır; önce birini aç)', 'sistem'); });
@@ -829,7 +829,7 @@
       else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.ekranlar(m.d.ben); ekler('anlik', this, m.d); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
-      else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); }
+      else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); else if (m.olay && this.hatali) { this.bildir(); this.ed.hata(0); } }
       else if (m.t === 'sonuc' && m.no === this.no) {
         clearTimeout(this.bekci);
         this.mesgul(false);
@@ -857,11 +857,11 @@
     hataGoster: function (h) {
       var tur = { yazim: 'Yazım hatası: script hiç çalışmadı', calisma: 'Script çalışırken durdu', sonsuz: 'Sonsuz döngü', taklit: 'Taklit oyunun sınırı' }[h.tur] || 'Hata';
       this.bildir('hata', tur, h.aciklama, ((this.adim.ortam || {}).scriptAd || 'ilk') + '.js' + (h.satir ? ':' + h.satir + (h.sutun ? ':' + h.sutun : '') : '') + '  ' + h.mesaj);
-      this.ed.hata(h.satir || 0);
+      this.hatali = true; this.ed.hata(h.satir || 0);
     },
     bildir: function (tur, baslik, yazi, kod, ek) {
       var d = this.durum;
-      d.hidden = !tur;
+      this.hatali = false; d.hidden = !tur;
       d.className = 'tz-durum ' + (tur || '');
       d.replaceChildren();
       if (!tur) return;

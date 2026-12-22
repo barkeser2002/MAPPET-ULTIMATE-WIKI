@@ -12,7 +12,7 @@ Sunucudaki para neredeyse hiç "hile programıyla" çoğalmaz. Çoğu zaman çok
 Senin kodun "aldı mı?" diye sorar, ödülü verir, sonra "aldı" diye yazar. Soru ile yazma arasında zaman varsa ikinci basış da "almadı" cevabını görür.
 
 ## Önce işaretle
-ortam: {"defterGoster": true}
+ortam: {"taze": "kod", "defterGoster": true}
 bravo: On kez de bassa bir kılıç. Kapı artık girerken kapanıyor.
 
 Sandık 2 saniyelik bir açılış sesinden sonra ödül veriyor. Çalıştır düğmesine hızlıca iki kez bas ve gör.
@@ -86,7 +86,7 @@ dene("Sonradan da açılmıyor", function (d) { d.calistir(); d.bekle(50); d.cal
 ```
 
 ## Kendine para yollama
-ortam: {"tetik": "sohbet", "mesaj": "!gonder Oyuncu 30", "oyuncular": ["Ece"], "defter": {"altin": 100}, "defterGoster": true}
+ortam: {"taze": "kod", "tetik": "sohbet", "mesaj": "!gonder Oyuncu 30", "oyuncular": ["Ece"], "defter": {"altin": 100}, "defterGoster": true}
 bravo: Kendine yollayan para basamıyor. Toplam hep aynı.
 
 Bu transfer kodu iki bakiyeyi okuyor, sonra ikisini yazıyor. Ece'ye yollayınca kusursuz. **Kendine** yollayınca ne olur? İki bakiye de aynı sayfadır; son yazılan kazanır.
@@ -157,10 +157,11 @@ function main(c)
 ```
 
 ```denetim
-dene("Kendine yollayınca para artmıyor", function (d) { d.yaz("!gonder " + d.oyuncu.getName() + " 30"); d.olsun(d.oyuncu.getStates().getNumber("altin") === 100, "100 altınla kendine 30 yollayınca " + d.oyuncu.getStates().getNumber("altin") + " altın oldu."); d.olsun(d.gordu("kendine yollayamazsin"), "Oyuncuya neden olmadığı söylenmedi."); }, { defter: { altin: 100 } });
+dene("Kendine yollayınca para artmıyor", function (d) { d.yaz("!gonder " + d.oyuncu.getName() + " 30"); d.olsun(d.oyuncu.getStates().getNumber("altin") === 100, "100 altınla kendine 30 yollayınca " + d.oyuncu.getStates().getNumber("altin") + " altın oldu."); d.olsun(d.gordu("kendine yollayamazsin"), "Oyuncuya neden olmadığı söylenmedi."); d.olsun(!d.gordu("gitti"), "\"Kendine yollayamazsın.\" yazdı ama iş devam etti ve \"" + d.sonMesaj() + "\" geldi. Mesajdan sonra return; ile çık."); }, { defter: { altin: 100 } });
 dene("Toplam değişmiyor", function (d) { var e = d.ortam.oyuncular[1]; d.yaz("!gonder Ece 30"); var a = d.oyuncu.getStates().getNumber("altin"), b = e.getStates().getNumber("altin"); d.olsun(a === 70 && b === 30, "Sende " + a + ", Ece'de " + b + " altın var; 70 ve 30 olmalı."); }, { defter: { altin: 100 }, oyuncular: ["Ece"] });
 dene("Eksi yollayıp çalamıyor", function (d) { var e = d.ortam.oyuncular[1]; e.getStates().setNumber("altin", 50); d.yaz("!gonder Ece -50"); d.olsun(e.getStates().getNumber("altin") === 50, "Eksi miktarla Ece'nin parası çalındı."); }, { defter: { altin: 100 }, oyuncular: ["Ece"] });
 dene("add kullanılmış", function (d, kod) { d.olsun(kod.cagri("add") >= 2, "Okuduğun eski sayıyı geri yazmak yerine add kullan: araya başka bir değişiklik girse de doğru kalır."); });
+dene("Kişiler isSame ile karşılaştırılmış", function (d, kod) { d.olsun(!/\bhedef\s*[!=]==?\s*p\b|\bp\s*[!=]==?\s*hedef\b/.test(kod.temiz), "hedef === p bu sayfada tutar ama oyunda tutmaz: Mappet getPlayer ile her seferinde yeni bir kutu verir. hedef.isSame(p) yaz."); });
 ```
 
 ## Son

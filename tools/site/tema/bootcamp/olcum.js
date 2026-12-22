@@ -43,7 +43,7 @@
         this.s.o.yay({ t: 'kayit', duzey: 'warning', yazi: '[Mappet Profiler] slow ' + tur + " '" + id + "': " + Math.floor(us / 1000) + ' ms (limit ' + sinir + ' ms, profiler.slow_call_ms; next warning for it in 10 s at the earliest)' });
       }
     },
-    basla: function (sn) { this.satir = {}; this.acik = true; this.bas = this.s.o.simdi(); this.son = sn > 0 ? this.bas + sn * 1000 : 0; this.dur = 0; },
+    basla: function (sn) { this.kisi = this.s.o.oyuncular.length; this.satir = {}; this.acik = true; this.bas = this.s.o.simdi(); this.son = sn > 0 ? this.bas + sn * 1000 : 0; this.dur = 0; },
     bitir: function (t) { if (this.acik) this.dur = t; this.acik = false; this.son = 0; },
     bak: function () { var t = this.s.o.simdi(); if (this.acik && this.son && t >= this.son) this.bitir(this.son); },
     gecen: function () { return this.bas < 0 ? 0 : (this.acik ? this.s.o.simdi() : this.dur) - this.bas; },
@@ -146,7 +146,7 @@
         g = sn(x.gecen()); kalan = Math.ceil((x.son - this.o.simdi()) / 1000);
         this.bildir(!x.acik ? '§fProfil ölçümü durdu: §7' + g + ' sn§f kaydedildi.' : x.son ? '§fProfil ölçümü sürüyor: §7' + g + ' sn§f kaydedildi, §7' + kalan + ' sn§f sonra kendiliğinden durur.' : '§fProfil ölçümü sürüyor: §7' + g + ' sn§f kaydedildi, §7/mp profile stop§f yazılana kadar sürer.');
         l = x.tablo(tur);
-        this.o.yay({ t: 'yapildi', ad: 'profil:top:' + this.o.oyuncular.length + ':' + Math.floor(x.gecen() / 1000) });
+        this.o.yay({ t: 'yapildi', ad: 'profil:top:' + Math.min(this.o.oyuncular.length, x.kisi || this.o.oyuncular.length) + ':' + Math.floor(x.gecen() / 1000) });
         if (!l.length) { this.bildir('§fKayıt yok. Ölçümü §7/mp profile start [saniye]§f ile başlatın.'); return 1; }
         this.bildir('§7' + Math.min(n, l.length) + '§f satır gösteriliyor (toplam §7' + l.length + '§f' + (tur ? ', tür: §7' + tur + '§f' : '') + '), toplam süresi en uzun olan önce:');
         l.slice(0, n).forEach(function (r, i) {

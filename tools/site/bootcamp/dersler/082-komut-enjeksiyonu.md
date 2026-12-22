@@ -126,8 +126,10 @@ bravo: Yalnız bildiğin sözcükler geçiyor. Kalan her şey daha komuta varmad
 
 Bazen Mappet'te karşılığı olmayan bir mod komutu gerekir. O zaman oyuncunun yazısını komuta **koyma**, yazısına göre **senin** yazını seç: izin listesi.
 
+Bir ad tabloda var mı, `tablo.hasOwnProperty(ad)` söyler: `true` ya da `false`. Yalnız `UNVANLAR[ad]` diye bakmak yetmez, çünkü her nesnede `constructor` gibi senin yazmadığın hazır adlar da vardır.
+
 ```gorev
-`UNVANLAR` tablosunda olmayan unvan için `Bu unvan yok.` yaz ve çık. Komuta oyuncunun yazısını değil, tablodaki yazıyı koy. Ad olarak `p.getName()` kullan.
+Unvanı küçük harfe çevir. `UNVANLAR` tablosunda yoksa (`UNVANLAR.hasOwnProperty(...)` söyler) `Bu unvan yok.` yaz ve çık. Komuta oyuncunun yazısını değil, tablodaki yazıyı koy. Ad olarak `p.getName()` kullan.
 ```
 
 ```baslangic

@@ -176,6 +176,7 @@ Sıfır koymak: `(saniye < 10 ? "0" : "") + saniye`
 dene("9:05 doğru yazılıyor", function (d) { var s = d.oyuncu.getStates(); s.setNumber("cift_xp", 1); s.setExpiry("cift_xp", 545); d.calistir(); d.olsun(d.gordu(/9:05$/), "545 saniye kaldı, 9:05 yazmalıydı. Ekranda: " + d.sonMesaj()); });
 dene("2:30 doğru yazılıyor", function (d) { var s = d.oyuncu.getStates(); s.setNumber("cift_xp", 1); s.setExpiry("cift_xp", 149.2); d.calistir(); d.olsun(d.gordu(/2:30$/), "149,2 saniye yukarı yuvarlanınca 2:30 eder. Ekranda: " + d.sonMesaj()); });
 dene("Etkin değilken söylüyor", function (d) { d.calistir(); d.olsun(d.gordu(/yok/) && !d.gordu(/0:00/), "Çift deneyim yokken \"Etkin çift deneyimin yok.\" yazmalıydı. Ekranda: " + d.sonMesaj()); }, { defter: {}, sureli: {} });
+dene("119,6 saniye 2:00 oluyor", function (d) { var s = d.oyuncu.getStates(); s.setNumber("cift_xp", 1); s.setExpiry("cift_xp", 119.6); d.calistir(); d.olsun(d.gordu(/2:00$/), "119,6 saniye yukarı yuvarlanınca 2:00 eder, ekranda: " + d.sonMesaj() + ". Önce bütün süreyi yuvarla, dakikaya sonra böl."); });
 ```
 
 ```baska
@@ -419,6 +420,7 @@ dene("Süre dolunca mesaj geliyor", function (d) { d.script("iksir"); d.temizle(
 dene("Başlarken mesaj gelmiyor", function (d) { d.script("iksir"); d.olsun(!d.sohbet().some(function (y) { return /bitti/.test(y); }), "İksir içilince de \"bitti\" yazdı. Satır o anda silinmedi, yazıldı: current değeri null değil 1."); });
 dene("Başka satırlar mesaj getirmiyor", function (d) { var s = d.oyuncu.getStates(); s.setNumber("altin", 5); s.reset("altin"); d.olsun(!d.sohbet().some(function (y) { return /bitti/.test(y); }), "altin satırı silinince de \"bitti\" yazdı. key değerine bak."); });
 dene("Sunucu defteri değişince hata yok", function (d) { var s = d.ortam.defter; s.setNumber("cift_xp", 1); s.reset("cift_xp"); var h = d.olay("scripthatasi")[0]; d.olsun(!h, "Sunucu defterindeki değişimde script durdu: " + (h || { hata: {} }).hata.mesaj + ". Özne boş gelebilir."); });
+dene("Değer 0 olunca mesaj gelmiyor", function (d) { var s = d.oyuncu.getStates(); s.setNumber("cift_xp", 1); d.temizle(); s.setNumber("cift_xp", 0); d.olsun(!d.sohbet().some(function (y) { return /bitti/.test(y); }), "cift_xp silinmedi, yalnız 0 oldu, ama \"bitti\" yazdı. Silinen satırda current null olur: === null ile sor."); });
 ```
 
 ```baska
@@ -517,6 +519,7 @@ dene("İksir gücü 10 dakika başlatıyor", function (d) { d.is({ tur: "esya" }
 dene("Sürerken ikinci iksir harcanmıyor", function (d) { d.is({ tur: "esya" }); d.gunAtla(300 / 86400); d.bekle(21); d.is({ tur: "esya" }); d.olsun(d.oyuncudaki("potion") === 1, "Güç sürerken ikinci iksir de gitti. Önce cift_xp var mı diye bak, eşyayı sonra al."); d.olsun(Math.round(d.oyuncu.getStates().getExpiry("cift_xp")) < 305, "İksir harcanmadı ama süre değişti: " + Math.round(d.oyuncu.getStates().getExpiry("cift_xp"))); });
 dene("Ödül güç varken 10, yokken 5", function (d) { d.script("odul"); var a = d.sonMesaj(); d.olsun(/5 deneyim/.test(a), "Güç yokken 5 deneyim gelmeliydi. Ekranda: " + a); d.is({ tur: "esya" }); d.script("odul"); d.olsun(/10 deneyim/.test(d.sonMesaj()), "Güç varken 10 deneyim gelmeliydi. Ekranda: " + d.sonMesaj()); });
 dene("Süre bitince her şey eski haline dönüyor", function (d) { d.is({ tur: "esya" }); d.gunAtla(601 / 86400); d.bekle(21); d.script("odul"); d.olsun(/[^\d]5 deneyim/.test(d.sonMesaj()), "10 dakika sonra ödül yeniden 5 olmalıydı. Ekranda: " + d.sonMesaj()); d.is({ tur: "esya" }); d.olsun(d.puan("cift_xp") === 1, "Güç bittikten sonra ikinci iksir içilebilmeliydi."); });
+dene("Deneyim gerçekten veriliyor", function (d) { var p = d.oyuncu, h = p._; p.setXp(0, 0); function xp() { return h.seviye * 7 + h.xp; } d.script("odul"); var a = xp(); d.olsun(a === 5, "Güç yokken oyuncuya " + a + " deneyim verildi, 5 olmalıydı. Yazıdaki sayı ile addXp içindeki sayı aynı kutudan gelsin."); d.is({ tur: "esya" }); d.script("odul"); var b = xp() - a; d.olsun(b === 10, "Güç varken ekranda \"" + d.sonMesaj() + "\" yazdı ama oyuncuya " + b + " deneyim verildi, 10 olmalıydı."); });
 ```
 
 ```baska
