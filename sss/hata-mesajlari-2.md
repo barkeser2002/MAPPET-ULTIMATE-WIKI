@@ -2,24 +2,34 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 2/3 · [önceki](hata-mesajlari.md) · [sonraki](hata-mesajlari-3.md)
+Parça 2/7 · [önceki](hata-mesajlari.md) · [sonraki](hata-mesajlari-3.md)
 
-| Mesajda geçen | Anlamı | İlk bakılacak |
-| --- | --- | --- |
-| `... is not a function` | O adda yöntem yok. | Yöntem adını [API'de](../wiki.md) ara. Java listesinde `filter`, `map` yoktur ([hata avı H7](../calismalar/hata-avi/java-listesi.md)). |
-| `Cannot call undefined` | Var olmayan fonksiyon çağrıldı. | Fonksiyon adı; nesnede o adda alan yok. |
-| `Unexpected token` ya da `Invalid JSON` | `JSON.parse` bozuk ya da boş metin aldı. | Kaydı okuyan satır ([hata avı H10](../calismalar/hata-avi/bos-json.md)). |
+## "has no main function" diyor ama fonksiyon yerinde
 
-## Java'dan gelen hatalar
+Bu mesaj iki ayrı durumda çıkar ve ikincisi yanıltır. Mesajın **sonuna** bak:
 
-| Mesajda geçen | Anlamı | İlk bakılacak |
-| --- | --- | --- |
-| `NullPointerException` | Bir API çağrısına boş değer verildi. | Yanlış adla alınan parçacık ya da iksir türü (`null` döner), boş eşya, silinmiş varlık. |
-| `ClassNotFoundException` ya da sınıf süzgeci uyarısı | `Java.type` ile istenen sınıf yok ya da engelli. | [İzinli ve engelli sınıflar](../guvenlik/index.md) |
-| `do not match any of its method signatures` | Yönteme yanlış sayıda ya da türde argüman verildi. | Argüman sayısı ve sırası; sayı yerine dizgi; `Number(...)` ve `Math.round(...)` ile çevir. |
-| `ClassCastException` | Değer beklenen türde değil. | Oyuncu bekleyen yere başka varlık, eşya bekleyen yere boş değer. |
-| `ConcurrentModificationException` | Gezilirken liste değişti. | Döngü içinde varlık silme ya da çağırma; önce topla, döngüden sonra uygula. |
+| Sonunda yazan | Gerçek neden |
+| --- | --- |
+| `NoSuchMethodException: No such function ...` | Fonksiyon gerçekten yok ya da adı farklı yazılmış. |
+| `NullPointerException: ...` | Fonksiyon çalıştı, içinden bir Mappet çağrısı boş değer yüzünden patladı. |
+| `ClassCastException: ...` | Fonksiyon çalıştı, bir çağrıya yanlış türde değer verildi. |
+| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar. |
 
-## Mesaj yok ama döngü durdu
+Komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. Bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
 
-Zamanlanmış fonksiyonda çıkan hata sohbete yazılmaz; o tur kesilir ve fonksiyon kendini yeniden zamanlayamadığı için döngü sessizce biter. Döngü gövdesini `try/catch` içine alıp hatayı günlüğe yaz: [hata yakalama](../rehberler/temeller/hata-yakalama.md).
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var dunya = c.getWorld();
+    var pos = p.getPosition();
+
+    try
+    {
+        var at = dunya.spawnEntity("minecraft:at", pos.x, pos.y, pos.z);     // yanlış ad: null döner
+
+        p.mount(at);                                                         // boş değere binilemez
+    }
+    catch (e) { p.send("§cat çağırma: " + e); }
+}
+```
