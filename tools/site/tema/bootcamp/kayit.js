@@ -37,6 +37,29 @@
     kosul: { kosul: { kip: 'kosul', bloklar: [], ifade: '' }, ikili: false },
     komut: { komut: '', ikili: false }, tetik: { tetik: [], ikili: false }, yorum: { yazi: '' }
   };
+  /** Görev zincirinin tek düğüm türü (QuestNode). */
+  K.DUGUM.halka = { gorev: '', veren: '', alan: '', kendi: false, tekrar: false, kosul: { kip: 'kosul', bloklar: [], ifade: '' } };
+  K.zincir = function () { return { dugum: [], bag: [] }; };
+
+  /** Görev ve hedefleri (Quest, KillObjective, CollectObjective, StateObjective). */
+  K.HEDEF = {
+    oldur: { varlik: '', n: 0, nbt: '', mesaj: '' }, topla: { esya: { id: '', n: 1 }, yoksay: false, mesaj: '' },
+    durum: { kosul: { kip: 'kosul', bloklar: [], ifade: '' }, mesaj: '' }
+  };
+  K.gorev = function () { return { baslik: '', oyku: '', iptal: true, aninda: false, gorunur: true, hedefler: [], oduller: [], kabul: [], red: [], bitti: [] }; };
+
+  /** Fraksiyon: eşikler Mappet'in koyduklarıdır (FactionRelation), adları İngilizce gelir. */
+  K.fraksiyon = function () {
+    return {
+      baslik: '', gorunur: { kip: 'kosul', bloklar: [], ifade: '' }, renk: '#ffffff', puan: 500, oteki: 'passive', oyuncu: 'passive', iliski: {},
+      esik: [{ puan: 100, tutum: 'aggressive', baslik: 'Hostile', renk: '#ee2222' }, { puan: 200, tutum: 'passive', baslik: 'Neutral', renk: '#aaaaaa' }, { puan: 1000, tutum: 'friendly', baslik: 'Friendly', renk: '#22ee22' }]
+    };
+  };
+
+  /** Üretim masası ve tarifi (CraftingTable, CraftingRecipe). */
+  K.TARIF = { baslik: '', aciklama: '', kategori: '', girdi: [], cikti: [], yoksay: true, gorunur: { kip: 'kosul', bloklar: [], ifade: '' }, tus: '', tetik: [] };
+  K.masa = function () { return { baslik: '', eylem: '', tarif: [] }; };
+
   K.diyalog = function () { return { kapanir: true, kapanis: [], ana: null, dugum: [], bag: [] }; };
 
   /** Kurulumu tamamlar: eksik alanlar dolar, dünyadaki NPC'ler kendi hallerinin kopyasını taşır.
@@ -55,11 +78,15 @@
       doldur(k.dialogues[a], K.diyalog());
       k.dialogues[a].dugum.forEach(function (g) { doldur(g, K.DUGUM[g.tur]); });
     }
+    for (a in k.quests || {}) { doldur(k.quests[a], K.gorev()); k.quests[a].hedefler.forEach(function (h) { doldur(h, K.HEDEF[h.tur]); }); }
+    for (a in k.chains || {}) { doldur(k.chains[a], K.zincir()); k.chains[a].dugum.forEach(function (g) { g.tur = 'halka'; doldur(g, K.DUGUM.halka); }); }
+    for (a in k.factions || {}) doldur(k.factions[a], K.fraksiyon());
+    for (a in k.crafting || {}) { doldur(k.crafting[a], K.masa()); k.crafting[a].tarif.forEach(function (t) { doldur(t, K.TARIF); }); }
     return k;
   };
   /** "Yeniden koy": dünyadaki id NPC'lerini kaldırır, paneldeki kaydın bugünkü halinden yenisini koyar. */
   K.cagir = function (k, id, yer) {
-    var no = 0, y = yer || [0.5, 5.5];
+    var no = 0, y = (yer && !yer.length ? yer[id] : yer) || [0.5, 5.5];      // yer: [x, z] ya da her NPC için ayrı { ayla: [x, z] }
     k.canlilar = (k.canlilar || []).filter(function (c) { no = Math.max(no, c.no || 0); return c.npc !== id; });
     k.canlilar.push({ no: no + 1, npc: id, durum: 'default', x: y[0], y: 64, z: y[1], yaw: 180, hal: kopya(k.npcs[id].durumlar['default']) });
   };

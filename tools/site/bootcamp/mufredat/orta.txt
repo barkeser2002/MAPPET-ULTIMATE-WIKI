@@ -376,7 +376,7 @@ function main(c)
 # Görev, fraksiyon, üretim
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Aynı işin bir de scriptle nasıl yapıldığı gösterilir.
 
-@ gorev-paneli | Görev paneli: hedef ve ödül | yeni
+@ gorev-paneli
 h: Panelden görev yapmak, hedef ve ödül koymak, oyuncuya vermek.
 k: görev kartları (genel, hedefler, ödüller, tetikleyiciler); öldürme, toplama, durum ve diyalog hedefi; eşya ödülü; iptal edilebilir, anında, görünür; hedef mesajı değişkenleri; takipçi ve J günlüğü; /mp quest accept
 s: Görev kabul edilir, sağda takipçi çıkar: "Zombi öldür (0/3)". Üçüncü zombide yazı altına döner, ödül gelir.
@@ -391,7 +391,7 @@ q: Eşya dışında ödül nasıl verilir? = Tamamlanma tetikleyicisiyle (komut,
 quest_present("koruyucu", "@p")
 ```
 
-@ gorev-zinciri | Görev zinciri ve teslim | yeni
+@ gorev-zinciri
 h: Görevleri sıraya dizmek, diyalogdan verip diyalogda teslim almak, scriptten sormak.
 k: görev zinciri paneli; giriş görevi ve sonrakiler; diyalogda görev ve zincir düğümü; veren ve teslim alan NPC; tekrar yapılabilen görev; IMappetQuests (has, add, isComplete, complete, decline)
 s: Muhtar birinci görevi verir; teslim edilince ikinci görev açılır; hepsi bitince kapı açılır.
@@ -423,22 +423,22 @@ function main(c)
 }
 ```
 
-@ fraksiyonlar | Fraksiyon: dost, düşman, itibar | yeni
+@ fraksiyonlar
 h: Gruplar arası tutum kurmak, oyuncunun itibarını değiştirmek ve ona göre davranmak.
 k: fraksiyon paneli; varsayılan puan; saldırgan, pasif, dost; oyunculara karşı tutum; fraksiyonlar arası ilişki; puan eşikleri ve renkleri; NPC'yi fraksiyona bağlama; /mp faction add; scriptte getFactions
 s: Haydut öldürdükçe köylü itibarı artar, çubuk yeşile döner; muhafızlar artık yol verir. Köylüye vurunca hepsi saldırır.
 a: Köylü ve haydut fraksiyonu açılır; birbirine saldırgan yapılır; NPC'lere atanır; ölüm tetikleyicisine /mp faction add konur; eşikler yazılır; J günlüğünde çubuk gösterilir
-y: Yalnız bir tarafı düşman yapmak: biri vurur, öteki bakar.
+y: Yalnız bir tarafı düşman yapmak: öteki taraf kavgayı kendi başlatmaz, ilk darbeyi hep o yer.
 g: Köylü ile haydut arasında çalışan bir itibar sistemi kur.
 z: 100 itibarda indirim yapan satıcı ekle.
-q: Oyuncunun puanı ilk kaçtır? = Fraksiyondaki varsayılan puan.
+q: Hiç puanı olmayan oyuncuya 10 eklersen kaç olur? = Varsayılan puan artı 10.
 ```
 /mp faction add @p koylu 10
 faction_friendly("koylu", "@p")
 faction_score("koylu", "@p") >= 100
 ```
 
-@ uretim-masasi | Üretim masası: kendi tariflerin | yeni
+@ uretim-masasi
 h: Kendi tariflerini kuran, koşulla açılan bir üretim masası yapmak.
 k: üretim masası paneli; tarif, malzeme, sonuç; kategori ve sekmeler; NBT'yi yok sayma; görünürlük koşulu; tarif tuşu; üretince çalışan tetikleyici; açma yolları (diyalog, komut)
 s: Demircide masa açılır: Silah ve Zırh sekmeleri. Malzeme eksikken düğme sönük; tamamlanınca kılıç gelir, örs sesi duyulur.

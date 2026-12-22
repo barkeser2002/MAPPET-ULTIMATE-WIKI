@@ -95,7 +95,7 @@
 
   P.npcOldu = function (v, vuran) {
     var h = v._, s = h.hal, o = this.o;
-    (s.dusen || []).forEach(function (d) { if (d.esya && d.esya.id && o.rastgele() < (d.sans === undefined ? 1 : d.sans)) { var e = o.varlikEkle('item', h.x, h.y + 0.3, h.z); e._.esya = T.esya(d.esya.id, d.esya.n || 1); e._.dusen = o.tick; } });
+    (s.dusen || []).forEach(function (d) { if (d.esya && d.esya.id && o.rastgele() < (d.sans === undefined ? 1 : d.sans)) { var e = o.varlikEkle('item', h.x, h.y + 0.3, h.z); e._.esya = Sistem.esya ? Sistem.esya(d.esya) : T.esya(d.esya.id, d.esya.n || 1); e._.dusen = o.tick; } });
     if (s.xp > 0 && vuran && vuran.isPlayer()) vuran.addXp(s.xp);
     o.yay({ t: 'parcacik', ad: 'cloud', x: h.x, y: h.y + 0.8, z: h.z, n: 14, dx: 0.3, dy: 0.5, dz: 0.3, hiz: 0 });
     o.yay({ t: 'yapildi', ad: 'npc:oldu:' + h.npc });
@@ -179,6 +179,7 @@
     // Hedef: fraksiyonu olan NPC düşmanını kendisi arar; ötekiler yalnız kendine vurana döner.
     var g = h.hedef, bulunur = g && o.hepsi().some(function (x) { return x._ === g._; });
     if (g && (!bulunur || uzak(g, h.x, h.z) > s.yol || g.isPlayer() && g._.kip === 1 || g._.kip === 3)) { h.hedef = g = null; h.kin = false; }
+    if (g && g.isPlayer() && s.fraksiyon && yas % 10 === 0 && this.taraf && this.taraf(g, s.fraksiyon) === 'friendly') { h.hedef = g = null; h.kin = false; }      // dost oyuncuyu bırakır
     if (g && s.nobet && uzak(g, s.nobetYeri[0], s.nobetYeri[2]) > s.yedek) { h.hedef = g = null; h.kin = false; }
     if (!g && s.fraksiyon && yas % 10 === 0) h.hedef = g = this.npcHedefBul(v);
     if ((h.sonHedef && h.sonHedef._) !== (g && g._)) { h.sonHedef = g; this.npcTetik(v, 'hedefAldi', g || null); }
@@ -229,7 +230,7 @@
     if (yazi[0] === '@') return this.sec(yazi, v)[0] || null;
     return this.o.oyuncular.filter(function (p) { return p._.ad.toLowerCase() === yazi.toLowerCase() || p._.uuid === yazi; })[0] || null;
   };
-  /** Fraksiyonuna göre en yakın düşman. tarafTutumu fraksiyon.js'ten gelir; yoksa fraksiyonsuz dünya sayılır. */
+  /** Fraksiyonuna göre en yakın düşman. tarafTutumu taraf.js'ten gelir; yoksa fraksiyonsuz dünya sayılır. */
   P.npcHedefBul = function (v) {
     var h = v._, s = h.hal, o = this.o, self = this, en = null, eu = s.yol;
     if (!this.tarafTutumu) return null;
@@ -248,7 +249,7 @@
       if (v._.hal) self.npcTik(v);
       else if (v._.dusen !== undefined && o.tick - v._.dusen > 10) {
         var al = o.oyuncular.filter(function (p) { return Math.hypot(p._.x - v._.x, p._.z - v._.z) < 1.4 && Math.abs(p._.y - v._.y) < 1.5; })[0];
-        if (al) { al.giveItem(v._.esya); o.sil(v); }
+        if (al) { al.giveItem(v._.esya); o.sil(v); if (self.yerdenAldi) self.yerdenAldi(al, v._.esya); }
       } else if (v._.avci) self.canavarTik(v);
     });
     if (this.olenler.length) this.npcGeriGelir();
@@ -260,7 +261,7 @@
     if (!g) { g = o.oyuncular.filter(function (p) { return !p._.kip && uzak(p, h.x, h.z) < 16; })[0] || null; h.hedef = g; }
     if (!g) return;
     if (h.bekler > 0) h.bekler--;
-    if (uzak(g, h.x, h.z) <= 1.4) { if (!h.bekler) { h.bekler = 20; o.yay({ t: 'kol', kim: h.uuid }); o.hasar(g, 3, v); } } else this.npcGit(v, g._.x, g._.z, 0.75, 1);
+    if (uzak(g, h.x, h.z) <= 1.4) { if (!h.bekler) { h.bekler = 20; o.yay({ t: 'kol', kim: h.uuid }); o.hasar(g, o.canavarlar === 'hafif' ? 1 : 3, v); } } else this.npcGit(v, g._.x, g._.z, 0.75, 1);
   };
 
   // ---- Kurulum değişince: dünyadaki NPC'ler kayıtlarıyla eşlenir, dokunulmayanlar yaşamaya devam eder ----
@@ -281,6 +282,12 @@
   });
 
   // ---- Öğrencinin yaptıkları ----
+
+  /** "Canavar çağır" düğmesi: ileride iki zombi ile iki iskelet. */
+  Sistem.IS.canavar = function () {
+    var o = this.o;
+    [['zombie', -3], ['zombie', 3], ['skeleton', -1.5], ['skeleton', 1.5]].forEach(function (x) { var y = (o.ayar_ && o.ayar_.canavarYeri) || [0.5, 14]; o.varlikEkle(x[0], y[0] + x[1], 64, y[1])._.avci = !!o.canavarlar; });
+  };
 
   /** NPC'ye sağ tık: özne NPC, nesne oyuncu. */
   Sistem.IS.npc = function (i) {

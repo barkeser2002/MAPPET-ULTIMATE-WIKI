@@ -683,7 +683,7 @@
       for (var k in v[3] || {}) e._[k] = v[3][k];
       if (v[3] && v[3].can) e._.enCok = Math.max(e._.enCok, v[3].can);
     });
-    this.yon = !!ayar.yon; this.canavarlar = !!ayar.canavar;
+    this.yon = !!ayar.yon; this.canavarlar = ayar.canavar || false; this.ayar_ = ayar;
     for (var ad in ayar.defter || {}) this.ben._.defter._.d[ad] = ayar.defter[ad];
 
     this.Date = function () { return new (Function.prototype.bind.apply(Date, [null].concat(arguments.length ? Array.prototype.slice.call(arguments) : [self.simdi()])))(); };
@@ -785,6 +785,7 @@
     komut: function (yazi, kim) {
       yazi = String(yazi).replace(/^\//, '');
       var p = yazi.split(/\s+/), ad = p[0], self = this, kisiler, n = 0;
+      if (ad === 'mp' && this.sistem && !kim) return this.sistem.komut(yazi, null, true);      // scriptten gelen /mp komutu
       if (kim && ad !== 'me') { this.yay({ t: 'komut', yazi: yazi, sonuc: 0, yetkisiz: true }); return 0; }
       if (ad === 'give' || ad === 'kill' || ad === 'title') {
         kisiler = p[1] === '@a' ? this.oyuncular.slice() : p[1] === '@p' || p[1] === '@r' ? this.oyuncular.slice(0, 1) : [this.sunucu.getPlayer(p[1] || '')].filter(Boolean);
@@ -983,7 +984,7 @@
           aclik: b.aclik, seviye: b.seviye, pitch: b.pitch, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
           esyalar: b.env._.y.slice(0, 9).map(function (e) { return e ? { id: e._.id, n: e._.n, ad: esyaAdi(e), lore: aciklama(e) } : null; }),
           iksir: Object.keys(b.iksir), konusma: b.konusma || null
-        }),
+        }, this.sistem && this.sistem.ekler ? this.sistem.ekler(this.ben) : null),
         varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik).concat(this.sistem && this.sistem.gorunenModeller ? this.sistem.gorunenModeller() : []),
         cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
         bloklar: bilinen === this.blokSurum ? null : bloklar, yon: this.yon,

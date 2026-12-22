@@ -48,6 +48,7 @@
     player_chat: ['Oyuncu: sohbet mesajı', 'Sohbete yazılınca çalışır. message değişkeni yazılan metindir. İptal edilirse mesaj görünmez.'],
     player_death: ['Oyuncu: ölüm', 'Bir oyuncu ölünce çalışır.'], player_respawn: ['Oyuncu: yeniden doğdu', 'Oyuncu yeniden doğunca çalışır.'],
     player_item_pickup: ['Oyuncu: bir eşya aldı', 'Yerden eşya alınca çalışır.'], player_rmb: ['Oyuncu: sağ tık (havaya)', 'Havaya sağ tıklayınca çalışır.'],
+    player_journal: ['Oyuncu: günlüğü açtı', 'Oyuncu günlüğü (J) açınca çalışır. İptal edilirse günlük açılmaz; kendi menünü burada açabilirsin.'],
     block_break: ['Blok: oyuncu tarafından kırıldı', 'block, meta, x, y, z değişkenleri kırılan bloğu anlatır.'], block_place: ['Blok: oyuncu tarafından yerleştirildi', 'Blok koyunca çalışır.'],
     block_interact: ['Blok: oyuncu etkileşime girdi', 'Bir bloğa sağ tıklayınca çalışır. block, x, y, z değişkenleri tıklanan bloğu anlatır.'],
     entity_damaged: ['Varlık: hasar aldı', 'Özne hasar alan, nesne vurandır. damage değişkeni hasardır.'], entity_death: ['Varlık: öldü', 'Özne ölen, nesne öldürendir.'],
@@ -62,7 +63,7 @@
   var HEDEF = { global: 'Genel', subject: 'Özne', object: 'Nesne', player: 'Oyuncu', npc: 'NPC' };
   var SESLER = ['entity.player.levelup', 'entity.experience_orb.pickup', 'entity.item.pickup', 'block.note.pling', 'block.note.bell', 'block.note.bass', 'ui.button.click', 'ui.toast.challenge_complete', 'block.chest.open',
     'block.anvil.land', 'block.wooden_door.open', 'entity.villager.yes', 'entity.villager.no', 'entity.generic.explode', 'entity.lightning.thunder', 'entity.wolf.howl', 'entity.enderdragon.growl', 'entity.blaze.shoot', 'item.totem.use'];
-  var ESYALAR = ('apple bread cookie cooked_beef golden_apple diamond emerald iron_ingot gold_ingot gold_nugget coal redstone paper book stick feather bone slime_ball ender_pearl arrow bow iron_sword diamond_sword iron_pickaxe shield ' +
+  var ESYALAR = ('apple bread cookie cooked_beef golden_apple diamond emerald iron_ingot gold_ingot gold_nugget coal redstone paper book stick feather bone slime_ball ender_pearl arrow bow iron_sword diamond_sword iron_pickaxe iron_helmet leather shield ' +
     'chest crafting_table torch potion experience_bottle compass clock map name_tag stone dirt log planks').split(' ');
 
   /** Tetikleyici türleri: [ad, ilk hali, alanlar]. Alan: [anahtar, etiket, tür, ek]. */
@@ -245,6 +246,14 @@
           dugme('', 'Sil', 'sil', function () { delete v[ad]; self.secili[b] = null; self.kaydet(); self.ciz(); }));
       }
       l.after(alt); ic.appendChild(f);
+      if (ad && (FORM[b] || {}).calistir) {      // sağ üstteki oynat simgesi: kaydeder ve komutu senin adına yollar
+        alt.append(dugme('mp-calistir', '▶ ' + FORM[b].calistir[0], 'calistir', function () {
+          var y = FORM[b].calistir[1] + ' @p ' + ad;
+          self.kaydet();
+          if (b === 'quests') { self.ciz(); self.odak('calistir'); self.bildir('Sunucuya gönderildi'); } else self.kapat();
+          self.s.is({ tur: 'komut', yazi: y }, 'komut:/' + y);
+        }));
+      }
       if (!ad) { f.append(yap('p', 'mp-bos', 'Düzenlemeye başlamak için listeden birini seç ya da + ile yenisini ekle.')); return; }
       if (b === 'scripts') {
         var k = yap('div', 'ed'); f.appendChild(k);
@@ -363,7 +372,13 @@
     esya: function (v, a, d) {
       var e = v[a[0]] = v[a[0]] || { id: '', n: 1 }, k = yap('div', 'mp-esya'), r = new Image(), self = this; r.alt = '';
       function res() { r.src = S.simge(e.id || 'bilinmeyen'); } res();
-      var s = secmeli([['', '(boş)']].concat(ESYALAR.map(function (x) { return [x, S.ad(x)]; })), e.id, function (y) { e.id = y; res(); d(); }), n = girdi('number', e.n, function (y) { e.n = Math.max(1, Math.min(64, Math.round(Number(y)) || 1)); d(); });
+      // Gerçek panelde eşya çantandan seçilir: özel adlı olanlar da listededir.
+      var oz = {}, oyun = this.s.oyun && this.s.oyun();
+      ((oyun && oyun.ben.esyalar) || []).forEach(function (x) { if (x && x.ad) oz[x.id + '|' + x.ad] = { id: x.id, ad: x.ad, lore: x.lore || undefined }; });
+      if (e.ad) oz[e.id + '|' + e.ad] = { id: e.id, ad: e.ad, lore: e.lore };
+      var s = secmeli([['', '(boş)']].concat(Object.keys(oz).map(function (x) { return [x, oz[x].ad.replace(/§./g, '') + ' (özel)']; }), ESYALAR.concat(e.id && ESYALAR.indexOf(e.id) < 0 ? [e.id] : []).map(function (x) { return [x, S.ad(x)]; })), e.ad ? e.id + '|' + e.ad : e.id, function (y) {
+        delete e.ad; delete e.lore; if (oz[y]) Object.assign(e, JSON.parse(JSON.stringify(oz[y]))); else e.id = y; res(); d();
+      }), n = girdi('number', e.n, function (y) { e.n = Math.max(1, Math.min(64, Math.round(Number(y)) || 1)); d(); });
       s.setAttribute('aria-label', a[1]); n.min = 1; n.max = 64; n.setAttribute('aria-label', 'Adet'); s.dataset.p = 'alan/' + a[0] + '/id'; n.dataset.p = 'alan/' + a[0] + '/n';
       k.append(r, s, n); return k;
     },

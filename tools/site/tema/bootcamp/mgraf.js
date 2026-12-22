@@ -37,13 +37,14 @@
     function islem(yazi, p, tus, f2, kapali) { var d = dugme('', yazi, p, f2); d.disabled = !!kapali; if (tus) { d.append(yap('kbd', '', tus)); } alt.append(d); return d; }
     var son = g.sec[g.sec.length - 1];
     var arti = islem('Düğüm ekle...', 'dugum+', '', function () { g.menu = !g.menu; g.bagla = null; self.grafCizYeni(); self.odak('dugum+'); }); arti.className = 'mp-arti'; arti.setAttribute('aria-expanded', !!g.menu);
-    islem('Giriş düğümü yap', 'giris-yap', 'M', function () { ISLEM.m(); }, son === undefined);
+    var anali = v.ana !== undefined;      // görev zincirinde giriş düğümü yoktur: üstünde bağ olmayan her görev baştır
+    if (anali) islem('Giriş düğümü yap', 'giris-yap', 'M', function () { ISLEM.m(); }, son === undefined);
     islem('Bağla', 'bagla', 'F', function () { ISLEM.f(); }, g.sec.length < 2);
     islem('Bağı kaldır', 'bagsiz', 'U', function () { ISLEM.u(); }, son === undefined);
     islem('Sırala', 'sirala', 'C', function () { ISLEM.c(); }, g.sec.length !== 1);
     islem('Kaldır', 'dugum-sil', 'Del', function () { ISLEM.sil(); }, son === undefined);
     var ISLEM = {
-      m: function () { if (son !== undefined) { v.ana = son; yenile('dugum/' + son); } },
+      m: function () { if (son !== undefined && anali) { v.ana = son; yenile('dugum/' + son); } },
       f: function () { if (g.sec.length < 2) return; g.sec.slice(0, -1).map(bul).sort(function (a, b) { return a.x - b.x; }).forEach(function (d) { bagla(son, d.no); }); yenile('dugum/' + son); },
       u: function () {
         if (son === undefined) return;
@@ -55,7 +56,7 @@
       sil: function () {
         if (son === undefined) return;
         v.dugum = v.dugum.filter(function (d) { return g.sec.indexOf(d.no) < 0; }); v.bag = v.bag.filter(function (b) { return g.sec.indexOf(b[0]) < 0 && g.sec.indexOf(b[1]) < 0; });
-        if (g.sec.indexOf(v.ana) >= 0) v.ana = null; g.sec = []; yenile('dugum+');
+        if (anali && g.sec.indexOf(v.ana) >= 0) v.ana = null; g.sec = []; yenile('dugum+');
       }
     };
     function bagla(a, b) { if (a !== b && !v.bag.some(function (x) { return x[0] === a && x[1] === b; })) { v.bag.push([a, b]); return true; } return false; }
@@ -142,9 +143,11 @@
       var m = yap('div', 'mp-turler');
       turler.forEach(function (t) {
         m.append(dugme('', P.DUGUM[t][0], 'dugumtur/' + t, function () {
-          var ust = son !== undefined && bul(son), no = v.dugum.reduce(function (e, d) { return Math.max(e, d.no); }, 0) + 1, y = ust ? ust.y + 92 : 12 - g.y, x = ust ? ust.x : 14 - g.x;
+          var alt_ = v.dugum.reduce(function (e, d) { return !e || d.y > e.y || d.y === e.y && d.x < e.x ? d : e; }, null), ust = son !== undefined && bul(son) || alt_, no = v.dugum.reduce(function (e, d) { return Math.max(e, d.no); }, 0) + 1, y = ust ? ust.y + 92 : 12 - g.y, x = ust ? ust.x : 14 - g.x;
           while (v.dugum.some(function (d) { return Math.abs(d.x - x) < EN + 6 && Math.abs(d.y - y) < BOY + 14; })) x += EN + 14;
-          v.dugum.push(Object.assign({ no: no, tur: t, x: x, y: y }, K.kopya(K.DUGUM[t]))); g.sec = [no]; g.menu = false; yenile('alan/' + (P.DUGUM[t][2][0] || [''])[0]);
+          v.dugum.push(Object.assign({ no: no, tur: t, x: x, y: y }, K.kopya(K.DUGUM[t]))); g.sec = [no]; g.menu = false;
+          g.x = Math.max(8 - x, Math.min(g.x, k.clientWidth - EN - 8 - x)); g.y = Math.max(20 - y, Math.min(g.y, k.clientHeight - BOY - 20 - y));      // yeni kutu görünen yere gelsin
+          yenile('alan/' + (P.DUGUM[t][2][0] || [''])[0]);
         }));
       });
       form.append(m);
@@ -152,9 +155,9 @@
       var d = bul(son), ozet = kutular[son].querySelector('span');
       form.append(yap('h3', '', P.DUGUM[d.tur][0]));
       this.formCiz(form, P.DUGUM[d.tur][2], d, null, function () { ozet.textContent = P.DUGUM[d.tur][3](d) || 'boş'; });
-    } else form.append(yap('p', 'mp-bos', !v.dugum.length ? 'Başlamak için "Düğüm ekle..." düğmesine bas.' : v.ana === null ? 'Giriş düğümünü işaretlemelisiniz!' : 'Düzenlemek için bir düğüme bas. Shift ile birden çok düğüm seçilir.'));
+    } else form.append(yap('p', 'mp-bos', !v.dugum.length ? 'Başlamak için "Düğüm ekle..." düğmesine bas.' : anali && v.ana === null ? 'Giriş düğümünü işaretlemelisiniz!' : 'Düzenlemek için bir düğüme bas. Shift ile birden çok düğüm seçilir.'));
     if (ayar && !g.menu && son === undefined) ayar.call(this, form);
-    if (v.dugum.length && (v.ana === null || !bul(v.ana))) k.append(yap('p', 'mp-graf-uyari', 'Giriş düğümünü işaretlemelisiniz!'));
+    if (anali && v.dugum.length && (v.ana === null || !bul(v.ana))) k.append(yap('p', 'mp-graf-uyari', 'Giriş düğümünü işaretlemelisiniz!'));
     if (g.bagla) k.append(yap('p', 'mp-graf-uyari', 'Şimdi bağlanacak düğüme bas.'));
     f.append(alt, k, form); yerles();
   };

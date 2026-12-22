@@ -14,6 +14,7 @@
       if (o.ctrlKey || o.metaKey || o.altKey || /^(INPUT|SELECT)$/.test(o.target.tagName)) return;
       var n = /^(?:Digit|Numpad)([1-9])$/.exec(o.code);
       if (n && self.g.yanitlar[n[1] - 1]) { o.preventDefault(); self.sec(n[1] - 1); }
+      else if (self.tuslar[o.key.toUpperCase()]) { o.preventDefault(); self.s.is({ tur: 'uret', no: self.tuslar[o.key.toUpperCase()].no }); }
       else if (o.key === 'Escape') { o.preventDefault(); o.stopPropagation(); self.kapat(); }
       else if (o.key === ' ' && self.akan) { o.preventDefault(); self.bitir(); }
     });
@@ -23,14 +24,16 @@
     guncelle: function (g) {
       var once = this.g;
       if ((g && g.no) === (once && once.no)) { if (g && JSON.stringify(g) !== JSON.stringify(once)) { this.g = g; this.ciz(true); } return; }
+      if (!g || !once || g.id !== once.id) { this.gorevNo = 0; this.tarifNo = 0; }
       this.g = g; clearInterval(this.akan); this.akan = 0;
       if (!g) { var icerde = this.k.contains(document.activeElement); this.k.hidden = true; this.k.replaceChildren(); this.s.degisti(false, icerde); return; }
       this.k.hidden = false; this.ciz(); if (!once) this.s.degisti(true);
       this.k.focus({ preventScroll: true });
     },
     ciz: function (yazili) {
-      var self = this, g = this.g, soz = yap('p', 'kn-soz'), l = yap('ol', 'kn-yanit'), ic = yap('div', 'kn-ic');
-      this.soz = soz; soz.append(this.s.renkli(g.metin)); soz.setAttribute('aria-live', 'polite');
+      var self = this, g = this.g, soz = yap('p', 'kn-soz'), l = yap('ol', 'kn-yanit'), ic = yap('div', 'kn-ic'), odak = this.k.contains(document.activeElement) && document.activeElement.dataset.p;
+      this.eylem = null; this.tuslar = {};
+      this.soz = soz; soz.append(this.s.renkli(g.metin)); soz.hidden = !g.metin; soz.setAttribute('aria-live', 'polite');
       g.yanitlar.forEach(function (y, i) {
         var d = yap('button'); d.type = 'button'; d.dataset.p = 'yanit/' + i; d.append(yap('i', '', i + 1), yap('span')); d.lastChild.append(self.s.renkli(y.metin || '(boş yanıt)'));
         if (y.renk && y.renk !== '#ffffff') d.style.setProperty('--r', y.renk);
@@ -38,10 +41,13 @@
       });
       ic.append(soz);
       if (g.gorevler && this.gorevCiz) ic.append(this.gorevCiz(g.gorevler)); else if (g.masa && this.masaCiz) ic.append(this.masaCiz(g.masa)); else if (g.yanitlar.length) ic.append(l);
-      if (g.gorevler || g.masa) { var geri = yap('button', 'kn-geri', 'Geri'); geri.type = 'button'; geri.dataset.p = 'yanit/geri'; geri.addEventListener('click', function () { self.sec(-1); }); ic.append(geri); }
+      if (this.eylem) { var sira = yap('div', 'kn-sira'); sira.append(this.eylem); ic.append(sira); }
+      if (g.tekMasa) ic.classList.add('kn-tek');
+      else if (g.gorevler || g.masa) { var geri = yap('button', 'kn-geri', 'Geri'); geri.type = 'button'; geri.dataset.p = 'yanit/geri'; geri.addEventListener('click', function () { self.sec(-1); }); if (this.eylem) this.eylem.before(geri); else ic.append(geri); }
       this.alt = yap('p', 'kn-alt', g.kapanir && !matchMedia('(pointer: coarse)').matches ? 'Diyaloğu kapatmak için Esc tuşuna basın...' : '');
       var x = yap('button', 'kn-x', 'Kapat'); x.type = 'button'; x.dataset.p = 'konusma/kapat'; x.addEventListener('click', function () { self.kapat(); });
       this.k.replaceChildren(x, ic, this.alt);
+      if (yazili && odak) { odak = this.k.querySelector('[data-p="' + odak + '"]'); (odak || this.k).focus({ preventScroll: true }); }
       if (!yazili) this.akit();
     },
     /** Sözü harf harf açar. Tıklayınca ya da Boşluk ile hemen biter. */

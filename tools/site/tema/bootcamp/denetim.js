@@ -11,7 +11,7 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./diyalog.js'));
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./uretim.js'));
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
@@ -123,6 +123,8 @@
     /** Oyuncunun üstünde bu eşyadan kaç tane var? */
     oyuncudaki: function (id) { return this.ben.env._.y.reduce(function (n, e) { return e && e._.id === id ? n + e._.n : n; }, 0); },
     ver: function (id, n) { this.oyuncu.giveItem(T.esya(id, n || 1)); },
+    /** Oyuncunun çantasını boşaltır: kurulumdaki eşyalar denetime karışmasın. */
+    bosalt: function () { this.oyuncu.getInventory().clear(); },
     /** Paneldeki kaydın bir durumu (NpcState). */
     npcHal: function (id, durum) {
       var n = (this.k.npcs || {})[id], h = n && n.durumlar[durum || 'default'];
@@ -142,7 +144,7 @@
     // ---- Diyalog ----
     /** Diyaloğu açar ve ekranda görüneni verir: { metin, yanitlar: ["..."] } ya da null. */
     diyalog: function (id) { this.sistem.diyalogAc(this.oyuncu, id, this.sistem.baglam(this.oyuncu)); return this.konusma(); },
-    konusma: function () { var g = this.ben.konusma; return g ? { metin: duz(g.metin), yanitlar: g.yanitlar.map(function (y) { return duz(y.metin); }), masa: g.masa, gorevler: g.gorevler } : null; },
+    konusma: function () { var g = this.ben.konusma; return g ? { metin: duz(g.metin), yanitlar: g.yanitlar.map(function (y) { return duz(y.metin); }), masa: g.masa, gorevler: g.gorevler && g.gorevler.liste } : null; },
     /** n. yanıtı (0'dan başlar) ya da metninde bu geçen yanıtı seçer. */
     yanitla: function (n) {
       var g = this.konusma(), i = typeof n === 'number' ? n : -1;
@@ -150,6 +152,35 @@
       if (!g || i < 0 || i >= g.yanitlar.length) return null;
       this.sistem.yanitSec(this.oyuncu, i); return this.konusma();
     },
+    // ---- Görev, fraksiyon, üretim ----
+    /** Oyuncunun elindeki görev: { baslik, tamam, hedefler: [{ kalip, n, cok, tamam }] } ya da null. */
+    gorev: function (id) { return this.sistem.gorevVar(this.oyuncu, id) ? this.sistem.gorevKarti(this.oyuncu, id) : null; },
+    gorevAl: function (id) { var s = this.sistem.gorevAl(this.oyuncu, id); this.bekle(1); return s; },
+    /** Öldürülmüş sayar: n tane tür (NPC için "mappet:npc", npc kimliğiyle). */
+    oldurt: function (tur, n, npc) {
+      for (var i = 0; i < (n || 1); i++) {
+        var v = tur === 'mappet:npc' ? this.tazeNpc(npc) : this.ortam.varlikEkle(tur, 0.5, 64, 6);
+        if (v._.hal) v._.hal.oldurulur = !(v._.hal.yenilmez = false);
+        this.ortam.hasar(v, 9999, this.oyuncu);
+      }
+      this.bekle(2);
+    },
+    /** Yerden n eşya toplar; script ya da komutla verilenden farkı, "Anında" görevlere baktırmasıdır. */
+    topla: function (id, n) { var o = this.ortam, v = o.varlikEkle('item', this.ben.x, this.ben.y + 0.3, this.ben.z); v._.esya = T.esya(id, n || 1); v._.dusen = o.tick - 20; this.bekle(4); },
+    /** Zincirin bu kişiye sorulduğunda sunduğu: "koruyucu:sunulur" gibi satırlar. */
+    zincir: function (id, kisi) { return this.sistem.zincirBak(id, this.oyuncu, kisi).map(function (x) { return x.id + ':' + x.durum; }); },
+    /** Görev ekranındaki düğme: "kabul" ya da "bitir" hangi durumdaysa o. */
+    gorevDugme: function (id) { var s = this.sistem.is({ tur: 'gorev', id: id }); this.bekle(1); return s; },
+    taraf: function (id) { return this.sistem.taraf(this.oyuncu, id); },
+    tarafPuani: function (id) { return this.sistem.tarafVar(this.oyuncu, id) ? this.sistem.tarafPuani(this.oyuncu, id) : null; },
+    /** Masayı açar: { tarif: [{ baslik, kategori, yeter }] } ya da null. */
+    masa: function (id) { return this.sistem.masaAc(this.oyuncu, id); },
+    uret: function (baslik) {
+      var m = this.sistem.masaGoster(this.oyuncu), t = m && m.tarif.filter(function (x) { return typeof baslik === 'number' ? x.no === baslik : sade(x.baslik) === sade(baslik); })[0];
+      var s = !!t && this.sistem.uret(this.oyuncu, t.no); this.bekle(1); return s;
+    },
+    /** Özel adlı eşya verir. */
+    verAdli: function (id, ad, n) { this.oyuncu.giveItem(Sistem.esya({ id: id, n: n || 1, ad: ad })); },
     puan: function (ad, sunucu) { return (sunucu ? this.ortam.defter : this.oyuncu._.defter).getNumber(ad); },
 
     // ---- Arayüz ----

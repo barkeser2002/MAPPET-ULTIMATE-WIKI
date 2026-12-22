@@ -88,6 +88,8 @@
       case 'ad':
         if (d.ad === 'PI') return Math.PI; if (d.ad === 'E') return Math.E; if (d.ad === 'true') return 1; if (d.ad === 'false') return 0;
         if (c.deger && Object.prototype.hasOwnProperty.call(c.deger, d.ad)) return c.deger[d.ad];
+        // subject ve object: özne ile nesnenin UUID yazısı. state("altin", subject) böyle çalışır.
+        if (d.ad === 'subject' || d.ad === 'object') { a = d.ad === 'subject' ? c.ozne : c.nesne; return a ? a._.uuid : ''; }
         throw new Bozuk('"' + d.ad + '" bilinmiyor. Yazıysa çift tırnak içine al: "' + d.ad + '"');
       case '!': return dogru(hesap(d.a, c)) ? 0 : 1;
       case '-': return -say(hesap(d.a, c));
