@@ -248,6 +248,10 @@
           } else koy(c.end, d.end, kuyruk + '])', 1);
           break;
         }
+        case 'ThrowStatement':      // hatanın satırı, onu fırlatan satırdır
+          koy(d.argument.start, d.argument.start, '__t((', -4);
+          koy(d.argument.end, d.argument.end, '),' + satir(d) + ')', 4);
+          break;
         case 'MemberExpression': {
           var yazma = (ata.type === 'AssignmentExpression' && ata.left === d) || ata.type === 'UpdateExpression' ||
             (ata.type === 'UnaryExpression' && ata.operator === 'delete') || (ata.type === 'ForInStatement' && ata.left === d);
@@ -293,6 +297,8 @@
   // ---- Çalışma zamanı ----
 
   var ILK = { toString: function () { return 'undefined'; } };      // var'sız ada henüz değer verilmedi: okuyan "is not defined" alır
+
+  var ATILAN = null;      // öğrencinin son throw satırı: { e, satir, dosya }
 
   function ScriptHatasi(bilgi) {
     // Öğrenci catch ile yakalayınca Nashorn'daki adı görsün.
@@ -459,12 +465,17 @@
             'Bu döngü hiç bitmiyor. Gerçek sunucuda oyun herkes için donardı; burada durdurduk. Döngünün koşulu bir gün yanlış olmalı.');
         }
       },
+      t: function (e, satir) {
+        simdi.satir = satir; ATILAN = { e: e, satir: satir, dosya: dosya };
+        if (e instanceof Error && !(e instanceof ScriptHatasi)) Object.defineProperty(e, 'lineNumber', { value: satir, configurable: true, writable: true });
+        return e;
+      },
       yok: yok
     };
 
     var bagimli = {
       __ilk: ILK, mappet: ortam.mappet, Java: ortam.Java, Date: ortam.Date || Date, print: function () { }, require: modulYok,
-      __c: arac.c, __f: arac.f, __o: arac.o, __d: arac.d, __yok: arac.yok, __bos: undefined
+      __c: arac.c, __f: arac.f, __o: arac.o, __d: arac.d, __t: arac.t, __yok: arac.yok, __bos: undefined
     };
     for (var verilen in ek.deger || {}) bagimli[verilen] = ek.deger[verilen];
     if (ek.depo) bagimli.__depo = ek.depo;
@@ -484,7 +495,8 @@
       e = java(e, satir);
       if (e instanceof ScriptHatasi) return e.bilgi;
       if (e instanceof SyntaxError && /JSON/.test(e.message)) return hata('calisma', satir, null, 'SyntaxError: Invalid JSON', 'JSON.parse bu yazıyı okuyamadı: yazı boş, yarım ya da JSON değil.');
-      return hata('calisma', satir, null, e instanceof Error ? e.name + ': ' + e.message : String(e), 'Script bu satırda durdu.');
+      var at_ = ATILAN && ATILAN.e === e ? ATILAN : { satir: satir };
+      return hata('calisma', at_.satir, null, e instanceof Error ? e.name + ': ' + e.message : String(e), 'Script bu satırda durdu.', at_.dosya ? { dosya: at_.dosya } : undefined);
     }
 
     return {

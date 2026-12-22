@@ -178,7 +178,7 @@ bravo: Hangi iş olursa olsun, önüne bekleme süresi koyan bir sarmalayıcı y
 Kapanışın en güçlü kullanımı: bir fonksiyonu alıp **davranışı değişmiş halini** vermek. `seyrelt(ms, is)`, işi en fazla `ms` milisaniyede bir çalıştıran yeni bir fonksiyon versin. Son çalışma zamanını kapanıştaki `son` kutusunda tutar.
 
 ```gorev
-Dönen fonksiyon: son çalışmadan beri `ms` geçmediyse hiçbir şey yapmasın; geçtiyse zamanı yazsın ve `is(p)` çalıştırsın.
+Dönen fonksiyon: son çalışmadan beri `ms` geçmediyse hiçbir şey yapmasın; geçtiyse zamanı yazsın ve `is(p)` çalıştırsın. Oyunda **eşyaya sağ tıklayarak** dene: Çalıştır düğmesi kodu baştan yükler, `son` da sıfırlanır.
 ```
 
 ```baslangic

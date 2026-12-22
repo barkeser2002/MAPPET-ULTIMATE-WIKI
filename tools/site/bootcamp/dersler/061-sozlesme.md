@@ -83,6 +83,7 @@ dene("Eksi, boş ve yazı reddediliyor", function (d) {
   d.olsun(d.oyuncu.getStates().getNumber("altin") === 10, "Reddedilen değerler bakiyeyi değiştirmiş: " + d.oyuncu.getStates().getNumber("altin"));
 }, { defter: { altin: 10 } });
 dene("Mesaj işe yarıyor", function (d) { var m = dener(d, -5) || ""; d.olsun(/paraVer/.test(m) && /-5/.test(m), "Hata mesajı: \"" + m + "\". İçinde fonksiyonun adı ve gelen değer geçmeli."); });
+dene("Hatayı kapıda sen fırlatıyorsun", function (d) { [undefined, NaN, "5"].forEach(function (v) { var m = dener(d, v); d.olsun(m !== null && /paraVer/.test(m), "paraVer(p, " + (typeof v === "string" ? "\"5\"" : v) + ") senin hatanı fırlatmadı" + (m ? ", gelen: " + m : "") + ". Şart: !(n > 0) || typeof n !== \"number\""); }); }, { defter: { altin: 10 } });
 ```
 
 ## Hata mı, cevap mı

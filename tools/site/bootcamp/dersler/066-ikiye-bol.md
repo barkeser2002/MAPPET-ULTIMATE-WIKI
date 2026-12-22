@@ -28,7 +28,7 @@ Bu listedeki eşyalardan **birinin** adı yanlış. `parca(bas, son)` listenin o
 Bak ama okuma: gerçek hayatta liste 400 satır olacak.
 
 ```gorev
-`main` içindeki aralığı değiştirerek bozuk satırın sıra numarasını bul ve en alttaki `BOZUK` kutusuna yaz.
+`main` içindeki aralığı değiştirerek bozuk satırın sıra numarasını bul ve listenin altındaki `BOZUK` kutusuna yaz.
 ```
 
 ```baslangic

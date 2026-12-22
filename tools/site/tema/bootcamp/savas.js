@@ -193,17 +193,20 @@
   // ---- Giren, çıkan oyuncu ve sunucunun yeniden açılması ----
 
   O.yukle = function (kod, ad) {
-    if (this.kod_ !== undefined && this.ayar_.taze) taze(this);
+    if (this.kod_ !== undefined && (this.ayar_.taze === 'kod' ? this.kod_ !== kod : this.ayar_.taze)) {
+      taze(this);
+      if (this.ayar_.taze === 'kod') this.yay({ t: 'sistem', yazi: 'Dünya yeni kodla baştan kuruldu.' });
+    }
     this.kod_ = kod;
     return eskiYukle.call(this, kod, ad);
   };
-  /** "taze": Çalıştır'a her basışta dünya baştan kurulur; oyuncu durduğu yerde kalır. Yarım kalan hal sonraki denemeyi bozmasın. */
+  /** "taze": true, Çalıştır'a her basışta; "kod", yalnız kod değişince dünya baştan kurulur. Oyuncu durduğu yerde, elle seçilen ayar (seviye...) olduğu gibi kalır. Yarım kalan hal sonraki denemeyi bozmasın. */
   function taze(o) {
     var b = o.ben._, surum = o.blokSurum, eski = {};
     ['x', 'y', 'z', 'yaw', 'pitch', 'secili', 'egil', 'can', 'kip'].forEach(function (k) { eski[k] = b[k]; });
     T.Ortam.call(o, o.ayar_); o.blokSurum = surum + 1; o.rota = null;
     if (eski.can <= 0) eski.can = b.enCok;
-    Object.assign(o.ben._, eski);
+    Object.assign(o.ben._, eski, o.ayar_.elle);
   }
   /** Oyuncu çıkar: player_logout, sonra listeden düşer. Defteri kaydedilir. */
   O.cikart = function (ad) {

@@ -126,7 +126,7 @@ Bir arkadaşın "hata çıkmasın" diye bütün scriptini şöyle sarmış: `try
 ```
 
 ## Ne olursa olsun
-ortam: {"defterGoster": true, "tetik": "sagtik", "elde": "clock"}
+ortam: {"taze": "kod", "defterGoster": true, "tetik": "sagtik", "elde": "clock"}
 bravo: İş bozulsa da kilit açıldı. finally tam bunun için var.
 
 Bazı satırlar iş başarılı da olsa, bozulsa da çalışmalıdır: açtığın kapıyı kapatmak, koyduğun kilidi kaldırmak. `finally` bloğu her iki durumda da çalışır.
