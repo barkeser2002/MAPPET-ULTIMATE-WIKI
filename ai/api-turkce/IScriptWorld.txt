@@ -1,6 +1,6 @@
 # IScriptWorld
 
-> Mappet scripting API sınıfı, 47 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt
+> Mappet scripting API sınıfı, 54 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt
 
 Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama, zaman ve hava.
 
@@ -790,6 +790,23 @@ function main(c)
 }
 ```
 
+### getMappetDimensionId (yeni sürüm)
+
+```java
+String getMappetDimensionId()
+```
+
+Dünyanın Mappet boyutu kimliğini döndürür. Normal dünyada, Nether'da, End'de ve başka modların boyutlarında boş metin gelir.
+
+```javascript
+function main(c)
+{
+    var id = c.getWorld().getMappetDimensionId();
+
+    c.getSubject().send(id ? "Bulunduğun boyut: " + id : "Bir Mappet boyutunda değilsin.");
+}
+```
+
 ### getMinecraftWorld
 
 ```java
@@ -911,6 +928,117 @@ function main(c)
     var ses = c.getServer().getStates().getString("selale_ses");
 
     c.getWorld().fadeAudio(ses, 0, 60); // 3 saniyede kıs ve durdur
+}
+```
+
+### seekAudio (yeni sürüm)
+
+```java
+boolean seekAudio(String handle, double millis)
+```
+
+Sesi başından `millis` milisaniye sonrasına atlatır (1000 = 1 saniye). Atlatma bütün dinleyicilerde aynıdır. Mappet 1.3.19 ve üstünde vardır.
+
+- Ses henüz başlamadıysa verilen yer başlangıç noktası olur.
+- Döngüdeki ses uzunluğunu aşan değerde başa sarar; tek seferlik ses sona atlar ve biter.
+- Tutamak bilinmiyorsa ya da değer eksi ise `false` döner.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().seekAudio(ses, 30000); // 30. saniyeye git
+}
+```
+
+### pauseAudio (yeni sürüm)
+
+```java
+boolean pauseAudio(String handle)
+```
+
+Çalan sesi duraklatır ve konumunu korur; duraklatılmış ses kendiliğinden bitmez. Tutamak biliniyorsa `true` döner. Mappet 1.3.19 ve üstünde vardır.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().pauseAudio(ses);
+}
+```
+
+### resumeAudio (yeni sürüm)
+
+```java
+boolean resumeAudio(String handle)
+```
+
+Duraklatılmış sesi kaldığı yerden sürdürür. Tutamak biliniyorsa `true` döner. Mappet 1.3.19 ve üstünde vardır.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().resumeAudio(ses);
+}
+```
+
+### isAudioPaused (yeni sürüm)
+
+```java
+boolean isAudioPaused(String handle)
+```
+
+Ses duraklatılmış mı, söyler. Tutamak bilinmiyorsa `false` döner. Mappet 1.3.19 ve üstünde vardır.
+
+```javascript
+// Aynı düğmeyle duraklat ve sürdür
+function main(c)
+{
+    var w = c.getWorld();
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    if (w.isAudioPaused(ses)) w.resumeAudio(ses);
+    else w.pauseAudio(ses);
+}
+```
+
+### getAudioPosition (yeni sürüm)
+
+```java
+double getAudioPosition(String handle)
+```
+
+Sesin şu anki konumunu milisaniye olarak döndürür; tutamak bilinmiyorsa -1. Konum sunucu tick'iyle sayılır, sunucu takılırsa gerçek süreden geri kalabilir. Mappet 1.3.19 ve üstünde vardır.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+    var konum = c.getWorld().getAudioPosition(ses);
+
+    if (konum >= 0) c.getSubject().send("Geçen süre: " + Math.floor(konum / 1000) + " sn");
+}
+```
+
+### getAudioDuration (yeni sürüm)
+
+```java
+double getAudioDuration(String handle)
+```
+
+Sesin uzunluğunu milisaniye olarak döndürür. Ses henüz başlamadıysa ya da tutamak bilinmiyorsa -1 gelir; bu yüzden `playAudio` ile aynı anda okunamaz. Mappet 1.3.19 ve üstünde vardır.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+    var sure = c.getWorld().getAudioDuration(ses);
+
+    if (sure > 0) c.getSubject().send("Uzunluk: " + Math.floor(sure / 1000) + " sn");
 }
 ```
 

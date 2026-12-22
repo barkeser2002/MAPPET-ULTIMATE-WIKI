@@ -1,6 +1,6 @@
 # IScriptEvent
 
-> Mappet scripting API sınıfı, 19 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt
+> Mappet scripting API sınıfı, 20 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt
 
 Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünyaya, sunucuya ve olayın taşıdığı değerlere buradan ulaşılır.
 
@@ -343,6 +343,30 @@ function main(c)
     var sonuc = c.executeCommand("/give " + ad + " minecraft:apple 3");
 
     if (sonuc < 1) c.getSubject().send("Komut çalışmadı.");
+}
+```
+
+### executeFunction (yeni sürüm)
+
+```java
+Object executeFunction(String function)
+Object executeFunction(String function, String data)
+```
+
+Mappet panelinde düğümlerle kurulmuş bir fonksiyonu (Functions) çalıştırır ve döndürdüğü değeri verir. Fonksiyon, scriptin öznesi, dünyası ve değerlerinin kopyasıyla çalışır.
+
+- `function`: fonksiyonun kimliği
+- `data`: fonksiyona gidecek ek değerler, `{ad:"Elma",adet:3}` biçiminde (SNBT). Yalnızca sayı ve metin geçer; bozuk yazılmışsa hata vermeden atlanır.
+
+Fonksiyon değer döndürmezse ya da bu kimlikte fonksiyon yoksa `true` gelir; bu yüzden `true` tek başına başarı kanıtı değildir.
+
+```javascript
+// "indirim" fonksiyonu fiyat değerini alıp yeni fiyatı döndürür
+function main(c)
+{
+    var fiyat = c.executeFunction("indirim", "{fiyat:100}");
+
+    c.getSubject().send("İndirimli fiyat: " + fiyat);
 }
 ```
 

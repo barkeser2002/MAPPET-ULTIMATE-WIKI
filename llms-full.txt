@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 750 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -9474,7 +9474,7 @@ Kapatma çağrısı `CFG.tusBypass` false olsa da gider: ayar sonradan kapatıl�
 
 # Bölüm 3: Mappet scripting API özeti
 
-51 sınıf, 733 yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.
+51 sınıf, 750 yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.
 
 ## Nesnelere nasıl ulaşılır
 
@@ -9530,6 +9530,7 @@ Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünya
 
 - `void send(String message)`: Mesajı sunucudaki **bütün** oyunculara gönderir
 - `int executeCommand(String command)`: Komutu olayın bağlamında çalıştırır ve başarılı olan komut sayısını döndürür: 0 hata, 1 başarı, 2 ve üstü seçiciyle birden çok hedef
+- `Object executeFunction(String function)` · `Object executeFunction(String function, String data)` [yeni sürüm]: Mappet panelinde düğümlerle kurulmuş bir fonksiyonu (Functions) çalıştırır ve döndürdüğü değeri verir (yeni sürüm)
 
 ### Yeni sürüm: depolama ve HTTP
 
@@ -9564,6 +9565,7 @@ Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, aray
 
 - `IMappetUIBuilder createUI()` · `IMappetUIBuilder createUI(IScriptEvent event, String function)` · `IMappetUIBuilder createUI(String script, String function)`: Yeni bir arayüz kurucusu döndürür
 - `IAthenaUIBuilder createAthenaUI()` · `IAthenaUIBuilder createAthenaUI(IScriptEvent event, String function)` · `IAthenaUIBuilder createAthenaUI(String script, String function)` [yeni sürüm]: AthenaRP istemcisinin çizdiği tuval ekranı için kurucu (IAthenaUIBuilder) döndürür (yeni sürüm)
+- `IMappetUIBuilder getUI(String id)` [yeni sürüm]: Mappet panelindeki UI editöründe kaydedilmiş arayüzü yükler; bu kimlikte arayüz yoksa `null` döner (yeni sürüm)
 
 ### Ad ile oyun nesneleri
 
@@ -9625,13 +9627,19 @@ Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve b
 
 ### Dünya ve state
 
-- `IScriptWorld getWorld(int dimension)`: Boyut numarasıyla dünyayı döndürür: 0 normal dünya, -1 Nether, 1 End
+- `IScriptWorld getWorld(int dimension)` · `IScriptWorld getWorld(String dimensionId)  // yeni sürüm`: Dünyayı boyut numarasıyla ya da Mappet boyutunun kimliğiyle döndürür
 - `IMappetStates getStates()`: Sunucu geneli state'leri döndürür
 - `MinecraftServer getMinecraftServer()`: Ham Minecraft sunucu nesnesini döndürür
 
 ### Script çalıştırma
 
 - `void executeScript(String scriptName)` · `void executeScript(String scriptName, String function)` · `void executeScript(String scriptName, String function, Object... args)`: Başka bir scripti hemen çalıştırır
+
+### Yeni sürüm: Mappet boyutları
+
+- `boolean hasMappetDimension(String dimensionId)` [yeni sürüm]: Bu kimlikte bir Mappet boyutu tanımlı mı, söyler
+- `List<String> getMappetDimensionIds()` [yeni sürüm]: Tanımlı bütün Mappet boyutlarının kimliklerini alfabetik sırayla listeler
+- `boolean initializeDimension(String dimensionId)` [yeni sürüm]: Mappet boyutunu oyuncu göndermeden önce yükler; hazırsa `true` döner
 
 ### Yeni sürüm: tuş tetikleyicileri
 
@@ -9921,6 +9929,13 @@ Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
 - `String getSkin()`: Oyuncu skin'inin kaynak adresini döndürür (`minecraft:skins/...`)
 - `EntityPlayerMP getMinecraftPlayer()`: Ham Minecraft oyuncu nesnesini (`EntityPlayerMP`) döndürür
 
+### Yeni sürüm: Mappet boyutları
+
+- `boolean teleportToDimension(String id)` [yeni sürüm]: Oyuncuyu kimliği verilen Mappet boyutunun doğma noktasına ışınlar
+- `boolean teleportBack()` [yeni sürüm]: Oyuncuyu `teleportToDimension` ile ayrıldığı yere geri götürür ve dönüş noktasını siler
+- `boolean hasDimensionReturnPoint()` [yeni sürüm]: Oyuncunun `teleportBack` ile dönebileceği kayıtlı bir yer var mı, söyler
+- `boolean teleportToOverworld()` [yeni sürüm]: Oyuncuyu normal dünyanın (boyut 0) doğma noktasına ışınlar
+
 ### Yeni sürüm: ses dosyası çalma
 
 - `String playStaticAudio(String audio)` · `String playStaticAudio(String audio, boolean loop)` · `String playStaticAudio(String audio, boolean loop, float volume, float pitch)` [yeni sürüm]: Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar
@@ -10107,6 +10122,7 @@ Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama
 - `Object getGameRule(String gameRule)`: Oyun kuralının değerini döndürür: `true`/`false`, sayı ya da metin
 - `void setGameRule(String gameRule, Object value)`: Oyun kuralını değiştirir
 - `int getDimensionId()`: Dünyanın boyut numarasını döndürür: 0 normal dünya, -1 Nether, 1 End
+- `String getMappetDimensionId()` [yeni sürüm]: Dünyanın Mappet boyutu kimliğini döndürür (yeni sürüm)
 - `World getMinecraftWorld()`: Ham Minecraft dünya nesnesini döndürür
 
 ### Yeni sürüm: ses dosyası çalma
@@ -10117,6 +10133,12 @@ Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama
 - `boolean setAudioVolume(String handle, float volume)` [yeni sürüm]: Çalan sesin düzeyini hemen değiştirir (0-1)
 - `boolean setAudioPitch(String handle, float pitch)` [yeni sürüm]: Çalan sesin perdesini hemen değiştirir (0.5-2)
 - `boolean fadeAudio(String handle, float volume, int ticks)` [yeni sürüm]: Sesin düzeyini `ticks` tick içinde yumuşakça hedefe götürür
+- `boolean seekAudio(String handle, double millis)` [yeni sürüm]: Sesi başından `millis` milisaniye sonrasına atlatır (1000 = 1 saniye)
+- `boolean pauseAudio(String handle)` [yeni sürüm]: Çalan sesi duraklatır ve konumunu korur; duraklatılmış ses kendiliğinden bitmez
+- `boolean resumeAudio(String handle)` [yeni sürüm]: Duraklatılmış sesi kaldığı yerden sürdürür
+- `boolean isAudioPaused(String handle)` [yeni sürüm]: Ses duraklatılmış mı, söyler
+- `double getAudioPosition(String handle)` [yeni sürüm]: Sesin şu anki konumunu milisaniye olarak döndürür; tutamak bilinmiyorsa -1
+- `double getAudioDuration(String handle)` [yeni sürüm]: Sesin uzunluğunu milisaniye olarak döndürür
 - `boolean isVoiceChatAvailable()` [yeni sürüm]: Kullanımdan kaldırılmıştır; yeni sürümde her zaman `true` döner
 
 ## IScriptBlockState
@@ -10641,6 +10663,7 @@ Bütün arayüz bileşenlerinin ortak yöntemleri: kimlik, konum, boyut, görün
 ### Yer tutucu ve animasyon (yeni sürüm)
 
 - `UIComponent bind(String placeholder, String target)` [yeni sürüm]: Yazıdaki `${ad}` yer tutucusunu başka bir bileşenin değerine bağlar
+- `UIComponent clearBindings()` [yeni sürüm]: Bu bileşene `bind` ile eklenmiş bütün yer tutucu bağlarını siler
 - `UIComponent animate(String animation)` · `UIComponent animate(String animation, int duration)` · `UIComponent animate(String animation, int duration, int delay, boolean loop)` [yeni sürüm]: Bileşen görünürken oynayan animasyonu seçer: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right`, `zoom`, `pulse`, `typewriter`, `progress`
 - `UIComponent hover(String animation)` [yeni sürüm]: Fare üzerindeyken oynayan animasyonu seçer
 - `UIComponent click(String animation)` [yeni sürüm]: Tıklanınca oynayan animasyonu seçer

@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 750 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -117,7 +117,7 @@ Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot,
 
 ## API
 
-- [API özeti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt): 51 sınıfın 733 yönteminin imzası ve tek cümlelik Türkçe açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak. "[yeni sürüm]" işaretli yöntemler eski Mappet'te yoktur.
+- [API özeti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt): 51 sınıfın 750 yönteminin imzası ve tek cümlelik Türkçe açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak. "[yeni sürüm]" işaretli yöntemler eski Mappet'te yoktur.
 - [Özgün Javadoc özeti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt): aynı API'nin İngilizce metni (yeni sürümde eklenenler yok). Tek sınıf için: `https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/<Sınıf>.txt`.
 
 Tek bir sınıfın bütün yöntemleri, ayrıntılı açıklama ve örnekleriyle:

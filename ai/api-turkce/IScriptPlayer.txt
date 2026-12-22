@@ -1,6 +1,6 @@
 # IScriptPlayer
 
-> Mappet scripting API sınıfı, 60 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt
+> Mappet scripting API sınıfı, 64 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt
 
 Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
 
@@ -922,6 +922,76 @@ function main(c)
 
     // field_71071_by: envanter
     print(ham.field_71071_by);
+}
+```
+
+## Yeni sürüm: Mappet boyutları
+
+### teleportToDimension (yeni sürüm)
+
+```java
+boolean teleportToDimension(String id)
+```
+
+Oyuncuyu kimliği verilen Mappet boyutunun doğma noktasına ışınlar. Boyut yüklü değilse önce yüklenir.
+
+Oyuncu başka bir boyuttan geliyorsa bulunduğu yer **dönüş noktası** olarak saklanır ve eskisinin yerine geçer. Boyut yoksa, kapalıysa ya da oyuncu boyutun kara listesindeyse `false` döner.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p.teleportToDimension("ruya")) p.send("Bu boyuta gidemezsin.");
+}
+```
+
+### teleportBack (yeni sürüm)
+
+```java
+boolean teleportBack()
+```
+
+Oyuncuyu `teleportToDimension` ile ayrıldığı yere geri götürür ve dönüş noktasını siler. Kayıtlı nokta yoksa `false` döner.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p.teleportBack()) p.teleportToOverworld();
+}
+```
+
+### hasDimensionReturnPoint (yeni sürüm)
+
+```java
+boolean hasDimensionReturnPoint()
+```
+
+Oyuncunun `teleportBack` ile dönebileceği kayıtlı bir yer var mı, söyler.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send(p.hasDimensionReturnPoint() ? "Geri dönebilirsin." : "Kayıtlı dönüş noktan yok.");
+}
+```
+
+### teleportToOverworld (yeni sürüm)
+
+```java
+boolean teleportToOverworld()
+```
+
+Oyuncuyu normal dünyanın (boyut 0) doğma noktasına ışınlar. Oyuncunun kendi yatağına götürmez. Dönüş noktası kaydetmez, varsa silmez.
+
+```javascript
+function main(c)
+{
+    c.getSubject().teleportToOverworld();
 }
 ```
 

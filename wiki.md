@@ -127,15 +127,15 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 
 ### Mappet API sınıfları
 
-51 sınıf, 733 yöntem; ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri işe göre listeler; her yöntemin imzası, Türkçe açıklaması ve kısa örneği kendi sayfasındadır. Örnekler oyunda denenmedi. Yalnız yeni Mappet sürümünde olanlar sayfalarında işaretlidir. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api-turkce.txt](ai/api-turkce.txt)
+51 sınıf, 750 yöntem; ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri işe göre listeler; her yöntemin imzası, Türkçe açıklaması ve kısa örneği kendi sayfasındadır. Örnekler oyunda denenmedi. Yalnız yeni Mappet sürümünde olanlar sayfalarında işaretlidir. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api-turkce.txt](ai/api-turkce.txt)
 
 #### Başlangıç nesneleri
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptEvent](api/IScriptEvent/index.md) | `c`: script fonksiyonuna gelen olay. Özne, dünya, sunucu, tetikleyicinin değerleri, zamanlama, komut | 19 |
-| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 37 |
-| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 15 |
+| [IScriptEvent](api/IScriptEvent/index.md) | `c`: script fonksiyonuna gelen olay. Özne, dünya, sunucu, tetikleyicinin değerleri, zamanlama, komut | 20 |
+| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 38 |
+| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 18 |
 | [IMappetLogger](api/IMappetLogger/index.md) | Mappet günlüğüne hata, uyarı ve bilgi yazma | 4 |
 | [IScriptHttpResponse](api/IScriptHttpResponse/index.md) | `c.httpGet` ve `c.httpPost` isteğinin cevabı: durum kodu, gövde, hata (yeni sürüm) | 6 |
 
@@ -144,7 +144,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
 | [IScriptEntity](api/IScriptEntity/index.md) | Bütün varlıklar: konum, bakış, hız, can, hasar, eşya, iksir, morph, kilitleme | 118 |
-| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 60 |
+| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 64 |
 | [IScriptNpc](api/IScriptNpc/index.md) | Mappet NPC'si: kimlik, davranış ayarları, hız, hasar, takip, devriye | 46 |
 | [IScriptEntityItem](api/IScriptEntityItem/index.md) | Yere düşmüş eşya: yaş, sahip, alınma gecikmesi | 16 |
 
@@ -152,7 +152,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptWorld](api/IScriptWorld/index.md) | Dünya: blok okuma ve koyma, parçacık, ses, varlık arama, patlama, NPC çağırma, morph gösterme | 47 |
+| [IScriptWorld](api/IScriptWorld/index.md) | Dünya: blok okuma ve koyma, parçacık, ses, varlık arama, patlama, NPC çağırma, morph gösterme | 54 |
 | [IScriptBlockState](api/IScriptBlockState/index.md) | Blok ve meta değeri; karşılaştırmak ya da yerleştirmek için | 8 |
 | [IScriptTileEntity](api/IScriptTileEntity/index.md) | Sandık, fırın gibi veri taşıyan bloklar | 6 |
 | [IMappetSchematic](api/IMappetSchematic/index.md) | Bir bölgeyi kopyalama, yapıştırma ve dosyaya kaydetme | 4 |
@@ -185,7 +185,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 |---|---|---|
 | [IMappetUIBuilder](api/IMappetUIBuilder/index.md) | Menüyü kuran nesne (`mappet.createUI`): bileşen ve yerleşim ekler | 27 |
 | [IMappetUIContext](api/IMappetUIContext/index.md) | Açık menünün bilgisi: son dokunulan bileşen, girilen değerler, bileşene ulaşma | 8 |
-| [UIComponent](api/UIComponent/index.md) | Bütün bileşenlerin ortak yöntemleri: kimlik, konum, boyut, ipucu, tuş | 31 |
+| [UIComponent](api/UIComponent/index.md) | Bütün bileşenlerin ortak yöntemleri: kimlik, konum, boyut, ipucu, tuş | 32 |
 | [UIParentComponent](api/UIParentComponent/index.md) | İçinde başka bileşen taşıyanların ortak sınıfı | 0 |
 | [UILabelBaseComponent](api/UILabelBaseComponent/index.md) | Yazısı olan bileşenlerin ortak sınıfı: metin ve renk | 5 |
 | [UILayoutComponent](api/UILayoutComponent/index.md) | Bileşenleri sütun, satır ya da ızgaraya dizen kutu; kaydırılabilir | 7 |
