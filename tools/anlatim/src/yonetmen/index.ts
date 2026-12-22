@@ -295,7 +295,10 @@ class Yonetmen {
       // Mappet paneli: fare parçaya gider, basar / yazar / seçer
       case 'panelac': y.panel?.ac(a[0]); ses.efekt('tik'); return saat.sur(0.3, b);
       case 'panelkapat': return (async () => { await k.git('panel:kapat', on || 0.4, b); k.bas(); ses.efekt('tik'); y.panel?.kapat(); await saat.sur(0.3, b); })();
-      case 'panelbas': return (async () => { await k.git(`panel:${a[0]}`, on || 0.45, b); k.bas(); ses.efekt('tik'); if (/#\d+$/.test(a[0])) kacinci(y.kok, a[0])?.click(); else if (!y.panel?.bas(a[0])) console.warn('Panelde yok:', a[0], p.ad); await saat.sur(0.3, b); })();
+      case 'panelbas': return (async () => {
+        // Yükleme gibi süren bir işin düğmesi biraz sonra çıkar: hızlı oynatmada fare ondan önce varmasın
+        for (let i = 0; i < 50 && !k.yer(`panel:${a[0]}`); i++) await saat.sur(0.12, b);
+        await k.git(`panel:${a[0]}`, on || 0.45, b); k.bas(); ses.efekt('tik'); if (/#\d+$/.test(a[0])) kacinci(y.kok, a[0])?.click(); else if (!y.panel?.bas(a[0])) console.warn('Panelde yok:', a[0], p.ad); await saat.sur(0.3, b); })();
       case 'panelyaz': return (async () => {
         await k.git(`panel:${a[0]}`, on || 0.4, b); k.bas(); ses.efekt('tik', 0.6); if (!k.yer(`panel:${a[0]}`)) console.warn('Panelde yok:', a[0], p.ad);
         if (a[2]) { y.panel?.yaz(a[0], '', a[2] as number); await saat.sur(0.15, b); }

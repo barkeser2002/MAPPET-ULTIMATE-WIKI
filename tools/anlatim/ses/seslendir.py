@@ -5,7 +5,7 @@ Ses örneği depoda durmaz: ANLATIM_REF klasöründe r32.wav, p32.wav ve ref.jso
 import sys,json,time,re,difflib,subprocess,os,hashlib,numpy as np,soundfile as sf
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SES=48000; DENEME=3; TABAN=.85 # bunun altındaki cümle anlaşılmıyordur: ders yayınlanmaz, yeniden çalıştırınca yeniden üretilir
 kc=lambda s:s.replace('I','ı').replace('İ','i').lower()
-ES={'fankşın':'function','meyn':'main','ritörn':'return','steyt':'state','els':'else','taytıl':'title','ekşın':'action','muppet':'mappet','skrip':'scrip'}
+ES={'fankşın':'function','meyn':'main','ritörn':'return','steyt':'state','els':'else','taytıl':'title','ekşın':'action','muppet':'mappet','skrip':'scrip','iks':'x','eyç':'h','pi':'p','skeyl':'scale','setings':'settings','tru':'true','foz':'false','fols':'false'}
 BIR=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz']; ON=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan']
 SIRA={'sıfır':'ıncı','bir':'inci','iki':'nci','üç':'üncü','dört':'üncü','beş':'inci','altı':'ncı','yedi':'nci','sekiz':'inci','dokuz':'uncu','on':'uncu','yirmi':'nci','otuz':'uncu','kırk':'ıncı','elli':'nci','altmış':'ıncı','yetmiş':'inci','seksen':'inci','doksan':'ıncı','yüz':'üncü','bin':'inci'}
 def sayi(n,sira=False):
@@ -23,7 +23,9 @@ def sade(s,sonra=''):
     if re.search(r'[\d%]',s):
         if re.fullmatch(r'\d+\.',s) and sonra[:1].islower(): s=sayi(s[:-1],True)
         s=re.sub(r'(?<=\d)\.(?=\d{3}(?!\d))','',s).replace('%','yüzde ')
-        s=re.sub(r'(\d)[.](\d)',r'\1 nokta \2',s); s=re.sub(r'(\d),(\d)',r'\1 virgül \2',s); s=re.sub(r'\d+',lambda m:sayi(m[0]),s)
+        s=re.sub(r'(\d)[.](\d)',r'\1 nokta \2',s); s=re.sub(r'(\d),(\d)',r'\1 virgül \2',s)
+        s=re.sub(r'^\.(?=\d)','nokta ',s) # "0 .08" iki sözcük gelir
+        s=re.sub(r'\d+',lambda m:' '.join(['sıfır']*(len(m[0])-len(m[0].lstrip('0'))-(not m[0].strip('0')))+[sayi(m[0])]),s)
     s=re.sub(r'[^\w]','',kc(s))
     if s in ES: return ES[s]
     for a,b in ES.items():
