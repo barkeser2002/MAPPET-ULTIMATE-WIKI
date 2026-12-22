@@ -282,7 +282,7 @@ export default ders({
         {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k5-yuru', bitti: SONRA},
       ],
       durum: [
-        {neden: 'satırda hata', ad: 's5-hata'}, {kod: '\\.get(Quest|State)\\(', ad: 's5-emir'}, {kod: '[^r]p\\.(has|isComplete)\\(', ad: 's5-canta'}, {neden: 'olmayan oyuncuya kapı açıldı', ad: 's5-acik'}, {neden: 'teslim edilmeden kapı', ad: 's5-erken'}, {neden: 'kapalı kaldı', kod: 'isComplete\\((?:(?!else).)*kapi_acik', ad: 's5-tuzak'}, {neden: 'kapalı kaldı', kod: '\\.has\\(.*getNumber\\(\\\\"quests', ad: 's5-sira'}, {neden: 'kapalı kaldı', kod: '[^r]p\\.getStates\\(\\)\\.set\\w+\\(\\\\"kapi', ad: 's5-oyuncu'},
+        {kod: '\\.get(Quest|State)\\(', ad: 's5-emir'}, {kod: '[^r]p\\.(has|isComplete)\\(', ad: 's5-canta'}, {neden: 'satırda hata', ad: 's5-hata'}, {neden: 'olmayan oyuncuya kapı açıldı', ad: 's5-acik'}, {neden: 'teslim edilmeden kapı', ad: 's5-erken'}, {neden: 'kapalı kaldı', kod: 'isComplete\\((?:(?!else).)*kapi_acik', ad: 's5-tuzak'}, {neden: 'kapalı kaldı', kod: '\\.has\\(.*getNumber\\(\\\\"quests', ad: 's5-sira'}, {neden: 'kapalı kaldı', kod: '[^r]p\\.getStates\\(\\)\\.set\\w+\\(\\\\"kapi', ad: 's5-oyuncu'},
         {neden: 'kapalı kaldı', kod: 'getNumber\\(\\\\"quests', yok: 'set\\w+\\(\\\\"kapi', ad: 's5-kapisiz'}, {neden: 'kapalı kaldı', kod: 'getNumber\\(', ad: 's5-satir'}, {neden: 'kapalı kaldı', kod: '\\.has\\(|isComplete\\(', ad: 's5-defter'}, {neden: 'kapalı kaldı', ad: 's5-bos'},
         {neden: 'muhtarla konuş" yazısını', kod: '(?<!! *)gorevler\\.has\\(', ad: 's5-unlem'}, {neden: 'muhtarla konuş" yazısını', ad: 's5-muhtar', iyi: true}, {neden: '"sürüyor" yazısını', kod: 'gorevler\\.complete\\(', ad: 's5-bitiren'}, {neden: '"sürüyor" yazısını', ad: 's5-suruyor'}, {neden: '"teslim et" yazısını', ad: 's5-teslim'},
       ],
@@ -296,7 +296,7 @@ export default ders({
       durum: [
         {neden: 'satırda hata', ad: 's6-hata'}, {neden: 'sunucunun defterine', ad: 's6-genel'}, {neden: 'unvan satırı yok', kod: '"(kabul|red)":\\[\\{', ad: 's6-olay'}, {neden: 'unvan satırı yok', kod: BITTI6 + '"anahtar":"unvan"', ad: 's6-harf'}, {neden: 'unvan satırı yok', kod: BITTI6, ad: 's6-anahtar'}, {neden: 'unvan satırı yok', kod: '"bitti":\\[\\{', ad: 's6-blok'},
         {neden: 'unvan satırı yok', kod: 'c\\.send\\(', ad: 's6-yarim', iyi: true}, {neden: 'unvan satırı yok', ad: 's6-yok'}, {neden: 'unvan satırı "', ad: 's6-deger'}, {neden: 'oyuncunun adı yok', ad: 's6-ad'}, {neden: 'Unvanı olmayan girince', kod: 'if *\\( *unvan *\\) *return', ad: 's6-ters'}, {neden: 'Unvanı olmayan girince', ad: 's6-sessiz'},
-        {neden: 'Ece sohbette', kod: '[^r]p\\.send\\(', ad: 's6-tek'}, {neden: 'Ece sohbette', yok: '\\.send\\(', ad: 's6-karsila', iyi: true}, {neden: 'Ece sohbette', kod: 'getServer\\(\\)\\.getStates\\(\\)\\.get', ad: 's6-sunucu'}, {neden: 'Ece sohbette', ad: 's6-gormedi'},
+        {neden: 'Ece sohbette|sohbete hiçbir şey', kod: '[^r]p\\.send\\(', ad: 's6-tek'}, {neden: 'Ece sohbette|sohbete hiçbir şey', yok: '\\.send\\(', ad: 's6-karsila', iyi: true}, {neden: 'Ece sohbette|sohbete hiçbir şey', kod: 'getServer\\(\\)\\.getStates\\(\\)\\.get', ad: 's6-sunucu'}, {neden: 'Ece sohbette|sohbete hiçbir şey', ad: 's6-gormedi'},
       ],
     },
     7: {dogru: ['s7-dogru']},
