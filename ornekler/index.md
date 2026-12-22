@@ -2,7 +2,9 @@
 
 [← Master](../wiki.md)
 
-Kopyalayıp kendine göre değiştirebileceğin 93 hazır örnek script. Her örneğin sayfası ne yaptığını, nasıl kurulduğunu ve kodunu anlatır; düzeyi listesinde yazar.
+Parça 1/2 · [sonraki](index-2.md)
+
+Kopyalayıp kendine göre değiştirebileceğin 126 hazır örnek script. Her örneğin sayfası ne yaptığını, nasıl kurulduğunu ve kodunu anlatır; düzeyi listesinde yazar.
 
 Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-ve-gerçek-scriptler).
 
@@ -11,6 +13,7 @@ Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-v
 | Bölüm | Başlangıç | Orta | İleri | Toplam |
 |---|---|---|---|---|
 | [Güç ve efekt örnekleri](guc-efekt/index.md) | 11 | 17 | 8 | 36 |
+| [NPC, boss ve görev örnekleri](npc-gorev/index.md) | 7 | 21 | 5 | 33 |
 | [Sunucu ve roleplay](sunucu-rp/index.md) | 9 | 31 | 17 | 57 |
 
 ## Başlangıç: Güç ve efekt örnekleri
@@ -20,10 +23,8 @@ Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-v
 - **Parçacık ve görsel efekt:** [Parçacık havai fişeği](guc-efekt/havai-fisek.md)
 - **Dönüşüm ve destek güçleri:** [Şans iksiri](guc-efekt/sans-iksiri.md) · [Mıknatıs tılsımı](guc-efekt/miknatis-tilsim.md) · [Avcı gözü](guc-efekt/avci-gozu.md)
 
-## Başlangıç: Sunucu ve roleplay
+## Başlangıç: NPC, boss ve görev örnekleri
 
-- **Para ve ticaret:** [Zenginler listesi](sunucu-rp/zenginler.md)
-- **Işınlanma ve ev:** [Spawn noktası](sunucu-rp/spawn-noktasi.md) · [Rastgele ışınlanma](sunucu-rp/rastgele-isinlan.md)
-- **Bölge ve kapı:** [Bölge karşılama yazısı](sunucu-rp/bolge-karsilama.md) · [Ücretli geçiş](sunucu-rp/ucretli-gecis.md)
-- **Ödül ve etkinlik:** [Hoş geldin ve başlangıç paketi](sunucu-rp/hosgeldin.md) · [Otomatik duyuru](sunucu-rp/otomatik-duyuru.md) · [Oynama süresi ödülleri](sunucu-rp/oynama-suresi.md)
-- **Yönetim ve sohbet:** [Yetkili verme ve alma](sunucu-rp/yetkili-ver.md)
+- **Basit NPC'ler:** [Karşılayan NPC](npc-gorev/karsilayan-npc.md) · [Sırayla konuşan NPC](npc-gorev/sirali-konusma.md) · [Yaklaşınca laf atan NPC](npc-gorev/yaklasinca-konusan.md)
+- **Diyalog ve ilişki:** [Diyalog seçici](npc-gorev/diyalog-secici.md)
+- **Görevler:** [Görev veren NPC](npc-gorev/gorev-veren.md) · [Takımla paylaşılan öldürme sayacı](npc-gorev/oldurme-sayaci.md) · [Keşif defteri](npc-gorev/kesif-gorevi.md)
