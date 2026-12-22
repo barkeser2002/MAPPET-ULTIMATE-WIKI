@@ -8,7 +8,8 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 ## Nereden başlamalı
 
-- **Yeni başlıyorum:** hiç kod yazmadıysan [ilk adımlar](calismalar/ilk-adimlar/index.md) dersleri; kod biliyorsan [Temeller](rehberler/temeller/index.md) rehberi, ardından [başlangıç çalışmaları](calismalar/baslangic/index.md). Bilmediğin terim için [sözlük](sozluk/index.md).
+- **Hiç kod yazmadım:** [Bootcamp](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/), tarayıcıda kod yazarak ilerlenen kurs; kurulum gerekmez. Aynı konuların yazılı hali [ilk adımlar](calismalar/ilk-adimlar/index.md).
+- **Kod biliyorum, Mappet'i öğreneceğim:** [Temeller](rehberler/temeller/index.md) rehberi, ardından [başlangıç çalışmaları](calismalar/baslangic/index.md). Bilmediğin terim için [sözlük](sozluk/index.md).
 - **Script yazıyorum:** [yapmak istediğin iş](wiki.md#yapmak-istediğin-iş) tablosu her iş için rehberi, hazır örnekleri ve benzer gerçek scriptleri gösterir.
 - **Bir şey arıyorum:** yöntem, hata mesajı, komut, ses ya da renk için [aradığın bilgi](wiki.md#aradığın-bilgi) tablosu.
 - **Scriptim çalışmıyor:** [sık sorulanlar](sss/index.md), önce [hata mesajları](sss/hata-mesajlari.md).
@@ -20,6 +21,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 | Bölüm | İçerik |
 |---|---|
+| [Bootcamp](bootcamp/index.md) | Hiç kod bilmeyenler için, tarayıcıda kod yazarak ilerlenen kurs: tanıtımı ve ders listesi |
 | [Nasıl yapılır rehberleri](rehberler/index.md) | 19 konuda 120 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
 | [Çalışmalar](calismalar/index.md) | 90 çözümlü çalışma: ilk adımlar, başlangıç, orta, ileri, projeler, hata avı, kod okuma |
 | [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 13 konu, hata mesajlarının anlamı, kısa "nasıl yaparım" cevapları |
@@ -136,6 +138,7 @@ Menü `wiki.md` başlıklarından kurulur; ayrıca tutulan bir sayfa listesi yok
 ```
 wiki.md            ana sayfa: kategoriler, işe göre bulma tabloları, script ve API tabloları
 rehberler/         nasıl yapılır tarifleri: rehberler/<konu>/<tarif>.md
+bootcamp/          kursun tanıtımı ve ders listesi; derslerin kendisi tools/site/bootcamp/ içinde
 calismalar/        çözümlü çalışmalar: calismalar/<bölüm>/<çalışma>.md
 kopya-kagidi/      özet sayfalar: çağrı tabloları, ad listeleri, hazır fonksiyonlar
 sss/               sık sorulanlar, belirtiden çözüme

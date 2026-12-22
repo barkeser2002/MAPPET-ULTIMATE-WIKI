@@ -1153,6 +1153,7 @@ def dizin_uret():
             b.append('- %s: %s. %s · %s' % (ad, aciklama, url(kaynak) if kaynak else '(kaynak dosyası depoda yok)', url(sayfa)))
     b += ['', '## Diğer sayfalar', '',
           '- Wiki ana sayfası (bütün tablolar, göreli bağlantılı): %s' % url('wiki.md'),
+          '- Bootcamp, hiç kod yazmamış olanlar için tarayıcıda çalışan kurs: %s/bootcamp/ (ders listesi: %s)' % (SITE, url('bootcamp/index-2.md')),
           '- Güvenlik, çalışmayacak Java sınıfları: %s' % url('guvenlik/index.md'),
           '- Hangi script hangi tarifte: %s' % url('rehberler/kaynaklar/index.md'),
           '- Modeller: %s' % url('modeller/index.md'),
