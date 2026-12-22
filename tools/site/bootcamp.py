@@ -11,8 +11,10 @@ Yeni ders eklenince wiki'deki ders listesini (bootcamp/index*.md) yeniler:
     python tools/site/bootcamp.py --dizin
 
 Dersler tools/site/bootcamp/dersler/*.md dosyalarındadır; biçimi aynı klasördeki
-OKU.md anlatır. Canlı sesli anlatım bootcamp/anlatim/ klasöründedir; bir dersin
-<slug>.json dosyası varsa oynatıcı derse kendiliğinden girer.
+OKU.md anlatır. Canlı sesli anlatım bootcamp/anlatim/ klasöründedir ve yayını o
+belirler: <slug>.json dosyası depoda olan ders açıktır, olmayan ders haritada
+"Yakında" görünür ve adresinde kısa bir bekleme sayfası durur. Denemek için bütün
+dersleri açan seçenek: uret.py --taslak-dersler
 """
 
 import glob
@@ -28,6 +30,8 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.dirname(os.path.dirname(BURASI))
 DERSLER = os.path.join(BURASI, 'bootcamp', 'dersler')
 ANLATIM = 'bootcamp/anlatim'
+TASLAK = False   # uret.py --taslak-dersler: anlatımı olmayan dersleri de aç (yalnız deneme için)
+ACILIS = 'Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [haritada](https://mappet.bariskeser.com/bootcamp/).'
 GIRIS = 'bootcamp/index.html'
 SERBEST = 'bootcamp/serbest.html'
 OZEL = ('baslangic', 'cozum', 'ipucu', 'denetim', 'secenek', 'gorev', 'yanlis', 'baska', 'kurulum', 'adimlar', 'liste', 'tasi')
@@ -228,8 +232,14 @@ def ders_oku(yol):
 def dersleri_oku():
     dersler = [ders_oku(y) for y in sorted(glob.glob(os.path.join(DERSLER, '*.md')))]   # baştaki sayı müfredattaki yeridir
     for no, ders in enumerate(dersler, 1):
-        ders.update(no=no, cikti='bootcamp/%s.html' % ders['slug'])
+        ders.update(no=no, cikti='bootcamp/%s.html' % ders['slug'], acik=TASLAK or anlatimi_var(ders['slug']))
     return dersler
+
+
+def anlatimi_var(slug):
+    """Dersin sesli ve animasyonlu anlatımı depoda mı? Ders ancak o zaman yayınlanır."""
+    klasor = os.path.join(KOK, *ANLATIM.split('/'))
+    return all(os.path.exists(os.path.join(klasor, ad)) for ad in ('yonetmen.js', slug + '.json'))
 
 
 def api_tablosu():
@@ -271,7 +281,7 @@ def sayfalar():
     dersler = dersleri_oku()
     if not dersler:
         return []
-    return [('Bootcamp', GIRIS, 'Hiç kod bilmeyenler için, tarayıcıda oynanan Mappet kursu')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler] + [('Serbest alan', SERBEST, '')]
+    return [('Bootcamp', GIRIS, 'Hiç kod bilmeyenler için, tarayıcıda oynanan Mappet kursu')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler if d['acik']] + [('Serbest alan', SERBEST, '')]
 
 
 def uret(u):
@@ -282,7 +292,10 @@ def uret(u):
     u.yaz('tema/bootcamp/api.js', 'self.MAPPET_API = %s;\n' % json.dumps(api_tablosu(), separators=(',', ':')))
     _giris(u, dersler)
     for i, ders in enumerate(dersler):
-        _ders(u, dersler, ders, dersler[i + 1] if i + 1 < len(dersler) else None)
+        if ders['acik']:
+            _ders(u, dersler, ders, dersler[i + 1:])
+        else:
+            _yakinda(u, dersler, ders)
     _serbest(u)
 
 
@@ -301,7 +314,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'kosul', 'kayit', 'mpanel', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-gorev', 'konusma', 'gunluk', 'yuzey', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, endeks=True, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'kosul', 'kayit', 'mpanel', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-gorev', 'konusma', 'gunluk', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
@@ -309,7 +322,7 @@ def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', '
     if u.DISCORD['giris']:
         ek += '<script src="%stema/discord.js?%s" data-giris="%s" data-davet="%s" defer></script>' % (
             kok, s, u.kacir(u.DISCORD['giris']), u.kacir(u.DISCORD['davet']))
-    u.yaz(cikti, u.cerceve(cikti, baslik, aciklama, govde, sinif='kurs', menu=False, ek_bas=ek))
+    u.yaz(cikti, u.cerceve(cikti, baslik, aciklama, govde, sinif='kurs', menu=False, endeks=endeks, ek_bas=ek))
 
 
 def _veri(nesne):
@@ -318,11 +331,9 @@ def _veri(nesne):
 
 def _canli(u, slug):
     """Dersin seslendirmesi yayındaysa canlı dersi başlatan düğme, yoksa boş."""
-    klasor = os.path.join(KOK, *ANLATIM.split('/'))
-    yol = os.path.join(klasor, slug + '.json')
-    if not os.path.exists(yol) or not os.path.exists(os.path.join(klasor, 'yonetmen.js')):
+    if not anlatimi_var(slug):
         return ''
-    with open(yol, encoding='utf-8') as d:
+    with open(os.path.join(KOK, *ANLATIM.split('/'), slug + '.json'), encoding='utf-8') as d:
         sure = json.load(d).get('sure') or 0
     return '<p class="canli-bas"><button class="canli-baslat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><b>Derse başla</b><span>%s</span></button></p>' % (
         'Sesli ve canlı, %d dakika' % max(1, round(sure / 60)) if sure else 'Sesli ve canlı')
@@ -344,6 +355,11 @@ def _seviye(u, no, seviye, dersler):
         yuvalar = ''
         parca = [d for d in benim if d['bolum'] == konu]
         for d in parca:
+            if not d['acik']:
+                # data-ders yok: ne ilerleme çubuğu ne seviye bitişi ne de Discord rolü bu dersi sayar.
+                yuvalar += '<li class="yakinda">%s<h4>%d. %s</h4><p>%s</p><span class="ders-durum">Yakında</span></li>' % (
+                    _yuva(d['simge']), d['no'], u.kacir(d['baslik']), u.kacir(d['ozet']))
+                continue
             oyunda = ','.join(str(i) for i, a in enumerate(d['adimlar'], 1) if a['tur'] == 'liste')
             yuvalar += '<li data-ders="%s" data-adim="%d"%s>%s<h4><a href="%s">%d. %s</a></h4><p>%s</p><span class="ders-durum">%d dakika</span></li>' % (
                 d['slug'], len(d['adimlar']) + 1, ' data-oyunda="%s"' % oyunda if oyunda else '', _yuva(d['simge']), u.goreli(GIRIS, d['cikti']), d['no'], u.kacir(d['baslik']),
@@ -353,8 +369,9 @@ def _seviye(u, no, seviye, dersler):
                 'Hazırlanıyor' if plan - len(parca) == 1 else '%d parça hazırlanıyor' % (plan - len(parca)))
         govde += '<section class="konu"><div><h3>%s</h3><p>%s</p></div><ol class="parkur">%s</ol></section>' % (u.kacir(konu), u.kacir(konu_ozeti), yuvalar)
     toplam = sum(k[2] for k in konular)
-    durum = '%d ders, %d dakika anlatım' % (len(benim), sum(int(d['sure']) for d in benim)) if len(benim) == toplam else (
-        '%d dersin %d tanesi açık' % (toplam, len(benim)) if benim else '%d ders, hazırlanıyor' % toplam)
+    acik = [d for d in benim if d['acik']]
+    durum = '%d ders, %d dakika anlatım' % (toplam, sum(int(d['sure']) for d in acik)) if len(acik) == toplam else (
+        '%d dersin %d tanesi açık' % (toplam, len(acik)) if acik else '%d ders, yakında' % toplam)
     return '<section class="seviye%s" id="%s" data-doku="%s"><div class="sv-ic"><header><h2><span>Seviye %d</span>%s</h2><p>%s</p><p class="sv-durum">%s</p></header><div class="konular">%s</div></div></section>' % (
         '' if benim else ' bos', kimlik, doku, no, ad, u.kacir(ozet), durum, govde)
 
@@ -369,6 +386,7 @@ def _giris(u, dersler):
     cikti = GIRIS
     plan = sum(k[2] for s in SEVIYELER for k in s[4])
     harita = ''.join(_seviye(u, no, s, dersler) for no, s in enumerate(SEVIYELER, 1))
+    acik = [d for d in dersler if d['acik']]
     _cerceve(u, cikti, 'Mappet Bootcamp', 'Hiç kod yazmamış olanlar için, tarayıcıda oyun gibi oynanan Türkçe Mappet kursu. Üç seviye, %d ders.' % plan, f'''<main id="icerik" class="boot-giris">
 <section class="acilis">
 <div class="acilis-dunya" aria-hidden="true"></div>
@@ -377,7 +395,7 @@ def _giris(u, dersler):
 <p class="kivilcim" aria-hidden="true">Kurulum yok!</p>
 <p class="acilis-soz">Hiç kod bilmeden başla, adım adım kendi sunucu sistemini yaz.</p>
 <nav class="menu" aria-label="Kurs menüsü">
-<a class="tas ana basla-tusu" href="{u.goreli(cikti, dersler[0]['cikti'])}">Mappet öğrenmeye başla</a>
+<a class="tas ana basla-tusu" href="{u.goreli(cikti, acik[0]['cikti']) if acik else '#harita'}">Mappet öğrenmeye başla</a>
 <a class="tas" href="#harita">Bölüm seç</a>
 <a class="tas" href="serbest.html">Serbest alan</a>
 <button class="tas ayar-ac" type="button" hidden>Ayarlar</button>
@@ -394,7 +412,7 @@ def _giris(u, dersler):
 <button class="tas ses" type="button">Ses: açık</button><button class="tas sifirla" type="button">İlerlemeyi sıfırla</button><button class="tas ana geri" type="button">Tamam</button>
 </div>
 </div>
-<div class="xp-kutu"><div class="xp" role="presentation"><i></i><b>0</b></div><p class="xp-yazi">{len(dersler)} ders açık</p></div>
+<div class="xp-kutu"><div class="xp" role="presentation"><i></i><b>0</b></div><p class="xp-yazi">{len(acik)} ders açık</p></div>
 </section>
 <div class="harita" id="harita">
 {harita}
@@ -409,8 +427,27 @@ def _giris(u, dersler):
 </main>''', betikler=('simgeler', 'sahne', 'dunya', 'arayuz'))
 
 
-def _ders(u, dersler, ders, sonraki):
+def _yakinda(u, dersler, ders):
+    """Anlatımı henüz yayınlanmamış dersin adresinde duran kısa sayfa. Ders içeriği burada yer almaz."""
     cikti = ders['cikti']
+    acik = [d for d in dersler if d['acik']]
+    onceki = [d for d in acik if d['no'] < ders['no']] or acik
+    _cerceve(u, cikti, '%s, yakında · Bootcamp' % ders['baslik'], ders['hedef'], f'''<main id="icerik" class="boot-yakinda">
+<nav class="serit" aria-label="Bootcamp"><a href="{u.goreli(cikti, GIRIS)}">Bootcamp</a><strong>{ders['no']}. {u.kacir(ders['baslik'])}</strong></nav>
+<section class="adim">
+<p>{_yuva(ders['simge'])}</p>
+<h1>Bu ders yakında açılıyor</h1>
+<p class="ders-hedef">{u.kacir(ders['baslik'])}</p>
+<p>Dersler sesli ve animasyonlu anlatımları hazır oldukça sırayla açılır. Bu dersin anlatımı henüz hazır değil. Daha önce buraya geldiysen ilerlemen ve yazdığın kodlar tarayıcında duruyor, ders açılınca kaldığın yerden sürer.</p>
+<div class="son-baglar">{'<a class="ana-dugme" href="%s">Açık derse git: %s</a>' % (u.goreli(cikti, onceki[-1]['cikti']), u.kacir(onceki[-1]['baslik'])) if acik else ''}<a href="{u.goreli(cikti, GIRIS)}#{ders['seviye']}">Haritaya dön</a></div>
+</section>
+</main>''', endeks=False, betikler=('simgeler', 'arayuz'))
+
+
+def _ders(u, dersler, ders, sonrakiler):
+    """sonrakiler: müfredatta bu dersten sonra gelenler; ilk açık olana geçilir."""
+    cikti = ders['cikti']
+    sonraki = next((d for d in sonrakiler if d['acik']), None)
     canli = _canli(u, ders['slug'])
     serit_adim = []
     veri = [{'tur': 'giris', 'ad': 'Giriş'}]
@@ -449,9 +486,11 @@ def _ders(u, dersler, ders, sonraki):
         parcalar.append('<section class="adim" id="adim-%d">%s</section>' % (no, ic))
         serit_adim.append('<li><a href="#adim-%d" title="%s"><span>%d</span></a></li>' % (no, u.kacir(a['ad']), no))
     ileri = '<a class="ana-dugme" href="%s">Sonraki ders: %s</a>' % (u.goreli(cikti, sonraki['cikti']), u.kacir(sonraki['baslik'])) if sonraki else (
+        '<a class="ana-dugme" href="%s#%s">Haritaya dön</a><span class="siradaki-ders">Sıradaki ders yakında: %s</span>' % (u.goreli(cikti, GIRIS), ders['seviye'], u.kacir(sonrakiler[0]['baslik']))) if sonrakiler else (
         '<a class="ana-dugme" href="%s">Başlangıç çalışmalarına geç</a>' % u.baglanti_coz('calismalar/baslangic/index.md', _sayfa(u, cikti), []))
-    parcalar.append('<section class="adim son-adim" id="son"><p>%s</p><h2 class="bitti-baslik" tabindex="-1">Dersin sonu</h2><p class="eksikler" hidden></p>%s<div class="son-baglar">%s<a href="%s#%s">Haritaya dön</a>%s</div></section>' % (
-        _yuva(ders['simge']), _md(u, ders['son'], cikti), ileri, u.goreli(cikti, GIRIS), ders['seviye'],
+    parcalar.append('<section class="adim son-adim" id="son"><p>%s</p><h2 class="bitti-baslik" tabindex="-1">Dersin sonu</h2><p class="eksikler" hidden></p>%s<div class="son-baglar">%s%s%s</div></section>' % (
+        _yuva(ders['simge']), _md(u, ders['son'], cikti), ileri,
+        '' if sonrakiler and not sonraki else '<a href="%s#%s">Haritaya dön</a>' % (u.goreli(cikti, GIRIS), ders['seviye']),
         '<a href="%s">Bu dersin yazılı hali</a>' % u.baglanti_coz('calismalar/ilk-adimlar/%s.md' % ders['slug'], _sayfa(u, cikti), [])
         if 'calismalar/ilk-adimlar/%s.md' % ders['slug'] in u.Site.harita else ''))
     serit = '<nav class="serit" aria-label="Ders"><a href="%s">Bootcamp</a><strong>%d. %s</strong><ol class="serit-adim"><li><a href="#giris" title="Giriş"><span class="im-giris"></span></a></li>%s<li><a href="#son" title="Dersin sonu"><span class="im-son"></span></a></li></ol></nav>' % (
@@ -466,9 +505,9 @@ def _ders(u, dersler, ders, sonraki):
 
 
 def _seviye_ozeti(kimlik, dersler):
-    """Ders sayfasının "seviye bitti" diyebilmesi için: ad, bütün dersleri yayında mı, dersler ve adım sayıları."""
+    """Ders sayfasının "seviye bitti" diyebilmesi için: ad, bütün dersleri açık mı, açık dersler ve adım sayıları."""
     ad, plan = [(s[1], sum(k[2] for k in s[4])) for s in SEVIYELER if s[0] == kimlik][0]
-    benim = {d['slug']: len(d['adimlar']) + 1 for d in dersler if d['seviye'] == kimlik}
+    benim = {d['slug']: len(d['adimlar']) + 1 for d in dersler if d['seviye'] == kimlik and d['acik']}
     return {'kimlik': kimlik, 'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
 
 
@@ -498,7 +537,6 @@ def _serbest(u):
 def dizin_yaz():
     """Wiki'deki ders listesini (bootcamp/index-2.md ve sonrası) ders dosyalarından yazar; index.md elle yazılır,
     burada yalnız parça satırı düzeltilir. Her sayfa wiki kuralı gereği 2048 baytın altında kalır."""
-    adres = 'https://mappet.bariskeser.com/bootcamp/%s.html'
     dersler, sayfa_ = dersleri_oku(), []
     for kimlik, ad, aciklama, _, konular in SEVIYELER:
         benim = [d for d in dersler if d['seviye'] == kimlik]
@@ -507,9 +545,9 @@ def dizin_yaz():
         bas = '%s seviye, %d ders. %s' % (ad, len(benim), aciklama)
         if kimlik == 'kolay':
             bas += ' Yazılı hali: [ilk adımlar](../calismalar/ilk-adimlar/index.md).'
-        govde = bas
+        govde = bas + '\n\n' + ACILIS
         for konu, _, _ in konular:
-            l = ['%d. [%s](%s)' % (d['no'], d['baslik'], adres % d['slug']) for d in benim if d['bolum'] == konu]
+            l = ['%d. %s' % (d['no'], d['baslik']) for d in benim if d['bolum'] == konu]
             if not l:
                 continue
             parca = '\n\n## %s\n\n%s' % (konu, '\n'.join(l))
@@ -535,6 +573,9 @@ def dizin_yaz():
         yaz(1, re.sub(r'(?m)^Parça 1/\d+.*$', gezinme(1), f.read(), count=1))
     for i, (ad, govde) in enumerate(sayfa_, 2):
         yaz(i, '# Bootcamp dersleri: %s\n\n[← Master](../wiki.md)\n\n%s\n\n%s' % (ad.lower(), gezinme(i), govde))
+    for no in range(n + 1, 100):   # liste kısaldıysa eski devam sayfaları kalmasın
+        if os.path.exists(os.path.join(klasor, 'index-%d.md' % no)):
+            os.remove(os.path.join(klasor, 'index-%d.md' % no))
     print('bootcamp/index.md ve %d liste sayfası yazıldı.' % len(sayfa_))
 
 

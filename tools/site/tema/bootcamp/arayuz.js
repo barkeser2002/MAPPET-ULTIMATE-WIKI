@@ -1207,7 +1207,7 @@
       var l = hepsi('li[data-ders]', s), t = l.filter(function (li) { return li.classList.contains('tamam'); }).length;
       if (!t) return;
       s.classList.toggle('bitti', t === l.length && !sec('.yakinda', s));
-      sec('.sv-durum', s).textContent = t + ' / ' + l.length + ' ders bitti';
+      sec('.sv-durum', s).textContent = sec('.yakinda', s) ? 'Açık ' + l.length + ' dersin ' + t + ' tanesi bitti' : t + ' / ' + l.length + ' ders bitti';
     });
     if (siradaki) {
       var ben = yap('img', 'ben');
@@ -1216,7 +1216,7 @@
     }
     sec('.xp i', kutu).style.width = biten / toplam * 100 + '%';
     sec('.xp b', kutu).textContent = bitenDers;
-    sec('.xp-yazi', kutu).textContent = !biten ? dersler.length + ' ders, ' + toplam + ' adım seni bekliyor' : siradaki ? biten + ' / ' + toplam + ' adım bitti' : 'Açık olan bütün dersleri bitirdin';
+    sec('.xp-yazi', kutu).textContent = !biten ? dersler.length + ' ders, ' + toplam + ' adım seni bekliyor' : siradaki ? biten + ' / ' + toplam + ' adım bitti' : sec('.yakinda', kutu) ? 'Açık derslerin hepsi bitti, yenisi yakında' : 'Bütün dersleri bitirdin';
     return { adim: biten, siradaki: siradaki };
   }
 

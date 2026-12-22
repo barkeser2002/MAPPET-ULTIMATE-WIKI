@@ -2,9 +2,9 @@
 
 [← Master](../wiki.md)
 
-Parça 1/7 · [sonraki](index-2.md)
+Parça 1/4 · [sonraki](index-2.md)
 
-Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir; **kolay** (18 ders) tamam, **orta** ve **zor** seviyeye yeni dersler eklenmeye devam ediyor.
+Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir: **kolay**, **orta**, **zor**. Dersler sesli ve animasyonlu anlatımları hazır oldukça sırayla açılır; haritada "Yakında" yazanlar henüz kapalıdır.
 
 **Başla:** [kursun sayfası](https://mappet.bariskeser.com/bootcamp/)
 
@@ -16,7 +16,7 @@ Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekm
 - Takılırsan ipuçları, en sonda çözüm vardır.
 - Panel derslerinde Mappet panelinin çalışan küçük kopyasını kullanır, sonra aynı işi listeyle kendi oyununda yaparsın.
 - Kaldığın yer ve yazdığın kodlar tarayıcında saklanır, hiçbir yere gönderilmez.
-- Sesli anlatımı hazır olan derslerde anlatım ilk adımdadır ve sayfada canlı oynar. Ders anlatımsız da eksiksizdir.
+- Her dersin sesli anlatımı sayfada canlı oynar. İstersen okuyarak da ilerleyebilirsin.
 - [Serbest alan](https://mappet.bariskeser.com/bootcamp/serbest.html): görev yok, istediğini yaz ve dene.
 
 ## Taklit oyun gerçek değildir
