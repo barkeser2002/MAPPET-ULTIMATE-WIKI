@@ -34,6 +34,7 @@ TASLAK = False   # uret.py --taslak-dersler: anlatımı olmayan dersleri de aç 
 ACILIS = 'Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [haritada](https://mappet.bariskeser.com/bootcamp/).'
 GIRIS = 'bootcamp/index.html'
 SERBEST = 'bootcamp/serbest.html'
+SERTIFIKA = 'bootcamp/sertifika.html'
 OZEL = ('baslangic', 'cozum', 'ipucu', 'denetim', 'secenek', 'gorev', 'yanlis', 'baska', 'kurulum', 'adimlar', 'liste', 'tasi')
 
 # Kursun planı: (kimlik, ad, özet, zemin dokusu, [(konu, özet, parça sayısı)]). Ders dosyasındaki "seviye:" kimliği,
@@ -281,7 +282,7 @@ def sayfalar():
     dersler = dersleri_oku()
     if not dersler:
         return []
-    return [('Bootcamp', GIRIS, 'Hiç kod bilmeyenler için, tarayıcıda oynanan Mappet kursu')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler if d['acik']] + [('Serbest alan', SERBEST, '')]
+    return [('Bootcamp', GIRIS, 'Hiç kod bilmeyenler için, tarayıcıda oynanan Mappet kursu')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler if d['acik']] + [('Serbest alan', SERBEST, ''), ('Bootcamp sertifikası', SERTIFIKA, 'Kursu bitirenin adına hazırlanan belge')]
 
 
 def uret(u):
@@ -297,6 +298,7 @@ def uret(u):
         else:
             _yakinda(u, dersler, ders)
     _serbest(u)
+    _sertifika(u, dersler)
 
 
 def _md(u, metin, cikti):
@@ -398,6 +400,7 @@ def _giris(u, dersler):
 <a class="tas ana basla-tusu" href="{u.goreli(cikti, acik[0]['cikti']) if acik else '#harita'}">Mappet öğrenmeye başla</a>
 <a class="tas" href="#harita">Bölüm seç</a>
 <a class="tas" href="serbest.html">Serbest alan</a>
+<a class="tas" href="sertifika.html">Sertifika</a>
 <button class="tas ayar-ac" type="button" hidden>Ayarlar</button>
 </nav>
 <form class="pencere ad-pencere" hidden>
@@ -416,6 +419,9 @@ def _giris(u, dersler):
 </section>
 <div class="harita" id="harita">
 {harita}
+<section class="seviye kurs-sonu" id="son" data-doku="gold_block"><div class="sv-ic"><div><h2><span>Kursun sonu</span>Sertifikan</h2>
+<p>{plan} dersi ve mezuniyet projeni bitirince adına bir belge hazırlanır. Kursu hazırlayan Barış Keser imzalar; PNG ya da PDF olarak indirirsin.</p></div>
+<a class="tas" href="sertifika.html">Sertifikaya bak</a></div></section>
 </div>
 <div class="kurs-govde kurs-not">
 <section><h2>Taklit oyun ne kadar gerçek</h2>
@@ -532,6 +538,44 @@ def _serbest(u):
 <div class="tezgah"></div>
 {_veri({'ornekler': ornekler})}
 </main>''')
+
+
+PROJELER = [('Kolay', 'Şans kutusu', 'chest'), ('Orta', 'Yaşayan köy', 'emerald'), ('Zor', 'Boss arenası', 'nether_star')]
+
+
+def _sertifika(u, dersler):
+    """Bitirme belgesi. Sayfa ilerlemeyi tarayıcıdaki kayıttan okur, belgeyi sertifika.js çizer."""
+    plan = sum(k[2] for s in SEVIYELER for k in s[4])
+    acik = [d for d in dersler if d['acik']]
+    veri = {'plan': plan, 'tam': len(acik) == plan, 'zemin': [s[3] for s in SEVIYELER],
+            'projeler': [{'seviye': s, 'ad': a, 'simge': i} for s, a, i in PROJELER],
+            'dersler': [{'slug': d['slug'], 'baslik': d['baslik'], 'adres': u.goreli(SERTIFIKA, d['cikti']), 'adim': len(d['adimlar']) + 1,
+                         'oyunda': [i for i, a in enumerate(d['adimlar'], 1) if a['tur'] == 'liste']} for d in acik]}
+    not_ = '' if veri['tam'] else ' Dersler sesli anlatımları hazır oldukça açılıyor; şu an %d ders açık. Bitirdiklerin saklanır.' % len(acik)
+    _cerceve(u, SERTIFIKA, 'Bootcamp sertifikası', 'Mappet Bootcamp kursunu bitirenin adına hazırlanan belge.', f'''<main id="icerik" class="boot-sertifika">
+<nav class="serit" aria-label="Bootcamp"><a href="./">Bootcamp</a><strong>Sertifika</strong></nav>
+<div class="srt">
+<div class="srt-yan">
+<section class="srt-kilitli">
+<h1>Sertifikan burada hazırlanacak</h1>
+<p>{plan} dersin hepsini ve mezuniyet projeni bitirince belge senin adına yazılır.{not_}</p>
+<div class="xp-kutu"><div class="xp" role="presentation"><i></i><b>0</b></div><p class="xp-yazi">0 / {plan} ders bitti</p></div>
+<a class="tas ana srt-git" href="./#harita">Devam et</a>
+</section>
+<form hidden>
+<h1>Kursu bitirdin</h1>
+<p>Belgede yazacak adı gir. İstersen gerçek adını, istersen oyundaki adını kullan.</p>
+<label for="sertifika-ad">Belgedeki ad</label>
+<input id="sertifika-ad" type="text" maxlength="40" autocomplete="name" spellcheck="false">
+<div class="srt-indir"><button class="tas ana" type="button" data-tur="pdf">PDF indir</button><button class="tas" type="button" data-tur="png">PNG indir</button></div>
+<p class="srt-not">Belge tarayıcında çizilir. Adın yalnız bu cihazda durur, hiçbir yere gönderilmez.</p>
+</form>
+</div>
+<div class="srt-belge"><canvas width="3508" height="2480" role="img" aria-label="Mappet Bootcamp bitirme sertifikası, Barış Keser imzalı"></canvas></div>
+</div>
+<noscript><p>Belge tarayıcıda çizildiği için JavaScript açık olmalı.</p></noscript>
+{_veri(veri)}
+</main>''', betikler=('simgeler', 'sertifika'))
 
 
 def dizin_yaz():

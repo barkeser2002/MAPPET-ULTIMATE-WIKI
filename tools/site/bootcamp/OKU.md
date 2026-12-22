@@ -187,6 +187,10 @@ Bir ders, `bootcamp/anlatim/<slug>.json` ve `yonetmen.js` depoda varsa açıktı
 - Son açık dersin sonunda "Sıradaki ders yakında" yazar.
 - Yerelde hepsini açmak için `uret.py --taslak-dersler`; yayında kullanılmaz.
 
+## Sertifika
+
+`bootcamp/sertifika.html` (`bootcamp.py` `_sertifika`, çizim `tema/bootcamp/sertifika.js`). Bütün dersler açık ve bitmişse açılır; "Kendi oyununda yap" listesi yalnız son derste şarttır. Ad ve tarih `localStorage` içinde `mappet-sertifika` adıyla durur, sunucuya gitmez. İmza Allura yazı tipidir; gerçek imza resmi gelirse `ciz` içindeki tek satır değişir.
+
 ## Sesli anlatım
 
 Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. Dersin başındaki **Derse başla** düğmesi anlatımı başlatır; isteyen okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
