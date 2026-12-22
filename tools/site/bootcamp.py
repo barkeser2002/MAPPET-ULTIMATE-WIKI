@@ -423,7 +423,7 @@ def _serbest(u):
 def dizin_yaz():
     """Wiki'deki ders listesini (bootcamp/index-2.md ve sonrası) ders dosyalarından yazar; index.md elle yazılır,
     burada yalnız parça satırı düzeltilir. Her sayfa wiki kuralı gereği 2048 baytın altında kalır."""
-    adres = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/%s.html'
+    adres = 'https://mappet.bariskeser.com/bootcamp/%s.html'
     dersler, sayfa_ = dersleri_oku(), []
     for kimlik, ad, aciklama, _, konular in SEVIYELER:
         benim = [d for d in dersler if d['seviye'] == kimlik]

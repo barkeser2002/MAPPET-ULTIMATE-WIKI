@@ -54,7 +54,7 @@ from urllib.parse import quote, unquote
 DEPO = 'barkeser2002/MAPPET-ULTIMATE-WIKI'
 DAL = 'main'
 BASE = 'https://raw.githubusercontent.com/%s/%s' % (DEPO, DAL)
-SITE = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI'
+SITE = 'https://mappet.bariskeser.com'
 GITHUB = 'https://github.com/%s' % DEPO
 
 SAYFA_SINIRI = 2048
