@@ -262,6 +262,7 @@
     dugme: function (b) {
       this.salla();
       var n = this.nisanli;
+      if (this.s.tikla && this.s.tikla(b, n)) return;
       if (b === 0) { if (n && n.varlik) this.s.yolla({ t: 'vur', uuid: n.varlik }, true); else if (n) this.s.yolla({ t: 'kir', x: n.x, y: n.y, z: n.z }); }
       else if (b === 2 && !(this.s.kullan && this.s.kullan()) && n && !n.varlik && this.eldeki && this.bilgi) this.s.yolla({ t: 'koy', id: 'minecraft:' + this.eldeki, x: n.x + n.yuz[0], y: n.y + n.yuz[1], z: n.z + n.yuz[2] });
     },

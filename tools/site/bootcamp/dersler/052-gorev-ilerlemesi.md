@@ -1,7 +1,7 @@
 # Günlük görev 2: ilerlemeyi say
 slug: gorev-ilerlemesi
 seviye: orta
-bolum: Proje: günlük görev
+bolum: Seviye projesi: günlük görev ve yaşayan köy
 sure: 5
 simge: diamond_sword
 ozet: Yaratık ölünce doğru kişiye, doğru yaratık için, doğru kadar say.

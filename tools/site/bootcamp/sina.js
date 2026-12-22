@@ -24,9 +24,24 @@ function dene(yer, tur, kod, a, gecmeli) {
   if (!s.hata && s.sonuc.length !== a.etiketler.length) hata.push(yer + ': etiket sayısı denetimle uyuşmuyor');
 }
 
+/** Panel adımı: çözüm ve yanlışlar kurulumu değiştiren koddur, k öğrencinin kurulumudur. */
+function panel(yer, a) {
+  function kur(kod) { var k = JSON.parse(JSON.stringify(a.kurulum)); k.yapilan = []; if (kod) new Function('k', 'yap', kod)(k, function (is) { k.yapilan.push(is); }); return k; }
+  function bir(tur, kod, gecmeli) {
+    var k;
+    try { k = kur(kod); } catch (e) { hata.push(yer + ' ' + tur + ': kod bozuk: ' + e); return; }
+    dene(yer, tur, '', Object.assign({}, a, { ortam: Object.assign({}, a.ortam, { kurulum: k }) }), gecmeli);
+  }
+  bir('başlangıç', null, a.hazir);
+  bir('çözüm', a.cozum, true);
+  a.baska.forEach(function (c, i) { bir('başka çözüm ' + (i + 1), c, true); });
+  a.yanlis.forEach(function (c, i) { bir('yanlış ' + (i + 1), c, false); });
+}
+
 veri.dersler.forEach(function (d) {
   if (process.argv[2] && process.argv[2][0] !== '-' && process.argv[2] !== d.slug) return;
   d.adimlar.forEach(function (a) {
+    if (a.tur === 'panel') { panel(d.slug + ' / ' + a.ad, a); return; }
     if (a.tur !== 'kod') return;
     var yer = d.slug + ' / ' + a.ad;
     dene(yer, 'başlangıç', a.baslangic, a, a.hazir);

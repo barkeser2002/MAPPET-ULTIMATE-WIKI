@@ -1,7 +1,7 @@
 # Günlük görev 3: ödül ve yenilenme
 slug: gorev-odulu
 seviye: orta
-bolum: Proje: günlük görev
+bolum: Seviye projesi: günlük görev ve yaşayan köy
 sure: 5
 simge: golden_apple
 ozet: Ödülü tam bir kez ver, ertesi gün görevi yenile. Sistem tamam.

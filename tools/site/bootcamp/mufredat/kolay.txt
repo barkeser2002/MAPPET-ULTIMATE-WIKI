@@ -64,7 +64,7 @@ g: Üç durumlu can uyarısı; 5 seviye karşılığı can dolduran satıcı.
 z: Satıcıya "canın zaten tam" durumunu ekle: boşuna ödeme alınmasın.
 q: Neden önce denetleyip sonra alıyoruz? = Yetmeyen oyuncudan yarım ödeme alınmasın diye.
 
-@ sartlari-birlestir | Şartları birleştir: ve, ya da, değil | yeni
+@ sartlari-birlestir
 h: Birden çok şartı tek cümlede kurmak ve "yok" durumunu yakalamak.
 k: && ikisi de; || biri yeter; ! tersi; parantezle gruplama; boş sayılanlar (0, "", null, undefined); kısa devre: soldaki yeterse sağa bakılmaz; şarta ad verme
 s: Oyuncu eğilip gece olunca görünmez olur; yalnız eğilince ya da yalnız gece olunca bir şey olmaz.
@@ -118,7 +118,7 @@ q: Dört elemanlı dizinin son sırası kaçtır? = 3.
 # Gerçek oyunda
 Ortam: öğrencinin kendi Minecraft'ı. Tarayıcıda panelin birebir çalışan küçük bir kopyası üstünde önce prova yapılır, sonra oyunda kontrol listesiyle tekrarlanır.
 
-@ kurulum | Mappet'i bilgisayarına kur | yeni
+@ kurulum
 h: Minecraft 1.12.2 üstüne Forge, McLib, Metamorph ve Mappet kurup deneme dünyası açmak.
 k: 1.12.2 neden şart; Forge kurma; mods klasörü; üç mod ve sürüm uyumu; ilk açılış; yaratıcı modda, hileleri açık deneme dünyası; dünya klasöründeki mappet klasörü; yedek alma alışkanlığı
 s: Boş mods klasöründen açık dünyaya kadar süren kısa bir ekran turu: üç dosya sürüklenir, oyun açılır, = tuşuna basılır ve panel gelir.
@@ -128,12 +128,12 @@ g: Doğru dosyaları doğru klasöre sürükle, sahte hata ekranından eksik mod
 z: Gerçek oyunda: paneli aç, dünya klasöründe mappet klasörünü bul, dünyanın kopyasını yedek olarak sakla.
 q: Panel açılmıyorsa ilk bakılacak iki şey? = Yetkin var mı (hileler açık / op) ve = tuşu başka bir moda atanmış mı.
 
-@ panel-turu | Panel turu ve ilk gerçek scriptin | yeni
+@ panel-turu
 h: Panelin bölümlerini tanımak, scripti gerçek oyunda kaydedip çalıştırmak.
 k: = ile açma; sol gezinme ve bölümler; script oluşturma ve adlandırma; Kaydet (Ctrl+S) ve kayıt durumu; Çalıştır; F6 ile son scripti çalıştırma; hatanın panelde görünüşü; otomatik tamamlama ve belgeler düğmesi
 s: Panel açılır, Scriptler'e geçilir, "merhaba" oluşturulur, kod yapıştırılır, Çalıştır'a basılır ve oyuna dönünce sohbet yazısı görünür.
 a: Sol menü baştan sona gezilir, her bölümün bir cümlelik işi söylenir; + ile script açılır; tarayıcıdaki kod Kopyala düğmesiyle alınıp yapıştırılır; kaydedilir; çalıştırılır; bilerek hata yapılıp mesaj panelde okunur
-y: Kaydetmeden kapatmayı beklemek ya da adı Türkçe harf ve boşlukla yazmak. Ad: küçük harf, rakam, alt çizgi.
+y: Adı Türkçe harf ve boşlukla yazmak; komut adı ikiye böler. Ad: küçük harf, rakam, alt çizgi.
 g: Panelin kopyasında script oluştur, kaydet, çalıştır, hatayı düzelt.
 z: Gerçek oyunda: 1. dersteki scripti panelden çalıştır, F6 ile tekrarla.
 q: Kaydedilmedi yazısı neyi söyler? = Ekrandaki kod sunucudakiyle aynı değil.
@@ -147,7 +147,7 @@ function main(c)
 }
 ```
 
-@ komutla-calistir | Komutla çalıştır, defteri komutla oku | yeni
+@ komutla-calistir
 h: /mp komutlarını kullanmak; scripti, state'i ve veriyi sohbetten yönetmek.
 k: /mp ve sekmeyle tamamlama; /mp script exec oyuncu ad fonksiyon; ~ sunucu demek; @p @a @s seçicileri; /mp state set, add, print, clear; /mp script errors; komut bloğundan çağırma
 s: Sohbete bir komut yazılır, script çalışır; ikinci komut puanı 10 yapar, üçüncüsü defteri ekrana döker.
@@ -188,7 +188,7 @@ g: Zıplatan çubuk, giriş karşılaması ve bir sohbet komutu yaz.
 z: Vurulunca vuranı söyle; vuran yoksa (düşme) bozulma.
 q: entity_damaged olayında object kimdir? = Vuran.
 
-@ tetikleyici-blogu | Tetikleyici bloğu: basılan duvar | yeni
+@ tetikleyici-blogu
 h: Dünyadaki bir bloğu düğmeye çevirmek; script yazmadan komut, ses, eşya ve state çalıştırmak.
 k: tetikleyici bloğunu alma ve koyma; sağ ve sol tık kutuları; blok türleri (komut, ses, olay, diyalog, script, eşya, state, morph); sıra ve sıklık; satır içi script; sınırlayıcı kutu; Shift ile düzenlemeden kullanma
 s: Oyuncu duvardaki bloğa tıklar: ses çalar, bir elma düşer, "bugünkü hakkın bitti" yazar.
@@ -238,7 +238,7 @@ g: Beş adımda kendi şans kutunu tamamla.
 z: Ödüllere farklı şans oranı ver; nadir ödülü bütün sunucuya duyur.
 q: Süre neden Date.now ile tutulur? = Sunucu kapanıp açılınca da doğru kalsın diye.
 
-@ kutuyu-oyuna-koy | Şans kutunu gerçek oyuna koy | yeni
+@ kutuyu-oyuna-koy
 h: Tarayıcıda yazdığı sistemi gerçek dünyaya kurmak ve kontrol listesiyle denemek.
 k: scripti panele taşıma; sandık eşyasına bağlama (scripted item); tek oyunculu ile sunucu farkı; deneme listesi hazırlama; bekleme süresini denerken kısaltma; bulduğun hatayı satırıyla yazma
 s: Gerçek oyundan canlandırma: sandık eşyası elde, sağ tık, başlık ve ödül; yanında sekiz maddelik liste tek tek işaretlenir.

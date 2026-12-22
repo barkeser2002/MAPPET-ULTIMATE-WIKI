@@ -27,36 +27,47 @@ DERSLER = os.path.join(BURASI, 'bootcamp', 'dersler')
 ANLATIM = 'bootcamp/anlatim'
 GIRIS = 'bootcamp/index.html'
 SERBEST = 'bootcamp/serbest.html'
-OZEL = ('baslangic', 'cozum', 'ipucu', 'denetim', 'secenek', 'gorev', 'yanlis', 'baska')
+OZEL = ('baslangic', 'cozum', 'ipucu', 'denetim', 'secenek', 'gorev', 'yanlis', 'baska', 'kurulum', 'adimlar', 'liste', 'tasi')
 
 # Kursun planı: (kimlik, ad, özet, zemin dokusu, [(konu, özet, parça sayısı)]). Ders dosyasındaki "seviye:" kimliği,
 # "bolum:" konunun adını taşır. Dersi henüz yazılmamış parçalar haritada "hazırlanıyor" görünür.
 SEVIYELER = [
-    ('kolay', 'Kolay', 'Hiç kod yazmamış olana. Sonunda kendi şans kutunu yazmış olursun.', 'dirt', [
+    ('kolay', 'Kolay', 'Hiç kod yazmamış olana. Sonunda kendi şans kutunu yazmış ve oyununa koymuş olursun.', 'dirt', [
         ('İlk scriptin', 'Çalıştır, değiştir, boz ve düzelt.', 3),
-        ('Kodun dili', 'Bütün scriptlerin kurulduğu beş parça.', 5),
-        ('Oyuna bağla', 'Hatırlayan, tetiklenen ve zamanı bekleyen scriptler.', 3),
-        ('Kendi sistemin', 'Hepsini birleştiren ilk projen.', 1)]),
-    ('orta', 'Orta', 'Kendi sistemlerini kur: komut, envanter, özel eşya, varlıklar ve günlük görev.', 'stone', [
+        ('Kodun dili', 'Bütün scriptlerin kurulduğu altı parça.', 6),
+        ('Gerçek oyunda', 'Mappet\'i kur, paneli tanı, scriptini kendi dünyanda çalıştır.', 3),
+        ('Oyuna bağla', 'Hatırlayan, tetiklenen ve zamanı bekleyen scriptler.', 4),
+        ('Kendi sistemin', 'Hepsini birleştiren ilk projen.', 2)]),
+    ('orta', 'Orta', 'Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.', 'stone', [
         ('Veriyi düzenle', 'Ayar tablosu, ada göre bulma, süzme ve sıralama.', 3),
         ('Sohbet komutları', 'Yazılanı parçala, yanlış girdiyi yakala.', 2),
-        ('Eşya ve envanter', 'Say, eksilt, ver; kendi özel eşyanı yap.', 3),
+        ('Eşya ve envanter', 'Say, eksilt, ver; kendi özel eşyanı yap, sandığı oku.', 4),
         ('Dünya ve bloklar', 'Alan doldur, gizli kapı aç, eskisini geri koy.', 2),
         ('Yön ve varlıklar', 'Bakılan yöne atıl, yakındakileri bul, it ve çek.', 3),
         ('Tekrarlayan işler', 'Kendini kuran döngü ve üst üste binmeyen iş.', 2),
         ('His ve geri bildirim', 'Parçacık, ses ve başlıkla oyuncuya hissettir.', 2),
-        ('Proje: günlük görev', 'Üç parçada çalışan bir görev sistemi.', 3)]),
-    ('zor', 'Zor', 'Profesyonel düzey: sağlam, hızlı ve güvenli kod.', 'nether_brick', [
-        ('Temiz kod', 'Okunan, parçalanabilen, yeniden kullanılan kod.', 4),
+        ('Bölge ve koşul', 'Kod yazmadan çalışan alanlar ve "eğer"ler.', 3),
+        ('NPC ve konuşma', 'Köyüne konuşan, dolaşan, dövüşen karakterler.', 4),
+        ('Görev, fraksiyon, üretim', 'Hedef, ödül, itibar ve kendi tariflerin.', 4),
+        ('Görünüm, ses, HUD', 'Kılık değiştir, kendi sesini ve resmini ekle.', 3),
+        ('Seviye projesi: günlük görev ve yaşayan köy', 'Görev sistemini kur, köyüne yerleştir.', 4)]),
+    ('zor', 'Zor', 'Profesyonel düzey: sağlam, hızlı ve güvenli kod; yetenekler, arayüzler, gerçek sunucu.', 'nether_brick', [
+        ('Temiz kod', 'Okunan, parçalanabilen, yeniden kullanılan kod.', 5),
         ('Hata yönetimi', 'Bozulduğunda bile oyuncuyu yarı yolda bırakmayan kod.', 4),
-        ('Hata ayıklama yöntemi', 'Tahminle değil, yöntemle bul.', 4),
-        ('Kalıcı veri', 'Eski kaydı bozmadan değişen veri.', 4),
-        ('Performans', 'Sunucuyu dondurmadan çok iş yap.', 4),
-        ('Güvenlik', 'Hile yapan oyuncuyu hesaba kat.', 4),
+        ('Hata ayıklama yöntemi', 'Tahminle değil, yöntemle bul.', 5),
+        ('Kalıcı veri', 'Eski kaydı bozmadan değişen veri.', 6),
+        ('Performans', 'Sunucuyu dondurmadan çok iş yap.', 5),
+        ('Güvenlik', 'Hile yapan oyuncuyu hesaba kat.', 5),
         ('Durum makinesi', 'Karışan bayrakların yerine düzenli geçişler.', 4),
-        ('Yetenek sistemi', 'Mermi, isabet, menzil ve tek tabloda yetenekler.', 4),
-        ('Arayüz', 'Düğmeli, formlu, canlı paneller.', 4),
-        ('Bitirme projesi', 'Baştan sona bir boss arenası.', 4)]),
+        ('Yetenek sistemi', 'Mermi, isabet, menzil, tuşlar ve tek tabloda yetenekler.', 7),
+        ('Arayüz', 'Düğmeli, formlu, canlı paneller.', 9),
+        ('Athena UI', 'Tuval üstünde daha gösterişli ekranlar.', 3),
+        ('Olay ve fonksiyon düğümleri', 'Kutuları bağlayarak kurulan işler.', 2),
+        ('Morph ve sahne', 'Koddan görünüm, poz, animasyon ve kamera.', 3),
+        ('Dünya işleri', 'Toplu blok, ışın izleme, boyutlar.', 3),
+        ('Java ve dış dünya', 'Mappet\'in yetmediği yer ve internete bağlanmak.', 2),
+        ('Sunucuya çıkış', 'Yedek, paket, kurulum ve bakım.', 4),
+        ('Bitirme projesi: boss arenası', 'Baştan sona bir boss arenası ve mezuniyet projen.', 5)]),
 ]
 
 # API özetinde (ai/api.txt) alt sınıfı belirtilmiş olanlar
@@ -129,6 +140,24 @@ def _secenekler(metin, yer):
     return sonuc
 
 
+def _satirlar(metin, desen, yer, bicim):
+    """Her satırı desene uyan kısa listeler (```liste, ```tasi)."""
+    l = []
+    for satir in filter(str.strip, metin.split('\n')):
+        m = re.match(desen, satir)
+        if not m:
+            raise DersHatasi('%s: satır %s biçiminde olmalı: %s' % (yer, bicim, satir))
+        l.append(m.groups())
+    return l
+
+
+def _json(metin, yer, ne):
+    try:
+        return json.loads(metin or '{}')
+    except ValueError as e:
+        raise DersHatasi('%s: %s JSON değil: %s' % (yer, ne, e))
+
+
 def ders_oku(yol):
     ad = os.path.basename(yol)
     with open(yol, encoding='utf-8-sig', newline='') as d:
@@ -155,26 +184,35 @@ def ders_oku(yol):
         adim = {'ad': baslik.strip(), 'metin': metin, 'bravo': alan.get('bravo', '')}
         if blok['secenek']:
             adim.update(tur='soru', secenek=_secenekler(blok['secenek'][0], yer))
+        elif blok['liste']:
+            adim.update(tur='liste', liste=[{'metin': m, 'aciklama': a} for m, a in _satirlar(
+                blok['liste'][0], r'^- (.+?) :: (.+)$', yer, '"- metin :: açıklama"')])
+        elif blok['tasi']:
+            l = _satirlar(blok['tasi'][0], r'^- (.+?) => (.+?) :: (.+)$', yer, '"- parça => kutu :: açıklama"')
+            adim.update(tur='tasi', gorev='\n\n'.join(blok['gorev']), kutular=list(dict.fromkeys(k for _, k, _ in l)),
+                        parcalar=[{'metin': m, 'kutu': k, 'aciklama': a} for m, k, a in l])
         else:
-            for gerekli in ('baslangic', 'cozum', 'denetim', 'gorev'):
+            panel = bool(blok['kurulum'])
+            for gerekli in ('kurulum', 'cozum', 'denetim', 'gorev', 'adimlar') if panel else ('baslangic', 'cozum', 'denetim', 'gorev'):
                 if not blok[gerekli]:
                     raise DersHatasi('%s: ```%s bloğu eksik' % (yer, gerekli))
             etiketler = re.findall(r'^dene\("((?:[^"\\]|\\.)*)"', blok['denetim'][0], re.M)
             if not etiketler:
                 raise DersHatasi('%s: denetimde satır başında dene("...") yok' % yer)
-            try:
-                ortam = json.loads(alan.get('ortam', '{}'))
-            except ValueError as e:
-                raise DersHatasi('%s: ortam satırı JSON değil: %s' % (yer, e))
-            adim.update(tur='kod', gorev='\n\n'.join(blok['gorev']), baslangic=blok['baslangic'][0], cozum=blok['cozum'][0],
-                        ipucu=blok['ipucu'], denetim=blok['denetim'][0], ortam=ortam, yanlis=blok['yanlis'], baska=blok['baska'],
+            adim.update(tur='panel' if panel else 'kod', gorev='\n\n'.join(blok['gorev']), cozum=blok['cozum'][0],
+                        ipucu=blok['ipucu'], denetim=blok['denetim'][0], ortam=_json(alan.get('ortam'), yer, 'ortam satırı'), yanlis=blok['yanlis'], baska=blok['baska'],
                         hazir=alan.get('hazir') == 'evet', etiketler=[json.loads('"%s"' % e) for e in etiketler])
+            if panel:
+                adim.update(kurulum=_json(blok['kurulum'][0], yer, '```kurulum bloğu'), adimlar=blok['adimlar'][0], ac=alan.get('ac', ''),
+                            bolumler=[b.strip() for b in alan.get('bolumler', '').split(',') if b.strip()])
+            else:
+                adim['baslangic'] = blok['baslangic'][0]
         ders['adimlar'].append(adim)
     return ders
 
 
 def dersleri_oku():
-    dersler = [ders_oku(y) for y in sorted(glob.glob(os.path.join(DERSLER, '*.md')))]
+    dersler = [ders_oku(y) for y in sorted(glob.glob(os.path.join(DERSLER, '*.md')))]   # baştaki sayı müfredattaki yeridir
     for no, ders in enumerate(dersler, 1):
         ders.update(no=no, cikti='bootcamp/%s.html' % ders['slug'])
     return dersler
@@ -249,7 +287,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'yuzey', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'mpanel', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
@@ -292,8 +330,9 @@ def _seviye(u, no, seviye, dersler):
         yuvalar = ''
         parca = [d for d in benim if d['bolum'] == konu]
         for d in parca:
-            yuvalar += '<li data-ders="%s" data-adim="%d">%s<h4><a href="%s">%d. %s</a></h4><p>%s</p><span class="ders-durum">%d dakika</span></li>' % (
-                d['slug'], len(d['adimlar']) + 1, _yuva(d['simge']), u.goreli(GIRIS, d['cikti']), d['no'], u.kacir(d['baslik']),
+            oyunda = ','.join(str(i) for i, a in enumerate(d['adimlar'], 1) if a['tur'] == 'liste')
+            yuvalar += '<li data-ders="%s" data-adim="%d"%s>%s<h4><a href="%s">%d. %s</a></h4><p>%s</p><span class="ders-durum">%d dakika</span></li>' % (
+                d['slug'], len(d['adimlar']) + 1, ' data-oyunda="%s"' % oyunda if oyunda else '', _yuva(d['simge']), u.goreli(GIRIS, d['cikti']), d['no'], u.kacir(d['baslik']),
                 u.kacir(d['ozet']), int(d['sure']))
         if len(parca) < plan:
             yuvalar += '<li class="yakinda"><span class="yuva"><b aria-hidden="true">?</b></span><h4>%s</h4></li>' % (
@@ -373,13 +412,25 @@ def _ders(u, dersler, ders, sonraki):
             v['secenek'] = [{'dogru': s['dogru'], 'aciklama': u.duz_metin(s['aciklama'])} for s in a['secenek']]
             ic += '<div class="soru" data-pagefind-ignore>%s<div class="soru-cevap" role="status" aria-live="polite"></div></div>' % ''.join(
                 '<button type="button">%s</button>' % re.sub(r'^<p>|</p>\s*$', '', _md(u, s['metin'], cikti)) for s in a['secenek'])
+        elif a['tur'] == 'liste':
+            ic += '<ul class="yapilacak" data-pagefind-ignore>%s</ul><p class="liste-durum" role="status"></p>' % ''.join(
+                '<li><label><input type="checkbox"><span>%s</span></label><details><summary>Nasıl?</summary>%s</details></li>' % (
+                    re.sub(r'^<p>|</p>\s*$', '', _md(u, m['metin'], cikti)), _md(u, m['aciklama'], cikti)) for m in a['liste'])
+        elif a['tur'] == 'tasi':
+            v['parca'] = [{'kutu': a['kutular'].index(p['kutu']), 'aciklama': u.duz_metin(p['aciklama'])} for p in a['parcalar']]
+            ic += '<div class="gorev"><h3>Görevin</h3>%s</div>' % _md(u, a['gorev'], cikti)
+            ic += '<div class="tasi" data-pagefind-ignore><div class="tasi-havuz" aria-label="Yerleştirilecekler">%s</div><div class="tasi-kutular">%s</div><div class="soru-cevap" role="status" aria-live="polite"></div></div>' % (
+                ''.join('<button type="button" class="tasi-parca" data-no="%d" aria-pressed="false">%s</button>' % (i, u.kacir(p['metin'])) for i, p in enumerate(a['parcalar'])),
+                ''.join('<div class="tasi-kutu"><button type="button" data-kutu="%d">%s</button></div>' % (i, u.kacir(k)) for i, k in enumerate(a['kutular'])))
         else:
-            v.update(baslangic=a['baslangic'], cozum=a['cozum'], denetim=a['denetim'], ortam=a['ortam'])
+            panel = a['tur'] == 'panel'
+            v.update({k: a[k] for k in (('kurulum', 'bolumler', 'ac') if panel else ('baslangic',)) + ('cozum', 'denetim', 'ortam')})
             ic += '<div class="gorev"><h3>Görevin</h3>%s</div>' % _md(u, a['gorev'], cikti)
             ic += '<ul class="denetim" aria-label="Denetlenecekler">%s</ul>' % ''.join('<li>%s</li>' % u.kacir(e) for e in a['etiketler'])
-            ic += '<div class="yardim" data-pagefind-ignore>%s<details><summary>Çözümü göster</summary>%s<button class="cozum-koy" type="button">Çözümü editöre koy</button></details></div>' % (
+            ic += '<div class="yardim" data-pagefind-ignore>%s<details><summary>Çözümü göster</summary>%s<button class="cozum-koy" type="button">%s</button></details></div>' % (
                 ''.join('<details><summary>%s</summary>%s</details>' % ('İpucu %d' % (i + 1) if len(a['ipucu']) > 1 else 'İpucu', _md(u, m, cikti)) for i, m in enumerate(a['ipucu'])),
-                u.kod_kutusu(a['cozum'], 'javascript', u.api_adresi_yap(cikti)))
+                _md(u, a['adimlar'], cikti) if panel else u.kod_kutusu(a['cozum'], 'javascript', u.api_adresi_yap(cikti)),
+                'Benim yerime kur' if panel else 'Çözümü editöre koy')
         veri.append(v)
         parcalar.append('<section class="adim" id="adim-%d">%s</section>' % (no, ic))
         serit_adim.append('<li><a href="#adim-%d" title="%s"><span>%d</span></a></li>' % (no, u.kacir(a['ad']), no))

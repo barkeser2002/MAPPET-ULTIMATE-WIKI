@@ -36,6 +36,8 @@
     for (var i = 0; i < CINS.length; i++) if (CINS[i][1].test(h.mesaj || '') || CINS[i][1].test(h.aciklama || '')) return CINS[i][0];
     return 'baska';
   }
+  /** Panelin data-p değeri verilen parçası. Üste açılan düzenleyici varsa önce onun içinde aranır: alttaki ekranda aynı adlı alan olabilir. */
+  function panelde(yol, k) { var s = '[data-p="' + yol + '"]'; return sec('.mp-kaplama ' + s, k) || sec(s, k); }
   function hataOzeti(h) {
     if (!h) return null;
     var c = cins(h), yanlis = (/^"([^"]+)"/.exec(h.aciklama || '') || [])[1] || null;
@@ -72,6 +74,20 @@
       yer: function (satir, metin) { return ed().yer(satir, metin); },
       isaretle: function (satirlar) { ed().isaretle(satirlar || []); }
     };
+    // Panel dersleri. yol: yer({ panel: yol }) ile aynı ad, "bolum/scripts", "+", "kayit/merhaba", "alan/ses"...
+    function parca(yol) { return panelde(yol, ic.tz().kutu); }
+    this.panel = {
+      ac: function (yol) { ic.tz().mp.ac(yol); },
+      kapat: function () { ic.tz().mp.kapat(); },
+      /** Düğmeye basar, kutuyu işaretler. Öyle bir parça yoksa false. */
+      bas: function (yol) { var e = parca(yol); if (e) e.click(); return !!e; },
+      /** Kutuya yazar: metin eklenir, sil verilirse önce o kadar harf silinir. */
+      yaz: function (yol, metin, sil) { var e = parca(yol); if (!e) return false; e.value = e.value.slice(0, e.value.length - (sil || 0)) + metin; e.dispatchEvent(new Event('input', { bubbles: true })); return true; },
+      sec: function (yol, deger) { var e = parca(yol); if (!e) return false; e.value = deger; e.dispatchEvent(new Event('change', { bubbles: true })); return true; },
+      /** Paneldeki script editörü (ed ile aynı yöntemler) ya da null. */
+      editor: function () { var m = ic.tz().mp; return m && m.ed; },
+      kurulum: function () { return JSON.parse(JSON.stringify(ic.tz().kurulum || null)); }
+    };
   }
   Yuzey.prototype = {
     dinle: function (f) { var l = this.dinleyen; l.push(f); return function () { var i = l.indexOf(f); if (i >= 0) l.splice(i, 1); }; },
@@ -96,6 +112,7 @@
       return {
         no: n, ad: v.ad, tur: v.tur === 'kod' ? 'gorev' : v.tur, baslangic: v.baslangic, cozum: v.cozum, bravo: v.bravo || '', bitti: this.ic.bitti(n),
         gorev: (y('.gorev > :not(h3)')).join(' '), denetim: y('.denetim li'), ipucu: hepsi('.yardim details', e).slice(0, -1).map(function (d) { return Array.prototype.slice.call(d.children, 1).map(function (x) { return x.textContent.trim(); }).join(' '); }),
+        liste: v.tur === 'liste' ? y('.yapilacak label') : null, parca: v.parca ? v.parca.map(function (p, i) { return { yazi: y('.tasi-parca')[i], kutu: y('.tasi-kutu > button')[p.kutu], aciklama: p.aciklama }; }) : null,
         secenek: v.secenek ? v.secenek.map(function (s, i) { return { yazi: y('.soru button')[i], dogru: s.dogru, aciklama: s.aciklama }; }) : null
       };
     },
@@ -138,7 +155,8 @@
     yer: function (ne) {
       var tz = this.ic.tz(), k = tz.kutu, e = null, r, o = sec('.oyun', k), adim = this.kok.querySelectorAll('.adim')[this.ic.simdiki()];
       if (ne && ne.varlik) return tz.oyun.sahne.varlikYeri ? tz.oyun.sahne.varlikYeri(ne.varlik) : null;
-      if (ne && ne.yuva !== undefined) e = hepsi('.oy-cubuk li', o)[ne.yuva];
+      if (ne && ne.panel) e = panelde(ne.panel, k);
+      else if (ne && ne.yuva !== undefined) e = hepsi('.oy-cubuk li', o)[ne.yuva];
       else if (ne && ne.secenek !== undefined) e = hepsi('.soru button', adim)[ne.secenek];
       else e = {
         editor: function () { return sec('.ed', k); }, calistir: function () { return sec('.tz-calis', k); }, basaAl: function () { return sec('.tz-bas', k); }, oyun: function () { return o; },

@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'mappet.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
@@ -13,6 +13,7 @@ function kur(yeniAyar) {
   blokSurum = 0;
   dunya = new Taklit.Ortam(Object.assign({}, ayar, { api: self.MAPPET_API, dinle: function (e) { yayinlanan.push(e); } }));
   if (kodu !== null) dunya.yukle(kodu);
+  if (ayar.kurulum) new Sistem(dunya, JSON.parse(JSON.stringify(ayar.kurulum)));
   gonder();
 }
 
@@ -64,7 +65,7 @@ onmessage = function (m) {
     case 'yuru': girdi = i.g; break;
     case 'kir': {
       var b = dunya.blokAl(i.x, i.y, i.z);
-      if (b._.id !== 'air' && b._.id !== 'bedrock') { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }
+      if (b._.id !== 'air' && b._.id !== 'bedrock' && !/^mappet:/.test(b._.id)) { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }
       break;
     }
     case 'koy': {
@@ -102,6 +103,19 @@ onmessage = function (m) {
       postMessage({ t: 'sonuc', no: i.no, hata: hata, denetim: son, bekleyen: dunya.kuyruk.length });
       break;
     }
+    // Panel dersi: kurulum değişti ve/ya da öğrenci dünyada bir iş yaptı (blok, komut, eşya, sohbet...).
+    case 'panel': {
+      var sis = dunya.sistem, son2 = null;
+      if (i.kurulum) { ayar.kurulum = i.kurulum; sis.kur(JSON.parse(JSON.stringify(i.kurulum))); }
+      if (i.is) sis.is(i.is);
+      gonder();
+      if (i.denetim) {
+        try { son2 = Denetim.denetle('', i.denetim, Object.assign({}, ayar, { api: self.MAPPET_API, kurulum: Object.assign({}, ayar.kurulum, { yapilan: i.yapilan || [] }) })); } catch (e) { son2 = { sonuc: null, ic: String(e && e.message || e) }; }
+      }
+      postMessage({ t: 'sonuc', no: i.no, hata: null, denetim: son2, bekleyen: 0, panel: true });
+      break;
+    }
+    case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
     case 'olay': {
       var h = tetikle(i.tetik);
       gonder();
