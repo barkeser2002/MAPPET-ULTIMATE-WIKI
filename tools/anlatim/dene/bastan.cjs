@@ -5,7 +5,7 @@ const SLUG = process.env.DERS ?? 'panel-ve-ilk-calistirma';
 const {chromium, devices} = require('playwright'); const [,, kip = 'mas', hiz = '3'] = process.argv;
 const D = resolve(__dirname, '../../site/bootcamp/dersler'), md = readFileSync(resolve(D, readdirSync(D).find((f) => f.endsWith(`-${SLUG}.md`))), 'utf8').replace(/\r/g, ''), veri = JSON.parse(readFileSync(resolve(__dirname, `../../../bootcamp/anlatim/${SLUG}.json`), 'utf8'));
 const adimlar = md.split(/^## /m).slice(1).map((p) => { const b = (n) => (new RegExp('```' + n + '\\n([\\s\\S]*?)\\n```').exec(p) ?? [])[1]; return {cozum: b('cozum'), secenek: b('secenek')?.split('\n').findIndex((x) => /^- \[x\]/.test(x)), liste: b('liste'), tasi: b('tasi'), panel: b('kurulum') !== undefined}; });
-const tam = (x) => new RegExp('^\\s*' + x.replace(/[`*]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$');
+const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), tam = (x) => new RegExp('^\\s*(' + kac(x) + '|' + kac(x.replace(/[`*]/g, '')) + ')\\s*$'); // sayfa kod işaretini bazen olduğu gibi yazar
 (async () => {
   const b = await chromium.launch({args: ['--autoplay-policy=user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
   const p = await (await b.newContext(kip === 'tel' ? {...devices['iPhone 13'], defaultBrowserType: undefined, deviceScaleFactor: 1} : {viewport: {width: 1366, height: 768}})).newPage(), h = [], t0 = Date.now();

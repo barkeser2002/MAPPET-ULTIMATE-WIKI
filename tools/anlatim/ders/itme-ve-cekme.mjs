@@ -153,7 +153,7 @@ export default ders({
     3: {
       dogru: ['s3-dogru'], ipucu: ['s3-ipucu', 's3-ipucu2'], goster: 's3-goster', tani: {degismedi: 's3-ayni', eksik: 's3-ayni'},
       durum: [
-        {hata: null, neden: '\\bguc\\b', ad: 's3-ad', yer: '~GUC'}, {hata: null, kod: 'savur\\(\\s*p\\s*,\\s*liste\\[i\\]\\s*\\)', ad: 's3-cagri', yer: '~savur(p, liste'}, {neden: 'kendisini', ad: 's3-kendin', yer: '~savur(p, liste'}, {hata: null, kod: 'isSneaking(?!\\s*\\()', ad: 's3-parantez', yer: '~isSneaking'}, {kod: '1\\.2\\s*\\*\\s*guc|guc\\s*\\*\\s*1\\.2', ad: 's3-iki', yer: '~setMotion'},
+        {hata: null, neden: '\\bguc\\b(?! hem)', ad: 's3-ad', yer: '~GUC'}, {hata: null, kod: 'savur\\(\\s*p\\s*,\\s*liste\\[i\\]\\s*\\)', ad: 's3-cagri', yer: '~savur(p, liste'}, {neden: 'kendisini', ad: 's3-kendin', yer: '~savur(p, liste'}, {hata: null, kod: 'isSneaking(?!\\s*\\()', ad: 's3-parantez', yer: '~isSneaking'}, {kod: '1\\.2\\s*\\*\\s*guc|guc\\s*\\*\\s*1\\.2', ad: 's3-iki', yer: '~setMotion'},
         {neden: 'Ayaktayken[^\\n]*-0\\.80', ad: 's3-ters', yer: '~isSneaking'}, {kod: 'isSneaking', neden: 'Eğilirken[^\\n]* 1\\.20,', ad: 's3-icerde', yer: '~setMotion'}, {neden: 'Eğilirken', yok: 'isSneaking|setMotion\\([^\\n]*1\\.2', ad: 's3-karar', yer: '~guc = '}, {neden: 'Eğilirken[^\\n]* 0\\.80,', ad: 's3-arti', yer: '~isSneaking'},
       ],
     },
