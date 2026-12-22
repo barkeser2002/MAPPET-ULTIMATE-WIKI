@@ -1,0 +1,15 @@
+﻿# sez.js (2)
+
+[← index](index.md) · [← Master](../../wiki.md)
+
+- [makineCiz()](makineCiz.md)
+- [sahneleriKur()](sahneleriKur.md) (14 parça)
+- [yagur_()](yagur_.md)
+- [herkesiAl()](herkesiAl.md)
+- [geriDon()](geriDon.md)
+- [finalBaslat()](finalBaslat.md) (3 parça)
+- [main()](main.md)
+- [herkes()](herkes.md)
+- [deneme()](deneme.md)
+- [iptal()](iptal.md)
+- [sifirla()](sifirla.md)

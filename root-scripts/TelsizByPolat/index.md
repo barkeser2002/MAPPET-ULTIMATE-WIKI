@@ -1,0 +1,55 @@
+﻿# TelsizByPolat.js
+
+[← Master](../../wiki.md) · Ham kod: [TelsizByPolat.js](../../raw/TelsizByPolat.js)
+
+Numara tabanlı mesajlaşma paneli: rehber, uzun mesajlar, kaydırılabilir sohbet geçmişi ve grup sohbetleri.
+
+Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `getLogger`, `get`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (2 parça)
+- [sunucuDurum()](sunucuDurum.md)
+- [numaraGecerliMi()](numaraGecerliMi.md)
+- [numaraAl()](numaraAl.md)
+- [numaraSahibi()](numaraSahibi.md)
+- [gizliMi()](gizliMi.md)
+- [etiket()](etiket.md)
+- [csvOku()](csvOku.md)
+- [csvYaz()](csvYaz.md)
+- [temizle()](temizle.md)
+- [satirlariOku()](satirlariOku.md)
+- [satirEkle()](satirEkle.md)
+- [sohbetYazisi()](sohbetYazisi.md)
+- [ozelAnahtar()](ozelAnahtar.md)
+- [grupMesajAnahtar()](grupMesajAnahtar.md)
+- [sohbetListesineEkle()](sohbetListesineEkle.md)
+- [grupUyeleri()](grupUyeleri.md)
+- [grupSahibi()](grupSahibi.md)
+- [gruplarim()](gruplarim.md)
+- [grupUyesiMi()](grupUyesiMi.md)
+- [grupAdi()](grupAdi.md)
+- [gruba_ekle()](gruba_ekle.md)
+- [gruptan_cikar()](gruptan_cikar.md)
+- [ortaYazi()](ortaYazi.md)
+- [hataYazisi()](hataYazisi.md)
+- [metinKutusu()](metinKutusu.md)
+- [dugme()](dugme.md)
+- [sohbetKutusu()](sohbetKutusu.md)
+- [grupGecisButonlari()](grupGecisButonlari.md)
+- [durumKaydet()](durumKaydet.md)
+- [numaraEkraniAc()](numaraEkraniAc.md)
+- [anaYaziMetni()](anaYaziMetni.md)
+- [anaEkranAc()](anaEkranAc.md)
+- [kimeEkraniAc()](kimeEkraniAc.md)
+- [sohbetlerimAc()](sohbetlerimAc.md)
+- [ozelSohbetAc()](ozelSohbetAc.md)
+- [grupOlusturAc()](grupOlusturAc.md)
+- [grupSecAc()](grupSecAc.md)
+- [grupSohbetAc()](grupSohbetAc.md)
+- [grupYonetAc()](grupYonetAc.md)
+- [main()](main.md)
+
+[sonraki → index-2](index-2.md)

@@ -1,0 +1,15 @@
+﻿# Titanpoweramasyali.js (2)
+
+[← index](index.md) · [← Master](../../wiki.md)
+
+- [page_set()](page_set.md)
+- [page_log()](page_log.md)
+- [page_guide()](page_guide.md)
+- [act_nav()](act_nav.md)
+- [act_flt()](act_flt.md)
+- [act_pg()](act_pg.md)
+- [act_tt()](act_tt.md)
+- [act_cf()](act_cf.md) (2 parça)
+- [panel()](panel.md)
+- [absorb()](absorb.md)
+- [handler()](handler.md)

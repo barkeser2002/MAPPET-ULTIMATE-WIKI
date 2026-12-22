@@ -1,0 +1,57 @@
+﻿# ezo3.js
+
+[← Master](../../wiki.md) · Ham kod: [ezo3.js](../../raw/ezo3.js)
+
+"Green Cosmic Blast": hedefe karşı kol pozlu, şarj ve patlama aşamalı yeşil kozmik ışın saldırısı.
+
+Java.type: `net.minecraft.nbt.NBTTagCompound`
+Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `getPlayers`, `get`, `getEntities`, `toNBT`, `createMorph`, `getLogger`, `getBlock`
+
+Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonunda; tümü için [rehber dizini](../../rehberler/index.md)
+
+## Parçalar
+- [analiz (ne yapar, nasıl çalışır)](_analiz.md)
+- [üst seviye (değişkenler/sabitler)](_ust-seviye.md) (3 parça)
+- [sinirla()](sinirla.md)
+- [yumusat()](yumusat.md)
+- [lerp()](lerp.md)
+- [rnd()](rnd.md)
+- [isSahip()](isSahip.md)
+- [konum()](konum.md)
+- [bakis()](bakis.md)
+- [normalize()](normalize.md)
+- [mesafe()](mesafe.md)
+- [mesaj()](mesaj.md)
+- [snd()](snd.md)
+- [fx()](fx.md)
+- [toz()](toz.md)
+- [oyuncuBul()](oyuncuBul.md)
+- [hedefBul()](hedefBul.md)
+- [eslestir()](eslestir.md)
+- [ustSeviyeBol()](ustSeviyeBol.md)
+- [sayiDizisi()](sayiDizisi.md)
+- [uzuvAyristir()](uzuvAyristir.md)
+- [poseAyir()](poseAyir.md)
+- [varsayilanBaz()](varsayilanBaz.md)
+- [tabanHazirla()](tabanHazirla.md)
+- [bosPoz()](bosPoz.md)
+- [pozKarisim()](pozKarisim.md)
+- [sayilar()](sayilar.md)
+- [uzuvDonusum()](uzuvDonusum.md)
+- [nbtUret()](nbtUret.md)
+- [morphMetni()](morphMetni.md)
+- [morphUygula()](morphUygula.md)
+- [pozKolKaldir()](pozKolKaldir.md)
+- [pozSarj()](pozSarj.md)
+- [pozFirlat()](pozFirlat.md)
+- [pozToparla()](pozToparla.md)
+- [elKonumu()](elKonumu.md)
+- [enerjiHalka()](enerjiHalka.md)
+- [enerjiKure()](enerjiKure.md)
+- [enerjiToplamaEfekti()](enerjiToplamaEfekti.md)
+- [carpmaEfekti()](carpmaEfekti.md)
+- [carpmaBaslat()](carpmaBaslat.md)
+- [blokTemasi()](blokTemasi.md)
+- [enerjiTopu()](enerjiTopu.md) (2 parça)
+- [doomAnimasyon()](doomAnimasyon.md) (2 parça)
+- [main()](main.md)

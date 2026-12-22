@@ -1,0 +1,25 @@
+﻿# enerjikalkanibypolat.js — analiz
+
+[← enerjikalkanibypolat.js](index.md) · [← Master](../../wiki.md)
+
+## Ne yapar
+Açıkken oyuncuya hasarı tamamen kesen direnç etkisi verilir, kalkan alanına giren varlıklar komutla dışarı ışınlanır. Kalkanın yüzeyi küp biçiminde yeşil ve gri parçacıklarla çizilir.
+
+## Giriş noktaları
+- [main()](main.md): gücü açar; açıkken tekrar çalıştırınca kapatır.
+- [kalkanTick()](kalkanTick.md): kalkan döngüsü.
+
+## Ayarlar
+- `ISIM` (`"Source"`): Chat mesajında görünen isim
+- `SCRIPT_ADI` (`"enerjikalkanibypolat"`): Mappet'teki bu scriptin adı. Boşsa otomatik bulmaya çalışır,
+- `R` (`3`): Kalkanın yatay yarıçapı (blok) -> (2R+1) x (2R+1) alan
+- `ALT` (`1`): Oyuncunun kaç blok altına insin
+- `UST` (`4`): Oyuncunun kaç blok üstüne çıksın
+- `MESAJ_MENZIL` (`15`): Chat mesajını duyanların mesafesi
+
+## Dikkat
+- "Zamanlama hatası" görürseniz panelde verdiğiniz script adını `SCRIPT_ADI` değişkenine yazın.
+
+## İlgili rehberler
+- [Hata yakalama ve log](../../rehberler/temeller/hata-yakalama.md)
+- [Gecikmeli çalıştırma: scheduleScript](../../rehberler/zamanlama/gecikmeli-calistirma.md)
