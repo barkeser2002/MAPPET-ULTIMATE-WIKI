@@ -34,7 +34,7 @@ Kodun mantığında hata yok. Tarayıcıda ya da Node'da sorunsuz çalışır. S
 
 ## Neden
 
-Mappet scriptleri Nashorn ile çalıştırır ve Nashorn 2009 tarihli ES5 sürümünü konuşur. Bu dosyada dört yeni yazım var: `const`, `let`, ters tırnaklı şablon dizgisi ve ok fonksiyonu (`=>`). Sözdizimi hatası olan dosya hiç yüklenmez; bu yüzden tek satırı bile çalışmaz ve hata çalışma anında değil yükleme anında, sunucu kaydına düşer.
+Mappet scriptleri Java 8'in Nashorn motoruyla çalıştırır; dili 2009 tarihli ES5'tir. Ters tırnaklı şablon dizgisini ve ok fonksiyonunu (`=>`) okuyamaz. `const` ile `let` Mappet'in yeni sürümünde çalışır, eskisinde onlar da hatadır. Sözdizimi hatası olan dosya hiç yüklenmez: tek satırı bile çalışmaz ve hata yükleme anında sunucu kaydına düşer.
 
 ## Düzeltilmiş
 

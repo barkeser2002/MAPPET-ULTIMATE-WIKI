@@ -17,7 +17,7 @@ function iz(c, ad, tick)
     c.getWorld().spawnParticles(mappet.getParticleType("cloud"), true,
         pos.x, pos.y + 0.2, pos.z, 4, 0.2, 0.1, 0.2, 0.01);
 
-    c.scheduleScript(1, function (ctx) { iz(ctx, ad, tick + 1); });
+    c.scheduleScript(0, function (ctx) { iz(ctx, ad, tick + 1); });      // içeriden 0 + 1: her tick
 }
 ```
 

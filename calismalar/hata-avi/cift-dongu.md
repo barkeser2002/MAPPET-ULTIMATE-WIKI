@@ -42,7 +42,7 @@ Hale ilk açılışta düzgün. Oyuncu eşyaya hızlıca birkaç kez tıklayınc
 
 ## İpucu
 
-Kapatmak döngüyü hemen durdurmaz; döngü bayrağa ancak bir sonraki turunda (en çok 10 tick sonra) bakar. O 10 tick içinde yeniden açılırsa ne olur?
+Kapatmak döngüyü hemen durdurmaz; döngü bayrağa ancak bir sonraki turunda (yarım saniye kadar sonra) bakar. O arada yeniden açılırsa ne olur?
 
 ## Neden
 

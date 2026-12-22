@@ -5,6 +5,7 @@
 Parça 4/4 · [önceki](tek-dongu-3.md)
 
 - Her bölge kendi `try` bloğunda. Bir bölgede hata çıkarsa kaydı düşülür, diğerleri ve yeniden zamanlama etkilenmez. `try` döngünün tamamını sarsaydı tek hata bütün bölgeleri o tur için atlatırdı.
+- `ARALIK - 1`: döngü kendini içeriden zamanlar ve Mappet bu süreye bir tick ekler, bkz. [döngüde bir eksik yaz](../../kopya-kagidi/zamanlama-2.md).
 - Liste boşalınca nabız 0 yazılır ve yeniden zamanlanmaz. Boşta dönen döngü yoktur.
 - Süresi dolan bölge için ayrı bir temizlik yok: `kalan` listesine alınmaması yeter.
 

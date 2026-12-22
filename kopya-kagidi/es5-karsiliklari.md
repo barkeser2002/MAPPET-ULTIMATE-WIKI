@@ -4,13 +4,13 @@
 
 Parça 1/2 · [sonraki](es5-karsiliklari-2.md)
 
-Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](../calismalar/hata-avi/es6-sozdizimi.md).
+Mappet scriptleri Java 8'in Nashorn motorunda ES5 ile çalışır. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](../calismalar/hata-avi/es6-sozdizimi.md).
 
 ## Sözdizimi
 
 | Çalışmaz | Karşılığı |
 | --- | --- |
-| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
+| `let x = 1; const y = 2;` (eski sürüm) | `var x = 1; var y = 2;` |
 | `(a) => a * 2` | `function (a) { return a * 2; }` |
 | `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
 | `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |

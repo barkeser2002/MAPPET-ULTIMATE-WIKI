@@ -48,6 +48,6 @@ function saat(c)
 
     if (t.asama === "bekle" && t.oyuncular.length === 0) { t.saat = 0; return; }
 
-    c.scheduleScript(20, function (e) { saat(e); });
+    c.scheduleScript(19, function (e) { saat(e); });      // içeriden 19 + 1 = 20 tick
 }
 ```

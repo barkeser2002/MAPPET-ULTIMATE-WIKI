@@ -27,6 +27,8 @@ Sunucu yavaşlarsa tick uzar: 20 tick gerçekte bir saniyeden uzun sürebilir.
 | `c.scheduleScript("script", "adim", 20)` | Başka scriptin fonksiyonu. |
 | `c.scheduleScript(20)` | Şu an çalışan fonksiyon, yeniden. |
 
+Zamanlanmış bir fonksiyonun **içinden** verilen süreye bir tick eklenir: `20` yazan döngü 21 tick'te bir döner. Tablosu: [döngüde bir eksik yaz](zamanlama-2.md).
+
 `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır; sonra yazılan değer zamanlanan çağrıya ulaşmaz ([hata avı H4](../calismalar/hata-avi/deger-sirasi.md)).
 
 ## Hangi saat

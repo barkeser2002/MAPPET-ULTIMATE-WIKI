@@ -23,7 +23,7 @@ function dongu(c, ad, jeton)
         ctx.sendToPlayer();
     }
 
-    c.scheduleScript(ARALIK, function (e) { dongu(e, ad, jeton); });
+    c.scheduleScript(ARALIK - 1, function (e) { dongu(e, ad, jeton); });      // içeriden bir tick eklenir
 }
 ```
 

@@ -67,6 +67,6 @@ function say(c, ad, kalan)
     if (kalan === 0) { p.sendTitle("§aBAŞLA!"); return; }
 
     p.sendTitle("§e" + kalan);
-    c.scheduleScript(20, function (e) { say(e, ad, kalan - 1); });
+    c.scheduleScript(19, function (e) { say(e, ad, kalan - 1); });
 }
 ```

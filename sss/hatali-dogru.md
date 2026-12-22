@@ -12,7 +12,7 @@ Bu grupta hiçbir satır çalışmaz. Mesaj `Expected`, `Missing` ya da `Invalid
 
 | Yazılan | Mesajda geçen | Doğrusu |
 | --- | --- | --- |
-| `let puan = 5;` | `Expected ; but found puan` | `var puan = 5;` |
+| `let puan = 5;` (Mappet'in eski sürümünde) | `Expected ; but found puan` | `var puan = 5;` |
 | `function (e) => { ... }` ya da `e => ...` | `Expected ... but found ...` | `function (e) { ... }` |
 | `` `Selam ${ad}` `` (ters tırnak) | `Expected ... but found ...` | `"Selam " + ad` |
 | `p.send("Can: " can);` | `Expected , but found can` | `p.send("Can: " + can);` |

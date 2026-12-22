@@ -25,7 +25,7 @@ function tur(c)
 
     if (kalan.length === 0) { mappet.set(NABIZ, 0); return; }
 
-    c.scheduleScript(ARALIK, function (e) { tur(e); });
+    c.scheduleScript(ARALIK - 1, function (e) { tur(e); });
 }
 
 function bolgeIsle(w, b)
