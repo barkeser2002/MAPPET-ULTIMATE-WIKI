@@ -13,6 +13,8 @@ def fs(self,h,position_emb,position_id,kv_cache):
     return self.o_proj(o.transpose(1,2).reshape(b,self.num_heads*hd))
 A.forward_step=lambda self,hidden_states,position_emb,position_id,kv_cache: fs(self,hidden_states,position_emb,position_id,kv_cache)
 from voxcpm import VoxCPM
+SURUM='7936080b41163874f38610f46f438e2c0757f9fd' # bütün derslerde aynı ses için sabit
 def yukle(th=4):
     torch.set_num_threads(th)
-    return VoxCPM.from_pretrained("openbmb/VoxCPM2",load_denoiser=False,optimize=False)
+    from huggingface_hub import snapshot_download
+    return VoxCPM.from_pretrained(snapshot_download("openbmb/VoxCPM2",revision=SURUM),load_denoiser=False,optimize=False)

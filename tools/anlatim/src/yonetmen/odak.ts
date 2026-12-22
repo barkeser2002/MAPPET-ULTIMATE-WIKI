@@ -1,4 +1,4 @@
-import {FPS} from '../zamanlama';
+import {baslikBol, FPS} from '../zamanlama';
 
 /** Telefonda (dik ekran) canlandırma bütün genişliğiyle okunmaz. Kamera o an anlatılan parçaya yaklaşır: [kare, orta x, orta y, görünen genişlik] */
 export type Odak = [number, number, number, number];
@@ -10,7 +10,7 @@ const kutu = (k: any): [number, number, number, number] | null => {
     case 'editor': return [k.x ?? 0, k.y ?? 0, Math.min(k.w ?? 1500, 1090), k.h ?? 700];
     case 'duzelt': return [k.x, k.y, k.w ?? 1500, 290];
     case 'parcali': return [k.x ?? 210, (k.y ?? 170) - 40, k.w ?? 1500, 420];
-    case 'ders': return [80, (k.y ?? 300) - 20, 960, 420];
+    case 'ders': { const l = baslikBol(k.baslik); return [(k.x ?? 110) - 20, (k.y ?? 300) - 20, Math.max(860, Math.max(...l.map((x) => x.length)) * 76), 110 + l.length * 154]; }
     case 'buyuk': { const p = k.punto ?? 120, g = Math.min(k.w ?? 1800, String(k.yazi).length * p * 0.62 + 120), x = (k.x ?? 0) + ((k.w ?? 1920) - g) / 2; return [x, (k.y ?? 400) - 20, g, p * 1.4 + (k.alt ? 110 : 40)]; }
     case 'kutu': return [k.x - 40, k.y - 140, (k.boy ?? 340) + 80, (k.boy ?? 340) + 260];
     case 'etiket': { const g = String(k.yazi).length * (k.punto ?? 48) * 0.56 + 60; return [k.x - g / 2, k.y - 60, g, 260]; }

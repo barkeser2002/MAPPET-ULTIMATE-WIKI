@@ -1,4 +1,4 @@
-import type {Bilgi, Sonuc} from './tur';
+import type {Bilgi, Durum, Sonuc} from './tur';
 
 /** Öğrencinin yazdığına bakıp ne olduğunu söyler. `kod` ortak cevapların adıdır; `yer` "satır:metin", `yazi` ekranda kalan kısa not. */
 export type Tani = {kod: string; yer?: string; yazi?: string; yazim?: boolean};
@@ -87,4 +87,13 @@ export const tani = (s: Pick<Sonuc, 'gecti' | 'hata' | 'kod' | 'sohbet' | 'denet
   if (i >= 0) return {kod: 'bostirnak', yer: yer(i), yazi: neden};
   if (!s.sohbet.length && /\.send\(/.test(b.cozum ?? '')) return {kod: 'hicsohbet', yazi: neden};
   return {kod: 'eksik', yazi: neden};
+};
+
+/** Göreve özel durumlardan ilk uyanı. `yer` "~metin" ise metnin geçtiği satır bulunur. */
+export const durumBul = (s: Pick<Sonuc, 'hata' | 'kod' | 'sohbet' | 'denetim'>, l: Durum[] = []): (Durum & {yer?: string}) | undefined => {
+  const kod = s.kod.replace(/\r/g, ''), var_ = (r: string | undefined, m: string) => r === undefined || new RegExp(r, 'iu').test(m);
+  const d = l.find((x) => (x.hata === null || !!x.hata === !!s.hata) && var_(x.kod, kod) && (x.yok === undefined || !new RegExp(x.yok, 'iu').test(kod)) && var_(x.sohbet, s.sohbet.join('\n')) && var_(x.neden, s.denetim.filter((q) => !q.gecti).map((q) => q.neden).join('\n')));
+  if (!d?.yer?.startsWith('~')) return d;
+  const m = d.yer.slice(1), n = kod.split('\n').findIndex((x) => x.includes(m));
+  return {...d, yer: n < 0 ? undefined : `${n + 1}:${m}`};
 };

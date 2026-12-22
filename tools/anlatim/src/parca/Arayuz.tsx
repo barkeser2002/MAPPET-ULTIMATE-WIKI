@@ -150,24 +150,24 @@ export const Kutu: React.FC<{x: number; y: number; boy?: number; ad: string; deg
   );
 };
 
-/** Tek satır kod ya da komut; parçaları sırayla açıklanır: [parça, etiket, kare, renk] */
-export const Parcali: React.FC<{x: number; y: number; w: number; punto?: number; parcalar: [string, string?, number?, string?][]; kod?: boolean; gir?: number}> = ({x, y, w, punto = 64, parcalar, kod, gir: g0 = -99}) => {
+/** Tek satır kod ya da komut; parçaları sırayla açıklanır: [parça, etiket, kare, renk, 'ust' (etiket üstte)] */
+export const Parcali: React.FC<{x: number; y: number; w: number; punto?: number; parcalar: [string, string?, number?, string?, 'ust'?][]; kod?: boolean; gir?: number}> = ({x, y, w, punto = 64, parcalar, kod, gir: g0 = -99}) => {
   const f = useCurrentFrame();
   const g = gir(f, g0, 14), harf = punto * 0.6, uz = parcalar.reduce((t, [p]) => t + p.length, 0) * harf;
   let sol = (w - uz) / 2, sira = 0;
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, height: punto * 2.1, background: R.kart, border: `2px solid ${R.cizgi}`, borderRadius: 10, boxSizing: 'border-box', opacity: g}}>
-      {parcalar.map(([p, et, an, r], i) => {
+      {parcalar.map(([p, et, an, r, ust], i) => {
         const L = sol; sol += p.length * harf;
-        const a = et && an !== undefined ? gir(f, an, 12) : 0, c = renk(r, R.pembe), alt = et ? sira++ % 2 === 0 : true, G = p.trim().length * harf;
+        const a = et && an !== undefined ? gir(f, an, 12) : 0, c = renk(r, R.pembe), alt = et && !ust ? sira++ % 2 === 0 : true, G = p.trim().length * harf;
         return (
           <React.Fragment key={i}>
             <span style={{position: 'absolute', left: L, top: 0, height: punto * 2.1 - 4, lineHeight: `${punto * 2.1 - 4}px`, fontFamily: KOD, fontSize: punto, whiteSpace: 'pre', color: a > 0.3 && !kod ? c : R.yazi, fontVariantLigatures: 'none'}}>{kod ? <SatirYazi satir={p} /> : p}</span>
             {a > 0 && (
               <>
-                <div style={{position: 'absolute', left: L - 4, top: punto * 1.72, width: (G + 8) * a, height: 8, background: c}} />
-                <div style={{position: 'absolute', left: L + G / 2 - 400, width: 800, top: punto * 2.1 + (alt ? 30 : 118), display: 'flex', justifyContent: 'center', opacity: a, transform: `translateY(${(1 - a) * -14}px)`}}><span style={{padding: '0 22px', lineHeight: '68px', background: c, color: c === R.pembe ? '#fff' : R.koyu, borderRadius: 7, fontFamily: YAZI, fontWeight: 600, fontSize: 42, whiteSpace: 'nowrap'}}>{et}</span></div>
-                <div style={{position: 'absolute', left: L + G / 2 - 3, top: punto * 2.1, width: 6, height: (alt ? 30 : 118) * a, background: c}} />
+                <div style={{position: 'absolute', left: L - 4, top: ust ? punto * 0.28 : punto * 1.72, width: (G + 8) * a, height: 8, background: c}} />
+                <div style={{position: 'absolute', left: L + G / 2 - 400, width: 800, top: ust ? -98 : punto * 2.1 + (alt ? 30 : 118), display: 'flex', justifyContent: 'center', opacity: a, transform: `translateY(${(1 - a) * -14}px)`}}><span style={{padding: '0 22px', lineHeight: '68px', background: c, color: c === R.pembe ? '#fff' : R.koyu, borderRadius: 7, fontFamily: YAZI, fontWeight: 600, fontSize: 42, whiteSpace: 'nowrap'}}>{et}</span></div>
+                <div style={{position: 'absolute', left: L + G / 2 - 3, top: ust ? -30 : punto * 2.1, width: 6, height: (alt ? 30 : 118) * a, background: c}} />
               </>
             )}
           </React.Fragment>

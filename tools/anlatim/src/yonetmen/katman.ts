@@ -5,6 +5,16 @@ import type {Yuzey} from './tur';
 export type Hedef = string | {varlik: string} | [number, number];
 const yap = (s: string, e = 'div') => { const n = document.createElement(e); n.className = s; return n; };
 const AD: Record<string, string> = {basaal: 'basaAl', hata: 'sonuc'};
+/** Yüzeyde adı olmayan sayfa parçaları */
+const SEC = (h: string) => {
+  if (h === 'renk') return '.tz-renk';
+  if (h.startsWith('simge-')) return `.tz-isaret[aria-label="${({ac: 'Süslü parantez aç', kapat: 'Süslü parantez kapat', tirnak: 'Çift tırnak', virgul: 'Noktalı virgül'} as Record<string, string>)[h.slice(6)]}"]`;
+  const m = /^(renk|parca|kutu|madde)-(\w+)$/.exec(h); if (!m) return null;
+  return {renk: `.tz-palet:not([hidden]) [aria-label^="§${m[2]}"]`, parca: `.adim:not([hidden]) .tasi-parca[data-no="${m[2]}"]`, kutu: `.adim:not([hidden]) .tasi-kutu:nth-of-type(${+m[2] + 1}) > button`, madde: `.adim:not([hidden]) .yapilacak li:nth-of-type(${+m[2] + 1})`}[m[1] as 'renk'];
+};
+
+/** Mappet panelinin içindeki script editörü açıksa o */
+export const panelEditoru = (y: Yuzey): any => { const p = y.panel?.editor?.(); return p?.y?.offsetParent ? p : null; };
 
 /** Sayfanın üstündeki saydam kat: sanal fare, kod etiketleri, halkalar, konfeti. Tıklamaları geçirir. */
 export class Katman {
@@ -27,7 +37,9 @@ export class Katman {
       else {
         const m = /^(\d+):([\s\S]*)$/.exec(h);
         if (m) { const metin = m[2]; r = metin ? this.s.ed.yer(+m[1], metin) : this.s.ed.yer(+m[1]); r ??= this.s.ed.yer(+m[1]); if (!r) { const o = this.s.ed.yer(+m[1] - 1); r = o && new DOMRect(o.x, o.y + o.height, 40, o.height); } const k = this.s.yer('editor'); if (r && k && r.right > k.right - 8) r = new DOMRect(r.x, r.y, Math.max(20, k.right - 8 - r.x), r.height); }
-        else r = this.el(h)?.getBoundingClientRect() ?? this.s.yer(AD[h] ?? h);
+        else if (h.startsWith('panel:')) r = this.s.yer({panel: h.slice(6)} as any);
+        else if (h === 'editor') { const p = panelEditoru(this.s); r = p ? (p.kutu as HTMLElement).getBoundingClientRect() : this.s.yer(h); }
+        else { const q = SEC(h); r = q ? this.s.kok.querySelector(q)?.getBoundingClientRect() ?? null : this.el(h)?.getBoundingClientRect() ?? this.s.yer(AD[h] ?? h); }
       }
     } catch { r = null; }
     return r && (r.width || r.height) ? r : null;
@@ -83,7 +95,8 @@ export class Katman {
     const e = yap('yn-halka'); this.ekle(e, h, son, (r) => { const p = r.width > 90 || r.height > 40 ? 4 : 6; e.style.cssText = `left:${r.x - p}px;top:${r.y - p}px;width:${r.width + p * 2}px;height:${r.height + p * 2}px`; });
   }
   /** Fareyle seçer gibi mavi alan */
-  secim(r: DOMRect) { const e = yap('yn-secim'); this.isaretler.append(e); return {oran: (o: number) => { e.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.width * o}px;height:${r.height}px`; }, bitir: () => e.remove()}; }
+  /** Seçim şeridi: yer her karede yeniden ölçülür, ekran kayarken metnin üstünde kalır */
+  secim(bul: () => DOMRect | null) { const e = yap('yn-secim'); let r = bul() ?? new DOMRect(); this.isaretler.append(e); return {oran: (o: number) => { r = bul() ?? r; e.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.width * o}px;height:${r.height}px`; }, bitir: () => e.remove()}; }
   isaretleriSil() { [...this.izlenen].forEach((i) => i.bitir()); }
   temizle() { this.isaretler.replaceChildren(); this.izlenen.clear(); }
 

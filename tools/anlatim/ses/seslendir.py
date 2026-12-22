@@ -65,7 +65,7 @@ if __name__=='__main__':
   slug=sys.argv[1]; ses=os.environ.get('ANLATIM_KIM','ben'); yalniz=set(x for x in sys.argv[2:] if x[0]!='-'); yeni='--yeniden' in sys.argv
   D=json.load(open(f'{A}/.gecici/{slug}.json')); os.makedirs(f'{SESLER}/{ses}',exist_ok=True)
   R=os.environ['ANLATIM_REF']; REF,ONC,RT=json.load(open(R+'/ref.json'))[ses]; REF,ONC=f'{R}/{REF}',f'{R}/{ONC}'
-  W=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8',cpu_threads=4); M=None
+  W=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8',cpu_threads=4); M=None; DUSUK=[]
   for s in D['sahneler']:
     if yalniz and s['ad'] not in yalniz: continue
     for pi,C in enumerate(parcala(s['cumleler'])):
@@ -81,6 +81,9 @@ if __name__=='__main__':
         q=p-(.05 if hiz>19 or hiz<10 else 0)
         if iyi is None or q>iyi[0]: iyi=(q,x,k)
         if q>=.97: break
-      p,x,k=iyi; sf.write(yol+'.wav',x,SES)
+      p,x,k=iyi
+      if p<.93: DUSUK.append((round(p,2),s['ad'],metin,' '.join(w for w,_,_ in k)))
+      sf.write(yol+'.wav',x,SES)
       json.dump({'metin':metin,'puan':p,'sure':len(x)/SES,'cumleler':hizala(C,k,len(x)/SES)},open(yol+'.json','w'),ensure_ascii=False,indent=1)
+  for d in sorted(DUSUK): print('DÜŞÜK PUAN',*d,sep=' | ',flush=True)
   print('BİTTİ',slug,flush=True)
