@@ -1,0 +1,6 @@
+numpy
+soundfile
+pedalboard
+faster-whisper
+torch
+voxcpm
