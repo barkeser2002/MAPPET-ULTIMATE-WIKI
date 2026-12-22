@@ -12,7 +12,7 @@ Hata elinde, istediğin an çıkıyor. Şimdi nedenini bulacaksın. Acemi kodu d
 Tahmin yanlış çıkarsa da kazandın: bir ihtimali sildin.
 
 ## Türünü de yaz
-ortam: {"tetik": "sohbet", "mesaj": "!al 10", "kontrol": ["sohbet"], "defterGoster": true}
+ortam: {"tetik": "sohbet", "mesaj": "!al 10", "defterGoster": true}
 bravo: Günlük her şeyi söylüyor: 10 bir yazıymış.
 
 Oyuncu 10 elma alıyor. 5 elma hediye var, yani 15 gelmeli. Ama ekranda `105` yazıyor.
@@ -86,7 +86,7 @@ Günlükte `adet=10 (string)` yazıyor. En iyi düzeltme hangisi?
 ```
 
 ## Düğmeli günlük
-ortam: {"tetik": "sohbet", "mesaj": "!al 10", "kontrol": ["sohbet"]}
+ortam: {"tetik": "sohbet", "mesaj": "!al 10"}
 bravo: Kapalıyken sessiz, açınca konuşkan. Bir dahaki hatada tek kelime değiştireceksin.
 
 İş bitti, günlük satırlarını siliyor musun? Yarın yeniden yazacaksın. Bırakıyor musun? 40 oyuncu günlüğü doldurur ve gerçek hata arada kaybolur.
