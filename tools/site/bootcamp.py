@@ -454,8 +454,13 @@ def _yakinda(u, dersler, ders):
 
 
 def _md_satir(u, metin, cikti):
-    """Tek satırlık yazı (düğme, onay kutusu): paragraf etiketi olmadan."""
+    """Tek satırlık yazı (onay kutusu): paragraf etiketi olmadan."""
     return re.sub(r'^<p>|</p>\s*$', '', _md(u, metin, cikti))
+
+
+def _md_dugme(u, metin, cikti):
+    """Düğmenin yazısı: içinde bağlantı kalmaz, yoksa tıklayan başka sayfaya gider."""
+    return re.sub(r'</?a\b[^>]*>', '', _md_satir(u, metin, cikti))
 
 
 def _ders(u, dersler, ders, sonrakiler):
@@ -476,7 +481,7 @@ def _ders(u, dersler, ders, sonrakiler):
         if a['tur'] == 'soru':
             v['secenek'] = [{'dogru': s['dogru'], 'aciklama': u.duz_metin(s['aciklama'])} for s in a['secenek']]
             ic += '<div class="soru" data-pagefind-ignore>%s<div class="soru-cevap" role="status" aria-live="polite"></div></div>' % ''.join(
-                '<button type="button">%s</button>' % _md_satir(u, s['metin'], cikti) for s in a['secenek'])
+                '<button type="button">%s</button>' % _md_dugme(u, s['metin'], cikti) for s in a['secenek'])
         elif a['tur'] == 'liste':
             ic += '<ul class="yapilacak" data-pagefind-ignore>%s</ul><p class="liste-durum" role="status"></p>' % ''.join(
                 '<li><label><input type="checkbox"><span>%s</span></label><details><summary>Nasıl?</summary>%s</details></li>' % (
@@ -485,8 +490,8 @@ def _ders(u, dersler, ders, sonrakiler):
             v['parca'] = [{'kutu': a['kutular'].index(p['kutu']), 'aciklama': u.duz_metin(p['aciklama'])} for p in a['parcalar']]
             ic += '<div class="gorev"><h3>Görevin</h3>%s</div>' % _md(u, a['gorev'], cikti)
             ic += '<div class="tasi" data-pagefind-ignore><div class="tasi-havuz" aria-label="Yerleştirilecekler">%s</div><div class="tasi-kutular">%s</div><div class="soru-cevap" role="status" aria-live="polite"></div></div>' % (
-                ''.join('<button type="button" class="tasi-parca" data-no="%d" aria-pressed="false">%s</button>' % (i, _md_satir(u, p['metin'], cikti)) for i, p in enumerate(a['parcalar'])),
-                ''.join('<div class="tasi-kutu"><button type="button" data-kutu="%d">%s</button></div>' % (i, _md_satir(u, k, cikti)) for i, k in enumerate(a['kutular'])))
+                ''.join('<button type="button" class="tasi-parca" data-no="%d" aria-pressed="false">%s</button>' % (i, _md_dugme(u, p['metin'], cikti)) for i, p in enumerate(a['parcalar'])),
+                ''.join('<div class="tasi-kutu"><button type="button" data-kutu="%d">%s</button></div>' % (i, _md_dugme(u, k, cikti)) for i, k in enumerate(a['kutular'])))
         else:
             panel = a['tur'] == 'panel'
             v.update({k: a[k] for k in (('kurulum', 'bolumler', 'ac') if panel else ('baslangic',)) + ('cozum', 'denetim', 'ortam')})
