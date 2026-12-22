@@ -51,7 +51,7 @@
     'armor_stand iron_horse_armor golden_horse_armor diamond_horse_armor lead name_tag command_block_minecart mutton cooked_mutton ' +
     'banner end_crystal chorus_fruit popped_chorus_fruit beetroot beetroot_seeds beetroot_soup dragon_breath splash_potion ' +
     'spectral_arrow tipped_arrow lingering_potion shield elytra totem_of_undying shulker_shell iron_nugget knowledge_book ' +
-    'record_13 record_cat').split(' ');
+    'record_13 record_cat mappet:npc_tool').split(' ');
 
   var VARLIKLAR = ('pig cow sheep chicken wolf ocelot horse rabbit villager zombie skeleton creeper spider enderman slime witch blaze ' +
     'ghast wither_skeleton husk stray endermite silverfish cave_spider magma_cube guardian shulker bat squid mooshroom snowman ' +
@@ -72,6 +72,8 @@
 
   function kisa(id) { return String(id).toLowerCase().replace(/^minecraft:/, ''); }
 
+  /** Sunucu bir varlığı ararken önce yazıyı UUID'ye çevirir; boş yazı hatadır. */
+  function uuidMi(u) { if (!/^[\w-]+$/.test(String(u === null || u === undefined ? '' : u))) hataAt('Invalid UUID string: ' + (u || ''), u ? '"' + u + '" bir UUID değil.' : 'Boş yazıyla varlık aranmaz. Önce yazının dolu olduğuna bak: id ? c.getServer().getEntity(id) : null'); }
   function hataAt(mesaj, aciklama) { throw new D.ScriptHatasi(D.hata('calisma', null, null, mesaj, aciklama)); }
 
   function sayi(x, ad) {
@@ -208,7 +210,7 @@
     return l;
   }
 
-  var EsyaTuru = sinif('IScriptItem', { getId: function () { return 'minecraft:' + this._.id; } });
+  var EsyaTuru = sinif('IScriptItem', { getId: function () { return (this._.id.indexOf(':') < 0 ? 'minecraft:' : '') + this._.id; } });
 
   var Esya = sinif('IScriptItemStack', {
     isEmpty: function () { return this._.id === 'air' || this._.n <= 0; },
@@ -537,7 +539,7 @@
     getPlayer: function (ad) { ad = String(ad).toLowerCase(); return this._.o.oyuncular.filter(function (p) { return p._.ad.toLowerCase() === ad; })[0] || null; },
     getAllPlayers: function () { return new JavaListe(this._.o.oyuncular); },
     isOnline: function (ad) { return !!this.getPlayer(ad); },
-    getEntity: function (u) { return this._.o.hepsi().filter(function (v) { return v._.uuid === String(u); })[0] || null; },
+    getEntity: function (u) { uuidMi(u); return this._.o.hepsi().filter(function (v) { return v._.uuid === String(u); })[0] || null; },
     entityExists: function (u) { return !!this.getEntity(u); },
     getStates: function () { return this._.o.defter; },
     getWorld: function () { return this._.o.dunya; }
@@ -572,7 +574,7 @@
     getSubject: function () { return this._.ozne; },
     getObject: function () { return this._.nesne; },
     getPlayer: function () { var a = this._.ozne, b = this._.nesne; return a && a.isPlayer() ? a : b && b.isPlayer() ? b : null; },
-    getNPC: function () { return null; },
+    getNPC: function () { var a = this._.ozne, b = this._.nesne; return a && a.isNPC() ? a : b && b.isNPC() ? b : null; },
     getWorld: function () { return this._.o.dunya; },
     getServer: function () { return this._.o.sunucu; },
     getValue: function (k) { return Object.prototype.hasOwnProperty.call(this._.deger, k) ? this._.deger[k] : null; },
@@ -681,7 +683,7 @@
       for (var k in v[3] || {}) e._[k] = v[3][k];
       if (v[3] && v[3].can) e._.enCok = Math.max(e._.enCok, v[3].can);
     });
-    this.yon = !!ayar.yon;
+    this.yon = !!ayar.yon; this.canavarlar = !!ayar.canavar;
     for (var ad in ayar.defter || {}) this.ben._.defter._.d[ad] = ayar.defter[ad];
 
     this.Date = function () { return new (Function.prototype.bind.apply(Date, [null].concat(arguments.length ? Array.prototype.slice.call(arguments) : [self.simdi()])))(); };
@@ -728,7 +730,9 @@
       this.oyuncular = this.oyuncular.filter(function (x) { return x._ !== v._; });
       this.kirli = true;
     },
-    oldu: function (v) {
+    oldu: function (v, vuran) {
+      if (v._.olur && !v._.olur(vuran)) return;
+      if (this.sistem && this.sistem.olum) this.sistem.olum(v, vuran);
       if (!v.isPlayer()) { this.sil(v); return; }
       this.yay({ t: 'olum', kim: v._.uuid });
       v._.can = v._.enCok; v._.x = 0.5; v._.y = 64; v._.z = 0.5; v._.vx = v._.vy = v._.vz = v._.dusus = 0;
@@ -742,10 +746,14 @@
         this.hasarda = false;
         if (iptal) return;
       }
-      v._.can = Math.max(0, v._.can - n);
+      // npc.js: NPC'nin yenilmezliği, dostluğu ve sunucu ayarlarındaki hasar tetikleyicisi burada karışır.
+      if (v._.vurulur && !v._.vurulur(n, vuran)) { this.yay({ t: 'hasar', kim: v._.uuid, n: 0 }); return; }
+      if (this.sistem && this.sistem.hasarOlur && !this.sistem.hasarOlur(v, n, vuran)) return;
+      v._.can = Math.max(0, v._.can - n); v._.sonHasar = this.tick;
       this.yay({ t: 'hasar', kim: v._.uuid, n: n });
       this.kirli = true;
-      if (v._.can <= 0) this.oldu(v);
+      if (v._.vuruldu) v._.vuruldu(n, vuran);
+      if (v._.can <= 0) this.oldu(v, vuran);
     },
 
     // ---- Arayüz ----
@@ -953,7 +961,7 @@
     anlik: function (bilinen) {
       function varlik(v) {
         var h = v._;
-        return { uuid: h.uuid, tur: h.tur, ad: h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez, yaw: h.yaw, elde: h.tur === 'item' && h.esya ? h.esya._.id : h.elde ? h.elde._.id : undefined, gorunus: h.morph ? gorunus(h.morph) : undefined };
+        return { uuid: h.uuid, tur: h.tur, npc: h.npc, no: h.no, durum: h.durumAdi, ad: h.hal ? h.isim || '' : h.ad, x: h.x, y: h.y, z: h.z, can: h.can, enCok: h.enCok, egil: !!h.egil, yan: h.yan > 0, gorunmez: !!h.gorunmez || !!h.hal && !h.gor, yaw: h.yaw, elde: h.tur === 'item' && h.esya ? h.esya._.id : h.elde ? h.elde._.id : undefined, gorunus: h.hal ? h.gor || undefined : h.morph ? gorunus(h.morph) : undefined };
       }
       var b = this.ben._, bloklar = [];
       if (bilinen !== this.blokSurum) for (var k in this.bloklar) {
@@ -974,7 +982,7 @@
         ben: Object.assign(varlik(this.ben), {
           aclik: b.aclik, seviye: b.seviye, pitch: b.pitch, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
           esyalar: b.env._.y.slice(0, 9).map(function (e) { return e ? { id: e._.id, n: e._.n, ad: esyaAdi(e), lore: aciklama(e) } : null; }),
-          iksir: Object.keys(b.iksir)
+          iksir: Object.keys(b.iksir), konusma: b.konusma || null
         }),
         varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik).concat(this.sistem && this.sistem.gorunenModeller ? this.sistem.gorunenModeller() : []),
         cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
@@ -984,5 +992,7 @@
     }
   };
 
-  return { Ortam: Ortam, hamBlok: blok, bulBilesen: bulBilesen, gezBilesen: gezBilesen, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku };
+  return { Ortam: Ortam, hamBlok: blok, bulBilesen: bulBilesen, gezBilesen: gezBilesen, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku,
+    // npc.js ve öteki ekler kendi sınıflarını bunlarla kurar.
+    arac: { sinif: sinif, yeni: yeni, sayi: sayi, hataAt: hataAt, Varlik: Varlik, Oyuncu: Oyuncu, Dunya: Dunya, Fabrika: Fabrika, Konum: Konum, JavaListe: JavaListe, defter: defter } };
 });

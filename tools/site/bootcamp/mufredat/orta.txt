@@ -296,9 +296,9 @@ function main(c)
 # NPC ve konuşma
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi.
 
-@ ilk-npc | İlk NPC'n | yeni
+@ ilk-npc
 h: NPC tasarlamak, dünyaya koymak, konuşunca iş yaptırmak.
-k: NPC panelinde oluşturma; durum (state) ve default; görünüm (morph); can, yenilmez, öldürülebilir; NPC aracıyla koyma, düzenleme, silme; etkileşim tetikleyicisi; /mp npc summon; panel ayarı ile dünyadaki NPC'nin farkı
+k: NPC panelinde oluşturma; durum (state) ve default; görünüm (morph); yenilmez, oyuncuya bak; NPC aracıyla koyma, düzenleme, silme; etkileşim tetikleyicisi; /mp npc summon ve state; adı başlatma tetikleyicisinde setName ile verme; panel ayarı ile dünyadaki NPC'nin farkı
 s: Boş köşeye araçla tıklanır, demirci Ayla belirir, oyuncuya döner; sağ tıklanınca selam verir.
 a: Panelde "ayla" açılır; ad ve görünüm seçilir; yenilmez işaretlenir; etkileşime script eklenir; araçla dünyaya konur; komutla ikincisi çağrılır
 y: Dünyadaki NPC'yi düzenleyip panele geçti sanmak. Kalıcı ayar paneldedir; yeni çağrılan eskisiyle gelir.
@@ -317,17 +317,17 @@ function main(c)
 }
 ```
 
-@ npc-davranisi | NPC davranışı: nöbet, devriye, savaş | yeni
+@ npc-davranisi
 h: NPC'nin nerede durduğunu, kime saldırdığını ve nasıl öldüğünü ayarlamak.
-k: nöbet noktası ve yarıçapı; devriye noktaları ve dönüşü; hız ve yol bulma uzaklığı; görüş, hasar, hasar aralığı, geri çekilme; yeniden doğma ve süresi; düşen eşya; ölüm, hasar ve hedef tetikleyicileri
-s: Muhafız dört nokta arasında yürür, zombiyi görünce koşup vurur, sonra devriyesine döner.
-a: Nöbet noktası konur; dört devriye noktası dünyada işaretlenir; görüş ve hasar girilir; yeniden doğma 30 saniye yapılır; ölüm tetikleyicisine ödül konur
-y: Devriye ile nöbeti birlikte açmak: NPC iki yer arasında kararsız kalır.
-g: Köy çevresinde devriye gezen muhafız kur.
+k: nöbet noktası ve yarıçapı; devriye noktaları ve dönüşü; hız ve yol bulma uzaklığı; takip, nöbet, devriye önceliği; hasar, hasar gecikmesi, yedek mesafe; can; yeniden doğma ve süresi; düşen eşya; ölüm, hasar ve hedef tetikleyicileri
+s: Muhafız dört köşeyi dolaşır; haydut kendisine vurulunca kovalar, sen uzaklaşınca kampına döner, ölünce yarım dakika sonra geri gelir.
+a: Dört devriye noktası dünyada işaretlenir; nöbet noktasının devriyeyi susturduğu görülür; can ve hasar girilir; yeniden doğma 30 saniye yapılır; ölüm tetikleyicisine av sayacı konur
+y: Devriye ile nöbeti birlikte açmak: nöbet önce gelir, devriye hiç çalışmaz.
+g: Köy meydanında devriye gezen muhafız ve kampını bekleyen haydut kur.
 z: Canı yarıya inince kaçan bir haydut yap.
-q: Yeniden doğan NPC'nin defteri silinir mi? = Yeni varlık sayılır; saklanacak bilgi sunucu defterine yazılır.
+q: Yeniden doğan NPC'nin defteri silinir mi? = Hayır, defteri ve adı kalır; UUID'si değişir.
 
-@ diyalog-kur | Diyalog: seçenekli konuşma | yeni
+@ diyalog-kur
 h: Düğümlerle konuşma kurmak, seçeneğe göre dallanmak, iş çalıştırmak.
 k: diyalog paneli ve düğüm grafiği; giriş düğümü; tepki (NPC) ve yanıt (oyuncu); düğüm bağlama kısayolları; koşul düğümü; tetikleyici, görev ve üretim masası düğümü; okundu bilgisi; konuşma sesi (voice_audio); kapatılabilir ayarı; 1-9 tuşları
 s: Demirciyle konuşulur, üç yanıttan biri seçilir; "kılıç yaptır" üretim masasını açar, ikinci gelişte farklı karşılar.
@@ -341,10 +341,10 @@ q: Oyuncu bu konuşmayı daha önce yapmış mı, nasıl sorulur? = dialogue_rea
 dialogue_read("demirci", "@p")
 ```
 
-@ npc-script | NPC'ye scriptle emir ver | yeni
+@ npc-script
 h: NPC'yi koddan doğurmak, durumunu değiştirmek, yol arkadaşı ve boss yapmak.
-k: spawnNpc; isNPC ve IScriptNpc; setNpcState; follow ve setTarget; setDamage, setAttackRange; NPC'nin kendi defteri; sahibini kaydetme; sayıyı sınırlama ve temizleme
-s: Düdük çalınır, kurt belirir, oyuncuyu izler; zombi yaklaşınca saldırır; ikinci düdükte gider.
+k: spawnNpc; isNPC ve IScriptNpc; setNpcState; follow ve setTarget; NPC'nin kendi defteri; sahibini kaydetme; sayıyı sınırlama ve temizleme
+s: Düdük çalınır, kurt belirir, oyuncuyu izler; zombi görünce saldırır; ikinci düdükte gider.
 a: spawnNpc ile çağrılır; follow ile peşine takılır; sahibin adı defterine yazılır; ikinci basışta eskisi bulunur ve silinir; hedef verilir
 y: Her basışta yeni NPC doğurmak: yüz kurt sunucuyu yavaşlatır.
 g: Çağır / gönder yapan yol arkadaşı yaz.

@@ -21,6 +21,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "bootcamp"))
+import dunyalar
+
 BURASI = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.dirname(os.path.dirname(BURASI))
 DERSLER = os.path.join(BURASI, 'bootcamp', 'dersler')
@@ -158,6 +161,17 @@ def _json(metin, yer, ne):
         raise DersHatasi('%s: %s JSON değil: %s' % (yer, ne, e))
 
 
+def _ortam(metin, yer):
+    """Adımın dünyası. "dunya": "demirci" yazılmışsa bootcamp/dunyalar.py'deki bloklar eklenir."""
+    o = _json(metin, yer, 'ortam satırı')
+    ad = o.pop('dunya', None)
+    if ad:
+        if ad not in dunyalar.DUNYA:
+            raise DersHatasi('%s: "%s" adında hazır dünya yok (dunyalar.py)' % (yer, ad))
+        o['bloklar'] = dunyalar.DUNYA[ad]() + o.get('bloklar', [])
+    return o
+
+
 def ders_oku(yol):
     ad = os.path.basename(yol)
     with open(yol, encoding='utf-8-sig', newline='') as d:
@@ -200,7 +214,7 @@ def ders_oku(yol):
             if not etiketler:
                 raise DersHatasi('%s: denetimde satır başında dene("...") yok' % yer)
             adim.update(tur='panel' if panel else 'kod', gorev='\n\n'.join(blok['gorev']), cozum=blok['cozum'][0],
-                        ipucu=blok['ipucu'], denetim=blok['denetim'][0], ortam=_json(alan.get('ortam'), yer, 'ortam satırı'), yanlis=blok['yanlis'], baska=blok['baska'],
+                        ipucu=blok['ipucu'], denetim=blok['denetim'][0], ortam=_ortam(alan.get('ortam'), yer), yanlis=blok['yanlis'], baska=blok['baska'],
                         hazir=alan.get('hazir') == 'evet', etiketler=[json.loads('"%s"' % e) for e in etiketler])
             if panel:
                 adim.update(kurulum=_json(blok['kurulum'][0], yer, '```kurulum bloğu'), adimlar=blok['adimlar'][0], ac=alan.get('ac', ''),
@@ -287,7 +301,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'kosul', 'mpanel', 'mpanel-dunya', 'yuzey', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'kosul', 'kayit', 'mpanel', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'konusma', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)

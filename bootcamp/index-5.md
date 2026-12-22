@@ -12,8 +12,15 @@ Orta seviye, devamı.
 37. [Koşul: kod yazmadan "eğer"](https://mappet.bariskeser.com/bootcamp/kosul-kur.html)
 38. [Durum bloğu, yayıcı ve koşullu model](https://mappet.bariskeser.com/bootcamp/dunya-durumlari.html)
 
+## NPC ve konuşma
+
+39. [İlk NPC'n](https://mappet.bariskeser.com/bootcamp/ilk-npc.html)
+40. [NPC davranışı: nöbet, devriye, savaş](https://mappet.bariskeser.com/bootcamp/npc-davranisi.html)
+41. [Diyalog: seçenekli konuşma](https://mappet.bariskeser.com/bootcamp/diyalog-kur.html)
+42. [NPC'ye scriptle emir ver](https://mappet.bariskeser.com/bootcamp/npc-script.html)
+
 ## Seviye projesi: günlük görev ve yaşayan köy
 
-39. [Günlük görev 1: tasarla](https://mappet.bariskeser.com/bootcamp/gorev-tasarimi.html)
-40. [Günlük görev 2: ilerlemeyi say](https://mappet.bariskeser.com/bootcamp/gorev-ilerlemesi.html)
-41. [Günlük görev 3: ödül ve yenilenme](https://mappet.bariskeser.com/bootcamp/gorev-odulu.html)
+43. [Günlük görev 1: tasarla](https://mappet.bariskeser.com/bootcamp/gorev-tasarimi.html)
+44. [Günlük görev 2: ilerlemeyi say](https://mappet.bariskeser.com/bootcamp/gorev-ilerlemesi.html)
+45. [Günlük görev 3: ödül ve yenilenme](https://mappet.bariskeser.com/bootcamp/gorev-odulu.html)

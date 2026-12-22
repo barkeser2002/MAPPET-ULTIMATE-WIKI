@@ -95,6 +95,7 @@
         if (e.id === 'air') { var k = this.o && this.d ? this.o.blok(this.d.bloklar, e.x, e.y, e.z) : null; if (k) this.sac('kirik:' + k, e.x + 0.5, e.y + 0.5, e.z + 0.5, 22, 0.35, 0.35, 0.35, 0.05); } else this.sac('cloud', e.x + 0.5, e.y + 0.6, e.z + 0.5, 4, 0.4, 0.3, 0.4);
         this.dikkat(e.x + 0.5, e.y + 0.5, e.z + 0.5);
       } else if (e.t === 'iksir') { y = this.yer[e.kim]; if (y) this.sac('spell', y.x1, y.y1 + 1, y.z1, 18, 0.5, 0.8, 0.5); }
+      else if (e.t === 'kol') { y = this.yer[e.kim]; if (y && e.kim !== ben) y.kol = t; }
       else if (e.t === 'sohbet' && this.d && e.kim !== ben) this.balon[e.kim] = { yazi: e.yazi, son: t + 4000 };
       else return;
       this.uyan();
@@ -233,7 +234,7 @@
       }
       function kaldir(o) {
         if (p.kol && p.kol.id === o.pointerId) { p.kol = null; self.cubuk = { x: 0, y: 0 }; ic.style.transform = ''; kol.classList.remove('var'); self.girdi(); }
-        else if (p.bak && p.bak.id === o.pointerId) { if (p.bak.yol < 8 && performance.now() - p.bak.t < 300) self.dugme(self.nisanli && self.nisanli.varlik ? 0 : 2); p.bak = null; }
+        else if (p.bak && p.bak.id === o.pointerId) { if (p.bak.yol < 8 && performance.now() - p.bak.t < 300) self.dugme(self.nisanli && self.nisanli.varlik && !self.npcMi(self.nisanli.varlik) ? 0 : 2); p.bak = null; }
       }
       t.addEventListener('pointerdown', bas); t.addEventListener('pointermove', oynat); t.addEventListener('pointerup', kaldir); t.addEventListener('pointercancel', kaldir);
       zip.addEventListener('pointerdown', function (o) { o.preventDefault(); self.tus.zip = 1; self.girdi(); });
@@ -259,6 +260,7 @@
     gorusDegis: function (n) { this.uzak = n === undefined ? (this.uzak ? 0 : 1) : n; if (this.gorusTusu) this.gorusTusu.setAttribute('aria-pressed', !!this.uzak); this.uyan(); },
     salla: function () { this.sallandi = performance.now(); this.uyan(); },
     /** Sol tuş (0): vur ya da kır. Sağ tuş (2): eşyayı kullan ya da blok koy. */
+    npcMi: function (uuid) { return this.d.varliklar.some(function (v) { return v.uuid === uuid && v.npc !== undefined; }); },
     dugme: function (b) {
       this.salla();
       var n = this.nisanli;
@@ -279,7 +281,7 @@
       this.d.varliklar.forEach(function (v) {
         if (v.cansiz || v.tur === 'item' || v.tur === 'lightning_bolt') return;
         var y = self.yer[v.uuid]; if (!y) return;
-        var r = 0.45, b0 = [y.x1 - r, y.y1, y.z1 - r], b1 = [y.x1 + r, y.y1 + (v.tur === 'player' || /zombie|skeleton|villager|creeper/.test(v.tur) ? 1.9 : 1.2), y.z1 + r], t0 = 0, t1 = en;
+        var r = 0.45, b0 = [y.x1 - r, y.y1, y.z1 - r], b1 = [y.x1 + r, y.y1 + (v.tur === 'player' || v.npc !== undefined && !(v.gorunus && /wolf|chicken|cow|pig|sheep/.test(v.gorunus.tur)) || /zombie|skeleton|villager|creeper/.test(v.tur) ? 1.9 : 1.2), y.z1 + r], t0 = 0, t1 = en;
         for (var i = 0; i < 3; i++) { var p = (b0[i] - a[i]) / (d[i] || 1e-9), q = (b1[i] - a[i]) / (d[i] || 1e-9); t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
         if (t0 < t1) { en = t0; sonuc = { varlik: v.uuid }; }
       });
@@ -319,14 +321,14 @@
         if (ben) { y.yon = self.yon; }
         else {
           // Yönünü script vermediyse sana, yürüyorsa gittiği yere bakar.
-          var dx = self.kx - k[0], dz = self.kz - k[2], hedef = v.yaw ? v.yaw : hiz > 0.4 ? Math.atan2(-(k[0] - y.sx), k[2] - y.sz) * 180 / Math.PI : Math.hypot(dx, dz) < 14 ? Math.atan2(-dx, dz) * 180 / Math.PI : y.yon, f = aciFark(hedef, y.yon);
-          if (Math.abs(f) > 0.5) { y.yon += f * (v.yaw ? 0.4 : 0.1); if (Math.abs(f) > 3) self.hareketli = true; }
+          var dx = self.kx - k[0], dz = self.kz - k[2], hedef = v.yaw || v.npc !== undefined ? v.yaw : hiz > 0.4 ? Math.atan2(-(k[0] - y.sx), k[2] - y.sz) * 180 / Math.PI : Math.hypot(dx, dz) < 14 ? Math.atan2(-dx, dz) * 180 / Math.PI : y.yon, f = aciFark(hedef, y.yon);
+          if (Math.abs(f) > 0.5) { y.yon += f * (v.yaw || v.npc !== undefined ? 0.4 : 0.1); if (Math.abs(f) > 3) self.hareketli = true; }
         }
         y.sx = k[0]; y.sy = k[1]; y.sz = k[2];
         if (v.yan && t - (y.alev || 0) > 90) { y.alev = t; self.sac('flame', k[0], k[1] + 0.8, k[2], 4, 0.3, 0.7, 0.3); }
         if (ben && (!self.uzak || self.s.seyir)) return;
         var gr = v.gorunus || {};
-        l.push({ tur: gr.tur || v.tur, renk: gr.renk, kolYukari: gr.kol, ad: v.ad, x: k[0], y: k[1], z: k[2], yon: y.yon, egim: ben ? self.egim : 0, adim: y.adim, adimGuc: y.guc, kizar: kiz, egil: v.egil, gorunmez: v.gorunmez, ben: ben, el: ben ? self.eldeki : v.elde, salla: ben ? self.vurus(t) : 0, v: v });
+        l.push({ tur: gr.tur || v.tur, renk: gr.renk, kolYukari: gr.kol, ad: v.ad, x: k[0], y: k[1], z: k[2], yon: y.yon, egim: ben ? self.egim : 0, adim: y.adim, adimGuc: y.guc, kizar: kiz, egil: v.egil, gorunmez: v.gorunmez, ben: ben, el: ben ? self.eldeki : v.elde, salla: ben ? self.vurus(t) : y.kol && t - y.kol < 300 ? (self.hareketli = true, (t - y.kol) / 300) : 0, v: v });
       });
       var kon = this.nerede(by, t), goz = b.egil ? 1.54 : 1.62; this.gozY = this.gozY === undefined ? goz : this.gozY + (goz - this.gozY) * 0.35;
       var yr = this.yon * Math.PI / 180, er = this.egim * Math.PI / 180, bak = [-Math.sin(yr) * Math.cos(er), -Math.sin(er), Math.cos(yr) * Math.cos(er)], K = [kon[0], kon[1] + this.gozY, kon[2]];
@@ -360,14 +362,19 @@
       var c = this.c, self = this, bos = true;
       c.setTransform(this.yo, 0, 0, this.yo, 0, 0); c.clearRect(0, 0, this.w, this.h); c.textAlign = 'center'; c.textBaseline = 'middle';
       l.forEach(function (v) {
-        var by = self.balon[v.v.uuid], ad = v.tur === 'player' && !v.egil && !v.gorunmez && !v.ben ? v.ad : v.v.isim || '';
+        var by = self.balon[v.v.uuid], ad = v.tur === 'player' && !v.egil && !v.gorunmez && !v.ben || v.v.npc !== undefined ? v.ad : v.v.isim || '';
         if (by && by.son < t) { delete self.balon[v.v.uuid]; by = null; }
         if (!ad && !by) return;
         var p = self.o.ekran(v.x, v.y + (v.tur === 'player' || v.tur === 'villager' ? 2.35 : 1.7) - (v.egil ? 0.3 : 0), v.z);
         if (!p || p.uzak > 26) return;
         var x = p.x * self.w, y = p.y * self.h, b = sinir(110 / p.uzak, 13, 24); bos = false;
         c.font = Math.round(b) + 'px "Jersey 10", ui-monospace, monospace';
-        if (ad) { var g = c.measureText(ad).width + b * 0.5; c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(x - g / 2, y - b * 0.5, g, b); c.fillStyle = '#fff'; c.fillText(ad, x, y + 1); }
+        if (ad) {
+          var parca = ad.split(/(§.)/), g = c.measureText(ad.replace(/§./g, '')).width, xx = x - g / 2; c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(xx - b * 0.25, y - b * 0.5, g + b * 0.5, b);
+          c.fillStyle = '#fff'; c.textAlign = 'left';
+          parca.forEach(function (q) { if (/^§.$/.test(q)) c.fillStyle = (self.s.renkler || {})[q[1]] || '#fff'; else { c.fillText(q, xx, y + 1); xx += c.measureText(q).width; } });
+          c.textAlign = 'center';
+        }
         if (by) {
           var yazi = by.yazi.replace(/§./g, ''); if (yazi.length > 34) yazi = yazi.slice(0, 33) + '…';
           c.font = Math.round(sinir(b, 16, 22)) + 'px "Jersey 10", ui-monospace, monospace'; var w = c.measureText(yazi).width + 16, yy = y - b * 0.9 - 14; x = sinir(x, w / 2 + 4, self.w - w / 2 - 4); yy = Math.max(62, yy);

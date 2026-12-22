@@ -324,7 +324,7 @@
       '<div class="oy-alt"><p class="oy-aksiyon" aria-live="polite"></p><div class="oy-can"><span class="oy-kalp"></span><span class="oy-but"></span></div><div class="oy-xp"><i></i><b></b></div><ol class="oy-cubuk"></ol></div>' +
       '<div class="oy-yok" hidden><p>Oyundan çıktın.</p></div>';
     if (window.BootSahne3b && window.BootSahne3b.uygun()) {
-      this.sahne = new window.BootSahne3b(sec('canvas', kutu), Object.assign({ kok: kok, surum: SURUM, olmadi: function () {
+      this.sahne = new window.BootSahne3b(sec('canvas', kutu), Object.assign({ kok: kok, surum: SURUM, renkler: RENKLER, olmadi: function () {
         // 3B açılamadı ya da ekran kartı bıraktı: düz görünüme geç.
         var t = document.createElement('canvas'); t.setAttribute('aria-hidden', 'true');
         kutu.classList.remove('uc-b', 'oynuyor'); hepsi('.oy-yazi, .oy-nisan, .oy-gir, .oy-gorus, .oy-kol, .oy-zipla, .oy-cik', kutu).forEach(function (e) { e.remove(); });
@@ -444,6 +444,10 @@
       kapat: function () { self.yolla({ t: 'arayuz', kapat: true }, true); },
       degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); sec('.oyun', kutu).classList.toggle('ui-acik', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
     });
+    this.konus = new window.BootKonusma(sec('.oyun', kutu), {
+      renkli: renkli, is: function (i, ad) { self.is(i, ad); },
+      degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
+    });
     sec('.tz-calis', kutu).addEventListener('click', function () { self.calistir(); });
     sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.y.focus(); self.ed.y.select(); self.ed.yaz(self.adim.baslangic); self.ed.kaydir.scrollTop = 0; });
     sec('.tz-kopya', kutu).addEventListener('click', function (o) {
@@ -540,7 +544,7 @@
     cozumKoy: function (kod) {
       var y = this.kurulum.yapilan;
       this.mp.kapat();
-      new Function('k', 'yap', kod)(this.kurulum, function (ad) { y.push(ad); });
+      new Function('k', 'yap', kod)(this.kurulum, window.Kayit.yap(this.kurulum, (this.adim.ortam || {}).koy));
       this.mp.kur(this.kurulum, this.adim.bolumler); this.is(null, null, true);
       // Çözümün elle yapılan işleri dünyada da görünsün: komutlar ve panelden yazılan durumlar.
       y.forEach(function (ad) {
@@ -550,6 +554,12 @@
       }, this);
       if (!y.some(function (ad) { return /^durum:/.test(ad); })) this.mp.ac(this.adim.ac);
     },
+    /** NPC'nin halini oyunda bir script ya da komut değiştirdi: kaydı da değişir. */
+    npcHali: function (e) {
+      var temiz = this.mp && !this.mp.degismis();
+      (this.kurulum.canlilar || []).forEach(function (c) { if (c.no === e.no) { c.hal = e.hal; c.durum = e.durum; } });
+      if (temiz) this.mp.temiz = this.mp.yazi();
+    },
     blokNo: function (n) { var l = (this.kurulum || {}).blocks || []; for (var i = 0; n && i < l.length; i++) if (l[i].x === n.x && l[i].y === n.y && l[i].z === n.z) return i; return -1; },
     /** Yaratıcı modda bölgelerin çerçevesi görünür (oyunda F3 ve Bölgeler paneli gösterir). Panelde yazılan ölçü hemen çizilir. */
     bolgeCizgileri: function () {
@@ -558,6 +568,9 @@
       (this.kurulum.blocks || []).forEach(function (b, i) {
         if (b.id === 'region') (b.sekiller || []).forEach(function (s) { l.push({ tur: s.tur, x: b.x + 0.5 + (s.x || 0), y: b.y + 0.5 + (s.y || 0), z: b.z + 0.5 + (s.z || 0), bx: s.bx || 0, by: s.by || 0, bz: s.bz || 0, renk: String(i) === String(sc) ? '#2f8cff' : '#ffffff' }); });
       });
+      // Dünyadaki NPC'lerin devriye (turuncu) ve nöbet (yeşil) noktaları
+      function nokta(p, renk) { l.push({ tur: 'box', x: p[0] + 0.5, y: p[1] + 0.06, z: p[2] + 0.5, bx: 0.5, by: 0.06, bz: 0.5, renk: renk }); }
+      (this.kurulum.canlilar || []).forEach(function (c) { if (c.hal.nobet) nokta(c.hal.nobetYeri, '#5bbf6a'); else c.hal.devriye.forEach(function (p) { nokta(p, '#ff9a2e'); }); });
       return l;
     },
     /** Mappet bloğuna tıklama: yaratıcı modda, eğilmeden sağ tık düzenleme ekranını açar. */
@@ -571,10 +584,59 @@
     /** 3B ekrandan: true dönerse tıklama burada harcandı. */
     dunyaTikla: function (b, n) {
       if (!this.panelli) return false;
-      var i = this.blokNo(n), e = (this.kurulum.items || {})[this.oyun.d.ben.secili];
+      var d = this.oyun.d, i = this.blokNo(n), e = (this.kurulum.items || {})[d.ben.secili], v = n && n.varlik ? d.varliklar.filter(function (x) { return x.uuid === n.varlik && x.npc !== undefined; })[0] : null;
+      if (b === 2 && (d.ben.esyalar[d.ben.secili] || {}).id === 'mappet:npc_tool') { this.aracKullan(v, n && !n.varlik ? [n.x + n.yuz[0] + 0.5, n.y + n.yuz[1], n.z + n.yuz[2] + 0.5] : null); return true; }
+      if (b === 2 && v) { this.npcTikla(v); return true; }
       if (i >= 0) { this.blokTikla(i, b === 2 ? 'sag' : 'sol'); return true; }
       if (b === 2 && e) { this.is({ tur: 'esya', nerede: n && !n.varlik ? 'blok' : 'hava' }, 'esya:sag'); return true; }
       return false;
+    },
+    // ---- NPC'ler ----
+
+    /** NPC'ye sağ tık. Elinde NPC aracı varsa araç çalışır, yoksa etkileşim tetikleyicisi. */
+    npcTikla: function (v) {
+      var b = this.oyun.d.ben;
+      if ((b.esyalar[b.secili] || {}).id === 'mappet:npc_tool') { this.aracKullan(v); return; }
+      if (this.oyun.sahne.salla) this.oyun.sahne.salla();
+      this.is({ tur: 'npc', uuid: v.uuid }, 'npc:' + v.npc);
+    },
+    /** NPC aracı: NPC'de düzenler (eğilince siler), yerde yenisini koyar, havada kendi ayar ekranını açar. */
+    aracKullan: function (v, yer) {
+      var k = this.kurulum, egil = this.oyun.d.ben.egil, l = k.canlilar = k.canlilar || [], a = k.arac || {}, n, no = l.reduce(function (e, c) { return Math.max(e, c.no); }, 0) + 1, K = window.Kayit;
+      if (this.oyun.sahne.salla) this.oyun.sahne.salla();
+      if (v) {
+        if (egil) { k.canlilar = l.filter(function (c) { return c.no !== v.no; }); if (!v.no) this.yolla({ t: 'npcSil', uuid: v.uuid }); this.is(null, 'arac:sil:' + v.npc, true); this.mp.temiz = this.mp.yazi(); return; }
+        if (!v.no) {      // komutla ya da scriptle gelmiş: düzenlenince kaydı tutulur
+          n = (k.npcs || {})[v.npc]; n = { no: no, npc: v.npc, durum: v.durum, x: v.x, y: v.y, z: v.z, yaw: v.yaw, hal: K.kopya(n && (n.durumlar[v.durum] || n.durumlar['default']) || K.HAL) };
+          l.push(n); this.yolla({ t: 'npcNo', uuid: v.uuid, no: no, durum: n.durum, hal: n.hal }); v.no = no;
+        }
+        this.mp.temiz = this.mp.yazi(); this.is(null, 'arac:duzenle:' + v.npc);
+        for (var i = 0; i < l.length; i++) if (l[i].no === v.no) this.mp.ac('canli/' + i);
+        return;
+      }
+      if (yer) {
+        n = (k.npcs || {})[a.npc];
+        l.push({ no: no, npc: n ? a.npc : '', durum: n && n.durumlar[a.durum] ? a.durum : 'default', x: yer[0], y: yer[1], z: yer[2], yaw: 0, hal: K.kopya(n ? n.durumlar[a.durum] || n.durumlar['default'] : Object.assign({}, K.HAL, { morph: '{Name:"blockbuster.fred"}' })) });
+        this.is(null, 'arac:koy:' + (n ? a.npc : ''), true); this.mp.temiz = this.mp.yazi();
+        if (!egil) this.mp.ac('canli/' + (l.length - 1));
+        return;
+      }
+      if (Object.keys(k.npcs || {}).length) { this.mp.ac('arac'); this.is(null, 'arac:ayar'); } else this.oyun.satir('(Panelde hiç NPC yok; araç bu yüzden açılmadı)', 'sistem');
+    },
+    /** Dünyadaki NPC'lere fareyle nişan almadan da ulaşılsın: her biri için düğme. */
+    npcDugmeleri: function (d) {
+      var k = sec('.tz-npc', this.kontrol), self = this, l, imza, say = {};
+      if (!k) return;
+      l = d.varliklar.filter(function (v) { return v.npc !== undefined; }); imza = JSON.stringify(l.map(function (v) { return [v.uuid, v.ad]; }));
+      if (imza === k.dataset.imza) return;
+      k.dataset.imza = imza;
+      k.replaceChildren.apply(k, l.slice(0, 6).reduce(function (r, v) {
+        var ad = (v.ad || '').replace(/§./g, '') || v.npc || 'NPC', no = say[ad] = (say[ad] || 0) + 1, y = ad + (no > 1 ? ' ' + no : '');
+        function dug(yazi, p, f) { var e = dugme('', yazi, function () { var s = self.oyun.d.varliklar.filter(function (x) { return x.uuid === v.uuid; })[0]; if (s) f(s); }); e.dataset.p = p + '/' + (v.npc || 'npc') + (no > 1 ? '/' + no : ''); r.push(e); }
+        dug(y + ': sağ tık', 'npc', function (s) { self.npcTikla(s); });
+        if (k.dataset.vur) dug(y + ': vur', 'vur', function (s) { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.yolla({ t: 'vur', uuid: s.uuid }, true); });
+        return r;
+      }, []));
     },
     panelDugmeleri: function (k, istenen) {
       var self = this;
@@ -588,6 +650,23 @@
           var no = Number(ad.split(':')[1]), sol = /^sol/.test(ad), e = d('', (sol ? 'sol/' : 'blok/') + no, function () { self.blokTikla(no, sol ? 'sol' : 'sag'); }, true);
           e.dataset.blok = no; if (sol) e.dataset.sol = 1; self.blokYazisi(e, (self.adim.ortam || {}).kip);
         }
+        else if (ad === 'npc' || ad === 'npcVur') { var nk = sec('.tz-npc', k) || k.appendChild(yap('div', 'tz-npc')); if (ad === 'npcVur') nk.dataset.vur = 1; }
+        else if (ad === 'yere') d('Yere sağ tıkla', 'yere', function () {
+          var b = self.oyun.d.ben, a = b.yaw * Math.PI / 180, y = (self.adim.ortam || {}).koy || [b.x - Math.sin(a) * 3, b.z + Math.cos(a) * 3];
+          if ((b.esyalar[b.secili] || {}).id === 'mappet:npc_tool') self.aracKullan(null, [Math.floor(y[0]) + 0.5, 64, Math.floor(y[1]) + 0.5]); else self.oyun.satir('(Elinde NPC aracı yok)', 'sistem');
+        }, true);
+        else if (/^cagir:/.test(ad)) {      // eskisini siler, paneldeki kaydın bugünkü halinden yenisini koyar
+          var kim = ad.slice(6);
+          d(kim + ': yeniden koy', 'cagir/' + kim, function () {
+            var ku = self.kurulum;
+            if (self.mp.acik) self.mp.kapat();
+            if (!(ku.npcs || {})[kim]) { self.oyun.satir('(Panelde ' + kim + ' adında bir NPC yok)', 'sistem'); return; }
+            self.oyun.d.varliklar.forEach(function (v) { if (v.npc === kim && !v.no) self.yolla({ t: 'npcSil', uuid: v.uuid }); });
+            window.Kayit.cagir(ku, kim, (self.adim.ortam || {}).koy);
+            self.is(null, 'cagir:' + kim, true); self.mp.temiz = self.mp.yazi();
+          }, true);
+        }
+        else if (ad === 'hava') d('Havaya sağ tıkla', 'hava', function () { if (!self.dunyaTikla(2, null)) self.oyun.satir('(Elindekiyle havaya tıklamak bir şey yapmaz)', 'sistem'); }, true);
         else if (ad === 'sol') d('Bloğa sol tıkla', 'blokSol', function () { self.blokTikla(0, 'sol'); });
         else if (ad === 'esya') d('Elindekine sağ tıkla', 'esyaSag', function () { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.is({ tur: 'esya', nerede: 'hava' }, 'esya:sag'); }, true);
         else if (ad === 'esyaAc') d('Eşya düzenleyici (END)', 'esyaAc', function () {
@@ -710,9 +789,9 @@
     olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t }, true); },
 
     gelen: function (m) {
-      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
+      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'npchal') this.npcHali(e); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
       else if (m.t === 'tamamlandi') { if (this.adaylar) this.adaylar(m.liste); }
-      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
+      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.konus.guncelle(m.d.ben.konusma); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
       else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); }

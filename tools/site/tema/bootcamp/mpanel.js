@@ -4,6 +4,8 @@
    Öğrencinin kurduğu her şey tek bir JSON nesnesidir ("kurulum", bkz. mappet.js); panel yalnız onu düzenler.
    Kaydet'e basınca, bölüm değişince ve panel kapanınca kaydeder; Mappet de böyle yapar.
 
+   Bölümlerin çoğu ayrı dosyadadır: mpanel-dunya.js, mpanel-npc.js, mgraf.js.
+
    Her düğme ve alan data-p taşır: canlı dersin yönetmeni yer({ panel: 'kaydet' }) ile onu bulur. */
 (function () {
   'use strict';
@@ -99,6 +101,7 @@
       this.v = kurulum; this.izin = bolumler || []; this.bolum = this.izin[0] || 'settings'; this.secili = {}; this.hatalar = {}; this.bildirim = null;
       var l = Object.keys(kurulum.scripts || {}); this.sonScript = null;
       if (l.length === 1) this.secili.scripts = l[0];
+      window.Kayit.hazirla(kurulum); this.npcSekme = 0; this.npcDurum = null; this.durumAcik = false;
       this.kaplama = null; this.acik = null; this.k.hidden = true; this.k.replaceChildren(); this.s.degisti(false);
       this.temiz = this.yazi();
     },
@@ -107,7 +110,7 @@
       var p = String(yol || this.bolum).split('/');
       var bl = p[0] === 'blocks' && this.v.blocks[p[1]], bolumu = bl && MPanel.BLOK_BOLUMU[bl.id];
       if (bolumu) { p = [bolumu, p[1]]; }          // bölge ve koşullu model kendi panel bölümünde açılır
-      if (p[0] === 'blocks' || p[0] === 'items') this.acik = p;
+      if (p[0] === 'blocks' || p[0] === 'items' || MPanel.EKRAN_CIZ[p[0]]) this.acik = p;
       else { this.acik = ['panel']; this.bolum = p[0]; if (p[1]) this.secili[p[0]] = p[1]; }
       this.kaplama = null; this.k.hidden = false; this.s.degisti(true); this.ciz();
       this.k.focus({ preventScroll: true });
@@ -174,7 +177,7 @@
         nav.appendChild(d);
       });
       var g = yap('div', 'mp-govde'), u = this.ust(b[1]), ic = yap('div', 'mp-ic');
-      this.k.classList.remove('seffaf');
+      this.k.classList.remove('seffaf', 'grafli');
       if (izinli && this.bolum !== 'settings') {
         u.u.append(dugme('mp-kaydet', 'Kaydet', 'kaydet', function () { self.kaydet(true); }));
         if (this.bolum === 'scripts') { var c = dugme('mp-calistir', 'Çalıştır', 'calistir', function () { self.calistir(); }); c.disabled = !this.secili.scripts; u.u.append(c); }
@@ -186,6 +189,7 @@
       var su = sec('[aria-current="true"]', nav); if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = su.offsetLeft - nav.clientWidth / 2 + su.offsetWidth / 2;
       if (!izinli) { ic.className = 'mp-ic mp-tanit'; ic.append(yap('p', '', b[3])); return; }
       this.k.classList.toggle('seffaf', this.bolum === 'regions');
+      this.k.classList.toggle('grafli', /^(dialogues|chains|events|functions)$/.test(this.bolum));
       if (MPanel.BOLUM_CIZ[this.bolum]) MPanel.BOLUM_CIZ[this.bolum].call(this, ic); else if (this.bolum === 'settings') this.ayarlarCiz(ic); else this.kayitlarCiz(ic);
     },
 
@@ -248,13 +252,15 @@
         this.ed.ayarla(v[ad]);
         this.sonScript = ad;
         if (this.hatalar[ad]) this.hata(ad, this.hatalar[ad]);
-      } else this.formCiz(f, FORM[b].alanlar, v[ad], ad);
+      } else if (FORM[b].ciz) FORM[b].ciz.call(this, f, v[ad], ad);
+      else this.formCiz(f, FORM[b].alanlar, v[ad], ad);
     },
 
     /** Bloğun ya da eşyanın kendi ekranı (panelin dışında açılır). */
     ekranCiz: function (tur, no) {
       var g = yap('div', 'mp-govde'), ic = yap('div', 'mp-ic mp-tek'), f = yap('div', 'mp-form'), u, v;
-      if (tur === 'blocks') {
+      if (MPanel.EKRAN_CIZ[tur]) { v = MPanel.EKRAN_CIZ[tur].call(this, f, no); u = this.ust(v); }
+      else if (tur === 'blocks') {
         v = this.v.blocks[no]; u = this.ust(MPanel.EKRAN[v.id] ? MPanel.EKRAN[v.id][0] : 'Tetikleyici bloğu');
         if (MPanel.EKRAN[v.id]) this.formCiz(f, MPanel.EKRAN[v.id][1], v); else {
         this.tetikAlani(f, 'Sol tıklamada olayı tetikle', v, 'sol', 'Sol tık');
@@ -381,7 +387,7 @@
     }
   };
 
-  MPanel.EKRAN = {}; MPanel.BLOK_BOLUMU = {}; MPanel.BOLUM_CIZ = {};
+  MPanel.EKRAN = {}; MPanel.EKRAN_CIZ = {}; MPanel.BLOK_BOLUMU = {}; MPanel.BOLUM_CIZ = {};
   MPanel.arac = { yap: yap, dugme: dugme, girdi: girdi, secmeli: secmeli, sayi: sayi, HEDEF: HEDEF, ESYALAR: ESYALAR };
   MPanel.TETIK = TETIK; MPanel.FORM = FORM; MPanel.BOLUM = BOLUM;
   window.BootMPanel = MPanel;
