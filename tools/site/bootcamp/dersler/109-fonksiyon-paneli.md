@@ -328,7 +328,7 @@ Unvan verelim: 0-9 Çırak, 10-19 Kalfa, 20-29 Usta. Listede sıra 0'dan başlar
 ```
 
 ```gorev
-`unvan` fonksiyonu seviyeye göre `Çırak`, `Kalfa` ya da `Usta` döndürsün.
+`unvan` fonksiyonu seviyeye göre `Çırak` (0-9), `Kalfa` (10-19) ya da `Usta` (20-29) döndürsün.
 ```
 
 ```adimlar

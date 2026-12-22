@@ -2064,7 +2064,7 @@ Tur numarası `oyun.tur`da, ipin hızı `oyun.adim`da dursun: 1. turda 5 tick, s
 > Tuzak: Kapaktaki harf sonradan değişmez: `text`, `key` için çalışmaz. Yeni turda tuvali yeni sırayla **yeniden aç**, eskisinin yerini alır.
 
 ```gorev
-1. `yeniTur(c, p, tur)`: oyunu kur, tuvali aç, `siradaki`yi çağır. `main` onu 1 ile çağırsın.
+1. `yeniTur(c, p, tur)`: oyunu kur, tuvali aç, `siradaki`yi çağır. `main` onu 1 ile çağırsın. İpin bir parçası 1. turda 5 tickte kopsun, sonra 4, 3, 2; 2'nin altına inmesin.
 2. Dört tuş bitince `balik`ı 1 artır ve `yeniTur`u `oyun.tur + 1` ile çağır.
 3. İp kopunca başlıkta `İp koptu`, altında tutulan balık sayısı yazsın: `3 balık`.
 ```

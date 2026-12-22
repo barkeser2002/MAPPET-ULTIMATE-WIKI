@@ -756,7 +756,11 @@ Kapıya kilit gelecek. İlk akla gelen `var kilitli = true;` yazmaktır. Yazma: 
 `anahtarVar(p)` hazır: eldeki eşya anahtarsa `true` verir.
 
 ```gorev
-`main` fonksiyonunu bu üç kurala göre yaz ve `hal(c)` ilk değeri `kilitli` versin. Anahtarı olmayan kişiye `Kapı kilitli` ile başlayan bir mesaj gönder.
+`main` fonksiyonunu şu kurallarla yaz:
+
+1. `kilitli` halinde anahtarla basan kapıyı `aciliyor` haline geçirsin. Anahtarı olmayana `Kapı kilitli` ile başlayan bir mesaj gitsin.
+2. `kapali` halinde **eğilerek** ve anahtarla basan kapıyı `kilitli` haline geçirsin.
+3. `hal(c)` ilk değeri `kilitli` versin.
 ```
 
 ```baslangic
