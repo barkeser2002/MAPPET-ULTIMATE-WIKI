@@ -28,8 +28,9 @@ on:
 permissions:
   contents: read
 
+# Aynı listeyi iki çalışma birden kaydetmesin. Adıyla istenen ders (takılan bir dersin düzeltilmişi) kuyruğa girmez.
 concurrency:
-  group: anlatim
+  group: anlatim${{ inputs.dersler && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 defaults:
