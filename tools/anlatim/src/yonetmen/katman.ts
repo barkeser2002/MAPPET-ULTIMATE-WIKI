@@ -39,7 +39,7 @@ export class Katman {
       else {
         const m = /^(\d+):([\s\S]*)$/.exec(h);
         if (m) { const metin = m[2]; r = metin ? this.s.ed.yer(+m[1], metin) : this.s.ed.yer(+m[1]); r ??= this.s.ed.yer(+m[1]); if (!r) { const o = this.s.ed.yer(+m[1] - 1); r = o && new DOMRect(o.x, o.y + o.height, 40, o.height); } const k = this.s.yer('editor'); if (r && k && r.right > k.right - 8) r = new DOMRect(r.x, r.y, Math.max(20, k.right - 8 - r.x), r.height); }
-        else if (h.startsWith('panel:')) r = /#\d+$/.test(h) ? kacinci(this.s.kok, h.slice(6))?.getBoundingClientRect() ?? null : this.s.yer({panel: h.slice(6)} as any);
+        else if (h.startsWith('panel:')) r = /#\d+$/.test(h) ? kacinci(this.s.kok, h.slice(6))?.getBoundingClientRect() ?? null : this.s.yer({panel: h.slice(6)} as any) ?? kacinci(this.s.kok, `${h.slice(6)}#1`)?.getBoundingClientRect() ?? null;      // boyu 0 olan parça da gösterilir
         else if (h === 'editor') { const p = panelEditoru(this.s); r = p ? (p.kutu as HTMLElement).getBoundingClientRect() : this.s.yer(h); }
         else { const q = SEC(h); r = q ? this.s.kok.querySelector(q)?.getBoundingClientRect() ?? null : this.el(h)?.getBoundingClientRect() ?? this.s.yer(AD[h] ?? h); }
       }
