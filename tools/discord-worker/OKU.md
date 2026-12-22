@@ -6,7 +6,7 @@ Ne yapar:
 
 - Giriş yapanı Discord sunucusuna katar, **Öğrenci** rolünü verir ve hoş-geldin kanalında karşılar. Davet bağlantısıyla gelenleri de iki dakikada bir bakıp karşılar.
 - Bitirilen ders adımlarını kişinin Discord numarasıyla D1 veritabanında saklar; tarayıcıdakiyle birleştirir, hiç eksiltmez.
-- Seviyesini bitirene **Çırak**, **Kalfa** ya da **Usta** rolünü verir ve genel kanalında kutlar.
+- Seviyesini bitirene **Çırak**, **Kalfa** ya da **Usta** rolünü verir ve `kutlama` kanalında (şu an hoş-geldin) kutlar.
 
 Site tarafı `tools/site/tema/discord.js`. Adresler ve davet bağlantısı `tools/site/discord.json` içinde: `giris` boşsa giriş düğmesi ve hatırlatma penceresi siteye hiç konmaz.
 
