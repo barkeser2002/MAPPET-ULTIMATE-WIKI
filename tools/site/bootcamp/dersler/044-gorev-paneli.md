@@ -53,6 +53,7 @@ Oyuncu görevi alınca sağ üstte **görev takipçisi** çıkar. **J** tuşu is
 ```cozum
 k.quests = { koruyucu: {"baslik":"§6Köyün Koruyucusu","oyku":"Gece köye zombiler iniyor. Üçünü durdur.","hedefler":[{"tur":"oldur","varlik":"minecraft:zombie","n":3}]} };
 yap("komut:/mp quest accept @p koruyucu");
+yap("gorev:sayildi:koruyucu");
 ```
 
 ```ipucu
@@ -63,6 +64,7 @@ Yeni hedefin sayısı **0** gelir. 0 bırakırsan görev alındığı an tamam s
 dene("koruyucu görevi zombi istiyor", function (d) { var q = (d.k.quests || {}).koruyucu; d.olsun(q, "koruyucu adında bir görev yok. Adı küçük harfle ve tam böyle yaz."); d.olsun(q.baslik.trim(), "Görevin başlığı boş. Takipçide ve günlükte bu yazı görünür."); var h = q.hedefler.filter(function (x) { return x.tur === "oldur"; })[0]; d.olsun(h, "Öldürme hedefi eklenmemiş."); d.olsun(h.varlik === "minecraft:zombie", h.varlik ? "Hedefteki varlık zombi değil." : "Öldürme hedefinde varlık seçilmemiş."); });
 dene("Üç zombide tamamlanıyor", function (d) { d.olsun((d.k.quests || {}).koruyucu, "Önce görevi oluştur."); d.gorevAl("koruyucu"); d.olsun(!d.gorev("koruyucu").tamam, "Görev alındığı an tamam sayılıyor. Hedefin sayısı 0 kalmış."); d.oldurt("zombie", 2); d.olsun(!d.gorev("koruyucu").tamam, "İki zombide bitti. Sayı 3 olmalı."); d.oldurt("zombie", 1); d.olsun(d.gorev("koruyucu").tamam, "Üç zombi öldü, görev hâlâ tamam değil: " + d.gorev("koruyucu").hedefler.map(function (h) { return h.n + "/" + h.cok; }).join(", ")); }, { varliklar: [] });
 dene("Görevi kendine verdin", function (d) { d.olsun(d.yapti(/^(komut:\/?mp quest accept \S+ koruyucu|gorev:alindi:koruyucu)/), "Görevi ver: paneldeki ▶ Görevi kabul et düğmesi ya da sohbette /mp quest accept @p koruyucu"); });
+dene("Bir zombi sayıldı", function (d) { d.olsun(d.yapti(/^gorev:(sayildi|bitti):koruyucu/), "Görev sende. Şimdi oyunda zombilere vur: ilk zombi düşünce takipçideki sayı artacak."); });
 ```
 
 ```yanlis
@@ -79,7 +81,7 @@ yap("komut:/mp quest accept @p koruyucu");
 bravo: Beşinci kemik cebe girdiği an kılıç geldi. Kemikleri de görev aldı.
 bolumler: quests
 ac: quests/koruyucu
-ortam: {"dunya":"meydan","kip":0,"kontrol":["vur","canavar","gunluk","sohbet"],"varliklar":[["zombie",-3.5,13.5],["zombie",0.5,14.5],["zombie",4.5,13.5],["skeleton",-6.5,9.5],["skeleton",7.5,9.5],["skeleton",3.5,17.5]],"konum":[0.5,0.5],"canavar":"hafif"}
+ortam: {"dunya":"meydan","kip":0,"kontrol":["vur","canavar","gunluk","sohbet"],"varliklar":[["zombie",-3.5,13.5],["zombie",0.5,14.5],["zombie",4.5,13.5],["skeleton",-6.5,9.5],["skeleton",7.5,9.5],["skeleton",3.5,15]],"konum":[0.5,0.5],"canavar":"hafif"}
 
 Üç zombiyi öldürdün ama ödül gelmedi. İki sebep vardı: görevin ödülü yoktu ve kimse görevi **teslim almadı**.
 
@@ -106,6 +108,7 @@ Göreve ikinci bir hedef ekle: **5 kemik** toplanacak. Ödül **1 demir kılıç
 ```cozum
 k.quests.koruyucu = {"baslik":"§6Köyün Koruyucusu","oyku":"Gece köye zombiler iniyor. Üçünü durdur.","hedefler":[{"tur":"oldur","varlik":"minecraft:zombie","n":3},{"tur":"topla","esya":{"id":"bone","n":5}}],"oduller":[{"id":"iron_sword","n":1}],"aninda":true};
 yap("komut:/mp quest accept @p koruyucu");
+yap("gorev:bitti:koruyucu");
 ```
 
 ```ipucu
@@ -116,6 +119,7 @@ Bu sayfada bir iskelet iki kemik düşürür: beş kemik için üç iskelet gere
 dene("İki hedef de duruyor", function (d) { var h = d.k.quests.koruyucu.hedefler, t = h.filter(function (x) { return x.tur === "topla"; })[0]; d.olsun(h.some(function (x) { return x.tur === "oldur"; }), "Zombi hedefi gitmiş. İkisi birlikte durmalı."); d.olsun(t, "Toplama hedefi yok."); d.olsun(t.esya.id === "bone", "Toplama hedefindeki eşya kemik olmalı."); d.olsun(t.esya.n === 5, "Toplanacak kemik sayısı 5 olmalı, şimdi " + t.esya.n + "."); });
 dene("Bitince kılıç geliyor, kemikler gidiyor", function (d) { d.gorevAl("koruyucu"); d.oldurt("zombie", 3); d.olsun(!d.oyuncudaki("iron_sword"), "Kemik toplamadan kılıç geldi."); d.topla("bone", 5); d.olsun(!d.gorev("koruyucu"), d.k.quests.koruyucu.aninda ? "Bütün hedefler tuttu, görev hâlâ sürüyor." : "Bütün hedefler tuttu ama görev bitmedi: Anında kapalı, görev teslim edilmeyi bekliyor."); d.olsun(d.oyuncudaki("iron_sword") === 1, "Görev bitti, demir kılıç gelmedi. Ödüller bölümüne ekle."); d.olsun(!d.oyuncudaki("bone"), "Kemikler oyuncuda kaldı."); }, { varliklar: [] });
 dene("Görevi bitirdin", function (d) { d.olsun(d.yapti(/^gorev:bitti:koruyucu/) || d.yapti(/^komut:\/?mp quest accept/), "Görevi al ve oyunda bitir."); });
+dene("Oyunda sonuna kadar oynadın", function (d) { d.olsun(d.yapti(/^gorev:bitti:koruyucu/), "Görev sende ama daha bitmedi. Oyunda üç zombi devir, iskeletlerden beş kemik topla; kılıç kendiliğinden gelecek. Yakında canavar kalmazsa Canavar çağır düğmesine bas."); });
 ```
 
 ```yanlis
@@ -137,7 +141,7 @@ yap("komut:/mp quest accept @p koruyucu");
 bravo: Başlık, ses ve itibar puanı. Görev paneli eşya verir, gerisini tetikleyici yapar.
 bolumler: quests
 ac: quests/koruyucu
-ortam: {"dunya":"meydan","kip":0,"kontrol":["vur","canavar","gunluk","sohbet"],"varliklar":[["zombie",-3.5,13.5],["zombie",0.5,14.5],["zombie",4.5,13.5],["skeleton",-6.5,9.5],["skeleton",7.5,9.5],["skeleton",3.5,17.5]],"defterGoster":true,"konum":[0.5,0.5],"canavar":"hafif"}
+ortam: {"dunya":"meydan","kip":0,"kontrol":["vur","canavar","gunluk","sohbet"],"varliklar":[["zombie",-3.5,13.5],["zombie",0.5,14.5],["zombie",4.5,13.5],["skeleton",-6.5,9.5],["skeleton",7.5,9.5],["skeleton",3.5,15]],"defterGoster":true,"konum":[0.5,0.5],"canavar":"hafif"}
 
 **Ödüller** listesine yalnız eşya konur. Para, itibar, unvan, başlık ya da ses vermek için **Tamamlandığında** tetikleyicisini kullanırsın. Orada özne görevi bitiren oyuncudur.
 
@@ -168,6 +172,7 @@ Görev bitince oyuncunun `itibar` durumu **10** artsın ve bir **ses** çalsın.
 ```cozum
 k.quests.koruyucu = {"baslik":"§6Köyün Koruyucusu","oyku":"Gece köye zombiler iniyor. Üçünü durdur.","hedefler":[{"tur":"oldur","varlik":"minecraft:zombie","n":3,"mesaj":"§7Zombi: §f${count}§7/${total}"},{"tur":"topla","esya":{"id":"bone","n":5},"mesaj":"§7Kemik: §f${count}§7/${total}"}],"oduller":[{"id":"iron_sword","n":1}],"aninda":true,"bitti":[{"tur":"command","siklik":1,"komut":"title @p title {\"text\":\"Köy güvende\",\"color\":\"gold\"}"},{"tur":"sound","siklik":1,"ses":"ui.toast.challenge_complete","hedef":"subject"},{"tur":"state","siklik":1,"mod":"ekle","anahtar":"itibar","deger":"10","hedef":"subject"}]};
 yap("komut:/mp quest accept @p koruyucu");
+yap("gorev:bitti:koruyucu");
 ```
 
 ```ipucu
@@ -179,6 +184,8 @@ dene("Bitince itibar 10 artıyor", function (d) { d.gorevAl("koruyucu"); d.oldur
 dene("Ses çalıyor", function (d) { var t = d.k.quests.koruyucu.bitti || []; d.olsun(t.some(function (x) { return x.tur === "sound" && x.ses; }), "Tamamlandığında tetikleyicisinde sesi seçilmiş bir Ses olayı yok."); });
 dene("Zombi satırı senin metnin", function (d) { var h = d.k.quests.koruyucu.hedefler.filter(function (x) { return x.tur === "oldur"; })[0]; d.olsun(h && h.mesaj, "Zombi hedefinin Özel hedef mesajı boş."); d.olsun(/\$\{count\}/.test(h.mesaj) && /\$\{total\}/.test(h.mesaj), "Mesajda ${count} ya da ${total} yok; oyuncu kaç kaldığını göremez. Süslü parantezler de yazılmalı."); });
 dene("Yeni haliyle aldın", function (d) { d.olsun(d.yapti(/^(komut:\/?mp quest accept|gorev:alindi)/), "Görevi ver ve takipçiye bak."); });
+dene("Eski puan silinmiyor", function (d) { d.oyuncu.getStates().setNumber("itibar", 5); d.gorevAl("koruyucu"); d.oldurt("zombie", 3); d.topla("bone", 5); d.olsun(d.puan("itibar") === 15, "Oyuncunun itibarı 5 iken görev bitti, " + d.puan("itibar") + " oldu; 15 olmalıydı. Durum bloğunun işlemini Ekle yap."); }, { varliklar: [] });
+dene("Kutlamayı oyunda gördün", function (d) { d.olsun(d.yapti(/^gorev:bitti:koruyucu/), "Görev sende ama daha bitmedi. Oyunda üç zombi devir, beş kemik topla; yazıyı gör, sesi duy."); });
 ```
 
 ```yanlis
@@ -210,7 +217,7 @@ ortam: {"dunya":"meydan","kip":0,"kontrol":["npcVur","gunluk","sohbet"],"konum":
 ```
 
 ```gorev
-`haydut_avi` görevi yalnız `haydut` kimlikli NPC'yi saysın. Köylü sayılmasın.
+`haydut_avi` görevi yalnız `haydut` kimlikli NPC'yi saysın. Köylü sayılmasın. Sonra görevi al ve haydudu yakala.
 ```
 
 ```adimlar
@@ -222,6 +229,7 @@ ortam: {"dunya":"meydan","kip":0,"kontrol":["npcVur","gunluk","sohbet"],"konum":
 ```cozum
 k.quests.haydut_avi = {"baslik":"§cHaydudu Yakala","aninda":true,"oduller":[{"id":"emerald","n":3}],"hedefler":[{"tur":"oldur","varlik":"mappet:npc","n":1,"nbt":"{State:{Id:\"haydut\"}}","mesaj":"Haydudu yakala"}]};
 yap("komut:/mp quest accept @p haydut_avi");
+yap("gorev:bitti:haydut_avi");
 ```
 
 ```ipucu
@@ -232,6 +240,7 @@ Büyük küçük harf önemlidir: `State` ve `Id` büyük harfle başlar, kimlik
 dene("Haydut sayılıyor", function (d) { d.gorevAl("haydut_avi"); d.oldurt("mappet:npc", 1, "haydut"); d.olsun(!d.gorev("haydut_avi"), "Haydut öldü ama görev saymadı. NBT'yi harfi harfine yaz: {State:{Id:\"haydut\"}}"); });
 dene("Köylü sayılmıyor", function (d) { d.gorevAl("haydut_avi"); d.oldurt("mappet:npc", 1, "koylu"); d.olsun(d.gorev("haydut_avi"), "Köylü ölünce görev bitti. Eşleşen NBT kutusu boş ya da çok genel."); });
 dene("Görevi aldın", function (d) { d.olsun(d.yapti(/^(komut:\/?mp quest accept|gorev:alindi)/), "Görevi ver ve hayduda vur."); });
+dene("Haydudu yakaladın", function (d) { d.olsun(d.yapti(/^gorev:bitti:haydut_avi/), "Görev sende. Şimdi oyunda hayduda, düşene kadar vur."); });
 ```
 
 ```yanlis
@@ -320,6 +329,8 @@ Durum bloğunun hedefi **Genel** gelir, yani sunucunun defterine bakar. Bölgele
 dene("Üç yere uğrayınca pusula geliyor", function (d) { d.olsun((d.k.quests || {}).koyu_tani, "koyu_tani adında bir görev yok."); d.gorevAl("koyu_tani"); d.isinla(0.5, 9.8); d.bekle(5); d.isinla(-10.5, 12.5); d.bekle(5); d.olsun(!d.oyuncudaki("compass"), "İki yerden sonra pusula geldi."); d.isinla(11.5, 12.5); d.bekle(5); d.olsun(!d.gorev("koyu_tani"), "Üç yere de uğrandı, görev bitmedi. " + (d.k.quests.koyu_tani.aninda ? "Koşullardaki anahtarlara ve hedefin Özne olduğuna bak." : "Anında kutusu kapalı.")); d.olsun(d.oyuncudaki("compass") === 1, "Görev bitti, pusula gelmedi."); });
 dene("Alınca hemen bitmiyor", function (d) { d.olsun((d.k.quests || {}).koyu_tani, "Önce görevi kur."); d.gorevAl("koyu_tani"); d.isinla(-10.5, 12.5); d.bekle(5); d.olsun(d.gorev("koyu_tani"), "Tek yere uğrayınca bitti. Üç yer de gerekli."); });
 dene("Takipçide satır boş değil", function (d) { d.olsun((d.k.quests || {}).koyu_tani, "Önce görevi kur."); d.olsun(d.k.quests.koyu_tani.hedefler.length && d.k.quests.koyu_tani.hedefler.every(function (h) { return h.mesaj.trim(); }), "Durum hedefinin mesajı boş: oyuncu ne yapacağını göremez."); });
+dene("Kuyu da gerekli", function (d) { d.olsun((d.k.quests || {}).koyu_tani, "Önce görevi kur."); d.gorevAl("koyu_tani"); d.isinla(-10.5, 12.5); d.bekle(5); d.isinla(11.5, 12.5); d.bekle(5); d.olsun(d.gorev("koyu_tani"), "Kuyuya uğramadan bitti. kose_kuyu koşulu da eklenmeli."); });
+dene("Görevin başlığı var", function (d) { var q = (d.k.quests || {}).koyu_tani; d.olsun(q, "Önce görevi kur."); d.olsun(q.baslik.trim(), "Görevin başlığı boş. Takipçinin ilk satırında bu yazı durur."); });
 ```
 
 ```yanlis

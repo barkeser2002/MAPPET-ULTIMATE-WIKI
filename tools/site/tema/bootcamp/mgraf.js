@@ -31,7 +31,12 @@
     function bul(no) { return v.dugum.filter(function (d) { return d.no === no; })[0]; }
     function degisti() { self.degisti(); }
     function yenile(odak) { degisti(); self.grafCizYeni(); if (odak) self.odak(odak); }
-    this.grafCizYeni = function () { f.replaceChildren(); self.grafCiz(f, v, turler, ayar); };
+    this.grafCizYeni = function () {
+      var e = f.querySelector('.mp-graf-form'), y = e && g.cizilen === String(g.sec) ? e.scrollTop : 0;
+      f.replaceChildren(); self.grafCiz(f, v, turler, ayar);
+      if (y) f.querySelector('.mp-graf-form').scrollTop = y;
+    };
+    g.cizilen = String(g.sec);
 
     // ---- Araç çubuğu ----
     function islem(yazi, p, tus, f2, kapali) { var d = dugme('', yazi, p, f2); d.disabled = !!kapali; if (tus) { d.append(yap('kbd', '', tus)); } alt.append(d); return d; }

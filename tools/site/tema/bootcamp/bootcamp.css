@@ -316,6 +316,7 @@
 .tezgah .tz-kontrol .tz-tetik { background: #3a4b17; color: #dff7a8; font-weight: 500; padding: 0 14px; }
 .tezgah .tz-kontrol .tz-tetik:hover { background: #4b611e; }
 .tz-sohbet { display: flex; flex: 1 1 240px; gap: 4px; }
+.panelli .tz-sohbet { flex-basis: 470px; }      /* uzun /mp komutları kesilmeden görünsün */
 .tz-sohbet input { flex: 1; min-width: 0; }
 .tz-kontrol input:is([type="text"], [type="number"]) { height: 34px; padding: 0 10px; font: inherit; color: inherit; background: #11120e; border: 1px solid var(--editor-cizgi); border-radius: 5px; }
 .tz-kontrol input::placeholder { color: var(--editor-soluk); }
@@ -689,8 +690,8 @@
   .panelli .oyun, .panelli .oyun.uc-b { min-height: 0; } .panelli.mp-acik .oyun { height: min(150vw, 600px); }
   .mp { flex-direction: column; } .mp-nav { width: auto; display: flex; overflow: auto hidden; padding: 4px; } .mp .mp-nav button { flex: none; width: auto; min-height: 40px; } .mp-nav button:not([aria-current="true"]) span { display: none; }
   .mp.seffaf .mp-nav { width: auto; } .mp.seffaf .mp-nav button[aria-current="true"] span { display: inline; } .mp.seffaf .mp-govde > .mp-ic { grid-template: ". " minmax(0, 1fr) "liste" auto "form" 52% / minmax(0, 1fr); } .panelli.mp-acik:has(.mp.seffaf) .oyun { height: min(165vw, 76vh); }
-  .mp.grafli .mp-nav { width: auto; } .mp.grafli .mp-nav button[aria-current="true"] span { display: inline; } .panelli.mp-acik:has(.mp.grafli) .oyun { height: min(185vw, 82vh); }
-  .mp-form:has(> .mp-graf) { grid-template: "alt" auto "graf" minmax(0, 1fr) "yan" minmax(0, 40%) / minmax(0, 1fr); } .mp-graf-form { border-left: 0; border-top: 1px solid #39404f; } .mp-graf-alt kbd { display: none; }
+  .mp.grafli .mp-nav { width: auto; } .mp.grafli .mp-nav button[aria-current="true"] span { display: inline; } .mp.grafli .mp-govde > .mp-ic:has(> .mp-liste > button[aria-pressed="false"]) { grid-template: "liste" auto "ekle" auto "form" minmax(0, 1fr) / minmax(0, 1fr); } .panelli.mp-acik:has(.mp.grafli) .oyun { height: min(185vw, 82vh); }
+  .mp-form:has(> .mp-graf) { grid-template: "alt" auto "graf" minmax(170px, 1fr) "yan" minmax(110px, 40%) / minmax(0, 1fr); overflow-y: auto; } .mp-graf-alt { gap: 4px; padding: 5px 6px; } .mp-graf-alt button { min-height: 32px; padding-block: 3px; } .mp-graf-form { border-left: 0; border-top: 1px solid #39404f; } .mp-graf-alt kbd { display: none; }
   .mp-kaplama { inset: 6px; } .mp-ic { grid-template: "liste" auto "ekle" auto "form" minmax(0, 1fr) / minmax(0, 1fr); } .mp-liste { max-height: 118px; padding: 6px; } .mp-ekle { padding: 5px 6px 7px; } .mp-ust { flex-wrap: wrap; }
   .boot-ders.iki .adim { padding-bottom: 20px; }
   .boot-ders.canli { --oy: 4fr; --metin: 3fr; --ed: 4fr; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, var(--oy)) minmax(0, var(--metin)) minmax(0, var(--ed)) auto auto auto; grid-template-areas: "serit" "oyun" "metin" "ed" "calis" "durum" "cubuk"; }
