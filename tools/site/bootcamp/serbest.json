@@ -1,0 +1,199 @@
+[
+ {
+  "ad": "Boş script",
+  "not": "Her script böyle başlar.",
+  "kod": [
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "",
+   "    p.send(\"Merhaba, \" + p.getName());",
+   "}"
+  ],
+  "ortam": {
+   "kontrol": [
+    "can",
+    "aclik",
+    "seviye",
+    "egil",
+    "kos",
+    "yagmur",
+    "gece",
+    "ilerlet"
+   ],
+   "defterGoster": true
+  }
+ },
+ {
+  "ad": "Taş kule",
+  "not": "Döngüyle blok dizer. Yüksekliği değiştir.",
+  "kod": [
+   "var YUKSEKLIK = 5;",
+   "",
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "",
+   "    var tas = mappet.createBlockState(\"minecraft:stonebrick\", 0);",
+   "    var pos = p.getPosition();",
+   "    var x = Math.floor(pos.x) + 3;",
+   "    var y = Math.floor(pos.y);",
+   "    var z = Math.floor(pos.z);",
+   "",
+   "    for (var i = 0; i < YUKSEKLIK; i++)",
+   "    {",
+   "        c.getWorld().setBlock(tas, x, y + i, z);",
+   "    }",
+   "",
+   "    p.send(\"§7\" + YUKSEKLIK + \" blokluk kule hazır.\");",
+   "}"
+  ],
+  "ortam": {
+   "kontrol": [
+    "ilerlet"
+   ]
+  }
+ },
+ {
+  "ad": "Alev halkası",
+  "not": "Oyuncunun çevresine parçacık çizer. Çubuğa bağlı.",
+  "kod": [
+   "var YARICAP = 2;",
+   "var NOKTA = 24;",
+   "",
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "",
+   "    var alev = mappet.getParticleType(\"flame\");",
+   "    var pos = p.getPosition();",
+   "",
+   "    for (var i = 0; i < NOKTA; i++)",
+   "    {",
+   "        var aci = Math.PI * 2 * i / NOKTA;",
+   "        var x = pos.x + Math.cos(aci) * YARICAP;",
+   "        var z = pos.z + Math.sin(aci) * YARICAP;",
+   "",
+   "        c.getWorld().spawnParticles(alev, true, x, pos.y + 0.2, z, 2, 0, 0, 0, 0.01);",
+   "    }",
+   "",
+   "    p.playStaticSound(\"minecraft:item.firecharge.use\", 1.0, 1.0);",
+   "}"
+  ],
+  "ortam": {
+   "tetik": "sagtik",
+   "elde": "blaze_rod",
+   "kontrol": [
+    "gece"
+   ]
+  }
+ },
+ {
+  "ad": "Sohbet komutları",
+  "not": "Sohbete !can, !yer ya da !yardim yaz.",
+  "kod": [
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "",
+   "    var mesaj = String(c.getValue(\"message\") || \"\").toLowerCase();",
+   "",
+   "    if (mesaj === \"!can\")",
+   "    {",
+   "        c.cancel();",
+   "        p.send(\"§cCanın: §f\" + Math.floor(p.getHp()));",
+   "    }",
+   "    else if (mesaj === \"!yer\")",
+   "    {",
+   "        var pos = p.getPosition();",
+   "",
+   "        c.cancel();",
+   "        p.send(\"§bYerin: §f\" + Math.floor(pos.x) + \", \" + Math.floor(pos.y) + \", \" + Math.floor(pos.z));",
+   "    }",
+   "    else if (mesaj === \"!yardim\")",
+   "    {",
+   "        c.cancel();",
+   "        p.send(\"§eKomutlar: §f!can, !yer, !yardim\");",
+   "    }",
+   "}"
+  ],
+  "ortam": {
+   "tetik": "sohbet",
+   "mesaj": "!yardim",
+   "kontrol": [
+    "can"
+   ]
+  }
+ },
+ {
+  "ad": "Zamanla iyileşme",
+  "not": "Her saniye bir can verir, can dolunca durur.",
+  "kod": [
+   "function iyilestir(c, ad)",
+   "{",
+   "    var p = c.getServer().getPlayer(ad);",
+   "",
+   "    if (!p) return;",
+   "",
+   "    if (p.getHp() >= p.getMaxHp())",
+   "    {",
+   "        p.sendActionBar(\"§aCanın doldu.\");",
+   "        return;",
+   "    }",
+   "",
+   "    p.setHp(p.getHp() + 1);",
+   "    p.sendActionBar(\"§c\" + Math.floor(p.getHp()) + \" / \" + p.getMaxHp());",
+   "",
+   "    // İçeriden kurulan iş bir tick geç çalışır: 19 + 1 = 20 tick",
+   "    c.scheduleScript(19, function (c2) { iyilestir(c2, ad); });",
+   "}",
+   "",
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "",
+   "    iyilestir(c, String(p.getName()));",
+   "}"
+  ],
+  "ortam": {
+   "can": 8,
+   "kontrol": [
+    "can",
+    "ilerlet"
+   ]
+  }
+ },
+ {
+  "ad": "Zombi öcü",
+  "not": "Vuranı ateşe verir. Zombi sana vursun.",
+  "kod": [
+   "function main(c)",
+   "{",
+   "    var p = c.getSubject();",
+   "    var vuran = c.getObject();",
+   "",
+   "    if (!p || !p.isPlayer()) return;",
+   "    if (!vuran) return;",
+   "",
+   "    vuran.setBurning(3);",
+   "    p.send(\"§6\" + vuran.getName() + \" §7yanmaya başladı.\");",
+   "}"
+  ],
+  "ortam": {
+   "tetik": "vurus",
+   "kontrol": [
+    "can"
+   ]
+  }
+ }
+]

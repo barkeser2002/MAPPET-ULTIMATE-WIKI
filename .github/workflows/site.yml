@@ -50,6 +50,14 @@ jobs:
       - name: Paketleri kur
         run: pip install --quiet -r tools/site/requirements.txt
 
+      # Bootcamp görevlerinin çözümleri denetimden geçiyor mu; geçmeyen yayını durdurmaz.
+      - name: Bootcamp derslerini sına
+        run: |
+          if ! node tools/site/bootcamp/sina.js > sina.txt 2>&1; then
+            echo "::warning title=Bootcamp::tools/site/bootcamp/sina.js hata buldu, ayrıntı çalışma özetinde."
+          fi
+          { echo '## Bootcamp dersleri'; echo '```'; tail -n 200 sina.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Siteyi üret
         run: python tools/site/uret.py
 
