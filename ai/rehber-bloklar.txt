@@ -66,7 +66,7 @@ var bx = Math.floor(pos.x), by = Math.floor(pos.y), bz = Math.floor(pos.z);
 var altindaki = world.getBlock(bx, by - 1, bz);
 ```
 
-`Math.floor` kullan, `Math.round` değil: eksi koordinatlarda yuvarlama komşu bloğu verir.
+`Math.floor` kullan. `Math.round` bloğun ikinci yarısında komşu bloğu verir (10.7 için 11), `parseInt` de eksi koordinatlarda şaşar (-0.3 için 0; doğrusu -1).
 
 Kırılmaması gereken bloklar için liste tut (`havalinis.js`):
 
@@ -345,7 +345,7 @@ Dikkat edilecekler:
 
 - İçi olan blokları (sandık, tabela, kafa) taşıma dışı bırak: `world.hasTileEntity(x, y, z)`.
 - Durum state'te durduğu için oyuncu bloğu alıp çıkarsa blok kaybolmaz; yeniden girdiğinde hâlâ "elinde"dir. İstemiyorsan çıkışta bloğu alındığı yere geri koy; bunun için alındığı konumu da sakla.
-- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: alma ile bırakma arasında bir hata olursa blok hem dünyada hem state'te kalabilir. Önce sil, sonra kaydet değil; önce kaydet, sonra sil.
+- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: iki adımın arasında hata çıkarsa sonuç sıraya bağlıdır. Önce kaydedip sonra silersen (yukarıdaki gibi) blok kaybolmaz ama çoğalabilir; önce silip sonra kaydedersen çoğalmaz ama kaybolabilir. Değerli blokta ikincisini seç.
 
 Kaynak scriptler: `sentry_madde.js`
 

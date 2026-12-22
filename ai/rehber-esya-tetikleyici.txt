@@ -334,7 +334,9 @@ function main(c)
 }
 ```
 
-Tetikleyici hasar uygulanmadan önce çalışır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+Tetikleyici hasar uygulanmadan önce çalışır; `damage` zırh düşülmemiş hasardır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+
+Sınır: Mappet 1.3.11 ve üstünde bu tetikleyici oyuncu başına bir tick'te en çok 4, bir saniyede en çok 20 kez çalışır. Alan hasarı veren scriptte fazlası atlanır ve sunucu günlüğüne uyarı düşer.
 
 #### Vuruş sayarak açılan yetenek
 
@@ -397,6 +399,8 @@ Mappet kaynağında iki tetikleyicinin koşulu dardır:
 - `StoppedHolding` yalnızca eşyalı yuvadan **boş** yuvaya geçilince çalışır.
 
 Oyuncu güç kılıcından doğrudan başka bir eşyaya geçerse (yan yana iki dolu yuva) `StoppedHolding` çalışmaz ve etki üzerinde kalır. Aynı şekilde dolu bir yuvadan kılıca geçince `StartedHolding` çalışmaz.
+
+İkisi zırh yuvalarını da dinler: scriptli bir göğüslüğü boş yuvaya giymek `StartedHolding`, çıkarmak `StoppedHolding` çalıştırır.
 
 Buna güvenen eşyalar için iki çıkış yolu var:
 

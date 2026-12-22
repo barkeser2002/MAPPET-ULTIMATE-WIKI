@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Java sınıfları ve oyun içi nesneler" konusunun bütün tarifleri tek dosyada (4 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Neyin engelli olduğu [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md). Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: [Java Timer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Hangi sınıfların açık olduğu [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md). Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: [Java Timer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 
 ## Bu paketteki tarifler
 
@@ -31,12 +31,12 @@ var kimlik = String(UUID.randomUUID());
 
 Statik yöntemler sınıf üzerinden, diğerleri `new` ile üretilen nesne üzerinden çağrılır.
 
-Bu wiki'deki Mappet sürümünde sınıf süzgeci vardır. Kabaca:
+Bu sunucunun Mappet'inde sınıf süzgeci vardır ve izin listesiyle çalışır: listede olmayan her sınıf kapalıdır.
 
-- İzinli: `java.util.*` (HashMap, ArrayList, UUID, Timer, Random), temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), Mappet'in kendi sınıfları ve engel listesinde olmayan oyun sınıfları (`net.minecraft.nbt.*`, `net.minecraft.util.*`).
-- Engelli: dosya ve ağ (`java.nio.file.*`, `java.net.*`, dosya yazan akışlar), süreç ve iş parçacığı (`Runtime`, `ProcessBuilder`, `System`, `Thread`), yansıma (`java.lang.Class`, `java.lang.reflect.*`), script motoru sınıfları, `net.minecraft.server.*` ve sunucu yazılımının iç sınıfları.
+- Açık: `java.util.*` koleksiyonları ve araçları (HashMap, ArrayList, UUID, Timer, Random), `java.math.*`, temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), birkaç tekil oyun sınıfı (`net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`).
+- Kapalı: geri kalan her şey. `net.minecraft.util.*`, `java.lang.System`, `java.nio.file.*` ve Mappet'in kendi sınıflarının çoğu da buna girer.
 
-Engelli sınıfta `Java.type` hata fırlatır. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için [state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) ve [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), yapılar için [şematik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+Tam liste: [sınıf filtresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için [state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) ve [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), yapılar için [şematik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
 İsteğe bağlı sınıfı güvenle alma:
 
@@ -69,7 +69,7 @@ Dikkat edilecekler:
 
 - `Java.type` çağrısını döngünün dışına al; sınıfı bir kez al, değişkende tut.
 - API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
-- Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+- Yazım kuralları (`var` ve `function`, ok işlevi yok) için bkz. [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
 Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md), [`portalgunwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/portalgunwhiteezoic/index.md), `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
 
@@ -217,11 +217,11 @@ Ters örnek (`sez2.js`): oyuncuyu sunucudan atmak için `mp.connection.disconnec
 Oyun sınıflarından nesne üretme:
 
 ```javascript
-var Metin = Java.type("net.minecraft.util.text.TextComponentString");
-var BlockPos = Java.type("net.minecraft.util.math.BlockPos");
-
-var konum = new BlockPos(10, 64, -5);
+var NBTTagCompound = Java.type("net.minecraft.nbt.NBTTagCompound");
+var etiket = new NBTTagCompound();
 ```
+
+Yalnızca [izin listesindeki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) birkaç oyun sınıfı açılır. `BlockPos` ya da `TextComponentString` gibi sınıflar kapalıdır ve `Java.type` hata verir. API'nin döndürdüğü nesneleri kullanmak ise serbesttir.
 
 Ne zaman gerekir, ne zaman gerekmez:
 
@@ -282,14 +282,12 @@ Nereden NBT gelir:
 - Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. [düşen sandık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
 - Arayüz: `ctx.getData()` bileşen değerleri, bkz. [bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
 
-Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): script kayıttaki `id` alanını okur. Aynı bilgiyi veren daha kısa bir yöntem var: `e.getEntityId()`.
 
 ```javascript
 function varlikTuru(e)
 {
-    var nbt = e.getFullData();
-
-    return nbt ? String(nbt.getString("id")) : "";       // "minecraft:zombie"
+    return String(e.getEntityId());       // "minecraft:zombie"
 }
 
 var DUSMANLAR = ["zombie", "skeleton", "creeper", "spider"];

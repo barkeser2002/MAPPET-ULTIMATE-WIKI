@@ -6,7 +6,7 @@ Birkaç tick sonra çalıştırma ve kendini yeniden zamanlayan döngüler. Sahn
 
 ## Bu paketteki tarifler
 
-- Gecikmeli çalıştırma: scheduleScript: Üç çağrı biçimi, tick hesabı, değerlerin taşınması
+- Gecikmeli çalıştırma: scheduleScript: Dört çağrı biçimi, tick hesabı, değerlerin taşınması, iptal
 - Döngü kurma: kendini yeniden zamanlama: Sayaçlı döngü, bitiş koşulu, iki yazım biçimi
 - Aç/kapa döngüsü ve jeton: Aynı tuşla başlatıp durdurma, çifte döngüyü engelleme
 - Bekleme süresi (cooldown): Son kullanım zamanını state'te tutma, kalan süreyi gösterme
@@ -66,7 +66,13 @@ c.scheduleScript(600, function (ctx)
 });
 ```
 
-Zamanlanmış çağrı iptal edilemez. İptal gerekiyorsa fonksiyonun başında bir bayrağa bak, bkz. aç/kapa döngüsü (bu dosyada).
+İptal: genel Mappet'te zamanlanmış çağrı geri alınamaz; fonksiyonun başında bir bayrağa bakılır, bkz. aç/kapa döngüsü (bu dosyada). Aralık 2026 Mappet'inde `scheduleScript` bir numara döndürür ve `cancelScheduled` ile iptal edilir ([başvuru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)):
+
+```javascript
+var no = c.scheduleScript(200, function (ctx) { ctx.getSubject().send("§cSüre doldu"); });
+
+c.cancelScheduled(no);       // iptal edildiyse true
+```
 
 Kaynak scriptler: `sylox.js`, `bifrost.js`, `AbyssalGlitchDalga.js`, `nukleerpat.js`, `enerjikalkanibypolat.js`
 
@@ -465,10 +471,11 @@ function baslat(c, ad)
             var server = c.getServer();
 
             // Timer başka iş parçacığında çalışır: oyun nesnelerine dokunma!
-            server.getMinecraftServer().addScheduledTask(function ()
-            {
-                anaIsParcacigi(server, ad);
-            });
+            var ms = server.getMinecraftServer();
+            var is = function () { anaIsParcacigi(server, ad); };
+
+            if (typeof ms.func_152344_a === "function") ms.func_152344_a(is);   // sunucudaki ad
+            else ms.addScheduledTask(is);                                       // geliştirme ortamı
         }
     }), 1000, 1000);                                   // ilk gecikme, aralık (ms)
 }
@@ -494,13 +501,13 @@ function durdur(ad)
 
 Kurallar:
 
-- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder.
+- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder. Gerçek sunucuda bu yöntemin adı karışıktır (1.12.2'de `func_152344_a`), bkz. [Minecraft nesneleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt). `sdaw.js` yalnızca okunur adı dener.
 
 - Timer'ı mutlaka durdur: menü kapanınca, oyuncu çıkınca, yeniden başlatmadan önce. Durdurulmayan Timer sunucu kapanana kadar çalışır.
 - Kayıt tablosu (`LOOPS`) üst seviye değişkendir; scriptin ayar dosyasında Unique açık olmalı, bkz. [ayar dosyası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
 Ne zaman kullanma: tick hassasiyeti yetiyorsa `scheduleScript` her zaman daha güvenlidir; iş parçacığı sorunu yoktur ve sunucu kapanınca kendiliğinden biter. Arşivdeki `sdaw.js` mana döngüsü `scheduleScript("fn", 20)` ile de yazılabilir.
 
-Güvenlik yaması açısından `java.util.*` izinli sınıflardandır, ama `java.lang.Thread` engellidir; ayrıntı [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md) ve [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt) rehberinde.
+`java.util.Timer` ve `TimerTask` sınıf süzgecinin izin listesindedir. Timer'ın iş parçacığı da script sınırlarına uyar; ayrıntı [güvenlik sayfasında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md) ve [Java sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt) rehberinde.
 
 Kaynak scriptler: `sdaw.js`, `amasyalielleme.js`, `eldrixkilik.js`, `ellemeyin.js`

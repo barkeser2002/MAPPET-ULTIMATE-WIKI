@@ -15,6 +15,7 @@ okuyabileceği dosyalara toplar:
     ai/yeni-surum.txt   yeni Mappet sürümünün deneme rehberi
     ai/yenilikler-<bölüm>.txt  yeni sürüm başvurusunun bir bölümü (script, arayüz, paket-guvenlik)
     ai/nashorn.txt      Nashorn script motoru
+    ai/ornekler.txt     hazır örnek scriptlerin düzeyli ve mutlak bağlantılı listesi
     ai/teknikler.txt    bütün teknik notları
     ai/api.txt          bütün API sınıflarının imza özeti
     ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
@@ -22,6 +23,7 @@ okuyabileceği dosyalara toplar:
     index.html          GitHub Pages için giriş sayfası
     api/index*.md, scripts/index*.md, root-scripts/index*.md
                         wiki.md tablolarından kurulan bölüm giriş sayfaları
+    ornekler/index*.md  ornekler/<kategori>/index.md tablolarından kurulan giriş sayfası
 
 Kullanım (depo kökünden, Python 3, ek paket gerekmez):
 
@@ -29,10 +31,11 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
 İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
-yeni-surum/, yenilikler/, nashorn/ ve wiki.md içeriğinden her şeyi yeniden kurar;
-ai/api dosyalarına dokunmaz. Çıktının sonunda wiki.md ve README.md içindeki eski
-kalmış sayıları ve wiki.md'de satırı olmayan scriptleri de söyler. İkinci biçim API dosyalarını da Javadoc metin
-dökümlerinden (her sınıf için bir .txt) baştan üretir.
+yeni-surum/, yenilikler/, nashorn/, ornekler/ ve wiki.md içeriğinden her şeyi
+yeniden kurar; ai/api dosyalarına dokunmaz. Çıktının sonunda wiki.md ve README.md
+içindeki eski kalmış sayıları ve wiki.md'de satırı olmayan scriptleri de söyler.
+İkinci biçim API dosyalarını da Javadoc metin dökümlerinden (her sınıf için bir
+.txt) baştan üretir.
 
 Giriş sayfasının elle yazılan kısmı tools/ai-giris.txt dosyasındadır.
 """
@@ -217,6 +220,8 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
         return (None, '') if kip == 'tam' else (url('ai/api.txt'), '')
     if p[0] == 'api' and len(p) >= 2 and var_mi('ai/api/%s.txt' % p[1]):
         return (None, '') if kip == 'tam' else (url('ai/api/%s.txt' % p[1]), '')
+    if p[0] == 'ornekler' and len(p) <= 3 and p[-1].startswith('index'):
+        return url('ai/ornekler.txt'), ''
     if p[0] == 'guvenlik' and kip == 'tam':
         return None, ''
     return url(yol), ''
@@ -760,12 +765,17 @@ API_SATIRI = re.compile(r'^\| \[(\w+)\]\((api/\w+/index\.md)\) \| (.*?) \| (\d+)
 
 
 def wiki_tablolari(desen, seviye):
-    """wiki.md'de desene uyan satırlar, üstlerindeki başlığa göre -> [(başlık, [eşleşme])]"""
+    """wiki.md'de desene uyan satırlar, üstlerindeki başlığa göre -> [(başlık, [eşleşme])]
+
+    Daha derin başlıklar (bir grubun içindeki alt başlıklar) grubu değiştirmez.
+    """
     gruplar = []
     baslik = ''
     for s in oku('wiki.md').split('\n'):
-        if s.startswith('#'):
-            baslik = s.lstrip('#').strip() if s.startswith('#' * seviye + ' ') else ''
+        b = re.match(r'^(#+) (.+)$', s)
+        if b:
+            if len(b.group(1)) <= seviye:
+                baslik = b.group(2).strip() if len(b.group(1)) == seviye else ''
             continue
         m = desen.match(s.strip())
         if m:
@@ -788,7 +798,74 @@ def script_gruplari():
 
 
 # --------------------------------------------------------------------------
-# Bölüm giriş sayfaları: api/index.md, scripts/index.md, root-scripts/index.md
+# Örnek scriptler: ornekler/<kategori>/index.md tabloları
+# --------------------------------------------------------------------------
+
+DUZEYLER = ('Başlangıç', 'Orta', 'İleri')
+ORNEK_SATIRI = re.compile(r'^\| \[([^\]]+)\]\(([^)\s]+)\) \| (.*?) \| (%s) \|$' % '|'.join(DUZEYLER))
+HAM_BAGLANTI = re.compile(r'\]\(((?:\.\./)+raw/[^)\s]+)\)')
+
+
+def ornek_kategorileri():
+    """-> [(kısa ad, başlık, giriş, [(konu, [(ad, sayfa, açıklama, düzey)])])], wiki.md'deki sırayla"""
+    if not os.path.isdir(tam_yol('ornekler')):
+        return []
+    sira = re.findall(r'\]\(ornekler/([^/)]+)/index\.md\)', oku('wiki.md'))
+    adlar = sorted((ad for ad in os.listdir(tam_yol('ornekler')) if var_mi('ornekler/%s/index.md' % ad)),
+                   key=lambda ad: (sira.index(ad) if ad in sira else len(sira), ad))
+    liste = []
+    for kisa in adlar:
+        dizin = 'ornekler/' + kisa
+        baslik, g = birlestir(dizin + '/index.md')
+        giris = next((p for p in g.split('\n\n') if p.strip() and not re.match(r'^\s*[#|\[-]', p)), '').strip()
+        konu_listesi = []
+        konu = ''
+        for s in g.split('\n'):
+            if s.startswith('## '):
+                konu = s[3:].strip()
+            m = ORNEK_SATIRI.match(s.strip())
+            if m:
+                if not konu_listesi or konu_listesi[-1][0] != konu:
+                    konu_listesi.append((konu, []))
+                sayfa = posixpath.normpath(posixpath.join(dizin, m.group(2)))
+                konu_listesi[-1][1].append((m.group(1), sayfa, m.group(3).rstrip('.'), m.group(4)))
+        liste.append((kisa, baslik, giris, konu_listesi))
+    return liste
+
+
+def ornek_hami(sayfa):
+    """Örnek sayfasındaki ilk raw/ bağlantısı -> depo yolu ya da ''"""
+    if not var_mi(sayfa):
+        return ''
+    for p in parca_dosyalari(sayfa):
+        m = HAM_BAGLANTI.search(oku(p))
+        if m:
+            yol = posixpath.normpath(posixpath.join(posixpath.dirname(sayfa), unquote(m.group(1))))
+            return yol if var_mi(yol) else ''
+    return ''
+
+
+def ornek_paketi(kategoriler):
+    """ai/ornekler.txt: kodlar paketin içinde değildir, her örneğin ham dosyası tek istekte okunur."""
+    toplam = sum(len(l) for _, _, _, konu_listesi in kategoriler for _, l in konu_listesi)
+    b = ['# Mappet örnek scriptleri', '',
+         '> MAPPET ULTIMATE WIKI içindeki %d hazır örnek scriptin listesi. İşe en yakın örneği seç, ".js" adresini aç ve kodu '
+         'ona göre uyarla; ".md" adresi aynı örneğin açıklamalı sayfasıdır. Giriş sayfası, temel kurallar ve diğer paketler: %s'
+         % (toplam, url('llms.txt'))]
+    for kisa, baslik, giris, konu_listesi in kategoriler:
+        b += ['', '## %s (%d)' % (baslik, sum(len(l) for _, l in konu_listesi)), '',
+              baglantilari_cevir(giris, 'ornekler/' + kisa, 'paket', 'ai/ornekler.txt')]
+        for konu, satirlar in konu_listesi:
+            b += [''] + (['### ' + konu, ''] if konu else [])
+            for ad, sayfa, aciklama, duzey in satirlar:
+                kaynak = ornek_hami(sayfa)
+                b.append('- %s (%s): %s. %s' % (ad, duzey.replace('İ', 'i').lower(), aciklama, ' · '.join(
+                    url(y) for y in (kaynak, sayfa) if y)))
+    return '\n'.join(b), toplam
+
+
+# --------------------------------------------------------------------------
+# Bölüm giriş sayfaları: api/, scripts/, root-scripts/ ve ornekler/ index.md
 # --------------------------------------------------------------------------
 
 def sirali_sayfalar(dizin, baslik, bloklar):
@@ -853,19 +930,62 @@ def giris_sayfalari():
             ('', [giris % len(liste) + ' Ne yaptıkları ve işe göre gruplu hâli: '
                   '[ana sayfa](../wiki.md#örnekler-ve-gerçek-scriptler).']), ('', satirlar)])
 
+    kategoriler = ornek_kategorileri()
+    if not kategoriler:
+        return
+    tablo = ['| Bölüm | %s | Toplam |' % ' | '.join(DUZEYLER), '|---' * (len(DUZEYLER) + 2) + '|']
+    ilkler = []
+    for kisa, baslik, _, konu_listesi in kategoriler:
+        sayi = [sum(d == duzey for _, l in konu_listesi for _, _, _, d in l) for duzey in DUZEYLER]
+        tablo.append('| [%s](%s/index.md) | %s | %d |' % (baslik, kisa, ' | '.join(map(str, sayi)), sum(sayi)))
+        satirlar = []
+        for konu, l in konu_listesi:
+            baglar = ['[%s](%s)' % (ad, sayfa[len('ornekler/'):]) for ad, sayfa, _, duzey in l if duzey == DUZEYLER[0]]
+            if baglar:
+                satirlar.append('- %s%s' % ('**%s:** ' % konu if konu else '', ' · '.join(baglar)))
+        if satirlar:
+            ilkler.append(('Başlangıç: ' + baslik, satirlar))
+    toplam = sum(len(l) for _, _, _, konu_listesi in kategoriler for _, l in konu_listesi)
+    sirali_sayfalar('ornekler', 'Örnek scriptler', [
+        ('', ['Kopyalayıp kendine göre değiştirebileceğin %d hazır örnek script. Her örneğin sayfası ne yaptığını, nasıl '
+              'kurulduğunu ve kodunu anlatır; düzeyi listesinde yazar.' % toplam, '',
+              'Sunucuda kullanılan gerçek scriptler için: [ana sayfa](../wiki.md#örnekler-ve-gerçek-scriptler).']),
+        ('Bölümler', ['\n'.join(tablo)])] + ilkler)
+
+
+def capa(baslik):
+    """GitHub'ın başlık çapası: 'Güç setleri ve saldırılar' -> 'güç-setleri-ve-saldırılar'"""
+    return re.sub(r'[^\w\- ]', '', baslik.lower()).replace(' ', '-')
+
 
 def denetim(sayilar):
-    """Elle yazılan sayfalarda eskimiş sayıları ve wiki.md'de satırı olmayan scriptleri söyler."""
+    """Elle yazılan sayfalarda eskimiş sayıları ve dizinlerde satırı olmayan sayfaları söyler."""
     uyari = []
     for sayfa, kaliplar in (
             ('wiki.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
-                         '{api} sınıf', '{script} gerçek script')),
+                         '{api} sınıf', '{script} gerçek script', '{ornek} hazır örnek')),
             ('README.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
-                           '{api} sınıf', '{script} gerçek script'))):
+                           '{api} sınıf', '{script} gerçek script', '{ornek} hazır örnek'))):
         metin = oku(sayfa)
         for k in kaliplar:
-            if k.format(**sayilar) not in metin:
+            if ('{ornek}' not in k or sayilar['ornek']) and k.format(**sayilar) not in metin:
                 uyari.append('%s: "%s" geçmiyor, sayıyı düzelt' % (sayfa, k.format(**sayilar)))
+    for kisa, _, _, konu_listesi in ornek_kategorileri():
+        n = sum(len(l) for _, l in konu_listesi)
+        if not re.search(r'^\| \[[^\]]+\]\(ornekler/%s/index\.md\) \| .* \| %d \|$' % (re.escape(kisa), n), oku('wiki.md'), flags=re.M):
+            uyari.append('wiki.md: ornekler/%s satırı yok ya da sayısı %d değil' % (kisa, n))
+        dizin = 'ornekler/' + kisa
+        yazili = set(sayfa for _, l in konu_listesi for _, sayfa, _, _ in l)
+        for ad in sorted(os.listdir(tam_yol(dizin))):
+            sayfa = '%s/%s' % (dizin, ad) if ad.endswith('.md') else '%s/%s/index.md' % (dizin, ad)
+            if var_mi(sayfa) and not ad.startswith('index') and parca_koku(sayfa) not in yazili:
+                uyari.append('%s/index.md: %s için satır yok' % (dizin, sayfa))
+        uyari += ['%s: raw/ bağlantısı yok' % s for s in sorted(yazili) if not ornek_hami(s)]
+    for grup, l in script_gruplari():
+        if '(#%s) | %d |' % (capa(grup), len(l)) not in oku('wiki.md'):
+            uyari.append('wiki.md: "%s" grubunun sayısı %d değil' % (grup, len(l)))
+        if '(wiki.md#%s) | %d |' % (capa(grup), len(l)) not in oku('README.md'):
+            uyari.append('README.md: "%s" grubunun sayısı %d değil' % (grup, len(l)))
     yazili = set(sayfa for _, l in script_gruplari() for _, sayfa, _ in l)
     for dizin in ('scripts', 'root-scripts'):
         for ad in sorted(os.listdir(tam_yol(dizin))):
@@ -894,6 +1014,8 @@ def dizin_uret():
     for dizin, paket, baslik in YENILIK_BOLUMLERI:
         if var_mi(dizin + '/index.md'):
             b.append('- Yeni sürüm başvurusu, %s (yalnızca yeni Mappet sürümü): %s' % (baslik, url(paket)))
+    if ornek_kategorileri():
+        b.append('- Hazır örnek scriptler: %s' % url('ai/ornekler.txt'))
     b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
     b.append('- API özeti: %s' % url('ai/api.txt'))
     b += ['', '## API sınıfları (örnekli tam belge)', '']
@@ -1063,6 +1185,10 @@ def main():
             aciklama = ilk.split('\n\n')[0].strip()
             aciklama = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', aciklama)
             yenilik_maddeleri.append('- [%s](%s): %d konu. %s' % (baslik, url(paket), n, aciklama))
+    kategoriler = ornek_kategorileri()
+    metin, ornek_sayisi = ornek_paketi(kategoriler)
+    if ornek_sayisi:
+        yaz('ai/ornekler.txt', metin)
     script_sayisi = dizin_uret()
     giris_sayfalari()
 
@@ -1075,6 +1201,7 @@ def main():
         'CALISMA_SAYISI': calisma_sayisi, 'CALISMALAR': '\n'.join(calisma_maddeleri),
         'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi, 'YENI_SAYISI': yeni_sayisi,
         'YENILIKLER': '\n'.join(yenilik_maddeleri),
+        'ORNEK_SAYISI': ornek_sayisi, 'ORNEK_BOLUMLERI': '; '.join(b for _, b, _, _ in kategoriler),
         'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
     }
     bas = sablon_doldur(sablon_bolumu('BAS'), degerler)
@@ -1116,11 +1243,11 @@ def main():
     if api_boyut:
         print('%8.1f KB  ai/api/*.txt (%d dosya)' % (sum(api_boyut) / 1024.0, len(api_boyut)))
     print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d yeni sürüm sayfası, %d teknik, '
-          '%d API sınıfı, %d yöntem, %d script'
+          '%d API sınıfı, %d yöntem, %d script, %d örnek'
           % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, yeni_sayisi, teknik_sayisi, api_sinif,
-             api_yontem, script_sayisi))
+             api_yontem, script_sayisi, ornek_sayisi))
     denetim({'konu': len(konu_listesi), 'tarif': tarif_sayisi, 'calisma': calisma_sayisi, 'kopya': kopya_sayisi,
-             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi})
+             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi, 'ornek': ornek_sayisi})
 
 
 if __name__ == '__main__':

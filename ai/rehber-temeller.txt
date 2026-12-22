@@ -56,21 +56,52 @@ Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](ht
 
 Sayfa: rehberler/temeller/tetikleyiciler.md
 
-Sunucu tetikleyicileri Mappet panelinde Ayarlar altında kurulur. Tetikleyici, scripte `c.getValue` ile okunan değerler gönderir. Aşağıdaki liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
+Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
 
-- `player_chat`: `message`. Subject yazan oyuncu.
-- `entity_damaged`: `damage`, `damageType`, `attacker`. Subject hasar alan, object saldıran.
-- `entity_attacked`: `damage`, `damageType`. Hasar uygulanmadan önce çalışır.
+Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
+
+#### Oyuncu
+
+- `player_chat`: `message`.
+- `player_command`: `command` (adı), `arguments` (kalanı, tek metin). Ayrıntı: [player_command](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) (Aralık 2026 Mappet'i).
+- `player_login`, `player_logout`, `player_respawn`, `player_journal`: ek değer yok.
+- `player_dimension_change`: `from`, `to` (boyut numaraları). Aralık 2026 Mappet'i.
+- `player_death`: `damageType`, varsa `killer`. Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
+- `player_item_pickup`: `item`, `entityItem`. `player_item_toss`: yalnızca `entityItem`.
+- `player_item_interact`: `x`, `y`, `z`, `hand`. Eşyayla sağ tık.
+- `player_entity_interact`, `player_entity_leash`: `hand`. Object tıklanan ya da tasma takılan varlık.
+- `player_lmb`, `player_rmb`: ek değer yok. Yalnızca boşluğa tıklayınca çalışır; `player_rmb` ayrıca elin boş olmasını ister.
+
+#### Blok
+
 - `block_break`, `block_place`: `block`, `meta`, `x`, `y`, `z`.
-- `block_interact`: `block`, `meta`, `x`, `y`, `z`, `hand`.
-- `block_click`, `player_item_interact`: `x`, `y`, `z`, `hand`.
-- `player_entity_interact`: `hand`. Object tıklanan varlık.
-- `living_knockback`: `strength`, `ratioX`, `ratioZ`.
-- `player_login`, `player_logout`, `player_death`, `player_respawn`, `entity_death`, `server_load`, `server_tick`: ek değer yok, subject ilgili varlık.
+- `block_interact` (sağ tık): `block`, `meta`, `x`, `y`, `z`, `hand`.
+- `block_click` (sol tık): `x`, `y`, `z`, `hand`.
 
-`hand` değeri `"main"` ya da `"off"` olur. `entity_death` olayında object öldürendir. Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+`hand` değeri `"main"` ya da `"off"` olur.
 
-Olayı iptal etmek için `c.cancel()` çağrılır. Sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller.
+#### Varlık
+
+- `entity_attacked`: `damage`, `damageType`. Zırh hesaba katılmadan önceki hasar. Subject vurulan, object vuran.
+- `entity_damaged`: `damage`, `damageType`, `attacker`. Zırh ve direnç düşüldükten sonra, candan gidecek hasar.
+- `entity_death`: `damageType`, varsa `killer`. Oyuncu dışındaki canlılar içindir; oyuncu ölünce `player_death` çalışır.
+- `living_knockback`: `strength`, `ratioX`, `ratioZ`, `attacker`.
+- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez.
+- `projectile_impact`: `pos`, `projectile`, varsa `entity` (vurulan) ve `thrower` (atan; ok için gelmez). Subject merminin kendisi, object vurulan varlık.
+
+#### Sunucu ve state
+
+- `server_load`, `server_tick`: ek değer yok, subject oyuncu değildir. `server_tick` saniyede 20 kez çalışır; scripti kısa tut.
+- `state_changed`: `key`, `current`, `previous`. Oyuncu ya da NPC state'i değiştiyse subject odur ve `entity` değeri de gelir; sunucu state'inde gelmez.
+
+Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+
+#### Çalışmadığı durumlar
+
+- `block_click`, `player_open_container` ve `player_close_container` kaynakta yalnızca istemci tarafında tanımlı. Tek oyunculu dünyada çalışır, özel (dedicated) sunucuda çalışmaz. Sandık açılışını yakalamak için `block_interact` kullan.
+- Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) zincir dördüncü adımda kesilir ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
+
+#### Aynı scripti hem tetikleyiciye hem tuşa bağlama
 
 ```javascript
 function main(c)
@@ -82,7 +113,7 @@ function main(c)
 }
 ```
 
-Bu kalıpla tek script hem tetikleyiciye hem bir tuşa bağlanabilir: değer varsa tetikleyiciden, yoksa elle çalıştırılmıştır. `darbeemilimi.js` hasarı böyle biriktirir, `SuperDuyma.js` ve `YaziStiliByPolat.js` aynı ayrımı `message` ile yapar.
+Değer varsa tetikleyiciden, yoksa elle çalıştırılmıştır. `darbeemilimi.js` hasarı böyle biriktirir, `SuperDuyma.js` ve `YaziStiliByPolat.js` aynı ayrımı `message` ile yapar.
 
 `c.setValue("anahtar", deger)` ile kendi değerini de koyabilirsin; zamanlanan devam çağrısı aynı değerleri görür, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 
@@ -222,9 +253,10 @@ Kaynak scriptler: `EnventerCalByPolat.js`, `arkayatp.js`, `Tetris.js`, `enerjika
 
 Sayfa: rehberler/temeller/nashorn-kurallari.md
 
-Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Nashorn ES5 konuşur:
+Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Bu wiki'deki bütün örnekler ES5 ile yazılır:
 
-- `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi, `class` kullanılmaz. Hepsi `var` ve `function` ile yazılır.
+- `var` ve `function` kullan. Mappet'in yeni sürümünde `let` ile `const` da çalışır, eskisinde söz dizimi hatası verir.
+- Ok fonksiyonu (`=>`), şablon dizgisi ve `class` kullanma; Java 8'in motoruna güvenme.
 - `Array.prototype` yardımcıları (`indexOf`, `map`, `filter`, `forEach`) ve `JSON` vardır.
 - `Date.now()` çalışır; bekleme süresi hesaplarında kullanılır.
 
