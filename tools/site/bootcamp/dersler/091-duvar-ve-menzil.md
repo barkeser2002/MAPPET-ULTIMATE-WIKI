@@ -762,7 +762,7 @@ Duvar bu kez camdan, arkasını görebil diye. **Çalıştır**: camın arkasın
 Araya bakmak için aynı yolu kullan: patlama noktasından hedefe doğru küçük adımlarla yürü ve her noktada `duvarMi` diye sor. Tek bir duvar bile varsa hedef korunur.
 
 ```gorev
-`acikMi(c, m, k)` fonksiyonunu yaz: `m` noktasından `k` konumundaki varlığın gövdesine (`k.y + 1`) giden yolda duvar varsa `false`, yoksa `true` versin.
+`acikMi(c, m, k)` fonksiyonunu yaz: `m` noktasından `k` konumundaki varlığın gövdesine (`k.y + 1`) giden yolda duvar varsa `false`, yoksa `true` versin. Yola çeyrek blokta bir bak (adım sayısı: uzaklık * 4), yoksa köşeleri atlarsın.
 ```
 
 ```baslangic
@@ -1183,10 +1183,14 @@ dene("Tek direk yalnız kendi arkasını koruyor", function (d) {
   d.olsun(a(10.5, 68, -6.5, { x: 10.5, y: 64.2, z: 0.5 }) === false, "Patlamanın hemen önünde taş var ama yol açık sayıldı. Ara noktanın y'si m.y'den başlamalı: m.y + (k.y + 1 - m.y) * oran");
   d.olsun(a(0.5, 64, -4.5) === true, "Alçak taşın arkasındaki köylünün gövdesi açıkta ama yol kapalı sayıldı. Ayağına değil gövdesine bak: k.y + 1");
 }, { bloklar: [["stonebrick", 3, 64, 3], ["stonebrick", 3, 65, 3], ["stonebrick", 3, 66, 3], ["stonebrick", 0, 64, -3], ["stonebrick", 10, 64, -1]] });
+dene("Köşeyi de görüyor", function (d) {
+  var w = { getWorld: function () { return d.ortam.dunya; } };
+  d.olsun(d.fonk("acikMi", w, { x: 0.5, y: 65.6, z: 0.5 }, { x: 8.2, y: 64, z: 7 }) === false, "Yol direğin köşesinden geçiyor ama açık sayıldı. Adımların uzun, köşeyi atlıyorsun. Çeyrek blokta bir bak: Math.ceil(uzaklik(m, k) * 4)");
+}, { bloklar: [["stonebrick", 4, 64, 3], ["stonebrick", 4, 65, 3], ["stonebrick", 4, 66, 3]] });
 ```
 
 ## Patlayan ateş topu
-ortam: {"dunya": "atis", "tetik": "sagtik", "elde": "blaze_rod", "gorus": 1, "yandan": true, "taze": true, "gercekHasar": true, "hasarSayisi": true, "bloklar": [["grass", 0, 64, 6], ["tallgrass", 0, 65, 6], ["glass", -3, 64, 12], ["glass", -3, 65, 12], ["glass", -3, 66, 12], ["glass", -2, 64, 12], ["glass", -2, 65, 12], ["glass", -2, 66, 12], ["glass", -1, 64, 12], ["glass", -1, 65, 12], ["glass", -1, 66, 12], ["glass", 0, 64, 12], ["glass", 0, 65, 12], ["glass", 0, 66, 12], ["glass", 1, 64, 12], ["glass", 1, 65, 12], ["glass", 1, 66, 12], ["glass", 2, 64, 12], ["glass", 2, 65, 12], ["glass", 2, 66, 12], ["glass", 3, 64, 12], ["glass", 3, 65, 12], ["glass", 3, 66, 12]], "varliklar": [["zombie", 1.7, 11, {"yaw": 180}], ["zombie", -2.6, 10.4, {"yaw": 180}], ["zombie", 1, 13.6, {"yaw": 180}]]}
+ortam: {"dunya": "atis", "tetik": "sagtik", "elde": "blaze_rod", "gorus": 1, "yandan": true, "taze": true, "gercekHasar": true, "hasarSayisi": true, "bloklar": [["grass", 0, 64, 6], ["tallgrass", 0, 65, 6], ["glass", -3, 64, 12], ["glass", -3, 65, 12], ["glass", -3, 66, 12], ["glass", -2, 64, 12], ["glass", -2, 65, 12], ["glass", -2, 66, 12], ["glass", -1, 64, 12], ["glass", -1, 65, 12], ["glass", -1, 66, 12], ["glass", 0, 64, 12], ["glass", 0, 65, 12], ["glass", 0, 66, 12], ["glass", 1, 64, 12], ["glass", 1, 65, 12], ["glass", 1, 66, 12], ["glass", 2, 64, 12], ["glass", 2, 65, 12], ["glass", 2, 66, 12], ["glass", 3, 64, 12], ["glass", 3, 65, 12], ["glass", 3, 66, 12]], "varliklar": [["zombie", 2.1, 11.2, {"yaw": 180}], ["zombie", -2.6, 10.4, {"yaw": 180}], ["zombie", 1, 13.6, {"yaw": 180}]]}
 bravo: Menzili, duvarı, alanı ve siperi olan bir ateş topu. Bundan sonrası yalnızca süs.
 
 Parçaları birleştir. Top üç durumda patlar:
@@ -1198,7 +1202,7 @@ Parçaları birleştir. Top üç durumda patlar:
 Yarıçap 4, hasar 16. `duvarMi`, `acikMi`, `carpti` ve `uzaklik` aşağıda hazır.
 
 ```gorev
-`ilerle` ve `patla` fonksiyonlarını yaz. Patlama uzaklıkla azalsın (en az dörtte bir), duvarın arkasına geçmesin, atana dokunmasın.
+`ilerle` ve `patla` fonksiyonlarını yaz. Top her tickte bir adım gitsin; duvarda, birine değince ya da `MENZIL` bitince 4 blok yarıçaplı, 16 hasarlı patlasın. Hasar **atanın adına** verilsin, uzaklıkla azalsın (en az dörtte bir), duvarın arkasına geçmesin, atana dokunmasın.
 ```
 
 ```baslangic
@@ -1781,6 +1785,8 @@ dene("Menzili bitince patlıyor", function (d) { d.calistir(); d.bekle(60); var 
 dene("Atana dokunmuyor", function (d) { d.ben.z = 10.5; d.calistir(); d.bekle(10); d.olsun(d.ben.can === 20, "Duvarın dibinden atan oyuncu kendi topundan hasar aldı, canı " + d.ben.can.toFixed(1) + "."); }, E([]));
 dene("Yukarı ve doğuya da uçuyor", function (d) { d.ben.yaw = -90; d.ben.pitch = -20; d.calistir(); d.bekle(60); var l = d.iz("lava"); d.olsun(d.iz("flame").length > 10, "Top uçarken görünmüyor. Her adımda iz(c, m) çağır."); d.olsun(l.length === 1 && Math.abs(l[0][0] - 17.4) < 1.1 && Math.abs(l[0][1] - 71.8) < 1.1, "Doğuya ve 20 derece yukarı atılan top " + (l[0] ? "(" + l[0].slice(0, 3).map(function (n) { return n.toFixed(1); }).join(", ") + ") noktasında patladı" : "patlamadı") + ", (17.4, 71.8, 0.5) civarı olmalıydı. x, y ve z'nin üçü de ilerlemeli."); }, E([], true));
 dene("Biri atlanınca ötekiler unutulmuyor", function (d) { d.ben.z = 9.5; var g = giden(d); d.olsun(g[1] > 3, "Atan patlamanın yanındaydı, bir köylü de camın arkasındaydı; açıktaki köylü hasar almadı. Birini atlamak için return değil continue yaz."); }, E([[1, 13.6], [1.9, 11.3]]));
+dene("Hasar atanın adına", function (d) { giden(d); var l = d.olay("hasar"); d.olsun(l.length > 0, "Köylüye hiç hasar gitmedi."); d.olsun(l.every(function (e) { return e.tur === "mob"; }), "Köylü hasar aldı ama kimin vurduğu belli değil: öldürürsen sana sayılmaz. damage yerine v.damageAs(atan, ...) yaz."); }, E([[1.9, 11.3]]));
+dene("Top yolu adım adım gidiyor", function (d) { d.calistir(); d.bekle(5); d.olsun(!d.iz("lava").length && d.iz("flame").length < 10, "Top beş tickte bütün yolu bitirdi, uçtuğu görünmüyor. ilerle'yi doğrudan çağırma; sonraki adımı bir sonraki ticke bırak: c.scheduleScript(0, function (c2) { ilerle(c2, m, atan); });"); }, E([], true));
 ```
 
 ## Zor hali: buz topu
@@ -1796,7 +1802,7 @@ Bir soru daha var: o on saniyede biri buzu kırıp yerine tahta koyduysa? Körle
 Suyun yüzeyi `y` 63'te. Patlamanın çevresinde yana 3, öne 3 bloğa bak.
 
 ```gorev
-`buzla` içindeki döngüde su olan yerleri buza çevirip `yerler` listesine yaz. `coz` listedeki yerlerden hâlâ buz olanları suya döndürsün.
+`buzla` içindeki döngüde su olan yerleri (su yüzeyi y 63) buza çevirip `yerler` listesine yaz. `coz` listedeki yerlerden hâlâ buz olanları suya döndürsün.
 ```
 
 ```baslangic

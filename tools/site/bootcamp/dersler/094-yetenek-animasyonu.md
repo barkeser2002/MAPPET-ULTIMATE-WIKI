@@ -394,7 +394,7 @@ function pozVer(v, acilar, sure)
 function kol(d) { return Math.round(d.poz().right_arm.R[0]); }
 dene("Kılıç tam kalkıyor", function (d) { d.calistir(); d.bekle(11); d.olsun(kol(d) <= -160, "On birinci tickte kol " + kol(d) + " derecede, -165 olmalıydı. Hazırlığın süresi 12 tickten kısa olmalı."); });
 dene("Bir anda iniyor", function (d) { d.calistir(); d.bekle(17); d.olsun(kol(d) >= -45, "On yedinci tickte kol hâlâ " + kol(d) + " derecede. Vuruş 3 tick sürmeli."); });
-dene("Ama ışınlanmıyor", function (d) { d.calistir(); var a, b, n = 0, i; for (i = 0; i < 50; i++) { a = kol(d); d.bekle(1); b = kol(d); n = Math.max(n, Math.abs(a - b)); } d.olsun(n < 90, "Kol bir tickte " + n + " derece birden atladı. Süre 0 olunca ara pozlar kaybolur."); });
+dene("Ama ışınlanmıyor", function (d) { d.calistir(); var a, b, n = 0, i; for (i = 0; i < 50; i++) { a = kol(d); d.bekle(1); b = kol(d); n = Math.max(n, Math.abs(a - b)); } d.olsun(n < 90, "Kol bir tickte " + n + " derece birden atladı. Süre verilmezse ya da 0 olursa ara pozlar kaybolur."); });
 dene("Sonunda ayakta", function (d) { d.calistir(); d.bekle(46); d.olsun(Math.abs(kol(d)) < 2, "46. tickte kol " + kol(d) + " derecede, inmiş olmalıydı."); });
 ```
 
@@ -965,7 +965,7 @@ Her tickte o anki bakışa küçük bir **sapma** eklenir. Sapmaların toplamı 
 **Tuzak:** "baştaki bakışı saklar, sonunda geri yazarım" deme. Oyuncu o sırada başını çevirdiyse onu geri çekersin.
 
 ```gorev
-`SARSINTI` listesini düzelt: en az dört sapma olsun, bir yukarı bir aşağı gitsin, toplamı 0 etsin, hiçbiri 5 dereceyi geçmesin.
+`SARSINTI` listesini düzelt: en az dört sapma olsun, bakış başladığı yerin hem altına hem üstüne geçsin, toplamı 0 etsin, hiçbiri 5 dereceyi geçmesin.
 ```
 
 ```baslangic
@@ -1052,10 +1052,11 @@ function main(c)
 
 ```denetim
 function izle(d, n) { var l = [], i; for (i = 0; i < n; i++) { l.push(d.ben.pitch); d.bekle(1); } l.push(d.ben.pitch); return l; }
-dene("Ekran sarsılıyor", function (d) { d.calistir(); var l = izle(d, 12), a = Math.max.apply(null, l), b = Math.min.apply(null, l); d.olsun(a - b >= 2, "Bakış en çok " + (a - b).toFixed(1) + " derece oynadı, sarsıntı belli olmuyor."); d.olsun(a > 0.5 && b < -0.5, "Bakış hep aynı yana gitti. Bir artı, bir eksi yaz."); });
+dene("Ekran sarsılıyor", function (d) { d.calistir(); var l = izle(d, 12), a = Math.max.apply(null, l), b = Math.min.apply(null, l); d.olsun(a - b >= 2, "Bakış en çok " + (a - b).toFixed(1) + " derece oynadı, sarsıntı belli olmuyor."); d.olsun(a > 0.5 && b < -0.5, "Bakış hep aynı yana gitti. Bir artı, bir eksi yaz; ikincisi ilkinden büyük olsun ki bakış öbür yana da geçsin (3, sonra -5 gibi)."); });
 dene("Bakış yerine dönüyor", function (d) { d.calistir(); d.bekle(15); d.olsun(Math.abs(d.ben.pitch) < 0.1, "Sarsıntı bitti, bakış " + d.ben.pitch.toFixed(1) + " derece kaymış. Sapmaların toplamı 0 olmalı."); });
 dene("Ölçülü", function (d) { d.calistir(); var l = izle(d, 12), n = 0; l.forEach(function (x, i) { if (i) n = Math.max(n, Math.abs(x - l[i - 1])); }); d.olsun(n <= 5.01, "Bir tickte " + n.toFixed(1) + " derecelik sıçrama var, mide bulandırır. En çok 5 olsun."); });
 dene("Oyuncu o sırada dönebiliyor", function (d) { d.calistir(); d.bekle(2); d.ben.yaw += 35; d.bekle(15); d.olsun(Math.abs(d.ben.yaw - 35) < 1, "Oyuncu sarsıntı sürerken 35 derece döndü, sonunda " + Math.round(d.ben.yaw) + " dereceye bakıyor."); });
+dene("Birkaç kez sallanıyor", function (d) { d.calistir(); var l = izle(d, 12), n = l.filter(function (x, i) { return i && Math.abs(x - l[i - 1]) > 0.01; }).length; d.olsun(n >= 4, "Bakış yalnız " + n + " kez oynadı. Listeye en az dört sapma yaz, 0 sapma sayılmaz."); });
 ```
 
 ```yanlis

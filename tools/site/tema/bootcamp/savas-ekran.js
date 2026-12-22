@@ -22,7 +22,7 @@
     S3.olay = function (e) {
       if (sayiAcik && (e.t === 'hasar' || e.t === 'hasaryok') && this.d) {
         var y = this.yer[e.kim], ben = e.kim === this.d.ben.uuid, l = this.hasarSayi = this.hasarSayi || [];
-        if (y || ben) l.push({ ben: ben, x: y ? y.x1 : 0, y: y ? y.y1 : 0, z: y ? y.z1 : 0, t: performance.now(), sira: l.filter(function (s) { return performance.now() - s.t < 250; }).length,
+        if (y || ben) l.push({ kim: e.kim, x: y ? y.x1 : 0, y: y ? y.y1 : 0, z: y ? y.z1 : 0, ben: ben, t: performance.now(),
           yazi: e.t === 'hasar' ? '-' + az(e.n) : e.neden === 'iptal' ? 'iptal' : e.neden === 'sure' ? 'sayılmadı' : '0', renk: e.t === 'hasar' ? e.n ? '#ff7a66' : '#d7d9d0' : e.neden === 'iptal' ? '#7cc8ff' : '#b9bcb0' });
         if (l.length > 24) l.shift();
       }
@@ -36,12 +36,16 @@
       if (!kalan.length) return;
       this.hareketli = true;
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      kalan.forEach(function (s) {
+      // En yeni sayı hedefin üstünde doğar, aynı hedefin eskileri onun üstüne itilir: hiçbiri ötekini örtmez.
+      var ust = {};
+      kalan.slice().reverse().forEach(function (s) {
         var a = (t - s.t) / 1300, p = s.ben ? { x: 0.5, y: 0.66, uzak: 4 } : self.o.ekran(s.x, s.y + 2.1, s.z), b;
         if (!p || p.uzak > 30) return;
         b = Math.max(18, Math.min(32, 150 / p.uzak));
         c.font = Math.round(b) + 'px "Jersey 10", ui-monospace, monospace'; c.globalAlpha = a < 0.65 ? 1 : (1 - a) / 0.35;
-        var x = p.x * self.w + s.sira * b * 1.5, y = p.y * self.h - (self.az ? 0.3 : a) * 38;
+        var x = p.x * self.w, y = p.y * self.h - (self.az ? 0.3 : a) * 38;
+        if (ust[s.kim] !== undefined) y = Math.min(y, ust[s.kim] - b * 0.95);
+        ust[s.kim] = y;
         c.lineWidth = 4; c.strokeStyle = 'rgba(16,17,13,.85)'; c.strokeText(s.yazi, x, y); c.fillStyle = s.renk; c.fillText(s.yazi, x, y);
       });
       c.globalAlpha = 1;
@@ -52,15 +56,18 @@
 
   // Atış yönü düz kalsın: kamera açılışta varlıklara dönmez.
   if (S3) { var eskiBak = S3.bakYone; S3.bakYone = function () { if (!yanAcik) eskiBak.apply(this, arguments); }; }
-  /** Kamera oyuncunun sağına ve biraz gerisine çekilir, atış yoluna çapraz bakar. Arada blok varsa önünde durur. */
+  /** Kamera oyuncunun sağına ve biraz gerisine çekilir, atış yoluna çapraz bakar. Arada blok varsa önünde, görüşün sağını duvar ya da yaprak kapatıyorsa daha yakında durur. */
   function yandan(s) {
     if (s.o.yandan_) return;
     var eski = s.o.ciz; s.o.yandan_ = true;
     s.o.ciz = function (g) {
       var b = s.d && s.d.ben, k = g.kamera, e = s.sonKam;
       if (yanAcik && b && e && s.uzak === 1 && !s.yonetici && !s.s.seyir) {
-        var a = s.yon * Math.PI / 180, bx = -Math.sin(a), bz = Math.cos(a), d = [-bz * 4.6 - bx * 2.6, 1.5, bx * 4.6 - bz * 2.6], u = 0;
-        while (u < 1 && !s.o.blok(g.bloklar, Math.floor(e[0] + d[0] * (u + 0.08)), Math.floor(e[1] + d[1] * (u + 0.08)), Math.floor(e[2] + d[2] * (u + 0.08)))) u += 0.05;
+        var a = s.yon * Math.PI / 180, bx = -Math.sin(a), bz = Math.cos(a), d = [-bz * 4.6 - bx * 2.6, 1.5, bx * 4.6 - bz * 2.6], u = 0, acik = 0;
+        var yakin = [1, 2, 3].reduce(function (l, n) { return l.concat([-12, 22].map(function (r) { r = (s.yon + r) * Math.PI / 180; return [-Math.sin(r) * n, Math.cos(r) * n]; })); }, []);
+        var dolu = function (i, x, z) { return s.o.blok(g.bloklar, Math.floor(e[0] + d[0] * i + x), Math.floor(e[1] + d[1] * i), Math.floor(e[2] + d[2] * i + z)); };
+        while (u < 1 && !dolu(u + 0.08, 0, 0)) { u += 0.05; if (!yakin.some(function (n) { return dolu(u, n[0], n[1]); })) acik = u; }
+        if (acik > 0.4) u = acik;
         k.x = e[0] + d[0] * u; k.y = e[1] + d[1] * u; k.z = e[2] + d[2] * u; k.yon = s.yon - 32; k.egim = s.egim * 0.4 + 12;
         s.kx = k.x; s.kz = k.z;
       }
