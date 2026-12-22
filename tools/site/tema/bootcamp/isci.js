@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
@@ -116,6 +116,8 @@ onmessage = function (m) {
       postMessage({ t: 'sonuc', no: i.no, hata: null, denetim: son2, bekleyen: 0, panel: true });
       break;
     }
+    case 'npcSil': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) dunya.sil(x); }); gonder(); break;
+    case 'npcNo': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) { x._.no = i.no; dunya.sistem.konanNpc[i.no] = x; dunya.sistem.konanHal[i.no] = JSON.stringify([i.durum, i.hal]); } }); break;
     case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
     case 'olay': {
       var h = tetikle(i.tetik);

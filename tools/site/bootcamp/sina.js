@@ -7,7 +7,7 @@
 'use strict';
 var path = require('path'), cocuk = require('child_process'), fs = require('fs');
 var site = path.join(__dirname, '..'), boot = path.join(site, 'tema', 'bootcamp');
-var Denetim = require(path.join(boot, 'denetim.js')), Taklit = require(path.join(boot, 'taklit.js'));
+var Denetim = require(path.join(boot, 'denetim.js')), Taklit = require(path.join(boot, 'taklit.js')), Kayit = require(path.join(boot, 'kayit.js'));
 
 var py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 var veri = JSON.parse(cocuk.execFileSync(py, [path.join(site, 'bootcamp.py'), '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 }));
@@ -26,7 +26,7 @@ function dene(yer, tur, kod, a, gecmeli) {
 
 /** Panel adımı: çözüm ve yanlışlar kurulumu değiştiren koddur, k öğrencinin kurulumudur. */
 function panel(yer, a) {
-  function kur(kod) { var k = JSON.parse(JSON.stringify(a.kurulum)); k.yapilan = []; if (kod) new Function('k', 'yap', kod)(k, function (is) { k.yapilan.push(is); }); return k; }
+  function kur(kod) { var k = Kayit.hazirla(JSON.parse(JSON.stringify(a.kurulum))); k.yapilan = []; if (kod) new Function('k', 'yap', kod)(k, Kayit.yap(k, (a.ortam || {}).koy)); return k; }
   function bir(tur, kod, gecmeli) {
     var k;
     try { k = kur(kod); } catch (e) { hata.push(yer + ' ' + tur + ': kod bozuk: ' + e); return; }

@@ -11,7 +11,7 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./bolge.js'));
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./diyalog.js'));
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
@@ -115,6 +115,41 @@
     yapti: function (re) { return (this.k.yapilan || []).some(function (y) { return re.test(y); }); },
     /** Öğrencinin yazdığı komutları boş dünyada aynı sırayla yeniden çalıştırır. */
     komutlar: function () { var s = this.sistem; (this.k.yapilan || []).forEach(function (y) { if (/^komut:/.test(y)) s.is({ tur: 'komut', yazi: y.slice(6) }); }); },
+    // ---- NPC'ler ----
+    /** Dünyadaki n. "id" NPC'si (id verilmezse herhangi biri) ya da null. */
+    npc: function (id, n) { return this.npcler(id)[n || 0] || null; },
+    npcler: function (id) { return this.ortam.varliklar.filter(function (v) { return v._.hal && (!id || v._.npc === id); }); },
+    _npc: function (id) { var v = this.npc(id); if (!v) throw new Kaldi('Dünyada ' + (id ? '"' + id + '" adlı bir' : 'hiç') + ' NPC yok.'); return v; },
+    /** Oyuncunun üstünde bu eşyadan kaç tane var? */
+    oyuncudaki: function (id) { return this.ben.env._.y.reduce(function (n, e) { return e && e._.id === id ? n + e._.n : n; }, 0); },
+    ver: function (id, n) { this.oyuncu.giveItem(T.esya(id, n || 1)); },
+    /** Paneldeki kaydın bir durumu (NpcState). */
+    npcHal: function (id, durum) {
+      var n = (this.k.npcs || {})[id], h = n && n.durumlar[durum || 'default'];
+      if (!h) throw new Kaldi('Panelde "' + id + '" NPC\'sinin ' + (durum ? '"' + durum + '" durumu' : 'kaydı') + ' yok.');
+      return h;
+    },
+    /** Dünyadakileri kaldırıp paneldeki kaydın bugünkü halinden yenisini doğurur. */
+    tazeNpc: function (id, durum) {
+      var o = this.ortam, h = this.npcHal(id, durum);
+      this.npcler(id).forEach(function (v) { o.sil(v); });
+      return this.sistem.npcDogur({ npc: id, durum: durum || 'default', hal: h, x: 0.5, y: 64, z: 3.5 });
+    },
+    /** NPC'ye boş elle sağ tıklar. */
+    konus: function (id) { return this.is({ tur: 'npc', uuid: this._npc(id)._.uuid }); },
+    /** Oyuncu vurur (7 hasar); kip: 1 yaratıcı. */
+    vur: function (v, n) { this.ortam.hasar(v, n || 7, this.oyuncu); this.bekle(1); },
+    // ---- Diyalog ----
+    /** Diyaloğu açar ve ekranda görüneni verir: { metin, yanitlar: ["..."] } ya da null. */
+    diyalog: function (id) { this.sistem.diyalogAc(this.oyuncu, id, this.sistem.baglam(this.oyuncu)); return this.konusma(); },
+    konusma: function () { var g = this.ben.konusma; return g ? { metin: duz(g.metin), yanitlar: g.yanitlar.map(function (y) { return duz(y.metin); }), masa: g.masa, gorevler: g.gorevler } : null; },
+    /** n. yanıtı (0'dan başlar) ya da metninde bu geçen yanıtı seçer. */
+    yanitla: function (n) {
+      var g = this.konusma(), i = typeof n === 'number' ? n : -1;
+      if (typeof n === 'string' && g) g.yanitlar.forEach(function (y, j) { if (i < 0 && sade(y).indexOf(sade(n)) >= 0) i = j; });
+      if (!g || i < 0 || i >= g.yanitlar.length) return null;
+      this.sistem.yanitSec(this.oyuncu, i); return this.konusma();
+    },
     puan: function (ad, sunucu) { return (sunucu ? this.ortam.defter : this.oyuncu._.defter).getNumber(ad); },
 
     // ---- Arayüz ----
