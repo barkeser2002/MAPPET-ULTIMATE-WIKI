@@ -80,7 +80,7 @@ https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.tx
 İstediğim: sağ tıklayınca baktığım oyuncuyu 5 saniye donduran bir eşya scripti.
 ```
 
-Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indirip sohbete yükle. Depo ayarlarında GitHub Pages açıkken aynı giriş, kopyalama düğmeli bir web sayfası olarak <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/> adresinde de yayınlanır.
+Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indirip sohbete yükle. Web sitesi yayındayken aynı giriş, kopyalama düğmeli bir sayfa olarak <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/yapay-zeka/> adresinde de durur.
 
 | Dosya | Ne işe yarar |
 |---|---|
@@ -97,7 +97,7 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
 | `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin, yaptıkları işe göre gruplu ve mutlak adresli dizini. |
-| [index.html](index.html) | GitHub Pages için giriş sayfası. |
+| [index.html](index.html) | llms.txt'nin tek dosyalık web sürümü. Yayınlanan site bunu kullanmaz, kendi ana sayfasını üretir. |
 
 Bu dosyalar elle düzenlenmez. Bir rehber, çalışma, kopya kâğıdı, teknik ya da `wiki.md` tablosu değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
 
@@ -108,6 +108,17 @@ python tools/ai-sayfa-uret.py
 Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını da `wiki.md` tablolarından kurar; eskimiş sayı ya da tabloda satırı olmayan script varsa `UYARI` yazar.
 
 Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. API dosyaları Mappet Javadoc metin dökümlerinden üretilir; yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
+
+## Web sitesi
+
+`main` dalına giden her değişiklikte [.github/workflows/site.yml](.github/workflows/site.yml) wiki'yi aranabilir bir siteye çevirir ve GitHub Pages'te yayınlar: <https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/>. Yayının başlaması için depo ayarlarında **Settings > Pages > Source** bir kez "GitHub Actions" yapılmalıdır. Siteyi kendi bilgisayarında görmek için:
+
+```
+pip install -r tools/site/requirements.txt
+python tools/site/uret.py --sun
+```
+
+Menü `wiki.md` başlıklarından kurulur; ayrıca tutulan bir sayfa listesi yoktur.
 
 ## Depo yapısı
 
@@ -129,7 +140,9 @@ yenilikler/        yeni sürümün ayrıntılı başvurusu: yenilikler/<bölüm>
 nashorn/           Nashorn script motoru
 modeller/          model dosyalarının listesi
 llms.txt, llms-full.txt, ai/, index.html   yapay zekâ için üretilen dosyalar
-tools/             üretici script ve şablonları
+tools/             yapay zekâ dosyalarının üreticisi ve sayfa denetleyicisi (kontrol.py)
+tools/site/        web sitesinin üreticisi ve teması
+.github/workflows/ siteyi üretip yayınlayan iş akışı (site.yml)
 ```
 
 ## Sayfa biçimi

@@ -27,7 +27,7 @@ var npc2 = world.spawnNpc("asker", "ofkeli", x, y, z);    // belirli durumla
 if (!npc) { p.send("§cNPC şablonu bulunamadı: asker"); return; }
 ```
 
-Şablon yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
+Şablon ya da istenen durum yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
 
 Üretilen NPC'nin özellikleri hemen değiştirilebilir:
 
@@ -267,7 +267,7 @@ function korumalar(c, p)
     {
         var e = hepsi[i];
 
-        if (e && e.isNpc() && e.getName() === KORUMA_ADI) sonuc.push(e);
+        if (e && e.isNPC() && e.getName() === KORUMA_ADI) sonuc.push(e);
     }
 
     return sonuc;

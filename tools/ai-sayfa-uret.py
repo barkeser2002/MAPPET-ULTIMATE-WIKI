@@ -968,7 +968,7 @@ def denetim(sayilar):
                            '{api} sınıf', '{script} gerçek script', '{ornek} hazır örnek'))):
         metin = oku(sayfa)
         for k in kaliplar:
-            if k.format(**sayilar) not in metin:
+            if ('{ornek}' not in k or sayilar['ornek']) and k.format(**sayilar) not in metin:
                 uyari.append('%s: "%s" geçmiyor, sayıyı düzelt' % (sayfa, k.format(**sayilar)))
     for kisa, _, _, konu_listesi in ornek_kategorileri():
         n = sum(len(l) for _, l in konu_listesi)

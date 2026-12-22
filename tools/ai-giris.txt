@@ -1,7 +1,7 @@
 === BAS ===
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: {{TARIF_SAYISI}} "nasıl yapılır" tarifi, {{CALISMA_SAYISI}} çözümlü çalışma, {{KOPYA_SAYISI}} kopya kâğıdı, {{TEKNIK_SAYISI}} teknik notu, {{API_SINIF}} API sınıfının {{API_YONTEM}} yöntemi, {{ORNEK_SAYISI}} hazır örnek script ve {{SCRIPT_SAYISI}} gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: {{TARIF_SAYISI}} "nasıl yapılır" tarifi, {{CALISMA_SAYISI}} çözümlü çalışma, {{KOPYA_SAYISI}} kopya kâğıdı, {{TEKNIK_SAYISI}} teknik notu, {{API_SINIF}} API sınıfının {{API_YONTEM}} yöntemi ve {{SCRIPT_SAYISI}} gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -10,13 +10,13 @@ English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2
 Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:
 
 1. Aşağıdaki temel kuralları her scriptte uygula.
-2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir. Tam bir script isteniyorsa "Hazır örnekler" listesinden işe en yakın örneğin `.js` dosyasını açıp ondan başla.
+2. İşin konusuna göre "Rehberler" altındaki paketi aç. Her paket bir konunun bütün tariflerini çalışan kod örnekleriyle tek dosyada verir.
 3. Bir yöntemi yazmadan önce API özetinde ara. API özetinde ya da rehberlerde geçmeyen yöntemi uydurma; Mappet API'si Bukkit'e ya da başka modların API'sine benzemez.
 4. Kullanıcı "çalışmıyor" diyorsa ya da bir hata mesajı gösteriyorsa önce "Sık sorulanlar ve sözlük" paketine bak. Ad listeleri (parçacık, ses, iksir), komut yazımları ve ES5 karşılıkları "Kopya kâğıtları" paketindedir; adları ezberden yazma.
 5. Bağlantıları açamıyorsan bunu söyle ve kullanıcıdan ilgili paketi ya da llms-full.txt dosyasını yüklemesini iste; tahmin yürütme.
 6. Kullanıcı hangi dilde yazıyorsa o dilde yanıt ver.
 === TAM ===
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), {{KOPYA_SAYISI}} kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar ({{CALISMA_SAYISI}} sayfa) ve {{ORNEK_SAYISI}} hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, {{TARIF_SAYISI}} tarif (Bölüm 1), {{TEKNIK_SAYISI}} teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), {{KOPYA_SAYISI}} kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar ({{CALISMA_SAYISI}} sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: {{BASE}}/llms.txt
 
 ## Asistan için talimat
 
@@ -73,10 +73,6 @@ function main(c)
 Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
 
 {{REHBERLER}}
-
-## Hazır örnekler
-
-- [Örnek scriptler]({{BASE}}/ai/ornekler.txt): {{ORNEK_SAYISI}} hazır script ({{ORNEK_BOLUMLERI}}). Her satırda ne yaptığı, düzeyi, tam kodun `.js` adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.
 
 ## Çalışmalar
 

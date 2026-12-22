@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -101,7 +101,7 @@ Konu konu "nasıl yapılır" tarifleri: 19 konu, 120 tarif. Her tarif tek bir i�
 
 Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot, ayar ayar yazılmış hâli (oyunda denenmedi, llms-full.txt'de yok). Bir yöntemin imzası, sınırı ya da ayarı sorulduğunda buradan bak; deneme rehberiyle çelişirse bu bölüm koda daha yakındır.
 
-- [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt): 23 konu. Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: Nashorn script motoru.
+- [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt): 25 konu. Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass ve kısayol tuşları, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: Nashorn script motoru.
 - [Arayüz ve paneller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt): 14 konu. Panelin yeni görünümü (Stil A), panellerin nasıl çalıştığı, oyuncunun gördüğü ekranlar ve script editörü.
 - [İçerik paketi ve güvenlik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt): 5 konu. `/mp pack`, güvenlik sertleştirme ayarları, güvenlik paneli ve izinler, doğrulanmış client ve lisans. Hedef okur çoğunlukla sunucu sahibidir.
 - [Nashorn script motoru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt): 2 konu. Mappet scriptleri sunucuda Nashorn (Java'nın JavaScript motoru) ile çalışır. Bu bölüm motoru ve script dosyasını anlatır. Aralık 2026'da eklenen metotlar: Script yenilikleri. Genel Mappet'in metotları: Mappet API sınıfları.
@@ -166,7 +166,7 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Gerçek scriptler
 
-- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 131 gerçek script, yaptıkları işe göre gruplu (güç setleri ve saldırılar; patlama, alan ve blok etkileri; kilitleme, tutma ve kontrol; hareket ve ışınlanma; morph, klon ve animasyon; görünmezlik, gökyüzü ve ekran; NPC ve muhafızlar; mini oyunlar; eşya, envanter ve market; rol yapma sistemleri ve paneller; yönetim ve yardımcı araçlar): her birinin ne yaptığı, tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Tam dizin](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/dizin.txt): 262 gerçek script, yaptıkları işe göre gruplu (güç setleri ve saldırılar; patlama, alan ve blok etkileri; kilitleme, tutma ve kontrol; hareket ve ışınlanma; morph, klon ve animasyon; görünmezlik, gökyüzü ve ekran; NPC ve muhafızlar; mini oyunlar; eşya, envanter ve market; rol yapma sistemleri ve paneller; yönetim ve yardımcı araçlar): her birinin ne yaptığı, tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
 - [Wiki ana sayfası](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/` eklenir.
 
 ## Optional

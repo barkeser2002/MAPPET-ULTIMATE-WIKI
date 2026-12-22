@@ -135,7 +135,7 @@ Yok. `network/server/content/` ve `network/client/content/` altındaki sınıfla
 - Yalnız sunucu konsolundan çalışır. Oyuncu ya da komut bloğu yetkisiyle çalışmaz (`security.console_only`).
 - Dünya yüklü değilse `pack.no_world`.
 - `export` mevcut zip'in üzerine sessizce yazar.
-- Import yalnız `scripts/` için yeniden yükleme çağırır. Diğer türler için komut bir reload çağırmaz. Bu türlerin çalışan oyunda nasıl alındığı kodda bu komut içinde görünmez (doğrulanmadı).
+- Import yalnız `scripts/` için yeniden yükleme çağırır. Diğer türlerde gerek yoktur: içerik her istendiğinde dosyanın değişme tarihine bakılır (`BaseManager`), yeni dosya bir sonraki kullanımda okunur.
 - Import `pack.json` içindeki `types` alanını kullanmaz.
 - Import sırasında yazılan dosyalar hemen gelir; yarım kalan bir import (ör. 10000 girdi aşımı) önceki girdileri geri almaz.
 - Export tüm dosyaları belleğe alır (`ByteArrayOutputStream`). Çok büyük içerikte bellek tüketir ve sonra import'ta 64 MiB sınırına takılabilir.

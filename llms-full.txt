@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 131 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -102,21 +102,52 @@ Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](ht
 
 Sayfa: rehberler/temeller/tetikleyiciler.md
 
-Sunucu tetikleyicileri Mappet panelinde Ayarlar altında kurulur. Tetikleyici, scripte `c.getValue` ile okunan değerler gönderir. Aşağıdaki liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
+Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
 
-- `player_chat`: `message`. Subject yazan oyuncu.
-- `entity_damaged`: `damage`, `damageType`, `attacker`. Subject hasar alan, object saldıran.
-- `entity_attacked`: `damage`, `damageType`. Hasar uygulanmadan önce çalışır.
+Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
+
+##### Oyuncu
+
+- `player_chat`: `message`.
+- `player_command`: `command` (adı), `arguments` (kalanı, tek metin). Ayrıntı: [player_command](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) (Aralık 2026 Mappet'i).
+- `player_login`, `player_logout`, `player_respawn`, `player_journal`: ek değer yok.
+- `player_dimension_change`: `from`, `to` (boyut numaraları). Aralık 2026 Mappet'i.
+- `player_death`: `damageType`, varsa `killer`. Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
+- `player_item_pickup`: `item`, `entityItem`. `player_item_toss`: yalnızca `entityItem`.
+- `player_item_interact`: `x`, `y`, `z`, `hand`. Eşyayla sağ tık.
+- `player_entity_interact`, `player_entity_leash`: `hand`. Object tıklanan ya da tasma takılan varlık.
+- `player_lmb`, `player_rmb`: ek değer yok. Yalnızca boşluğa tıklayınca çalışır; `player_rmb` ayrıca elin boş olmasını ister.
+
+##### Blok
+
 - `block_break`, `block_place`: `block`, `meta`, `x`, `y`, `z`.
-- `block_interact`: `block`, `meta`, `x`, `y`, `z`, `hand`.
-- `block_click`, `player_item_interact`: `x`, `y`, `z`, `hand`.
-- `player_entity_interact`: `hand`. Object tıklanan varlık.
-- `living_knockback`: `strength`, `ratioX`, `ratioZ`.
-- `player_login`, `player_logout`, `player_death`, `player_respawn`, `entity_death`, `server_load`, `server_tick`: ek değer yok, subject ilgili varlık.
+- `block_interact` (sağ tık): `block`, `meta`, `x`, `y`, `z`, `hand`.
+- `block_click` (sol tık): `x`, `y`, `z`, `hand`.
 
-`hand` değeri `"main"` ya da `"off"` olur. `entity_death` olayında object öldürendir. Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: tetikleyici değerleri (rehberler/esya-tetikleyici/tetikleyici-degerleri.md).
+`hand` değeri `"main"` ya da `"off"` olur.
 
-Olayı iptal etmek için `c.cancel()` çağrılır. Sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller.
+##### Varlık
+
+- `entity_attacked`: `damage`, `damageType`. Zırh hesaba katılmadan önceki hasar. Subject vurulan, object vuran.
+- `entity_damaged`: `damage`, `damageType`, `attacker`. Zırh ve direnç düşüldükten sonra, candan gidecek hasar.
+- `entity_death`: `damageType`, varsa `killer`. Oyuncu dışındaki canlılar içindir; oyuncu ölünce `player_death` çalışır.
+- `living_knockback`: `strength`, `ratioX`, `ratioZ`, `attacker`.
+- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez.
+- `projectile_impact`: `pos`, `projectile`, varsa `entity` (vurulan) ve `thrower` (atan; ok için gelmez). Subject merminin kendisi, object vurulan varlık.
+
+##### Sunucu ve state
+
+- `server_load`, `server_tick`: ek değer yok, subject oyuncu değildir. `server_tick` saniyede 20 kez çalışır; scripti kısa tut.
+- `state_changed`: `key`, `current`, `previous`. Oyuncu ya da NPC state'i değiştiyse subject odur ve `entity` değeri de gelir; sunucu state'inde gelmez.
+
+Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: tetikleyici değerleri (rehberler/esya-tetikleyici/tetikleyici-degerleri.md).
+
+##### Çalışmadığı durumlar
+
+- `block_click`, `player_open_container` ve `player_close_container` kaynakta yalnızca istemci tarafında tanımlı. Tek oyunculu dünyada çalışır, özel (dedicated) sunucuda çalışmaz. Sandık açılışını yakalamak için `block_interact` kullan.
+- Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) zincir dördüncü adımda kesilir ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
+
+##### Aynı scripti hem tetikleyiciye hem tuşa bağlama
 
 ```javascript
 function main(c)
@@ -128,7 +159,7 @@ function main(c)
 }
 ```
 
-Bu kalıpla tek script hem tetikleyiciye hem bir tuşa bağlanabilir: değer varsa tetikleyiciden, yoksa elle çalıştırılmıştır. `darbeemilimi.js` hasarı böyle biriktirir, `SuperDuyma.js` ve `YaziStiliByPolat.js` aynı ayrımı `message` ile yapar.
+Değer varsa tetikleyiciden, yoksa elle çalıştırılmıştır. `darbeemilimi.js` hasarı böyle biriktirir, `SuperDuyma.js` ve `YaziStiliByPolat.js` aynı ayrımı `message` ile yapar.
 
 `c.setValue("anahtar", deger)` ile kendi değerini de koyabilirsin; zamanlanan devam çağrısı aynı değerleri görür, bkz. döngü kurma (rehberler/zamanlama/dongu-kurma.md).
 
@@ -260,9 +291,10 @@ Kaynak scriptler: `EnventerCalByPolat.js`, `arkayatp.js`, `Tetris.js`, `enerjika
 
 Sayfa: rehberler/temeller/nashorn-kurallari.md
 
-Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Nashorn ES5 konuşur:
+Mappet scriptleri Java 8 ile gelen Nashorn motorunda çalışır. Bu wiki'deki bütün örnekler ES5 ile yazılır:
 
-- `let`, `const`, ok fonksiyonu (`=>`), şablon dizgisi, `class` kullanılmaz. Hepsi `var` ve `function` ile yazılır.
+- `var` ve `function` kullan. Mappet'in yeni sürümünde `let` ile `const` da çalışır, eskisinde söz dizimi hatası verir.
+- Ok fonksiyonu (`=>`), şablon dizgisi ve `class` kullanma; Java 8'in motoruna güvenme.
 - `Array.prototype` yardımcıları (`indexOf`, `map`, `filter`, `forEach`) ve `JSON` vardır.
 - `Date.now()` çalışır; bekleme süresi hesaplarında kullanılır.
 
@@ -393,7 +425,13 @@ c.scheduleScript(600, function (ctx)
 });
 ```
 
-Zamanlanmış çağrı iptal edilemez. İptal gerekiyorsa fonksiyonun başında bir bayrağa bak, bkz. aç/kapa döngüsü (rehberler/zamanlama/ac-kapa.md).
+İptal: genel Mappet'te zamanlanmış çağrı geri alınamaz; fonksiyonun başında bir bayrağa bakılır, bkz. aç/kapa döngüsü (rehberler/zamanlama/ac-kapa.md). Aralık 2026 Mappet'inde `scheduleScript` bir numara döndürür ve `cancelScheduled` ile iptal edilir ([başvuru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)):
+
+```javascript
+var no = c.scheduleScript(200, function (ctx) { ctx.getSubject().send("§cSüre doldu"); });
+
+c.cancelScheduled(no);       // iptal edildiyse true
+```
 
 Kaynak scriptler: `sylox.js`, `bifrost.js`, `AbyssalGlitchDalga.js`, `nukleerpat.js`, `enerjikalkanibypolat.js`
 
@@ -780,10 +818,11 @@ function baslat(c, ad)
             var server = c.getServer();
 
             // Timer başka iş parçacığında çalışır: oyun nesnelerine dokunma!
-            server.getMinecraftServer().addScheduledTask(function ()
-            {
-                anaIsParcacigi(server, ad);
-            });
+            var ms = server.getMinecraftServer();
+            var is = function () { anaIsParcacigi(server, ad); };
+
+            if (typeof ms.func_152344_a === "function") ms.func_152344_a(is);   // sunucudaki ad
+            else ms.addScheduledTask(is);                                       // geliştirme ortamı
         }
     }), 1000, 1000);                                   // ilk gecikme, aralık (ms)
 }
@@ -809,14 +848,14 @@ function durdur(ad)
 
 Kurallar:
 
-- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder.
+- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder. Gerçek sunucuda bu yöntemin adı karışıktır (1.12.2'de `func_152344_a`), bkz. Minecraft nesneleri (rehberler/java/minecraft-nesneleri.md). `sdaw.js` yalnızca okunur adı dener.
 
 - Timer'ı mutlaka durdur: menü kapanınca, oyuncu çıkınca, yeniden başlatmadan önce. Durdurulmayan Timer sunucu kapanana kadar çalışır.
 - Kayıt tablosu (`LOOPS`) üst seviye değişkendir; scriptin ayar dosyasında Unique açık olmalı, bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
 
 Ne zaman kullanma: tick hassasiyeti yetiyorsa `scheduleScript` her zaman daha güvenlidir; iş parçacığı sorunu yoktur ve sunucu kapanınca kendiliğinden biter. Arşivdeki `sdaw.js` mana döngüsü `scheduleScript("fn", 20)` ile de yazılabilir.
 
-Güvenlik yaması açısından `java.util.*` izinli sınıflardandır, ama `java.lang.Thread` engellidir; ayrıntı güvenlik sayfasında ve Java sınıfları (rehberler/java/java-type.md) rehberinde.
+`java.util.Timer` ve `TimerTask` sınıf süzgecinin izin listesindedir. Timer'ın iş parçacığı da script sınırlarına uyar; ayrıntı güvenlik sayfasında ve Java sınıfları (rehberler/java/java-type.md) rehberinde.
 
 Kaynak scriptler: `sdaw.js`, `amasyalielleme.js`, `eldrixkilik.js`, `ellemeyin.js`
 
@@ -1233,9 +1272,9 @@ var Files = Java.type("java.nio.file.Files");
 var Paths = Java.type("java.nio.file.Paths");
 ```
 
-Bu kısım güvenlik yaması açıkken çalışmaz: `java.nio.file.*` engelli sınıflar arasındadır ve `Java.type` çağrısı `ClassNotFoundException` verir. Script hatayı yakalayıp `false` döndürdüğü için menü çökmeden devam eder, ama ek bilgi yalnızca bellekte kalır ve sunucu kapanınca silinir.
+Bu kısım bu sunucuda çalışmaz: `java.nio.file.*` sınıf süzgecinde kapalıdır ve `Java.type` çağrısı `ClassNotFoundException` verir. Script hatayı yakalayıp `false` döndürdüğü için menü çökmeden devam eder, ama ek bilgi yalnızca bellekte kalır ve sunucu kapanınca silinir.
 
-Yamayla uyumlu yol: ek bilgiyi dosyaya değil sunucu state'ine JSON olarak yaz (anahtar: `"sematik_" + ad`). Şematiğin kendisi Mappet API'si üzerinden kaydedildiği için yamadan etkilenmez.
+Süzgeçle uyumlu yol: ek bilgiyi dosyaya değil sunucu state'ine JSON olarak yaz (anahtar: `"sematik_" + ad`). Şematiğin kendisi Mappet API'si üzerinden kaydedildiği için süzgeçten etkilenmez.
 
 Kaynak scriptler: `amasyalilokasyon.js`
 
@@ -1336,7 +1375,6 @@ function main(c)
     if (msg === "" || msg.charAt(0) === ".") return;      // komutlara karışma
 
     c.cancel();
-    c.setValue("message", "");
 
     var pp = p.getPosition();
     var liste = c.getServer().getAllPlayers();
@@ -1354,7 +1392,7 @@ function main(c)
 }
 ```
 
-`YaziStiliByPolat.js` iptalin yanında mesajı da boşaltır (`c.setValue("message", "")`); iptal herhangi bir nedenle işlemezse bile özgün metin görünmez.
+Özgün metni gizleyen tek şey `c.cancel()` çağrısıdır. `YaziStiliByPolat.js` ayrıca `c.setValue("message", "")` yazar, ama bu sohbeti etkilemez: Mappet değeri scripte kopyalar, geri okumaz. Yalnızca aynı tetikleyicide sonra çalışan blokların göreceği değeri değiştirir.
 
 Stil seçimi oyuncuya özeldir ve state'te tutulur. Script iki stil sunar: biri mesajı sade beyaz sohbet satırı olarak dağıtır, diğeri yakındakilerin ekranının ortasında başlık olarak gösterir:
 
@@ -3042,9 +3080,9 @@ function yakinOyuncular(c, p, menzil)
 
 Hangisi ne zaman:
 
-- `world.getEntities(x, y, z, r)` mobları ve NPC'leri de verir, yalnızca o dünyaya bakar. Taradığı hacim sınırlıdır; çok büyük yarıçapta hata verir. Birkaç yüz blokluk taramalar için oyuncu listesi daha güvenlidir.
+- `world.getEntities(x, y, z, r)` mobları ve NPC'leri de verir, yalnızca o dünyaya bakar. Yarıçap 50 bloğu geçerse hata vermez, **boş liste** döner. Taranan kutunun alt ve üst köşesi yüklü bir bölgede değilse de sonuç boştur. Daha uzak hedefler için oyuncu listesini kullan.
 - `getAllPlayers()` sunucudaki herkesi verir, mesafe ve boyutu kendin süzersin. Sohbet menzili (`YaziStiliByPolat.js`) ve sunucu geneli etkiler için uygundur.
-- Kutu biçimli alan için `world.getEntities(x1, y1, z1, x2, y2, z2)` iki köşe alır.
+- Kutu biçimli alan için `world.getEntities(x1, y1, z1, x2, y2, z2)` iki köşe alır; bir kenar 100 bloğu geçerse sonuç yine boştur.
 
 Ayrıntılar:
 
@@ -3053,7 +3091,7 @@ Ayrıntılar:
 - `e.isEntityInRadius(diger, yaricap)` iki varlık arası mesafe kontrolünü tek çağrıda yapar.
 - En yakını bulmak için listeyi gezerken en küçük mesafe karesini ve sahibini sakla; sıralamaya gerek yok.
 
-Varlık türleri: `isPlayer()`, `isNpc()` (Mappet NPC'si), `isLivingBase()` (can taşıyan her şey), `isItem()` (yerdeki eşya). `amasyalihile.js` içindeki mıknatıs, 6 blok içindeki `isItem()` varlıklarını oyuncuya çeker.
+Varlık türleri: `isPlayer()`, `isNPC()` (Mappet NPC'si; eski yazımı `isNpc()`), `isLivingBase()` (can taşıyan her şey), `isItem()` (yerdeki eşya). `amasyalihile.js` içindeki mıknatıs, 6 blok içindeki `isItem()` varlıklarını oyuncuya çeker.
 
 Kaynak scriptler: `sylox.js`, `KaranlikKollar.js`, `States-Polat.js`, `SuperDuyma.js`, `YaziStiliByPolat.js`, `Atrainez.js`
 
@@ -5014,7 +5052,9 @@ function main(c)
 }
 ```
 
-Tetikleyici hasar uygulanmadan önce çalışır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+Tetikleyici hasar uygulanmadan önce çalışır; `damage` zırh düşülmemiş hasardır. `c.cancel()` vuruşun hasarını siler; böylece eşya "hasar vermeyen ama etki bırakan" bir araca dönüşür.
+
+Sınır: Mappet 1.3.11 ve üstünde bu tetikleyici oyuncu başına bir tick'te en çok 4, bir saniyede en çok 20 kez çalışır. Alan hasarı veren scriptte fazlası atlanır ve sunucu günlüğüne uyarı düşer.
 
 ##### Vuruş sayarak açılan yetenek
 
@@ -5075,6 +5115,8 @@ Mappet kaynağında iki tetikleyicinin koşulu dardır:
 - `StoppedHolding` yalnızca eşyalı yuvadan **boş** yuvaya geçilince çalışır.
 
 Oyuncu güç kılıcından doğrudan başka bir eşyaya geçerse (yan yana iki dolu yuva) `StoppedHolding` çalışmaz ve etki üzerinde kalır. Aynı şekilde dolu bir yuvadan kılıca geçince `StartedHolding` çalışmaz.
+
+İkisi zırh yuvalarını da dinler: scriptli bir göğüslüğü boş yuvaya giymek `StartedHolding`, çıkarmak `StoppedHolding` çalıştırır.
 
 Buna güvenen eşyalar için iki çıkış yolu var:
 
@@ -6146,7 +6188,7 @@ var bx = Math.floor(pos.x), by = Math.floor(pos.y), bz = Math.floor(pos.z);
 var altindaki = world.getBlock(bx, by - 1, bz);
 ```
 
-`Math.floor` kullan, `Math.round` değil: eksi koordinatlarda yuvarlama komşu bloğu verir.
+`Math.floor` kullan. `Math.round` bloğun ikinci yarısında komşu bloğu verir (10.7 için 11), `parseInt` de eksi koordinatlarda şaşar (-0.3 için 0; doğrusu -1).
 
 Kırılmaması gereken bloklar için liste tut (`havalinis.js`):
 
@@ -6419,7 +6461,7 @@ Dikkat edilecekler:
 
 - İçi olan blokları (sandık, tabela, kafa) taşıma dışı bırak: `world.hasTileEntity(x, y, z)`.
 - Durum state'te durduğu için oyuncu bloğu alıp çıkarsa blok kaybolmaz; yeniden girdiğinde hâlâ "elinde"dir. İstemiyorsan çıkışta bloğu alındığı yere geri koy; bunun için alındığı konumu da sakla.
-- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: alma ile bırakma arasında bir hata olursa blok hem dünyada hem state'te kalabilir. Önce sil, sonra kaydet değil; önce kaydet, sonra sil.
+- Değerli blokların (elmas bloğu, işaret feneri) çoğaltılmasına dikkat: iki adımın arasında hata çıkarsa sonuç sıraya bağlıdır. Önce kaydedip sonra silersen (yukarıdaki gibi) blok kaybolmaz ama çoğalabilir; önce silip sonra kaydedersen çoğalmaz ama kaybolabilir. Değerli blokta ikincisini seç.
 
 Kaynak scriptler: `sentry_madde.js`
 
@@ -6629,7 +6671,7 @@ var npc2 = world.spawnNpc("asker", "ofkeli", x, y, z);    // belirli durumla
 if (!npc) { p.send("§cNPC şablonu bulunamadı: asker"); return; }
 ```
 
-Şablon yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
+Şablon ya da istenen durum yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
 
 Üretilen NPC'nin özellikleri hemen değiştirilebilir:
 
@@ -6865,7 +6907,7 @@ function korumalar(c, p)
     {
         var e = hepsi[i];
 
-        if (e && e.isNpc() && e.getName() === KORUMA_ADI) sonuc.push(e);
+        if (e && e.isNPC() && e.getName() === KORUMA_ADI) sonuc.push(e);
     }
 
     return sonuc;
@@ -8608,7 +8650,7 @@ Kaynak scriptler: `athenastore.js`, `athenaarena2.js`, `amasyalideneme.js`
 
 ## Konu: Java sınıfları ve oyun içi nesneler
 
-Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Neyin engelli olduğu güvenlik sayfasında. Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: Java Timer (rehberler/zamanlama/java-timer.md).
+Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Hangi sınıfların açık olduğu güvenlik sayfasında. Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: Java Timer (rehberler/zamanlama/java-timer.md).
 
 ### Java.type: Java sınıfı kullanma
 
@@ -8628,12 +8670,12 @@ var kimlik = String(UUID.randomUUID());
 
 Statik yöntemler sınıf üzerinden, diğerleri `new` ile üretilen nesne üzerinden çağrılır.
 
-Bu wiki'deki Mappet sürümünde sınıf süzgeci vardır. Kabaca:
+Bu sunucunun Mappet'inde sınıf süzgeci vardır ve izin listesiyle çalışır: listede olmayan her sınıf kapalıdır.
 
-- İzinli: `java.util.*` (HashMap, ArrayList, UUID, Timer, Random), temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), Mappet'in kendi sınıfları ve engel listesinde olmayan oyun sınıfları (`net.minecraft.nbt.*`, `net.minecraft.util.*`).
-- Engelli: dosya ve ağ (`java.nio.file.*`, `java.net.*`, dosya yazan akışlar), süreç ve iş parçacığı (`Runtime`, `ProcessBuilder`, `System`, `Thread`), yansıma (`java.lang.Class`, `java.lang.reflect.*`), script motoru sınıfları, `net.minecraft.server.*` ve sunucu yazılımının iç sınıfları.
+- Açık: `java.util.*` koleksiyonları ve araçları (HashMap, ArrayList, UUID, Timer, Random), `java.math.*`, temel türler (`java.lang.String`, `Math`, `Integer`, `Double`), birkaç tekil oyun sınıfı (`net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`).
+- Kapalı: geri kalan her şey. `net.minecraft.util.*`, `java.lang.System`, `java.nio.file.*` ve Mappet'in kendi sınıflarının çoğu da buna girer.
 
-Engelli sınıfta `Java.type` hata fırlatır. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için state (rehberler/veri-saklama/state-temelleri.md) ve JSON kayıt (rehberler/veri-saklama/json-kayit.md), yapılar için şematik (rehberler/veri-saklama/dosya-ve-sematik.md).
+Tam liste: [sınıf filtresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. `amasyalilokasyon.js` konumları dosyaya yazmak için `java.nio.file.Files` kullanır ve bu yüzden süzgeç açıkken çalışmaz. Dosya gereken işlerin API karşılıkları var: veri için state (rehberler/veri-saklama/state-temelleri.md) ve JSON kayıt (rehberler/veri-saklama/json-kayit.md), yapılar için şematik (rehberler/veri-saklama/dosya-ve-sematik.md).
 
 İsteğe bağlı sınıfı güvenle alma:
 
@@ -8666,7 +8708,7 @@ Dikkat edilecekler:
 
 - `Java.type` çağrısını döngünün dışına al; sınıfı bir kez al, değişkende tut.
 - API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
-- Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
+- Yazım kuralları (`var` ve `function`, ok işlevi yok) için bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
 
 Kaynak scriptler: [`rekaell.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/chroma_trail/index.md), [`phaseherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/phaseherobrinewhitegoku/index.md), [`portalgunwhiteezoic.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/portalgunwhiteezoic/index.md), `sdaw.js`, `amasyalilokasyon.js`, `kilik.js`
 
@@ -8810,11 +8852,11 @@ Ters örnek (`sez2.js`): oyuncuyu sunucudan atmak için `mp.connection.disconnec
 Oyun sınıflarından nesne üretme:
 
 ```javascript
-var Metin = Java.type("net.minecraft.util.text.TextComponentString");
-var BlockPos = Java.type("net.minecraft.util.math.BlockPos");
-
-var konum = new BlockPos(10, 64, -5);
+var NBTTagCompound = Java.type("net.minecraft.nbt.NBTTagCompound");
+var etiket = new NBTTagCompound();
 ```
+
+Yalnızca [izin listesindeki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) birkaç oyun sınıfı açılır. `BlockPos` ya da `TextComponentString` gibi sınıflar kapalıdır ve `Java.type` hata verir. API'nin döndürdüğü nesneleri kullanmak ise serbesttir.
 
 Ne zaman gerekir, ne zaman gerekmez:
 
@@ -8873,14 +8915,12 @@ Nereden NBT gelir:
 - Blok içeriği: `world.getTileEntity(x, y, z).getData()`, bkz. düşen sandık (rehberler/bloklar/dusen-sandik.md).
 - Arayüz: `ctx.getData()` bileşen değerleri, bkz. bileşenler (rehberler/arayuz/bilesenler.md).
 
-Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/npcherobrinewhitegoku/index.md)): script kayıttaki `id` alanını okur. Aynı bilgiyi veren daha kısa bir yöntem var: `e.getEntityId()`.
 
 ```javascript
 function varlikTuru(e)
 {
-    var nbt = e.getFullData();
-
-    return nbt ? String(nbt.getString("id")) : "";       // "minecraft:zombie"
+    return String(e.getEntityId());       // "minecraft:zombie"
 }
 
 var DUSMANLAR = ["zombie", "skeleton", "creeper", "spider"];
@@ -9420,7 +9460,7 @@ Kapatma çağrısı `CFG.tusBypass` false olsa da gider: ayar sonradan kapatıl�
 - Yalnızca Tuş tetikleyicileri listesindeki tuşlar bastırılır. Doom'un tuşları (örneğin R, F, G, Q, E) o listede olmalıdır.
 - Listedeki BÜTÜN tuşlar bastırılır, başka scriptin tetikleyicisi olsa bile: istemci tetikleyicinin koşulunu bilmez.
 - Oyuncu Mappet ayarlarında "Sunucu tuşlarımı devralabilsin" seçeneğini kapatırsa bypass onda açılmaz. Tetikleyiciler yine çalışır, vanilla işlevler de çalışır.
-- ESC, F1, F3, ekran görüntüsü ve tam ekran tuşları hiçbir zaman bastırılmaz. Fare tuşları kapsam dışıdır.
+- ESC, F1, F3, ekran görüntüsü ve tam ekran tuşları hiçbir zaman bastırılmaz. Fare düğmeleri 1.3.13'ten beri tetikleyici olabilir ve bastırılır; tekerlek çevirme bastırılmaz.
 - `Keyboard.isKeyDown` ile klavyeyi doğrudan okuyan modlar etkilenmez.
 
 ---
@@ -10495,31 +10535,61 @@ Trackpad UI component.
 
 # Bölüm 4: Güvenlik süzgeci (çalışmayan Java sınıfları)
 
-Kaynak: paste.bariskeser.com paste'i ve `pasted_content_2026-11-01_19-27-44-728_ce2b81.txt`.
+Bu sunucunun Mappet'i scriptleri üç yerde sınırlar: `Java.type` ile alınan sınıflar, dosya ve süreç işlemleri, scriptin çalıştırdığı komutlar. `mappet`, `c` ve oradan gelen nesneler bu sınırlardan etkilenmez; `Java.type` kullanmayan bir script çoğu zaman hiçbirine takılmaz.
 
-### Ne çalışmaz hâle gelir
-Yama uygulanırsa `Java.type` ile şu sınıflar engellenir (ClassNotFoundException):
+Bu sayfa özettir ve Mappet 1.3.20 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Genel Mappet'te bu süzgeçler yoktur.
 
-- Bukkit / sunucu: `org.bukkit.*`, `org.spigotmc.*`, `net.md_5.*`, `net.minecraft.server.*`
-- OS / süreç: `java.lang.Runtime`, `ProcessBuilder`, `Process`, `System`, `Shutdown`, `Thread`, `ThreadGroup`
-- Reflection / yükleme: `java.lang.Class`, `ClassLoader`, `java.lang.reflect.*`, `java.lang.invoke.*`
-- Dosya / ağ: `java.io.FileOutputStream`, `FileWriter`, `PrintWriter`, `PrintStream`, `RandomAccessFile`, `Object*Stream`, `java.nio.file.*`, `java.nio.channels.*`, `java.net.*`
-- Motor kaçışı: `javax.script.*`, `jdk.nashorn.api.*`, `jdk.nashorn.internal.*`
-- Sunucu iç: `com.athena.guard.*`, `sun.*`, `com.sun.*`, `jdk.internal.*`, `org.mohistmc.*`, `com.mohistmc.*`, `red.mohist.*`
+### Java sınıfları
 
-### Hâlâ çalışması beklenen
-- `mappet.*` ve `mchorse.mappet.*` API'si
-- `java.util.*`, `java.lang.String/Math/Integer/Long/Double/Float/Boolean/...`
-- ALLOW_EXACT: `java.io.File`, `NetworkRegistry`, `FMLProxyPacket`
+Süzgeç izin listesiyle çalışır: listede olmayan sınıf kapalıdır.
 
-### Riskli scriptler (kaynak paste'e göre)
-`Hector_Tudors.js`, `Saydam.js`, `test2.js`, `untest2.js`, `restore.js`, `kilik.js`, `EmoteMenu.js`, `spectator-auto20s.js`, `a-train.js`: `Java.type` kullanıyor; yamada sınıf engellenirse ClassNotFoundException alırlar.
+| Durum | Sınıflar |
+|---|---|
+| Açık | `java.util.*` koleksiyonları, `UUID`, `Random`, `Timer`, `Scanner`; `java.util.function.*`, `java.util.stream.*`, `java.math.*` |
+| Açık | `java.lang` içinden `String`, `Math`, `Object`, sayı türleri, `StringBuilder`, `Thread`, `Runnable` ve sık istisnalar |
+| Açık | `NBTTagCompound`, `PotionEffect`, `EntityEquipmentSlot`, sunucudan istemciye giden paketler (`net.minecraft.network.play.server.*`), Forge ağ sınıfları |
+| Açık | `java.io.File`, `java.net.URL`, `OutputStreamWriter` |
+| Kapalı | `java.lang.System`, `Runtime`, `ProcessBuilder`, `Class`, `ClassLoader` ve yansıma (`getClass()`, `getDeclaredField`) |
+| Kapalı | Dosyaya yazan sınıflar (`FileOutputStream`, `FileWriter`, `PrintWriter`), `java.nio.file.*`, `java.util.zip.*`, `java.util.concurrent.*` |
+| Kapalı | `org.bukkit.*`, `net.minecraft.server.*`, `net.minecraft.util.*` (`BlockPos` gibi) ve listede olmayan bütün oyun ve Mappet sınıfları |
 
-### Not
-Yama Kotlin (kts) ve Python (py) motorlarını kapsamıyor.
+Kapalı sınıfta `Java.type` hata fırlatır ve sunucu günlüğüne `[Mappet-Guard] BLOCKED Java.type: <sınıf>` satırı düşer. Tam liste: [sınıf filtresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
 
-### dovus.js notu
-`dovus.js` (kök script) `Java.type("net.minecraft.nbt.NBTTagCompound")` çağrısını yalnızca morph NBT'sini okurken yedek yol olarak, try/catch içinde yapar; `net.minecraft.nbt.*` yukarıdaki engel listesinde yok. `nowMs()` yardımcısı `java.lang.System`'e (engel listesinde) dokunur ama hata olursa `Date.now()`'a düşer ve scriptte hiç çağrılmaz.
+### Komutlar
+
+Scriptin çalıştırdığı şu komutlar engellenir, `execute` içine sarılsa da:
+
+- Yetki: `op`, `deop`
+- Erişim: `whitelist`, `ban`, `ban-ip`, `pardon`, `pardon-ip`
+- Sunucu: `stop`, `restart`, `reload`, `save-off`
+
+Engellenen komut çalışmaz, `executeCommand` 0 döner ve günlüğe `[Mappet-CommandGuard] ENGELLENDI` satırı düşer. `tp`, `give`, `effect`, `title`, `playsound`, `summon`, `kick` gibi komutlar serbesttir.
+
+### Dosyalar ve süreçler
+
+Script yalnızca dünyanın `mappet` klasörüne yazabilir; süreç başlatamaz ve sunucuyu kapatamaz. Veri saklamak için dosya yerine state (rehberler/veri-saklama/state-temelleri.md) ya da [script deposu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) kullan. Ayrıntı: [dosya kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+
+Kotlin (`.kts`) ve Python (`.py`) scriptleri çalışmaz; o motorlar kapalıdır.
+
+### Arşivde etkilenen scriptler
+
+Ham dosyalar izin listesiyle karşılaştırıldı (oyunda denenmedi):
+
+| Script | Takılan yer |
+|---|---|
+| [`gojo_purple.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/gojo_purple/index.md) | `java.lang.System` ve `java.io.FileOutputStream`: ses paketini diske yazamaz |
+| [`Darklord.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/Darklord/index.md), `Ae.js`, `Grim.js`, `EzoicMask.js`, `EzoicMask2.js`, `UnEzoicMask.js`, `UnEzoicMask2.js`, `MercanElArosWorldFade.js` | Alan bulmak için yansıma (`getClass()`, `getDeclaredField`) kullanıyor |
+| [`ezoic_radyasyon.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/ezoic_radyasyon/index.md) | `getClass().getSimpleName()` |
+| [`test.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/test/index.md) | `java.lang.System`: `nowMs()` hata olunca 0 döndürür, zaman ölçen satırlar yanlış sonuç verir |
+| [`codemanbilgisayar.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanbilgisayar/index.md), [`dovus.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/index.md) | `java.lang.System` ile zaman okur; hata olunca JavaScript saatine düştüğü için çalışmaya devam eder |
+
+`Saydam.js`, `main.js` ve gökyüzü paketi gönderen scriptlerin (`MercanElArosSky.js` gibi) kullandığı sınıflar izin listesindedir.
+
+### Script takıldıysa
+
+1. Sunucu günlüğünde `[Mappet-Guard]`, `[Mappet-Jail]` ya da `[Mappet-CommandGuard]` satırını bul.
+2. Aynı işi yapan bir API yöntemi ara: `IScriptEntity`, `IScriptWorld`, `IScriptServer`.
+3. API'de yoksa çağrıyı `try/catch` içine al ve yedek yol yaz, bkz. savunmacı çağrılar (teknikler/savunmaci-cagri.md).
 
 ---
 
@@ -11881,19 +11951,19 @@ Ses paneli artık kendi çubuğuna ve 200 piksel genişliğinde bir liste sütun
 +--------------------+-----------------------------------------+
 | kapi_sesi          | Kimlik: kapi_sesi                       |
 | boss_muzigi        | Dosya:  kapi.mp3                        |
-| kilic_vurus        | [Dosya seç...]  [Dinle]  [Durdur]       |
+| kilic_vurus        | [Dosya seç...] [Yükle] [Dinle] [Durdur] |
 +--------------------+-----------------------------------------+
 ```
 
 Maket: Yüklemeler sekmesi, Dosya seç düğmesi ve sağ üstte senkron ilerlemesi. Liste sekmeye göre değişir.
 
-- **Dosya seç...** dosya seçiciyi açar; seçtiğin ses otomatik yüklenir. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
+- **Dosya seç...** dosya seçiciyi açar. Dosyayı seçince kimliğini yaz ve **Yükle**'ye bas; dosya kendiliğinden yüklenmez. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
 - Kimlik: a-z, 0-9, `_`, `.` ve `-` (en fazla 64 karakter, `.` ile başlayamaz).
 
 #### Deneme adımları
 
 1. Kendi Minecraft klasöründeki `config/mappet/audio_upload/` klasörüne bir .mp3, .ogg ya da .wav koy (Yüklemeler sekmesinde **Klasörü aç** onu açar). Ya da daha kolayı: Yüklemeler sekmesinde **Dosya seç...** düğmesine bas.
-2. Dosyayı seç. Kimlik olarak küçük harf, rakam ve `_` kullan (örnek: `kapi_sesi`).
+2. Dosyayı seç. Kimlik olarak küçük harf, rakam ve `_` kullan (örnek: `kapi_sesi`), sonra **Yükle**'ye bas.
 3. Sağ üstteki ilerleme çubuğunu izle. Sunucu dosyayı OGG'ye çevirir ve tüm oyunculara yollar; çubuk dolunca bitmiştir.
 4. **Dinle** ile sesi kendi istemcinde dinle. Panelden çıkınca önizleme durur; bu bilerek böyle.
 5. Sekmeyi kapatıp tekrar aç. Yüklenen ses listede kalmalı. Sonra oyundan çık ve gir: senkron baştan yapılmamalı, çubuk kısa sürede dolmalı.
@@ -11985,7 +12055,7 @@ Maket: Dokular paneli, kütüphane ağacı, küçük resimler ve adres kutusu. D
 #### Deneme adımları
 
 1. Panelde GÖRSEL > Dokular bölümüne gir. Yalnızca TEXTURES (Dokular) izni olan oyuncular yükleyebilir.
-2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**), **Yenile**'ye bas, dosyayı seç, kimlik ver ve **Yükle**'ye bas. Kart listeye düşmeli.
+2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**) ve **Yenile**'ye bas, ya da **Dosya seç...** ile doğrudan bilgisayarından seç. Sonra kimlik ver ve **Yükle**'ye bas. Kart listeye düşmeli.
 3. **Adresi kopyala** ile `mp.tex:<kimlik>.png` metnini kopyala.
 4. Bir blok ya da varlık editöründe bu adresi doku alanına yapıştır. Oyunda texture'ın göründüğünü kontrol et.
 5. Eski bir https doku adresi kullandıysan artık ona oyuncunun bilgisayarından değil sunucudan erişiliyor. Doku yer tutucu olarak göründüyse birkaç saniye bekle.

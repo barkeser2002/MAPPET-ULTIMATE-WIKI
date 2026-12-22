@@ -90,19 +90,19 @@ Ses paneli artık kendi çubuğuna ve 200 piksel genişliğinde bir liste sütun
 +--------------------+-----------------------------------------+
 | kapi_sesi          | Kimlik: kapi_sesi                       |
 | boss_muzigi        | Dosya:  kapi.mp3                        |
-| kilic_vurus        | [Dosya seç...]  [Dinle]  [Durdur]       |
+| kilic_vurus        | [Dosya seç...] [Yükle] [Dinle] [Durdur] |
 +--------------------+-----------------------------------------+
 ```
 
 Maket: Yüklemeler sekmesi, Dosya seç düğmesi ve sağ üstte senkron ilerlemesi. Liste sekmeye göre değişir.
 
-- **Dosya seç...** dosya seçiciyi açar; seçtiğin ses otomatik yüklenir. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
+- **Dosya seç...** dosya seçiciyi açar. Dosyayı seçince kimliğini yaz ve **Yükle**'ye bas; dosya kendiliğinden yüklenmez. Seçici görünmüyorsa oyun penceresinin arkasında kalmış olabilir.
 - Kimlik: a-z, 0-9, `_`, `.` ve `-` (en fazla 64 karakter, `.` ile başlayamaz).
 
 #### Deneme adımları
 
 1. Kendi Minecraft klasöründeki `config/mappet/audio_upload/` klasörüne bir .mp3, .ogg ya da .wav koy (Yüklemeler sekmesinde **Klasörü aç** onu açar). Ya da daha kolayı: Yüklemeler sekmesinde **Dosya seç...** düğmesine bas.
-2. Dosyayı seç. Kimlik olarak küçük harf, rakam ve `_` kullan (örnek: `kapi_sesi`).
+2. Dosyayı seç. Kimlik olarak küçük harf, rakam ve `_` kullan (örnek: `kapi_sesi`), sonra **Yükle**'ye bas.
 3. Sağ üstteki ilerleme çubuğunu izle. Sunucu dosyayı OGG'ye çevirir ve tüm oyunculara yollar; çubuk dolunca bitmiştir.
 4. **Dinle** ile sesi kendi istemcinde dinle. Panelden çıkınca önizleme durur; bu bilerek böyle.
 5. Sekmeyi kapatıp tekrar aç. Yüklenen ses listede kalmalı. Sonra oyundan çık ve gir: senkron baştan yapılmamalı, çubuk kısa sürede dolmalı.
@@ -194,7 +194,7 @@ Maket: Dokular paneli, kütüphane ağacı, küçük resimler ve adres kutusu. D
 #### Deneme adımları
 
 1. Panelde GÖRSEL > Dokular bölümüne gir. Yalnızca TEXTURES (Dokular) izni olan oyuncular yükleyebilir.
-2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**), **Yenile**'ye bas, dosyayı seç, kimlik ver ve **Yükle**'ye bas. Kart listeye düşmeli.
+2. Küçük bir PNG'yi kendi Minecraft klasöründeki `config/mappet/texture_upload/` klasörüne koy (**Klasörü aç**) ve **Yenile**'ye bas, ya da **Dosya seç...** ile doğrudan bilgisayarından seç. Sonra kimlik ver ve **Yükle**'ye bas. Kart listeye düşmeli.
 3. **Adresi kopyala** ile `mp.tex:<kimlik>.png` metnini kopyala.
 4. Bir blok ya da varlık editöründe bu adresi doku alanına yapıştır. Oyunda texture'ın göründüğünü kontrol et.
 5. Eski bir https doku adresi kullandıysan artık ona oyuncunun bilgisayarından değil sunucudan erişiliyor. Doku yer tutucu olarak göründüyse birkaç saniye bekle.

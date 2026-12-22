@@ -312,10 +312,10 @@ Yeni görünüm ortak sabitleri: çubuk yüksekliği `LookDraw.HEADER = 24`, lis
 
 - Loglar "yenile" yalnızca son alınan satırdan sonrasını ister. Dosya dışarıdan silinir veya yeniden başlatılırsa ekrandaki eski satırlar kalır; "Yenile" bunları temizlemez.
 - Log satırları birikir (`logLines` panelde silinmez). Çok uzun oturumda liste büyür.
-- Koşul modelinde sıra değişikliği yalnızca liste sırasını değiştirir; sıranın çalışma üzerindeki etkisi bu konuda doğrulanmadı.
+- Koşul modelinde sıra önemlidir: blok listeyi baştan sona gezer ve koşulu tutan **son** satırın morph'unu gösterir (`TileConditionModel`). Genel koşulu üste, özel koşulu alta koyun. Hiçbiri tutmazsa morph gösterilmez.
 - Sunucu ayarlarında forge tetikleyicileri tehlikelidir (dünyayı bozabilir); yalnızca bilerek açın.
 - Yeni görünüm ile eski görünüm arasında geçiş için dashboard kapatılıp açılmalı; panel değişimi anında değil.
-- Yeni görünümde panel düzeni sabit piksellerle (200 px, 120 px, 24 px, 34 px) çizilir; çok dar pencerede liste ve editör üst üste gelebilir (kodda ayrıca kontrol edilmedi).
+- Yeni görünümde panel düzeni sabit piksellerle (200 px, 120 px, 24 px, 34 px) çizilir; çok dar pencerede liste ve editör sıkışabilir.
 
 ---
 
@@ -529,11 +529,11 @@ Bu konuda script API yok. Durumlar ve NPC verisi scriptlerden başka wiki bölü
 
 #### Sınırlar ve dikkat edilecekler
 
-- **NPC durum ekranındaki değişiklikler canlı NPC'ye uygulanır.** Ekran kapanınca `PacketNpcState` ile sunucu, varlığın durumunu günceller (`setState(state, true)`). NPC'nin kayıtlı dosyasını değiştirip değiştirmediği kodda ayrıca doğrulanmadı.
+- **NPC durum ekranındaki değişiklikler canlı NPC'ye uygulanır.** Ekran kapanınca `PacketNpcState` ile sunucu, varlığın durumunu günceller (`setState(state, true)`). NPC'nin kayıtlı dosyası (`npcs/` klasörü) değişmez: yeni çağrılan NPC'ler eski ayarlarla gelir. Kalıcı ayar için NPC panelini kullanın.
 - **NPC aracının seçimi, elindeki aracın NBT'sine yazılır.** Sunucu yalnız ana elindeki (`getHeldItemMainhand`) aracı günceller. Ekran açılırken ise ana el ya da yedek el okunur.
 - Durum listesi, NPC listesi tıklandığında sunucudan istenir (`PacketNpcList`). Sunucudan gelen liste, açık olan araç ekranına eklenir.
 - Fraksiyon ilişkisi ekleme penceresi, kendisi ve zaten ilişkisi olan fraksiyonları listelemez.
-- Eşik düzenleyicisi ve durum listesi, panel kapanmadan önce değişiklikleri veri modeline yazar. Kalıcı kayıt, dashboard'un genel kaydetme akışıyla yapılır (doğrulanmadı).
+- Eşik düzenleyicisi ve durum listesi, panel kapanmadan önce değişiklikleri veri modeline yazar. Kalıcı kayıt `Ctrl+S` ile (yeni görünümde **Kaydet** düğmesi de var) ya da başka içeriğe geçince, panel değişince veya dashboard kapanınca yapılır.
 - Eski görünüm ile yeni görünüm arasında kod iki yolu da tutar. Bir ekran yeni görünümde açılmışsa eski görünüme geçmek için ekranı yeniden açmak gerekir.
 
 ---
@@ -931,7 +931,7 @@ Düzenleyicide otomatik tamamlama: `GuiTextEditor.completion(Map<String, String>
 - Panelde hedef listesinde yalnız `PLAYER` ve `GLOBAL` açıktır; diğerleri devre dışı bırakılır.
 - `string` boşsa hiçbir şey yapılmaz.
 - `loop` (`Loop`): NBT'ye yalnız `true` ise yazılır.
-- Panel: ses seçici `GuiSoundOverlayPanel` ile açılır; döngü ve hedef alanları, sıklık en altta.
+- Panel: ses seçici `GuiSoundPicker` ile açılır; döngü ve hedef alanları, sıklık en altta.
 
 Eski `GLOBAL` davranışında `context.server == null` kontrolü ve oyuncu listesinde tek tek döngü vardı; yeni kodda bu yok, `playEveryone` çağrılır.
 
@@ -1506,7 +1506,7 @@ Yeni görünüm kapatılırsa panel eski düzende açılır. Değişiklik panel 
 
 **Morph listesi (üstte açılan panel).** Başlığı "HUD morph'ları" (`mappet.gui.huds.overlay.title`). Yeni görünümde başlık çubuğu 28 piksel yüksekliktedir. Sağ tık menüsünde şu metinler vardır: "HUD morph ekle", "Bu HUD morph'unu kopyala", "Kopyalanan HUD morph'unu yapıştır", "Bu HUD morph'unu kaldır".
 
-**Kaydetme.** Alanlar değiştikçe değerler doğrudan `HUDScene` ve `HUDMorph` nesnesine yazılır. Ayrı bir "kaydet" düğmesi bu panelde yoktur; dashboard'un genel kayıt mekanizması ne zaman kaydettiğini belirler (doğrulanmadı).
+**Kaydetme.** Alanlar değiştikçe değerler doğrudan `HUDScene` ve `HUDMorph` nesnesine yazılır. Kayıt bütün içerik panellerinde ortaktır (`GuiMappetDashboardPanel`): `Ctrl+S` ya da yeni görünümdeki **Kaydet** düğmesi hemen kaydeder; başka sahneye geçince, panel değişince ve dashboard kapanınca da kaydedilir. İçerik değişmediyse sunucuya bir şey gönderilmez.
 
 #### Sınırlar ve dikkat edilecekler
 

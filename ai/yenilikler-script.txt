@@ -1,15 +1,17 @@
 # Mappet yeni sürüm başvurusu: Script yenilikleri
 
-> MAPPET ULTIMATE WIKI içindeki "Script yenilikleri" bölümü (23 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Script yenilikleri" bölümü (25 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: [Nashorn script motoru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt).
+Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass ve kısayol tuşları, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: [Nashorn script motoru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt).
 
 ## Bu paketteki konular
 
 - Script ile ses çalma (playAudio, playStaticAudio)
 - Çalan sesi script ile kontrol
+- Sesi atlatma, duraklatma ve konumunu okuma
 - Script ile ses hazırlama ve hata okuma (loadAudio, isAudioReady, getAudioError)
 - Tuş bypass (hotkey override)
+- Kısayol tuşlarını scriptten kurma (setHotkey)
 - Script kalıcı depolama (script storage)
 - Süreli durumlar (timed states)
 - Tetikleyici: player_command (oyuncu komut çalıştırdı)
@@ -173,7 +175,7 @@ Bu konuda script ses çalmayı yöneten bir ayar anahtarı kodda bulunmadı.
 #### Sınırlar ve dikkat edilecekler
 
 - Tutamak bir UUID metnidir. Eski tutamaklar (çalma bittikten sonra) `stopAudio` için `false` döner; hata fırlatmaz.
-- Sunucu tarafında ses seviyesi ve perde ayrıca sınırlanmıyor (`ServerAudioPlayer` ve `AudioPlays` içinde `clamp` yok). "0 ile 1" ve "0.5 ile 2" aralıkları yalnız Javadoc'ta yazılı; geçersiz değerin istemcide nasıl ele alındığı bu okumada doğrulanmadı.
+- Ses seviyesi 0 ile 1, perde 0.5 ile 2 arasına sıkıştırılır (`AudioMix`): seviye 3 yazmak 1 ile aynıdır. Sesi daha uzaktan duyurmak için mesafeyi artırın.
 - `playAudio` (dünya) sunucu dünyası değilse (`WorldServer` değil) `null` döner.
 - `STATIC` çalma yalnız hedef oyuncu çevrimiçiyken duyulur; oyuncu çıkınca kayıt silinir.
 - `LOCATIONAL` ve `ENTITY` döngüleri, dinleyiciler menzile girip çıktıkça yeniden hesaplanır (kontrol aralığı 1 saniye, `AudioPlays.LOOP_CHECK_MILLIS`).
@@ -198,7 +200,7 @@ Script ile başlatılan bir Mappet sesinin (`playAudio`) seviyesini, perdesini v
    var handle = c.getWorld().playAudio("ambient", 100, 64, 200, 32, true);
    ```
 
-2. Tutamakla kontrol et: `setAudioVolume`, `setAudioPitch`, `fadeAudio`.
+2. Tutamakla kontrol et: `setAudioVolume`, `setAudioPitch`, `fadeAudio`. Atlatma, duraklatma ve konum okuma: Sesi atlatma ve duraklatma (bu dosyada).
 3. Durdurmak için `stopAudio(handle)` ya da tüm Mappet seslerini için `stopAllAudio()`.
 4. Tutamak bilinmiyorsa (ses bitmiş, durdurulmuş ya da hiç başlamamış ve silinmiş) metotlar `false` döner, hata atmaz.
 5. Gecikmeli işlem için `c.scheduleScript(ticks, function (c) { ... })` içinde aynı tutamağı kullan (örnek `stopAudio` doc'unda var).
@@ -318,6 +320,110 @@ Fade'in gerçek işleyişi:
 - **Tutamak UUID metnidir.** Script'te karşılaştırma ya da saklama için kullanılabilir, başka bir anlamı yoktur.
 - **Girdi sıkıştırması.** Volume ve pitch sınır dışıysa sıkıştırılır. `NaN` volume ise 0 olur (sessiz), `NaN` pitch ise 1 olur.
 - **Perde değişimi tek seferlik sesi etkiler.** Perde düşerse ses uzar, perde yükselirse bitiş zamanı değişmez (en düşük perdeye göre hesaplanır). Gerçek bitiş, istemcide `system.playing` kontrolüyle de yakalanır.
+
+---
+
+## Sesi atlatma, duraklatma ve konumunu okuma
+
+Sayfa: yenilikler/script/ses-konum.md
+
+**Mappet 1.3.19 ve üstü.** Çalan bir Mappet sesi (`playAudio`, `playStaticAudio`) istenen saniyeye atlatılabilir, duraklatılıp sürdürülebilir; konumu ve uzunluğu okunabilir. Sesi başlatma: Script ile ses çalma (bu dosyada). Seviye, perde ve kısma: Çalan sesi script ile kontrol (bu dosyada).
+
+Metotların hepsi `IScriptWorld` üzerindedir (`c.getWorld()`) ve sesin tutamağını ister. Süreler **milisaniyedir**: 1000 = 1 saniye. Oyunda denenmedi, Mappet kaynak kodundan yazıldı.
+
+#### Metotlar
+
+| Metot | Ne yapar | Dönüş |
+|---|---|---|
+| `seekAudio(tutamak, ms)` | Sesi başından `ms` sonrasına atlatır | Tutamak bilinirse `true`; `ms` eksi ise `false` |
+| `pauseAudio(tutamak)` | Duraklatır, konumu korur | Tutamak bilinirse `true` |
+| `resumeAudio(tutamak)` | Kaldığı yerden sürdürür | Tutamak bilinirse `true` |
+| `isAudioPaused(tutamak)` | Duraklatılmış mı | `true` / `false` |
+| `getAudioPosition(tutamak)` | Şu anki konum, ms | Tutamak bilinmiyorsa −1 |
+| `getAudioDuration(tutamak)` | Sesin uzunluğu, ms | Ses henüz başlamadıysa ya da tutamak bilinmiyorsa −1 |
+
+- Atlatma bütün dinleyicilerde aynıdır; menzile sonradan giren oyuncu da o andaki konumdan başlar.
+- Döngüdeki ses uzunluğunu aşan değerde başa sarar. Tek seferlik ses sona atlatılırsa biter.
+- Ses henüz başlamadıysa (dosyası hazırlanıyor) `seekAudio` başlangıç noktasını belirler.
+- Duraklatılmış ses kendiliğinden bitmez ve duraklatılmışken atlatılırsa duraklatılmış kalır.
+
+#### Örnek: müzik çalar
+
+```javascript
+// Dosya: muzik.js
+var ANAHTAR = "muzik.tutamak";
+
+function cal(c)
+{
+    var p = c.getPlayer();
+    var d = p.getStates();
+    var eski = d.getString(ANAHTAR);
+
+    if (eski) c.getWorld().stopAudio(eski);
+
+    var tutamak = p.playStaticAudio("boss_muzigi");
+
+    if (!tutamak)
+    {
+        p.send("§cSes bulunamadı.");
+        return;
+    }
+
+    d.setString(ANAHTAR, tutamak);
+}
+
+function duraklat(c)
+{
+    var w = c.getWorld();
+    var t = c.getPlayer().getStates().getString(ANAHTAR);
+
+    if (w.isAudioPaused(t)) w.resumeAudio(t);
+    else w.pauseAudio(t);
+}
+
+function ileri(c)
+{
+    var w = c.getWorld();
+    var t = c.getPlayer().getStates().getString(ANAHTAR);
+    var konum = w.getAudioPosition(t);
+
+    if (konum >= 0) w.seekAudio(t, konum + 10000);   // 10 saniye ileri
+}
+```
+
+Geçen süreyi yazdırmak:
+
+```javascript
+function sure(ms)
+{
+    var sn = Math.floor(ms / 1000);
+    var kalan = sn % 60;
+
+    return Math.floor(sn / 60) + ":" + (kalan < 10 ? "0" : "") + kalan;
+}
+
+function goster(c)
+{
+    var w = c.getWorld();
+    var p = c.getPlayer();
+    var t = p.getStates().getString(ANAHTAR);
+    var uzunluk = w.getAudioDuration(t);
+
+    if (uzunluk < 0)
+    {
+        p.sendActionBar("Ses hazırlanıyor...");
+        return;
+    }
+
+    p.sendActionBar(sure(w.getAudioPosition(t)) + " / " + sure(uzunluk));
+}
+```
+
+#### Dikkat
+
+- Konum sunucu tikiyle sayılır. Sunucu yavaşlarsa okunan konum gerçekte duyulanın biraz gerisinde kalabilir.
+- Biten ya da durdurulan sesin tutamağı unutulur: metotlar `false` ya da −1 döndürür, hata vermez.
+- Tutamak sunucu yeniden başlayınca geçersizdir. Oyuncu verisinde eski bir tutamak kalabilir; −1 dönüşünü denetle.
 
 ---
 
@@ -491,7 +597,7 @@ Bir script, oyuncunun Mappet tuş tetikleyicisi (hotkey trigger) atanmış tuşl
 #### Nasıl kullanılır
 
 1. Tuş tetikleyicisini tanımla: Sunucu ayarları ekranında **"Tetikleyici kısayol tuşlarını düzenle..."** (`mappet.gui.settings.hotkeys`) düğmesini aç. Her satır bir kısayol tuşu (`Kısayol tuşu`), bir tetikleyici (`Tetikleyici`) ve bir etkinlik koşulu (`Etkin`) içerir.
-2. Tuşa basıldığında tetikleyici çalışır. Değişken `key` tuşun kodudur, `down` ise `1` (basıldı) ya da `0` (bırakıldı) değeridir.
+2. Tuşa basıldığında tetikleyici çalışır. Değişken `key` tuşun kodudur, `down` ise `1` (basıldı) ya da `0` (bırakıldı) değeridir. Tuşu scriptten atamak için: Kısayol tuşlarını scriptten kurma (bu dosyada).
 3. `Aç/kapat modu` (toggle) açıksa tuş bırakıldığında da tetikleyici çalışır (`down = 0`). Kapalıysa yalnızca basış gelir.
 4. Script içinde `c.getPlayer().setHotkeyOverride(true)` çağır. Sunucu paketi (`PacketHotkeyOverride`) oyuncuya gönderir.
 5. Modu kapatmak için `setHotkeyOverride(false)` çağır. Kapatma her zaman uygulanır.
@@ -504,7 +610,7 @@ Oyuncunun tuş listesi (`PacketEventHotkeys`) ayrı bir pakettir. Oyuncu sunucuy
 
 - `enabled = true`: Oyuncunun kısayol tuşu atanmış tuşları yalnızca tetikleyiciye gider. Sunucu bu durumu `HotkeyOverrides` içinde kaydeder ve `PacketHotkeyOverride(true)` gönderir.
 - `enabled = false`: Tuşlar eski haline döner. Kayıt silinir ve `PacketHotkeyOverride(false)` gönderilir.
-- Dönüş: `void`. Kayıt her durumda değişir, ardından paket `Dispatcher.sendTo` ile gönderilir (`ScriptPlayer.java:559-564`). Çevrimdışı oyuncuda davranış kontrol edilmedi.
+- Dönüş: `void`. Sunucu kaydı değişir, ardından oyuncuya paket gönderilir. Oyuncu bağlıyken çağırın; girişte yeniden açmak için aşağıdaki 3. örneğe bakın.
 
 ```js
 function main(c)
@@ -537,7 +643,7 @@ function main(c)
 
 #### Örnek: oyun modu için WASD'yi scripte vermek
 
-Aşağıdaki örnek bir fikir içindir. Tuş kodlarının (W=17, A=30, S=31, D=32) LWJGL standart değerleri olduğu bu depoda doğrulanmadı.
+Tuş kodları LWJGL kodlarıdır: W = 17, A = 30, S = 31, D = 32.
 
 1. Sunucu ayarlarında dört tetikleyici kısayol tuşu ekle: W, A, S, D. Her birinin tetikleyicisi hareket bilgisini script değişkenine yazabilir. `Aç/kapat modu`nu gerektiğinde aç (tuş bırakma olayı için).
 2. Modu açan script:
@@ -599,10 +705,141 @@ Oyun içinde iş akışı (`KeyboardHandler`):
 
 - `isHotkeyOverride()` yalnızca sunucunun gönderdiği son değeri söyler. Oyuncu "Sunucu tuşlarımı devralabilsin" seçeneğini kapattıysa tuşlar tutulmaz, fakat `isHotkeyOverride()` `true` dönebilir.
 - Java'nın doğrudan `Keyboard.isKeyDown()` okuyan modları etkilenmez.
-- Fare tuşları ve tekerlek kapsam dışıdır. Tetikleyiciler yalnızca klavye ile çalışır.
+- 1.3.13'ten beri fare düğmeleri de tetikleyici olabilir ve bypass onları da tutar (orta düğme `-98`, yan düğmeler `-97` ve `-96`). Tekerlek çevirme kapsam dışıdır.
 - Sunucu durduğunda (`Mappet.java:801`) tüm kayıtlar temizlenir.
 - Override `HotkeyOverrides` içinde tutulur, diske kaydedilmez. Kalıcı mod için script oyuncu durumunu (`getStates()`) kullanmalıdır.
 - Eski Mappet sürümlerinde bu metot yoktur. Gerekirse `try { c.getPlayer().setHotkeyOverride(true); } catch (e) {}` kullanılabilir.
+
+---
+
+## Kısayol tuşlarını scriptten kurma (setHotkey)
+
+Sayfa: yenilikler/script/kisayol-tuslari.md
+
+**Mappet 1.3.13 ve üstü.** Tuş tetikleyicileri (Sunucu ayarları > **Tetikleyici kısayol tuşlarını düzenle...**) artık scriptten de okunur, eklenir ve silinir. Bir güç scripti kendi tuşlarını kendi kurabilir; kurulumda elle tuş eklemek gerekmez. Fare düğmeleri de tetikleyici olabilir.
+
+Metotların hepsi `IScriptServer` üzerindedir (`c.getServer()`). Oyunda denenmedi, Mappet kaynak kodundan yazıldı.
+
+#### Metotlar
+
+| Metot | Ne yapar | Dönüş |
+|---|---|---|
+| `getHotkeys()` | Tetikleyici atanmış tuş kodlarını listeler | Kod listesi (Java listesi: `size()`, `get(i)`) |
+| `getHotkeyScript(kod)` | O tuşun çalıştırdığı scriptin kimliği | Metin; tuş boşsa ya da script çalıştırmıyorsa `""` |
+| `getHotkeyFunction(kod)` | O tuşun çağırdığı fonksiyon | Metin; yoksa `""` |
+| `setHotkey(kod, script, fonksiyon, birakmada)` | Tuşa script bağlar | Kod ya da script geçersizse `false`, yoksa `true` |
+| `removeHotkey(kod)` | O tuştaki bütün tetikleyicileri siler | Bir şey silindiyse `true` |
+
+`setHotkey` ayrıntıları:
+
+- `script`: `mappet/scripts` içindeki dosya adı; `.js` uzantısı yazılmaz. `getHotkeyScript` buraya yazdığın metni aynen döndürür.
+- `fonksiyon`: boş metin verilirse `main` çalışır.
+- `birakmada`: `true` ise fonksiyon tuş bırakılınca da çalışır. Basışta `c.getValue("down")` 1, bırakışta 0'dır.
+- Tuşta zaten tetikleyici varsa yenisi onun yerine geçer ve etkinlik koşulu sıfırlanır.
+- Değişiklik hemen kaydedilir ve bütün oyunculara gönderilir; yeniden başlatınca da kalır.
+
+#### Tuş kodları
+
+| Tuş | Kod |
+|---|---|
+| Klavye | LWJGL kodu, 1–255: Q 16, W 17, E 18, R 19, A 30, S 31, D 32, F 33, G 34, Z 44, X 45, C 46, V 47 |
+| Fare | düğme numarası − 100: sol −100, sağ −99, orta −98, yan düğmeler −97 ve −96 |
+
+Tekerleği çevirmek tetikleyici olamaz. Tuşlar yalnızca ekranda pencere açık değilken çalışır (sohbet, envanter ve arayüz açıkken çalışmaz).
+
+#### Örnek: script kendi tuşlarını kursun
+
+Scripti bir kez `/mp script exec <oyuncu> guc kur` ile çalıştır. Başka scriptin tuşunu ezmemek için önce tuşun boş ya da zaten kendisinin olup olmadığına bakar:
+
+```javascript
+// Dosya: guc.js
+var TUSLAR = [
+    { kod: 34, ad: "G", fonksiyon: "kalkan", birakmada: false },
+    { kod: 16, ad: "Q", fonksiyon: "sarj", birakmada: true }
+];
+
+function tusDolu(sunucu, kod)
+{
+    var kodlar = sunucu.getHotkeys();
+
+    for (var i = 0; i < kodlar.size(); i++)
+    {
+        if (kodlar.get(i) == kod) return true;
+    }
+
+    return false;
+}
+
+function kur(c)
+{
+    var sunucu = c.getServer();
+
+    for (var i = 0; i < TUSLAR.length; i++)
+    {
+        var t = TUSLAR[i];
+        var sahip = sunucu.getHotkeyScript(t.kod);
+
+        if (tusDolu(sunucu, t.kod) && sahip != "guc")
+        {
+            c.send("§c" + t.ad + " tuşu dolu: " + (sahip || "script dışı tetikleyici"));
+            continue;
+        }
+
+        sunucu.setHotkey(t.kod, "guc", t.fonksiyon, t.birakmada);
+        c.send("§a" + t.ad + " → " + t.fonksiyon);
+    }
+}
+```
+
+Tuşların çağırdığı fonksiyonlar aynı dosyadadır:
+
+```javascript
+function kalkan(c)
+{
+    c.getPlayer().send("Kalkan açıldı.");
+}
+
+function sarj(c)
+{
+    var p = c.getPlayer();
+    var durum = p.getStates();
+
+    if (c.getValue("down") == 1)
+    {
+        durum.setNumber("guc.sarj", c.getWorld().getTotalTime());
+        return;
+    }
+
+    var tik = c.getWorld().getTotalTime() - durum.getNumber("guc.sarj");
+
+    p.send("Şarj süresi: " + (tik / 20).toFixed(1) + " sn");
+}
+```
+
+Kaldırmak için scriptin kendi tuşlarını sil:
+
+```javascript
+function kaldir(c)
+{
+    var sunucu = c.getServer();
+    var tuslar = sunucu.getHotkeys();
+
+    for (var i = 0; i < tuslar.size(); i++)
+    {
+        if (sunucu.getHotkeyScript(tuslar.get(i)) == "guc")
+        {
+            sunucu.removeHotkey(tuslar.get(i));
+        }
+    }
+}
+```
+
+#### Dikkat
+
+- Her tikte çağırma: her `setHotkey` ve `removeHotkey` sunucu ayarları dosyasını yeniden yazar.
+- Tuşlar bütün sunucu için ortaktır, oyuncuya özel değildir. Gücün kimde olduğunu fonksiyonun içinde denetle.
+- Aynı tuşta iki tetikleyici varsa yalnızca listedeki ilki çalışır.
+- Tuşun Minecraft'taki işini de durdurmak için: Tuş bypass (bu dosyada).
 
 ---
 
@@ -634,7 +871,7 @@ Bir script'in kendi kayıtlı değerlerini (sayaç, son oyuncu, ayar gibi) sunuc
 ##### `getString(String key)` — `IScriptStorage`
 
 - Dönüş: `String`. Anahtar yoksa boş metin `""`.
-- Sayı kayıtlıysa metne çevrilir (ör. `5` yerine `"5.0"` gelebilir; doğrulanmadı).
+- Sayı kayıtlıysa metne çevrilir. Sayılar ondalıklı saklandığı için `5` değeri `"5.0"` olarak gelir; sayı için `getNumber` kullanın.
 
 ##### `getNumber(String key)` — `IScriptStorage`
 
@@ -738,7 +975,7 @@ Bu depolama için McLib ayar ekranında veya komutta bir ayar bulunmadı (kodda 
 - Bir script'in depolaması diğer script'lerden görünmez. Script'ler arası veri paylaşımı için bu depolama uygun değildir (başka bir yol gerekir).
 - Script dosyasını yeniden adlandırmak veya taşımak, o script'in eski depolamasını yeni kimlikle ayırır; eski dosya `script_data` klasöründe kalır.
 - Sunucu tick'inden önce kapanma, son 5 saniyedeki değişiklikleri kaybettirebilir.
-- Dosya bozuksa depolama boş olarak yüklenir (doğrulanmadı); sonraki yazmada bozuk içerik `.bak` dosyasına alınır.
+- Dosyanın içeriği bozuksa (geçersiz JSON) depolama boş yüklenir; sonraki yazmada bozuk içerik `.bak` dosyasına alınır. Dosya hiç okunamazsa çağrı script hatası verir.
 
 ---
 
@@ -1001,7 +1238,7 @@ function main(c) {
 }
 ```
 
-Not: karşılaştırmada `==` kullanmak güvenlidir (tip farkına karşı); `===` ile `0` gibi sayılar `Double` olarak geldiği için çalışabilir, ama bu doğrulanmadı.
+Not: `from` ve `to` ondalıklı sayı (`Double`) olarak gelir. JavaScript'te 1 ile 1.0 aynı sayıdır, `to == 1` karşılaştırması doğru çalışır.
 
 #### Ayarlar ve komutlar
 
@@ -1018,23 +1255,23 @@ Dil dosyası metinleri (`tr_TR.lang`, satır 1035–1037):
 
 #### Aralık 2026'da eklenen diğer sunucu tetikleyicileri
 
-`git diff a51d2bb HEAD -- src/main/java/mchorse/mappet/api/misc/ServerSettings.java` sonucuna göre bu dosyaya Aralık'ta iki tetikleyici eklenmiştir:
+Sunucu ayarlarına Aralık'ta iki tetikleyici eklendi:
 
-| Anahtar | Alan | Kayıt satırı | Açıklama |
-|---|---|---|---|
-| `player_command` | `playerCommand` | `ServerSettings.java:151` | Oyuncu bir komut çalıştırınca tetiklenir. İptal edilebilir. Bağlam: `command` (komut adı, küçük harf, eklenti öneksiz), `arguments` (geri kalan metin). Giriş/parola komutları bu tetikleyiciyi çalıştırmaz. |
-| `player_dimension_change` | `playerDimensionChange` | `ServerSettings.java:152` | Bu bölümün konusu. |
+| Anahtar | Açıklama |
+|---|---|
+| `player_command` | Oyuncu bir komut çalıştırınca tetiklenir. İptal edilebilir. Bağlam: `command` (komut adı, küçük harf, eklenti öneksiz), `arguments` (geri kalan metin). Giriş/parola komutları bu tetikleyiciyi çalıştırmaz. |
+| `player_dimension_change` | Bu sayfanın konusu. |
 
-Aynı diff'te ek olarak: `trigger.profileId = key;` (kayıt sırasında), `profileId = "forge:" + key` (Forge tetikleyicileri için) ve dosya okuma/yazma değişiklikleri (`unreadable` bayrağı, `readRecovering`, `writeKeepingBackup`) yer alır. Bunlar yeni tetikleyici değildir.
+`player_command` ayrıntısı: Tetikleyici: player_command (bu dosyada).
 
 #### Arayüz nasıl çalışır
 
-Bu konu bir arayüz konusu değildir. Tetikleyici blokları, ayar ekranındaki tetikleyici listesinden (`mappet.gui.settings.triggers.*`) düzenlenir. Ekranın tam yolu doğrulanmadı.
+Tetikleyici blokları Mappet paneli > **Sunucu ayarları** bölümündeki tetikleyici listesinden düzenlenir.
 
 #### Sınırlar ve dikkat edilecekler
 
 - Tetikleyici yalnızca boyut değişikliği olduğunda çalışır. Oyuncu aynı boyutta ışınlanırsa çalışmaz (olay, boyut değişmediği sürece gönderilmez).
-- Kara liste ya da `DimensionRegistry.teleportBack` ile geri ışınlanma, yeni bir boyut değişikliği olayı üretir; bu durumda tetikleyici ikinci kez çalışabilir (doğrulanmadı).
+- Kara liste ya da `DimensionRegistry.teleportBack` ile geri ışınlanma, yeni bir boyut değişikliğidir: tetikleyici ikinci kez, bu kez dönüş yönüyle çalışır. Tetikleyici kara liste denetiminden önce çalıştığı için oyuncunun alınmadığı boyut da `to` olarak gelir.
 - Tetikleyici, oyuncu sunucuda değilse (istemci) çalışmaz.
 - Ağır bir script çalıştırılırsa her boyut değişiminde gecikme olur; oyuncu geçişleri sık ise hafif tutun.
 
@@ -1527,7 +1764,7 @@ Repoda bir `jsconfig.json` ya da `tsconfig.json` örneği yoktur. Aşağıdakile
 }
 ```
 
-Mappet script'leri ES5 (Nashorn) olduğu için `let`, `const`, ok fonksiyonu ve şablon dizesi kullanılmaz.
+Örnekler ES5 (Nashorn) ile yazılır: `var` ve `function`. `let` ve `const` yeni sürümde çalışır; ok fonksiyonu ve şablon dizesi kullanılmaz.
 
 #### Ayarlar ve komutlar
 
@@ -1632,7 +1869,7 @@ function main(c) {
 
 ##### `isTextureReady(String id)` — `IScriptFactory`
 
-- Parametre: id ya da adres. http(s) adresi de verilebilir (kodda `idOf` ile çözülür; oyunda denenmedi).
+- Parametre: id ya da adres (`mp.tex:...`). http(s) adresi de verilebilir.
 - Dönüş: `boolean`. Kütüphanede hazırsa `true`. Sunucu kapalıysa ya da hata olursa `false`.
 
 ```js
@@ -1679,7 +1916,7 @@ Animasyon bilgisi bir `.json` yan dosyasından gelir: `doom/fire.png.json` için
 - Morph ve diğer McLib yerleri web adreslerini (`http(s)://...`) ayrıca `UrlTextureHook` ile yakalar. Bu adresler sunucuya `loadForPlayer` üzerinden bildirilir ve sunucu kütüphaneye alır. Oyuncu bağlantı başına en çok `UrlAsks.MAX_URLS` adres bildirebilir.
 
 - Kütüphanedeki resimler McLib'in doku seçicisinde de listelenir (`MappetTextureTree`). Oyuncu bunları elle seçebilir.
-- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için bu üçü hedeflenmiştir. Her üç yerin adresi ayrı ayrı doğrulanmadı.
+- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için adres bu üç yerde kullanılır. `mp.tex:` adresi oyunun kendi doku adı olarak kaydedilir; doku adı isteyen her alana yazılabilir.
 
 #### Ayarlar ve komutlar
 
@@ -1850,7 +2087,7 @@ Hata ve log metni (örnek biçim):
 #### Sınırlar ve dikkat edilecekler
 
 - **Uyarı sıklığı:** Uyarı en fazla 10 saniyede bir loglanır. Bu sınır **tüm sunucu genelinde tek bir zaman damgasıdır** (`static lastVolumeWarning`), script başına değildir. Aynı 10 saniye içinde başka büyük bir çağrı sessiz kalır.
-- **Enforce açıkken:** Büyük çağrı script hatası verir. Hata, script'in normal hata akışına girer; ayrıca `scripts.disable_after_errors` ayarı etkilenebilir (doğrulanmadı).
+- **Enforce açıkken:** Büyük çağrı script hatası verir. Hata, script'in normal hata akışına girer ve `scripts.disable_after_errors` açıksa oradaki sayıya eklenir.
 - **force bilinçli kullanılmalı:** `true` yalnızca alan gerçekten o kadar büyükse verilmeli. Bir döngü içinde `true` ile büyük kutu doldurmak sunucu tick'ini uzatır.
 - **Yarıçaplı replaceBlocks:** Interface'te yoktur; sınıfta kendi hacim hesabı (`minX..maxX` kutusu) vardır.
 - **Chunk yüklü değilse:** `replaceBlocks` yüklü olmayan chunk'lardaki blokları atlar. Hacim kontrolü yine tüm kutu için yapılır.
@@ -2055,7 +2292,7 @@ Script arayüzüne görünmez bir ses bileşeni ekler. Ses, arayüzü açık tut
 1. Script içinde arayüzü `mappet.createUI(...)` ile oluşturun.
 2. `ui.sound("ses:olayi")` ile bileşeni ekleyin. Dönen `UISoundComponent` üzerinde ayarları zincirleme yapın.
 3. Arayüzü `c.getSubject().openUI(ui)` ile açın. Ses, arayüz ilk çizildiğinde başlar (`playing` varsayılan olarak `true`).
-4. Sonradan değiştirmek için bileşene `uiContext.get("id")` ile erişin. `get` `UIComponent` döndürür; çalışma zamanında nesne `UISoundComponent` olduğu için ses metotları çağrılabilir (doğrulanmadı).
+4. Sonradan değiştirmek için bileşene `uiContext.get("id")` ile erişin. `get` `UIComponent` döndürür; nesnenin gerçek tipi `UISoundComponent` olduğu için ses metotları (`play()`, `stop()`, `volume(...)`) doğrudan çağrılır.
 
 Kurallar (koddan):
 - Ses sadece arayüz açıkken çalar. Arayüz kapanınca (`GuiUserInterface.onGuiClosed`) `stopSounds()` çağrılır ve ses kalıcı olarak durur.
@@ -2365,7 +2602,7 @@ Harita yapımcısının `UIScreen` (ekran) verisini görsel olarak düzenlediği
 
 6. Canlı önizleme: sol üstteki alan (`previewPanel`) ekranın istemci tarafı çizimini gösterir (`refreshPreview()`). Önizleme kırpılmış bir düzenleyici görünümüdür; oyunda gerçek davranışı göstermez. Gerçek test için **Oyunda aç** (`Icons.PLAY`) kullan.
 7. Kaydet: düzenlemeler panel içinde anında veri modeline yazılır. Sunucuya gönderme `GuiMappetDashboardPanel.saveChanges()` ile yapılır. Ctrl+S (`saveNow`) hemen kaydeder. Başka girdiye geçmek, paneli değiştirmek ve dashboard'u kapatmak da kaydeder.
-8. **Oyunda aç** önce kaydeder, sonra oyuncunun sohbetine `/mp ui open <oyuncu> <ekranId>` komutunu gönderir (`preview()`). Komutun yetki gereksinimi kodda kontrol edilmedi.
+8. **Oyunda aç** önce kaydeder, sonra oyuncunun sohbetine `/mp ui open <oyuncu> <ekranId>` komutunu gönderir (`preview()`). `/mp` komutları yetki seviyesi 2 (operatör) ister.
 
 ##### Araç çubuğu (üstten alta, sağ kenarda)
 
@@ -2442,7 +2679,7 @@ Dışa aktarılan scriptte kullanılan çağrılar (`UIScriptExporter` içinde �
 
 ##### `mappet.createUI(c, "uiHandler")` — global `mappet`
 
-Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman işleyici fonksiyon adı. Dönüş: UI nesnesi (`ui`). İmza ve dönüş tipi bu dosyalarda doğrulanmadı.
+Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman aynı scriptteki işleyici fonksiyonun adı. Dönüş: arayüz kurucusu (`IMappetUIBuilder`). İşleyici başka scriptteyse `mappet.createUI("script", "fonksiyon")` biçimi kullanılır.
 
 ```js
 function main(c) {
@@ -2942,7 +3179,7 @@ Konsol komutları (kod yorumlarında geçer): `/mp security set`, `/mp security 
 - Filtre yalnızca kök komut adına bakar. Kendi mod komutları (ör. başka bir modun `op` benzeri komutu) kapsam dışıdır.
 - `getMinecraft*` metotları hâlâ ham Minecraft nesnesi döndürür. Filtre bunları kısıtlamaz, yalnızca ölçer.
 - `setMorph` dahil NPC setter'ları aynı tick içinde birden çok kez çağrılsa da coalesce açıkken istemciye tek paket gider. Anlık görsel değişiklik bir tick gecikebilir.
-- Yeni ses metotları `volume` ve `pitch` için `float` kullanır. Değerin 0–1 ve 0.5–2 aralığına sıkıştırılıp sıkıştırılmadığı kodda doğrulanmadı.
+- Yeni ses metotlarında `volume` 0–1, `pitch` 0.5–2 aralığına sıkıştırılır. Ayrıntı: Çalan sesi script ile kontrol (bu dosyada).
 
 ---
 
