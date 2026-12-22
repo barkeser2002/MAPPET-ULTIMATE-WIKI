@@ -37,6 +37,12 @@ function tetikle(o) {
     var z = d.varliklar.filter(function (v) { return v._.tur === 'zombie'; })[0] || d.varlikEkle('zombie', 2, 64, 0.5);
     s = d.tetikle('main', d.ben, { damage: 3 }, z);
     if (!s.iptal) d.hasar(d.ben, 3, null);
+  } else if (o.tur === 'oldur') {
+    // Oyuncu yaratığı öldürür: subject ölen, object öldüren.
+    var tur = o.varlik || 'zombie', v = d.varliklar.filter(function (v) { return v._.tur === tur; })[0] || d.varlikEkle(tur, 2, 64, 1.5);
+    s = d.tetikle('main', v, { damageType: 'player' }, d.ben);
+    d.yay({ t: 'parcacik', ad: 'cloud', x: v._.x, y: v._.y + 0.8, z: v._.z, n: 14, dx: 0.3, dy: 0.5, dz: 0.3, hiz: 0 });
+    d.sil(v);
   } else s = d.tetikle(o.fonksiyon || 'main', d.ben);
   return s.hata;
 }
@@ -73,6 +79,7 @@ onmessage = function (m) {
       postMessage({ t: 'oldu', hata: h });
       break;
     }
+    case 'gun': dunya.bas += 86400000; dunya.yay({ t: 'sistem', yazi: 'Bir gün geçti' }); gonder(); break;
     case 'ilerlet': dunya.ilerle(i.tick); gonder(); postMessage({ t: 'ilerledi', tick: i.tick }); break;
   }
 };

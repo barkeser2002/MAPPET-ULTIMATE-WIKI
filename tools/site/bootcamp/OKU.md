@@ -4,6 +4,7 @@ Sitedeki kurs (`bootcamp/`) bu klasörden üretilir. Bir ders = `dersler/NN-slug
 
 ```text
 python tools/site/bootcamp.py --json     dersleri JSON olarak yazar, biçim hatasını söyler
+python tools/site/bootcamp.py --dizin    wiki'deki ders listesini (bootcamp/index-N.md) yeniler
 node tools/site/bootcamp/sina.js [slug]  her görevi çalıştırır (--ayrinti: kalanların mesajları)
 python tools/site/uret.py --sun          siteyi üretip yerelde açar
 ```
@@ -54,15 +55,22 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 }, { can: 6 });
 ```
 
-`d` ve `kod` neler yapabilir: `../tema/bootcamp/denetim.js`. Neden cümlesi öğrenciye gösterilir: ne beklendiğini ve ne olduğunu söyle, suçlama.
+`d` ve `kod` neler yapabilir: `../tema/bootcamp/denetim.js` (varlık ekleme, öldürme, gün atlama, blok okuma dahil). Neden cümlesi öğrenciye gösterilir: ne beklendiğini ve ne olduğunu söyle, suçlama.
 
 ## Ortam
 
-`can, enCok, aclik, seviye, egil, kos, suda, elde, esyalar, oyuncular, bloklar, defter, zaman, yagmur` dünyayı kurar. Sayfaya özel olanlar:
+`can, enCok, aclik, seviye, egil, kos, suda, yaw, pitch, elde, esyalar, oyuncular, varliklar, bloklar, defter, zaman, yagmur` dünyayı kurar.
 
-- `tetik`: `calistir` (varsayılan), `sagtik`, `giris`, `konsol`, `vurus`, `sohbet` (`mesaj` ile örnek yazı)
-- `kontrol`: oyunun altında çıkacak ayarlar: `can, aclik, seviye, egil, kos, yagmur, gece, ilerlet`
+- Eşya: `"stick"`, `["apple", 3]` ya da `{"id": "tripwire_hook", "n": 1, "ad": "§6Anahtar", "lore": ["..."], "etiket": "{kapi:\"zindan\"}"}`
+- `varliklar`: `[["zombie", 3, 1.5], ["cow", -2, 2, {"can": 5, "ad": "Sarı"}]]` (tür, x, z)
+- `bloklar`: `[["stonebrick", 0, 64, -2]]`; oyuncu x 0.5, y 64, z 0.5 noktasında, altı çimen (y 63)
+
+Sayfaya özel olanlar:
+
+- `tetik`: `calistir` (varsayılan), `sagtik`, `giris`, `konsol`, `vurus` (zombi oyuncuya), `oldur` (oyuncu yaratığa; türü `oldur` ile, yoksa zombi), `sohbet` (`mesaj` ile örnek yazı)
+- `kontrol`: oyunun altında çıkacak ayarlar: `can, aclik, seviye, egil, kos, yagmur, gece, yaw, pitch, ilerlet` (1 dakika), `gun` (ertesi gün)
 - `defterGoster`: state defterini gösterir
+- `yon`: oyuncunun baktığı yönü yerde okla gösterir
 
 ## Taklit oyun
 

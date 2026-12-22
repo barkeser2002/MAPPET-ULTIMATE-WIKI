@@ -1,10 +1,10 @@
-﻿# Bootcamp: dersler
+﻿# Bootcamp dersleri: kolay
 
 [← Master](../wiki.md)
 
-Parça 2/2 · [önceki](index.md)
+Parça 2/4 · [önceki](index.md) · [sonraki](index-3.md)
 
-Kolay seviye, 12 ders. Aynı konuların yazılı hali: [ilk adımlar](../calismalar/ilk-adimlar/index.md).
+Kolay seviye, 12 ders. Hiç kod yazmamış olana. Sonunda kendi şans kutunu yazmış olursun. Yazılı hali: [ilk adımlar](../calismalar/ilk-adimlar/index.md).
 
 ## İlk scriptin
 

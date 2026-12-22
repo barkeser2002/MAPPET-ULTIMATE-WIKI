@@ -307,7 +307,8 @@
           li.className = i === b.secili ? 'secili' : '';
           if (!e) { li.removeAttribute('title'); return; }
           var r = new Image(); r.src = S.simge(e.id); r.alt = (e.ad || S.ad(e.id)) + (e.n > 1 ? ' x' + e.n : '');
-          li.title = r.alt;
+          li.title = r.alt.replace(/§./g, '') + (e.lore && e.lore.length ? '\n' + e.lore.join('\n').replace(/§./g, '') : '');
+          li.classList.toggle('ozel', !!e.ad);
           li.appendChild(r);
           if (e.n > 1) li.appendChild(yap('span', '', e.n));
         });
@@ -348,6 +349,7 @@
       else if (e.t === 'iptal') this.satir('(mesajın iptal edildi, kimse görmedi)', 'sistem');
       else if (e.t === 'bosesya') this.satir('(boş eşya: ' + (e.yazi ? '"' + e.yazi + '" adında bir eşya yok' : 'eşya oluşturulamadı') + ')', 'sistem');
       else if (e.t === 'uyari' || e.t === 'kayit') this.satir('(' + e.yazi + ')', 'sistem');
+      else if (e.t === 'sistem') this.satir('(' + e.yazi + ')', 'sistem');
       else if (e.t === 'komut') this.satir('(komut taklit edilmiyor: ' + e.yazi + ')', 'sistem');
       else if (e.t === 'hata' && e.zamanlanmis) this.satir('(sunucu günlüğü) ' + (e.hata.satir ? 'satır ' + e.hata.satir + ': ' : '') + e.hata.mesaj, 'kirmizi');
     }
@@ -429,6 +431,7 @@
       if (a.tetik === 'giris') tetik('Sunucuya gir', { tur: 'giris' });
       if (a.tetik === 'konsol') tetik('Konsoldan çalıştır', { tur: 'konsol' });
       if (a.tetik === 'vurus') tetik('Zombi sana vursun', { tur: 'vurus' });
+      if (a.tetik === 'oldur') tetik((a.oldur ? S.varlikAdi(a.oldur) : 'Zombi') + ' öldür', { tur: 'oldur', varlik: a.oldur || 'zombie' });
       if (a.tetik === 'sohbet') {
         var f = yap('form', 'tz-sohbet'), i = yap('input');
         i.type = 'text'; i.maxLength = 100; i.placeholder = 'Oyun sohbetine yaz, Enter\'a bas'; i.setAttribute('aria-label', 'Oyun sohbetine yaz'); i.autocomplete = 'off';
@@ -437,17 +440,19 @@
         f.addEventListener('submit', function (o) { o.preventDefault(); if (i.value.trim()) self.olay({ tur: 'sohbet', yazi: i.value.trim() }); i.value = ''; });
         k.appendChild(f);
       }
-      var AYAR = { can: ['Can', 1, 20], aclik: ['Açlık', 0, 20], seviye: ['Seviye', 0, 30] };
+      var AYAR = { can: ['Can', 1, 20], aclik: ['Açlık', 0, 20], seviye: ['Seviye', 0, 30], yaw: ['Yön (yaw)', -180, 180, 0, 15], pitch: ['Eğim (pitch)', -90, 90, 0, 15] };
       var SEC = { egil: 'Eğil', kos: 'Koş', yagmur: 'Yağmur', gece: 'Gece' };
       istenen.forEach(function (ad) {
         var l = yap('label', 'tz-ayar'), i = yap('input');
         if (AYAR[ad]) {
-          i.type = 'number'; i.min = AYAR[ad][1]; i.max = AYAR[ad][2]; i.value = a[ad] === undefined ? (ad === 'seviye' ? 0 : 20) : a[ad]; i.dataset.ad = ad;
+          i.type = 'number'; i.min = AYAR[ad][1]; i.max = AYAR[ad][2]; i.step = AYAR[ad][4] || 1; i.value = a[ad] === undefined ? (ad === 'seviye' ? 0 : AYAR[ad][3] === undefined ? 20 : AYAR[ad][3]) : a[ad]; i.dataset.ad = ad;
           l.append(AYAR[ad][0], i);
           i.addEventListener('input', function () { if (i.value === '') return; self.isci.postMessage({ t: 'ayar', ad: ad, deger: Math.max(AYAR[ad][1], Math.min(AYAR[ad][2], Number(i.value))) }); });
         } else if (SEC[ad]) {
           i.type = 'checkbox'; i.checked = !!a[ad]; l.append(i, SEC[ad]);
           i.addEventListener('change', function () { self.isci.postMessage({ t: 'ayar', ad: ad, deger: i.checked }); });
+        } else if (ad === 'gun') {
+          k.appendChild(dugme('', 'Ertesi güne geç', function () { self.isci.postMessage({ t: 'gun' }); })); return;
         } else if (ad === 'ilerlet') {
           k.appendChild(dugme('', '1 dakika ilerlet', function () { self.yolla({ t: 'ilerlet', tick: 1200 }, true); })); return;
         } else return;
@@ -466,7 +471,7 @@
       this.mesgul(true);
       this.bekleyen = null;
       this.ed.oneriKapat();
-      var tetik = t === 'sohbet' ? (a.mesaj ? { tur: 'sohbet', yazi: a.mesaj } : null) : { tur: t };
+      var tetik = t === 'sohbet' ? (a.mesaj ? { tur: 'sohbet', yazi: a.mesaj } : null) : { tur: t, varlik: a.oldur };
       this.oyun.satir(t === 'calistir' ? '> ilk.js çalıştı' : '> ilk.js kaydedildi, tetikleyici çalıştı', 'komut');
       this.yolla({ t: 'calistir', no: ++this.no, kod: this.ed.deger(), denetim: this.adim.denetim || null, tetik: tetik }, true);
       this.s.calisti();
@@ -539,7 +544,7 @@
     },
     ayarlariEsle: function (b) {
       hepsi('input[data-ad]', this.kontrol).forEach(function (i) {
-        var v = i.dataset.ad === 'seviye' ? b.seviye : i.dataset.ad === 'can' ? Math.ceil(b.can) : b.aclik;
+        var v = i.dataset.ad === 'can' ? Math.ceil(b.can) : Math.round(b[i.dataset.ad]);
         if (document.activeElement !== i) i.value = v;
       });
     }

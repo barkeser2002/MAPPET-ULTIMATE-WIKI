@@ -2,9 +2,9 @@
 
 [← Master](../wiki.md)
 
-Parça 1/2 · [sonraki](index-2.md)
+Parça 1/4 · [sonraki](index-2.md)
 
-Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir; şu an **kolay** seviyenin 12 dersi açık, orta ve zor seviye hazırlanıyor.
+Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir; **kolay** (12 ders) ve **orta** (20 ders) açık, zor seviye hazırlanıyor.
 
 **Başla:** [kursun sayfası](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/)
 

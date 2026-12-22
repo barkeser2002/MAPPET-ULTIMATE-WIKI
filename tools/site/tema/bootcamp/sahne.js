@@ -37,7 +37,7 @@
       this.w = k.width; this.h = k.height;
       this.o = o;
       this.t.width = Math.round(k.width * o); this.t.height = Math.round(k.height * o);
-      var z = this.ayar.duzen ? this.ayar.duzen(k.width, k.height) : { olcek: Math.max(0.72, Math.min(1.25, k.width / 600)), x: 0.5, y: 0.56 };
+      var z = this.ayar.duzen ? this.ayar.duzen(k.width, k.height) : { olcek: Math.max(0.72, Math.min(1.25, k.width / 600)), x: k.width > 620 ? 0.62 : 0.5, y: k.height < 340 ? 0.44 : 0.56 }; // oyuncu sohbetin ve alttaki çubukların arkasında kalmasın
       this.olcek = z.olcek; this.mx = z.x; this.my = z.y;
       this.G = 20 * this.olcek; this.U = 10 * this.olcek; this.B = 23 * this.olcek;
       this.kupler = {};
@@ -239,6 +239,7 @@
       var zemin = this.izdusum(y.x, Math.min(y.y, y.y), y.z);
       // Gölge: havadaysa yere düşer
       var g = this.izdusum(y.x, Math.max(64, Math.min(y.y, 64)), y.z);
+      if (this.d.yon && v.uuid === this.d.ben.uuid) this.yonOku(y, v.yaw);
       if (y.y >= 64) { c.fillStyle = 'rgba(10,12,8,.28)'; c.beginPath(); c.ellipse(g[0], g[1], this.G * 0.55, this.U * 0.55, 0, 0, 7); c.fill(); }
       if (v.gorunmez) return;
       function kutu(x, yy, z, w, h, d, r) { self.kutu(y.x + x * b, y.y + yy * b, y.z + z * b, w * b, h * b, d * b, y.kizar ? '#e8574f' : r); }
@@ -275,6 +276,15 @@
         if (v.tur === 'pig') { kutu(-2, 10, 13, 4, 3, 1, '#d87a7a'); }
       }
       if (v.yan) this.sac('flame', y.x, y.y + 1, y.z, 1, 0.3, 0.8, 0.3);
+    },
+
+    /** Yönle ilgili derslerde oyuncunun baktığı tarafı yerde ok olarak gösterir. */
+    yonOku: function (y, yaw) {
+      var a = yaw * Math.PI / 180, dx = -Math.sin(a), dz = Math.cos(a), c = this.c, self = this;
+      function n(ileri, yan) { return self.izdusum(y.x + dx * ileri - dz * yan, 64.02, y.z + dz * ileri + dx * yan); }
+      c.beginPath();
+      [n(0.6, 0.12), n(1.7, 0.12), n(1.7, 0.36), n(2.4, 0), n(1.7, -0.36), n(1.7, -0.12), n(0.6, -0.12)].forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+      c.closePath(); c.fillStyle = '#ffe763'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#3f3a10'; c.stroke();
     },
 
     yaziTipi: function (b) { return Math.round(b * Math.max(0.9, this.olcek)) + 'px "Jersey 10", ui-monospace, monospace'; },

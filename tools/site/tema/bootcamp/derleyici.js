@@ -353,7 +353,8 @@
         at('calisma', satir, mesaj, '"' + ad + '" adında bir emir yok.' + (b ? ' Şunu mu demek istedin: ' + b + '? Büyük ve küçük harf de aynı olmalı.' : ' Adını API sayfasından denetle.'), { oneri: b });
       }
       if (o instanceof JavaListe) {
-        at('calisma', satir, mesaj, 'Bu bir Mappet (Java) listesi. Uzunluğu size(), elemanı get(i) ile alınır; ' + ad + ' burada yok.');
+        at('calisma', satir, mesaj, 'Bu bir Mappet (Java) listesi. Uzunluğu size(), elemanı get(i) ile alınır; ' + ad + ' burada yok.' +
+          (/^(filter|map|sort|slice|push|join|reverse|concat|forEach)$/.test(ad) ? ' Önce diziye çevir: Java.from(' + kaynak + ').' : ''));
       }
       if (ES6_YONTEM[ad]) at('calisma', satir, mesaj, '"' + ad + '" yeni JavaScript\'tir, Mappet\'in motorunda yok. Yerine: ' + ES6_YONTEM[ad]);
       if (o && typeof o === 'object' && typeof o.x === 'number' && typeof o.y === 'number') {
@@ -481,7 +482,7 @@
   }
 
   /** Mappet'in verdiği listeler: uzunluk size(), eleman get(i). */
-  function JavaListe(dizi) { this._d = dizi.slice(); Object.defineProperty(this, 'length', { get: function () { return this._d.length; } }); }
+  function JavaListe(dizi) { this._d = dizi.slice(); for (var i = 0; i < dizi.length; i++) this[i] = dizi[i]; Object.defineProperty(this, 'length', { get: function () { return this._d.length; } }); }
   JavaListe.prototype.size = function () { return this._d.length; };
   JavaListe.prototype.isEmpty = function () { return !this._d.length; };
   JavaListe.prototype.get = function (i) {

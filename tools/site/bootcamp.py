@@ -6,6 +6,10 @@ uret.py çağırır; tek başına yalnız dersleri JSON olarak yazmak için çal
 
     python tools/site/bootcamp.py --json
 
+Yeni ders eklenince wiki'deki ders listesini (bootcamp/index*.md) yeniler:
+
+    python tools/site/bootcamp.py --dizin
+
 Dersler tools/site/bootcamp/dersler/*.md dosyalarındadır; biçimi aynı klasördeki
 OKU.md anlatır. Canlı sesli anlatım bootcamp/anlatim/ klasöründedir; bir dersin
 <slug>.json dosyası varsa oynatıcı derse kendiliğinden girer.
@@ -413,10 +417,56 @@ def _serbest(u):
 </main>''')
 
 
+def dizin_yaz():
+    """Wiki'deki ders listesini (bootcamp/index-2.md ve sonrası) ders dosyalarından yazar; index.md elle yazılır,
+    burada yalnız parça satırı düzeltilir. Her sayfa wiki kuralı gereği 2048 baytın altında kalır."""
+    adres = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/%s.html'
+    dersler, sayfa_ = dersleri_oku(), []
+    for kimlik, ad, aciklama, _, konular in SEVIYELER:
+        benim = [d for d in dersler if d['seviye'] == kimlik]
+        if not benim:
+            continue
+        bas = '%s seviye, %d ders. %s' % (ad, len(benim), aciklama)
+        if kimlik == 'kolay':
+            bas += ' Yazılı hali: [ilk adımlar](../calismalar/ilk-adimlar/index.md).'
+        govde = bas
+        for konu, _, _ in konular:
+            l = ['%d. [%s](%s)' % (d['no'], d['baslik'], adres % d['slug']) for d in benim if d['bolum'] == konu]
+            if not l:
+                continue
+            parca = '\n\n## %s\n\n%s' % (konu, '\n'.join(l))
+            if len((govde + parca).encode()) > 1850:
+                sayfa_.append((ad, govde))
+                govde = '%s seviye, devamı.' % ad
+            govde += parca
+        sayfa_.append((ad, govde))
+    n, klasor = len(sayfa_) + 1, os.path.join(KOK, 'bootcamp')
+
+    def yaz(no, metin):
+        veri = ('\ufeff' + metin.rstrip() + '\n').replace('\n', '\r\n').encode()
+        if len(veri) >= 2048:
+            raise DersHatasi('bootcamp dizini %d. sayfa %d bayt' % (no, len(veri)))
+        with open(os.path.join(klasor, 'index%s.md' % ('' if no == 1 else '-%d' % no)), 'wb') as f:
+            f.write(veri)
+
+    def gezinme(no):
+        geri = '' if no == 1 else ' · [önceki](index%s.md)' % ('' if no == 2 else '-%d' % (no - 1))
+        return 'Parça %d/%d%s%s' % (no, n, geri, '' if no == n else ' · [sonraki](index-%d.md)' % (no + 1))
+
+    with open(os.path.join(klasor, 'index.md'), encoding='utf-8-sig') as f:
+        yaz(1, re.sub(r'(?m)^Parça 1/\d+.*$', gezinme(1), f.read(), count=1))
+    for i, (ad, govde) in enumerate(sayfa_, 2):
+        yaz(i, '# Bootcamp dersleri: %s\n\n[← Master](../wiki.md)\n\n%s\n\n%s' % (ad.lower(), gezinme(i), govde))
+    print('bootcamp/index.md ve %d liste sayfası yazıldı.' % len(sayfa_))
+
+
 if __name__ == '__main__':
-    if '--json' not in sys.argv:
+    if '--json' not in sys.argv and '--dizin' not in sys.argv:
         sys.exit(__doc__)
     try:
+        if '--dizin' in sys.argv:
+            dizin_yaz()
+            sys.exit()
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps({'dersler': dersleri_oku(), 'api': api_tablosu()}, ensure_ascii=False))
     except DersHatasi as e:
