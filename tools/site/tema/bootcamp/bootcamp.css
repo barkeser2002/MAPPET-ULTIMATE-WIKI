@@ -358,6 +358,10 @@
 .canli .serit { grid-area: serit; position: static; }
 .canli .serit > a { display: none; }
 .canli .canli-metin, .canli .canli-cik { display: block; }
+.canli-don { min-height: 36px; margin-left: auto; padding: 0 16px; border: 0; border-radius: 6px; background: var(--yesil); color: #1c2408; font-family: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.canli-don:hover { background: #bdf24a; }
+.canli-don:not([hidden]) ~ .serit-adim { margin-left: 0; }
+.canli .canli-don, .canli-don[hidden] { display: none; }
 .canli .canli-metin { margin-left: auto; }
 .canli .canli-metin[aria-pressed="true"] { border-color: var(--yazi); }
 .canli .serit-adim { margin: 0; }
@@ -422,6 +426,7 @@
   .canli .adim { padding: 10px 14px; font-size: 15px; }
   .canli .serit { gap: 6px; padding: 0 8px; }
   .canli :is(.canli-metin, .canli-cik) { padding: 0 9px; font-size: 14px; }
+  .serit:has(.canli-don:not([hidden])) > a { display: none; } .canli-don { padding: 0 11px; font-size: 14px; }
   .canli .serit-adim { gap: 0; margin-left: auto; }
   .canli .canli-metin { margin-left: 0; }
   .canli .serit-adim a { width: 29px; }

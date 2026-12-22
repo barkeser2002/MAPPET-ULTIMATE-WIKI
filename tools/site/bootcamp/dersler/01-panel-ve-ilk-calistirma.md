@@ -12,6 +12,7 @@ hedef: Dersin sonunda kendi yazdığın cümle oyunun sohbetinde görünecek ve 
 Bu kursta kod yazdığın yer sayfanın kendisi. Yanında küçük bir **taklit oyun** var: kodun orada çalışır, sonucunu hemen görürsün. Bozmaktan çekinme; en kötü ihtimalle "Dünyayı sıfırla" düğmesine basarsın.
 
 ## Önce yalnızca çalıştır
+ortam: {"varliklar": [["villager", 2.4, 7.5], ["pig", -3.6, 6.4], ["sheep", 5.6, 9.6], ["chicken", 0.4, 9]]}
 hazir: evet
 bravo: Script çalıştı. Sohbetteki yazıyı sen göndermiş oldun.
 
@@ -53,6 +54,7 @@ dene("Sohbette Merhaba! yazıyor", function (d) {
 ```
 
 ## Kendi cümleni yaz
+ortam: {"varliklar": [["villager", 2.4, 7.5], ["pig", -3.6, 6.4], ["sheep", 5.6, 9.6], ["chicken", 0.4, 9]]}
 bravo: İlk kodunu değiştirdin. Bundan sonrası hep böyle: değiştir, çalıştır, bak.
 
 Oyuna giden yazı şu satırda, iki tırnağın arasında duruyor:
@@ -115,6 +117,7 @@ function main(c)
 ```
 
 ## İkinci satırı ekle
+ortam: {"varliklar": [["villager", 2.4, 7.5], ["pig", -3.6, 6.4], ["sheep", 5.6, 9.6], ["chicken", 0.4, 9]]}
 bravo: İki emir, iki mesaj. Script emirleri yukarıdan aşağı sırayla yapar.
 
 Bir scriptte istediğin kadar emir olabilir. Her emir kendi satırına yazılır ve **yukarıdan aşağı** sırayla çalışır.

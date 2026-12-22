@@ -668,6 +668,7 @@
       i = Math.max(0, Math.min(adimlar.length - 1, i));
       if (i === simdiki && !canli) return;
       simdiki = i;
+      if (seritBaslat) seritBaslat.hidden = i === 0;
       adimlar.forEach(function (a, j) { a.hidden = j !== i; });
       var v = veri.adimlar[i], kodlu = v && v.tur === 'kod';
       kutu.classList.toggle('iki', !!kodlu && !canli); kutu.classList.toggle('kodsuz', !kodlu && !gosteri);
@@ -723,17 +724,19 @@
         simdiki = -1; git(i, true); baslatYaz();
       }
     }
-    function baslatYaz() { baslat.disabled = false; sec('b', baslat).textContent = kayit.canli[slug] ? 'Derse devam et' : 'Derse başla'; }
+    function baslatYaz() { baslat.disabled = false; seritBaslat.textContent = sec('b', baslat).textContent = kayit.canli[slug] ? 'Derse devam et' : 'Derse başla'; }
+    // Okuma görünümünde her adımdan canlı derse dönülebilsin diye üst şeritte de durur.
+    var seritBaslat = baslat && dugme('canli-don', '', function () { baslat.click(); });
     if (baslat) {
       baslatYaz();
       // Ses, düğmeye basıldığı anda açılabilsin diye yönetmen önceden yüklenir.
       if ('requestIdleCallback' in window) requestIdleCallback(function () { canliHazirla().catch(function () { modul = null; }); });
       baslat.addEventListener('click', function () {
         if (hazir) { canliAc(); return; }
-        baslat.disabled = true; sec('b', baslat).textContent = 'Yükleniyor';
-        canliHazirla().then(canliAc).catch(function () { modul = null; canliKapat(); baslat.disabled = false; sec('b', baslat).textContent = 'Ders açılamadı, yeniden dene'; });
+        baslat.disabled = true; seritBaslat.textContent = sec('b', baslat).textContent = 'Yükleniyor';
+        canliHazirla().then(canliAc).catch(function () { modul = null; canliKapat(); baslat.disabled = false; seritBaslat.textContent = 'Yeniden dene'; sec('b', baslat).textContent = 'Ders açılamadı, yeniden dene'; });
       });
-      sec('.serit-adim', kutu).before(dugme('canli-metin', 'Metni oku', function (o) { o.currentTarget.setAttribute('aria-pressed', kutu.classList.toggle('metin-acik')); }), dugme('canli-cik', 'Çık', canliKapat));
+      sec('.serit-adim', kutu).before(seritBaslat, dugme('canli-metin', 'Metni oku', function (o) { o.currentTarget.setAttribute('aria-pressed', kutu.classList.toggle('metin-acik')); }), dugme('canli-cik', 'Çık', canliKapat));
     }
     /** Adımı bitmiş sayar; dersin ya da seviyenin son adımıysa başarım gösterir. */
     function kazan(i) {
