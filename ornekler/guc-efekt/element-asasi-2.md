@@ -1,0 +1,74 @@
+﻿# Örnek: Element asası
+
+[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+
+Parça 2/7 · [önceki](element-asasi.md) · [sonraki](element-asasi-3.md)
+
+```javascript
+var SON = {};       // oyuncu adı -> son kullanım (milisaniye)
+var UYARI = {};     // oyuncu adı -> uyarının ekranda kalacağı an
+
+function main(c)
+{
+    var p = oyuncu(c);
+
+    if (!p) return;
+
+    var ad = String(p.getName()), st = p.getStates(), simdi = Date.now();
+
+    if (simdi - (SON[ad] || 0) < AYAR.ara) return;
+
+    SON[ad] = simdi;
+
+    if (p.isSneaking())
+    {
+        st.setNumber("asa_element", (st.getNumber("asa_element") + 1) % ELEMENTLER.length);
+        ses(p.getWorld(), "ui.button.click", p.getPosition(), 0.4, 1.4);
+        goster(p);
+        return;
+    }
+
+    var el = element(p), mana = manaOku(p);
+
+    if (mana < el.bedel)
+    {
+        UYARI[ad] = simdi + 1000;
+        p.sendActionBar("§cMana yetersiz: §f" + Math.floor(mana) + "/" + el.bedel);
+        return;
+    }
+
+    manaYaz(p, mana - el.bedel);
+    p.swingArm();
+    el.yap(c, p, el);
+    goster(p);
+}
+
+// OnHolderTick, sıklık 10: göstergeyi ve elde tutma etkisini tazeler
+function elde(c)
+{
+    var p = oyuncu(c);
+
+    if (!p) return;
+
+    p.applyPotion(mappet.getPotion(element(p).etki), 40, 0, false);
+    // "mana yetersiz" uyarısı okunmadan üstüne yazma
+    if (Date.now() > (UYARI[String(p.getName())] || 0)) goster(p);
+}
+
+function element(p)
+{
+    return ELEMENTLER[p.getStates().getNumber("asa_element") % ELEMENTLER.length];
+}
+
+// Mana için döngü yok: son yazılan değer ve geçen süreden hesaplanır
+function manaOku(p)
+{
+    var st = p.getStates();
+
+    if (!st.has("asa_zaman")) return AYAR.mana;
+
+    var gecen = (Date.now() - st.getNumber("asa_zaman")) / 1000;
+
+    return Math.min(AYAR.mana, st.getNumber("asa_mana") + gecen * AYAR.dolma);
+}
+```
