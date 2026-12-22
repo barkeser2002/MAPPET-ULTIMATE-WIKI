@@ -4,7 +4,7 @@
 
 Parça 3/5 · [önceki](index-2.md) · [sonraki](index-4.md)
 
-Orta seviye, 35 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
+Orta seviye, 36 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
 
 Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [haritada](https://mappet.bariskeser.com/bootcamp/).
 
@@ -78,3 +78,4 @@ Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [
 51. Günlük görev 1: tasarla
 52. Günlük görev 2: ilerlemeyi say
 53. Günlük görev 3: ödül ve yenilenme
+54. Seviye projesi: yaşayan köy

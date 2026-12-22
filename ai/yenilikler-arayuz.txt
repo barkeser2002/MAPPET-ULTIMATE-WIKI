@@ -801,6 +801,8 @@ Yeni görünüm (Style A) ile eski görünüm arasında iki fark vardır. Her ik
 
 Yeni görünümde kayıt durumu ve Kaydet düğmesi üst çubuktadır. Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.
 
+**Bu sürümde çalışmaz:** `/mp` komutuna `function` alt komutu eklenmemiş (`CommandMappet`), sohbette yalnız hata görünür. Fonksiyonu scriptten [`c.executeFunction`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt) ile dene.
+
 #### Fonksiyon düğümü paneli (`GuiFunctionNodePanel`)
 
 Fonksiyon düğümü (`FunctionNode`) başka bir fonksiyonu çağırır. Panel şu alanları içerir:
@@ -1619,6 +1621,8 @@ Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRu
 | Bu boyutu şimdi kaydet ve başlat | Önce kaydeder, sonra `/mp dimension init <boyut adı>` |
 | Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
 | Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |
+
+**Bu düğmeler bu sürümde çalışmaz:** `/mp` komutuna `dimension` eklenmemiş (`CommandMappet`), sohbette hata çıkar. Scriptten [`teleportToDimension`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) kullan.
 
 - Yeni boyutun sayısal kimliği (Boyut kimliği) `findNextDimensionId()` ile verilir: 7'den başlar, kayıtlı boyutları ve `-1`, `0`, `1` değerlerini atlar.
 - Ön ayar (preset) işlemleri de panelde: klonla, dışa aktar, içe aktar, uygula (`cloneSettings`, `exportPreset`, `importPreset`, `applyPreset`).

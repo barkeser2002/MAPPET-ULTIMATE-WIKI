@@ -139,9 +139,17 @@ Hasar, tuşlar ve birden çok oyuncu (kural `savas.js`, tuş kodları `tuslar.js
 - Denetimde: `d.saldir(kime, n, vuran, tur)`, `d.hasarlar(v)`, `d.tus(t, sure, kim)`, `d.tusBas(t)`, `d.tusBirak(t)`, `d.kisayol(t)` (`{ ad, fonksiyon, birak, kosul }` ya da `null`), `d.kisi(ad)`, `d.gotur(ad, x, z)`, `d.soyle(kim, yazi)`, `d.cikis(ad)`, `d.giris(ad)`, `d.yenidenBaslat(sn)`, `d.puanYazi(ad, satir)`, `d.iz(ad)`.
 - Bu dersler `kale`, `nobet`, `parkur` ve `atis` dünyalarını kullanır (`dunyalar.py`). Sayfadaki denetim de sina.js gibi adımın `ortam` satırıyla çalışır; `dene(...)` üçüncü değeriyle üstüne yazabilir.
 
+Boss arenası (122 ile 125; kural `arena.js`, düğmeler `arena-ekran.js`, dünya `arena`):
+
+- Ortam: oyuncuda `"savasci": {"npc": "gardiyan", "ara": 14, "kacar": true}` (yanındaki oyuncu kendisi dövüşür, kırmızı çemberden kaçar), panel adımında `taze` (script değişince dünya baştan kurulur, sen yerinde kalırsın), `"defterGoster": ["arena", "odul_*"]` (yalnız bu satırlar). Çantaya sığmayan eşya yere düşer.
+- `kontrol`: `["dovus", "gardiyan", "Bossa vur"]`, `["kac", "Çemberden çık"]`, `["kapi", "Ece", 0, "Ece de girsin"]`, `["isinla", 18, -6, "Uzağa ışınlan"]`, `["doldur", "..."]`, `["bosalt", "..."]`, `["hafta", "..."]`, `["komut", "/mp ...", "..."]`.
+- Denetimde: `d.kapi(ad, n)`, `d.cemberler()` (kırmızı tozla çizilenler: `[{ x, z, r, n, tick }]`), `d.doldurCanta(kim, id)`, `d.gozBosalt(kim, göz)`, `d.esyasi(kim, id)`, `d.yerde(id)`.
+- Ölçüm tablosunda `scheduleScript` ile zamanlanan iş `tick mappet server tick` satırına girer; adıyla zamanlanan fonksiyonun ayrıca `script ad:fonksiyon` satırı olur (`olcum.js`).
+
 Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranındaki yarı ve yerleşim `uiistemci.js`, çizim `uiciz.js`) ve Athena tuvali (`athena.js`, çizim `athenaciz.js`):
 
 - Ortam: `paketler` (`[["Hileli: adet -5", {"adet": -5}, "al", "Ece"]]`: düğme yazısı, veri, basılan id, oyuncu; düğmeleri `kontrol: ["paket"]` ile çıkar), `paketSay: true` (köşede güncelleme sayısı), `athena: true` ya da `["Ece"]` (kimde Athena UI var; yazılmazsa kimsede yok). Pencerede kullanılacak hazır doku: `ahsap` (`dokular`a yaz).
+- Panel adımında da çalışır: panel scriptinin açtığı pencerenin handler'ı aynı scriptte aranır (`mezuniyet-projesi`).
 - `kontrol`: `"athena"` (oyuncuda Athena UI olsun, olmasın), `["athenaPaket", "Hileli: ses 9999", "slider", "ses", 9999]`.
 - `data-p`: `ui/<id>`, listede `ui/<id>/<sıra>`, sayı kutusunda `ui/<id>/az` ve `cok`, `ui-kapat`, `ui-menu/<sıra>`, `ui-esya/<göz|bos>`, `paket/<sıra>`; tuvalde `ath/<id>`, `ath-kapat`, `athena`, `athenaPaket/<id>`.
 - Denetimde pencere: `d.arayuz(kim, W, H)` (yoksa `null`) ve `d.pencere(kim, W, H)` (yoksa kalır): `yazilar, dugmeler, tasan, sifir, bildirim, cizim, guncelleme, bul(id), varMi(id), yer(id), yaziYeri(id), turden(tür), gorulur(id), binen(), sekilde(x, y, ustunde)`. İşler: `d.tikla(id, kim)` (basılamazsa `false`, nedeni `d.neden`), `d.doldur(id, değer, kim)`, `d.yazBirak` (gecikmesini beklemez), `d.noktayaTikla(id, x, y, tuş)`, `d.pencereTus(kod)`, `d.menuSec(id, eylem)`, `d.paket(veri, id, kim)`, `d.kapat(kim)`.
@@ -186,6 +194,10 @@ Bir ders, `bootcamp/anlatim/<slug>.json` ve `yonetmen.js` depoda varsa açıktı
 - Kapalı ders varken seviye bitmiş sayılmaz, seviye rolü istenmez. Öğrencinin kaydı silinmez; ders açılınca kaldığı yerden sürer.
 - Son açık dersin sonunda "Sıradaki ders yakında" yazar.
 - Yerelde hepsini açmak için `uret.py --taslak-dersler`; yayında kullanılmaz.
+
+## Sertifika
+
+`bootcamp/sertifika.html` (`bootcamp.py` `_sertifika`, çizim `tema/bootcamp/sertifika.js`). Bütün dersler açık ve bitmişse açılır; "Kendi oyununda yap" listesi yalnız son derste şarttır. Ad ve tarih `localStorage` içinde `mappet-sertifika` adıyla durur, sunucuya gitmez. İmza Allura yazı tipidir; gerçek imza resmi gelirse `ciz` içindeki tek satır değişir.
 
 ## Sesli anlatım
 

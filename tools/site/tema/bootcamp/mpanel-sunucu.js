@@ -295,7 +295,10 @@
     });
     g.addEventListener('keydown', function (o) { if (o.key === 'ArrowUp' && yer > 0) { o.preventDefault(); g.value = d.gecmis[--yer]; } else if (o.key === 'ArrowDown') { o.preventDefault(); yer = Math.min(d.gecmis.length, yer + 1); g.value = d.gecmis[yer] || ''; } });
     form.append(g, yl); kn.append(yap('strong', '', s.tur ? 'Oyunun günlüğü' : 'Konsol' + (tek ? '' : ' (' + d.sunucu + ')')), ck); if (!s.tur) kn.append(form); f.append(kn);
-    setTimeout(function () { ck.scrollTop = ck.scrollHeight; }, 0);
+    // Son satır hep görünsün: başarı çubuğu açılıp konsolu kısalttığında da.
+    var dipte = true; function dibe() { if (dipte) ck.scrollTop = ck.scrollHeight; }
+    ck.addEventListener('scroll', function () { dipte = ck.scrollTop + ck.clientHeight >= ck.scrollHeight - 24; });
+    setTimeout(dibe, 0); if (window.ResizeObserver) new ResizeObserver(dibe).observe(ck);
     return 'Sunucu bilgisayarı';
   };
 

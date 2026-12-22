@@ -102,7 +102,7 @@
     },
     sac: function (ad, x, y, z, n, dx, dy, dz, hiz) {
       this.tohum = (this.tohum || 1) + 1;
-      if (this.kumeler.length > 90) this.kumeler.shift();
+      if (this.kumeler.length > 240) this.kumeler.shift();
       this.kumeler.push({ ad: ad, x: x, y: y, z: z, n: Math.min(n, this.az ? 12 : 90), dx: dx, dy: dy, dz: dz, hiz: hiz || 0, tohum: this.tohum, t: performance.now() });
     },
 

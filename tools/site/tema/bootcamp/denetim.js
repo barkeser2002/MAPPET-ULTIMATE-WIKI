@@ -13,7 +13,7 @@
   'use strict';
   if (typeof module === 'object' && module.exports) {
     module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./uretim.js'), (require('./olay.js'), require('./betik.js'), require('./olcum.js')));
-    ['./kap.js', './toplu.js', './isin.js', './boyut.js', './java.js', './ag.js', './gorunum.js', './ses.js', './uiyap.js', './athena.js', './savas.js'].forEach(function (f) { require(f); });      // kendini takan ekler; tarayıcıda isci.js yükler
+    ['./kap.js', './toplu.js', './isin.js', './boyut.js', './java.js', './ag.js', './gorunum.js', './ses.js', './uiyap.js', './athena.js', './savas.js', './arena.js'].forEach(function (f) { require(f); });      // kendini takan ekler; tarayıcıda isci.js yükler
   }
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {

@@ -8,35 +8,43 @@ Zor seviye, devamı.
 
 ## Athena UI
 
-104. Athena tuvali nedir
-105. Athena menüsü ve yedeği
-106. Tuvalle mini oyun
+105. Athena tuvali nedir
+106. Athena menüsü ve yedeği
+107. Tuvalle mini oyun
 
 ## Olay ve fonksiyon düğümleri
 
-107. Olay düğümleri: kod yazmadan sandık
-108. Fonksiyon düğümleri: hesabı tek yere topla
+108. Olay düğümleri: kod yazmadan sandık
+109. Fonksiyon düğümleri: hesabı tek yere topla
 
 ## Morph ve sahne
 
-109. Koddan morph üret
-110. Poz ve animasyon
-111. Havada görüntü ve kamera sahnesi
+110. Koddan morph üret
+111. Poz ve animasyon
+112. Havada görüntü ve kamera sahnesi
 
 ## Dünya işleri
 
-112. Toplu blok ve şematik
-113. Işın izleme
-114. Boyutlar arası geçiş
+113. Toplu blok ve şematik
+114. Işın izleme
+115. Boyutlar arası geçiş
 
 ## Java ve dış dünya
 
-115. Java'ya ne zaman inilir
-116. Dış servise bağlan
+116. Java'ya ne zaman inilir
+117. Dış servise bağlan
 
 ## Sunucuya çıkış
 
-117. Yedek al, geri al
-118. İçerik paketi
-119. Gerçek sunucuya kur
-120. Yayınla ve bak
+118. Yedek al, geri al
+119. İçerik paketi
+120. Gerçek sunucuya kur
+121. Yayınla ve bak
+
+## Bitirme projesi: boss arenası
+
+122. Tasarla ve böl
+123. Boss ve aşamaları
+124. Katkı ve ödül
+125. Yayına hazırlık
+126. Mezuniyet projesi

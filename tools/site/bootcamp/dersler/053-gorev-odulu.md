@@ -320,4 +320,4 @@ Bir oyuncunun bir gün boyunca kullanacağı, iki scriptten oluşan gerçek bir 
 
 İkisi birbirini hiç tanımıyor, aynı **defter sayfalarını** okuyup yazıyorlar. Büyük sistemler böyle parçalanır.
 
-Orta seviye burada bitti. Artık çalışan sistemler kurabiliyorsun. Zor seviyede aynı sistemleri **kırılmaz** yapacaksın: hata olunca toparlanan, yüz oyuncuda takılmayan, hile yapana direnen kod.
+Artık çalışan sistemler kurabiliyorsun. Orta seviyede tek iş kaldı: köy, NPC, diyalog, görev ve eşya aynı hikâyede buluşacak. Sıradaki ders seviyenin projesi, **Yaşayan köy**.

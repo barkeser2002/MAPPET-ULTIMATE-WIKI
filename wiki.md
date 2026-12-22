@@ -63,7 +63,7 @@ Anlatım ve alıştırma: önce rehberi oku, sonra çalışmayı çöz, takılı
 
 Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum gerekmez. Dizin: [bootcamp/index.md](bootcamp/index.md) · kursun kendisi: [Mappet Bootcamp](https://mappet.bariskeser.com/bootcamp/)
 
-Kolay seviye, ilk scriptini çalıştırmaktan kendi şans kutunu yapmaya kadar 12 derstir. Kodu sayfadaki editöre yazar, taklit bir oyunda çalıştırırsın; görev kendiliğinden denetlenir. Açık olan bütün dersler: [ders listesi](bootcamp/index-2.md).
+Üç seviyesi var. Kolay seviye ilk scriptini çalıştırmaktan kendi şans kutunu yapmaya kadar gider. Orta seviyede komut, özel eşya, bölge, NPC ve görevle kendi köyünü kurarsın. Zor seviye sağlam ve hızlı kodu, yetenekleri ve arayüzleri anlatır. Kodu sayfadaki editöre yazar, taklit bir oyunda çalıştırırsın; görev kendiliğinden denetlenir. Dersler anlatımları hazır oldukça sırayla açılır: [ders listesi](bootcamp/index-2.md).
 
 ### Nasıl yapılır rehberleri
 
