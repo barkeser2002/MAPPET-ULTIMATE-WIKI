@@ -27,4 +27,5 @@ Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
 - [`getGameRule`](getGameRule.md): Oyun kuralının değerini döndürür: `true`/`false`, sayı ya da metin
 - [`setGameRule`](setGameRule.md): Oyun kuralını değiştirir
 - [`getDimensionId`](getDimensionId.md): Dünyanın boyut numarasını döndürür: 0 normal dünya, -1 Nether, 1 End
+- [`getMappetDimensionId`](getMappetDimensionId.md): Dünyanın Mappet boyutu kimliğini döndürür (yeni sürüm)
 - [`getMinecraftWorld`](getMinecraftWorld.md): Ham Minecraft dünya nesnesini döndürür

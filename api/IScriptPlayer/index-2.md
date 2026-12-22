@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/5 · [önceki](index.md) · [sonraki](index-3.md)
+Parça 2/6 · [önceki](index.md) · [sonraki](index-3.md)
 
 ## Arayüz ve HUD
 

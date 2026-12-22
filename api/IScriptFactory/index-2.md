@@ -8,6 +8,7 @@ Parça 2/3 · [önceki](index.md) · [sonraki](index-3.md)
 
 - [`createUI`](createUI.md): Yeni bir arayüz kurucusu döndürür
 - [`createAthenaUI`](createAthenaUI.md): AthenaRP istemcisinin çizdiği tuval ekranı için kurucu (IAthenaUIBuilder) döndürür (yeni sürüm)
+- [`getUI`](getUI.md): Mappet panelindeki UI editöründe kaydedilmiş arayüzü yükler; bu kimlikte arayüz yoksa `null` döner (yeni sürüm)
 
 ## Ad ile oyun nesneleri
 
