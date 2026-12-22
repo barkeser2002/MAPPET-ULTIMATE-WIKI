@@ -30,7 +30,7 @@ var kurt = c.getWorld().spawnNpc("kurt", x, y, z);
 Emir sana doğan NPC'yi geri verir. Onu `kurt` kutusuna koyduğun için arkasından ona ad verebilir, emir verebilirsin.
 
 ```kurulum
-{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    // Kurdu buraya çağır\n\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
+{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    // Kurdu buraya çağır\n\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"minecraft:wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
 ```
 
 ```gorev
@@ -92,7 +92,7 @@ ortam: {"dunya":"meydan","kip":0,"kontrol":["esya","yuru"],"yerler":[["Kuyunun a
 Boş yazı verirsen, `kurt.follow("")`, izlemeyi bırakır.
 
 ```kurulum
-{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
+{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"minecraft:wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
 ```
 
 ```gorev
@@ -156,7 +156,7 @@ var eski = id ? c.getServer().getEntity(id) : null;            // bul
 `getEntity` o kimlikte bir varlık bulamazsa da `null` verir. Kurt ölmüş ya da silinmişse sonuç budur. Bu yüzden deftere değil, **dönen varlığa** bakarız: defterde satır durup kurt ölmüş olabilir.
 
 ```kurulum
-{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
+{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var k = p.getPosition();\n\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"minecraft:wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
 ```
 
 ```gorev
@@ -219,7 +219,7 @@ Hedefi kim arayacak? **NPC tik tetikleyicisi** her tikte çalışır, yani saniy
 Scriptin başı hazır. `yakin` listesi kurdun çevresindeki varlıklardır.
 
 ```kurulum
-{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var defter = p.getStates();\n    var id = defter.getString(\"kurt\");\n    var eski = id ? c.getServer().getEntity(id) : null;\n\n    if (eski)\n    {\n        eski.remove();\n        defter.reset(\"kurt\");\n        p.sendActionBar(\"§7Kurdun ormana döndü\");\n        return;\n    }\n\n    var k = p.getPosition();\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n    defter.setString(\"kurt\", kurt.getUniqueId());\n}", "kurt_koru": "function main(c)\n{\n    var kurt = c.getSubject();\n    var k = kurt.getPosition();\n    var yakin = Java.from(c.getWorld().getEntities(k.x, k.y, k.z, 8));\n\n    // İlk zombiyi hedef göster\n\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
+{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var defter = p.getStates();\n    var id = defter.getString(\"kurt\");\n    var eski = id ? c.getServer().getEntity(id) : null;\n\n    if (eski)\n    {\n        eski.remove();\n        defter.reset(\"kurt\");\n        p.sendActionBar(\"§7Kurdun ormana döndü\");\n        return;\n    }\n\n    var k = p.getPosition();\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n    defter.setString(\"kurt\", kurt.getUniqueId());\n}", "kurt_koru": "function main(c)\n{\n    var kurt = c.getSubject();\n    var k = kurt.getPosition();\n    var yakin = Java.from(c.getWorld().getEntities(k.x, k.y, k.z, 8));\n\n    // İlk zombiyi hedef göster\n\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"minecraft:wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
 ```
 
 ```gorev
@@ -248,6 +248,7 @@ dene("Kurt zombiyi yeniyor", function (d) { d.is({ tur: "esya" }); d.olsun(d.npc
 dene("Zombi yokken kimseye saldırmıyor", function (d) { d.is({ tur: "esya" }); d.bekle(60); var v = d.npc("kurt"); d.olsun(v, "Kurt gelmedi."); d.olsun(!v.getTarget(), "Çevrede zombi yok ama kurdun hedefi var. getEntityId ile türüne bak."); }, { kip: 0, varliklar: [["cow", 3.5, 4.5]] });
 dene("Her tikte aramıyor", function (d) { d.is({ tur: "esya" }); d.cagriSifirla(); d.bekle(100); var n = d.cagri("getEntities"); d.olsun(n, "Script hiç çalışmadı. NPC tik tetikleyicisine bağla."); d.olsun(n <= 25, "5 saniyede " + n + " kez aradı. Bloğun Sıklık kutusuna 10 yaz."); }, { kip: 0, varliklar: [] });
 dene("Kurdu çağırdın", function (d) { d.olsun(d.yapti(/^esya:sag/), "Düdüğü çal ve kurdu izle."); });
+dene("Saniyede iki kez arıyor", function (d) { d.is({ tur: "esya" }); d.cagriSifirla(); d.bekle(100); var n = d.cagri("getEntities"); d.olsun(n >= 8, "5 saniyede yalnız " + n + " kez aradı, zombi o arada sahibine varır. Bloğun Sıklık kutusuna 10 yaz."); }, { kip: 0, varliklar: [] });
 ```
 
 ```yanlis
@@ -289,7 +290,7 @@ kurt.getStates().setString("sahip", p.getUniqueId());
 Yazan `duduk`, okuyan yeni bir script: `kurt_haber`.
 
 ```kurulum
-{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var defter = p.getStates();\n    var id = defter.getString(\"kurt\");\n    var eski = id ? c.getServer().getEntity(id) : null;\n\n    if (eski)\n    {\n        eski.remove();\n        defter.reset(\"kurt\");\n        p.sendActionBar(\"§7Kurdun ormana döndü\");\n        return;\n    }\n\n    var k = p.getPosition();\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n    defter.setString(\"kurt\", kurt.getUniqueId());\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
+{"scripts": {"duduk": "function main(c)\n{\n    var p = c.getSubject();\n    var defter = p.getStates();\n    var id = defter.getString(\"kurt\");\n    var eski = id ? c.getServer().getEntity(id) : null;\n\n    if (eski)\n    {\n        eski.remove();\n        defter.reset(\"kurt\");\n        p.sendActionBar(\"§7Kurdun ormana döndü\");\n        return;\n    }\n\n    var k = p.getPosition();\n    var kurt = c.getWorld().spawnNpc(\"kurt\", k.x + 1, k.y, k.z);\n    kurt.setName(\"§f\" + p.getName() + \"'in kurdu\");\n    kurt.follow(p.getUniqueId());\n    defter.setString(\"kurt\", kurt.getUniqueId());\n}"}, "npcs": {"kurt": {"durumlar": {"default": {"morph": "{Name:\"minecraft:wolf\"}", "hiz": 1.4, "hasar": 4, "enCokCan": 30}}}}, "items": {"0": {"id": "bone", "n": 1, "ad": "§fKurt Düdüğü", "lore": ["§7Sağ tıkla: çağır ya da gönder"], "interact_with_air": [{"tur": "script", "siklik": 1, "ad": "duduk", "fonksiyon": "", "satirici": false, "kod": ""}]}}}
 ```
 
 ```gorev
@@ -319,6 +320,7 @@ Sahibi oyundan çıkmışsa `getEntity` boş döner. `if (sahip)` olmadan script
 dene("Kurt sahibini defterine yazıyor", function (d) { d.is({ tur: "esya" }); var v = d.npc("kurt"); d.olsun(v, "Kurt gelmedi."); d.olsun(v.getStates().getString("sahip") === d.oyuncu.getUniqueId(), "Kurdun defterinde sahip satırı yok ya da sahibinin UUID'si değil."); });
 dene("Sağlıklıyken susuyor", function (d) { d.is({ tur: "esya" }); d.olsun(d.npc("kurt"), "Kurt gelmedi."); d.vur(d.npc("kurt"), 7); d.olsun(!d.gordu("yaralı"), "Canı 23 iken yaralı mesajı geldi."); });
 dene("Canı 10'un altına inince sahibine yazıyor", function (d) { d.is({ tur: "esya" }); var v = d.npc("kurt"), a = d.baskasi("Kerem", 3, 64, 3); d.olsun(v, "Kurt gelmedi."); d.vur(v, 22); d.olsun(d.gordu("yaralı"), "Canı 8'e indi, sahibine \"yaralı\" mesajı gelmedi."); d.olsun(!d.sohbet(a).length, "Mesaj yanındaki Kerem'e de gitti. Yalnız sahibine gönder."); });
+dene("Bir vuruşa bir haber", function (d) { d.is({ tur: "esya" }); var v = d.npc("kurt"); d.olsun(v, "Kurt gelmedi."); d.vur(v, 22); d.bekle(60); var n = d.sohbet().filter(function (m) { return /yaralı/i.test(m); }).length; d.olsun(n === 1, "Kurda bir kez vuruldu, " + n + " mesaj geldi. Scripti tik tetikleyicisine değil, hasar alma tetikleyicisine bağla."); });
 ```
 
 ```yanlis

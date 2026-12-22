@@ -490,8 +490,8 @@
       if (!cevapli) return;
       clearTimeout(this.bekci);
       this.bekci = setTimeout(function () {
-        self.isciKur(); self.yolla({ t: 'kur', ayar: self.dunya() });
-        self.oyun.temizle();
+        self.isciKur(); self.oyun.temizle();
+        self.yolla({ t: 'kur', ayar: self.panelli ? Object.assign(self.dunya(), { kurulum: self.kurulum }) : self.dunya() });
         self.bildir('hata', 'Sunucu dondu', 'Kod birkaç saniye içinde bitmedi, bu yüzden taklit sunucuyu yeniden başlattık. Hiç bitmeyen bir döngü ara.');
         self.mesgul(false);
         self.s.sonuclandi({ hata: { tur: 'sonsuz', satir: null, mesaj: 'Can\'t keep up!', aciklama: 'Kod birkaç saniye içinde bitmedi. Hiç bitmeyen bir döngü ara.' } });
@@ -539,7 +539,7 @@
     /** Öğrenci bir iş yaptı ya da kurulumu değiştirdi: dünyada çalışır, sonra adım denetlenir. ad: denetimin gördüğü iz, "komut:/mp ..." */
     is: function (is, ad, kaydet) {
       var y = this.kurulum.yapilan;
-      if (ad) { y.push(ad); if (y.length > 60) y.shift(); }
+      if (ad) { y.push(ad); if (y.length > 60) y.splice(Math.max(0, y.findIndex(function (x, i) { return y.indexOf(x, i + 1) > 0; })), 1); }      // önce tekrarlar düşer: yüz kez vurmak "görevi aldın" izini silmesin
       this.s.degisti(JSON.stringify(this.kurulum));
       if (is) this.s.calisti();
       this.yolla({ t: 'panel', no: ++this.no, kurulum: kaydet ? this.kurulum : null, yapilan: y, is: is, denetim: this.adim.denetim || null }, true);
@@ -707,7 +707,7 @@
           var ll = yap('label', 'tz-ayar'), ss = yap('select'); ss.dataset.p = 'el';
           ((self.adim.ortam || {}).esyalar || []).forEach(function (x, i) { var o = yap('option', '', x ? S.ad(x.id || x) : 'Boş'); o.value = i; ss.append(o); });
           ll.append('Elinde', ss); k.appendChild(ll);
-          ss.addEventListener('change', function () { self.oyun.sahne.sec(Number(ss.value)); });
+          ss.addEventListener('change', function () { var no = Number(ss.value); if (self.oyun.sahne.sec) self.oyun.sahne.sec(no); else self.isci.postMessage({ t: 'ayar', ad: 'secili', deger: no }); });
         } else if (ad === 'sohbet') self.komutKutusu(k);
       });
       d('Baştan kur', 'bastan', function () { self.oyun.temizle(); self.panelKur(); self.s.degisti(JSON.stringify(self.kurulum)); self.dugmeler(); });

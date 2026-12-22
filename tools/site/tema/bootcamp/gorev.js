@@ -101,7 +101,7 @@
   P.gorevOldurdu = function (p, v) {
     var gs = gorevler(p), tur = v.isPlayer() ? 'player' : kisa(v.getEntityId()), self = this;
     Object.keys(gs).forEach(function (id) {
-      gs[id].q.hedefler.forEach(function (h, i) { if (h.tur === 'oldur' && kisa(h.varlik) === tur && nbtUyar(v, h.nbt)) { gs[id].is[i].n++; self.o.kirli = true; } });
+      gs[id].q.hedefler.forEach(function (h, i) { if (h.tur === 'oldur' && kisa(h.varlik) === tur && nbtUyar(v, h.nbt)) { gs[id].is[i].n++; self.o.kirli = true; self.o.yay({ t: 'yapildi', ad: 'gorev:sayildi:' + id }); } });
     });
     this.gorevBak(p);
   };
@@ -241,6 +241,7 @@
         var h = this.hedefBul(a[0], kim);
         if (!h || !h.ozne || !h.ozne.isPlayer()) return yanlis('"' + a[0] + '" oyuncusu bulunamadı');
         if (!this.gorevKaydi(a[1])) return yanlis('Görev veritabanında "' + a[1] + '" kimlikli görev bulunamadı!');
+        if (is === 'gorevAl' && this.gorevVar(h.ozne, a[1])) { this.not('"' + a[1] + '" görevi zaten sende. Panelde sonradan yaptığın değişiklik sendeki kopyaya geçmez: önce /mp quest decline @p ' + a[1] + ' ile bırak, sonra yeniden al.'); return 0; }
         if (!this[is](h.ozne, a[1])) return 0;
         this.bildir('§7' + a[1] + '§f kimlikli görev, §7' + h.ozne._.ad + '§f ' + ileti); return 1;
       }

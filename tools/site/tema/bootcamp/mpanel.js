@@ -65,7 +65,7 @@
   var SESLER = ['entity.player.levelup', 'entity.experience_orb.pickup', 'entity.item.pickup', 'block.note.pling', 'block.note.bell', 'block.note.bass', 'ui.button.click', 'ui.toast.challenge_complete', 'block.chest.open',
     'block.anvil.land', 'block.wooden_door.open', 'entity.villager.yes', 'entity.villager.no', 'entity.generic.explode', 'entity.lightning.thunder', 'entity.wolf.howl', 'entity.enderdragon.growl', 'entity.blaze.shoot', 'item.totem.use'];
   var ESYALAR = ('apple bread cookie cooked_beef golden_apple diamond emerald iron_ingot gold_ingot gold_nugget coal redstone paper book stick feather bone slime_ball ender_pearl arrow bow iron_sword diamond_sword iron_pickaxe iron_helmet leather shield ' +
-    'chest crafting_table torch potion experience_bottle compass clock map name_tag stone dirt log planks').split(' ');
+    'chest crafting_table tripwire_hook torch potion experience_bottle compass clock map name_tag stone dirt log planks').split(' ');
 
   /** Tetikleyici türleri: [ad, ilk hali, alanlar]. Alan: [anahtar, etiket, tür, ek]. */
   var TETIK = {
@@ -162,8 +162,16 @@
     ciz: function () {
       this.ed = null;
       if (!this.acik) return;
+      var kal = this.formYeri(JSON.stringify([this.acik, this.bolum, this.secili[this.bolum], this.npcSekme, this.gSekme]));
       if (this.acik[0] === 'panel') this.panelCiz(); else this.ekranCiz(this.acik[0], this.acik[1]);
       this.durumYaz();
+      kal();
+    },
+    /** Form yeniden çizilince kaydırıldığı yerde kalır; başka kayda ya da sekmeye geçince baştan başlar. Çizdikten sonra çağrılacak işlevi döndürür. */
+    formYeri: function (imza) {
+      var SEC = ['.mp-form', '.mp-tek', '.mp-graf-form'], ayni = this.formImza === imza, yer = SEC.map(function (s) { var e = ayni && this.k.querySelector(s); return e ? e.scrollTop : 0; }, this), self = this;
+      this.formImza = imza;
+      return function () { SEC.forEach(function (s, i) { var e = yer[i] && self.k.querySelector(s); if (e) e.scrollTop = yer[i]; }); };
     },
     ust: function (baslik) {
       var self = this, u = yap('header', 'mp-ust');
@@ -302,7 +310,8 @@
     kaplamaAc: function (k) { k.ust = this.kaplama; this.kaplama = k; k.secili = k.liste.length ? 0 : -1; this.kaplamaCiz(); },
     kaplamaKapat: function () { var k = this.kaplama; this.kaplama = k.ust || null; if (k.ust) this.kaplamaCiz(); else this.ciz(); this.odak(k.donus); },
     kaplamaCiz: function (menu) {
-      var self = this, k = this.kaplama, tablo = MPanel.BLOK[k.tur], e = this.k.querySelector('.mp-kaplama');
+      var self = this, k = this.kaplama, tablo = MPanel.BLOK[k.tur], e = this.k.querySelector('.mp-kaplama'), eski = e && this.kaplamaCizili === k && k.cizili === k.secili && !menu ? e.querySelector('.mp-form').scrollTop : 0;
+      this.kaplamaCizili = k; k.cizili = menu ? -2 : k.secili;
       if (e) e.remove();
       e = yap('div', 'mp-kaplama');
       var u = yap('header', 'mp-ust'), ic = yap('div', 'mp-ic'), l = yap('div', 'mp-liste'), alt = yap('div', 'mp-ekle'), f = yap('div', 'mp-form');
@@ -329,19 +338,20 @@
         this.formCiz(f, tablo.turler[b.tur][2].concat(tablo.ortak), b, null, function () { var d = l.children[k.secili]; if (d) d.textContent = tablo.ozet(b, k.secili); });
       } else f.append(yap('p', 'mp-bos', '+ ile bir blok ekle.'));
       ic.append(l, alt, f); e.append(u, ic); Array.prototype.forEach.call(this.k.children, function (x) { x.inert = true; }); this.k.appendChild(e);
+      f.scrollTop = eski;
     },
 
     // ---- Form alanları ----
 
     formCiz: function (f, alanlar, v, ad, bildir) {
       var self = this;
-      function degis(yeniden) { self.degisti(); if (bildir) bildir(); if (yeniden) { if (self.kaplama) self.kaplamaCiz(); else self.ciz(); } }
+      function degis(yeniden, odak) { self.degisti(); if (bildir) bildir(); if (yeniden) { if (self.kaplama) self.kaplamaCiz(); else self.ciz(); if (odak) self.odak(odak); } }
       alanlar.forEach(function (a) {
         var gorunur = typeof a[3] === 'function' ? a[3] : a[4];
         if (gorunur && !gorunur(v)) return;
         var tur = MPanel.ALAN[a[2]], kap = yap(a[2] === 'evet' || !/^(yazi|sayi|secim|ad|ses|metin)$/.test(a[2]) ? 'div' : 'label', 'mp-alan ' + a[2]);
         if (a[2] !== 'evet') kap.append(yap('span', '', a[1]));
-        var e = tur.call(self, v, a, degis, kap);
+        var e = tur.call(self, v, a, function (yeniden) { degis(yeniden, 'alan/' + a[0]); }, kap);
         if (e) { e.dataset.p = 'alan/' + a[0]; kap.append(e); }
         f.appendChild(kap);
       });
