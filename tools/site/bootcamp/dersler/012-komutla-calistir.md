@@ -87,7 +87,7 @@ En sık yapılan yanlış budur:
 /mp script exec merhaba
 ```
 
-Mappet ilk sıradaki kelimeyi **hedef** sanır: "merhaba adlı oyuncuyu bul" der, bulamaz. İlk sıra her zaman hedefindir.
+Mappet ilk sıradaki kelimeyi **hedef** sayar. Burada script adı için kelime kalmaz, o yüzden komutun nasıl yazılacağını söyler ve hiçbir şey çalışmaz. `/mp script exec merhaba selamla` yazsan "merhaba adlı oyuncuyu bul" der, onu da bulamaz. İlk sıra her zaman hedefindir.
 
 Peki ya `/mp script exec ~ merhaba` yazsaydın?
 

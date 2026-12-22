@@ -1,0 +1,210 @@
+# Bootcamp derslerini seslendirir ve hazır olanı yayınlar.
+#
+# tools/anlatim/ders/hazir.json listesindeki dersin metni değişince ya da listeye yeni ders girince
+# her ders ayrı bir makinede seslendirilir, gerçek sayfada baştan sona denenir, sonra listedeki sırayla
+# bootcamp/anlatim/ altına yazılır ve site yenilenir. Sitede dersi açan, buraya gelen <slug>.json dosyasıdır.
+#
+# Bir kez yapılacak ayar: Settings > Secrets and variables > Actions altında SES_ANAHTARI (en az 40 rastgele harf ve rakam).
+# Ses örneği depoda yalnızca kilitli durur (tools/anlatim/ses/ornek.kilit); çıktılara ve günlüğe girmez.
+name: Anlatım
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/anlatim/ders/**'
+      - 'tools/anlatim/ses/ornek.kilit'
+      - '.github/workflows/anlatim.yml'
+  workflow_dispatch:
+    inputs:
+      dersler:
+        description: 'Ders adları (boşlukla ayır). Boşsa hazir.json içinde değişmiş olanlar.'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anlatim
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: tools/anlatim
+
+jobs:
+  plan:
+    name: Seslendirilecek dersleri bul
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      dersler: ${{ steps.bul.outputs.dersler }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install --quiet cryptography==51.0.1
+
+      # Ayar bitmeden kayıt başlamaz, çalışma kırmızı da olmaz. Örnek henüz kilitlenmediyse açık anahtarı söyler
+      # (gizli değildir); örnek onunla kilitlenip depoya konur.
+      - name: Ses örneğinin kilidini dene
+        id: kilit
+        env:
+          SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+        run: |
+          if [ -z "$SES_ANAHTARI" ]; then
+            echo '::warning title=Ses şifresi yok::Settings > Secrets and variables > Actions altına SES_ANAHTARI eklenince dersler seslendirilir.'
+            exit 0
+          fi
+          acik=$(python ses/kilit.py acik)
+          if python ses/kilit.py ac "$RUNNER_TEMP/ornek"; then
+            echo 'tamam=evet' >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Ses örneği kilitli değil::Açık anahtar: $acik"
+          fi
+          rm -rf "$RUNNER_TEMP/ornek"
+
+      - name: Dersleri denetle
+        run: node dene/denetle.mjs $(node -p "JSON.parse(fs.readFileSync('ders/hazir.json')).filter((x) => x !== 'ortak').join(' ')")
+
+      - id: bul
+        if: steps.kilit.outputs.tamam == 'evet'
+        env:
+          DERSLER: ${{ inputs.dersler }}
+        run: |
+          dersler=$(node ses/plan.mjs $DERSLER)
+          echo "dersler=$dersler" >> "$GITHUB_OUTPUT"
+          echo "Seslendirilecek: \`$dersler\`" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  seslendir:
+    name: ${{ matrix.ders }}
+    needs: plan
+    if: needs.plan.outputs.dersler != '' && needs.plan.outputs.dersler != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        ders: ${{ fromJSON(needs.plan.outputs.dersler) }}
+    env:
+      DERS: ${{ matrix.ders }}
+      HF_HOME: ${{ github.workspace }}/../hf
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      ANLATIM_SES: ${{ github.workspace }}/../ses
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/anlatim/ses/kilitli-paketler.txt
+      - name: Paketleri kur
+        run: |
+          npm ci
+          pip install --quiet -r ses/kilitli-paketler.txt -r ../site/requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get install -y -qq -t noble-backports lsp-plugins-vst3 > /dev/null
+
+      - name: Ses modeli
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/../hf
+          key: hf-voxcpm2-7936080b-turbo-0a363e9
+      # Üretilen cümleler: metni değişmeyen cümle yeniden üretilmez, yarım kalan iş kaldığı yerden sürer
+      - name: Hazır cümleler
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ github.workspace }}/../ses
+          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ses-${{ matrix.ders }}-
+
+      - name: Seslendir
+        env:
+          SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+        run: |
+          python ses/kilit.py ac "$RUNNER_TEMP/ornek"
+          node yap.mjs --metin --yalniz-ders "$DERS"
+          env -u SES_ANAHTARI ANLATIM_REF="$RUNNER_TEMP/ornek" python ses/seslendir.py "$DERS" | tee "$RUNNER_TEMP/gunluk.txt"
+          { echo "## $DERS"; echo '```'; grep '^DÜŞÜK PUAN' "$RUNNER_TEMP/gunluk.txt" || echo 'Bütün cümleler anlaşılır çıktı.'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ses örneğini sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ornek"
+      - name: Hazır cümleleri sakla
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ github.workspace }}/../ses
+          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Cilala ve paketle
+        run: node yap.mjs "$DERS"
+
+      - name: Gerçek sayfada dene
+        if: matrix.ders != 'ortak'
+        run: |
+          npm install --no-save --silent playwright
+          npx playwright install --with-deps chromium > /dev/null
+          (cd ../.. && python tools/site/uret.py --aramasiz --taslak-dersler | tail -1)
+          python dene/sunucu.py & sleep 2
+          tekrar() { "$@" || { echo 'Bir kez daha deniyorum'; "$@"; }; }
+          tekrar node dene/cevap.cjs mas
+          tekrar node dene/bastan.cjs mas 2
+          tekrar node dene/bastan.cjs tel 2
+
+      - name: Paketi hazırla
+        run: |
+          mkdir -p "$RUNNER_TEMP/paket"
+          cp -r "../../bootcamp/anlatim/$DERS" "../../bootcamp/anlatim/$DERS.json" "$RUNNER_TEMP/paket/"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ders-${{ matrix.ders }}
+          path: ${{ runner.temp }}/paket
+          retention-days: 14
+
+  yayinla:
+    name: Hazır dersleri yayınla
+    needs: seslendir
+    if: ${{ !cancelled() && needs.seslendir.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ders-*
+          path: ${{ runner.temp }}/paketler
+      - name: Sırayla yerleştir, gönder, siteyi yenile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/paketler"
+          konan=$(node ses/plan.mjs --topla "$RUNNER_TEMP/paketler")
+          git add ../../bootcamp/anlatim
+          if git diff --cached --quiet; then echo 'Yayınlanacak yeni ders yok.' | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Bootcamp: sesli dersler hazır ($konan)"
+          for i in 1 2 3 4; do
+            git push -q origin HEAD:main && break
+            git pull -q --rebase origin main
+          done
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          gh workflow run site.yml --ref main
+          echo "Yayına giren: $konan" >> "$GITHUB_STEP_SUMMARY"

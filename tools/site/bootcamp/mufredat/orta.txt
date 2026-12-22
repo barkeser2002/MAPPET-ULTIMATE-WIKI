@@ -87,12 +87,12 @@ g: Zindan anahtarı yap ve sahtesini reddet.
 z: Üç kullanımlık anahtar yap: her açışta etiketteki sayı düşsün.
 q: addLore neden bazen görünmez? = Etiketi hiç olmayan eşyada önce setData gerekir.
 
-@ sandiga-dokun | Sandığa dokun: kaplar ve tile entity | yeni
+@ sandiga-dokun
 h: Dünyadaki bir sandığın içini okumak, doldurmak ve bir kerelik ganimet sandığı yapmak.
 k: tile entity nedir; hasInventory ve getInventory(x, y, z); setStack ile göz doldurma; rastgele göz seçme; sandığın verisi (getTileData); kime açık, bir kerelik kayıt
 s: Boş sandığa sağ tıklanır; içi rastgele gözlere serpilmiş ganimetle dolar. İkinci kez tıklanınca "bugün açtın" yazar.
 a: Sandığın yeri block_interact olayından okunur; hasInventory ile sorulur; üç eşya rastgele gözlere konur; oyuncunun defterine sandığın yeri yazılır
-y: Aynı göze iki ganimet koymak: ikincisi birincisini siler. Dolu göz atlanır.
+y: Aynı göze iki ganimet koymak: ikincisi birincisini siler. Dolu göz atlanırsa da o turun eşyası kaybolur; göz, boş gözlerin listesinden seçilir.
 g: Her oyuncuya günde bir kez dolan ganimet sandığı yaz.
 z: Nadir eşya için yüzde beş şans ekle.
 q: Sandık olmayan yerde getInventory çağrılırsa? = Boş döner; önce hasInventory sorulur.
@@ -117,12 +117,13 @@ function main(c)
     defter.setNumber(sayfa, 1);
     defter.setExpiry(sayfa, 86400);
 
-    var kap = dunya.getInventory(x, y, z);
+    var kap = dunya.getInventory(x, y, z), bos = [];
+    kap.clear();
+    for (var g = 0; g < kap.size(); g++) bos.push(g);
     for (var i = 0; i < GANIMET.length; i++)
     {
-        var goz = Math.floor(Math.random() * kap.size());
-        if (!kap.getStack(goz).isEmpty()) continue;
-        kap.setStack(goz, mappet.createItem(GANIMET[i], 1));
+        var sira = Math.floor(Math.random() * bos.length);
+        kap.setStack(bos.splice(sira, 1)[0], mappet.createItem(GANIMET[i], 1));
     }
 }
 ```
@@ -232,7 +233,7 @@ q: Başlık sürelerinin üç sayısı neyi söyler? = Belirme, kalma ve kaybolm
 # Bölge ve koşul
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Kod yazmadan çalışan sistemler; script yalnız gerektiğinde eklenir.
 
-@ bolge-kur | Bölge: girince, çıkınca, içerideyken | yeni
+@ bolge-kur
 h: Bölge bloğuyla alan tanımlamak, girişte ve çıkışta iş çalıştırmak.
 k: bölge bloğunu koyma; şekiller (kutu, silindir, küre) ve kayma; giriş, çıkış ve tick tetikleyicisi; güncelleme sıklığı ve gecikme; geçilebilir kapalıysa duvar; varlıkları da denetleme; içeride olanı state'e yazma
 s: Oyuncu köy kapısından geçince "Köye hoş geldin" başlığı ve müzik gelir; çıkınca "Yolun açık olsun" yazar.
@@ -257,7 +258,7 @@ function cikis(c)
 }
 ```
 
-@ kosul-kur | Koşul: kod yazmadan "eğer" | yeni
+@ kosul-kur
 h: Koşul düzenleyicisinde şart kurmak, ifadeyle aynı şartı tek satırda yazmak.
 k: koşul blokları (görev, state, diyalog, fraksiyon, eşya, saat, varlık, morph, başka koşul, ifade); ve / ya da / değil; kimin üstünde sorulur (hedef); ifade kipi; hazır ifade fonksiyonları; aynı koşulu her yerde kullanma
 s: Bölgeye elinde meşale olan girer, olmayan görünmez duvara çarpar. Gece kural tersine döner.
@@ -268,11 +269,11 @@ z: Yalnız 10 puanı ve üstünde olanlara açılan kapı.
 q: Bölgenin Etkin koşulu boş bırakılırsa? = Bölge hep açıktır; boş koşul alanın varsayılanını kullanır.
 ```
 world_is_day() && !inv_holds("minecraft:torch")
-state("puan") >= 10 || quest_completed("koruyucu")
-faction_score("koylu") > 50 && player_is_alive()
+state("puan", "@p") >= 10 || quest_completed("koruyucu", "@p")
+faction_score("koylu", "@p") > 50 && player_is_alive("@p")
 ```
 
-@ dunya-durumlari | Durum bloğu, yayıcı ve koşullu model | yeni
+@ dunya-durumlari
 h: State'i panelden yazıp okumak; redstone, ışık ve görünümü state'e bağlamak.
 k: Sunucu ayarları panelinde durumlar; tetikleyicide state bloğu; yayıcı blok ve redstone sinyali; koşullu model bloğu ve sıra kuralı; özel işlevsellik bloğu (hepsi birden); özel blok: kendi görünümün ve sertliğin; durum değişince çalışan state_changed
 s: Şalter indirilir, "kapi_acik" 1 olur: redstone kapı açılır, muhafız heykeli kılıcını indirir.
@@ -296,9 +297,9 @@ function main(c)
 # NPC ve konuşma
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi.
 
-@ ilk-npc | İlk NPC'n | yeni
+@ ilk-npc
 h: NPC tasarlamak, dünyaya koymak, konuşunca iş yaptırmak.
-k: NPC panelinde oluşturma; durum (state) ve default; görünüm (morph); can, yenilmez, öldürülebilir; NPC aracıyla koyma, düzenleme, silme; etkileşim tetikleyicisi; /mp npc summon; panel ayarı ile dünyadaki NPC'nin farkı
+k: NPC panelinde oluşturma; durum (state) ve default; görünüm (morph); yenilmez, oyuncuya bak; NPC aracıyla koyma, düzenleme, silme; etkileşim tetikleyicisi; /mp npc summon ve state; adı başlatma tetikleyicisinde setName ile verme; panel ayarı ile dünyadaki NPC'nin farkı
 s: Boş köşeye araçla tıklanır, demirci Ayla belirir, oyuncuya döner; sağ tıklanınca selam verir.
 a: Panelde "ayla" açılır; ad ve görünüm seçilir; yenilmez işaretlenir; etkileşime script eklenir; araçla dünyaya konur; komutla ikincisi çağrılır
 y: Dünyadaki NPC'yi düzenleyip panele geçti sanmak. Kalıcı ayar paneldedir; yeni çağrılan eskisiyle gelir.
@@ -317,17 +318,17 @@ function main(c)
 }
 ```
 
-@ npc-davranisi | NPC davranışı: nöbet, devriye, savaş | yeni
+@ npc-davranisi
 h: NPC'nin nerede durduğunu, kime saldırdığını ve nasıl öldüğünü ayarlamak.
-k: nöbet noktası ve yarıçapı; devriye noktaları ve dönüşü; hız ve yol bulma uzaklığı; görüş, hasar, hasar aralığı, geri çekilme; yeniden doğma ve süresi; düşen eşya; ölüm, hasar ve hedef tetikleyicileri
-s: Muhafız dört nokta arasında yürür, zombiyi görünce koşup vurur, sonra devriyesine döner.
-a: Nöbet noktası konur; dört devriye noktası dünyada işaretlenir; görüş ve hasar girilir; yeniden doğma 30 saniye yapılır; ölüm tetikleyicisine ödül konur
-y: Devriye ile nöbeti birlikte açmak: NPC iki yer arasında kararsız kalır.
-g: Köy çevresinde devriye gezen muhafız kur.
+k: nöbet noktası ve yarıçapı; devriye noktaları ve dönüşü; hız ve yol bulma uzaklığı; takip, nöbet, devriye önceliği; hasar, hasar gecikmesi, yedek mesafe; can; yeniden doğma ve süresi; düşen eşya; ölüm, hasar ve hedef tetikleyicileri
+s: Muhafız dört köşeyi dolaşır; haydut kendisine vurulunca kovalar, sen uzaklaşınca kampına döner, ölünce yarım dakika sonra geri gelir.
+a: Dört devriye noktası dünyada işaretlenir; nöbet noktasının devriyeyi susturduğu görülür; can ve hasar girilir; yeniden doğma 30 saniye yapılır; ölüm tetikleyicisine av sayacı konur
+y: Devriye ile nöbeti birlikte açmak: nöbet önce gelir, devriye hiç çalışmaz.
+g: Köy meydanında devriye gezen muhafız ve kampını bekleyen haydut kur.
 z: Canı yarıya inince kaçan bir haydut yap.
-q: Yeniden doğan NPC'nin defteri silinir mi? = Yeni varlık sayılır; saklanacak bilgi sunucu defterine yazılır.
+q: Yeniden doğan NPC'nin defteri silinir mi? = Hayır, defteri ve adı kalır; UUID'si değişir.
 
-@ diyalog-kur | Diyalog: seçenekli konuşma | yeni
+@ diyalog-kur
 h: Düğümlerle konuşma kurmak, seçeneğe göre dallanmak, iş çalıştırmak.
 k: diyalog paneli ve düğüm grafiği; giriş düğümü; tepki (NPC) ve yanıt (oyuncu); düğüm bağlama kısayolları; koşul düğümü; tetikleyici, görev ve üretim masası düğümü; okundu bilgisi; konuşma sesi (voice_audio); kapatılabilir ayarı; 1-9 tuşları
 s: Demirciyle konuşulur, üç yanıttan biri seçilir; "kılıç yaptır" üretim masasını açar, ikinci gelişte farklı karşılar.
@@ -338,13 +339,13 @@ z: Yalnız anahtarı olana görünen gizli yanıt ekle.
 q: Oyuncu bu konuşmayı daha önce yapmış mı, nasıl sorulur? = dialogue_read ifadesiyle.
 ```
 /mp dialogue open @p demirci
-dialogue_read("demirci")
+dialogue_read("demirci", "@p")
 ```
 
-@ npc-script | NPC'ye scriptle emir ver | yeni
+@ npc-script
 h: NPC'yi koddan doğurmak, durumunu değiştirmek, yol arkadaşı ve boss yapmak.
-k: spawnNpc; isNPC ve IScriptNpc; setNpcState; follow ve setTarget; setDamage, setAttackRange; NPC'nin kendi defteri; sahibini kaydetme; sayıyı sınırlama ve temizleme
-s: Düdük çalınır, kurt belirir, oyuncuyu izler; zombi yaklaşınca saldırır; ikinci düdükte gider.
+k: spawnNpc; isNPC ve IScriptNpc; setNpcState; follow ve setTarget; NPC'nin kendi defteri; sahibini kaydetme; sayıyı sınırlama ve temizleme
+s: Düdük çalınır, kurt belirir, oyuncuyu izler; zombi görünce saldırır; ikinci düdükte gider.
 a: spawnNpc ile çağrılır; follow ile peşine takılır; sahibin adı defterine yazılır; ikinci basışta eskisi bulunur ve silinir; hedef verilir
 y: Her basışta yeni NPC doğurmak: yüz kurt sunucuyu yavaşlatır.
 g: Çağır / gönder yapan yol arkadaşı yaz.
@@ -376,7 +377,7 @@ function main(c)
 # Görev, fraksiyon, üretim
 Ortam: tarayıcıda panel kopyası + oyunda kontrol listesi. Aynı işin bir de scriptle nasıl yapıldığı gösterilir.
 
-@ gorev-paneli | Görev paneli: hedef ve ödül | yeni
+@ gorev-paneli
 h: Panelden görev yapmak, hedef ve ödül koymak, oyuncuya vermek.
 k: görev kartları (genel, hedefler, ödüller, tetikleyiciler); öldürme, toplama, durum ve diyalog hedefi; eşya ödülü; iptal edilebilir, anında, görünür; hedef mesajı değişkenleri; takipçi ve J günlüğü; /mp quest accept
 s: Görev kabul edilir, sağda takipçi çıkar: "Zombi öldür (0/3)". Üçüncü zombide yazı altına döner, ödül gelir.
@@ -388,10 +389,10 @@ q: Eşya dışında ödül nasıl verilir? = Tamamlanma tetikleyicisiyle (komut,
 ```
 /mp quest accept @p koruyucu
 /mp quest complete @p koruyucu
-quest_present("koruyucu")
+quest_present("koruyucu", "@p")
 ```
 
-@ gorev-zinciri | Görev zinciri ve teslim | yeni
+@ gorev-zinciri
 h: Görevleri sıraya dizmek, diyalogdan verip diyalogda teslim almak, scriptten sormak.
 k: görev zinciri paneli; giriş görevi ve sonrakiler; diyalogda görev ve zincir düğümü; veren ve teslim alan NPC; tekrar yapılabilen görev; IMappetQuests (has, add, isComplete, complete, decline)
 s: Muhtar birinci görevi verir; teslim edilince ikinci görev açılır; hepsi bitince kapı açılır.
@@ -423,22 +424,22 @@ function main(c)
 }
 ```
 
-@ fraksiyonlar | Fraksiyon: dost, düşman, itibar | yeni
+@ fraksiyonlar
 h: Gruplar arası tutum kurmak, oyuncunun itibarını değiştirmek ve ona göre davranmak.
 k: fraksiyon paneli; varsayılan puan; saldırgan, pasif, dost; oyunculara karşı tutum; fraksiyonlar arası ilişki; puan eşikleri ve renkleri; NPC'yi fraksiyona bağlama; /mp faction add; scriptte getFactions
 s: Haydut öldürdükçe köylü itibarı artar, çubuk yeşile döner; muhafızlar artık yol verir. Köylüye vurunca hepsi saldırır.
 a: Köylü ve haydut fraksiyonu açılır; birbirine saldırgan yapılır; NPC'lere atanır; ölüm tetikleyicisine /mp faction add konur; eşikler yazılır; J günlüğünde çubuk gösterilir
-y: Yalnız bir tarafı düşman yapmak: biri vurur, öteki bakar.
+y: Yalnız bir tarafı düşman yapmak: öteki taraf kavgayı kendi başlatmaz, ilk darbeyi hep o yer.
 g: Köylü ile haydut arasında çalışan bir itibar sistemi kur.
 z: 100 itibarda indirim yapan satıcı ekle.
-q: Oyuncunun puanı ilk kaçtır? = Fraksiyondaki varsayılan puan.
+q: Hiç puanı olmayan oyuncuya 10 eklersen kaç olur? = Varsayılan puan artı 10.
 ```
 /mp faction add @p koylu 10
-faction_friendly("koylu")
-faction_score("koylu") >= 100
+faction_friendly("koylu", "@p")
+faction_score("koylu", "@p") >= 100
 ```
 
-@ uretim-masasi | Üretim masası: kendi tariflerin | yeni
+@ uretim-masasi
 h: Kendi tariflerini kuran, koşulla açılan bir üretim masası yapmak.
 k: üretim masası paneli; tarif, malzeme, sonuç; kategori ve sekmeler; NBT'yi yok sayma; görünürlük koşulu; tarif tuşu; üretince çalışan tetikleyici; açma yolları (diyalog, komut)
 s: Demircide masa açılır: Silah ve Zırh sekmeleri. Malzeme eksikken düğme sönük; tamamlanınca kılıç gelir, örs sesi duyulur.
@@ -451,7 +452,7 @@ q: Masayı komutla kim açar? = /mp crafting open oyuncu demirci.
 # Görünüm, ses, HUD
 Ortam: tarayıcı + oyunda kontrol listesi. Kendi dosyanı eklemek bu konuda öğrenilir.
 
-@ morph-giydir | Morph: başka bir şeye dönüş | yeni
+@ morph-giydir
 h: Oyuncuyu ve NPC'yi morph ile değiştirmek, eski görünümüne güvenle döndürmek.
 k: morph nedir, Metamorph ve Blockbuster; oyunda hazırla, scriptte metnini al; createMorph ve tırnak kuralı; setMorph ve null; eskisini saklama; tetikleyicide morph bloğu; morph'un canı ve boyu; Modeller paneli ile kendi modelini yükleme
 s: İksir içilir, oyuncu kurda dönüşür (Görüş düğmesiyle arkadan izlenir); on saniye sonra eski haline gelir.
@@ -489,11 +490,11 @@ function don(p)
 }
 ```
 
-@ kendi-sesin | Kendi sesin ve müziğin | yeni
+@ kendi-sesin
 h: Kendi ses dosyasını sunucuya ekleyip panelden ve scriptten çalmak.
-k: Sesler paneli ve yükleme; ogg biçimi ve boyut sınırı; oyunculara senkron; konumlu ve konumsuz çalma; playAudio, playStaticAudio; tutamaç ile durdurma; fadeAudio; döngü; hazır mı, hata ne; telifli müzik koymama
+k: Sesler paneli ve yükleme; mp3, ogg ve wav, boyut sınırı; sesin kimliği uzantısız addır; oyunculara senkron; konumlu ve konumsuz çalma; playAudio, playStaticAudio; tutamaç ile durdurma; fadeAudio; döngü; hazır mı, hata ne; telifli müzik koymama
 s: Köye girince müzik usulca başlar, çıkınca iki saniyede kısılıp susar.
-a: Dosya panele sürüklenir, senkron çubuğu dolar; dinle düğmesine basılır; bölge girişinde playStaticAudio; dönen tutamaç deftere yazılır; çıkışta fadeAudio ve stopAudio
+a: Dosya panele sürüklenir, senkron çubuğu dolar; dinle düğmesine basılır; bölge girişinde playStaticAudio; dönen tutamaç deftere yazılır; çıkışta fadeAudio ile 0'a kısılır, 0'a inen ses kendiliğinden durur
 y: Tutamacı saklamamak: her girişte yeni müzik başlar, üst üste biner.
 g: Bölgeye giren oyuncuya müzik çal, çıkınca kıs ve durdur.
 z: Gündüz ve gece için iki ayrı parça.
@@ -502,7 +503,7 @@ q: Ses çalmıyorsa nereden öğrenirsin? = mappet.getAudioError(dosya) nedenini
 function giris(c)
 {
     var p = c.getSubject();
-    var tutamac = p.playStaticAudio("koy_muzigi.ogg", true, 0.6, 1.0);
+    var tutamac = p.playStaticAudio("koy_muzigi", true, 0.6, 1.0);
     p.getStates().setString("muzik", tutamac || "");
 }
 
@@ -514,11 +515,10 @@ function cikis(c)
 
     p.getStates().reset("muzik");
     c.getWorld().fadeAudio(tutamac, 0, 40);
-    c.scheduleScript(45, function (c2) { c2.getWorld().stopAudio(tutamac); });
 }
 ```
 
-@ doku-ve-hud | Kendi dokun ve HUD sahnesi | yeni
+@ doku-ve-hud
 h: Resim yükleyip kullanmak, ekranda kalıcı gösterge kurmak.
 k: Dokular paneli ve mp.tex adresi; boyut sınırı; mappet.texture; HUD sahnesi paneli; ortografik morph ve yer; F1'de gizleme, genel sahne, sona erme; setupHUD, closeHUD; changeHUDMorph ile güncelleme; /mp hud
 s: Ekranın sol üstünde sunucu amblemi belirir, yanında altın sayısı oyuncu kazandıkça değişir.

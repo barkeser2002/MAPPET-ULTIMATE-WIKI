@@ -18,7 +18,7 @@
   // Nashorn'da hazır duran adlar. Burada olmayan bir ad kullanılırsa "x is not defined" denir.
   var HAZIR = ('Object Array String Number Boolean Math JSON Date RegExp Error TypeError RangeError ReferenceError ' +
     'SyntaxError EvalError URIError parseInt parseFloat isNaN isFinite NaN Infinity undefined encodeURIComponent ' +
-    'decodeURIComponent encodeURI decodeURI escape unescape arguments mappet Java print').split(' ');
+    'decodeURIComponent encodeURI decodeURI escape unescape arguments mappet Java print require').split(' ');
 
   // ES5'te olmayan yöntemler ve karşılıkları (tools/kontrol-kod.js ile aynı liste).
   var ES6_YONTEM = {
@@ -38,7 +38,8 @@
     alert: 'Burada alert yok. Oyuncuya yazı göstermek için p.send("...") kullan.',
     document: 'Mappet scripti bir web sayfasında değil, oyunun sunucusunda çalışır; document yoktur.',
     window: 'Mappet scripti bir web sayfasında değil, oyunun sunucusunda çalışır; window yoktur.',
-    require: 'Mappet\'te require yok. Kodun hepsi aynı dosyada durur.'
+    module: 'module yalnız require ile açılan bir dosyada vardır. Bu dosya kendi başına çalıştırılmış: başka bir script onu require ile istemeli.',
+    exports: 'exports yalnız require ile açılan bir dosyada vardır. Bu dosya kendi başına çalıştırılmış: başka bir script onu require ile istemeli.'
   };
 
   function hata(tur, satir, sutun, mesaj, aciklama, ek) {
@@ -184,7 +185,7 @@
 
   // ---- Dönüştürme ----
 
-  function donustur(kod, agac) {
+  function donustur(kod, agac, taninan) {
     var ekler = [];        // [baş, son, metin, öncelik]
     var bildirilen = Object.create(null);
 
@@ -259,7 +260,16 @@
           break;
         }
         case 'Identifier': {
-          if (bildirilen[d.name] || HAZIR.indexOf(d.name) >= 0) break;
+          if (varsiz.indexOf(d.name) >= 0) {
+            if ((ata.type === 'MemberExpression' && ata.property === d && !ata.computed) || (ata.type === 'Property' && ata.key === d) || /^(LabeledStatement|BreakStatement|ContinueStatement)$/.test(ata.type)) break;
+            if ((ata.type === 'ForInStatement' || ata.type === 'AssignmentExpression' && ata.operator === '=') && ata.left === d) break;
+            var yoksa = d.name + '===__ilk?__yok(' + JSON.stringify(d.name) + ',' + satir(d) + ')';
+            if (ata.type === 'UnaryExpression' && ata.operator === 'typeof') koy(d.start, d.end, '(' + d.name + '===__ilk?undefined:' + d.name + ')');
+            else if (ata.type === 'UpdateExpression' || ata.type === 'AssignmentExpression' && ata.left === d) { koy(ata.start, ata.start, '(' + yoksa + ':0,', -2); koy(ata.end, ata.end, ')', 2); }
+            else koy(d.start, d.end, '(' + yoksa + ':' + d.name + ')');
+            break;
+          }
+          if (bildirilen[d.name] || HAZIR.indexOf(d.name) >= 0 || (taninan || []).indexOf(d.name) >= 0) break;
           if (ata.type === 'MemberExpression' && ata.property === d && !ata.computed) break;
           if (ata.type === 'Property' && ata.key === d) break;
           if (/^(LabeledStatement|BreakStatement|ContinueStatement)$/.test(ata.type)) break;
@@ -281,6 +291,8 @@
   }
 
   // ---- Çalışma zamanı ----
+
+  var ILK = { toString: function () { return 'undefined'; } };      // var'sız ada henüz değer verilmedi: okuyan "is not defined" alır
 
   function ScriptHatasi(bilgi) {
     // Öğrenci catch ile yakalayınca Nashorn'daki adı görsün.
@@ -314,18 +326,21 @@
     return enAz <= Math.max(1, Math.floor(ad.length / 3)) ? iyi : null;
   }
 
-  /** Kodu derler. Dönen nesne: { hata } ya da { cagir(ad, argümanlar), varMi(ad), satir() } */
-  function derle(kod, ortam) {
+  /** Kodu derler. Dönen nesne: { hata } ya da { cagir(ad, argümanlar), varMi(ad), satir() }
+      ek (betik.js): { deger: { module: ... } } koda verilen adlar, dosya: hatada yazacak modül adı, depo: REPL'in kutuları */
+  function derle(kod, ortam, ek) {
+    ek = ek || {};
     var a = ayristir(kod);
-    if (a.hata) return { hata: a.hata };
+    if (a.hata) { if (ek.dosya) a.hata.dosya = ek.dosya; return { hata: a.hata }; }
     var api = ortam.api || {};
-    var don = donustur(kod, a.agac);
-    var simdi = { satir: 1 }, sayac = 0;
+    var don = donustur(kod, a.agac, Object.keys(ek.deger || {}).concat(Object.keys(ek.depo || {})));
+    var simdi = { satir: 1 }, sayac = 0, dosya = ek.dosya || '';
 
     var agir = null;      // catch ile yutulsa da söylenmesi gereken hata: donma ya da taklitte olmayan yöntem
 
     function at(tur, satir, mesaj, aciklama, ek) {
       var b = hata(tur, satir, null, mesaj, aciklama, ek);
+      if (dosya) b.dosya = dosya;
       if (tur !== 'calisma') agir = b;
       throw new ScriptHatasi(b);
     }
@@ -347,6 +362,7 @@
     function sinifi(o) { return o && o.__sinif; }
 
     function yontemYok(o, ad, satir, kaynak) {
+      if (typeof o.__aciklama === 'function') at('calisma', satir, o + ' has no such function "' + ad + '"', o.__aciklama(ad));      // java.js: Java sınıfı ya da ham nesne
       var s = sinifi(o), mesaj = kaynak + '.' + ad + ' is not a function';
       if (s && api[s]) {
         var hepsi = Object.keys(api[s]).filter(function (x) { return x !== '__ust'; });
@@ -380,7 +396,7 @@
     function imzaDenetle(o, ad, satir, kaynak, arg) {
       var s = sinifi(o);
       while (s && api[s] && !api[s][ad]) s = api[s].__ust;
-      if (!s || !api[s]) return;
+      if (!s || !api[s] || !Array.isArray(api[s][ad])) return;      // toString gibi her nesnede olanlar listede yoktur
       var secenek = api[s][ad], n = arg.length;
       for (var u = api[s].__ust; u && api[u]; u = api[u].__ust) if (api[u][ad]) secenek = secenek.concat(api[u][ad]);
       if (secenek.some(function (x) { return n >= x[0] && n <= x[1]; })) return;
@@ -391,7 +407,7 @@
     }
 
     function java(e, satir) {
-      if (e instanceof ScriptHatasi) { if (!e.bilgi.satir) e.bilgi.satir = satir; return e; }
+      if (e instanceof ScriptHatasi) { if (!e.bilgi.satir) { e.bilgi.satir = satir; if (dosya) e.bilgi.dosya = dosya; } return e; }
       if (e && e.denetim) return e;
       if (e instanceof RangeError || (e && /too much recursion|call stack/i.test(e.message || ''))) {
         return new ScriptHatasi(hata('calisma', satir, null, 'java.lang.StackOverflowError',
@@ -434,6 +450,7 @@
       },
       d: function (satir) {
         simdi.satir = satir;
+        if (ortam.is) ortam.is.dongu++;       // olcum.js: ölçüm açıkken yapılan işi sayar
         if (++sayac > DONGU_SINIRI) {
           at('sonsuz', satir, 'Sunucu yanıt vermiyor (Can\'t keep up!)',
             'Bu döngü hiç bitmiyor. Gerçek sunucuda oyun herkes için donardı; burada durdurduk. Döngünün koşulu bir gün yanlış olmalı.');
@@ -443,15 +460,17 @@
     };
 
     var bagimli = {
-      mappet: ortam.mappet, Java: ortam.Java, Date: ortam.Date || Date, print: function () { },
+      __ilk: ILK, mappet: ortam.mappet, Java: ortam.Java, Date: ortam.Date || Date, print: function () { }, require: modulYok,
       __c: arac.c, __f: arac.f, __o: arac.o, __d: arac.d, __yok: arac.yok, __bos: undefined
     };
+    for (var verilen in ek.deger || {}) bagimli[verilen] = ek.deger[verilen];
+    if (ek.depo) bagimli.__depo = ek.depo;
     var adDizisi = Object.keys(bagimli);
     var bul, deger;
     try {
       // İlk satıra eklenir ki satır numaraları aynı kalsın.
-      var kur = (0, eval)('(function (' + adDizisi.join(',') + ') { ' + (don.varsiz.length ? 'var ' + don.varsiz.join(',') + '; ' : '') +
-        don.kod + '\n;return function (__ad) { return eval("typeof " + __ad + " === \'undefined\' ? null : " + __ad); }; })');
+      var kur = (0, eval)('(function (' + adDizisi.join(',') + ') { ' + (don.varsiz.length ? 'var ' + don.varsiz.map(function (x) { return x + '=__ilk'; }).join(',') + '; ' : '') + (ek.depo ? 'with (__depo) { ' : '') +
+        don.kod + '\n;return function (__ad) { return eval("typeof " + __ad + " === \'undefined\' ? null : " + __ad); }; ' + (ek.depo ? '} ' : '') + '})');
       deger = kur.apply(undefined, adDizisi.map(function (k) { return bagimli[k]; }));
       bul = function (ad) { var f = deger(ad); return typeof f === 'function' ? f : null; };
     } catch (e) {
@@ -461,11 +480,13 @@
     function hataBilgisi(e, satir) {
       e = java(e, satir);
       if (e instanceof ScriptHatasi) return e.bilgi;
+      if (e instanceof SyntaxError && /JSON/.test(e.message)) return hata('calisma', satir, null, 'SyntaxError: Invalid JSON', 'JSON.parse bu yazıyı okuyamadı: yazı boş, yarım ya da JSON değil.');
       return hata('calisma', satir, null, e instanceof Error ? e.name + ': ' + e.message : String(e), 'Script bu satırda durdu.');
     }
 
     return {
       agac: a.agac,
+      sifirla: function () { sayac = 0; },
       varMi: function (ad) { return /^[A-Za-z_$][\w$]*$/.test(ad) && !!bul(ad); },
       /** Fonksiyonu çalıştırır. Hata olursa bilgisini döndürür, olmazsa null. */
       cagir: function (f, arg) {
@@ -488,10 +509,19 @@
         }
       },
       /** Denetimler için: en dıştaki değişkenin değeri. */
-      degisken: function (ad) { return deger(ad); },
+      degisken: function (ad) { var v = deger(ad); return v === ILK ? null : v; },
       /** Denetimler için: fonksiyonu çağırıp sonucunu verir, hatayı fırlatır. */
-      deger: function (ad, arg) { sayac = 0; return bul(ad).apply(undefined, arg); }
+      deger: function (ad, arg) {
+        sayac = 0;
+        try { return bul(ad).apply(undefined, arg); } catch (e) { throw e && e.denetim ? e : new ScriptHatasi(hataBilgisi(e, simdi.satir)); }
+      }
     };
+  }
+
+  /** Tek dosyalık kodda modül yoktur. Panelde betik.js yerine gerçeğini koyar. */
+  function modulYok(ad) {
+    throw new ScriptHatasi(hata('calisma', null, null, 'Error: require: module \'' + ad + '\' not found. Modules are other .js scripts, named with a string literal, e.g. require(\'lib/util\')',
+      'require başka bir script dosyasını adıyla ister. Bu adımda tek dosya var; "' + ad + '" adında bir modül yok.'));
   }
 
   /** Mappet'in verdiği listeler: uzunluk size(), eleman get(i). */

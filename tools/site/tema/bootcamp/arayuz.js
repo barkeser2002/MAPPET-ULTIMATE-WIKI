@@ -72,8 +72,8 @@
   // ---- Sesler: oyunun sesleri değil, WebAudio ile üretilen temsili tonlar ----
 
   var ses = null;
-  function cal(ad, perde) {
-    if (!kayit.ses) return;
+  function cal(ad, perde, siddet) {
+    if (!kayit.ses || siddet <= 0) return;
     try {
       ses = ses || new (window.AudioContext || window.webkitAudioContext)();
       if (ses.state === 'suspended') ses.resume();
@@ -81,7 +81,7 @@
       var ton = function (hz, bas, sure, tur, guc) {
         var o = ses.createOscillator(), g = ses.createGain();
         o.type = tur || 'triangle'; o.frequency.value = hz * p;
-        g.gain.setValueAtTime(0.0001, t + bas); g.gain.exponentialRampToValueAtTime(guc || 0.12, t + bas + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + bas + sure);
+        g.gain.setValueAtTime(0.0001, t + bas); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (guc || 0.12) * (siddet < 1 ? siddet : 1)), t + bas + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + bas + sure);
         o.connect(g); g.connect(ses.destination); o.start(t + bas); o.stop(t + bas + sure + 0.02);
       };
       if (/levelup|challenge/.test(ad)) [523, 659, 784, 1047].forEach(function (h, i) { ton(h, i * 0.08, 0.3); });
@@ -324,7 +324,7 @@
       '<div class="oy-alt"><p class="oy-aksiyon" aria-live="polite"></p><div class="oy-can"><span class="oy-kalp"></span><span class="oy-but"></span></div><div class="oy-xp"><i></i><b></b></div><ol class="oy-cubuk"></ol></div>' +
       '<div class="oy-yok" hidden><p>Oyundan çıktın.</p></div>';
     if (window.BootSahne3b && window.BootSahne3b.uygun()) {
-      this.sahne = new window.BootSahne3b(sec('canvas', kutu), Object.assign({ kok: kok, surum: SURUM, olmadi: function () {
+      this.sahne = new window.BootSahne3b(sec('canvas', kutu), Object.assign({ kok: kok, surum: SURUM, renkler: RENKLER, olmadi: function () {
         // 3B açılamadı ya da ekran kartı bıraktı: düz görünüme geç.
         var t = document.createElement('canvas'); t.setAttribute('aria-hidden', 'true');
         kutu.classList.remove('uc-b', 'oynuyor'); hepsi('.oy-yazi, .oy-nisan, .oy-gir, .oy-gorus, .oy-kol, .oy-zipla, .oy-cik', kutu).forEach(function (e) { e.remove(); });
@@ -334,6 +334,7 @@
       } }, secenek));
     } else this.sahne = new window.BootSahne(sec('canvas', kutu));
     this.sohbetAlani = sec('.oy-sohbet', kutu);
+    if ('ResizeObserver' in window) new ResizeObserver(function (l) { l[0].target.scrollTop = 1e6; }).observe(this.sohbetAlani);      // ekran küçülünce son satır görünür kalsın
     for (var i = 0; i < 10; i++) { sec('.oy-kalp', kutu).appendChild(new Image()).alt = ''; sec('.oy-but', kutu).appendChild(new Image()).alt = ''; }
     for (i = 0; i < 9; i++) sec('.oy-cubuk', kutu).appendChild(yap('li'));
     this.d = null;
@@ -400,7 +401,7 @@
           clearTimeout(self.bz); self.bz = setTimeout(function () { b.hidden = true; }, e.sure ? (e.sure[0] + e.sure[1] + e.sure[2]) * 50 : 4000);
         }, 0);
       } else if (e.t === 'ses' && bana) {
-        cal(e.ad, e.perde);
+        cal(e.ad, e.perde, e.guc);
         var s = sec('.oy-ses', k); s.textContent = '♪ ' + e.ad; s.hidden = false;
         clearTimeout(this.sz); this.sz = setTimeout(function () { s.hidden = true; }, 2500);
       } else if (e.t === 'esya' && bana) cal('item.pickup.orb', 1.4);
@@ -420,6 +421,9 @@
   // ---- Tezgâh: editör, çalıştır çubuğu, sonuç ve oyun ----
 
   function BOS() { }
+  /** Kendi dosyasında duran ekler: (window.BootEk = window.BootEk || []).push({ kur(tz, adim), anlik(tz, d), olay(tz, e), tikla(tz, tus, hedef), dugme(tz, ad, kutu), yaptir(tz, iz) }).
+      tikla ve dugme true dönerse iş orada bitmiştir. */
+  function ekler(ad, tz, a, b) { return (window.BootEk || []).some(function (e) { return !!e[ad] && e[ad](tz, a, b) === true; }); }
   function Tezgah(kutu, secenek) {
     var self = this;
     this.kutu = kutu; this.s = secenek; this.no = 0;
@@ -435,12 +439,17 @@
       kullan: function () { if (!self.adim || (self.adim.ortam || {}).tetik !== 'sagtik') return false; self.olay({ tur: 'sagtik' }); return true; },
       sohbet: function () { var i = sec('.tz-sohbet input', self.kontrol); if (i) i.focus(); return !!i; },
       gezi: secenek.gezi || BOS,
-      tikla: function (b, n) { return self.dunyaTikla(b, n); }
+      tikla: function (b, n) { return self.dunyaTikla(b, n); },
+      cizgiler: function () { return self.bolgeCizgileri(); },
+      kaydir: function () { return self.mp && self.mp.acik && self.mp.bosYer(); }
     });
-    this.panel = new window.BootPanel(sec('.oyun', kutu), {
-      renkli: renkli, yolla: function (veri, son) { self.yolla({ t: 'arayuz', veri: veri, son: son }, true); },
-      kapat: function () { self.yolla({ t: 'arayuz', kapat: true }, true); },
-      degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); sec('.oyun', kutu).classList.toggle('ui-acik', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
+    this.konus = new window.BootKonusma(sec('.oyun', kutu), {
+      renkli: renkli, is: function (i, ad) { self.is(i, ad); },
+      degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
+    });
+    this.gunluk = new window.BootGunluk(sec('.oyun', kutu), {
+      renkli: renkli, is: function (i, ad) { self.is(i, ad); },
+      degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
     });
     sec('.tz-calis', kutu).addEventListener('click', function () { self.calistir(); });
     sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.y.focus(); self.ed.y.select(); self.ed.yaz(self.adim.baslangic); self.ed.kaydir.scrollTop = 0; });
@@ -460,13 +469,14 @@
     renk.addEventListener('click', function () { palet.hidden = !palet.hidden; renk.setAttribute('aria-expanded', !palet.hidden); });
     document.addEventListener('keydown', function (o) {
       if (!self.panelli || kutu.inert || kutu.hidden || o.ctrlKey || o.metaKey || o.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(o.target.tagName)) return;
-      var d = { '=': 'panelAc', F6: 'f6', End: 'esyaAc' }[o.key], e = d && sec('.tz-kontrol [data-p="' + d + '"]', kutu);
+      var d = { '=': 'panelAc', F6: 'f6', End: 'esyaAc', j: 'gunluk', J: 'gunluk', 0: 'mclibAc' }[o.key], e = d && sec('.tz-kontrol [data-p="' + d + '"]', kutu);
       if (e) { o.preventDefault(); e.click(); }
     });
     this.isciKur();
   }
 
   Tezgah.prototype = {
+    arac: { sec: sec, hepsi: hepsi, yap: yap, dugme: dugme, renkli: renkli, simge: S },
     isciKur: function () {
       var self = this;
       if (this.isci) this.isci.terminate();
@@ -487,12 +497,14 @@
         self.s.sonuclandi({ hata: { tur: 'sonsuz', satir: null, mesaj: 'Can\'t keep up!', aciklama: 'Kod birkaç saniye içinde bitmedi. Hiç bitmeyen bir döngü ara.' } });
       }, 5000);
     },
-    dunya: function () { return Object.assign({}, this.adim.ortam || {}, { ad: kayit.ad || 'Oyuncu' }); },
+    dunya: function () { var o = this.adim.ortam || {}; return Object.assign({}, o, { ad: o.ad || kayit.ad || 'Oyuncu' }); },
 
     /** Yeni adım: kod, dünya ve düğmeler. */
     kur: function (adim, kod) {
       this.adim = adim; this.panelli = !!adim.kurulum;
       this.kutu.classList.toggle('panelli', this.panelli);
+      ekler('kur', this, adim);
+      if (!this.gunluk.k.hidden) this.gunluk.kapat();
       if (this.panelli) { this.bildir(); this.oyun.temizle(); this.panelKur(kod); this.dugmeler(); return; }
       if (this.mp) this.mp.kur({}, []);
       this.ed.ayarla(kod === undefined ? adim.baslangic : kod);
@@ -517,6 +529,7 @@
         Editor: Editor,
         kaydet: function () { self.is(null, null, true); },
         calistir: function (ad) { self.is({ tur: 'calistir', ad: ad }, 'calistir:' + ad); },
+        is: function (i, ad) { self.is(i, ad); }, oyun: function () { return self.oyun.d; },
         degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); self.kutu.classList.toggle('mp-acik', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
       });
       this.mp.kur(k, this.adim.bolumler);
@@ -531,42 +544,158 @@
       if (is) this.s.calisti();
       this.yolla({ t: 'panel', no: ++this.no, kurulum: kaydet ? this.kurulum : null, yapilan: y, is: is, denetim: this.adim.denetim || null }, true);
     },
+    /** Oyunda kendiliğinden olan ve denetimin bilmesi gereken iş: bölgeye girmek, NPC'ye bakmak... */
+    yapildi: function (ad) { if (this.panelli && this.kurulum.yapilan.indexOf(ad) < 0) this.is(null, ad); },
     /** Hazır çözüm: kurulumu değiştiren küçük kod (k, yap). */
     cozumKoy: function (kod) {
       var y = this.kurulum.yapilan;
       this.mp.kapat();
-      new Function('k', 'yap', kod)(this.kurulum, function (ad) { y.push(ad); });
-      this.mp.kur(this.kurulum, this.adim.bolumler); this.is(null, null, true); this.mp.ac(this.adim.ac);
+      new Function('k', 'yap', kod)(this.kurulum, window.Kayit.yap(this.kurulum, (this.adim.ortam || {}).koy));
+      this.mp.kur(this.kurulum, this.adim.bolumler); this.is(null, null, true);
+      // Çözümün elle yapılan işleri dünyada da görünsün: komutlar ve panelden yazılan durumlar.
+      y.forEach(function (ad) {
+        var d = /^durum:(~?)([^=]+)=(.*)$/.exec(ad);
+        if (d) this.is({ tur: 'durum', hedef: d[1] ? 'sunucu' : 'oyuncu', anahtar: d[2], deger: d[3] !== '' && !isNaN(Number(d[3])) ? Number(d[3]) : d[3] });
+        else if (/^komut:/.test(ad)) this.is({ tur: 'komut', yazi: ad.slice(6) });
+        else ekler('yaptir', this, ad);
+      }, this);
+      if (!y.some(function (ad) { return /^durum:/.test(ad); })) this.mp.ac(this.adim.ac);
+    },
+    /** Konuşma, komutla açılan üretim masası, görev takipçisi ve günlük. */
+    ekranlar: function (ben) {
+      var m = ben.masa;
+      this.konus.guncelle(ben.konusma || (m ? { no: 'm' + m.no, id: m.id, metin: m.baslik || 'Üretim masası', yanitlar: [], kapanir: true, masa: m, tekMasa: true } : null));
+      this.gunluk.guncelle(ben);
+    },
+    /** NPC'nin halini oyunda bir script ya da komut değiştirdi: kaydı da değişir. */
+    npcHali: function (e) {
+      var temiz = this.mp && !this.mp.degismis();
+      (this.kurulum.canlilar || []).forEach(function (c) { if (c.no === e.no) { c.hal = e.hal; c.durum = e.durum; } });
+      if (temiz) this.mp.temiz = this.mp.yazi();
     },
     blokNo: function (n) { var l = (this.kurulum || {}).blocks || []; for (var i = 0; n && i < l.length; i++) if (l[i].x === n.x && l[i].y === n.y && l[i].z === n.z) return i; return -1; },
+    /** Yaratıcı modda bölgelerin çerçevesi görünür (oyunda F3 ve Bölgeler paneli gösterir). Panelde yazılan ölçü hemen çizilir. */
+    bolgeCizgileri: function () {
+      if (!this.panelli || !this.kurulum || !this.oyun.d || this.oyun.d.ben.kip !== 1) return null;
+      var l = [], sc = this.mp && this.mp.acik && this.mp.bolum === 'regions' ? this.mp.secili.regions : null;
+      (this.kurulum.blocks || []).forEach(function (b, i) {
+        if (b.id === 'region') (b.sekiller || []).forEach(function (s) { l.push({ tur: s.tur, x: b.x + 0.5 + (s.x || 0), y: b.y + 0.5 + (s.y || 0), z: b.z + 0.5 + (s.z || 0), bx: s.bx || 0, by: s.by || 0, bz: s.bz || 0, renk: String(i) === String(sc) ? '#2f8cff' : '#ffffff' }); });
+      });
+      // Dünyadaki NPC'lerin devriye (turuncu) ve nöbet (yeşil) noktaları
+      function nokta(p, renk) { l.push({ tur: 'box', x: p[0] + 0.5, y: p[1] + 0.06, z: p[2] + 0.5, bx: 0.5, by: 0.06, bz: 0.5, renk: renk }); }
+      (this.kurulum.canlilar || []).forEach(function (c) { if (c.hal.nobet) nokta(c.hal.nobetYeri, '#5bbf6a'); else c.hal.devriye.forEach(function (p) { nokta(p, '#ff9a2e'); }); });
+      return l;
+    },
     /** Mappet bloğuna tıklama: yaratıcı modda, eğilmeden sağ tık düzenleme ekranını açar. */
     blokTikla: function (i, el) {
       var b = this.kurulum.blocks[i], ben = this.oyun.d ? this.oyun.d.ben : {};
       if (ben.kip === 1 && el === 'sol') return;
-      if (ben.kip === 1 && !ben.egil) { this.mp.ac('blocks/' + i); return; }
+      if (ben.kip === 1 && (!ben.egil || b.id !== 'trigger')) { this.mp.ac('blocks/' + i); return; }
+      if (b.id !== 'trigger') return;
       this.is({ tur: 'blok', x: b.x, y: b.y, z: b.z, el: el }, 'blok:' + el);
     },
     /** 3B ekrandan: true dönerse tıklama burada harcandı. */
     dunyaTikla: function (b, n) {
+      if (ekler('tikla', this, b, n)) return true;
       if (!this.panelli) return false;
-      var i = this.blokNo(n), e = (this.kurulum.items || {})[this.oyun.d.ben.secili];
+      var d = this.oyun.d, i = this.blokNo(n), e = (this.kurulum.items || {})[d.ben.secili], v = n && n.varlik ? d.varliklar.filter(function (x) { return x.uuid === n.varlik && x.npc !== undefined; })[0] : null;
+      if (b === 2 && (d.ben.esyalar[d.ben.secili] || {}).id === 'mappet:npc_tool') { this.aracKullan(v, n && !n.varlik ? [n.x + n.yuz[0] + 0.5, n.y + n.yuz[1], n.z + n.yuz[2] + 0.5] : null); return true; }
+      if (b === 2 && v) { this.npcTikla(v); return true; }
       if (i >= 0) { this.blokTikla(i, b === 2 ? 'sag' : 'sol'); return true; }
       if (b === 2 && e) { this.is({ tur: 'esya', nerede: n && !n.varlik ? 'blok' : 'hava' }, 'esya:sag'); return true; }
       return false;
+    },
+    // ---- NPC'ler ----
+
+    /** NPC'ye sağ tık. Elinde NPC aracı varsa araç çalışır, yoksa etkileşim tetikleyicisi. */
+    npcTikla: function (v) {
+      var b = this.oyun.d.ben;
+      if ((b.esyalar[b.secili] || {}).id === 'mappet:npc_tool') { this.aracKullan(v); return; }
+      if (this.oyun.sahne.salla) this.oyun.sahne.salla();
+      this.is({ tur: 'npc', uuid: v.uuid }, 'npc:' + v.npc);
+    },
+    /** NPC aracı: NPC'de düzenler (eğilince siler), yerde yenisini koyar, havada kendi ayar ekranını açar. */
+    aracKullan: function (v, yer) {
+      var k = this.kurulum, egil = this.oyun.d.ben.egil, l = k.canlilar = k.canlilar || [], a = k.arac || {}, n, no = l.reduce(function (e, c) { return Math.max(e, c.no); }, 0) + 1, K = window.Kayit;
+      if (this.oyun.sahne.salla) this.oyun.sahne.salla();
+      if (v) {
+        if (egil) { k.canlilar = l.filter(function (c) { return c.no !== v.no; }); if (!v.no) this.yolla({ t: 'npcSil', uuid: v.uuid }); this.is(null, 'arac:sil:' + v.npc, true); this.mp.temiz = this.mp.yazi(); return; }
+        if (!v.no) {      // komutla ya da scriptle gelmiş: düzenlenince kaydı tutulur
+          n = (k.npcs || {})[v.npc]; n = { no: no, npc: v.npc, durum: v.durum, x: v.x, y: v.y, z: v.z, yaw: v.yaw, hal: K.kopya(n && (n.durumlar[v.durum] || n.durumlar['default']) || K.HAL) };
+          l.push(n); this.yolla({ t: 'npcNo', uuid: v.uuid, no: no, durum: n.durum, hal: n.hal }); v.no = no;
+        }
+        this.mp.temiz = this.mp.yazi(); this.is(null, 'arac:duzenle:' + v.npc);
+        for (var i = 0; i < l.length; i++) if (l[i].no === v.no) this.mp.ac('canli/' + i);
+        return;
+      }
+      if (yer) {
+        n = (k.npcs || {})[a.npc];
+        l.push({ no: no, npc: n ? a.npc : '', durum: n && n.durumlar[a.durum] ? a.durum : 'default', x: yer[0], y: yer[1], z: yer[2], yaw: 0, hal: K.kopya(n ? n.durumlar[a.durum] || n.durumlar['default'] : Object.assign({}, K.HAL, { morph: '{Name:"blockbuster.fred"}' })) });
+        this.is(null, 'arac:koy:' + (n ? a.npc : ''), true); this.mp.temiz = this.mp.yazi();
+        if (!egil) this.mp.ac('canli/' + (l.length - 1));
+        return;
+      }
+      if (Object.keys(k.npcs || {}).length) { this.mp.ac('arac'); this.is(null, 'arac:ayar'); } else this.oyun.satir('(Panelde hiç NPC yok; araç bu yüzden açılmadı)', 'sistem');
+    },
+    /** Dünyadaki NPC'lere fareyle nişan almadan da ulaşılsın: her biri için düğme. */
+    npcDugmeleri: function (d) {
+      var k = sec('.tz-npc', this.kontrol), self = this, l, imza, say = {};
+      if (!k) return;
+      l = d.varliklar.filter(function (v) { return v.npc !== undefined; }); imza = JSON.stringify(l.map(function (v) { return [v.uuid, v.ad]; }));
+      if (imza === k.dataset.imza) return;
+      k.dataset.imza = imza;
+      k.replaceChildren.apply(k, l.slice(0, 6).reduce(function (r, v) {
+        var ad = (v.ad || '').replace(/§./g, '') || v.npc || 'NPC', no = say[ad] = (say[ad] || 0) + 1, y = ad + (no > 1 ? ' ' + no : '');
+        function dug(yazi, p, f) { var e = dugme('', yazi, function () { var s = self.oyun.d.varliklar.filter(function (x) { return x.uuid === v.uuid; })[0]; if (s) f(s); }); e.dataset.p = p + '/' + (v.npc || 'npc') + (no > 1 ? '/' + no : ''); r.push(e); }
+        dug(y + ': sağ tık', 'npc', function (s) { self.npcTikla(s); });
+        if (k.dataset.vur) dug(y + ': vur', 'vur', function (s) { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.yolla({ t: 'vur', uuid: s.uuid }, true); });
+        return r;
+      }, []));
     },
     panelDugmeleri: function (k, istenen) {
       var self = this;
       function d(yazi, p, f, ana) { var e = dugme(ana ? 'tz-tetik' : '', yazi, f); e.dataset.p = p; k.appendChild(e); return e; }
       d('Paneli aç ( = )', 'panelAc', function () { if (self.mp.acik) self.mp.kapat(); else self.mp.ac(); }, true);
       istenen.forEach(function (ad) {
+        if (ekler('dugme', self, ad, k)) return;
         if (ad === 'f6') d('Son scripti çalıştır (F6)', 'f6', function () { if (self.mp.sonScript) self.is({ tur: 'calistir', ad: self.mp.sonScript }, 'f6:' + self.mp.sonScript); else self.oyun.satir('(F6 panelde en son açılan scripti çalıştırır; önce birini aç)', 'sistem'); });
         else if (ad === 'sag') d('Bloğa sağ tıkla', 'blokSag', function () { self.blokTikla(0, 'sag'); }, true);
+        else if (ad === 'yuru') ((self.adim.ortam || {}).yerler || []).forEach(function (y, i) { d(y[0], 'yer/' + i, function () { if (self.mp.acik) self.mp.kapat(); self.yolla({ t: 'git', x: y[1], z: y[2] }); }, true); });
+        else if (/^(blok|sol):/.test(ad)) {
+          var no = Number(ad.split(':')[1]), sol = /^sol/.test(ad), e = d('', (sol ? 'sol/' : 'blok/') + no, function () { self.blokTikla(no, sol ? 'sol' : 'sag'); }, true);
+          e.dataset.blok = no; if (sol) e.dataset.sol = 1; self.blokYazisi(e, (self.adim.ortam || {}).kip);
+        }
+        else if (ad === 'npc' || ad === 'npcVur') { var nk = sec('.tz-npc', k) || k.appendChild(yap('div', 'tz-npc')); if (ad === 'npcVur') nk.dataset.vur = 1; }
+        else if (ad === 'yere') d('Yere sağ tıkla', 'yere', function () {
+          var b = self.oyun.d.ben, a = b.yaw * Math.PI / 180, y = (self.adim.ortam || {}).koy || [b.x - Math.sin(a) * 3, b.z + Math.cos(a) * 3];
+          if ((b.esyalar[b.secili] || {}).id === 'mappet:npc_tool') self.aracKullan(null, [Math.floor(y[0]) + 0.5, 64, Math.floor(y[1]) + 0.5]); else self.oyun.satir('(Elinde NPC aracı yok)', 'sistem');
+        }, true);
+        else if (/^cagir:/.test(ad)) {      // eskisini siler, paneldeki kaydın bugünkü halinden yenisini koyar
+          var kim = ad.slice(6);
+          d(kim + ': yeniden koy', 'cagir/' + kim, function () {
+            var ku = self.kurulum;
+            if (self.mp.acik) self.mp.kapat();
+            if (!(ku.npcs || {})[kim]) { self.oyun.satir('(Panelde ' + kim + ' adında bir NPC yok)', 'sistem'); return; }
+            self.oyun.d.varliklar.forEach(function (v) { if (v.npc === kim && !v.no) self.yolla({ t: 'npcSil', uuid: v.uuid }); });
+            window.Kayit.cagir(ku, kim, (self.adim.ortam || {}).koy);
+            self.is(null, 'cagir:' + kim, true); self.mp.temiz = self.mp.yazi();
+          }, true);
+        }
+        else if (ad === 'gunluk') d('Günlük (J)', 'gunluk', function () { if (self.mp.acik) self.mp.kapat(); if (!self.gunluk.k.hidden) self.gunluk.kapat(); else self.is({ tur: 'gunluk' }); });
+        else if (ad === 'canavar') d('Canavar çağır', 'canavar', function () { if (self.mp.acik) self.mp.kapat(); self.is({ tur: 'canavar' }); });
+        else if (ad === 'vur') d('Yakındaki canavara vur', 'vur', function () {
+          if (self.mp.acik) self.mp.kapat();
+          var b = self.oyun.d.ben, v = self.oyun.d.varliklar.filter(function (x) { return /^(zombie|skeleton|husk|spider)$/.test(x.tur); }).map(function (x) { return [Math.hypot(x.x - b.x, x.z - b.z), x]; }).sort(function (x, y) { return x[0] - y[0]; })[0];
+          if (self.oyun.sahne.salla) self.oyun.sahne.salla();
+          if (!v || v[0] > 4) self.oyun.satir(v ? '(En yakın canavar ' + Math.round(v[0]) + ' blok uzakta; gelmesini bekle ya da yaklaş)' : '(Yakında canavar yok)', 'sistem'); else self.yolla({ t: 'vur', uuid: v[1].uuid }, true);
+        }, true);
+        else if (ad === 'hava') d('Havaya sağ tıkla', 'hava', function () { if (!self.dunyaTikla(2, null)) self.oyun.satir('(Elindekiyle havaya tıklamak bir şey yapmaz)', 'sistem'); }, true);
         else if (ad === 'sol') d('Bloğa sol tıkla', 'blokSol', function () { self.blokTikla(0, 'sol'); });
         else if (ad === 'esya') d('Elindekine sağ tıkla', 'esyaSag', function () { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.is({ tur: 'esya', nerede: 'hava' }, 'esya:sag'); }, true);
         else if (ad === 'esyaAc') d('Eşya düzenleyici (END)', 'esyaAc', function () {
           var i = self.oyun.d.ben.secili, e = self.oyun.d.ben.esyalar[i];
           if (!e) { self.oyun.satir('(Elin boş: END, elindeki eşyanın düzenleyicisini açar)', 'sistem'); return; }
-          self.kurulum.items = self.kurulum.items || {}; self.kurulum.items[i] = self.kurulum.items[i] || { id: e.id, n: e.n, ad: '', lore: [] }; self.mp.temiz = JSON.stringify(self.kurulum); self.mp.ac('items/' + i);
+          self.kurulum.items = self.kurulum.items || {}; self.kurulum.items[i] = self.kurulum.items[i] || { id: e.id, n: e.n, ad: '', lore: [] }; self.mp.temiz = self.mp.yazi(); self.mp.ac('items/' + i);
         });
         else if (ad === 'giris') d('Sunucuya gir', 'giris', function () { self.is({ tur: 'giris' }, 'giris'); }, true);
         else if (ad === 'kip') {
@@ -574,9 +703,21 @@
           [['0', 'Hayatta kalma'], ['1', 'Yaratıcı']].forEach(function (x) { var o = yap('option', '', x[1]); o.value = x[0]; s.append(o); });
           s.value = String((self.adim.ortam || {}).kip || 0); l.append('Mod', s); k.appendChild(l);
           s.addEventListener('change', function () { self.isci.postMessage({ t: 'ayar', ad: 'kip', deger: Number(s.value) }); });
+        } else if (ad === 'el') {
+          var ll = yap('label', 'tz-ayar'), ss = yap('select'); ss.dataset.p = 'el';
+          ((self.adim.ortam || {}).esyalar || []).forEach(function (x, i) { var o = yap('option', '', x ? S.ad(x.id || x) : 'Boş'); o.value = i; ss.append(o); });
+          ll.append('Elinde', ss); k.appendChild(ll);
+          ss.addEventListener('change', function () { self.oyun.sahne.sec(Number(ss.value)); });
         } else if (ad === 'sohbet') self.komutKutusu(k);
       });
       d('Baştan kur', 'bastan', function () { self.oyun.temizle(); self.panelKur(); self.s.degisti(JSON.stringify(self.kurulum)); self.dugmeler(); });
+    },
+    /** Blok düğmesinin yazısı: yaratıcı mod düzenler, hayatta kalma modu kullanır. */
+    blokYazisi: function (e, kip) {
+      var b = this.kurulum.blocks[e.dataset.blok] || {}, ad = b.ad || 'Blok';
+      e.hidden = kip === 1 && !!e.dataset.sol;
+      e.textContent = kip === 1 ? ad + ' düzenle' : e.dataset.sol ? b.solYazi || ad + ': sol tık' : b.sagYazi || ad + ': sağ tık';
+      if (kip !== 1 && b.id !== 'trigger') e.hidden = true;
     },
     /** Sohbet kutusu: / ile başlayan yazı komuttur. Adaylar Minecraft'ın Sekme tuşundaki gibi son parçayı tamamlar. */
     komutKutusu: function (k) {
@@ -608,9 +749,11 @@
       k.replaceChildren();
       if (this.panelli) this.panelDugmeleri(k, istenen);
       this.defter.hidden = !a.defterGoster;
-      function tetik(yazi, t) { k.appendChild(dugme('tz-tetik', yazi, function () { self.olay(t); })); }
+      function koy(ad, d) { d.dataset.p = ad; k.appendChild(d); }      // data-p: anlatımın faresi düğmeyi bununla bulur
+      function tetik(yazi, t) { koy('tetik/' + t.tur, dugme('tz-tetik', yazi, function () { self.olay(t); })); }
       if (a.tetik === 'sagtik') tetik('Eşyaya sağ tıkla', { tur: 'sagtik' });
       if (a.tetik === 'giris') tetik('Sunucuya gir', { tur: 'giris' });
+      if (a.tetik === 'blok') (a.tik || []).forEach(function (y) { tetik(y[0], { tur: 'blok', x: y[1], y: y[2], z: y[3] }); });      // block_interact
       if (a.tetik === 'konsol') tetik('Konsoldan çalıştır', { tur: 'konsol' });
       if (a.tetik === 'vurus') tetik('Zombi sana vursun', { tur: 'vurus' });
       if (a.tetik === 'oldur') tetik((a.oldur ? S.varlikAdi(a.oldur) : 'Zombi') + ' öldür', { tur: 'oldur', varlik: a.oldur || 'zombie' });
@@ -625,6 +768,7 @@
       var AYAR = { can: ['Can', 1, 20], aclik: ['Açlık', 0, 20], seviye: ['Seviye', 0, 30], yaw: ['Yön (yaw)', -180, 180, 0, 15], pitch: ['Eğim (pitch)', -90, 90, 0, 15] };
       var SEC = { egil: 'Eğil', kos: 'Koş', yagmur: 'Yağmur', gece: 'Gece' };
       istenen.forEach(function (ad) {
+        if (!self.panelli && ekler('dugme', self, ad, k)) return;      // panel derslerininki panelDugmeleri'nde
         var l = yap('label', 'tz-ayar'), i = yap('input');
         if (AYAR[ad]) {
           i.type = 'number'; i.min = AYAR[ad][1]; i.max = AYAR[ad][2]; i.step = AYAR[ad][4] || 1; i.value = a[ad] === undefined ? (ad === 'seviye' ? 0 : AYAR[ad][3] === undefined ? 20 : AYAR[ad][3]) : a[ad]; i.dataset.ad = ad;
@@ -634,16 +778,21 @@
           i.type = 'checkbox'; i.checked = !!a[ad]; l.append(i, SEC[ad]);
           i.addEventListener('change', function () { self.isci.postMessage({ t: 'ayar', ad: ad, deger: i.checked }); });
         } else if (ad === 'gun') {
-          k.appendChild(dugme('', 'Ertesi güne geç', function () { self.isci.postMessage({ t: 'gun' }); })); return;
+          koy('gun', dugme('', 'Ertesi güne geç', function () { self.isci.postMessage({ t: 'gun' }); })); return;
+        } else if (/^ileri:/.test(ad)) {      // "ileri:540": saat 9 dakika ileri alınır, tick işlemez
+          var dk = Number(ad.slice(6)) / 60, dy = dk < 1 ? dk * 60 + ' saniye' : dk + ' dakika';
+          koy('ileri', dugme('', dy + ' sonra', function () { self.isci.postMessage({ t: 'gun', ms: dk * 60000, yazi: dy + ' geçti' }); })); return;
         } else if (ad === 'ilerlet') {
-          k.appendChild(dugme('', '1 dakika ilerlet', function () { self.yolla({ t: 'ilerlet', tick: 1200 }, true); })); return;
+          koy('ilerlet', dugme('', '1 dakika ilerlet', function () { self.yolla({ t: 'ilerlet', tick: 1200 }, true); })); return;
         } else return;
+        i.dataset.p = 'ayar/' + ad;
         k.appendChild(l);
       });
       k.appendChild(yap('i'));
       var s = dugme('tz-ses', '', function () { var y = kayit.ses ? 0 : 1; sakla('ses', function (k) { k.ses = y; }); sesYaz(); });
       function sesYaz() { s.textContent = kayit.ses ? 'Ses açık' : 'Ses kapalı'; s.setAttribute('aria-pressed', !!kayit.ses); }
       sesYaz();
+      s.dataset.p = 'ses';
       k.append(s, dugme('', 'Dünyayı sıfırla', function () { self.oyun.temizle(); self.yolla({ t: 'sifirla' }); if (!self.panelli) self.dugmeler(); }));
     },
 
@@ -662,18 +811,18 @@
       if (this.oyun.sahne.salla && /sagtik|oldur/.test(t)) this.oyun.sahne.salla();
       this.ed.oneriKapat();
       var tetik = t === 'sohbet' ? (a.mesaj ? { tur: 'sohbet', yazi: a.mesaj } : null) : { tur: t, varlik: a.oldur };
-      this.oyun.satir(t === 'calistir' ? '> ilk.js çalıştı' : '> ilk.js kaydedildi, tetikleyici çalıştı', 'komut');
+      this.oyun.satir('> ' + (a.scriptAd || 'ilk') + (t === 'calistir' ? '.js çalıştı' : '.js kaydedildi, tetikleyici çalıştı'), 'komut');
       this.yolla({ t: 'calistir', no: ++this.no, kod: this.ed.deger(), denetim: this.adim.denetim || null, tetik: tetik }, true);
       this.s.calisti();
       // Dar ekranda oyun aşağıda kalır; sonucu göster.
       if (!this.s.canli() && matchMedia('(max-width: 960px)').matches) sec('.tz-cubuk', this.kutu).scrollIntoView({ block: 'start', behavior: 'smooth' });
     },
-    olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t }, true); },
+    olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur|blok/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t, kod: this.panelli ? null : this.ed.deger() }, true); },
 
     gelen: function (m) {
-      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
+      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); ekler('olay', this, e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'npchal') this.npcHali(e); if (e.t === 'gunluk') { this.gunluk.ac(); this.yapildi('gunluk'); } if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
       else if (m.t === 'tamamlandi') { if (this.adaylar) this.adaylar(m.liste); }
-      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
+      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.ekranlar(m.d.ben); ekler('anlik', this, m.d); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
       else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); }
@@ -703,7 +852,7 @@
     },
     hataGoster: function (h) {
       var tur = { yazim: 'Yazım hatası: script hiç çalışmadı', calisma: 'Script çalışırken durdu', sonsuz: 'Sonsuz döngü', taklit: 'Taklit oyunun sınırı' }[h.tur] || 'Hata';
-      this.bildir('hata', tur, h.aciklama, 'ilk.js' + (h.satir ? ':' + h.satir + (h.sutun ? ':' + h.sutun : '') : '') + '  ' + h.mesaj);
+      this.bildir('hata', tur, h.aciklama, ((this.adim.ortam || {}).scriptAd || 'ilk') + '.js' + (h.satir ? ':' + h.satir + (h.sutun ? ':' + h.sutun : '') : '') + '  ' + h.mesaj);
       this.ed.hata(h.satir || 0);
     },
     bildir: function (tur, baslik, yazi, kod, ek) {
@@ -719,22 +868,26 @@
     },
     defterCiz: function (d) {
       if (this.defter.hidden) return;
-      var k = JSON.stringify([d.defter, d.sunucuDefteri]);
+      var k = JSON.stringify([d.defter, d.sunucuDefteri, d.sureler, d.depolar]);
       if (k === this.defterEski) return;
       this.defterEski = k;
       var kutu = this.defter;
       kutu.replaceChildren();
-      [['Oyuncunun defteri', d.defter], ['Sunucunun defteri', d.sunucuDefteri]].forEach(function (t, i) {
+      var sure = d.sureler || { oyuncu: {}, sunucu: {} };       // betik.js: süreli state'ler ve script depoları
+      [['Oyuncunun defteri', d.defter, sure.oyuncu], ['Sunucunun defteri', d.sunucuDefteri, sure.sunucu]].concat(Object.keys(d.depolar || {}).map(function (a) { return ['Depo: ' + a, d.depolar[a], {}]; })).forEach(function (t, i) {
         var ad = Object.keys(t[1]);
         if (i && !ad.length) return;
         kutu.appendChild(yap('p', '', t[0]));
         if (!ad.length) { kutu.appendChild(yap('p', 'bos', 'Boş. Henüz hiçbir şey yazılmadı.')); return; }
         var l = yap('dl');
-        ad.forEach(function (a) { l.append(yap('dt', '', a), yap('dd', '', typeof t[1][a] === 'string' ? '"' + t[1][a] + '"' : t[1][a])); });
+        ad.forEach(function (a) { l.append(yap('dt', '', a), yap('dd', '', (typeof t[1][a] === 'string' ? '"' + t[1][a] + '"' : t[1][a]) + (t[2][a] === undefined ? '' : '  (' + Math.floor(t[2][a] / 60) + ':' + ('0' + t[2][a] % 60).slice(-2) + ' kaldı)'))); });
         kutu.appendChild(l);
       });
     },
     ayarlariEsle: function (b) {
+      var self = this, el = sec('select[data-p="el"]', this.kontrol);
+      if (el && el.value !== String(b.secili)) el.value = b.secili;
+      hepsi('button[data-blok]', this.kontrol).forEach(function (e) { self.blokYazisi(e, b.kip); });
       hepsi('input[data-ad]', this.kontrol).forEach(function (i) {
         var v = i.dataset.ad === 'can' ? Math.ceil(b.can) : Math.round(b[i.dataset.ad]);
         if (document.activeElement !== i) i.value = v;
@@ -1067,7 +1220,7 @@
       var l = hepsi('li[data-ders]', s), t = l.filter(function (li) { return li.classList.contains('tamam'); }).length;
       if (!t) return;
       s.classList.toggle('bitti', t === l.length && !sec('.yakinda', s));
-      sec('.sv-durum', s).textContent = t + ' / ' + l.length + ' ders bitti';
+      sec('.sv-durum', s).textContent = sec('.yakinda', s) ? 'Açık ' + l.length + ' dersin ' + t + ' tanesi bitti' : t + ' / ' + l.length + ' ders bitti';
     });
     if (siradaki) {
       var ben = yap('img', 'ben');
@@ -1076,7 +1229,7 @@
     }
     sec('.xp i', kutu).style.width = biten / toplam * 100 + '%';
     sec('.xp b', kutu).textContent = bitenDers;
-    sec('.xp-yazi', kutu).textContent = !biten ? dersler.length + ' ders, ' + toplam + ' adım seni bekliyor' : siradaki ? biten + ' / ' + toplam + ' adım bitti' : 'Açık olan bütün dersleri bitirdin';
+    sec('.xp-yazi', kutu).textContent = !biten ? dersler.length + ' ders, ' + toplam + ' adım seni bekliyor' : siradaki ? biten + ' / ' + toplam + ' adım bitti' : sec('.yakinda', kutu) ? 'Açık derslerin hepsi bitti, yenisi yakında' : 'Bütün dersleri bitirdin';
     return { adim: biten, siradaki: siradaki };
   }
 

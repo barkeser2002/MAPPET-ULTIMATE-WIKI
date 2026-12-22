@@ -11,7 +11,10 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./mappet.js'));
+  if (typeof module === 'object' && module.exports) {
+    module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./uretim.js'), (require('./olay.js'), require('./betik.js'), require('./olcum.js')));
+    ['./kap.js', './toplu.js', './isin.js', './boyut.js', './java.js', './ag.js', './gorunum.js', './ses.js', './uiyap.js', './athena.js', './savas.js'].forEach(function (f) { require(f); });      // kendini takan ekler; tarayıcıda isci.js yükler
+  }
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
@@ -32,7 +35,7 @@
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
   }
 
-  function hataYazisi(h) { return (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
+  function hataYazisi(h) { return (h.dosya ? h.dosya + ' içinde ' : '') + (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
 
   function Deneme(kod, ayar) {
     this.ortam = new T.Ortam(ayar);
@@ -97,53 +100,92 @@
       if (h) throw new Kaldi('"' + h.ad + '" scriptinde ' + hataYazisi(h.hata));
       return s || {};
     },
+    /** Oyuncuyu yürüterek bir noktaya götürür; oraya varamazsa false döner. */
+    git: function (x, z) { var o = this.ortam, n = 0; o.rotaKur(x, z); while (o.rota && n++ < 420) this.bekle(1); this.bekle(4); return Math.hypot(this.ben.x - x, this.ben.z - z) < 0.6; },
+    /** Yürütmeden, bir anda bir yere koyar. */
+    isinla: function (x, z, y) { this.ben.x = x; this.ben.z = z; this.ben.y = y || 64; this.ben.vx = this.ben.vz = 0; this.bekle(4); },
+    gece: function (evet) { this.ortam.zaman = evet === false ? 4000 : 16000; },
+    /** Kurulumdaki n. bölge, yayıcı ya da başka tür blok. */
+    mblok: function (id, n) { var b = (this.k.blocks || []).filter(function (x) { return x.id === id; })[n || 0]; if (!b) throw new Kaldi('Dünyada bu türden bir blok yok.'); return b; },
+    /** Demir kapı açık mı? */
+    kapiAcik: function (x, y, z) { return !!(this.ortam.blokAl(x, y, z)._.meta & 4); },
+    /** Bu nokta n. bölgenin içinde mi? (oyuncu orada dursa) */
+    bolgede: function (x, z, n) { return Sistem.icinde(this.mblok('region', n), x, 64.9, z); },
+    /** Bir varlığın ya da koşullu modelin şu anki görünüşü (morph metni). */
+    gorunum: function (n) { var b = this.mblok('condition_model', n); return this.sistem.modeller[this.k.blocks.indexOf(b)] || ''; },
+    durum: function (ad, sunucu) { var v = (sunucu === false ? this.oyuncu._.defter : this.ortam.defter)._.d[ad]; return v === undefined ? null : v; },
     /** Öğrenci bunu yaptı mı? İşler "komut:/mp ...", "calistir:merhaba", "blok:sag" gibi yazılıdır. */
     yapti: function (re) { return (this.k.yapilan || []).some(function (y) { return re.test(y); }); },
     /** Öğrencinin yazdığı komutları boş dünyada aynı sırayla yeniden çalıştırır. */
     komutlar: function () { var s = this.sistem; (this.k.yapilan || []).forEach(function (y) { if (/^komut:/.test(y)) s.is({ tur: 'komut', yazi: y.slice(6) }); }); },
+    // ---- NPC'ler ----
+    /** Dünyadaki n. "id" NPC'si (id verilmezse herhangi biri) ya da null. */
+    npc: function (id, n) { return this.npcler(id)[n || 0] || null; },
+    npcler: function (id) { return this.ortam.varliklar.filter(function (v) { return v._.hal && (!id || v._.npc === id); }); },
+    _npc: function (id) { var v = this.npc(id); if (!v) throw new Kaldi('Dünyada ' + (id ? '"' + id + '" adlı bir' : 'hiç') + ' NPC yok.'); return v; },
+    /** Oyuncunun üstünde bu eşyadan kaç tane var? */
+    oyuncudaki: function (id) { return this.ben.env._.y.reduce(function (n, e) { return e && e._.id === id ? n + e._.n : n; }, 0); },
+    ver: function (id, n) { this.oyuncu.giveItem(T.esya(id, n || 1)); },
+    /** Oyuncunun çantasını boşaltır: kurulumdaki eşyalar denetime karışmasın. */
+    bosalt: function () { this.oyuncu.getInventory().clear(); },
+    /** Paneldeki kaydın bir durumu (NpcState). */
+    npcHal: function (id, durum) {
+      var n = (this.k.npcs || {})[id], h = n && n.durumlar[durum || 'default'];
+      if (!h) throw new Kaldi('Panelde "' + id + '" NPC\'sinin ' + (durum ? '"' + durum + '" durumu' : 'kaydı') + ' yok.');
+      return h;
+    },
+    /** Dünyadakileri kaldırıp paneldeki kaydın bugünkü halinden yenisini doğurur. */
+    tazeNpc: function (id, durum) {
+      var o = this.ortam, h = this.npcHal(id, durum);
+      this.npcler(id).forEach(function (v) { o.sil(v); });
+      return this.sistem.npcDogur({ npc: id, durum: durum || 'default', hal: h, x: 0.5, y: 64, z: 3.5 });
+    },
+    /** NPC'ye boş elle sağ tıklar. */
+    konus: function (id) { return this.is({ tur: 'npc', uuid: this._npc(id)._.uuid }); },
+    /** Oyuncu vurur (7 hasar); kip: 1 yaratıcı. */
+    vur: function (v, n) { this.ortam.hasar(v, n || 7, this.oyuncu); this.bekle(1); },
+    // ---- Diyalog ----
+    /** Diyaloğu açar ve ekranda görüneni verir: { metin, yanitlar: ["..."] } ya da null. */
+    diyalog: function (id) { this.sistem.diyalogAc(this.oyuncu, id, this.sistem.baglam(this.oyuncu)); return this.konusma(); },
+    konusma: function () { var g = this.ben.konusma; return g ? { metin: duz(g.metin), yanitlar: g.yanitlar.map(function (y) { return duz(y.metin); }), masa: g.masa, gorevler: g.gorevler && g.gorevler.liste } : null; },
+    /** n. yanıtı (0'dan başlar) ya da metninde bu geçen yanıtı seçer. */
+    yanitla: function (n) {
+      var g = this.konusma(), i = typeof n === 'number' ? n : -1;
+      if (typeof n === 'string' && g) g.yanitlar.forEach(function (y, j) { if (i < 0 && sade(y).indexOf(sade(n)) >= 0) i = j; });
+      if (!g || i < 0 || i >= g.yanitlar.length) return null;
+      this.sistem.yanitSec(this.oyuncu, i); return this.konusma();
+    },
+    // ---- Görev, fraksiyon, üretim ----
+    /** Oyuncunun elindeki görev: { baslik, tamam, hedefler: [{ kalip, n, cok, tamam }] } ya da null. */
+    gorev: function (id) { return this.sistem.gorevVar(this.oyuncu, id) ? this.sistem.gorevKarti(this.oyuncu, id) : null; },
+    gorevAl: function (id) { var s = this.sistem.gorevAl(this.oyuncu, id); this.bekle(1); return s; },
+    /** Öldürülmüş sayar: n tane tür (NPC için "mappet:npc", npc kimliğiyle). */
+    oldurt: function (tur, n, npc) {
+      for (var i = 0; i < (n || 1); i++) {
+        var v = tur === 'mappet:npc' ? this.tazeNpc(npc) : this.ortam.varlikEkle(tur, 0.5, 64, 6);
+        if (v._.hal) v._.hal.oldurulur = !(v._.hal.yenilmez = false);
+        this.ortam.hasar(v, 9999, this.oyuncu);
+      }
+      this.bekle(2);
+    },
+    /** Yerden n eşya toplar; script ya da komutla verilenden farkı, "Anında" görevlere baktırmasıdır. */
+    topla: function (id, n) { var o = this.ortam, v = o.varlikEkle('item', this.ben.x, this.ben.y + 0.3, this.ben.z); v._.esya = T.esya(id, n || 1); v._.dusen = o.tick - 20; this.bekle(4); },
+    /** Zincirin bu kişiye sorulduğunda sunduğu: "koruyucu:sunulur" gibi satırlar. */
+    zincir: function (id, kisi) { return this.sistem.zincirBak(id, this.oyuncu, kisi).map(function (x) { return x.id + ':' + x.durum; }); },
+    /** Görev ekranındaki düğme: "kabul" ya da "bitir" hangi durumdaysa o. */
+    gorevDugme: function (id) { var s = this.sistem.is({ tur: 'gorev', id: id }); this.bekle(1); return s; },
+    taraf: function (id) { return this.sistem.taraf(this.oyuncu, id); },
+    tarafPuani: function (id) { return this.sistem.tarafVar(this.oyuncu, id) ? this.sistem.tarafPuani(this.oyuncu, id) : null; },
+    /** Masayı açar: { tarif: [{ baslik, kategori, yeter }] } ya da null. */
+    masa: function (id) { return this.sistem.masaAc(this.oyuncu, id); },
+    uret: function (baslik) {
+      var m = this.sistem.masaGoster(this.oyuncu), t = m && m.tarif.filter(function (x) { return typeof baslik === 'number' ? x.no === baslik : sade(x.baslik) === sade(baslik); })[0];
+      var s = !!t && this.sistem.uret(this.oyuncu, t.no); this.bekle(1); return s;
+    },
+    /** Özel adlı eşya verir. */
+    verAdli: function (id, ad, n) { this.oyuncu.giveItem(Sistem.esya({ id: id, n: n || 1, ad: ad })); },
     puan: function (ad, sunucu) { return (sunucu ? this.ortam.defter : this.oyuncu._.defter).getNumber(ad); },
 
-    // ---- Arayüz ----
-
-    /** Açık arayüz: { yazilar, dugmeler, bul(id) } ya da null. Yazılar düz (renksiz) ve ekrandaki sırayla. */
-    arayuz: function (kim) {
-      var u = (kim || this.oyuncu)._.ui;
-      if (!u || u._.kapali) return null;
-      var kok = u._.ui.kok, s = { yazilar: [], dugmeler: [], gorunmeyen: [], bul: function (id) { var b = T.bulBilesen(kok, id); return b && b._; } };
-      T.gezBilesen(kok, function (b, ust) {
-        var h = b._;
-        if (!h.gorunur) return;
-        // Ölçüsü sıfır kalan bileşen Mappet'te görünmez: en sık yapılan arayüz hatası.
-        if (h.tur !== 'layout' && !h.h.o && !h.h.r && ust._.yon !== 'satir') s.gorunmeyen.push(h.yazi || h.id || h.tur);
-        if (h.yazi) s.yazilar.push(duz(h.yazi));
-        if (h.tur === 'button') s.dugmeler.push({ id: h.id, yazi: duz(h.yazi), acik: h.acik });
-      });
-      return s;
-    },
-    _bilesen: function (id, kim) {
-      var u = (kim || this.oyuncu)._.ui;
-      if (!u) throw new Kaldi('Ekranda açık bir arayüz yok. p.openUI(ui) çağrıldı mı?');
-      var b = T.bulBilesen(u._.ui.kok, id);
-      if (!b) throw new Kaldi('Arayüzde id\'si "' + id + '" olan bir bileşen yok. .id("' + id + '") verilmiş olmalı.');
-      return b._;
-    },
-    /** Düğmeye basar. Kapalı ya da gizli düğmeye basılamaz: false döner. */
-    tikla: function (id, kim) {
-      var b = this._bilesen(id, kim), p = kim || this.oyuncu, v = {};
-      if (!b.gorunur || !b.acik) return false;
-      v[id] = (p._.ui._.veri.d[id] || 0) + 1;
-      this._bak(this.ortam.arayuzVeri(p, v, id));
-      return true;
-    },
-    /** Kutuya yazar ya da anahtarı çevirir. */
-    doldur: function (id, deger, kim) {
-      var v = {}; this._bilesen(id, kim); v[id] = deger;
-      this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, v, id));
-    },
-    /** Hileli istemci: ekranda ne olduğuna bakmadan istediği paketi yollar. */
-    paket: function (veri, son, kim) { this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, veri, son)); },
-    /** Oyuncu pencereyi Esc ile kapatır. */
-    kapat: function (kim) { this._bak(this.ortam.arayuzKapat(kim || this.oyuncu)); },
     blok: function (x, y, z) { return this.ortam.blokAl(x, y, z)._.id; },
     bekle: function (tick) {
       this.ortam.ilerle(tick);
@@ -191,6 +233,9 @@
       return this.ben.env._.y.reduce(function (n, e) { return n + (e && (!id || e._.id === id) ? e._.n : 0); }, 0);
     }
   };
+
+  // betik.js ve öteki ekler kendi denetim yöntemlerini Sistem.DENEME'ye yazar.
+  for (var ek in Sistem.DENEME || {}) Deneme.prototype[ek] = Sistem.DENEME[ek];
 
   function uyar(m, ne) { m = sade(m); return ne instanceof RegExp ? ne.test(m) : m.indexOf(sade(ne)) >= 0; }
 
@@ -247,5 +292,5 @@
     return { hata: null, sonuc: sonuc };
   }
 
-  return { denetle: denetle, duz: duz, sade: sade };
+  return { denetle: denetle, duz: duz, sade: sade, Deneme: Deneme, Kaldi: Kaldi };
 });

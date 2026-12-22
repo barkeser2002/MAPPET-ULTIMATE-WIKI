@@ -79,7 +79,7 @@ function main(c)
 ```
 
 ```ipucu
-Rastgele sıra kalıbı 8. dersten: `Math.floor(Math.random() * ODULLER.length)`. Bunu `ODULLER[...]` köşeli parantezinin içine yaz.
+Rastgele sıra kalıbı 9. dersten: `Math.floor(Math.random() * ODULLER.length)`. Bunu `ODULLER[...]` köşeli parantezinin içine yaz.
 ```
 
 ```ipucu
@@ -179,7 +179,7 @@ function main(c)
 ```
 
 ```ipucu
-Sayaç için 9. dersteki tek satırlık yol: `var kacinci = p.getStates().add("kutu_sayi", 1);`
+Sayaç için 13. dersteki tek satırlık yol: `var kacinci = p.getStates().add("kutu_sayi", 1);`
 ```
 
 ```ipucu
@@ -330,7 +330,7 @@ dene("Hemen ikinci kez tıklayınca ödül yok", function (d) {
 dene("10 saniye sonra 50 saniye kaldığını söylüyor", function (d) {
   d.calistir(); d.bekle(200); d.temizle(); d.calistir();
   d.olsun(d.aksiyon().length > 0, "Aksiyon çubuğuna bir şey yazmadı.");
-  d.olsun(/(^|\D)50(\D|$)/.test(duz(d.aksiyon()[0])), "Aksiyon çubuğunda \"" + duz(d.aksiyon()[0]) + "\" yazdı, içinde 50 olmalıydı.");
+  d.olsun(/(^|[^\d-])50(\D|$)/.test(duz(d.aksiyon()[0])), "Aksiyon çubuğunda \"" + duz(d.aksiyon()[0]) + "\" yazdı, içinde 50 olmalıydı.");
 });
 dene("Bir dakika sonra yeniden açılıyor", function (d) {
   d.calistir(); var n = d.esya(); d.bekle(1201); d.calistir();

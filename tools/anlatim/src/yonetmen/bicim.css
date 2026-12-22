@@ -1,0 +1,126 @@
+/* Gösteride görev yazısı ve oyun düğmeleri çekilir, kod büyür; sıra öğrenciye gelince geri gelir */
+.canli.gosteri { --metin: 0fr !important; }
+.canli.gosteri .adim { padding-block: 0; overflow: hidden; }
+.canli.gosteri :is(.oy-gir, .oy-gorus, .oy-buyut) { visibility: hidden; }
+/* Panel, taşıma ve liste adımları: kod editörü yok, oyun (panel) bütün yeri alır */
+.canli:is(.kodsuz, .yn-panel).gosteri { --metin: 1fr !important; --ed: 0fr; --sol: 0fr; --sag: 1fr; }
+.canli.yn-panel.gosteri :is(.tz-ed, .tz-cubuk) { visibility: hidden; height: 0; min-height: 0; padding: 0; }
+.canli:is(.kodsuz, .yn-panel).gosteri .adim { visibility: hidden; padding: 0; }
+.canli.kodsuz:not(.gosteri)[data-duzen="esit"] { --sol: 4fr; --sag: 9fr; }
+.canli:not(.metin-acik, .gosteri) .adim:not(#giris, .son-adim):has(.gorev) > .tasi { display: block !important; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:not(#giris, .son-adim):has(.gorev) > .kod { display: block !important; }
+/* Görev yukarıda, kopyalanacak kod altında */
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:not([hidden], #giris, .son-adim):has(> .gorev):has(> .kod) { display: flex; flex-direction: column; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:has(> .gorev) > * { flex: none; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim > .gorev { order: -1; } .canli.kodsuz:not(.metin-acik, .gosteri) .adim > h2 { order: -2; }
+.canli:not(.metin-acik) .tasi-havuz { margin: 10px 0; }
+.canli:not(.metin-acik) .tasi-kutular { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.canli:not(.metin-acik) .tasi-kutu { min-height: 88px; }
+.canli .ed :is(pre, textarea) { font-size: var(--yn-punto); }
+.canli .ed { --yn-punto: 16px; }
+.canli.gosteri .ed { --yn-punto: 18px; }
+.canli.gosteri[data-duzen="kod"] .ed { --yn-punto: 24px; }
+.canli.gosteri[data-duzen="oyun"] .ed { --yn-punto: 15px; }
+.yn-katman { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.yn-fare { position: absolute; left: 0; top: 0; width: 30px; height: 40px; opacity: 0; transition: opacity .25s; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .45)); will-change: transform; }
+.yn-fare.var { opacity: 1; }
+.yn-fare svg { position: absolute; left: -2px; top: -2px; width: 30px; height: 40px; }
+.yn-fare i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #a6e22b; opacity: 0; }
+.yn-fare.basti svg { animation: yn-bas .25s; transform-origin: 0 0; }
+.yn-fare.basti i { animation: yn-dalga .5s ease-out; }
+@keyframes yn-bas { 40% { transform: scale(.82); } }
+@keyframes yn-dalga { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.yn-perde { position: absolute; display: none; transition: background .3s; }
+.yn-perde.var { display: grid; place-items: center; }
+.yn-perde.dolu { background: #1e1f1a; }
+.yn-perde.yan { background: rgb(22 23 15 / .93); }
+.yn-perde > div { width: var(--w) !important; height: var(--h) !important; }
+.yn-isaretler > * { transition: opacity .2s; }
+.yn-isaretler > .git { opacity: 0; }
+.yn-etiket { position: absolute; inset: 0; --r: #a6e22b; animation: yn-belir .22s ease-out; }
+.r-mavi { --r: #67d8ef; } .r-yesil { --r: #a6e22b; } .r-pembe { --r: #ff6a9c; } .r-turuncu { --r: #fd9622; } .r-sari { --r: #e7db74; } .r-mor { --r: #b691ff; }
+.yn-cerceve { position: absolute; border: 2px solid var(--r); border-radius: 5px; background: color-mix(in srgb, var(--r) 14%, transparent); }
+.yn-ad { position: absolute; height: 34px; padding: 0 12px; border-radius: 6px; background: var(--r); color: #16170f; font: 600 17px/34px Rubik, sans-serif; white-space: nowrap; }
+.yn-etiket::after { content: ""; position: absolute; left: var(--cx); top: var(--cy); width: var(--cw, 0); height: 2px; background: var(--r); }
+@keyframes yn-belir { from { opacity: 0; transform: translateY(5px); } }
+.yn-halka { position: absolute; border: 3px solid #a6e22b; border-radius: 8px; animation: yn-nabiz 1.3s ease-in-out infinite; }
+@keyframes yn-nabiz { 0%, 100% { box-shadow: 0 0 0 0 rgb(166 226 43 / .55); } 60% { box-shadow: 0 0 0 11px rgb(166 226 43 / 0); } }
+.yn-secim { position: absolute; background: rgb(103 216 239 / .35); }
+.yn-konfeti { position: absolute; width: 10px; height: 10px; }
+.yn-duyuru { position: absolute; left: 50%; top: 38%; padding: 14px 34px; border-radius: 8px; background: #a6e22b; color: #16170f; font: 700 34px/1.2 Rubik, sans-serif; white-space: nowrap; animation: yn-duyur 1.7s cubic-bezier(.2, 1, .3, 1) both; }
+@keyframes yn-duyur { from { opacity: 0; transform: translate(-50%, 20px) scale(.8); } 18%, 70% { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -16px); } }
+.yn-dokun { position: absolute; pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 3px #a6e22b; touch-action: manipulation; }
+.yn-yukle { margin: 0; padding: 26px; text-align: center; }
+.yn-yukle button { margin-left: 10px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: #a6e22b; color: #16170f; font-weight: 600; }
+
+.yn-cubuk { position: relative; border-top: 1px solid #414339; color: #f4f4ee; }
+.yn-cubuk button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 42px; height: 42px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: #f4f4ee; font-size: 15px; white-space: nowrap; }
+.yn-cubuk button[hidden] { display: none; }
+.yn-cubuk button:hover { background: #33352c; }
+.yn-cubuk button:focus-visible { outline-color: #67d8ef; }
+.yn-cubuk svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.yn-cubuk svg .d { fill: currentColor; stroke: none; }
+.yn-serit { display: flex; gap: 3px; }
+.yn-serit button { flex: 1; min-width: 0; height: 14px; padding: 4px 0; border-radius: 0; }
+.yn-serit button:hover { background: none; }
+.yn-serit button::before { content: none; }
+.yn-serit i { display: block; width: 100%; height: 6px; background: #a6e22b; transform-origin: 0 50%; transform: scaleX(0); }
+.yn-serit button { background: linear-gradient(#414339, #414339) center / 100% 6px no-repeat; }
+.yn-serit button:hover, .yn-serit button.simdi { background: linear-gradient(#6a6c5d, #6a6c5d) center / 100% 6px no-repeat; }
+.yn-orta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 18px; min-height: 86px; padding: 4px 16px 8px; }
+.yn-tus { display: flex; align-items: center; gap: 2px; }
+.yn-cubuk .yn-buyuk { width: 54px; height: 54px; background: #a6e22b; color: #16170f; }
+.yn-cubuk .yn-buyuk:hover { background: #bdf24a; }
+.yn-soz { min-width: 0; text-align: center; }
+.yn-yazi { margin: 0; min-height: 1.35em; font-size: 21px; line-height: 1.35; font-weight: 500; color: #8f907f; text-wrap: balance; }
+.yn-yazi:not(:has(span)) { color: #f4f4ee; }
+.yn-yazi .eski { color: #f4f4ee; }
+.yn-yazi .su { color: #a6e22b; }
+.yn-cubuk.yazisiz .yn-yazi { visibility: hidden; }
+.yn-not { display: inline-block; margin: 4px 0 0; padding: 3px 12px; border-radius: 5px; background: #33352c; font-size: 16px; line-height: 1.4; }
+.yn-not[hidden] { display: none; }
+.yn-yardim, .yn-sag { display: flex; align-items: center; gap: 6px; }
+.yn-yardim[hidden] { display: none; }
+.yn-yardim button { border: 1px solid #6a6c5d; padding: 0 14px; }
+.yn-yardim .ana { border: 0; background: #a6e22b; color: #16170f; font-weight: 600; animation: yn-nabiz 1.5s ease-in-out infinite; }
+.yn-yardim .ana:hover { background: #bdf24a; }
+.yn-cubuk [data-a="yazi"][aria-pressed="true"] { box-shadow: inset 0 -3px #a6e22b; }
+.yn-menu { position: absolute; right: 12px; bottom: 100%; z-index: 5; display: grid; min-width: 260px; max-height: 60vh; overflow: auto; padding: 6px; border-radius: 8px 8px 0 0; background: #282923; box-shadow: 0 -8px 30px rgb(0 0 0 / .4); }
+.yn-menu[hidden] { display: none; }
+.yn-menu button { justify-content: flex-start; font-size: 16px; }
+.yn-menu button[aria-current="true"] { background: #3a3c32; box-shadow: inset 3px 0 #a6e22b; }
+.yn-menu .yn-mkisim { color: #a6e22b; }
+.bekliyor .yn-kisim { display: none; }
+@media (max-width: 1500px) { .yn-sag .yn-kisim { padding: 0 8px; font-size: 14px; } }
+@media (max-width: 1250px) { .yn-orta { grid-template-columns: auto minmax(0, 1fr) auto; } .yn-soz { grid-column: 1 / -1; order: -1; } .yn-yardim { justify-self: center; } .yn-orta:not(:has(.yn-yardim:not([hidden]))) .yn-sag { grid-column: 3; } }
+.canli .tz-durum .ana { display: none; }
+@media (max-width: 960px) {
+  .canli.gosteri .ed, .canli.gosteri[data-duzen] .ed { --yn-punto: 15px; }
+  /* Sıra öğrencideyken: yazarken editör, çalıştırınca oyun büyür. Hata ve ipucu alttaki çubukta. */
+  .canli:not(.gosteri)[data-duzen="esit"] { --oy: 4.6fr; --metin: 2.5fr; --ed: 4.6fr; }
+  .canli.yn-yaziyor:not(.gosteri)[data-duzen="esit"] { --oy: 0fr; --metin: 1.6fr; --ed: 5fr; }
+  .canli.kodsuz:not(.gosteri)[data-duzen="esit"], .canli.kodsuz.yn-yaziyor:not(.gosteri)[data-duzen="esit"] { --oy: 5fr; --metin: 3fr; --ed: 0fr; }
+  .canli.kodsuz:has(.mp-acik):not(.gosteri)[data-duzen="esit"] { --oy: 8fr; --metin: 1.7fr; }
+  .canli:is(.kodsuz, .yn-panel).gosteri { --metin: 0fr !important; --sag: 1fr; --oy: 1fr; }
+  .canli .tz-durum, .canli :is(.oy-gorus, .oy-buyut) { display: none; }
+  /* Küçük oyun ekranında yer sohbetin */
+  .canli:not(.gosteri)[data-duzen="esit"] .oyun:not(.oynuyor) :is(.oy-can, .oy-xp, .oy-cubuk) { display: none; }
+  .canli:not(.gosteri)[data-duzen="esit"] .oyun:not(.oynuyor) .oy-sohbet { bottom: 6px; max-height: 74%; }
+  .canli:not(.metin-acik)[data-duzen="esit"] .adim:has(.gorev) > :not(.gorev) { display: none; }
+  .canli[data-duzen="esit"] .adim { padding: 6px 10px; }
+  .canli[data-duzen="esit"] .gorev { margin: 0; padding: 8px 12px; font-size: 15px; line-height: 1.45; }
+  .canli[data-duzen="esit"] .gorev h3 { margin: 0; font-size: 14px; }
+  .yn-orta, .yn-orta:not(:has(.yn-yardim:not([hidden]))) { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 2px 8px 8px; }
+  .yn-orta .yn-soz { grid-column: 1 / -1; order: -1; min-height: 3.1em; display: grid; align-content: center; justify-items: center; }
+  .yn-orta:not(:has(.yn-yardim:not([hidden]))) .yn-sag { grid-column: 2; }
+  .yn-yazi { font-size: 18px; }
+  .yn-not { font-size: 14.5px; padding: 2px 9px; }
+  .yn-cubuk .yn-buyuk { width: 46px; height: 46px; }
+  .yn-yardim { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; }
+  .yn-yardim button { height: 40px; padding: 0 11px; font-size: 14.5px; }
+  .yn-sag { justify-self: end; gap: 0; }
+  .yn-sag .yn-kisim { display: none; }
+  .yn-ad { font-size: 14.5px; height: 28px; line-height: 28px; padding: 0 9px; }
+  .yn-duyuru { font-size: 27px; padding: 11px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .yn-halka, .yn-yardim .ana { animation: none; } .yn-duyuru { animation-duration: 1.7s; } }

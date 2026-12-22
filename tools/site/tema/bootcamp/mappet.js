@@ -31,15 +31,18 @@
       var o = this.o, self = this;
       (this.konan || []).forEach(function (y) { delete o.bloklar[y]; o.blokSurum++; });
       this.k = k || {}; this.derli = {}; this.sayaclar = {}; this.konan = [];
-      (this.k.blocks || []).forEach(function (b) { var y = [b.x, b.y, b.z]; o.bloklar[y] = T.hamBlok('mappet:' + b.id); self.konan.push(y); });
+      (this.k.blocks || []).forEach(function (b) { var y = [b.x, b.y, b.z]; o.bloklar[y] = T.hamBlok('mappet:' + b.id, b.id === 'trigger' && b.carpisir !== false ? 1 : 0); self.konan.push(y); });
       if (this.konan.length) o.blokSurum++;
       for (var i in this.k.items || {}) {
         var e = this.k.items[i], es = T.esya(e.id, e.n || 1);
         if (e.ad || (e.lore || []).length) { es.setData(o.mappet.createCompound()); if (e.ad) es.setDisplayName(e.ad); (e.lore || []).forEach(function (s) { es.addLore(s); }); }
         o.ben._.env._.y[i] = es;
       }
+      (Sistem.KUR || []).forEach(function (f) { f.call(self); });
       o.kirli = true;
     },
+    /** Sunucunun bir turu: bölgeler, yayıcılar, NPC'ler... (bolge.js ve ötekiler ekler) */
+    tik: function () { var self = this; (Sistem.TIK || []).forEach(function (f) { f.call(self); }); },
 
     // ---- Script ----
 
@@ -111,6 +114,7 @@
       var o = this.o, ben = o.ben, b, self = this;
       if (i.tur === 'komut') return this.komut(i.yazi, ben, true);
       if (i.tur === 'calistir') return this.komut('mp script exec ' + ben._.ad + ' ' + i.ad, ben, true);
+      if (Sistem.IS && Sistem.IS[i.tur]) return Sistem.IS[i.tur].call(this, i);
       if (i.tur === 'giris') return this.genel('player_login', ben);
       if (i.tur === 'sohbet') {
         b = this.genel('player_chat', ben, null, { message: i.yazi });
@@ -140,7 +144,7 @@
       if (yazi === '@s') l = kim ? [kim] : [];
       else if (yazi === '@p' || yazi === '@r') l = o.oyuncular.slice(0, 1);
       else if (yazi === '@a') l = o.oyuncular;
-      else l = [o.sunucu.getPlayer(yazi)].filter(Boolean);
+      else l = o.oyuncular.filter(function (p) { return p._.uuid === yazi || p._.ad.toLowerCase() === String(yazi).toLowerCase(); }).slice(0, 1);
       return l.length === 1 ? { ozne: l[0], defter: l[0]._.defter } : null;
     },
 
@@ -163,7 +167,7 @@
 
   /** Tetikleyici türleri. Her biri this = Sistem ile çağrılır. */
   Sistem.TETIK = {
-    command: function (t, b) { if (t.komut) this.komut(t.komut, b.ozne, true); },
+    command: function (t, b) { if (t.komut) this.komut(this.doldur ? this.doldur(t.komut, b) : t.komut, b.ozne, true); },
     sound: function (t, b) {
       if (!t.ses) return;
       var v = t.hedef && t.hedef !== 'global' ? this.varlik('player', b) : null;
@@ -180,7 +184,7 @@
       if (this.calistir(t.ad, (t.fonksiyon || '').trim(), b).yok) this.not('Tetikleyici "' + t.ad + '" scriptini aradı, bulamadı. Gerçek Mappet bunu oyunda söylemez.');
     },
     item: function (t, b) {
-      var p = this.varlik(t.hedef || 'subject', b), e = t.esya && T.esya(t.esya.id, t.esya.n || 1);
+      var p = this.varlik(t.hedef || 'subject', b), e = t.esya && (Sistem.esya ? Sistem.esya(t.esya) : T.esya(t.esya.id, t.esya.n || 1));
       if (!e || e.isEmpty() || !p || !p.isPlayer()) { b.iptal = true; return; }
       if (t.mod === 'ver') { p.giveItem(e); return; }
       var y = p._.env._.y, var_ = 0, kalan = e._.n;

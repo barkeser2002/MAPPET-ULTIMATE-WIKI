@@ -6,7 +6,8 @@ Sitedeki kurs (`bootcamp/`) bu klasörden üretilir. Bir ders = `dersler/NNN-slu
 python tools/site/bootcamp.py --json     dersleri JSON olarak yazar, biçim hatasını söyler
 python tools/site/bootcamp.py --dizin    wiki'deki ders listesini (bootcamp/index-N.md) yeniler
 node tools/site/bootcamp/sina.js [slug]  her görevi çalıştırır (--ayrinti: kalanların mesajları)
-python tools/site/uret.py --sun          siteyi üretip yerelde açar
+python tools/site/uret.py --sun          siteyi üretip yerelde açar (yayındaki gibi: yalnız anlatımı olan dersler açık)
+python tools/site/uret.py --sun --taslak-dersler   bütün dersleri açar; yeni dersi denemek ve anlatımını hazırlamak için
 python tools/site/mufredat.py cikti.md   müfredatı tek dosyada toplar, kapsamını denetler
 ```
 
@@ -66,11 +67,26 @@ ac: scripts/merhaba                       isteğe bağlı: adım açılınca pan
 ortam: {"kip": 1, "kontrol": ["sag", "kip"]}
 ```
 
-- `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`.
+- `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`, `gece`, `el` (`esyalar` listesinden eline alma), `yuru` (`"yerler": [["Köye gir", x, z], ...]` için birer düğme; oyuncu kendisi yürür), `blok:N` ve `sol:N` (N. bloğa sağ / sol tık; yaratıcı modda düzenler). Blok düğmesinin yazısı kayıttaki `ad`, `sagYazi`, `solYazi` alanlarındandır.
+- NPC derslerinde: `npc` (dünyadaki her NPC için "sağ tık" düğmesi), `npcVur` ("vur" düğmesi), `cagir:muhafiz` ("yeniden koy": eskisini siler, paneldeki kaydın bugünkü halinden yenisini `"koy": [x, z]` noktasına koyar), `yere` ve `hava` (elde `mappet:npc_tool` varken). `"canavar": true` zombileri saldırgan yapar.
+- `"dunya": "demirci"` ya da `"meydan"` hazır blok listesini ekler (`dunyalar.py`); yeni dünya oraya bir işlevdir.
+- `"konum": [x, z]` oyuncunun başladığı yer, `"defterGoster": true` defteri ekranda tutar. Renkli blok: `["wool", x, y, z, 14]`.
+- Dünya blokları (`blocks`): `trigger`, `region`, `emitter`, `condition_model`. Alanları `tema/bootcamp/bolge.js` başındadır. Koşullar: `{ "kip": "kosul", "bloklar": [...] }` ya da `{ "kip": "ifade", "ifade": "..." }`; blok türleri `kosul.js` ve `mpanel-dunya.js` içinde. İfade hesabı gerçek McLib motoruyla karşılaştırıldı.
+- NPC kaydı: `"npcs": { "ayla": { "durumlar": { "default": { "morph": "...", "yenilmez": true, "etkilesim": [...] } } } }`. Yazılmayan alanlar `kayit.js` içindeki `HAL` değerlerini alır; bütün alan adları oradadır. Dünyadakiler: `"canlilar": [{ "npc": "ayla", "x": 0.5, "z": 5.5, "hal": {...} }]`; `hal` yazılmazsa panelden kopyalanır. NPC aracının seçimi: `"arac": { "npc": "ayla", "durum": "default" }`.
+- Diyalog: `"dialogues": { "demirci": { "ana": 1, "dugum": [{ "no": 1, "tur": "tepki", "x": 0, "y": 0, "metin": "..." }], "bag": [[1, 2]] } }`. Düğüm türleri ve alanları `kayit.js` `DUGUM` içinde; `bag` sırası çocukların sırasıdır.
 - `kurulum` ilk hal (JSON), `adimlar` çözümün insan için yazılmış hali.
-- `cozum`, `baska`, `yanlis` kurulumu değiştiren koddur: `k` kurulum, `yap("komut:/mp ...")` öğrencinin yaptığı işi ekler. İşler: `komut:/...`, `sohbet:...`, `calistir:ad`, `f6:ad`, `blok:sag`, `blok:sol`, `esya:sag`, `giris`.
-- `denetim` içinde: `d.k` kurulum, `d.script(ad, fonksiyon)`, `d.blokaTikla("sag", n)`, `d.is({ tur: "esya" })`, `d.yapti(/^komut:.../)`, `d.komutlar()` (öğrencinin komutlarını boş dünyada yeniden çalıştırır), `d.puan(ad, sunucu)`.
-- Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`. Davranışı ve etiketleri Mappet kaynağından al.
+- `cozum`, `baska`, `yanlis` kurulumu değiştiren koddur: `k` kurulum, `yap("komut:/mp ...")` öğrencinin yaptığı işi ekler. İşler: `komut:/...`, `sohbet:...`, `calistir:ad`, `f6:ad`, `blok:sag`, `blok:sol`, `esya:sag`, `giris`, `bolge:gir:N`, `bolge:cik:N`, `bolge:itti:N`, `durum:~ad=değer` (panelden sunucuya yazılan durum; `~` yoksa oyuncuya).
+- `denetim` içinde: `d.k` kurulum, `d.script(ad, fonksiyon)`, `d.blokaTikla("sag", n)`, `d.is({ tur: "esya" })`, `d.yapti(/^komut:.../)`, `d.komutlar()` (öğrencinin komutlarını boş dünyada yeniden çalıştırır), `d.puan(ad, sunucu)`, `d.durum(ad, false)` (oyuncunun satırı; ikinci değer yoksa sunucunun; satır yoksa `null`), `d.git(x, z)` (yürütür), `d.gece()`, `d.bolgede(x, z, n)`, `d.kapiAcik(x, y, z)`, `d.gorunum(n)` (n. koşullu modelin gösterdiği morph).
+- NPC ve diyalog işleri: `cagir:muhafiz` (çözümde yazılınca NPC'yi gerçekten koyar), `npc:konus:ayla`, `npc:oldu:haydut`, `npc:dogdu:haydut`, `arac:koy:ayla`, `arac:sil:ayla`, `arac:duzenle:ayla`, `yanit:demirci:2` (düğümün `no` değeri), `konusma:kapandi:demirci`.
+- NPC ve diyalog denetimi: `d.npc(id, n)`, `d.npcler(id)`, `d.npcHal(id, durum)` (paneldeki kayıt), `d.tazeNpc(id)` (eskisini kaldırıp panelden yenisini doğurur), `d.konus(id)`, `d.vur(v, n)`, `d.diyalog(id)`, `d.konusma()` (`{ metin, yanitlar }` ya da `null`), `d.yanitla("yanıtın bir parçası")`, `d.oyuncudaki("iron_sword")`, `d.ver("tripwire_hook")`.
+- Görev, fraksiyon, üretim kayıtları: `quests`, `chains`, `factions`, `crafting`; bütün alan adları ve ilk değerleri `kayit.js` içinde (`K.gorev`, `K.HEDEF`, `K.zincir`, `K.fraksiyon`, `K.masa`, `K.TARIF`). Kurulumda `"gorevler": ["koruyucu"]` oyuncunun elinde başlayan görevlerdir. Oyuncunun puanı ve bitirdiği görevler defterdedir: `"defter": { "factions.koylu": 90, "quests.koruyucu": 1 }` (ortamda).
+- Bu konunun düğmeleri: `vur` (yakındaki canavara), `canavar` (iki zombi, iki iskelet çağırır; yeri `"canavarYeri": [x, z]`), `gunluk` (J). `"canavar": "hafif"` canavarların vuruşunu 1 yapar. `koy` her NPC için ayrı da yazılır: `"koy": { "muhafiz": [-4.5, 9.5], "haydut": [5.5, 9.5] }`.
+- İşler: `gorev:alindi:ID`, `gorev:bitti:ID`, `gorev:birakildi:ID`, `gunluk`, `masa:acildi:ID`, `uretildi:MASA:Tarif başlığı`.
+- Denetimi: `d.gorevAl(id)`, `d.gorev(id)` (`{ tamam, hedefler: [{ n, cok }] }` ya da `null`), `d.oldurt("zombie", 3)`, `d.oldurt("mappet:npc", 1, "haydut")`, `d.topla("bone", 5)` (yerden alır; `d.ver` "Anında" görevlere baktırmaz), `d.zincir(id, kisi)` (`["koruyucu:sunulur"]`), `d.gorevDugme(id)` (açık diyalogdaki Kabul et ya da Tamamla), `d.sistem.gorevVer(d.oyuncu, id)` (teslim), `d.taraf(id)`, `d.tarafPuani(id)`, `d.masa(id)`, `d.uret(no ya da başlık)`, `d.bosalt()`, `d.verAdli(id, ad, n)`.
+- Olay ve fonksiyon: `"events": { "odul": { "ana": 1, "dugum": [...], "bag": [[1, 2]] } }`, `"functions"` aynı biçimde, üstüne `girdiler, ciktilar, test, saf, eylem`. Düğüm türleri ve alanları `kayit.js` `DUGUM`, davranışı `olay.js`, panel alanları `mpanel-olay.js`. Tetikleyici bloğu `{ "tur": "event", "ad": "odul" }`; komut `/mp event trigger|stop`. Çalışan düğümler oyunun köşesindeki haritada yanar.
+- Olay denetimi: `d.olayCalistir(ad, "{seviye:5}")`, `d.dugumler(ad)` (çalışan düğüm türleri, sırayla), `d.fonksiyon(ad, { seviye: 5 })` (sonucu), `d.grafik("events", ad)`.
+- Panel dersinde sandık: `ortam.kaplar` (aşağıda) ve `kontrol: ["tikla:0,64,4:Sandığa sağ tıkla"]`; iş `tikla:0,64,4`, denetimde `d.is({ tur: "blok", x, y, z, el: "sag" })` → `{ iptal, acildi }`.
+- Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`, dünyadaki bloklar için `mpanel-dunya.js`. Davranışı ve etiketleri Mappet kaynağından al.
 
 ## Denetim
 
@@ -90,15 +106,62 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 `can, enCok, aclik, seviye, egil, kos, suda, yaw, pitch, elde, esyalar, oyuncular, varliklar, bloklar, defter, zaman, yagmur` dünyayı kurar.
 
 - Eşya: `"stick"`, `["apple", 3]` ya da `{"id": "tripwire_hook", "n": 1, "ad": "§6Anahtar", "lore": ["..."], "etiket": "{kapi:\"zindan\"}"}`
+- `"ad": "Oyuncu"`: öğrenci karakterine başka ad vermiş olsa da bu adımda oyuncunun adı budur. Kodda ya da denetimde "Oyuncu" adı geçiyorsa yaz; sina.js çözümü bir de başka adla dener
 - `varliklar`: `[["zombie", 3, 1.5], ["cow", -2, 2, {"can": 5, "ad": "Sarı"}]]` (tür, x, z)
 - `bloklar`: `[["stonebrick", 0, 64, -2]]`; oyuncu x 0.5, y 64, z 0.5 noktasında, altı çimen (y 63)
 
+- `kaplar`: sandık, fırın, levha: `[{"id": "chest", "yer": [2, 64, 3], "meta": 3, "ic": {"0": ["apple", 3]}, "ad": "Ganimet", "veri": {"ganimet": true}}, {"id": "standing_sign", "yer": [1, 64, 3], "yazi": ["Satır"]}]` (`veri` = `getTileData`). Denetimde `d.kap(x, y, z)` (`[{ goz, id, n }]`), `d.kapta(id, x, y, z)`, `d.kapBosalt(x, y, z)`, `d.blokTikla(x, y, z, kim)`.
+
 Sayfaya özel olanlar:
 
+- `tetik: "blok"`: `block_interact`; `"tik": [["Sandığa sağ tıkla", 2, 64, 3], ...]` her blok için bir düğme, ilki Çalıştır'da kullanılır. 3B ekranda sağ tık da olur.
 - `tetik`: `calistir` (varsayılan), `sagtik`, `giris`, `konsol`, `vurus` (zombi oyuncuya), `oldur` (oyuncu yaratığa; türü `oldur` ile, yoksa zombi), `sohbet` (`mesaj` ile örnek yazı)
 - `kontrol`: oyunun altında çıkacak ayarlar: `can, aclik, seviye, egil, kos, yagmur, gece, yaw, pitch, ilerlet` (1 dakika), `gun` (ertesi gün)
 - `defterGoster`: state defterini gösterir
 - `yon`: oyuncunun baktığı yönü yerde okla gösterir
+
+Görünüş, ses, HUD ve kamera (kural `gorunum.js`, `ses.js`, `poz.js`; ekran `gorunum3b.js`; panel `mpanel-gorunum.js`):
+
+- `gorus`: 1 arkadan, 2 önden bakış. `morph`: oyuncu bu morph'la başlar (NBT metni).
+- `npcler`: kod adımında NPC, `[{"npc": "muhafiz", "x": 0.5, "z": 4, "ad": "§eMuhafız", "morph": "{...}", "elde": "iron_sword", "can": 20, "bak": false}]`. `tetik: "npc"` scripti ilk NPC'ye bağlar: subject NPC, object oyuncu.
+- `bolgeler`: kod adımında bölge, `[{"yer": [x, z], "r": 2, "giris": "girdi", "cikis": "cikti", "tik": "..."}]`; değerler scriptin fonksiyon adlarıdır. `yerler` kod adımında da çalışır; dördüncü sayı varınca bakılacak yöndür (yaw).
+- `huds`: hazır HUD sahneleri, `{"amblem": {"morphlar": [{"morph": "{...}", "orto": true, "ox": 0.08, "oy": 0.75, "olcek": [32, 32, 32]}]}}`. `dokular`: yüklenmiş resimler (`["amblem.png"]`), `sesler`: yüklenmiş sesler (`{"koy_muzigi": {"sn": 96}}`). Çizilmiş dokular: `amblem`, `altin`, `cerceve`; başka ad mor-siyah kare olur.
+- `sahneler`: Aperture sahnesi, `{"kale_turu": {"sure": 120, "kare": [[tick, x, y, z, yaw, pitch], ...]}}`.
+- `kontrol` ekleri: `npcTik` (NPC'ye sağ tık), `hasarAl` (zombi vurur, `hasarFonksiyonu` ya da `vuruldu` çalışır), `fonk:ad:Düğme yazısı` (scriptin bir fonksiyonu), `yuru`.
+- Panel kurulumu: `huds`, `sounds`, `textures`, `bilgisayar: {"sesler": [{"ad", "mb", "sn"}], "resimler": [{"ad", "mb", "w", "h"}]}` (yükleme penceresindeki dosyalar). İşler: `ses:yuklendi:ID`, `ses:dinle:ID`, `ses:kopya:ID`, `doku:yuklendi:ID.png`, `doku:kopya:ID.png`.
+- Denetimde: `d.npcle(id, fonksiyon)`, `d.hasarAl(n, fonksiyon)`, `d.morf(v)`, `d.morfAdi(v)`, `d.morfMetni(v)`, `d.poz(v)` (o tickte görünen açılar), `d.pozFark(a, b)`, `d.goruntu(kim)` (havadaki görüntüler), `d.hud(id, kim)`, `d.calan(kim)` (çalan sesler), `d.sesHatasi(ad)`, `d.cekimde()`, `d.hiz()`.
+
+Hasar, tuşlar ve birden çok oyuncu (kural `savas.js`, tuş kodları `tuslar.js`; ekran `savas-ekran.js`; tuş düzenleyicisi `mpanel-tus.js`). Bütün alanlar ve düğmeler `savas.js` ile `savas-ekran.js` dosyalarının başında yazılıdır:
+
+- Ortam: `gercekHasar` (iki hasar olayı, on ticklik dokunulmazlık, zırh hesabı), `zirh`, `hasarSayisi` (vuruşun üstünde sayı), `olaylar` (kod adımında sunucu tetikleyicisi, `{"entity_attacked": "saldiri"}`), `tuslar` (`[{"tus": "R", "fonksiyon": "atil", "birak": true}]`; boş dizi tuşları açar), `taze` (her Çalıştır'da dünya baştan kurulur), `yandan` (`"gorus": 1` ile yandan bakış). Oyuncuda `yuruyen`, `dongu`, `defterde`; yerde duran eşya `["item", x, z, {"esyasi": "bone"}]`.
+- `kontrol` burada dizidir, son öğe düğme yazısıdır: `["tus", "R", "Atıl"]`, `["saldir", "zombie", 4, "Zombi vursun"]`, `["kapat", 5, "Kapat aç"]`. `data-p` değeri yazısız halidir: `tus/R`, `saldir/zombie/4`.
+- Panel kurulumu: `"hotkeys": [{"tur": "tus", "tus": 19, "birak": false, "tetik": [...], "kosul": {...}}]`. İşler: `tus:R`, `tus:R:birak`.
+- Denetimde: `d.saldir(kime, n, vuran, tur)`, `d.hasarlar(v)`, `d.tus(t, sure, kim)`, `d.tusBas(t)`, `d.tusBirak(t)`, `d.kisayol(t)` (`{ ad, fonksiyon, birak, kosul }` ya da `null`), `d.kisi(ad)`, `d.gotur(ad, x, z)`, `d.soyle(kim, yazi)`, `d.cikis(ad)`, `d.giris(ad)`, `d.yenidenBaslat(sn)`, `d.puanYazi(ad, satir)`, `d.iz(ad)`.
+- Bu dersler `kale`, `nobet`, `parkur` ve `atis` dünyalarını kullanır (`dunyalar.py`). Sayfadaki denetim de sina.js gibi adımın `ortam` satırıyla çalışır; `dene(...)` üçüncü değeriyle üstüne yazabilir.
+
+Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranındaki yarı ve yerleşim `uiistemci.js`, çizim `uiciz.js`) ve Athena tuvali (`athena.js`, çizim `athenaciz.js`):
+
+- Ortam: `paketler` (`[["Hileli: adet -5", {"adet": -5}, "al", "Ece"]]`: düğme yazısı, veri, basılan id, oyuncu; düğmeleri `kontrol: ["paket"]` ile çıkar), `paketSay: true` (köşede güncelleme sayısı), `athena: true` ya da `["Ece"]` (kimde Athena UI var; yazılmazsa kimsede yok). Pencerede kullanılacak hazır doku: `ahsap` (`dokular`a yaz).
+- `kontrol`: `"athena"` (oyuncuda Athena UI olsun, olmasın), `["athenaPaket", "Hileli: ses 9999", "slider", "ses", 9999]`.
+- `data-p`: `ui/<id>`, listede `ui/<id>/<sıra>`, sayı kutusunda `ui/<id>/az` ve `cok`, `ui-kapat`, `ui-menu/<sıra>`, `ui-esya/<göz|bos>`, `paket/<sıra>`; tuvalde `ath/<id>`, `ath-kapat`, `athena`, `athenaPaket/<id>`.
+- Denetimde pencere: `d.arayuz(kim, W, H)` (yoksa `null`) ve `d.pencere(kim, W, H)` (yoksa kalır): `yazilar, dugmeler, tasan, sifir, bildirim, cizim, guncelleme, bul(id), varMi(id), yer(id), yaziYeri(id), turden(tür), gorulur(id), binen(), sekilde(x, y, ustunde)`. İşler: `d.tikla(id, kim)` (basılamazsa `false`, nedeni `d.neden`), `d.doldur(id, değer, kim)`, `d.yazBirak` (gecikmesini beklemez), `d.noktayaTikla(id, x, y, tuş)`, `d.pencereTus(kod)`, `d.menuSec(id, eylem)`, `d.paket(veri, id, kim)`, `d.kapat(kim)`.
+- Denetimde tuval: `d.tuval(kim)` ve `d.acikTuval(kim)`: `no, baslik, w, h, arka, kapanir, ogeler, yazilar, bul(id), varMi(id), yer(id), turden(tür), renkte(x, y), tasan(), binen()`. İşler: `d.tuvalBas(id)`, `d.tuvalKaydir(id, değer)`, `d.tuvalKapat()` (Esc; kapanmıyorsa `false`), `d.tuvalPaket(tür, id, değer)`.
+
+Script yönetimi, sunucu ve güvenlik (kural `betik.js`, `olcum.js`, `guvenlik.js`, `sunucu.js`; panel `mpanel-betik.js`, `mpanel-sunucu.js`). Bütün alanların biçimi dosyaların başındadır:
+
+- Panel kurulumu: `scripts` içinde `lib/cuzdan` gibi klasörlü adlar ve `require`; `betik` (script ayarları), `araclar: ["ayar", "kutuphane", "repl", "belge", "bul"]` (editörde görünen araçlar), `depolar` (script depoları), `log` (Loglar bölümündeki eski satırlar, `bolumler` içinde `logs` olmalı), `profil: {"yavas": 50}`, `kalabalikYeri: [x, z]`, `guvenlik` (`ben`: panele bakan kişi), `sunucu` (dosyalar, konsol; ilk sunucu oyunun dünyasıdır, `tur: "klasor"` ya da `"istemci"` olabilir).
+- Ortam: `sunucuDefter`, `sureli: {"cift_xp": 600}` (oyuncunun süreli satırları, kalan saniye), `scriptAd` (kod adımındaki scriptin adı), `depolar`, `op: true` (`p.executeCommand` yetkiyle çalışır).
+- `kontrol`: `ileri:SANIYE` (saat ilerler), `kalabalik:N` (N oyuncu girer), `goz:Can` (Can'ın gördüğü panel), `sunucu` (sunucu bilgisayarı; `ac: sunucu` ile açık başlar).
+- İşler: `repl:KOD`, `logsuz:{...}`, `kalabalik:N`, `profil:top:OYUNCU:SN`, `goz:Can`, `goz:Can:hayir`, `guvenliksekme:N`, `denetimsuz:ARANAN`, `sunucu:AD:baslat|durdur|konsol:KOMUT|kopyala:a>b|sil:yol|adlandir:a>b|yaz:yol=metin|cikar:zip!iç yol` (başka sunucuya kopyalamak: `a>canli!b`).
+- Denetimde: `d.depo(ad)`, `d.depoYaz(ad, v)`, `d.repl(kod)`, `d.repller()`, `d.betikYaz(ad, kod)`, `d.scriptHatasi(ad, fonksiyon)`, `d.logSuz()`, `d.logGorunen()`, `d.yetkisi(ad, izin)`, `d.butunluk(script)`, `d.kalabalik(n)`, `d.profil(sn)`, `d.sure(tablo, /region/)`, `d.sunucuYap(iş)`, `d.dosya(sunucu, yol)`, `d.konsolda(sunucu, /.../)`; sunucunun hali `d.k.sunucu.AD` (`acik`, `bellek`, `ozellik`, `opler`, `oyuncular`).
+
+Büyük alanlar, ışın, boyut, Java ve web (`toplu.js`, `isin.js`, `boyut.js`, `java.js`, `ag.js`; panelleri `mpanel-boyut.js`, `mpanel-ag.js`). Ortam alanlarının tam biçimi her dosyanın başındadır:
+
+- `doldur`: köşeden köşeye dolu alan, `[["stonebrick", -3,64,6, 3,67,6]]`. `yuklu: 48`: oyunculara 48 bloktan uzak bölge yüklü değildir. Denetimde `d.say(id, x1,y1,z1, x2,y2,z2)`, `d.koy(id, x, y, z)`.
+- `rayTrace` ışınları 3B ekranda çizgi olur: yeşil blok, kırmızı varlık, gri boş. Başka bir ek de çizebilir: `o.yay({ t: "cizgi", tur: "line", x, y, z, x2, y2, z2, renk, sure })`, kutu için `tur: "box"` (`cizgi.js`). Denetimde `d.bak(x, y, z)` oyuncuyu o noktaya baktırır.
+- `boyutlar`: `{"zindan": {"kimlik": 7, "uretec": "void", "x": 0, "y": 65, "z": 0, "doldur": [...]}}`; `nerede`, `donus`: oyuncu orada başlar, dönüş yeri. Panel kurulumunda `dimensions`. Denetimde `d.boyut(kim)`, `d.boyutta(tur, ad)`, `d.ol(kim)`, `d.boyutBlok(ad, x, y, z)`.
+- `Java.type` yalnız `java.js` `SINIF` listesindeki sınıfları verir, ötekiler için oyundaki hatayı. Ham nesnenin tanınan alanları da oradadır. `"java": {"adlar": "okunur"}`: geliştirme ortamının okunur adları.
+- `http`: taklit web sunucusu, `{"izin": "kasaba.example.com", "cevap": {"https://kasaba.example.com/odul.json": {"durum": 200, "govde": {...}, "gecikme": 12}}}`. Gerçek ağa çıkılmaz; adreslerde yalnız `example.com` kullan. Panel kurulumunda ayarlar `"ayar": {"http_allowed_hosts": ""}`. `kontrol`: `mclib` (ayar ekranı), `web` (sunucuyu kapatır, açar). Denetimde `d.istekler("GET")`, `d.webKapat(true)`, `d.web(url, cevap)`.
 
 ## Taklit oyun
 
@@ -109,13 +172,24 @@ Oyun ekranı birinci şahıstır: `sahne3b.js` bakmayı, yürümeyi ve vurmayı 
 - Yeni blok ya da varlık: önce `taklit.js` (kural), sonra `dunya3b.js` (`BLOK`, `DOKU` ya da varlık gövdesi). `dunya3b.js` tanımadığını mor-siyah kareyle gösterir.
 - Sol tık vurur ya da kırar, sağ tık `sagtik` tetikler ya da blok koyar, V görüşü değiştirir. `tetik: "oldur"` olan adımda canı 7'ye inen yaratığa vurmak ölüm tetikleyicisini çalıştırır.
 
+- Kendi dosyasında duran ek: Web Worker'da `kap.js` içindeki `T.KUR` (dünya kurulunca), `T.EK[ad]` (ekrandan gelen iş), `T.ANLIK` (ekrana giden resim); sayfada `window.BootEk.push({ kur, anlik, olay, tikla, dugme, yaptir })` (`arayuz.js`, `ekler`). Dosya `isci.js`, `denetim.js` ve `bootcamp.py` `_cerceve` listesine eklenir.
+
 ## İlerleme haberleri
 
 `arayuz.js` ilerlemeyi `localStorage` içinde `mappet-bootcamp` adıyla saklar (`adim: { slug: { no: 1 } }`) ve `document` üzerinde haber verir: `bootcamp:ilerledi` (`{ ders, no, dersBitti, seviyeBitti }`), `bootcamp:sifirlandi`. Kaydı dışarıdan değiştiren `bootcamp:kayit-degisti` gönderir; sayfa yeniden okur.
 
+## Hangi ders yayında
+
+Bir ders, `bootcamp/anlatim/<slug>.json` ve `yonetmen.js` depoda varsa açıktır. Yoksa haritada **Yakında** görünür, adresinde ders içeriği olmayan kısa bir sayfa durur, aramaya ve site haritasına girmez. Ayrı bir liste ya da ayar yoktur: anlatım dosyası `main`'e girince site bir sonraki üretimde dersi açar. Bu yüzden:
+
+- `<slug>.json` ancak sesi, animasyonu ve denemesi bitmiş dersle birlikte eklenir ve müfredat sırasıyla gider.
+- Kapalı ders varken seviye bitmiş sayılmaz, seviye rolü istenmez. Öğrencinin kaydı silinmez; ders açılınca kaldığı yerden sürer.
+- Son açık dersin sonunda "Sıradaki ders yakında" yazar.
+- Yerelde hepsini açmak için `uret.py --taslak-dersler`; yayında kullanılmaz.
+
 ## Sesli anlatım
 
-Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. `bootcamp/anlatim/yonetmen.js` ve `bootcamp/anlatim/<slug>.json` yayındaysa dersin başında **Derse başla** düğmesi çıkar; yoksa ders okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
+Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. Dersin başındaki **Derse başla** düğmesi anlatımı başlatır; isteyen okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
 
 - `yonetmen.js`: ses, zaman, altyazı, sanal fare ve öğrenciye verilen cevaplar. `ac(yuzey, { taban, ders, surum })` dışa verir, `{ basla(kisim), duraklat(), kapat() }` döner.
 - `tema/bootcamp/yuzey.js`: yönetmenin dokunduğu tek yer. Gerçek editörü, oyunu ve denetimi açar.

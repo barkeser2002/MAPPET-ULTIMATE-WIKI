@@ -1,7 +1,7 @@
 # Durum makinesi
 Ortam: tarayıcı.
 
-@ durum-ve-gecis | Durum ve geçiş | yeni
+@ durum-ve-gecis
 h: Birbirine karışan bayraklar yerine tek "şu an hangi haldeyim" bilgisi kullanmak.
 k: dört bayrağın on altı ihtimali; tek durum alanı; giriş ve çıkış işi; geçiş fonksiyonu; durumu yazdırma; imkânsız hali ortadan kaldırma
 s: Kapı dört hal arasında gezer: kapalı, açılıyor, açık, kapanıyor. Hangi anda basılırsa basılsın bozulmaz.
@@ -30,7 +30,7 @@ function main(c)
 }
 ```
 
-@ gecis-tablosu | Geçiş tablosu | yeni
+@ gecis-tablosu
 h: Hangi olayın hangi halden hangisine götürdüğünü tabloya yazmak.
 k: olay ve hal; tablo[hal][olay]; izin verilmeyen geçiş; giriş işleri tablosu; yeni hal eklemenin bedeli
 s: Aynı NPC "sakin, tetikte, kovalıyor, dönüyor" halleri arasında geçer; ekranda hangi geçişin olduğu yazar.
@@ -43,7 +43,7 @@ q: Yeni bir hal eklemek kaç yeri değiştirir? = Yalnız tabloyu.
 var GECIS = {
     sakin:     { gordu: "tetikte" },
     tetikte:   { yaklasti: "kovaliyor", kayboldu: "sakin" },
-    kovaliyor: { kayboldu: "donuyor", oldu: "sakin" },
+    kovaliyor: { kayboldu: "donuyor" },
     donuyor:   { vardi: "sakin", gordu: "tetikte" }
 };
 
@@ -59,7 +59,7 @@ function olayGeldi(hal, olay)
 }
 ```
 
-@ zaman-asimi | Zaman aşımı | yeni
+@ zaman-asimi
 h: Kendi kendine takılan halleri süreyle çözmek; eskiyen zamanlamayı yok saymak.
 k: hale giriş zamanı; süre dolunca çıkış; jeton: eski zamanlamayı geçersiz kılma; sunucu yeniden açılınca toparlanma
 s: Düello isteği 15 saniye bekler, kabul edilmezse kendiliğinden düşer; geç gelen "kabul" bir şey başlatmaz.
@@ -71,23 +71,21 @@ q: Jeton ne işe yarar? = Gelen işin hâlâ geçerli iş olup olmadığını s�
 ```
 function istek(c, p, rakip)
 {
-    var jeton = Date.now();
-    p.getStates().setString("duello", rakip.getName());
-    p.getStates().setNumber("duello_jeton", jeton);
+    var kime = rakip.getName(), jeton = rakip.getStates().add("duello_no", 1);
+    rakip.getStates().setString("duello", p.getName());
     rakip.send("§6" + p.getName() + " düello istiyor: §f!kabul");
 
-    var ad = p.getName();
     c.scheduleScript(300, function (c2)
     {
-        var o = c2.getServer().getPlayer(ad);
-        if (!o || o.getStates().getNumber("duello_jeton") !== jeton) return;
-        o.getStates().reset("duello");
-        o.send("§7İsteğin zaman aşımına uğradı");
+        var r = c2.getServer().getPlayer(kime);
+        if (!r || !r.getStates().has("duello") || r.getStates().getNumber("duello_no") !== jeton) return;
+        r.getStates().reset("duello");
+        r.send("§7Düello isteği düştü");
     });
 }
 ```
 
-@ oyuncu-basina-durum | Herkese ayrı makine | yeni
+@ oyuncu-basina-durum
 h: Aynı makineyi yüz oyuncuda karışmadan çalıştırmak.
 k: makineyi veriden ayırma; oyuncu defterinde hal; çıkan ve dönen oyuncu; tek döngüyle hepsini yürütme; temizleme
 s: Dört oyuncu aynı parkurdadır; her birinin kendi aşaması, süresi ve kontrol noktası vardır.
@@ -97,8 +95,10 @@ g: Parkuru çok oyunculu yap.
 z: Bitirme sürelerinden sıralama çıkar.
 q: Her oyuncuya ayrı döngü neden kötü? = Sayı arttıkça döngü de artar; tek döngü hepsini gezer.
 ```
-function don(c)
+function don(c, no)     // no: getStates().add("parkur_dongu", 1), her girişte bir artar
 {
+    if (c.getServer().getStates().getNumber("parkur_dongu") !== no) return;
+
     var icerde = c.getServer().getAllPlayers();
     var kaldi = 0;
 
@@ -110,14 +110,14 @@ function don(c)
         adim(c, p);
     }
 
-    if (kaldi > 0) c.scheduleScript(1, don);
+    if (kaldi > 0) c.scheduleScript(1, function (c2) { don(c2, no); });
 }
 ```
 
 # Yetenek sistemi
 Ortam: tarayıcı (Görüş düğmesiyle arkadan izlenir) + oyunda kontrol listesi.
 
-@ mermi-hareketi | Mermi: her tick bir adım | yeni
+@ mermi-hareketi
 h: Havada ilerleyen, iz bırakan bir mermi yazmak.
 k: konum ve hız; her tick adım; ömür; iz parçacığı; döngü bitişi; adım boyunun önemi
 s: Asadan ateş topu çıkar, arkasında kıvılcım bırakıp yirmi blok gider ve söner.
@@ -143,7 +143,7 @@ function ilerle(c, m)
 }
 ```
 
-@ isabet | İsabet: kime değdi | yeni
+@ isabet
 h: Merminin vurduğu varlığı bulmak, bir kez hasar vermek, atanı ayıklamak.
 k: nokta çevresinde arama; atanı ve dostu eleme; damageAs; vurulanlar listesi (delip geçme); vuruş hissi: ses, parçacık, itme
 s: Ateş topu zombiye değer, patlar, zombi geri savrulur; atan oyuncuya hiç dokunmaz.
@@ -163,19 +163,19 @@ function carpti(c, m, atan)
         if (v.isSame(atan) || !v.isLivingBase()) continue;
 
         v.damageAs(atan, 6);
-        v.addMotion(m.yon.x * 0.6, 0.25, m.yon.z * 0.6);
+        v.addMotion(m.yon.x * 0.3, 0.15, m.yon.z * 0.3);
         return true;
     }
     return false;
 }
 ```
 
-@ duvar-ve-menzil | Duvar, menzil ve hasar azalması | yeni
+@ duvar-ve-menzil
 h: Duvarda duran, uzaklaştıkça zayıflayan ve alan hasarı veren mermi yazmak.
 k: hasCollision; çimen ve çiçeği delip geçme; menzil; uzaklıkla azalan hasar; patlama yarıçapı; duvar arkasını koruma
 s: Top duvara çarpıp patlar; yakındaki zombi çok, uzaktaki az hasar alır; duvarın arkasındaki almaz.
 a: Her adımda blok sorulur; çarpınca patlama; yarıçaptakilerin uzaklığı ölçülür; hasar oranla düşer; araya duvar girince elenir
-y: rayTraceBlock'a güvenmek: çimende durur, aynı blokta boş sonuç verir. Adım adım bakmak sağlamdır.
+y: rayTraceBlock'a güvenmek: çimende durur, ışın tek bloğun içinde kalırsa boş sonuç verir. Adım adım bakmak sağlamdır.
 g: Duvarda patlayan topu yaz.
 z: Buz topu: patladığı yerdeki suyu dondursun, on saniye sonra geri çözülsün.
 q: 4 blokluk yarıçapta 3 blok uzaktakine düşen pay? = (1 - 3/4), yani dörtte biri.
@@ -191,25 +191,26 @@ function patla(c, m, atan, yaricap, hasar)
         var v = l.get(i), k = v.getPosition();
         if (v.isSame(atan) || !v.isLivingBase()) continue;
 
-        var uzak = Math.sqrt(Math.pow(k.x - m.x, 2) + Math.pow(k.y - m.y, 2) + Math.pow(k.z - m.z, 2));
+        var uzak = Math.sqrt(Math.pow(k.x - m.x, 2) + Math.pow(k.y + 1 - m.y, 2) + Math.pow(k.z - m.z, 2));
         v.damageAs(atan, hasar * Math.max(0.25, 1 - uzak / yaricap));
     }
 }
 ```
 
-@ hasar-sistemi | Hasar olayı: zırh, kalkan, dokunulmazlık | yeni
-h: Hasarı yakalayıp değiştirmek; dokunulmazlık süresinin tuzağını bilmek.
-k: entity_attacked ile entity_damaged farkı; damage değeri; cancel ile yok sayma; on ticklik dokunulmazlık; ek hasarı geciktirme; kendi kendini tetikleyen hasar ve kilit; kalkan ve zırh hesabı
-s: Kalkan açıkken üç vuruş emilir, dördüncüsü geçer; kritik vuruşta ek hasar ayrı sayı olarak görünür.
+@ hasar-sistemi
+h: Hasarı yakalayıp iptal etmek, yerine kendi hasarını vermek; dokunulmazlık süresinin tuzağını bilmek.
+k: entity_attacked ile entity_damaged farkı; damage değeri (okunur, değiştirilemez); cancel ile yok sayma; on ticklik dokunulmazlık; ek hasarı geciktirme; kendi kendini tetikleyen hasar ve kilit; kalkan ve zırh hesabı
+s: Kalkan açıkken üç vuruş emilir, dördüncüsü geçer; alevli kılıcın ek hasarı ayrı sayı olarak görünür.
 a: Olay yazdırılır; kalkan varken cancel edilir; vuruşa ek hasar verilir ve hiç etkilemediği görülür; 11 tick sonraya konur; kilit eklenir
-y: Hasar olayının içinde aynı varlığa yeniden hasar verip sonsuz zincir başlatmak.
+y: Hasar olayının içinde aynı varlığa yeniden hasar vermek: olay kendini tetikler, sayı katlanır; Mappet iç içe dördüncü tetikten sonrasını keser, zamanlanmış ek hasar ise hiç durmaz.
 g: Üç vuruş emen kalkan yaz.
 z: Arkadan vuruşta iki kat hasar.
 q: Hemen verilen küçük ek hasar neden kaybolur? = Varlık on tick boyunca eşit ve küçük hasarı saymaz.
 ```
-function hasarAldi(c)
+function saldiri(c)     // Varlık: saldırıya uğradı
 {
     var p = c.getSubject();
+    if (!p.isPlayer()) return;
     var defter = p.getStates();
     var kalkan = defter.getNumber("kalkan");
     if (kalkan <= 0) return;
@@ -220,12 +221,12 @@ function hasarAldi(c)
 }
 ```
 
-@ tus-atama | Tuş atama ve tuş bypass | yeni
+@ tus-atama
 h: Yeteneği klavye tuşuna bağlamak, tuşun Minecraft işini kapatmak.
 k: panelde tetikleyici kısayol tuşları; tuş kodu; basınca ve bırakınca; koşul; setHotkey ile koddan kurma; setHotkeyOverride; bekleme süresi; dolu tuşu ezmeme
 s: R'ye basılır, atılma çalışır; Q basılı tutulur, güç dolar, bırakınca fırlar; yetenek kipindeyken Q eşya atmaz.
 a: Panelde R'ye script atanır; koşula "gücü varsa" yazılır; ikinci tuş koddan kurulur; bypass açılıp kapatılır
-y: Bypass'ı açıp kapatmayı unutmak: oyuncu eşya atamaz, envanteri açamaz.
+y: Bypass'ı açıp kapatmayı unutmak: atanmış tuşların Minecraft işi geri gelmez, Q atanmışsa oyuncu eşya atamaz.
 g: Üç yetenekli tuş takımı kur.
 z: Aynı tuşta kısa basış ve basılı tutma iki ayrı iş yapsın.
 q: Sohbet açıkken tuş çalışır mı? = Hayır, yalnız oyunda ekran kapalıyken.
@@ -244,7 +245,7 @@ function kur(c)
 }
 ```
 
-@ yetenek-animasyonu | Yeteneğe animasyon ver | yeni
+@ yetenek-animasyonu
 h: Yeteneği hazırlık, vuruş ve toparlanma olarak bölmek; morph ve kamerayla güçlendirmek.
 k: üç bölümlü zaman çizelgesi; anahtar kareler; morph pozu değiştirme; vuruş anını sese eşleme; ekran sarsıntısı; yetenek sürerken hareketi kısma; yarıda kesilme
 s: Kahraman kılıcını kaldırır (hazırlık), yere vurur (vuruş: ses, dalga, sarsıntı), doğrulur (toparlanma).
@@ -274,7 +275,7 @@ function oynat(c, p)
 }
 ```
 
-@ yetenek-cercevesi | Yetenek çerçevesi | yeni
+@ yetenek-cercevesi
 h: Bütün yetenekleri tek tabloda toplamak; bekleme, bedel ve yetkiyi ortaklaştırmak.
 k: yetenek tablosu; ortak kapı: bekleme, enerji, durum; hata sarmalı; hotbar üstü gösterge; yeni yeteneği tek kayıtla ekleme
 s: Dört yetenek dört tuşta; bekleyenin süresi sayar, enerji yetmeyince kırmızı yanar. Beşincisi tek satırla eklenir.
@@ -306,12 +307,12 @@ function kullan(c, p, ad)
 # Arayüz
 Ortam: tarayıcı (panel taklit oyunun üstünde gerçekten açılır).
 
-@ ilk-panel | İlk panelin | yeni
+@ ilk-panel
 h: createUI ile panel açmak, düğmeye basıldığını yakalamak.
 k: createUI(c, "handler"); label, button ve id; rx, ry, wh, anchor; openUI; handler ve getLast; closeUI; Esc ile kapanış ve isClosed
 s: Karanlık zemin üstünde "Işınlanma" paneli açılır; Köy düğmesine basınca oyuncu köyde belirir.
 a: Boş panel açılır; başlık ortaya oturtulur; düğme eklenir, id verilir; handler yazılır; Esc'e basılınca da handler'ın çalıştığı gösterilir
-y: id vermeyi unutmak: basılır ama hangisi olduğu bilinmez.
+y: id vermeyi unutmak: düğme basılır ama sunucuya haber gitmez, handler hiç çalışmaz.
 g: Üç hedefli ışınlanma paneli yap.
 z: Yalnız açtığı yerleri göster.
 q: Panel açıkken kod nerede çalışır? = Sunucuda; ekran yalnız ne basıldığını yollar.
@@ -337,7 +338,7 @@ function handler(c)
 }
 ```
 
-@ yerlesim | Yerleşim: satır, sütun, ızgara | yeni
+@ yerlesim
 h: Her ekranda düzgün duran, içeriğe göre büyüyen düzen kurmak.
 k: oran ile piksel farkı; anchor; column, row, grid; margin; layout ve kaydırma; genişlik payı; küçük pencerede deneme; Arayüz paneli: fareyle yerleştirip koda çevirme ve /mp ui
 s: Yirmi eşyalık vitrin ızgarada düzgün dizilir; pencere küçülünce taşmaz, kaydırma çıkar.
@@ -345,21 +346,25 @@ a: Tek tek yazılan koordinatlar bozulur; column'a alınır; başlık, liste, al
 y: Her düğmeye elle x y vermek: bir düğme eklenince hepsi kayar.
 g: Başlık, kaydırmalı liste ve alt çubuktan oluşan panel kur.
 z: İki sütunlu düzen: solda liste, sağda ayrıntı.
-q: Bileşene yükseklik verilmezse? = Sıfır yükseklikte kalır, görünmez.
+q: Düğmeye yükseklik verilmezse? = Sıfır yükseklikte kalır: yazısı görünür ama zemini yoktur ve basılamaz.
 ```
 var kok = ui.layout();
-kok.getCurrent().rxy(0.5, 0.5).wh(220, 180).anchor(0.5, 0.5);
+kok.getCurrent().rxy(0.5, 0.5).rwh(0.6, 0.9).anchor(0.5, 0.5);
 
-var liste = kok.grid(4);
-liste.getCurrent().scroll().width(40).rwh(1, 0.8);
+// Izgaranın kendisi kaydırmaz: onu saran sütun kaydırır, gözlere yükseklik verilir.
+var kutu = kok.column(0);
+kutu.getCurrent().y(24).rw(1).rh(1, -48).scroll();
+
+var liste = kutu.grid(4);
+liste.getCurrent().items(5);
 
 for (var i = 0; i < ESYALAR.length; i++)
 {
-    liste.item().id("esya_" + i).stack(mappet.createItem(ESYALAR[i])).wh(40, 40);
+    liste.item(mappet.createItem(ESYALAR[i])).enabled(false).h(36);
 }
 ```
 
-@ bilesenler | Bütün bileşenler | yeni
+@ bilesenler
 h: Yazı kutusu, anahtar, sayı alanı, liste, eşya, morph ve ilerleme çubuğunu doğru yerde kullanmak.
 k: textbox, textarea; toggle; trackpad (en az, en çok, tam sayı); stringList; item; morph önizleme; progress; sound; text, icon, click; tooltip; keybind; hangi iş için hangisi
 s: Karakter kartı açılır: solda dönen kahraman, sağda ad kutusu, güç sayısı, sınıf listesi, deneyim çubuğu.
@@ -369,17 +374,18 @@ g: Karakter kartını kur.
 z: Üç anahtarlı ses ve efekt ayarı ekranı.
 q: Oyuncunun görmesi gereken morph hangi bileşende? = morph; editing() yalnız yetkiliye düzenletir.
 ```
-ui.morph(p.getMorph()).position(0, 1, 0).distance(3).rxy(0.25, 0.5).wh(120, 160).anchor(0.5, 0.5);
+// p.getMorph() insan görünüşünde boş döner; kahraman createMorph ile hazırlanır
+ui.morph(kahraman).id("kahraman").position(0, 1, 0).distance(3).rxy(0.25, 0.5).wh(120, 160).anchor(0.5, 0.5);
 ui.textbox("Takma ad").id("ad").maxLength(16).rxy(0.7, 0.3).wh(140, 20).anchor(0.5, 0.5);
 ui.trackpad(1).id("guc").integer().limit(1, 10).rxy(0.7, 0.42).wh(140, 20).anchor(0.5, 0.5);
 ui.progress().id("xp").value(0.4).smooth(true).rxy(0.7, 0.6).wh(140, 8).anchor(0.5, 0.5);
 ```
 
-@ panelden-veri | Panelden veri almak | yeni
+@ panelden-veri
 h: Oyuncunun yazdıklarını okumak, panelin hangi işe açıldığını hatırlamak.
-k: getData; hangi bileşen ne zaman gönderir (düğme hemen, yazı kısa beklemeyle); openUI(ui, true) ile başlangıç değerleri; panel bağlamı; kimin için açıldığını saklama; veriyi türüne çevirme
+k: getData; hangi bileşen ne zaman gönderir (düğme hemen, yazı kısa beklemeyle); ilk değerlerin ilk dokunuşla gelmesi, openUI(ui, true) ile baştan yazılması; panel bağlamı; kimin için açıldığını saklama; veriyi türüne çevirme
 s: Klan kurma panelinde ad ve renk seçilir, Kur'a basınca ikisi birden okunur ve sohbete düşer.
-a: Handler'da gelen veri yazdırılır; ad okunur; varsayılan gelmediği görülür, true eklenir; hedef oyuncu deftere yazılır
+a: Handler'da gelen veri yazdırılır; ad okunur; hiç dokunmadan kısayola basınca verinin boş geldiği görülür, true eklenir; hedef oyuncu deftere yazılır
 y: Son basılan düğmeyi değil bütün veriyi "son" sanmak.
 g: İki alanlı klan formunu oku.
 z: Paneli kapatıp açınca yazdıkları dursun.
@@ -392,13 +398,13 @@ function handler(c)
     if (String(ctx.getLast()) === "kur")
     {
         var ad = String(veri.getString("ad")).trim();
-        var renk = veri.getInt("renk");
+        var renk = veri.getInt("renk.index");      // liste iki değer yollar: "renk" yazısı ve "renk.index" sırası
         p.send("§7Klan adı: §f" + ad + " §7renk: §f" + renk);
     }
 }
 ```
 
-@ form-denetimi | Form denetimi ve hata gösterme | yeni
+@ form-denetimi
 h: Yanlış girişi alanın yanında göstermek, kararı sunucuda vermek.
 k: hangi alan neden yanlış; hata yazısını bileşende gösterme (get ve label); düğmeyi kapatma; sunucudaki denetim; değiştirilmiş istemci; aynı adı iki kişinin alması
 s: Kısa ad yazınca altında kırmızı "en az 3 harf" çıkar; düzelince düğme açılır.
@@ -422,7 +428,7 @@ ctx.get("uyari").label(hata ? "§c" + hata : "");
 if (hata) return;
 ```
 
-@ canli-panel | Canlı panel: kapatmadan güncelle | yeni
+@ canli-panel
 h: Açık paneldeki değerleri değiştirmek; başka oyuncunun yaptığını göstermek.
 k: ctx.get ile bileşen bulma; sendToPlayer; açık mı denetimi; saniyede bir tazeleme; updateDelay; geçiş ve hareket (transition, animate, hover); gereksiz güncelleme
 s: Açık artırma paneli: başka oyuncu teklif verince fiyat herkeste aynı anda artar, süre sayar.
@@ -450,7 +456,7 @@ function tazele(c)
 }
 ```
 
-@ grafik-ciz | Grafik: kendi panelini çiz | yeni
+@ grafik-ciz
 h: Hazır düğmeler yerine kendi görünümünü çizmek, çizdiğini tıklanır yapmak.
 k: graphics ve katman sırası; rect, gradient, shadow, image, text, icon; renk yazımı (ARGB); kendi resmin (mp.tex); click alanı; hoverOnly; hazır arayüz kütüphanesi yazma
 s: Ahşap çerçeveli, gölgeli, simgeli bir market kartı; üstüne gelince parlar, tıklayınca basılır.
@@ -472,7 +478,7 @@ function kart(ui, x, y, urun)
 }
 ```
 
-@ hud-verisi | Yürürken görünen gösterge | yeni
+@ hud-verisi
 h: Oyuncu oynarken ekranda duran gösterge yapmak; panel, HUD ve hotbar yazısından doğru olanı seçmek.
 k: panel açıkken yürünemez; HUD sahnesi ve morph; yazı morph'u ile değer yazma; changeHUDMorph; hotbar üstü yazı; yalnız değişince güncelleme; geri sayım ve boss canı
 s: Sağ altta mermi sayısı, üstte boss can çubuğu; vurdukça iner, oyuncu koşarken de görünür.
@@ -482,24 +488,26 @@ g: Enerji göstergesini HUD'da kur.
 z: Boss can çubuğunu bütün savaşanlara göster.
 q: Kısa süreli "yetmiyor" uyarısı için hangisi? = Hotbar üstü yazı.
 ```
+var sonYazi = {};      // deftere yazma: oyuncu çıkıp girince HUD kapanır, defter kalır
+
 function gostergeYaz(p, metin)
 {
-    var d = p.getStates();
-    if (d.getString("hud_son") === metin) return;
+    var ad = p.getName();
+    if (sonYazi[ad] === metin) return;
 
-    d.setString("hud_son", metin);
+    sonYazi[ad] = metin;
     var nbt = mappet.createCompound('{Name:"label"}');
     nbt.setString("Label", metin);
     p.changeHUDMorph("enerji", 0, nbt);
 }
 ```
 
-@ market-paneli | Konu projesi: market | yeni
+@ market-paneli
 h: Bu konudaki her şeyi tek güvenli, güzel markette birleştirmek.
 k: ürün tablosundan panel üretme; seçili ürün; adet; canlı bakiye; al düğmesinin tam yolu (denetle, öde, ver, güncelle); hata yazısı; yönetici için ürün ekleme
 s: Kategori seçilir, ürün kartına basılır, adet artırılır, Al'a basılır; bakiye iner, eşya çantaya düşer, ses çalar.
-a: Tablo yazılır; panel tablodan üretilir; seçim ve adet bağlanır; satın alma 40. dersteki sırayla yazılır; bakiye canlı güncellenir
-y: Fiyatı düğmenin yazısından okumak. Fiyat her zaman tablodadır.
+a: Tablo yazılır; panel tablodan üretilir; seçim ve adet bağlanır; satın alma Al ve ver dersindeki sırayla yazılır; bakiye canlı güncellenir
+y: Fiyatı düğmenin kimliğine koyup oradan okumak. Fiyat her zaman tablodadır.
 g: Marketi tamamla; hile denemelerine dayandığını göster.
 z: Satış sekmesi ve günlük indirim ekle.
 q: Al düğmesine çok hızlı iki kez basılırsa? = Her istek ayrı denetlenir; altın yetmeyince ikincisi reddedilir.
@@ -507,7 +515,7 @@ q: Al düğmesine çok hızlı iki kez basılırsa? = Her istek ayrı denetlenir
 function satinAl(c, p, id, adet)
 {
     var u = URUNLER[id];
-    if (!u || !(adet >= 1 && adet <= 64) || adet !== Math.floor(adet)) return "Geçersiz istek";
+    if (!URUNLER.hasOwnProperty(id) || !(adet >= 1 && adet <= 64) || adet !== Math.floor(adet)) return "Geçersiz istek";
     if (!Cuzdan.harca(p, u.fiyat * adet)) return "Altının yetmiyor";
 
     p.giveItem(mappet.createItem(u.esya, adet));
@@ -519,7 +527,7 @@ function satinAl(c, p, id, adet)
 # Athena UI
 Ortam: tarayıcı (taklit tuval) + gerçek oyunda kontrol listesi. Oyuncuda Athena UI, sunucuda adanmış kurulum gerekir.
 
-@ athena-kavramlar | Athena tuvali nedir | yeni
+@ athena-kavramlar
 h: Mappet arayüzü ile Athena tuvalinin farkını bilmek, hangisinin gerektiğine karar vermek.
 k: tuvali oyuncunun istemcisi çizer; hasAthenaUI denetimi; tek oyunculuda hep false; 320x240 alan ve öğe sınırı; label, rect, button; renk adları; iki arayüzü yan yana karşılaştırma
 s: Aynı menü iki yolla açılır: Mappet paneli ve Athena tuvali; hangi durumda hangisi seçilir, ekranda işaretlenir.
@@ -541,7 +549,7 @@ function main(c)
 }
 ```
 
-@ athena-menu | Athena menüsü ve yedeği | yeni
+@ athena-menu
 h: Kaydırıcı, düğme ve bağlantı olaylarını okumak; ekranı kapatmadan güncellemek; yedek menü yazmak.
 k: handler: id, kind, value; button, slider, link, close; text, value, color ile güncelleme; tek iş fonksiyonu iki arayüz; yedek menü kalıbı
 s: Ses ayarı menüsünde kaydırıcı sürüklenir, yanındaki yüzde anında değişir; Athena'sı olmayan oyuncuda aynı menü Mappet paneliyle açılır.
@@ -573,10 +581,10 @@ function ayarla(p, ad, deger)
 }
 ```
 
-@ athena-tuval | Tuvalle mini oyun | yeni
+@ athena-tuval
 h: Arka plansız tuvalde canlı bir ekran kurmak: süre, hedef ve sonuç.
-k: background(false), closable(false) ve çıkış yolu; tuş görünümlü öğe; süreli tuş sıralaması; tuş kısayolu ile tuvali birleştirme; ekranı kapatmayı garanti etme
-s: Balık tutma: ekranda sırayla W A S D belirir, doğru tuş yeşil yanar, süre biterse ip kopar.
+k: background(false), closable(false) ve çıkış yolu; tuş görünümlü öğe; süreli tuş sıralaması; tuş kısayolu tuvali açar, tuval açıkken klavye ve kısayol scripte ulaşmaz, oyuncu düğmelere basar; ekranı kapatmayı garanti etme
+s: Balık tutma: ekranda W A S D harflerinden dört tuş kapağı belirir, sıradaki yanar, doğru düğmeye basınca izi yeşil olur, süre biterse ip kopar.
 a: Tuşlar çizilir; sıradaki yakılır; zaman aşımı konur; kazanma ve kaybetme aynı kapanış fonksiyonundan geçer
 y: closable(false) deyip kapatmayı unutmak: oyuncu ekranda kilitli kalır.
 g: Dört tuşluk mini oyunu yaz.
@@ -602,9 +610,9 @@ function bitir(p, kazandi)
 # Olay ve fonksiyon düğümleri
 Ortam: tarayıcı (düğüm tahtasının çalışan kopyası) + gerçek oyunda kontrol listesi.
 
-@ olay-dugumleri | Olay düğümleri | yeni
+@ olay-dugumleri
 h: Kod yazmadan düğümlerle olay kurmak; ne zaman düğüm, ne zaman script seçileceğini bilmek.
-k: olay paneli; düğüm ekleme ve bağlama, sıra; komut, koşul, değişken, tekrar, zamanlayıcı, tetikleyici, iptal düğümleri; script düğümü ile kod çağırma; /mp event ile çalıştırma; olayı bölge ya da eşyaya bağlama
+k: olay paneli; düğüm ekleme ve bağlama, sıra; komut, koşul (İkili), zamanlayıcı, tetikleyici, iptal düğümleri (değişken ve tekrar yalnız Fonksiyonlar'da vardır); Tetikleyici düğümündeki Script bloğuyla kod çağırma; /mp event ile çalıştırma; olayı bölge ya da eşyaya bağlama
 s: Sandığa ilk basan ödül alır, ikinci kez basan "boş" yazısı görür; tahtada çalışan düğüm sırayla yanar.
 a: Boş olay açılır; koşul düğümü konur; iki çıkışa ayrı dal bağlanır; durum yazma düğümü eklenir; sandığa tetikleyici olarak verilir
 y: Koşulun iki çıkışını karıştırmak: evet dalı ile hayır dalı sırayla bağlanır.
@@ -612,20 +620,20 @@ g: Bir kez veren ödül sandığını düğümlerle kur.
 z: Aynı olayı scriptle yaz, ikisini karşılaştır.
 q: Uzun ve hesaplı işlerde hangisi? = Script; düğüm kısa ve göze görünür akışlar içindir.
 
-@ fonksiyon-paneli | Fonksiyon düğümleri | yeni
+@ fonksiyon-paneli
 h: Bir hesabı fonksiyon olarak kurup olaylardan ve koşullardan çağırmak.
-k: girdi ve sonuç; matematik, yazı, liste, NBT düğümleri; dönüş; koşul ifadesinde kullanma; /mp function ile deneme; aynı işin script hali
-s: Hasar hesabı tek fonksiyondadır: üç ayrı olay aynı fonksiyonu çağırır, sayı tek yerden değişince hepsi değişir.
+k: girdi ve sonuç; matematik, yazı, liste, NBT düğümleri; dönüş; c.executeFunction ile scriptten, Tetikleyici > Script ile olaydan çağırma; koşulda kullanmak için sonucu state'e yazma (ifadeler Mappet fonksiyonunu tanımaz); /mp function bu sürümde kayıtlı değil, deneme scriptle yapılır; aynı işin script hali
+s: Ödül hesabı tek fonksiyondadır: üç ayrı olay aynı fonksiyonu çağırır, sayı tek yerden değişince hepsi değişir.
 a: Üç olayda aynı üç düğüm görülür; fonksiyona taşınır; girdi ve dönüş verilir; üç olay onu çağırır
-y: Dönüş düğümünü bağlamamak: fonksiyon boş döner.
+y: Dönüş düğümünü bağlamamak: fonksiyon hata vermez, true döner.
 g: Seviyeye göre ödül hesaplayan fonksiyonu kur.
-z: Fonksiyonu bir koşul ifadesinde kullan.
+z: Fonksiyonun cevabını state'e yazıp bir koşulda kullan.
 q: Fonksiyonun faydası burada da aynı mı? = Evet: tek yerde düzelt, her yerde düzelsin.
 
 # Morph ve sahne
 Ortam: tarayıcı (görünüm değişimi) + gerçek oyunda kontrol listesi.
 
-@ morph-uret | Koddan morph üret | yeni
+@ morph-uret
 h: Bir morph'un verisini okuyup değiştirmek ve koddan yeni görünüm üretmek.
 k: morph'un yazılı hali (NBT); oyunda hazırla, veriyi kopyala; createMorph; createCompound ile değiştirme; ad boş dönerse; eski görünümü saklayıp geri verme
 s: Sakin köylü öfkelenince kırmızıya döner ve büyür; sakinleşince eski hali aynen gelir.
@@ -637,19 +645,20 @@ q: Eski morph neden önce saklanır? = Değiştikten sonra eskisini bilmenin yol
 ```
 function ofkelen(c, npc)
 {
-    var eski = npc.getMorph();
-    var veri = mappet.toNBT(eski).copy();
+    var eski = mappet.toNBT(npc.getMorph()).stringify();
+    var veri = mappet.createCompound(eski);
+    var yer = npc.getPosition();
     veri.setFloat("Scale", 1.4);
 
     npc.setMorph(mappet.createMorph(veri));
-    npc.playSound("minecraft:entity.polar_bear.warning", 1, 0.8);
-    c.scheduleScript(100, function () { npc.setMorph(eski); });
+    c.getWorld().playSound("minecraft:entity.polar_bear.warning", yer.x, yer.y, yer.z, 1, 0.8);
+    c.scheduleScript(100, function () { npc.setMorph(mappet.createMorph(eski)); });
 }
 ```
 
-@ poz-ve-animasyon | Poz ve animasyon | yeni
+@ poz-ve-animasyon
 h: Kol, bacak ve kafayı döndürerek poz vermek; pozlar arasında yumuşak geçmek.
-k: model parçaları ve açılar; poz kütüphanesi; animasyon süresi ve geçiş eğrisi; anahtar kareler; döngülü duruş; hareketi vuruş anına eşleme; poz ile oyuncunun kendi hareketinin çakışması
+k: model parçaları ve açılar; pozda yazılmayan parçanın yeri 0 olur, hepsi yazılır; poz kütüphanesi; animasyon süresi ve geçiş eğrisi; anahtar kareler; döngülü duruş; hareketi vuruş anına eşleme; poz ile oyuncunun kendi hareketinin çakışması
 s: Muhafız nöbette ağır ağır nefes alır, selam verir, kılıç çeker; geçişlerde sıçrama olmaz.
 a: Tek poz ani değişir, robot gibi görünür; geçiş süresi eklenir; üç poz zaman çizelgesine dizilir; döngü kapanırken ilk poza bağlanır
 y: Geçiş süresini iki poz arasındaki zamandan uzun vermek: hareket yarıda kesilir.
@@ -658,23 +667,23 @@ z: Oyuncunun yönüne göre selam verilen eli değiştir.
 q: Döngülü hareketin ilk ve son pozu neden aynı olmalı? = Başa dönerken sıçramasın diye.
 ```
 var SELAM = [
-    { t: 0,  sure: 6,  poz: { sag_kol: [0, 0, 0] } },
-    { t: 6,  sure: 8,  poz: { sag_kol: [-150, 0, 20] } },
-    { t: 24, sure: 10, poz: { sag_kol: [0, 0, 0] } }
+    { t: 0,  sure: 8,  poz: { right_arm: [-150, 0, 20] } },
+    { t: 10, sure: 6,  poz: { right_arm: [-150, 0, 20], head: [20, 0, 0] } },
+    { t: 24, sure: 10, poz: {} }
 ];
 
 function oynat(c, v, kareler)
 {
     kareler.forEach(function (k)
     {
-        c.scheduleScript(k.t, function () { v.setMorph(pozVer(v.getMorph(), k.poz, k.sure)); });
+        c.scheduleScript(k.t, function () { pozVer(v, k.poz, k.sure); });
     });
 }
 ```
 
-@ hologram-ve-kamera | Havada görüntü ve kamera sahnesi | yeni
+@ hologram-ve-kamera
 h: Dünyada bir süre duran görüntü göstermek; ara sahne oynatıp denetimi geri vermek.
-k: displayMorph: süre, yer, yön, kimin gördüğü; yazı morph'u; varlık koymadan görüntü; Aperture sahnesini playScene ile oynatma; sahne öncesi hazırlık ve sonrası temizlik; atlayabilme
+k: displayMorph: süre, yer, yön, kimin gördüğü; yazı morph'u; varlık koymadan görüntü; Aperture sahnesini playScene ile oynatma; sahne öncesi hazırlık (yer, yön, oyun modu) ve sonrası temizlik; atlayabilme; yarıda çıkan oyuncu
 s: Boss gelmeden kamera kaleyi dolaşır, havada adı belirir, sahne biter ve oyuncu aynı yerde devam eder.
 a: Havadaki yazı üç saniye görünür; herkese ve tek kişiye gösterme denenir; sahne oynatılır; oyuncunun yeri saklanıp geri verilir
 y: Kalıcı görünsün diye her tick yeniden göstermek. Süreyi uzun ver ya da NPC kullan.
@@ -685,21 +694,21 @@ q: displayMorph ile NPC farkı? = Görüntünün canı ve gövdesi yoktur, süre
 function isimGoster(c)
 {
     var p = c.getSubject(), k = p.getPosition(), b = p.getLook();
-    var yazi = mappet.createMorph('{Name:"label",Label:"KARANLIK KALE",Scale:3f}');
+    var yazi = mappet.createMorph('{Name:"label",Label:"KARANLIK KALE",Billboard:1b}');
 
-    c.getWorld().displayMorph(yazi, 60, k.x + b.x * 5, k.y + 3, k.z + b.z * 5, p.getYaw() + 180, 0, 64, p);
+    c.getWorld().displayMorph(yazi, 60, k.x + b.x * 3, k.y + 2, k.z + b.z * 3, 0, 0, 64, p);
 }
 ```
 
 # Dünya işleri
 Ortam: tarayıcı + gerçek oyunda kontrol listesi.
 
-@ toplu-blok | Toplu blok ve şematik | yeni
+@ toplu-blok
 h: Bir yapıyı kopyalamak, saklamak ve oyunda yeniden kurmak; bozulan yeri geri getirmek.
-k: fill ve sınırı; createSchematic, loadFromWorld, place; saveToFile, loadFromFile; hava bloklarını da koyma; parçalı koyma; yüklü olmayan bölge
+k: fill ve sınırı (varsayılan ayarda yalnız uyarır); createSchematic, loadFromWorld, place; saveToFile, loadFromFile; hava bloklarını da koyma; kat kat koyma; yüklü olmayan bölgede fill susar, şematik bölgeyi yükler
 s: Boss kaleyi yıkar; savaş bitince duvarlar alttan üste sırayla geri örülür.
 a: Köşeler seçilir; şematik alınır ve kaydedilir; yıkım sonrası tek seferde kurulur ve takılır; parçalara bölünüp ticklere yayılır
-y: Yıkımdan sonra kayıt almak: geri gelen şey yıkıntıdır.
+y: Yıkımdan sonra kayıt almak: geri gelen şey yıkıntıdır. Olmayan dosyada loadFromFile susar, hata place satırında çıkar.
 g: Kendini onaran arena yaz.
 z: Yalnız değişen blokları geri koy.
 q: Hava blokları koyulmazsa ne olur? = Sonradan konan fazladan bloklar yerinde kalır.
@@ -715,12 +724,12 @@ function onar(c)
 }
 ```
 
-@ isin-izle | Işın izleme | yeni
+@ isin-izle
 h: Bakılan bloğu, yüzü ve varlığı bulmak; dolu yere takılmadan hedef seçmek.
-k: rayTrace ve rayTraceBlock; IScriptRayTrace: boş mu, blok mu, varlık mı, hangi yüz; çimen tuzağı; adım adım kendi ışının; menzil ve bakış açısıyla yumuşak hedefleme
+k: rayTrace ve rayTraceBlock; IScriptRayTrace: boş mu, blok mu, varlık mı; hangi yüz (API vermez, vuruş noktasından bulunur); çimen tuzağı; adım adım kendi ışının; menzil ve bakış açısıyla yumuşak hedefleme
 s: Kancalı ok: baktığın duvara kanca saplanır, ip çizilir, oyuncu oraya çekilir.
 a: Bakılan yer yazdırılır; boş sonuç denetlenir; vurulan yüze göre durma noktası hesaplanır; çimende takıldığı görülür, kendi ışını yazılır
-y: Boş sonucu denetlemeden blok okumak: script durur.
+y: Boş sonucu denetlemeden blok okumak: boşa giden ışın da menzilin sonundaki hava bloğunu verir, kanca havaya takılır. Işın başladığı bloktan çıkmazsa sonuç null olur, script durur.
 g: Kancalı oku yaz.
 z: Nişan tam tutmasa da en yakın hedefi seçsin.
 q: Işın neden çimende durabilir? = Seçilebilen her blok ışını keser; içinden geçilmesi önemli değildir.
@@ -739,9 +748,9 @@ function bakilanBlok(c, p, menzil)
 }
 ```
 
-@ boyutlar | Boyutlar arası geçiş | yeni
+@ boyutlar
 h: Kendi boyutunu açıp oyuncuyu götürmek ve sağ salim geri getirmek.
-k: boyut paneli; boyut kimliği; teleportToDimension ve teleportBack; kayıtlı dönüş yeri; boyuta özel dünya nesnesi; oyuncu orada çıkarsa; çanta ve can kuralları
+k: boyut paneli; boyut kimliği (scriptte kayıt adı, sayı değil); teleportToDimension ve teleportBack; kayıtlı dönüş yeri (tek kullanımlık, ölümde silinir); boyuta özel dünya nesnesi; oyuncu orada çıkarsa; çanta ve can kuralları
 s: Kapıdan geçen oyuncu zindan boyutuna düşer, görev bitince kapının önüne döner; oyundan çıkıp girse de kaybolmaz.
 a: Boyut kurulur; geçiş yazılır; aynı scriptte eski dünya nesnesinin kullanıldığı görülür; teleportBack ile dönüş yazılır; dönüş yeri yoksa güvenli bir yer verilir; girişte yarım kalan ziyaret tamamlanır
 y: Işınladıktan sonra eski c.getWorld() ile çalışmaya devam etmek.
@@ -759,35 +768,35 @@ function zindandanCik(c)
 {
     var p = c.getSubject();
     if (p.hasDimensionReturnPoint()) p.teleportBack();
-    else p.setPosition(0.5, 65, 0.5);
+    else p.teleportToOverworld();
 }
 ```
 
 # Java ve dış dünya
 Ortam: gerçek oyun (tarayıcı Java çalıştırmaz); okuma alıştırmaları tarayıcıda.
 
-@ java-ve-minecraft | Java'ya ne zaman inilir | yeni
+@ java-ve-minecraft
 h: Mappet'in vermediği işi Java ile yapmak, ama yalnız gerektiğinde.
-k: Java.type; önce API'de ara; saf Minecraft nesnesi: getMinecraftEntity ve benzerleri; SRG adları; sürüm bağımlılığı; istemci sınıfı tuzağı; hatayı sarma; güvenlik ayarlarının kapattığı sınıflar
+k: Java.type; önce API'de ara; saf Minecraft nesnesi: getMinecraftEntity ve benzerleri; SRG adları (yanlış alan adı hata vermez, sessizce boşa gider); sürüm bağımlılığı; istemci sınıfı tuzağı; hatayı sarma; sınıf süzgecinin kapattığı sınıflar
 s: Aynı iş iki yolla yapılır: API ile üç satır, Java ile on satır ve bir sürüm notu.
 a: Aranan yöntem API sayfasında bulunur; bulunmayan bir iş için Java.type denenir; SRG adı aranır; fonksiyona sarılıp tek yere konur
-y: Tek oyunculuda çalışan istemci sınıfını sunucuda kullanmak: adanmış sunucuda script durur.
+y: İstemci sınıfını sunucuda kullanmak: süzgeci olmayan Mappet'te tek oyunculuda çalışır, adanmış sunucuda script durur; bu sürümde süzgeç iki yerde de kapatır.
 g: Verilen beş işten hangisinin Java istediğini bul.
 z: Bir Java çağrısını hatayı yakalayan küçük bir fonksiyona sar.
 q: Java kodu neden tek fonksiyonda toplanır? = Sürüm değişince yalnız orası düzeltilir.
 ```
-var UUID = Java.type("java.util.UUID");
-
-function oyuncuBul(c, yazi)
+function dokunulmazligiKaldir(v)
 {
-    try { return c.getServer().getEntity(UUID.fromString(yazi).toString()); }
-    catch (e) { mappet.getLogger().warning("Geçersiz kimlik: " + yazi); return null; }
+    var mc = v.getMinecraftEntity();
+    if (typeof mc.field_70172_ad !== "number") { mappet.getLogger().warning("field_70172_ad yok"); return false; }
+    mc.field_70172_ad = 0;
+    return true;
 }
 ```
 
-@ http-ile-baglan | Dış servise bağlan | yeni
+@ http-ile-baglan
 h: Sunucudan bir web adresine istek atmak, cevabı okumak, anahtarı korumak.
-k: httpGet ve httpPost; cevap sonradan gelir; durum kodu ve hata; izinli adres listesi ayarı; JSON okuma ve yazma; istek sınırı; gizli anahtarı script içine yazmama; servis çökünce oyun sürsün
+k: httpGet ve httpPost; cevap sonradan gelir; durum kodu ve hata; izinli adres listesi ayarı; JSON okuma ve yazma; istek sınırı (sunucuda aynı anda 10); gizli anahtarı script içine yazmama; servis çökünce oyun sürsün
 s: Günün ödülü bir web dosyasından okunur; adres kapanınca oyun yerel değerle devam eder.
 a: İstek atılır, ilk denemede izin hatası alınır; adres ayara eklenir; cevap denetlenir; JSON okunur; bekleme ve yedek değer konur
 y: Cevap gelmeden sonraki satırda sonucu kullanmak: değer daha gelmemiştir.
@@ -797,13 +806,18 @@ q: Gizli adres neden scripte yazılmaz? = Scripti gören, paketi alan herkes onu
 ```
 function gununOdulu(c)
 {
-    c.httpGet("https://ornek.com/odul.json", function (cevap, c2)
+    c.httpGet("https://kasaba.example.com/odul.json", function (cevap, c2)
     {
-        var odul = "minecraft:bread";
-        if (cevap.getStatus() === 200) odul = JSON.parse(cevap.getBody()).odul || odul;
-        else mappet.getLogger().warning("Ödül alınamadı: " + (cevap.getError() || cevap.getStatus()));
+        try
+        {
+            if (!cevap.isOk()) throw cevap.getError() || cevap.getStatus();
 
-        c2.getServer().getStates().setString("gunun_odulu", odul);
+            var odul = JSON.parse(cevap.getBody()).odul;
+            if (typeof odul !== "string") throw "odul satırı yok";
+
+            c2.getServer().getStates().setString("gunun_odulu", odul);
+        }
+        catch (e) { mappet.getLogger().warning("Ödül alınamadı: " + e); }
     });
 }
 ```
@@ -811,19 +825,19 @@ function gununOdulu(c)
 # Sunucuya çıkış
 Ortam: gerçek oyun ve gerçek sunucu; her parça kontrol listesiyle biter.
 
-@ yedek-ve-geri-al | Yedek al, geri al | yeni
+@ yedek-ve-geri-al
 h: Bir şey bozulmadan önce yedek almak, bozulunca doğru yedeğe dönmek.
 k: Mappet'in dünya içindeki klasörü; günlük yedekler; .bak dosyaları; ne yedeğe girer, ne girmez; sunucuyu kapatıp geri yükleme; deneme dünyası; geri yüklemeyi önceden deneme
 s: Yanlışlıkla silinen görev, dünkü yedekten iki dakikada geri gelir; oyuncuların ilerlemesi bozulmaz.
 a: Klasör açılır, dosyalar gezilir; bilerek bir görev bozulur; tek dosya geri konur; bütün klasörü geri koymanın neyi sileceği gösterilir
-y: Sunucu açıkken dosya değiştirmek: kapanırken eski hali üstüne yazılır.
+y: Sunucu açıkken states.json dosyasını değiştirmek: kapanırken bellekteki hali üstüne yazılır (görev, NPC ve script dosyaları ise değişince yeniden okunur).
 g: Deneme dünyanda bir görevi silip yedekten geri getir.
 z: Yedek denetim listesi yaz: ne sıklıkta, nerede, kim deneyecek.
 q: Hiç denenmemiş yedek ne kadar güvenlidir? = Çalıştığı bilinmez; geri yüklemeyi de dene.
 
-@ icerik-paketi | İçerik paketi | yeni
+@ icerik-paketi
 h: Hazırladığın görev, NPC ve scriptleri paket yapıp başka dünyaya taşımak.
-k: /mp pack export ve import; yalnız konsoldan; pakete giren türler; girmeyenler: ayarlar, durumlar, depo; bağımlılık listesi; ad çakışması; sürüm notu
+k: /mp pack export ve import; yalnız konsoldan; pakete giren türler; girmeyenler: ayarlar, durumlar, depo, ses ve doku, dünyadaki NPC ve bloklar; bağımlılık listesi; ad çakışması; sürüm notu
 s: Demirci görevi dünyadan pakete alınır, boş dünyaya kurulur ve ilk denemede çalışır.
 a: Paket alınır, açılıp bakılır; boş dünyaya kurulur; eksik ses ve doku fark edilir; bağımlılık listesi yazılır; yeniden kurulup denenir
 y: Durumların da taşınacağını sanmak: ilk kurulum işini script yapmalı.
@@ -831,7 +845,7 @@ g: Kendi görev setini paketle, boş dünyada dene.
 z: Kurulum scripti yaz: başlangıç durumlarını kendisi kursun.
 q: Paketi kim kurabilir? = Sunucu konsoluna erişen kişi.
 
-@ sunucuya-kur | Gerçek sunucuya kur | yeni
+@ sunucuya-kur
 h: Mappet'li bir sunucuyu sıfırdan açıp içeriği güvenle taşımak.
 k: Forge sunucusu ve doğru sürüm; gerekli modlar iki tarafta da; Mappet lisans anahtarı; yetki seviyeleri ve güvenlik paneli; komut blokları; içerik, doku ve ses dosyalarının yeri; ilk açılış günlüğünü okuma; bağlantı denemesi
 s: Boş klasörden oyuncunun girip görev yaptığı sunucuya kadar bütün yol, günlükteki satırlarla birlikte izlenir.
@@ -841,7 +855,7 @@ g: Kendi bilgisayarında deneme sunucusu aç, kontrol listesini tamamla.
 z: Yetkisiz hesapla on maddelik deneme yap.
 q: Tek oyunculuda çalışan script sunucuda neden durabilir? = İstemciye ait sınıflar sunucuda yoktur; ayrıca yetkiler farklıdır.
 
-@ yayin-ve-bakim | Yayınla ve bak | yeni
+@ yayin-ve-bakim
 h: Değişikliği oyuncuları bozmadan yayınlamak; yayından sonra izlemek.
 k: deneme sunucusu ve canlı sunucu; küçük adımla yayın; açma kapama anahtarı; eski veriyle deneme; günlük ve profil izleme; geri dönüş planı; oyuncuya duyuru; betik günlüğü tutma
 s: Yeni market önce üç kişiye açılır, hata bir düğmeyle kapatılır, düzeltilir ve herkese açılır.

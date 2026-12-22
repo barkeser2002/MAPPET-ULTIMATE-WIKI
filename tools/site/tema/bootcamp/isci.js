@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'mappet.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'gorev.js' + SURUM, 'taraf.js' + SURUM, 'uretim.js' + SURUM, 'guvenlik.js' + SURUM, 'sunucu.js' + SURUM, 'olay.js' + SURUM, 'betik.js' + SURUM, 'olcum.js' + SURUM, 'denetim.js' + SURUM, 'kap.js' + SURUM, 'toplu.js' + SURUM, 'isin.js' + SURUM, 'boyut.js' + SURUM, 'java.js' + SURUM, 'ag.js' + SURUM, 'poz.js' + SURUM, 'gorunum.js' + SURUM, 'ses.js' + SURUM, 'uiistemci.js' + SURUM, 'uiyap.js' + SURUM, 'athena.js' + SURUM, 'tuslar.js' + SURUM, 'savas.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
@@ -45,7 +45,9 @@ function tetikle(o) {
     s = d.tetikle('main', v, { damageType: 'player' }, d.ben);
     d.yay({ t: 'parcacik', ad: 'cloud', x: v._.x, y: v._.y + 0.8, z: v._.z, n: 14, dx: 0.3, dy: 0.5, dz: 0.3, hiz: 0 });
     d.sil(v);
-  } else s = d.tetikle(o.fonksiyon || 'main', d.ben);
+  } else if (Taklit.TETIK && Taklit.TETIK[o.tur]) s = Taklit.TETIK[o.tur](d, o);      // gorunum.js: npc, hasarAl, cagir
+  else if (o.tur === 'blok') s = d.blokTikla(o);
+  else s = d.tetikle(o.fonksiyon || 'main', d.ben);
   return s.hata;
 }
 
@@ -62,7 +64,8 @@ onmessage = function (m) {
       break;
     // Ekrandaki oyuncu: bakış ve yürüme. Son girdi, yenisi gelene kadar her tickte uygulanır.
     case 'bak': dunya.ben._.yaw = i.yaw; dunya.ben._.pitch = i.pitch; if (ayar.kontrol && /yaw|pitch/.test(ayar.kontrol)) { dunya.kirli = true; gonder(); } break;
-    case 'yuru': girdi = i.g; break;
+    case 'yuru': girdi = i.g; if (girdi.ileri || girdi.yan) dunya.rota = null; break;
+    case 'git': dunya.rotaKur(i.x, i.z); break;
     case 'kir': {
       var b = dunya.blokAl(i.x, i.y, i.z);
       if (b._.id !== 'air' && b._.id !== 'bedrock' && !/^mappet:/.test(b._.id)) { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }
@@ -95,7 +98,7 @@ onmessage = function (m) {
       if (!hata && i.tetik) hata = tetikle(i.tetik);
       var son = null;
       if (i.denetim) {
-        try { son = Denetim.denetle(i.kod, i.denetim, { api: self.MAPPET_API, ad: ayar.ad }); } catch (e) {
+        try { son = Denetim.denetle(i.kod, i.denetim, Object.assign({}, ayar, { api: self.MAPPET_API })); } catch (e) {
           son = { sonuc: null, ic: String(e && e.message || e) };
         }
       }
@@ -115,20 +118,24 @@ onmessage = function (m) {
       postMessage({ t: 'sonuc', no: i.no, hata: null, denetim: son2, bekleyen: 0, panel: true });
       break;
     }
+    case 'npcSil': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) dunya.sil(x); }); gonder(); break;
+    case 'npcNo': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) { x._.no = i.no; dunya.sistem.konanNpc[i.no] = x; dunya.sistem.konanHal[i.no] = JSON.stringify([i.durum, i.hal]); } }); break;
     case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
     case 'olay': {
-      var h = tetikle(i.tetik);
+      // Hiç çalıştırılmadıysa önce editördeki kod yüklenir: düğmeye basınca bir şey olsun.
+      var h = kodu === null && i.kod ? dunya.yukle(kodu = i.kod) || tetikle(i.tetik) : tetikle(i.tetik);
       gonder();
       postMessage({ t: 'oldu', hata: h });
       break;
     }
     case 'arayuz': {
-      var a = i.kapat ? dunya.arayuzKapat(dunya.ben) : dunya.arayuzVeri(dunya.ben, i.veri, i.son);
+      var a = i.kapat ? dunya.arayuzKapat(dunya.ben) : dunya.arayuzVeri(dunya.ben, i.paket);
       gonder();
       postMessage({ t: 'oldu', hata: a.hata });
       break;
     }
-    case 'gun': dunya.bas += 86400000; dunya.yay({ t: 'sistem', yazi: 'Bir gün geçti' }); gonder(); break;
+    case 'ek': dunya.ekIs(i); gonder(); break;      // ekleri olan ekranlardan (kapekran.js) gelen iş
+    case 'gun': dunya.bas += i.ms || 86400000; dunya.yay({ t: 'sistem', yazi: i.yazi || 'Bir gün geçti' }); dunya.surelerGecti(); gonder(); break;
     case 'ilerlet': dunya.ilerle(i.tick); gonder(); postMessage({ t: 'ilerledi', tick: i.tick }); break;
   }
 };
