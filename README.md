@@ -133,6 +133,8 @@ python tools/site/uret.py --sun
 
 Menü `wiki.md` başlıklarından kurulur; ayrıca tutulan bir sayfa listesi yoktur.
 
+Discord davet bağlantısı ve Discord girişinin adresi [tools/site/discord.json](tools/site/discord.json) içindedir. Girişin sunucu tarafı ve kurulumu: [tools/discord-worker/OKU.md](tools/discord-worker/OKU.md).
+
 ## Depo yapısı
 
 ```
@@ -157,6 +159,7 @@ modeller/          model dosyalarının listesi
 llms.txt, llms-full.txt, ai/, index.html   yapay zekâ için üretilen dosyalar
 tools/             yapay zekâ dosyalarının üreticisi ve sayfa denetleyicisi (kontrol.py)
 tools/site/        web sitesinin üreticisi ve teması
+tools/discord-worker/  Discord girişi, ilerleme kaydı ve seviye rolleri (Cloudflare Worker)
 .github/workflows/ siteyi üretip yayınlayan iş akışı (site.yml)
 ```
 

@@ -64,6 +64,11 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.dirname(os.path.dirname(BURASI))
 TEMA = os.path.join(BURASI, 'tema')
 
+# davet: sunucunun süresiz davet bağlantısı. giris: Discord girişini yapan Worker'ın adresi
+# (tools/discord-worker/). Boş bırakılanın düğmeleri siteye hiç konmaz.
+with open(os.path.join(BURASI, 'discord.json'), encoding='utf-8') as _d:
+    DISCORD = json.load(_d)
+
 # Site içeriği sayılmayan üst klasörler ve olduğu gibi kopyalananlar.
 ATLANAN = {'tools', 'node_modules', 'docs'}
 AYNEN = ('llms.txt', 'llms-full.txt', 'ai', 'bootcamp/anlatim')
@@ -896,6 +901,7 @@ def cerceve(cikti, baslik, aciklama, govde, *, klasor_yolu='', sinif='', kok=Non
 <button class="ara-ac" type="button">{simge('ara')}<span>Wiki'de ara</span><kbd>/</kbd></button>
 {'<a class="ust-bag kurs-bag" href="' + kok + 'bootcamp/">Bootcamp</a>' if Site.kurs else ''}
 <a class="ust-bag" href="{kok}yapay-zeka/">Yapay zekâ</a>
+{'<a class="ust-bag" href="' + kacir(DISCORD['davet']) + '" rel="noopener">Discord</a>' if DISCORD['davet'] else ''}
 <a class="ust-bag" href="{GITHUB}" rel="noopener">GitHub</a>
 <button class="dugme tema-degis" type="button" aria-label="Açık ya da koyu görünüm">{simge('tema')}</button>
 </header>
@@ -954,7 +960,8 @@ def sayfa_yaz(yol):
             gecis += '<a class="%s" href="%s"><small>%s</small>%s</a>' % (
                 sinif, goreli(sayfa.cikti, komsu.cikti), ad, kacir(komsu.etiket or komsu.baslik))
     kaynak_bag = '' if sayfa.sanal else (
-        '<p class="duzelt"><a href="%s/blob/%s/%s" rel="noopener">Bu sayfayı GitHub\'da aç</a></p>' % (
+        '<p class="duzelt">%s<a href="%s/blob/%s/%s" rel="noopener">Bu sayfayı GitHub\'da aç</a></p>' % (
+            '<a href="%s" rel="noopener">Takıldın mı? Discord\'da sor</a>' % kacir(DISCORD['davet']) if DISCORD['davet'] else '',
             GITHUB, DAL, quote(sayfa.yol)))
 
     # Script fonksiyonlarında dosya adı zaten yol satırında yazar.
@@ -1082,6 +1089,8 @@ def ana_sayfa():
                          for y, ad in kisayol if y in Site.sayfalar)
     if api_sinif:
         kisayollar += '<a href="%s">API\'ye bakacağım</a>' % goreli(cikti, api_sinif.cikti)
+    if DISCORD['davet']:
+        kisayollar += '<a href="%s" rel="noopener">Birine sormak istiyorum</a>' % kacir(DISCORD['davet'])
     govde = f'''<main id="icerik" class="ana">
 <section class="giris">
 <div>
