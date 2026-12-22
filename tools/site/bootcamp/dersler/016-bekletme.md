@@ -143,7 +143,9 @@ dene("Replikler 0, 2 ve 4,5 saniyede geliyor", function (d) {
   d.olsun(d.sohbet().length === 1, "İkinci replik erken geldi: 40. tickte gelmeli.");
   d.bekle(10);
   d.olsun(d.sohbet().length === 2, "45 tick sonra " + d.sohbet().length + " replik söylenmişti, 2 olmalıydı.");
-  d.bekle(50);
+  d.bekle(35);
+  d.olsun(d.sohbet().length === 2, "Üçüncü replik erken geldi: 90. tickte gelmeli. Sayılar hep baştan sayılır.");
+  d.bekle(15);
   d.olsun(d.sohbet().length === 3, "95 tick sonra " + d.sohbet().length + " replik söylenmişti, 3 olmalıydı.");
 });
 dene("Sıra doğru", function (d) {

@@ -246,7 +246,7 @@ dene("Mappet main fonksiyonunu buluyor", function (d) {
 ```
 
 ## Hepsi bir arada
-bravo: Üç hatayı da tek tek buldun. Gerçek hayatta da böyle olur: biri gider, sıradaki görünür.
+bravo: İki hatayı da tek tek buldun. Gerçek hayatta da böyle olur: biri gider, sıradaki görünür.
 
 Bu scriptte birden çok hata var. Mappet hepsini birden söylemez; **ilk takıldığını** söyler. Birini düzelt, yeniden çalıştır, sıradakine geç.
 

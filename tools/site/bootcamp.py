@@ -314,7 +314,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, endeks=True, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'kosul', 'kayit', 'mpanel', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-gorev', 'konusma', 'gunluk', 'yuzey', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, endeks=True, betikler=('simgeler', 'sahne', 'sahne3b', 'uiistemci', 'uiciz', 'athenaciz', 'kosul', 'kayit', 'guvenlik', 'sunucu', 'mpanel', 'mpanel-betik', 'mpanel-sunucu', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-olay', 'mpanel-boyut', 'mpanel-ag', 'mpanel-gorev', 'konusma', 'gunluk', 'kapekran', 'cizgi', 'tuslar', 'mpanel-tus', 'savas-ekran', 'poz', 'gorunum3b', 'mpanel-gorunum', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)

@@ -32,7 +32,7 @@
     'leaves2 log2 acacia_stairs dark_oak_stairs slime barrier iron_trapdoor prismarine sea_lantern hay_block carpet hardened_clay ' +
     'coal_block packed_ice double_plant red_sandstone red_sandstone_stairs stone_slab2 end_rod chorus_plant chorus_flower purpur_block ' +
     'purpur_pillar purpur_stairs purpur_slab end_bricks grass_path magma nether_wart_block red_nether_brick bone_block observer ' +
-    'white_shulker_box concrete concrete_powder structure_block spruce_fence birch_fence jungle_fence dark_oak_fence acacia_fence').split(' ');
+    'white_shulker_box concrete concrete_powder standing_sign wall_sign structure_block spruce_fence birch_fence jungle_fence dark_oak_fence acacia_fence').split(' ');
 
   var ESYALAR = ('iron_shovel iron_pickaxe iron_axe flint_and_steel apple bow arrow coal diamond iron_ingot gold_ingot iron_sword ' +
     'wooden_sword wooden_shovel wooden_pickaxe wooden_axe stone_sword stone_shovel stone_pickaxe stone_axe diamond_sword diamond_shovel ' +
@@ -286,78 +286,6 @@
     clear: function () { for (var i = 0; i < this._.y.length; i++) this._.y[i] = null; this._.o.kirli = true; }
   });
 
-  // ---- Arayüz ----
-  // Bileşen ağacı burada kurulur, panel.js tarayıcıda çizer. Ölçüler Mappet'in ölçüleridir: yüksekliği
-  // verilmeyen bileşen Mappet'te de sıfır yükseklikte kalır ve görünmez.
-
-  function koyUc(k, uc) { return function (v) { this._[k][uc] = sayi(v, k); if (uc === 'r' && arguments.length > 1) this._[k].o = sayi(arguments[1], 'r' + k); return this._.degis(this); }; }
-  function kenar() { var l = arguments; return function (n) { n = sayi(n, 'margin'); for (var i = 0; i < l.length; i++) this._[l[i]] = n; return this._.degis(this); }; }
-  function alan(k, cevir) { return function (v) { this._[k] = cevir ? cevir(v) : v; return this._.degis(this); }; }
-  function evet(v) { return !!v; }
-
-  var Bilesen = sinif('UIComponent', {
-    id: alan('id', String), tooltip: alan('ipucu', String), visible: alan('gorunur', evet), enabled: alan('acik', evet), updateDelay: alan('gecikme', Number),
-    margin: kenar('mu', 'ma', 'mso', 'msa'), marginTop: kenar('mu'), marginBottom: kenar('ma'), marginLeft: kenar('mso'), marginRight: kenar('msa'),
-    x: koyUc('x', 'o'), y: koyUc('y', 'o'), w: koyUc('w', 'o'), h: koyUc('h', 'o'), rx: koyUc('x', 'r'), ry: koyUc('y', 'r'), rw: koyUc('w', 'r'), rh: koyUc('h', 'r'),
-    xy: function (x, y) { return this.x(x).y(y); }, rxy: function (x, y) { return this.rx(x).ry(y); },
-    wh: function (w, h) { return this.w(w).h(h); }, rwh: function (w, h) { return this.rw(w).rh(h); },
-    anchor: function (x, y) { return this.anchorX(x).anchorY(y === undefined ? x : y); },
-    anchorX: koyUc('x', 'a'), anchorY: koyUc('y', 'a')
-  });
-  var Yazili = sinif('UILabelBaseComponent', {
-    label: function (s) { this._.yazi = String(s); this._.yaziNo++; return this._.degis(this); }, color: alan('renk', Number)
-  }, Bilesen);
-  var zeminsiz = function () { this._.zeminsiz = true; return this._.degis(this); };
-  function yaziYeri(x, y) { this._.yx = sayi(x, 'labelAnchor'); this._.yy = y === undefined ? this._.yx : sayi(y, 'labelAnchor'); return this._.degis(this); }
-  var BILESENLER = {
-    button: sinif('UIButtonComponent', { background: alan('zemin', Number), noBackground: zeminsiz }, Yazili),
-    label: sinif('UILabelComponent', { background: alan('zemin', Number), labelAnchor: yaziYeri }, Yazili),
-    text: sinif('UITextComponent', { textAnchor: function (x) { this._.yx = sayi(x, 'textAnchor'); return this._.degis(this); } }, Yazili),
-    textbox: sinif('UITextboxComponent', { maxLength: alan('enCok', Number), noBackground: zeminsiz }, Yazili),
-    toggle: sinif('UIToggleComponent', { state: alan('durum', evet) }, Yazili),
-    item: sinif('UIStackComponent', { stack: function (e) { this._.esya = e; return this._.degis(this); } }, Bilesen),
-    layout: sinif('UILayoutComponent', { scroll: alan('kaydir', function () { return true; }), width: alan('gen', Number), items: alan('adet', Number) }, Bilesen)
-  };
-  function bilesen(tur, ek, o) {
-    var h = {
-      tur: tur, id: '', ipucu: '', gorunur: true, acik: true, mu: 0, ma: 0, mso: 0, msa: 0, yaziNo: 0, ic: [],
-      x: { r: 0, o: 0, a: 0 }, y: { r: 0, o: 0, a: 0 }, w: { r: 0, o: 0 }, h: { r: 0, o: 0 }, degis: function (b) { o.kirli = true; return b; }
-    };
-    for (var k in ek) h[k] = ek[k];
-    return yeni(BILESENLER[tur], h);
-  }
-  function ekle(tur, ek) { return function () { var b = bilesen(tur, ek ? ek.apply(null, arguments) : {}, this._.o); this._.simdi._.ic.push(b); return b; }; }
-  function kutu(yon) {
-    return function (aralik, dolgu) {
-      var b = bilesen('layout', { yon: yon, aralik: aralik || 0, dolgu: dolgu || 0 }, this._.o);
-      this._.simdi._.ic.push(b);
-      return yeni(Kurucu, { o: this._.o, ui: this._.ui, simdi: b });
-    };
-  }
-  function yaziyla(s) { return { yazi: s === undefined ? '' : String(s) }; }
-  function ekran(k) { return function (v) { this._.ui[k] = v === undefined ? k !== 'kapanir' : !!v; return this; }; }
-  var Kurucu = sinif('IMappetUIBuilder', {
-    getCurrent: function () { return this._.simdi; },
-    background: ekran('arka'), paused: ekran('durur'), closable: ekran('kapanir'), notClosable: ekran('kapanir'),
-    button: ekle('button', yaziyla), label: ekle('label', yaziyla), text: ekle('text', yaziyla),
-    textbox: ekle('textbox', function (s, n) { return { yazi: s === undefined ? '' : String(s), enCok: n || 32, gecikme: 200 }; }),
-    toggle: ekle('toggle', function (s, d) { return { yazi: String(s), durum: !!d }; }),
-    item: ekle('item', function (e) { return { esya: e || null }; }),
-    layout: kutu(''), column: kutu('sutun'), row: kutu('satir'), grid: kutu('izgara')
-  });
-  function gezBilesen(b, f) { b._.ic.forEach(function (i) { f(i, b); gezBilesen(i, f); }); }
-  function bulBilesen(kok, id) { var s = null; gezBilesen(kok, function (b) { if (!s && b._.id === id) s = b; }); return s; }
-
-  var Baglam = sinif('IMappetUIContext', {
-    getData: function () { return yeni(Bilesik, this._.veri); },
-    isClosed: function () { return this._.kapali; },
-    getLast: function () { return this._.son; },
-    getHotkey: function () { return ''; },
-    getContext: function () { return ''; },
-    get: function (id) { return bulBilesen(this._.ui.kok, String(id)); },
-    sendToPlayer: function () { this._.o.kirli = true; }
-  });
-
   // ---- Varlık ve oyuncu ----
 
   var Varlik = sinif('IScriptEntity', {
@@ -432,7 +360,7 @@
     sendTitle: function (m) { this._.o.yay({ t: 'baslik', kim: this._.uuid, yazi: String(m), sure: this._.baslikSure }); },
     sendSubtitle: function (m) { this._.o.yay({ t: 'altbaslik', kim: this._.uuid, yazi: String(m) }); },
     sendTitleDurations: function (a, b, c) { this._.baslikSure = [a, b, c]; },
-    playStaticSound: function (ses) { var a = arguments; this._.o.yay({ t: 'ses', kim: this._.uuid, ad: kisa(ses), perde: a.length > 3 ? a[3] : a[2] }); },
+    playStaticSound: function (ses) { var a = arguments; this._.o.yay({ t: 'ses', kim: this._.uuid, ad: kisa(ses), perde: a.length > 3 ? a[3] : a[2], guc: a.length > 3 ? a[2] : a[1] }); },
     playSound: function (ses) { var a = arguments; this._.o.yay({ t: 'ses', kim: this._.uuid, ad: kisa(ses), perde: a.length === 7 ? a[6] : a.length === 6 ? a[5] : 1 }); },
     stopAllSounds: function () { },
     stopSound: function () { },
@@ -465,23 +393,7 @@
     setHunger: function (n) { this._.aclik = Math.max(0, Math.min(20, Math.floor(sayi(n, 'setHunger')))); this._.o.kirli = true; },
     getSaturation: function () { return this._.doygun; },
     setSaturation: function (n) { this._.doygun = sayi(n, 'setSaturation'); },
-    isFlying: function () { return false; },
-    openUI: function (k, ilkVeri) {
-      var h = this._;
-      if (!k || !k._ || !k._.ui) hataAt('java.lang.IllegalArgumentException: null', 'openUI bir arayüz ister: var ui = mappet.createUI(c, "handler"); p.openUI(ui);');
-      var ilkMi = !h.ui;
-      if (h.ui) h.o.arayuzHaber(this, true);
-      h.ui = yeni(Baglam, { o: h.o, ui: k._.ui, veri: { d: {} }, son: '', kapali: false, no: h.o.sayac++ });
-      if (ilkVeri) gezBilesen(k._.ui.kok, function (b) {
-        var y = b._;
-        if (!y.id) return;
-        if (y.tur === 'textbox') h.ui._.veri.d[y.id] = y.yazi; else if (y.tur === 'toggle') h.ui._.veri.d[y.id] = y.durum;
-      });
-      h.o.kirli = true;
-      return ilkMi;
-    },
-    closeUI: function () { if (this._.ui) this._.o.kapanacak.push(this); },
-    getUIContext: function () { return this._.ui || null; }
+    isFlying: function () { return false; }
   }, Varlik);
 
   function xpSinir(l) { return l >= 30 ? 112 + (l - 30) * 9 : l >= 15 ? 37 + (l - 15) * 5 : 7 + l * 2; }
@@ -615,12 +527,7 @@
     random: function (a, b) { return b === undefined ? rastgele(this._.o) * a : a + rastgele(this._.o) * (b - a); },
     get: function (k) { return Object.prototype.hasOwnProperty.call(this._.o.genel, k) ? this._.o.genel[k] : null; },
     set: function (k, v) { this._.o.genel[k] = v; },
-    getLogger: function () { return yeni(Kayitci, this._); },
-    createUI: function (a, b) {
-      var c = arguments.length === 2 ? { fonksiyon: String(b) } : { fonksiyon: '' }, o = this._.o;
-      c.kok = bilesen('layout', { yon: '' }, o); c.arka = false; c.kapanir = true;
-      return yeni(Kurucu, { o: o, ui: c, simdi: c.kok });
-    }
+    getLogger: function () { return yeni(Kayitci, this._); }
   });
   function kayitla(duzey) { return function (m) { this._.o.yay({ t: 'kayit', duzey: duzey, yazi: String(m) }); }; }
   var Kayitci = sinif('IMappetLogger', { info: kayitla('info'), warning: kayitla('warning'), error: kayitla('error'), debug: kayitla('debug') });
@@ -685,6 +592,8 @@
     });
     this.yon = !!ayar.yon; this.canavarlar = ayar.canavar || false; this.ayar_ = ayar;
     for (var ad in ayar.defter || {}) this.ben._.defter._.d[ad] = ayar.defter[ad];
+    for (ad in ayar.sunucuDefter || {}) this.defter._.d[ad] = ayar.sunucuDefter[ad];
+    for (ad in ayar.sureli || {}) this.ben._.defter.setExpiry(ad, ayar.sureli[ad]);
 
     this.Date = function () { return new (Function.prototype.bind.apply(Date, [null].concat(arguments.length ? Array.prototype.slice.call(arguments) : [self.simdi()])))(); };
     this.Date.now = function () { return self.simdi(); };
@@ -701,7 +610,7 @@
     /** Süresi dolan state'leri siler (Mappet saniyede bir bakar). */
     surelerGecti: function () {
       var t = this.simdi();
-      [this.defter].concat(this.oyuncular.map(function (p) { return p._.defter; })).forEach(function (d) { for (var k in d._.sure || {}) if (d._.sure[k] <= t) d.reset(k); });
+      [this.defter].concat(this.oyuncular.map(function (p) { return p._.defter; })).forEach(function (d) { for (var k in d._.sure || {}) { this.kirli = true; if (d._.sure[k] <= t) d.reset(k); } }, this);
     },
     yay: function (e) { e.tick = this.tick; this.olaylar.push(e); if (this.dinle) this.dinle(e); },
     sohbet: function (p, m, herkese) { this.yay({ t: 'sohbet', kim: p._.uuid, ad: p._.ad, yazi: String(m), herkese: !!herkese }); },
@@ -754,29 +663,6 @@
       this.kirli = true;
       if (v._.vuruldu) v._.vuruldu(n, vuran);
       if (v._.can <= 0) this.oldu(v, vuran);
-    },
-
-    // ---- Arayüz ----
-
-    /** Handler'ı çalıştırır. kapandi: pencere kapandı haberi. */
-    arayuzHaber: function (p, kapandi) {
-      var u = p._.ui;
-      if (kapandi) { u._.kapali = true; u._.son = ''; }
-      return u._.ui.fonksiyon ? this.tetikle(u._.ui.fonksiyon, p) : { hata: null, iptal: false };
-    },
-    /** Oyuncunun ekranından gelen paket: değişen değerler ve son dokunulan bileşen. */
-    arayuzVeri: function (p, veri, son) {
-      var u = p._.ui;
-      if (!u) return { hata: null, iptal: false };
-      for (var k in veri || {}) u._.veri.d[k] = nbtYap(veri[k]);
-      u._.son = son || '';
-      return this.arayuzHaber(p);
-    },
-    arayuzKapat: function (p) {
-      if (!p._.ui) return { hata: null, iptal: false };
-      var s = this.arayuzHaber(p, true);
-      p._.ui = null; this.kirli = true;     // handler kapanırken yeni pencere açsa da Mappet kaydını siler
-      return s;
     },
 
     // ---- Komut ----
@@ -841,7 +727,7 @@
     /** Kodu derler ve bu dünyanın scripti yapar. Hata bilgisini ya da null döndürür. */
     yukle: function (kod, ad) {
       var s = D.derle(kod, this);
-      this.scriptAd = ad || 'ilk';
+      this.scriptAd = ad || (this.ayar_ || {}).scriptAd || 'ilk';
       if (s.hata) { this.script = null; return s.hata; }
       this.script = s;
       return null;
@@ -879,7 +765,7 @@
       sira.forEach(function (k) {
         // Mappet'teki sıra: süresi dolmuş işi çalıştır, dolmamışsa bir azalt.
         if (k.kalan > 0) { k.kalan--; kalan.push(k); return; }
-        var c = yeni(Olay, { o: self, ozne: k.olay.ozne, nesne: k.olay.nesne, deger: Object.assign({}, k.olay.deger), iptal: { oldu: false }, script: k.olay.script, fonksiyon: typeof k.f === 'string' ? k.f : null });
+        var c = yeni(Olay, { o: self, ozne: k.olay.ozne, nesne: k.olay.nesne, deger: Object.assign({}, k.olay.deger), iptal: { oldu: false }, script: k.olay.script, fonksiyon: typeof k.f === 'string' ? k.f : null, boyut: k.olay.boyut });
         var s = self.scriptBul(k.olay.script);
         if (!s) return;
         var h = s.hata || s.cagir(k.f, [c]);
@@ -888,7 +774,7 @@
       });
       this.sirada = false;
       this.kuyruk = kalan.concat(this.kuyruk);
-      this.kapanacak.splice(0).forEach(function (p) { self.arayuzKapat(p); });
+      this.kapanacak.splice(0).forEach(function (p) { self.arayuzKapat(p); });      // createUI pencereleri: uiyap.js
       this.hepsi().forEach(function (v) { self.hareket(v); });
       if (this.rota) this.rotaTik();
       if (this.sistem) this.sistem.tik();
@@ -897,7 +783,7 @@
 
     hareket: function (v) {
       var h = v._, yer = this.zemin(h.x, h.y, h.z), eski = [h.x, h.y, h.z].join();
-      if (h.yan > 0 && --h.yan % 20 === 0) this.hasar(v, 1, null);
+      if (h.yan > 0 && --h.yan % 20 === 0) this.hasar(v, 1, null, 'onFire');
       if (h.y > yer || h.vy > 0) {
         // Minecraft'taki sıra: önce o anki hızla git, sonra yerçekimini uygula.
         var y = h.y + h.vy;
@@ -905,7 +791,7 @@
           // Yere değilen son adım düşme mesafesine katılmaz.
           var n = Math.ceil(h.dusus - 3);
           h.y = yer; h.vy = 0; h.dusus = 0;
-          if (n > 0 && h.kip !== 1 && !h.iksir.levitation) this.hasar(v, n, null);
+          if (n > 0 && h.kip !== 1 && !h.iksir.levitation) this.hasar(v, n, null, 'fall');
         } else {
           if (h.vy < 0) h.dusus -= h.vy;
           h.y = y;
@@ -969,16 +855,7 @@
         var y = k.split(',').map(Number), id = this.bloklar[k]._.id, meta = this.bloklar[k]._.meta;
         bloklar.push(meta ? [id, y[0], y[1], y[2], meta] : [id, y[0], y[1], y[2]]);
       }
-      function parca(p) {
-        var h = p._, y = { tur: h.tur, x: h.x, y: h.y, w: h.w, h: h.h, m: [h.mu, h.msa, h.ma, h.mso], gorunur: h.gorunur, acik: h.acik };
-        ['id', 'ipucu', 'yazi', 'yaziNo', 'renk', 'zemin', 'zeminsiz', 'yx', 'yy', 'enCok', 'durum', 'yon', 'aralik', 'dolgu', 'kaydir', 'gen', 'adet'].forEach(function (k) { if (h[k]) y[k] = h[k]; });
-        if (h.esya && !h.esya.isEmpty()) y.esya = { id: h.esya._.id, n: h.esya._.n, ad: esyaAdi(h.esya) };
-        if (h.ic.length) y.ic = h.ic.map(parca);
-        return y;
-      }
-      var ui = b.ui && b.ui._;
       return {
-        arayuz: ui ? { no: ui.no, arka: ui.ui.arka, kapanir: ui.ui.kapanir, kok: parca(ui.ui.kok) } : null,
         tick: this.tick, zaman: this.zaman, yagmur: this.yagmur, bekleyen: this.kuyruk.length,
         ben: Object.assign(varlik(this.ben), {
           aclik: b.aclik, seviye: b.seviye, pitch: b.pitch, xp: b.xp / xpSinir(b.seviye), secili: b.secili, kip: b.kip, kos: !!b.kos,
@@ -988,12 +865,12 @@
         varliklar: this.hepsi().filter(function (v) { return v._ !== b; }).map(varlik).concat(this.sistem && this.sistem.gorunenModeller ? this.sistem.gorunenModeller() : []),
         cevrimici: this.oyuncular.indexOf(this.ben) >= 0,
         bloklar: bilinen === this.blokSurum ? null : bloklar, yon: this.yon,
-        defter: Object.assign({}, b.defter._.d), sunucuDefteri: Object.assign({}, this.defter._.d)
+        defter: Object.assign({}, b.defter._.d), sunucuDefteri: Object.assign({}, this.defter._.d), sureler: this.sureler ? this.sureler() : null, depolar: this.depolar || (this.ayar_ || {}).depolar ? JSON.parse(JSON.stringify(this.depolar || this.ayar_.depolar)) : null
       };
     }
   };
 
-  return { Ortam: Ortam, hamBlok: blok, bulBilesen: bulBilesen, gezBilesen: gezBilesen, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku,
+  return { Ortam: Ortam, hamBlok: blok, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku,
     // npc.js ve öteki ekler kendi sınıflarını bunlarla kurar.
-    arac: { sinif: sinif, yeni: yeni, sayi: sayi, hataAt: hataAt, Varlik: Varlik, Oyuncu: Oyuncu, Dunya: Dunya, Fabrika: Fabrika, Konum: Konum, JavaListe: JavaListe, defter: defter } };
+    arac: { sinif: sinif, yeni: yeni, sayi: sayi, hataAt: hataAt, Varlik: Varlik, Oyuncu: Oyuncu, Dunya: Dunya, Fabrika: Fabrika, Olay: Olay, Sunucu: Sunucu, Konum: Konum, JavaListe: JavaListe, defter: defter } };
 });

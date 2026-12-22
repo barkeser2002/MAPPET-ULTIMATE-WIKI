@@ -2,9 +2,9 @@
 
 [← Master](../wiki.md)
 
-Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
+Parça 3/5 · [önceki](index-2.md) · [sonraki](index-4.md)
 
-Orta seviye, 31 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
+Orta seviye, 35 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
 
 Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [haritada](https://mappet.bariskeser.com/bootcamp/).
 
@@ -24,50 +24,57 @@ Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [
 24. Envanteri oku
 25. Al ve ver: takas
 26. Kendi özel eşyan
+27. Sandığa dokun
 
 ## Dünya ve bloklar
 
-27. Blok oku ve yaz
-28. Gizli kapı: değiştir ve geri koy
+28. Blok oku ve yaz
+29. Gizli kapı: değiştir ve geri koy
 
 ## Yön ve varlıklar
 
-29. Bakılan yöne atıl
-30. Yakındakileri bul
-31. İtme ve çekme
+30. Bakılan yöne atıl
+31. Yakındakileri bul
+32. İtme ve çekme
 
 ## Tekrarlayan işler
 
-32. Kendini kuran döngü
-33. Üst üste binmeyi önle
+33. Kendini kuran döngü
+34. Üst üste binmeyi önle
 
 ## His ve geri bildirim
 
-34. Parçacıkla çiz
-35. Ses ve an
+35. Parçacıkla çiz
+36. Ses ve an
 
 ## Bölge ve koşul
 
-36. Bölge: girince, çıkınca, içerideyken
-37. Koşul: kod yazmadan "eğer"
-38. Durum bloğu, yayıcı ve koşullu model
+37. Bölge: girince, çıkınca, içerideyken
+38. Koşul: kod yazmadan "eğer"
+39. Durum bloğu, yayıcı ve koşullu model
 
 ## NPC ve konuşma
 
-39. İlk NPC'n
-40. NPC davranışı: nöbet, devriye, savaş
-41. Diyalog: seçenekli konuşma
-42. NPC'ye scriptle emir ver
+40. İlk NPC'n
+41. NPC davranışı: nöbet, devriye, savaş
+42. Diyalog: seçenekli konuşma
+43. NPC'ye scriptle emir ver
 
 ## Görev, fraksiyon, üretim
 
-43. Görev paneli: hedef ve ödül
-44. Görev zinciri ve teslim
-45. Fraksiyon: dost, düşman, itibar
-46. Üretim masası: kendi tariflerin
+44. Görev paneli: hedef ve ödül
+45. Görev zinciri ve teslim
+46. Fraksiyon: dost, düşman, itibar
+47. Üretim masası: kendi tariflerin
+
+## Görünüm, ses, HUD
+
+48. Morph: başka bir şeye dönüş
+49. Kendi sesin ve müziğin
+50. Kendi dokun ve HUD sahnesi
 
 ## Seviye projesi: günlük görev ve yaşayan köy
 
-47. Günlük görev 1: tasarla
-48. Günlük görev 2: ilerlemeyi say
-49. Günlük görev 3: ödül ve yenilenme
+51. Günlük görev 1: tasarla
+52. Günlük görev 2: ilerlemeyi say
+53. Günlük görev 3: ödül ve yenilenme

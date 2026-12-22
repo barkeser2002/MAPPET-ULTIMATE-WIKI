@@ -63,10 +63,10 @@ Aynı parçayı iki kez daha ekle. Aralarına virgül için `+ ", " +` koy.
 
 ```denetim
 dene("Üç değer de yazıyor: x, y, z", function (d) {
-  d.ben.x = 12.7; d.ben.y = 70; d.ben.z = -3.2;
+  d.ben.x = 205.4; d.ben.y = 33; d.ben.z = 48.1;
   d.calistir();
   d.olsun(d.sohbet().length > 0, "Sohbete bir şey gelmedi.");
-  d.olsun(/12/.test(d.sonMesaj()) && /70/.test(d.sonMesaj()) && /-(3|4)/.test(d.sonMesaj()), "x 12.7, y 70, z -3.2 iken \"" + d.sonMesaj() + "\" yazdı.");
+  d.olsun(/205/.test(d.sonMesaj()) && /33/.test(d.sonMesaj()) && /48/.test(d.sonMesaj()), "Oyuncu başka yere gitti: x 205.4, y 33, z 48.1. Script \"" + d.sonMesaj() + "\" yazdı. Sayıları elle yazma, pos'tan oku.");
 });
 dene("Sayılar yuvarlanmış", function (d) {
   d.ben.x = 12.7; d.ben.y = 70.5; d.ben.z = -3.2;

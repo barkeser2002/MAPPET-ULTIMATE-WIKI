@@ -12,7 +12,7 @@ Mappet'te "bu oyuncu operatör mü?" diye soran hazır bir emir yok. Yetkiyi sen
 Asıl hata listeyi yazmakta değil, **sormayı unutmakta** yapılır. Beş yönetici komutundan dördünde soru vardır, beşincisi açık kalır. Hileci de yalnız beşinciyi arar.
 
 ## Tek yetki sorusu
-ortam: {"tetik": "sohbet", "mesaj": "!duyuru Merhaba", "oyuncular": ["Ece"]}
+ortam: {"ad": "Oyuncu", "tetik": "sohbet", "mesaj": "!duyuru Merhaba", "oyuncular": ["Ece"]}
 bravo: Büyük küçük harf fark etmiyor, oyuncu olmayan da giremiyor.
 
 Oyuncu adlarında harf büyüklüğü karışabilir. Listeyi küçük harf yaz, karşılaştırırken adı da küçült. Sunucu konsolunda ise oyuncu hiç yoktur.
@@ -93,7 +93,7 @@ Yönetici menüsündeki "Hepsini sıfırla" düğmesini yetkisiz oyunculara **g�
 ```
 
 ## Unutulan kapalı kalsın
-ortam: {"tetik": "sohbet", "mesaj": "!sifirla", "oyuncular": ["Ece"], "defter": {"puan": 50}}
+ortam: {"ad": "Oyuncu", "tetik": "sohbet", "mesaj": "!sifirla", "oyuncular": ["Ece"], "defter": {"puan": 50}}
 bravo: Yarın eklediğin komutta yetki yazmayı unutursan o komut herkese değil, yalnız yöneticiye açılır.
 
 Komutlar bir tabloda ve tek kapıdan geçiyor. Şu an kapı "`yonetici: true` ise sor" diyor. Biri yeni komut ekleyip bu satırı unutursa komut herkese açık olur.

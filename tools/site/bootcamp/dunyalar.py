@@ -51,4 +51,46 @@ def meydan():
     return b + _ev(-13, 15, 'planks', 'brick_block') + _ev(-2, 16, 'stonebrick', 'planks') + _ev(9, 14, 'planks', 'hay_block')
 
 
-DUNYA = {'demirci': demirci, 'meydan': meydan}
+
+def kale():
+    """Kale kapısı: z 5'te taş duvar, ortasında 3 x 3 demir parmaklık (x -1..1, y 64..66), arkasında avlu."""
+    b = _dolu('gravel', -1, 63, 1, 1, 63, 12) + _dolu('stonebrick', -8, 64, 5, -2, 66, 5) + _dolu('stonebrick', 2, 64, 5, 8, 66, 5) + _dolu('stonebrick', -2, 67, 5, 2, 67, 5) + _dolu('iron_bars', -1, 64, 5, 1, 66, 5)
+    for x in (-8, -6, -4, -2, 0, 2, 4, 6, 8):
+        b.append(['stonebrick', x, 67 if abs(x) > 2 else 68, 5])
+    return b + [['torch', -2, 64, 4], ['torch', 2, 64, 4], ['hay_block', -4, 64, 9], ['hay_block', -4, 64, 10], ['hay_block', -4, 65, 9], ['chest', 4, 64, 9], ['glowstone', 0, 63, 13]]
+
+
+def nobet():
+    """Nöbet yeri: z 12'de altın plaka, arkasında sur ve iki fener. Kovalamaca için önü boş."""
+    b = _dolu('gravel', 0, 63, 2, 0, 63, 11) + _dolu('stonebrick', -6, 64, 15, 6, 66, 15) + [['gold_block', 0, 63, 12]]
+    for x in (-6, -4, -2, 0, 2, 4, 6):
+        b.append(['stonebrick', x, 67, 15])
+    for x in (-3, 3):
+        b += [['fence', x, 64, 13], ['fence', x, 65, 13], ['torch', x, 66, 13]]
+    return b + [['hay_block', 5, 64, 14], ['hay_block', 6, 64, 14], ['hay_block', 6, 65, 14], ['chest', -5, 64, 14], ['tallgrass', 3, 64, 6], ['tallgrass', -4, 64, 8], ['yellow_flower', -2, 64, 5]]
+
+
+def parkur():
+    """Koşu parkuru: dört plaka (3 x 3) çakıl yolla bağlı: başlangıç 0/3, 1. nokta -6/8, 2. nokta 5/12, bitiş 0/17."""
+    n = [(0, 3), (-6, 8), (5, 12), (0, 17)]
+    b = []
+    for (x1, z1), (x2, z2) in zip(n, n[1:]):
+        for i in range(41):
+            x, z = round(x1 + (x2 - x1) * i / 40), round(z1 + (z2 - z1) * i / 40)
+            b += [k for k in (['gravel', x, 63, z], ['gravel', x + 1, 63, z]) if k not in b]
+    for (x, z), renk in zip(n, (0, 3, 1, 4)):
+        b = [k for k in b if not (abs(k[1] - x) < 2 and abs(k[3] - z) < 2)] + _dolu('wool', x - 1, 63, z - 1, x + 1, 63, z + 1, renk)
+        b += [['fence', x + 2, 64, z + 1], ['fence', x + 2, 65, z + 1], ['wool', x + 2, 66, z + 1, renk]]
+    return b + [['hay_block', -9, 64, 9], ['hay_block', -9, 64, 10], ['hay_block', 8, 64, 13], ['yellow_flower', -2, 64, 9], ['red_flower', 2, 64, 7], ['tallgrass', 3, 64, 9], ['tallgrass', -4, 64, 13]]
+
+
+def atis():
+    """Atış yeri: z 1..20 arası yol, her beş blokta beyaz çizgi (z 5, 10, 15, 20), z 21'de 5 x 5 yün hedef tahtası."""
+    b = [['quartz_block' if z % 5 == 0 else 'gravel', x, 63, z] for z in range(1, 21) for x in range(-2, 3)]
+    b += [['wool', x, y, 21, 14 if max(abs(x), abs(y - 66)) != 1 else 0] for x in range(-2, 3) for y in range(64, 69)]
+    for x in (-4, 4):
+        b += [['fence', x, 64, 20], ['fence', x, 65, 20], ['torch', x, 66, 20]]
+    return b + [['hay_block', -6, 64, 18], ['hay_block', -6, 64, 19], ['hay_block', -6, 65, 19], ['hay_block', 6, 64, 20], ['yellow_flower', -6, 64, 9], ['red_flower', 6, 64, 11], ['tallgrass', -6, 64, 13], ['tallgrass', 7, 64, 15]]
+
+
+DUNYA = {'atis': atis, 'demirci': demirci, 'meydan': meydan, 'kale': kale, 'nobet': nobet, 'parkur': parkur}

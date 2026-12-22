@@ -51,7 +51,8 @@
     player_journal: ['Oyuncu: günlüğü açtı', 'Oyuncu günlüğü (J) açınca çalışır. İptal edilirse günlük açılmaz; kendi menünü burada açabilirsin.'],
     block_break: ['Blok: oyuncu tarafından kırıldı', 'block, meta, x, y, z değişkenleri kırılan bloğu anlatır.'], block_place: ['Blok: oyuncu tarafından yerleştirildi', 'Blok koyunca çalışır.'],
     block_interact: ['Blok: oyuncu etkileşime girdi', 'Bir bloğa sağ tıklayınca çalışır. block, x, y, z değişkenleri tıklanan bloğu anlatır.'],
-    entity_damaged: ['Varlık: hasar aldı', 'Özne hasar alan, nesne vurandır. damage değişkeni hasardır.'], entity_death: ['Varlık: öldü', 'Özne ölen, nesne öldürendir.'],
+    entity_damaged: ['Varlık: hasar aldı', 'Özne hasar alan, nesne vurandır. damage değişkeni hasardır.'],
+    entity_attacked: ['Varlık: saldırıya uğradı', 'Zırhtan ve dokunulmazlıktan önce çalışır; damage ham hasardır. İptal edilirse vuruş hiç olmamış sayılır.'], entity_death: ['Varlık: öldü', 'Özne ölen, nesne öldürendir.'],
     state_changed: ['Mappet: durum değişti', 'Bir state değişince çalışır.'], server_load: ['Sunucu: yüklendi', 'Sunucu açılınca bir kez çalışır.'], server_tick: ['Sunucu: tik', 'Saniyede 20 kez çalışır. Ağır iş koyma.']
   };
 
@@ -99,7 +100,7 @@
     /** Yeni adım. bolumler: düzenlenebilen bölümler; ötekiler yalnız ne işe yaradığını söyler. */
     kur: function (kurulum, bolumler) {
       if ((bolumler || []).indexOf('settings') >= 0) kurulum.settings = kurulum.settings || {};
-      this.v = kurulum; this.izin = bolumler || []; this.bolum = this.izin[0] || 'settings'; this.secili = {}; this.hatalar = {}; this.bildirim = null;
+      this.v = kurulum; this.izin = bolumler || []; this.bolum = this.izin[0] || 'settings'; this.secili = {}; this.hatalar = {}; this.bildirim = null; this.graf = null;
       var l = Object.keys(kurulum.scripts || {}); this.sonScript = null;
       if (l.length === 1) this.secili.scripts = l[0];
       window.Kayit.hazirla(kurulum); this.npcSekme = 0; this.npcDurum = null; this.durumAcik = false;
@@ -111,6 +112,7 @@
       var p = String(yol || this.bolum).split('/');
       var bl = p[0] === 'blocks' && this.v.blocks[p[1]], bolumu = bl && MPanel.BLOK_BOLUMU[bl.id];
       if (bolumu) { p = [bolumu, p[1]]; }          // bölge ve koşullu model kendi panel bölümünde açılır
+      if (/^(blocks|items)$/.test(p[0]) && !(this.v[p[0]] || [])[p[1]]) { if (this.acik) this.kapat(); return; }      // hangi blok olduğu yazılmamış: açılacak ekran yok
       if (p[0] === 'blocks' || p[0] === 'items' || MPanel.EKRAN_CIZ[p[0]]) this.acik = p;
       else { this.acik = ['panel']; this.bolum = p[0]; if (p[1]) this.secili[p[0]] = p[1]; }
       this.kaplama = null; this.k.hidden = false; this.s.degisti(true); this.ciz();
@@ -235,7 +237,7 @@
         i.value = ilk; i.maxLength = 40; i.autocomplete = 'off'; i.spellcheck = false; i.dataset.p = 'ad'; e.append(i);
         var t = dugme('mp-tamam', 'Tamam', 'tamam'); t.type = 'submit';
         form.append(e, t, dugme('', 'Vazgeç', 'vazgec', function () { self.ciz(); }));
-        form.addEventListener('submit', function (o) { o.preventDefault(); var y = i.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (y) yapilacak(y); });
+        form.addEventListener('submit', function (o) { o.preventDefault(); var y = i.value.trim().replace(b === 'scripts' ? /[\\:*?"<>|]|^\/+|\/+$|\.js$/g : /[\\/:*?"<>|]/g, ''); if (y) yapilacak(y); });
         f.className = 'mp-form'; f.replaceChildren(form); i.focus();
       }
       alt.append(dugme('mp-arti', '+ Ekle', '+', function () {
@@ -261,6 +263,7 @@
         this.ed.ayarla(v[ad]);
         this.sonScript = ad;
         if (this.hatalar[ad]) this.hata(ad, this.hatalar[ad]);
+        if (MPanel.BETIK) MPanel.BETIK.call(this, f, k, ad, alt);      // mpanel-betik.js: ayarlar, REPL, arama
       } else if (FORM[b].ciz) FORM[b].ciz.call(this, f, v[ad], ad);
       else this.formCiz(f, FORM[b].alanlar, v[ad], ad);
     },

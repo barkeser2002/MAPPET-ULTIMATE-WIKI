@@ -183,6 +183,7 @@ tanit('leaves leaves2', 'yaprak', 0, 0, { kes: 1, golge: 1 }); tanit('glass', 'c
 tanit('water flowing_water', 'su', 0, 0, { sivi: 1, kutu: [[0, 0, 0, 16, 14, 16]] }); tanit('lava flowing_lava', 'lav', 0, 0, { isik: 15, parlak: 1, kes: 1, kutu: [[0, 0, 0, 16, 14, 16]] }); tanit('beacon', 'isaret', 0, 0, { isik: 15, kes: 1 });
 tanit('tallgrass double_plant deadbush vine', 'ot', 0, 0, { arti: 1 }); tanit('yellow_flower', 'cicek_sari', 0, 0, { arti: 1 }); tanit('red_flower', 'cicek_kirmizi', 0, 0, { arti: 1 }); tanit('sapling', 'fidan', 0, 0, { arti: 1 }); tanit('brown_mushroom red_mushroom', 'mantar', 0, 0, { arti: 1 }); tanit('wheat', 'bugday', 0, 0, { arti: 1 }); tanit('web', 'ag', 0, 0, { arti: 1 }); tanit('reeds', 'kamis', 0, 0, { arti: 1 }); tanit('fire', 'ates', 0, 0, { arti: 1, isik: 15, parlak: 1 });
 tanit('torch redstone_torch end_rod', 'mesale', 0, 0, { isik: 14, parlak: 1, kes: 1, kutu: [[7, 0, 7, 9, 10, 9]], dikey: 1 }); tanit('chest trapped_chest', 'sandik_ust', 'sandik_yan', 'sandik_ust', { on: 'sandik_on', kes: 1, kutu: [[1, 0, 1, 15, 14, 15]] }); tanit('ender_chest', 'ender_yan', 'ender_yan', 'ender_yan', { on: 'ender_on', isik: 7, kes: 1, kutu: [[1, 0, 1, 15, 14, 15]] });
+tanit('standing_sign', 'tahta', 0, 0, { kes: 1, kutu: [[7, 0, 7, 9, 9, 9], [0, 8, 7, 16, 16, 9]] }); tanit('wall_sign', 'tahta', 0, 0, { kes: 1, kutu: [[0, 4, 14, 16, 12, 16]] });
 tanit('cactus', 'kaktus_ust', 'kaktus', 'kaktus_ust', { kes: 1, kutu: [[1, 0, 1, 15, 16, 15]] }); tanit('snow_layer', 'kar', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 2, 16]] }); tanit('carpet', 'yun', 0, 0, { kes: 1, boya: 1, kutu: [[0, 0, 0, 16, 1, 16]] }); tanit('waterlily', 'yaprak', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] });
 tanit('stone_slab stone_slab2', 'tas', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] }); tanit('wooden_slab', 'tahta', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] }); tanit('purpur_slab', 'purpur', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] });
 [['oak spruce birch jungle acacia dark_oak', 'tahta'], ['stone', 'kirik'], ['brick', 'tugla'], ['stone_brick', 'tas_tugla'], ['nether_brick', 'nether_tugla'], ['sandstone red_sandstone', 'kumtasi'], ['quartz', 'kuvars'], ['purpur', 'purpur']].forEach(([l, t]) => l.split(' ').forEach(a => tanit(a + '_stairs', t, 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16], [0, 8, 8, 16, 16, 16]] })));
@@ -236,6 +237,7 @@ const YUZ = [
   { n: [-1, 0, 0], k: [[0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1]], uv: p => [p[2], 1 - p[1]], g: 0.62 }
 ];
 const KOSE_ISIK = [0.5, 0.69, 0.85, 1];
+const ON_YUZ = { 2: 3, 3: 2, 4: 5, 5: 4 };
 
 // ---- Dünya verisi: düz zemin (63 çimen) + verilen bloklar ----
 
@@ -464,10 +466,10 @@ class Cizici {
     for (let j = 0; j < 4; j++) o.kose(...K[(j + kay) & 3].slice(0, 14));
   }
   /** Tam küp olmayan parçalar: ölçüler 1/16 blok. */
-  kutucuk(o, h, x, y, z, k, t, renk) {
+  kutucuk(o, h, x, y, z, k, t, renk, on = 2) {
     const g = h.gok(x, y, z), l = h.isiklar.length ? h.isik(x + 0.5, y + 0.5, z + 0.5) : 0;
     for (let i = 0; i < 6; i++) {
-      const f = YUZ[i], kat = this.k(i === 0 ? t.u : i === 1 ? t.a : i === 2 && t.on ? t.on : t.y);
+      const f = YUZ[i], kat = this.k(i === 0 ? t.u : i === 1 ? t.a : i === on && t.on ? t.on : t.y);
       for (const c of f.k) {
         const p = [(c[0] ? k[3] : k[0]) / 16, (c[1] ? k[4] : k[1]) / 16, (c[2] ? k[5] : k[2]) / 16], uv = f.uv(t.dikey ? [p[0], c[1], p[2]] : p);
         o.kose(x + p[0], y + p[1], z + p[2], uv[0], uv[1], kat, renk[0], renk[1], renk[2], g * f.g, l * f.g, t.parlak ? 1 : 0, 0);
@@ -482,13 +484,14 @@ class Cizici {
   }
   blok(o, s, h, x, y, z, id, meta) {
     let t = tanim(id); if (meta & 4 && t.acik) t = Object.assign({}, t, { kutu: t.acik }); if (meta && id === 'mappet:emitter') t = YAYICI_ACIK;
+    const on = t.on && ON_YUZ[meta] || 2;                                  // sandık, fırın: ön yüz meta 2-5'e göre döner
     const hedef = t.sivi ? s : o, renk = t.boya ? hex(BOYA16[meta & 15 || 0]) : t.renk ? hex(t.renk) : [255, 255, 255];
     if (t.arti) { this.arti(o, h, x, y, z, this.k(t.u), t.parlak ? 1 : 0); return; }
-    if (t.kutu) { const ust = t.sivi && tanim(h.al(x, y + 1, z)) === t; t.kutu.forEach(k => this.kutucuk(hedef, h, x, y, z, ust ? [0, 0, 0, 16, 16, 16] : k, t, renk)); return; }
+    if (t.kutu) { const ust = t.sivi && tanim(h.al(x, y + 1, z)) === t; t.kutu.forEach(k => this.kutucuk(hedef, h, x, y, z, ust ? [0, 0, 0, 16, 16, 16] : k, t, renk, on)); return; }
     for (let i = 0; i < 6; i++) {
       const n = YUZ[i].n, k = h.al(x + n[0], y + n[1], z + n[2]);
       if (opak(k) || (k === id && !t.golge && (t.kes || t.sivi))) continue;
-      this.yuz(hedef, h, x, y, z, i, this.k(i === 0 ? t.u : i === 1 ? t.a : i === 2 && t.on ? t.on : t.y), renk, t.parlak ? 1 : 0);
+      this.yuz(hedef, h, x, y, z, i, this.k(i === 0 ? t.u : i === 1 ? t.a : i === on && t.on ? t.on : t.y), renk, t.parlak ? 1 : 0);
     }
   }
   parcaKur(h, cx, cz, zemin) {
@@ -548,8 +551,9 @@ class Cizici {
   }
 
   harita(bloklar) {
-    let h = this.haritalar.find(e => e.b === bloklar);
-    if (!h) { h = { b: bloklar, h: new Harita(bloklar, true) }; this.haritalar.unshift(h); this.haritalar.length = Math.min(this.haritalar.length, 6); }
+    const bos = !!bloklar.bos;                                    // boşluk boyutu (mpanel-boyut.js): zemin ve tepeler yok
+    let h = this.haritalar.find(e => e.b === bloklar && e.bos === bos);
+    if (!h) { h = { b: bloklar, bos, h: new Harita(bloklar, !bos) }; this.haritalar.unshift(h); this.haritalar.length = Math.min(this.haritalar.length, 6); }
     return h.h;
   }
   /** Parçanın görünüşünü belirleyen her şey aynıysa eski örgüsü kullanılır. */
@@ -711,6 +715,7 @@ class Cizici {
     let tepe = kar([0.012, 0.02, 0.055], [0.3, 0.53, 0.93], gun), sis = kar([0.045, 0.06, 0.12], [0.7, 0.83, 0.98], gun), gok = kar([0.2, 0.24, 0.4], [1, 1, 0.98], gun);
     sis = kar(sis, [0.93, 0.58, 0.36], safak * 0.45); gok = kar(gok, [1, 0.8, 0.62], safak * 0.35);
     if (d.yagmur) { tepe = kar(tepe, [0.32 * gun + 0.03, 0.36 * gun + 0.03, 0.42 * gun + 0.05], 0.85); sis = kar(sis, [0.5 * gun + 0.04, 0.54 * gun + 0.05, 0.6 * gun + 0.07], 0.85); gok = gok.map(v => v * 0.74); }
+    if (!harita.duz) { tepe = [0.035, 0.02, 0.07]; sis = [0.09, 0.055, 0.15]; gok = [0.8, 0.76, 0.92]; }
 
     gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
     if (this.tuval.width !== w || this.tuval.height !== h) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); }
@@ -724,14 +729,14 @@ class Cizici {
     // Görünen parçalar
     const ax = Math.round(kam.x / 48) * 48, az = Math.round(kam.z / 48) * 48, saydam = [], acik = [], R = 5, kx = Math.floor(kam.x / 16), kz = Math.floor(kam.z / 16);
     for (let cx = kx - R; cx <= kx + R; cx++) for (let cz = kz - R; cz <= kz + R; cz++) {
-      const x = cx * 16 + 8, z = cz * 16 + 8, zemin = Math.abs(x - ax) < ALAN && Math.abs(z - az) < ALAN;
+      const x = cx * 16 + 8, z = cz * 16 + 8, zemin = harita.duz && Math.abs(x - ax) < ALAN && Math.abs(z - az) < ALAN;
       if (!zemin && !harita.parcalar.has(cx + ',' + cz)) continue;
       const rx = x - kam.x, rz = z - kam.z;
       if (rx * ileri[0] + rz * ileri[2] < -14 - Math.abs(ileri[1]) * 60) continue;                 // bütünüyle arkada
       const p = this.parca(harita, cx, cz, zemin); acik.push(p.o); if (p.s) saydam.push([rx * rx + rz * rz, p.s]);
     }
     let mz = null;
-    if (s.manzara !== false) { const k = ax + ',' + az; mz = this.manzaralar.get(k); if (!mz) { this.manzaralar.forEach(t => this.sil(t)); this.manzaralar.clear(); this.manzaralar.set(k, mz = this.manzaraKur(ax, az)); } }
+    if (s.manzara !== false && harita.duz) { const k = ax + ',' + az; mz = this.manzaralar.get(k); if (!mz) { this.manzaralar.forEach(t => this.sil(t)); this.manzaralar.clear(); this.manzaralar.set(k, mz = this.manzaraKur(ax, az)); } }
 
     const L = this.pr, uz = s.manzara === false ? [20, 31] : [34, 62];
     gl.useProgram(L.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.doku);
@@ -742,8 +747,9 @@ class Cizici {
     const o = this.dolu = this.dolu || new Orgu(4096), ince = this.inceO = this.inceO || new Orgu(1024); o.n = ince.n = 0;
     (d.varliklar || []).forEach(v => {
       if (v.gorunmez) return;
-      this.varlik(o, harita, v, zaman, s);
-      if (v.tur === 'lightning_bolt') return;
+      const ek = window.Dunya3bEk ? window.Dunya3bEk(this, o, harita, v, zaman, s, M, kam) : 0;      // gorunum3b.js: pozlu model, havada yazı
+      if (!ek) this.varlik(o, harita, v, zaman, s);
+      if (ek === 2 || v.tur === 'lightning_bolt') return;
       const bx = Math.floor(v.x), bz = Math.floor(v.z); let y = Math.floor(v.y + 0.01), n = 0; while (n++ < 5 && !opak(harita.al(bx, y - 1, bz))) y--;
       if (n > 5) return;
       const r = (v.tur === 'item' || v.tur === 'arrow' ? 0.2 : v.tur === 'chicken' ? 0.32 : 0.52) * (1 - Math.min(0.7, (v.y - y) / 5)), kat = this.k('p_golge'), al = Math.max(0, 255 * (1 - (v.y - y) / 5));
@@ -782,6 +788,7 @@ class Cizici {
       for (const i of [-1, 1]) for (const j of [-1, 1]) { k(0, i * c.by, j * c.bz, c.bx * 32 + g, g, g); k(i * c.bx, 0, j * c.bz, g, c.by * 32 + g, g); k(i * c.bx, j * c.by, 0, g, g, c.bz * 32 + g); }
       return;
     }
+    if (c.tur === 'line') { const n = Math.min(600, Math.ceil(Math.hypot(c.x2 - c.x, c.y2 - c.y, c.z2 - c.z) / 0.11)); for (let i = 0; i <= n; i++) k((c.x2 - c.x) * i / n, (c.y2 - c.y) * i / n, (c.z2 - c.z) * i / n, 1.1, 1.1, 1.1); return; }      // ışın: cizgi.js
     const halka = (f, u) => { const n = Math.max(24, Math.min(96, Math.round(u * 14))); for (let i = 0; i < n; i++) { const p = f(i / n * 2 * PI); k(p[0], p[1], p[2], g * 1.4, g * 1.4, g * 1.4); } };
     if (c.tur === 'cylinder') { for (const y of [-c.by, c.by]) halka(a => [Math.cos(a) * c.bx, y, Math.sin(a) * c.bx], c.bx); for (let i = 0; i < 4; i++) k(Math.cos(i * PI / 2) * c.bx, 0, Math.sin(i * PI / 2) * c.bx, g, c.by * 32, g); return; }
     for (const y of [-0.6, 0, 0.6]) halka(a => [Math.cos(a) * c.bx * Math.sqrt(1 - y * y), y * c.by, Math.sin(a) * c.bx * Math.sqrt(1 - y * y)], c.bx);
