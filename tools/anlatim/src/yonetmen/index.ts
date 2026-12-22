@@ -198,8 +198,11 @@ class Yonetmen {
     if (p.ses && !adres && !this.ayar.sessiz && !this.sessizUyari) { this.sessizUyari = true; this.cubuk.notYaz('Ses inmedi, altyazıyla devam ediyorum. Bağlantın düzelince ses geri gelir.'); }
     if (p.perde) { await Promise.race([this.perdeSoz, new Promise((c) => window.setTimeout(c, 6000))]); b.bak(); }
     const z = {ad: p.ad, cumleler: p.cumleler, sure: Math.round(p.sure * FPS)};
-    const isler = (p.i ?? []).map(([k, ad, ...a]) => { const an = (coz(k, z) as number) / FPS, on = ad === 'fare' || ad === 'tikla' || ad === 'panelbas' || ad === 'panelyaz' || ad === 'panelsec' || ad === 'panelkapat' ? 0.6 : ad === 'degistir' ? 0.7 : ad === 'sec' ? 0.5 : 0; return {an: Math.max(0, an - on), on: Math.min(on, an), ad, a: coz(a, z).map((x) => (x === '$yer' ? yer : x))}; })
-      .filter((x) => x.a.every((q) => q !== undefined)).sort((q, r) => q.an - r.an);
+    const isler = (p.i ?? []).map(([k, ad, ...a]) => { const an = (coz(k, z) as number) / FPS, on = ad === 'fare' || ad === 'tikla' || ad === 'panelbas' || ad === 'panelyaz' || ad === 'panelsec' || ad === 'panelkapat' ? 0.6 : ad === 'degistir' ? 0.7 : ad === 'sec' ? 0.5 : 0; return {ham: an, an: Math.max(0, an - on), on: Math.min(on, an), ad, a: coz(a, z).map((x) => (x === '$yer' ? yer : x))}; })
+      .filter((x) => x.a.every((q) => q !== undefined)).sort((q, r) => q.ham - r.ham);
+    // Fare işe erken çıkar ama kodu değiştiren işler yazıldıkları sırayı bozmaz: eklenmemiş satır değiştirilmeye kalkılmaz
+    let onceki = 0; for (const x of isler) if (SIRALI.has(x.ad)) onceki = x.an = Math.max(x.an, onceki);
+    isler.sort((q, r) => q.an - r.an);
     const el = this.ses.el, acik = new Set<Promise<unknown>>(); let n = 0, k = 1, hata: unknown = null, zincir: Promise<unknown> | null = null;
     this.T = 0; this.parca = p; this.cubuk.konus(p.cumleler); this.tutuldu = false; this.sesCalan = false;
     this.katman.perde.className = `yn-perde${p.perde ? ' var' : ''}`; if (p.perde) this.perdeYer(p); else this.perde?.kapat();
@@ -277,7 +280,7 @@ class Yonetmen {
       case 'yaz': return (async () => { const l = ed.deger().split('\n'), n = a[0] as number; if (l.length < n) { ed.imlec(l.length); ed.yaz('\n'.repeat(n - l.length)); } ed.imlec(n); await vur(a[1]); })();
       case 'ekle': return (async () => { ed.imlec(a[0]); await vur(`\n${a[1]}`, 0.045); })();
       case 'degistir': return (async () => {
-        const [n, eski, yeni] = a as [number, string, string], r = k.yer(`${n}:${eski}`), s = (ed.deger().split('\n')[n - 1] ?? '').indexOf(eski); if (!r || s < 0) return;
+        const [n, eski, yeni] = a as [number, string, string], r = k.yer(`${n}:${eski}`), s = (ed.deger().split('\n')[n - 1] ?? '').indexOf(eski); if (!r || s < 0) { console.warn('Değiştirilecek yer yok', p.ad, n, eski); return; }
         await k.git(`${n}:${eski[0] === '/' ? eski.slice(0, 2) : eski.slice(0, 1)}`, on || 0.4, b); k.bas(); ses.efekt('tik', 0.6);
         const q = k.secim(() => k.yer(`${n}:${eski}`) ?? r); void k.git(`${n}:${eski.slice(-1) === eski[0] ? eski : eski.slice(-2)}`, 0.35, b).catch(() => {});
         try { await saat.sur(0.4, b, (o) => q.oran(yumusak(o))); await saat.sur(0.25, b); } finally { q.bitir(); }
