@@ -11,9 +11,9 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'));
-  else kok.Denetim = kur(kok.Derleyici, kok.Taklit);
-})(typeof self !== 'undefined' ? self : this, function (D, T) {
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./mappet.js'));
+  else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
+})(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
 
   var YOK = { 'yazdı': 'yazmadı', 'yazıyor': 'yazmıyor', 'gördü': 'görmedi', 'çıktı': 'çıkmadı' };
@@ -36,6 +36,7 @@
 
   function Deneme(kod, ayar) {
     this.ortam = new T.Ortam(ayar);
+    if (ayar.kurulum) { this.k = JSON.parse(JSON.stringify(ayar.kurulum)); this.sistem = new Sistem(this.ortam, this.k); }
     var h = this.ortam.yukle(kod);
     if (h) throw new Kaldi(hataYazisi(h));
     this.oyuncu = this.ortam.ben;
@@ -75,6 +76,32 @@
     /** Bir tick içinde en çok kaç blok değişti? */
     enCokBlok: function () { var s = {}, n = 0; this.olay('blok').forEach(function (e) { s[e.tick] = (s[e.tick] || 0) + 1; n = Math.max(n, s[e.tick]); }); return n; },
     komut: function () { return this.olay('komut').map(function (e) { return e.yazi; }); },
+
+    // ---- Panel dersleri: d.k öğrencinin kurulumu, yöntemler onu boş dünyada dener ----
+
+    /** Scripti /mp script exec gibi adıyla çalıştırır. */
+    script: function (ad, fonksiyon) {
+      var s = this.sistem.calistir(ad, fonksiyon, this.sistem.baglam(this.oyuncu));
+      if (s.yok) throw new Kaldi('"' + ad + '" adında bir script yok. Adı harfi harfine aynı olmalı.');
+      this._bak(s);
+    },
+    /** Dünyadaki n. Mappet bloğuna sağ ("sag") ya da sol ("sol") tıklar. */
+    blokaTikla: function (el, n) {
+      var b = (this.k.blocks || [])[n || 0];
+      if (!b) throw new Kaldi('Dünyada tetikleyici bloğu yok.');
+      return this.is({ tur: 'blok', x: b.x, y: b.y, z: b.z, el: el || 'sag' });
+    },
+    /** Öğrencinin yapacağı bir iş: { tur: "komut", yazi }, { tur: "giris" }, { tur: "sohbet", yazi }, { tur: "esya" }... */
+    is: function (i) {
+      var s = this.sistem.is(i), h = this.olay('scripthatasi')[0];
+      if (h) throw new Kaldi('"' + h.ad + '" scriptinde ' + hataYazisi(h.hata));
+      return s || {};
+    },
+    /** Öğrenci bunu yaptı mı? İşler "komut:/mp ...", "calistir:merhaba", "blok:sag" gibi yazılıdır. */
+    yapti: function (re) { return (this.k.yapilan || []).some(function (y) { return re.test(y); }); },
+    /** Öğrencinin yazdığı komutları boş dünyada aynı sırayla yeniden çalıştırır. */
+    komutlar: function () { var s = this.sistem; (this.k.yapilan || []).forEach(function (y) { if (/^komut:/.test(y)) s.is({ tur: 'komut', yazi: y.slice(6) }); }); },
+    puan: function (ad, sunucu) { return (sunucu ? this.ortam.defter : this.oyuncu._.defter).getNumber(ad); },
 
     // ---- Arayüz ----
 

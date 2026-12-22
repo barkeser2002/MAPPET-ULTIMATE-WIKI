@@ -1,7 +1,7 @@
 # Günlük görev 1: tasarla
 slug: gorev-tasarimi
 seviye: orta
-bolum: Proje: günlük görev
+bolum: Seviye projesi: günlük görev ve yaşayan köy
 sure: 5
 simge: written_book
 ozet: Kod yazmadan önce iki soru: hangi bilgi nerede durur, görev hangi hallerde olabilir.

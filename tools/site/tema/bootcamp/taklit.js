@@ -117,9 +117,12 @@
     getString: function (k) { return typeof this._.d[k] === 'string' ? this._.d[k] : ''; },
     isNumber: function (k) { return typeof this._.d[k] === 'number'; },
     isString: function (k) { return typeof this._.d[k] === 'string'; },
+    // Süre gerçek saatle işler, sunucu kapalıyken de. Değeri yeniden yazmak süreyi değiştirmez; reset ikisini de siler.
+    setExpiry: function (k, sn) { var s = this._.sure = this._.sure || {}; if (sayi(sn, 'setExpiry') > 0) s[k] = this._.o.simdi() + Math.ceil(sn * 1000); else delete s[k]; },
+    getExpiry: function (k) { var s = (this._.sure || {})[k]; return s ? Math.max(s - this._.o.simdi(), 0) / 1000 : 0; },
     has: function (k) { return Object.prototype.hasOwnProperty.call(this._.d, k); },
-    reset: function (k) { delete this._.d[k]; this._.o.kirli = true; },
-    clear: function () { for (var k in this._.d) delete this._.d[k]; this._.o.kirli = true; },
+    reset: function (k) { delete this._.d[k]; if (this._.sure) delete this._.sure[k]; this._.o.kirli = true; },
+    clear: function () { this._.sure = null; for (var k in this._.d) delete this._.d[k]; this._.o.kirli = true; },
     keys: function () { return new JavaListe(Object.keys(this._.d)); }
   });
   function defter(ortam) { return yeni(Defter, { d: {}, o: ortam }); }
@@ -261,7 +264,7 @@
     isSame: function (o) { return !!o && o._.id === this._.id && o._.meta === this._.meta; },
     hasCollision: function () { return !/^(air|tallgrass|torch|fire|yellow_flower|red_flower|water|lava)$/.test(this._.id); }
   });
-  function blok(id, meta) { id = kisa(id); return yeni(Blok, { id: BLOK_K[id] ? id : 'air', meta: meta || 0 }); }
+  function blok(id, meta) { id = kisa(id); return yeni(Blok, { id: BLOK_K[id] || /^mappet:/.test(id) ? id : 'air', meta: meta || 0 }); }
 
   var Envanter = sinif('IScriptInventory', {
     size: function () { return this._.y.length; },
@@ -552,7 +555,7 @@
       if (arguments.length === 1) { f = ben.fonksiyon; n = a; }
       else if (typeof b === 'function' || (typeof a === 'number' && typeof b !== 'number')) { f = b; n = a; }
       else if (arguments.length === 2) { f = a; n = b; }
-      else { f = b; n = c; }
+      else { f = b; n = c; ben = Object.assign({}, ben, { script: String(a) }); }
       if (typeof f !== 'function' && typeof f !== 'string') {
         hataAt('java.lang.IllegalStateException: Given object is null in script ' + ben.script + '!',
           'scheduleScript bir fonksiyon ister. Fonksiyonun sonuna parantez koyduysan kaldır: adim() yerine adim.');
@@ -634,7 +637,7 @@
     (ayar.bloklar || []).forEach(function (b) { self.bloklar[[b[1], b[2], b[3]]] = blok(b[0]); });
 
     this.ben = this.oyuncu(ayar.ad || 'Oyuncu', 0.5, 64, 0.5);
-    ['can', 'aclik', 'seviye', 'egil', 'kos', 'suda', 'enCok', 'yaw', 'pitch'].forEach(function (k) { if (ayar[k] !== undefined) self.ben._[k] = ayar[k]; });
+    ['can', 'aclik', 'seviye', 'egil', 'kos', 'suda', 'enCok', 'yaw', 'pitch', 'kip'].forEach(function (k) { if (ayar[k] !== undefined) self.ben._[k] = ayar[k]; });
     (ayar.esyalar || []).forEach(function (e, i) { self.ben._.env._.y[i] = e ? ayardan(e) : null; });
     if (ayar.elde) this.ben._.env._.y[0] = ayardan(ayar.elde);
     (ayar.oyuncular || []).forEach(function (ad, i) {
@@ -663,6 +666,11 @@
 
   Ortam.prototype = {
     simdi: function () { return this.bas + this.tick * 50; },
+    /** Süresi dolan state'leri siler (Mappet saniyede bir bakar). */
+    surelerGecti: function () {
+      var t = this.simdi();
+      [this.defter].concat(this.oyuncular.map(function (p) { return p._.defter; })).forEach(function (d) { for (var k in d._.sure || {}) if (d._.sure[k] <= t) d.reset(k); });
+    },
     yay: function (e) { e.tick = this.tick; this.olaylar.push(e); if (this.dinle) this.dinle(e); },
     sohbet: function (p, m, herkese) { this.yay({ t: 'sohbet', kim: p._.uuid, ad: p._.ad, yazi: String(m), herkese: !!herkese }); },
 
@@ -749,8 +757,13 @@
           else return;
           n++;
         });
+      } else if (ad === 'time' && p[1] === 'set') {
+        this.zaman = p[2] === 'day' ? 1000 : p[2] === 'night' ? 13000 : (Math.abs(parseInt(p[2], 10)) || 0) % 24000; n = 1; this.kirli = true;
+      } else if (ad === 'gamemode') {
+        var kip = { 0: 0, survival: 0, s: 0, 1: 1, creative: 1, c: 1 }[p[1]];
+        if (kip !== undefined) { this.ben._.kip = kip; n = 1; this.kirli = true; }
       } else if (ad === 'say') { this.oyuncular.forEach(function (o) { self.sohbet(o, '[Sunucu] ' + yazi.slice(4), true); }); n = 1; }
-      this.yay({ t: 'komut', yazi: yazi, sonuc: n, bilinen: /^(give|kill|title|say)$/.test(ad) });
+      this.yay({ t: 'komut', yazi: yazi, sonuc: n, bilinen: /^(give|kill|title|say|time|gamemode)$/.test(ad) });
       return n;
     },
 
@@ -801,6 +814,9 @@
       return yeni(Olay, { o: this, ozne: ozne || null, nesne: nesne || null, deger: d, iptal: { oldu: false }, script: this.scriptAd, fonksiyon: fonksiyon });
     },
 
+    /** Panelde yazılmış script adıyla bulunur; panelsiz derslerde tek script vardır. */
+    scriptBul: function (ad) { return this.sistem && this.sistem.script(ad) || this.script; },
+
     /** Bir fonksiyonu olayla çalıştırır: { hata, iptal } */
     tetikle: function (fonksiyon, ozne, deger, nesne) {
       if (!this.script) return { hata: null, iptal: false };
@@ -816,6 +832,7 @@
       var self = this;
       this.tick++;
       this.zaman = (this.zaman + 1) % 24000;
+      if (this.tick % 20 === 0) this.surelerGecti();
       var sira = this.kuyruk;
       this.kuyruk = [];
       this.sirada = true;
@@ -824,8 +841,10 @@
         // Mappet'teki sıra: süresi dolmuş işi çalıştır, dolmamışsa bir azalt.
         if (k.kalan > 0) { k.kalan--; kalan.push(k); return; }
         var c = yeni(Olay, { o: self, ozne: k.olay.ozne, nesne: k.olay.nesne, deger: Object.assign({}, k.olay.deger), iptal: { oldu: false }, script: k.olay.script, fonksiyon: typeof k.f === 'string' ? k.f : null });
-        if (!self.script) return;
-        var h = self.script.cagir(k.f, [c]);
+        var s = self.scriptBul(k.olay.script);
+        if (!s) return;
+        var h = s.hata || s.cagir(k.f, [c]);
+        if (h && self.sistem) self.sistem.hataYaz(k.olay.script, typeof k.f === 'string' ? k.f : '', h);
         if (h) { self.zamanlanmisHata = h; self.yay({ t: 'hata', hata: h, zamanlanmis: true }); }
       });
       this.sirada = false;
@@ -923,5 +942,5 @@
     }
   };
 
-  return { Ortam: Ortam, bulBilesen: bulBilesen, gezBilesen: gezBilesen, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa };
+  return { Ortam: Ortam, hamBlok: blok, bulBilesen: bulBilesen, gezBilesen: gezBilesen, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa };
 });

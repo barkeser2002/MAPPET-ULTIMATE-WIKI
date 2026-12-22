@@ -1,6 +1,6 @@
 # Bootcamp dersleri
 
-Sitedeki kurs (`bootcamp/`) bu klasörden üretilir. Bir ders = `dersler/NN-slug.md`. Sıra dosya adındaki sayıdan gelir; başka liste yoktur.
+Sitedeki kurs (`bootcamp/`) bu klasörden üretilir. Bir ders = `dersler/NNN-slug.md`. Sayı, dersin müfredattaki sırasıdır (1 ile 126 arası); ders dosyaları bu sırayla dizilir. `mufredat.py` sayıyı denetler.
 
 ```text
 python tools/site/bootcamp.py --json     dersleri JSON olarak yazar, biçim hatasını söyler
@@ -46,6 +46,31 @@ Adımın içindeki özel kod blokları:
 | `secenek` | Kodlu görev yerine soru: `- [x] metin :: açıklama`, tek doğru |
 
 `## Son` dersin kapanışıdır.
+
+Kod yazılmayan üç adım türü daha var:
+
+| Blok | Ne |
+| --- | --- |
+| `liste` | Gerçek oyunda yapılacaklar: `- metin :: nasıl yapılır`. Hepsi işaretlenince adım biter; "Sonra yaparım" ile geçilebilir |
+| `tasi` | Doğru kutuya taşıma: `- parça => kutu :: doğru olunca yazan açıklama`, yanında `gorev` |
+| `kurulum` | Panel dersi, aşağıda |
+
+## Panel dersi
+
+Öğrenci kod kutusu yerine Mappet panelinin çalışan küçük kopyasını kullanır. Kurduğu her şey tek bir JSON nesnesidir (kurulum): `scripts`, `settings`, `blocks`, `items`. `tema/bootcamp/mpanel.js` paneli çizer, `tema/bootcamp/mappet.js` kurulumu taklit dünyada yaşatır: tetikleyiciler, `/mp` komutları, bloklar, eşyalar.
+
+```text
+## Adım adı
+bolumler: scripts                         düzenlenebilen panel bölümleri; ötekiler yalnız ne işe yaradığını yazar
+ac: scripts/merhaba                       isteğe bağlı: adım açılınca panelde açılan yer
+ortam: {"kip": 1, "kontrol": ["sag", "kip"]}
+```
+
+- `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`.
+- `kurulum` ilk hal (JSON), `adimlar` çözümün insan için yazılmış hali.
+- `cozum`, `baska`, `yanlis` kurulumu değiştiren koddur: `k` kurulum, `yap("komut:/mp ...")` öğrencinin yaptığı işi ekler. İşler: `komut:/...`, `sohbet:...`, `calistir:ad`, `f6:ad`, `blok:sag`, `blok:sol`, `esya:sag`, `giris`.
+- `denetim` içinde: `d.k` kurulum, `d.script(ad, fonksiyon)`, `d.blokaTikla("sag", n)`, `d.is({ tur: "esya" })`, `d.yapti(/^komut:.../)`, `d.komutlar()` (öğrencinin komutlarını boş dünyada yeniden çalıştırır), `d.puan(ad, sunucu)`.
+- Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`. Davranışı ve etiketleri Mappet kaynağından al.
 
 ## Denetim
 
@@ -104,6 +129,7 @@ Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. `boot
 | `ed.ayarla, deger, odak, imlec, yaz, sil, yer, isaretle` | Odak almadan yazma, satırın ya da metnin yeri |
 | `calistir()`, `olay({ tur, yazi })` | Düğmeyle aynı yol; sonuç Promise ile döner |
 | `kamera(f)`, `yer(ne)` | Kamerayı yönetme, ekranda bir şeyin yeri |
+| `panel.ac(yol)`, `kapat()`, `bas(yol)`, `yaz(yol, metin)`, `sec(yol, deger)`, `editor()` | Panel dersinde panelin düğme ve alanları; yeri `yer({ panel: yol })`. Yollar `data-p` değerleridir: `bolum/scripts`, `+`, `ad`, `tamam`, `kayit/merhaba`, `kaydet`, `calistir`, `tetik/sag`, `blok+`, `tur/sound`, `alan/ses`, `bitti`, `kapat` |
 | `gec(n)`, `hatirla(o)`, `hatirlanan()`, `cik()` | Adımı bitmiş sayma, kalınan yer, dersten çıkma |
 | `dinle(f)` | `yazdi`, `calisti`, `sonuc`, `cevap`, `devam`, `adim`, `oyunda`, `dokundu` |
 

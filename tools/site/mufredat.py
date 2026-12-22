@@ -44,7 +44,7 @@ def oku(ad, dersler, hatalar):
                     parca['ad'] = a[1]
                 elif ders:
                     parca['ad'] = ders['baslik']
-                    parca['kod'] = [x['cozum'] for x in ders['adimlar'] if x['tur'] == 'kod'][-1]
+                    parca['kod'] = ([''] + [x['cozum'] for x in ders['adimlar'] if x['tur'] == 'kod'])[-1]   # panel dersinde örnek, müfredat satırındaki koddur
                 else:
                     hatalar.append('%s.txt:%d: %s yayında yok' % (ad, no, a[0]))
                     parca['ad'] = a[0]
@@ -92,6 +92,13 @@ def yaz(cikti):
     if len(sluglar) != len(parcalar):
         hatalar.append('aynı slug iki kez yazılmış')
     hatalar.extend('yayındaki %s müfredatta yok' % s for s in dersler if s not in sluglar)
+    for i, p in enumerate(parcalar, 1):
+        ad = '%03d-%s.md' % (i, p['slug'])
+        if p['slug'] in dersler and dersler[p['slug']]['dosya'] != ad:
+            hatalar.append('%s: dosyanın adı %s olmalı' % (dersler[p['slug']]['dosya'], ad))
+    for (_, _, ks), s in zip(seviyeler, bootcamp.SEVIYELER):
+        if [(k['ad'], len(k['parca'])) for k in ks] != [(k[0], k[2]) for k in s[4]]:
+            hatalar.append('%s: konular bootcamp.py SEVIYELER ile uyuşmuyor' % s[1])
     kap = kapsam(sluglar, hatalar)
     if hatalar:
         sys.exit('\n'.join(hatalar))
