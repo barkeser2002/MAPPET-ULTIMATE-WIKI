@@ -1,0 +1,5 @@
+# tools/site/uret.py için paketler
+markdown-it-py==4.4.0
+linkify-it-py==2.2.3
+pygments==2.21.0
+pagefind[bin]==1.6.0
