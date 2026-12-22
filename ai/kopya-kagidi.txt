@@ -546,7 +546,7 @@ Kullanımı: `guvenli("market", function () { satinAl(c, p); });`. Döngü fonks
 
 Sayfa: kopya-kagidi/olay-nesnesi.md
 
-Mappet seçilen fonksiyonu tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt)). Anlatımı: [script iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
+Mappet seçilen fonksiyonu tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt)). Anlatımı: [script iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
 #### Çağrılar
 
@@ -714,7 +714,7 @@ function duyur(c, isaret)
 
 Sayfa: kopya-kagidi/oyuncu-ve-varlik.md
 
-Her varlıkta çalışanlar [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), yalnızca oyuncuda çalışanlar [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) sayfasındadır. Oyuncu olmayan varlıkta oyuncu çağrısı hata verir; önce `isPlayer()` ile sına.
+Her varlıkta çalışanlar [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), yalnızca oyuncuda çalışanlar [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) sayfasındadır. Oyuncu olmayan varlıkta oyuncu çağrısı hata verir; önce `isPlayer()` ile sına.
 
 #### Her varlıkta
 
@@ -768,7 +768,7 @@ Oyuncuyu bulma: `c.getServer().getPlayer("ad")` çevrimiçi değilse `null` veri
 
 Sayfa: kopya-kagidi/npc.md
 
-Mappet NPC'sinin kendi çağrıları [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptNpc.txt), her varlıkta çalışanlar oyuncu ve varlık (bu dosyada) sayfasındadır. Anlatımı: [NPC rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt). Komutları: komutlar (bu dosyada).
+Mappet NPC'sinin kendi çağrıları [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt), her varlıkta çalışanlar oyuncu ve varlık (bu dosyada) sayfasındadır. Anlatımı: [NPC rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt). Komutları: komutlar (bu dosyada).
 
 #### Çağırma ve bulma
 
@@ -866,7 +866,7 @@ NPC'ler dünyayla kaydedilir; çağıran script silmezse birikir. Kişi başı s
 
 Sayfa: kopya-kagidi/dunya-ve-blok.md
 
-`var dunya = c.getWorld();` ([IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt)). Başka boyut: `c.getServer().getWorld(-1)`; 0 üst dünya, -1 Nether, 1 End. Anlatımı: [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
+`var dunya = c.getWorld();` ([IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt)). Başka boyut: `c.getServer().getWorld(-1)`; 0 üst dünya, -1 Nether, 1 End. Anlatımı: [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt).
 
 #### Koordinat
 
@@ -892,7 +892,7 @@ Sayfa: kopya-kagidi/dunya-ve-blok.md
 | `dunya.isActive(x, y, z)` | Kızıltaş gücü geliyor mu. |
 | `dunya.setFallingBlock(x, y, z)` | Bloğu düşen bloğa çevirir. |
 
-Blok durumunda ([IScriptBlockState](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt)):
+Blok durumunda ([IScriptBlockState](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptBlockState.txt)):
 
 | Çağrı | Verdiği |
 | --- | --- |
@@ -978,7 +978,7 @@ function kutuGez(a, b, f)
 
 Sayfa: kopya-kagidi/esya-ve-envanter.md
 
-Anlatımı: [eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt), [envanter okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt). API: [IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt), [IScriptInventory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptInventory.txt).
+Anlatımı: [eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt), [envanter okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt). API: [IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItemStack.txt), [IScriptInventory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptInventory.txt).
 
 #### Eşya üretme
 
@@ -1104,7 +1104,7 @@ Kullanımı: `if (al(p.getInventory(), "minecraft:emerald", 5)) ver(p, "minecraf
 
 Sayfa: kopya-kagidi/nbt.md
 
-NBT, oyunun eşya, varlık ve blok verisini tuttuğu biçimdir. Anlatımı: [NBT okuma ve yazma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt). API: [INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTCompound.txt), [INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTList.txt).
+NBT, oyunun eşya, varlık ve blok verisini tuttuğu biçimdir. Anlatımı: [NBT okuma ve yazma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-java.txt). API: [INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt), [INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTList.txt).
 
 #### Türler
 
@@ -1213,7 +1213,7 @@ Hazır bir eşyanın NBT'sini kopyalamak elle yazmaktan güvenlidir; elindekini 
 
 Sayfa: kopya-kagidi/state.md
 
-State, Mappet'in kalıcı anahtar ve değer deposudur ([IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt)). Anlatımı: [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+State, Mappet'in kalıcı anahtar ve değer deposudur ([IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt)). Anlatımı: [state temelleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
 #### Kimin state'i
 
@@ -1418,7 +1418,7 @@ Kendini yenileyen menü: [çalışma İ3](https://raw.githubusercontent.com/bark
 
 Sayfa: kopya-kagidi/athena-ui.md
 
-Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt). Ayrı bir API sayfası yoktur; imzalar Mappet kaynağındaki arayüzlerden alındı.
+Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt). Yöntemlerin ayrıntısı ve örnekleri: [IAthenaUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIBuilder.txt), [IAthenaUIElement](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIElement.txt), [IAthenaUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIContext.txt).
 
 #### Açma ve kapatma
 

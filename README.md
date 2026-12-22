@@ -29,7 +29,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 | Bölüm | İçerik |
 |---|---|
-| [Mappet API](api/index.md) | 43 sınıf, ne işe yaradıklarına göre gruplu; tek dosyalık özeti [ai/api.txt](ai/api.txt) |
+| [Mappet API](api/index.md) | 51 sınıf, 733 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
 | [Kopya kâğıtları](kopya-kagidi/index.md) | 22 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
 | [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
 | [Güvenlik](guvenlik/index.md) | Sınıf süzgecinin engellediği Java sınıfları ve etkilenen scriptler |
@@ -93,7 +93,7 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 120 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 680 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 120 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 700 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
 | `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (19 dosya). |
 | `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (7 dosya). |
 | [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |
@@ -103,20 +103,21 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | [ai/nashorn.txt](ai/nashorn.txt) | Nashorn script motoru: motor, script dosyası, kütüphaneler, hata akışı. |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/ornekler.txt](ai/ornekler.txt) | Hazır örnek scriptlerin düzeyli listesi; her satırda örneğin ham `.js` adresi var. |
-| [ai/api.txt](ai/api.txt) | 43 API sınıfının 736 yönteminin imzası ve kısa açıklaması. |
-| `ai/api/<Sınıf>.txt` | Tek bir sınıfın örnekli tam belgesi (43 dosya). |
+| [ai/api-turkce.txt](ai/api-turkce.txt) | Bütün API sınıflarının yöntemleri: imza ve tek cümlelik Türkçe açıklama; yeni sürümde eklenenler işaretli. |
+| `ai/api-turkce/<Sınıf>.txt` | Tek bir sınıfın bütün yöntemleri, açıklama ve örnekleriyle (51 dosya). |
+| [ai/api.txt](ai/api.txt), `ai/api/<Sınıf>.txt` | Özgün İngilizce Mappet Javadoc metni: özet ve sınıf sınıf (43 dosya; yeni sürümde eklenenler yok). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin, yaptıkları işe göre gruplu ve mutlak adresli dizini. |
 | [index.html](index.html) | llms.txt'nin tek dosyalık web sürümü. Yayınlanan site bunu kullanmaz, kendi ana sayfasını üretir. |
 
-Bu dosyalar elle düzenlenmez. Bir rehber, çalışma, kopya kâğıdı, teknik ya da `wiki.md` tablosu değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
+Bu dosyalar elle düzenlenmez. Bir rehber, çalışma, kopya kâğıdı, teknik, API sayfası ya da `wiki.md` tablosu değişince depo kökünde şu komutla yeniden üretilir (Python 3, ek paket gerekmez):
 
 ```
 python tools/ai-sayfa-uret.py
 ```
 
-Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını `wiki.md` tablolarından, `ornekler/index.md` sayfasını da örnek bölümlerinin dizinlerinden kurar; eskimiş sayı ya da tabloda satırı olmayan script varsa `UYARI` yazar.
+Aynı komut `api/index.md`, `scripts/index.md` ve `root-scripts/index.md` giriş sayfalarını `wiki.md` tablolarından, `ornekler/index.md` sayfasını da örnek bölümlerinin dizinlerinden kurar; eskimiş sayı ya da tabloda satırı olmayan script ve API sınıfı varsa `UYARI` yazar.
 
-Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. API dosyaları Mappet Javadoc metin dökümlerinden üretilir; yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
+Giriş sayfasının elle yazılan kısmı (talimat ve temel kurallar) [tools/ai-giris.txt](tools/ai-giris.txt) dosyasındadır. Türkçe API dosyaları `api/` sayfalarından üretilir. İngilizce olanlar Mappet Javadoc metin dökümlerinden gelir; onları yeniden kurmak için komuta `--javadoc <klasör>` eklenir.
 
 ## Web sitesi
 
@@ -139,7 +140,7 @@ kopya-kagidi/      özet sayfalar: çağrı tabloları, ad listeleri, hazır fon
 sss/               sık sorulanlar, belirtiden çözüme
 sozluk/            terimler
 teknikler/         yeniden kullanılabilir kalıplar
-api/               API sınıfları: api/<Sınıf>/<yöntem>.md
+api/               API başvurusu: api/<Sınıf>/<yöntem>.md
 ornekler/          hazır örnek scriptler: ornekler/<bölüm>/<örnek>.md
 scripts/           sunucu scriptleri, fonksiyon fonksiyon
 root-scripts/      kök scriptler, fonksiyon fonksiyon
@@ -170,4 +171,4 @@ Wiki'ye sayfa eklerken ya da sayfa düzenlerken:
 
 ## Kaynak
 
-Mappet, McHorse tarafından yazılmış açık kaynaklı bir Minecraft modudur: <https://github.com/mchorse/mappet>. API açıklamaları modun özgün Javadoc metnidir; rehberler, teknikler ve script sayfaları bu depoda yazılmıştır.
+Mappet, McHorse tarafından yazılmış açık kaynaklı bir Minecraft modudur: <https://github.com/mchorse/mappet>. `ai/api/` altındaki İngilizce açıklamalar modun özgün Javadoc metnidir; Türkçe API açıklamaları, rehberler, teknikler ve script sayfaları bu depoda yazılmıştır.

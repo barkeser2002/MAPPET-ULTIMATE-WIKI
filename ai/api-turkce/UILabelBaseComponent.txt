@@ -1,0 +1,115 @@
+# UILabelBaseComponent
+
+> Mappet scripting API sınıfı, 5 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt
+
+Yazısı olan bileşenlerin ortak yöntemleri: düğme, etiket, metin, yazı kutusu, açma kapama kutusu ve ilerleme çubuğu.
+
+- Nasıl alınır: `ui.label(...)`, `ui.button(...)`, `ui.textbox(...)`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Alt sınıflar: [UIButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIButtonComponent.txt), [UILabelComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelComponent.txt), [UITextComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextComponent.txt), [UITextareaComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextareaComponent.txt), [UITextboxComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextboxComponent.txt), [UIToggleComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIToggleComponent.txt), [UIProgressComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIProgressComponent.txt)
+
+## Yazı ve renk
+
+### label
+
+```java
+UILabelBaseComponent label(String label)
+```
+
+Yazıyı değiştirir. `textbox` ve `textarea` bileşenlerinde kutunun içindeki değeri değiştirir.
+
+Handler'da değiştirilen değer `getData()` içine yazılmaz; oyuncu bileşeni değiştirene kadar orada eski değer okunur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Tıkla").id("d").rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("d").label("Tıklandı!");
+}
+```
+
+### color
+
+```java
+UILabelBaseComponent color(int color)
+UILabelBaseComponent color(int color, boolean shadow)
+```
+
+Yazı rengini ayarlar (`0xRRGGBB`). `shadow` yazı gölgesini açar ya da kapatır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Uyarı").color(0xff5555, true).xy(20, 20).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### textShadow (yeni sürüm)
+
+```java
+UILabelBaseComponent textShadow(boolean shadow)
+```
+
+Yazı gölgesini açar ya da kapatır; rengi değiştirmez.
+
+Yalnızca `color` ile renk verildiyse etkilidir ve `color`'dan sonra yazılmalıdır. Handler'da bunun yerine `color(renk, false)` kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Gölgesiz").color(0xffffff).textShadow(false).xy(20, 20).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### resetColor (yeni sürüm)
+
+```java
+UILabelBaseComponent resetColor()
+```
+
+Daha önce verilen yazı rengini siler. Yalnızca ekran açılmadan önce etkilidir; açık ekranda olağan renge dönmek için `color(0xffffff)` kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var durum = ui.label("Durum").color(0xff5555).xy(20, 20).wh(100, 20);
+
+    if (c.getSubject().getHp() > 10) durum.resetColor();
+    c.getSubject().openUI(ui);
+}
+```
+
+### hasBackground (yeni sürüm)
+
+```java
+UILabelBaseComponent hasBackground(boolean hasBackground)
+```
+
+Düğme, yazı kutusu ve ilerleme çubuğunun arka planını gösterir ya da gizler; çubukta boş kısmı gizler. Açık ekranda yalnızca ilerleme çubuğunda etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.5).hasBackground(false).xy(20, 20).wh(120, 10);
+    c.getSubject().openUI(ui);
+}
+```

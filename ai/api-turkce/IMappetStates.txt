@@ -1,0 +1,260 @@
+# IMappetStates
+
+> Mappet scripting API sınıfı, 14 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt
+
+State'ler: sunucuya, oyuncuya ya da NPC'ye bağlı kalıcı sayı ve metin değerleri. Sunucu yeniden başlasa da korunur.
+
+- Nasıl alınır: `oyuncu.getStates()`, `npc.getStates()`, `c.getServer().getStates()`
+- Ayrıca bak: [Veri saklama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) · [Kopya kâğıdı: state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Okuma
+
+### getNumber
+
+```java
+double getNumber(String id)
+```
+
+Sayı değerini döndürür. State yoksa ya da değeri metinse 0 gelir.
+
+```javascript
+function main(c)
+{
+    var para = c.getSubject().getStates().getNumber("para");
+
+    c.getSubject().send("Paran: " + para);
+}
+```
+
+### getString
+
+```java
+String getString(String id)
+```
+
+Metin değerini döndürür. State yoksa ya da değeri sayıysa boş metin gelir.
+
+```javascript
+function main(c)
+{
+    var meslek = c.getSubject().getStates().getString("meslek");
+
+    c.getSubject().send(meslek ? "Mesleğin: " + meslek : "Henüz mesleğin yok.");
+}
+```
+
+### has
+
+```java
+boolean has(String id)
+```
+
+Bu kimlikte bir state var mı, söyler. "Değer 0" ile "hiç kaydedilmemiş" ayrımı yalnızca bununla yapılır.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+
+    if (!st.has("ilk_giris"))
+    {
+        st.setNumber("ilk_giris", 1);
+        c.getSubject().send("Sunucuya hoş geldin!");
+    }
+}
+```
+
+### isNumber
+
+```java
+boolean isNumber(String id)
+```
+
+State'in sayı tuttuğunu söyler. State yoksa `false`.
+
+```javascript
+var states = c.getServer().getStates();
+
+c.send("State is number: " + states.isNumber("state_number"));
+```
+
+### isString
+
+```java
+boolean isString(String id)
+```
+
+State'in metin tuttuğunu söyler. State yoksa `false`.
+
+```javascript
+var states = c.getServer().getStates();
+
+c.send("State is string: " + states.isString("state_string"));
+```
+
+### keys
+
+```java
+Set<String> keys()
+```
+
+Bütün state kimliklerini Java `Set` olarak döndürür.
+
+Küme canlıdır: gezerken state ekler ya da silersen hata oluşur; toplu silme için `resetMasked` kullan.
+
+```javascript
+function main(c)
+{
+    var it = c.getSubject().getStates().keys().iterator();
+
+    while (it.hasNext()) print(it.next());
+}
+```
+
+## Yazma
+
+### setNumber
+
+```java
+void setNumber(String id, double value)
+```
+
+Sayı değeri yazar; state yoksa oluşturur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getStates().setNumber("para", 100);
+}
+```
+
+### setString
+
+```java
+void setString(String id, String value)
+```
+
+Metin değeri yazar; state yoksa oluşturur. Nesne ya da liste saklamak için `JSON.stringify` ile metne çevir.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+    var ev = { x: 10, y: 64, z: -5 };
+
+    st.setString("ev", JSON.stringify(ev));
+
+    var okunan = JSON.parse(st.getString("ev"));
+    c.getSubject().send("Ev: " + okunan.x + ", " + okunan.y + ", " + okunan.z);
+}
+```
+
+### add
+
+```java
+double add(String id, double value)
+```
+
+Sayıya ekler (eksi değer çıkarır) ve yeni toplamı döndürür. State yoksa 0'dan başlar; değer metinse değişmez.
+
+```javascript
+function main(c)
+{
+    var para = c.getSubject().getStates().add("para", 50);
+
+    c.getSubject().send("+50! Yeni bakiye: " + para);
+}
+```
+
+## Silme
+
+### reset
+
+```java
+void reset(String id)
+```
+
+Tek bir state'i siler. State yoksa bir şey olmaz.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getStates().reset("gorev_adimi");
+}
+```
+
+### resetMasked
+
+```java
+void resetMasked(String id)
+```
+
+`*` içeren kalıba uyan bütün state'leri siler. `"*"` hepsini siler (görev, grup ve diyalog kayıtları dahil).
+
+Kalıptaki nokta herhangi bir karakterle eşleşir: `"para.*"`, `para_banka` state'ini de siler. Kesin nokta için `"para\\.*"` yaz.
+
+```javascript
+function main(c)
+{
+    // dukkan.kilit, dukkan.stok ... hepsini siler
+    c.getServer().getStates().resetMasked("dukkan.*");
+}
+```
+
+### clear
+
+```java
+void clear()
+```
+
+**Bütün** state'leri siler; geri alınamaz. Başka scriptlerin kayıtlarıyla birlikte Mappet'in kendi kayıtları da gider: tamamlanan görevler (`quests.`), grup puanları (`factions.`) ve okunan diyaloglar (`dialogue.`). Çoğu durumda `resetMasked` daha güvenlidir.
+
+```javascript
+var states = c.getServer().getStates();
+
+// Game over
+states.clear();
+```
+
+## Yeni sürüm: süreli state
+
+### setExpiry (yeni sürüm)
+
+```java
+void setExpiry(String id, double seconds)
+```
+
+State'e saniye cinsinden ömür verir; süre dolunca state kendiliğinden silinir. `0` ya da daha küçük değer süreyi kaldırır. Değeri sonradan yeniden yazmak süreyi değiştirmez; sunucu kapalıyken de süre işler.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+
+    if (st.has("bekleme.odul"))
+    {
+        c.getSubject().send("Kalan: " + Math.ceil(st.getExpiry("bekleme.odul")) + " sn");
+        return;
+    }
+
+    st.setNumber("bekleme.odul", 1);
+    st.setExpiry("bekleme.odul", 600); // 10 dakika
+}
+```
+
+### getExpiry (yeni sürüm)
+
+```java
+double getExpiry(String id)
+```
+
+State'in kalan süresini saniye olarak döndürür; süresi yoksa ya da dolmuşsa 0.
+
+```javascript
+function main(c)
+{
+    var kalan = c.getServer().getStates().getExpiry("etkinlik");
+
+    if (kalan > 0) c.send("Etkinliğin bitmesine " + Math.ceil(kalan) + " saniye var.");
+}
+```

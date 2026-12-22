@@ -1,0 +1,151 @@
+# UIMorphComponent
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIMorphComponent.txt
+
+Morph önizlemesi; istenirse oyuncu morph seçebilir. Düzenlenebilirse değeri morph'un NBT bileşiğidir. Çevrilmesini istemiyorsan `enabled(false)` ver.
+
+- Nasıl alınır: `ui.morph(morph)`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Morph
+
+### morph
+
+```java
+UIMorphComponent morph(AbstractMorph morph)
+```
+
+Gösterilen morph'u değiştirir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.morph(mappet.createMorph('{Name:"blockbuster.fred"}')).id("model").rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    ui.button("Blok göster").id("blok").xy(10, 10).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "blok")
+    {
+        ctx.get("model").morph(mappet.createMorph('{Name:"block",Block:"minecraft:tnt"}'));
+    }
+}
+```
+
+### editing
+
+```java
+UIMorphComponent editing()
+UIMorphComponent editing(boolean editing)
+```
+
+Oyuncunun morph seçmesine ve düzenlemesine izin verir. Seçilen morph, `id` verildiyse handler'da okunur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.morph(mappet.createMorph('{Name:"blockbuster.fred"}')).id("secim").editing(true).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "secim")
+    {
+        c.getSubject().setMorph(mappet.createMorph(ctx.getData().getCompound("secim")));
+    }
+}
+```
+
+## Kamera
+
+### position
+
+```java
+UIMorphComponent position(float x, float y, float z)
+```
+
+Kameranın çevresinde döndüğü noktayı ayarlar (olağan: 0, 1, 0). Yüze odaklanmak için Y değerini artır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var morph = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(morph).position(0, 1.6, 0).distance(1.2).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rotation
+
+```java
+UIMorphComponent rotation(float pitch, float yaw)
+```
+
+Kameranın açısını derece olarak ayarlar: `pitch` dikey, `yaw` yatay.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var morph = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(morph).rotation(-10, 30).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### distance
+
+```java
+UIMorphComponent distance(float distance)
+```
+
+Kameranın uzaklığını ayarlar (olağan: 2). Küçük değer yaklaştırır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var morph = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(morph).distance(3).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### fov
+
+```java
+UIMorphComponent fov(float fov)
+```
+
+Kameranın görüş açısını ayarlar (olağan: 70). Küçük değer daha düz, büyük değer daha derin görünür.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var morph = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(morph).fov(40).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

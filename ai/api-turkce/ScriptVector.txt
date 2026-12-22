@@ -1,0 +1,121 @@
+# ScriptVector
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt
+
+Üç boyutlu nokta ya da yön: `x`, `y`, `z` alanları doğrudan okunur ve yazılır.
+
+- Nasıl alınır: `mappet.vector(x, y, z)`, `varlik.getPosition()`, `varlik.getLook()`, `ray.getHitPosition()`
+- Ayrıca bak: [Yön hesapları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)
+
+## Hesap
+
+### add
+
+```java
+ScriptVector add(ScriptVector other)
+```
+
+İki vektörün toplamını **yeni** vektör olarak döndürür; eskiler değişmez.
+
+```javascript
+function main(c)
+{
+    // Bakış yönünde 5 blok ilerideki nokta
+    var s = c.getSubject();
+    var nokta = s.getPosition().add(s.getLook().multiply(5));
+
+    s.send("Nokta: " + nokta.toArrayString());
+}
+```
+
+### subtract
+
+```java
+ScriptVector subtract(ScriptVector other)
+```
+
+Bu vektörden diğerini çıkarır ve yeni vektör döndürür. `hedef.subtract(kaynak)` kaynaktan hedefe giden yönü verir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var hedef = s.rayTrace(32).getEntity();
+
+    if (!hedef) return;
+
+    // Hedefi oyuncuya doğru çek
+    var yon = s.getPosition().subtract(hedef.getPosition()).normalize();
+
+    hedef.setMotion(yon.x, 0.3, yon.z);
+}
+```
+
+### multiply
+
+```java
+ScriptVector multiply(double scalar)
+```
+
+Bütün bileşenleri bir sayıyla çarpar ve yeni vektör döndürür. Yönü istenen uzunluğa getirmek için kullanılır.
+
+```javascript
+function main(c)
+{
+    var itme = c.getSubject().getLook().multiply(1.5);
+
+    c.getSubject().setMotion(itme.x, itme.y, itme.z);
+}
+```
+
+### length
+
+```java
+double length()
+```
+
+Vektörün uzunluğunu döndürür. İki noktanın farkına uygulanınca aradaki mesafeyi verir.
+
+```javascript
+function main(c)
+{
+    var ev = mappet.vector(0, 64, 0);
+    var uzaklik = c.getSubject().getPosition().subtract(ev).length();
+
+    c.getSubject().send("Eve uzaklık: " + Math.round(uzaklik));
+}
+```
+
+### normalize
+
+```java
+ScriptVector normalize()
+```
+
+Aynı yönde, uzunluğu 1 olan yeni vektör döndürür. Uzunluğu 0 olan vektörde sonuç `NaN` olur; iki nokta aynı olabiliyorsa önce `length()` denetle.
+
+```javascript
+function main(c)
+{
+    var fark = mappet.vector(10, 0, 10);
+
+    if (fark.length() > 0) print(fark.normalize().toArrayString());
+}
+```
+
+## Metin
+
+### toArrayString
+
+```java
+String toArrayString()
+```
+
+`[x, y, z]` biçiminde metin döndürür. Günlük ve hata ayıklama için kullanışlıdır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().send(c.getSubject().getPosition().toArrayString());
+}
+```

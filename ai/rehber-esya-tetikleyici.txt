@@ -83,7 +83,7 @@ Eşyadaki bir script bloğu çalışınca script, sunucu tetikleyicilerindekiyle
 Okurken dikkat edilecekler:
 
 - `hand` değeri `"main"` ya da `"off"` dizgisidir.
-- `item` bir eşya nesnesidir ([IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt)), `entityItem` yerdeki eşya varlığıdır.
+- `item` bir eşya nesnesidir ([IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItemStack.txt)), `entityItem` yerdeki eşya varlığıdır.
 - `x`, `y`, `z` blok tetikleyicilerinde bloğun, havaya tıklamada oyuncunun durduğu bloğun konumudur. Sayılar Java'dan gelir; hesaba sokmadan önce `Number(...)` ile çevir.
 - `AttackEntity` diğerlerinin tersidir: subject eşyayı tutan değil, vurulan varlıktır. Ayrıntısı vuruş tetikleyicisi (bu dosyada) sayfasında.
 

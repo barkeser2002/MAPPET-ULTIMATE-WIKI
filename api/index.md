@@ -2,11 +2,11 @@
 
 [← Master](../wiki.md)
 
-Parça 1/3 · [sonraki](index-2.md)
+Parça 1/4 · [sonraki](index-2.md)
 
 Mappet scripting API sınıfları, ne işe yaradıklarına göre. Sınıf sayfası yöntemleri listeler; her yöntemin imzası ve açıklaması kendi sayfasındadır.
 
-Hepsi tek dosyada: [ai/api.txt](../ai/api.txt). En çok kullanılan çağrılar: [kopya kâğıtları](../kopya-kagidi/index.md).
+Hepsi tek dosyada: [ai/api-turkce.txt](../ai/api-turkce.txt). En çok kullanılan çağrılar: [kopya kâğıtları](../kopya-kagidi/index.md).
 
 ## Başlangıç nesneleri
 
@@ -14,6 +14,7 @@ Hepsi tek dosyada: [ai/api.txt](../ai/api.txt). En çok kullanılan çağrılar:
 - [IScriptFactory](IScriptFactory/index.md): `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler
 - [IScriptServer](IScriptServer/index.md): Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma
 - [IMappetLogger](IMappetLogger/index.md): Mappet günlüğüne hata, uyarı ve bilgi yazma
+- [IScriptHttpResponse](IScriptHttpResponse/index.md): `c.httpGet` ve `c.httpPost` isteğinin cevabı: durum kodu, gövde, hata (yeni sürüm)
 
 ## Varlıklar ve oyuncu
 
@@ -27,4 +28,3 @@ Hepsi tek dosyada: [ai/api.txt](../ai/api.txt). En çok kullanılan çağrılar:
 - [IScriptWorld](IScriptWorld/index.md): Dünya: blok okuma ve koyma, parçacık, ses, varlık arama, patlama, NPC çağırma, morph gösterme
 - [IScriptBlockState](IScriptBlockState/index.md): Blok ve meta değeri; karşılaştırmak ya da yerleştirmek için
 - [IScriptTileEntity](IScriptTileEntity/index.md): Sandık, fırın gibi veri taşıyan bloklar
-- [IMappetSchematic](IMappetSchematic/index.md): Bir bölgeyi kopyalama, yapıştırma ve dosyaya kaydetme

@@ -20,7 +20,7 @@ Her scriptte tekrar eden temel kalıplar. Diğer konulardaki tariflerin hepsi bu
 
 Sayfa: rehberler/temeller/script-iskeleti.md
 
-Mappet bir scripti çalıştırırken seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt)).
+Mappet bir scripti çalıştırırken seçilen fonksiyonu (varsayılan `main`) tek argümanla çağırır: olay nesnesi `c` ([IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt)).
 
 ```javascript
 function main(c)

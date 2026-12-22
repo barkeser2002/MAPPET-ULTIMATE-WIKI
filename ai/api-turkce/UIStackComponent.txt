@@ -1,0 +1,80 @@
+# UIStackComponent
+
+> Mappet scripting API sınıfı, 1 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStackComponent.txt
+
+Eşya yuvası. Değeri eşyanın NBT bileşiğidir; `id.slot` anahtarında eşyanın alındığı envanter yuvası bulunur (-1: başka yerden).
+
+- Nasıl alınır: `ui.item()`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Envanter arayüzü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var stack = ui.item().id("stack").tooltip("To dupe an item, please pick that item.");
+
+    stack.rxy(0.5, 0.5).wh(24, 24).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "stack")
+    {
+        var item = mappet.createItem(data.getCompound("stack"));
+        var pos = c.getSubject().getPosition();
+
+        c.getWorld().dropItemStack(item, pos.x, pos.y + 2, pos.z);
+
+        // Item stack UI component also includes the slot from which
+        // item was picked from player's inventory. -1 means it was
+        // picked from elsewhere (from search or pasted into the
+        // field)
+        var slot = data.getInt("stack.slot");
+
+        if (slot >= 0)
+        {
+
+            // When slot isn't -1, you can access it from player's inventory
+            var corresponding = c.getSubject().getInventory().getStack(slot);
+
+            c.send("Item " + corresponding.getMinecraftItemStack() + " was taken from slot " + slot);
+        }
+    }
+}
+```
+
+## Eşya
+
+### stack
+
+```java
+UIStackComponent stack(IScriptItemStack stack)
+UIStackComponent stack(ItemStack stack)
+```
+
+Yuvadaki eşyayı değiştirir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.item().id("yuva").rxy(0.5, 0.5).wh(24, 24).anchor(0.5);
+    ui.button("Elimdeki").id("el").rx(0.5).ry(0.5, 30).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "el") ctx.get("yuva").stack(c.getSubject().getMainItem());
+}
+```

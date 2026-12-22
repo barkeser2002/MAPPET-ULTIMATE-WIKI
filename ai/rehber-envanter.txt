@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Eşya ve envanter" konusunun bütün tarifleri tek dosyada (5 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Eşya üretme, oyuncu envanterini okuma ve değiştirme. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt). Ölümde silinmeyen ek çanta için bkz. [oyuncu NBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+Eşya üretme, oyuncu envanterini okuma ve değiştirme. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt). Ölümde silinmeyen ek çanta için bkz. [oyuncu NBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
 ## Bu paketteki tarifler
 

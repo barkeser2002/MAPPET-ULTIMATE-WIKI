@@ -1,0 +1,51 @@
+# IScriptItem
+
+> Mappet scripting API sınıfı, 3 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItem.txt
+
+Eşya türü (adet ve veri içermez). Türü öğrenmek ve karşılaştırmak için kullanılır.
+
+- Nasıl alınır: `yigin.getItem()`
+
+## Tür
+
+### getId
+
+```java
+String getId()
+```
+
+Eşya kimliğini döndürür: `minecraft:stick` gibi. Karşılaştırmadan önce `String(...)` ile sar.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (String(esya.getItem().getId()) === "minecraft:stick") c.getSubject().send("Elinde çubuk var.");
+}
+```
+
+### isSame
+
+```java
+boolean isSame(IScriptItem item)
+```
+
+İki eşya türü aynı mı, söyler. Meta ve NBT karşılaştırılmaz.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.getMainItem().getItem().isSame(s.getOffItem().getItem())) s.send("İki elinde de aynı eşya var.");
+}
+```
+
+### getMinecraftItem
+
+```java
+Item getMinecraftItem()
+```
+
+Ham Minecraft eşya nesnesini döndürür. Yöntem adları karışıktır (SRG).

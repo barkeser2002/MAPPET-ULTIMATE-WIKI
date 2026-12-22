@@ -1,0 +1,64 @@
+# UIToggleComponent
+
+> Mappet scripting API sınıfı, 1 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIToggleComponent.txt
+
+Açma kapama kutusu. Değeri `true` ya da `false` olur (`getBoolean`).
+
+- Nasıl alınır: `ui.toggle("Yazı", true)`
+- Üst sınıf: [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt); oradaki yöntemler burada da çağrılır
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var trackpad = ui.toggle("Show", false).id("toggle");
+    var label = ui.label("You can see this label").id("label");
+
+    trackpad.rxy(0.5, 0.5).wh(160, 20).anchor(0.5);
+    label.rx(0.5).ry(0.5, 25).wh(160, 20).anchor(0.5).labelAnchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "toggle")
+    {
+        uiContext.get("label").visible(uiContext.getData().getBoolean("toggle"));
+    }
+}
+```
+
+## Durum
+
+### state
+
+```java
+UIToggleComponent state(boolean state)
+```
+
+Kutuyu açık ya da kapalı yapar.
+
+Handler'da değiştirilen değer `getData()` içine yazılmaz; oyuncu bileşeni değiştirene kadar orada eski değer okunur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.toggle("Uçuş").id("ucus").state(true).xy(20, 20).wh(100, 14);
+    ui.button("Sıfırla").id("sifirla").xy(20, 40).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "sifirla") ctx.get("ucus").state(false);
+}
+```

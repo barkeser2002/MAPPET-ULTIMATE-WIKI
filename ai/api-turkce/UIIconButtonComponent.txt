@@ -1,0 +1,41 @@
+# UIIconButtonComponent
+
+> Mappet scripting API sınıfı, 1 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIIconButtonComponent.txt
+
+Simgeli küçük düğme. Değeri her basışta 1 artan bir sayıdır; ilk basışta 2 gelebilir, bu yüzden basılmayı değerle değil `ctx.getLast()` ile yakala.
+
+- Nasıl alınır: `ui.icon("gear")`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+
+## Simge
+
+### icon
+
+```java
+UIIconButtonComponent icon(String icon)
+```
+
+Simgeyi değiştirir. Bütün simge adları McLib `IconRegistry` sınıfından listelenebilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.icon("play").id("oynat").rxy(0.5, 0.5).wh(20, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) !== "oynat") return;
+
+    var st = c.getSubject().getStates();
+    var caliyor = st.getNumber("caliyor") === 1;
+
+    st.setNumber("caliyor", caliyor ? 0 : 1);
+    ctx.get("oynat").icon(caliyor ? "play" : "pause");
+}
+```

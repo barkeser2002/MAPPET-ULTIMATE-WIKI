@@ -1,0 +1,198 @@
+# UIGraphicsComponent
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt
+
+Çizim yüzeyi: dikdörtgen, renk geçişi, gölge, resim, yazı ve simge. Renkler `0xAARRGGBB` biçimindedir; ilk iki hane saydamlıktır (`ff` opak).
+
+Her çizim bir [Graphic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/Graphic.txt) döndürür. Sonra çizilen öncekinin üstüne gelir.
+
+- Nasıl alınır: `ui.graphics()`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Grafik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)
+
+## Şekil
+
+### rect
+
+```java
+Graphic rect(int color)
+Graphic rect(int x, int y, int w, int h, int color)
+```
+
+Düz renkli dikdörtgen çizer. Yalnızca renk verilirse boyut 0 olur ve bir şey görünmez; dönen `Graphic` ile boyut ver: `g.rect(renk).rwh(1, 1)` bütün yüzeyi kaplar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0xcc101018);
+    g.rect(10, 10, 60, 20, 0xffff5555);
+    c.getSubject().openUI(ui);
+}
+```
+
+### gradient
+
+```java
+Graphic gradient(int primary, int secondary)
+Graphic gradient(int primary, int secondary, boolean horizontal)
+Graphic gradient(int x, int y, int w, int h, int primary, int secondary)
+Graphic gradient(int x, int y, int w, int h, int primary, int secondary, boolean horizontal)
+```
+
+İki renk arasında geçişli dikdörtgen çizer. `horizontal` doğruysa soldan sağa, değilse yukarıdan aşağıya.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.gradient(0, 0, 200, 40, 0xff3949ab, 0xff101018);
+    g.gradient(0, 50, 200, 20, 0xffff0000, 0xff00ff00, true);
+    c.getSubject().openUI(ui);
+}
+```
+
+### shadow
+
+```java
+Graphic shadow(int primary, int secondary, int offset)
+Graphic shadow(int x, int y, int w, int h, int primary, int secondary, int offset)
+```
+
+Kenarları solan gölge çizer. `primary` iç, `secondary` dış renk, `offset` solma genişliğidir (piksel).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.shadow(20, 20, 160, 60, 0x88000000, 0x00000000, 16);
+    g.rect(20, 20, 160, 60, 0xff202030);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Resim, yazı ve simge
+
+### image
+
+```java
+Graphic image(String image, int textureWidth, int textureHeight)
+Graphic image(String image, int textureWidth, int textureHeight, int primary)
+Graphic image(String image, int x, int y, int w, int h)
+Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight)
+Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight, int primary)
+```
+
+Resim çizer. Adres bir doku yoludur (`minecraft:textures/...`); Blockbuster kuruluysa `https://` adresi de olabilir.
+
+- `textureWidth`, `textureHeight`: resmin tamamının kaplayacağı boyut (piksel). Resmi kutuya sığdırmak için verme ya da `w`, `h` ile aynı ver; küçükse resim tekrarlanır, büyükse yalnızca sol üst parçası görünür
+- `primary`: resmin üstüne çarpılan `0xAARRGGBB` rengi
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.image("minecraft:textures/items/diamond.png", 10, 10, 32, 32);
+    c.getSubject().openUI(ui);
+}
+```
+
+### text
+
+```java
+Graphic text(String text, int x, int y, int color)
+Graphic text(String text, int x, int y, int color, float anchorX, float anchorY)
+Graphic text(String text, int x, int y, int w, int h, int color, float anchorX, float anchorY)
+```
+
+Yazı çizer. `anchorX` ve `anchorY` hizalama noktasıdır (0.5 orta); `w`, `h` verilirse yazı o kutunun içinde hizalanır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0xcc101018);
+    g.text("Başlık", 100, 8, 0xffffffff, 0.5, 0);
+    g.text("Ortada", 0, 0, 200, 100, 0xffffcc00, 0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### icon
+
+```java
+Graphic icon(String icon, int x, int y, int color)
+Graphic icon(String icon, int x, int y, int color, float anchorX, float anchorY)
+```
+
+McLib simgesi çizer. Simgelerin çoğu 16x16 pikseldir. Verilen nokta simgenin ortasıdır; `anchorX` ve `anchorY` 16x16 simgelerde sonucu değiştirmez.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.icon("gear", 100, 50, 0xffffffff, 0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Temizleme
+
+### removeAll
+
+```java
+UIGraphicsComponent removeAll()
+```
+
+Yüzeydeki bütün çizimleri siler. Handler içinde yüzeyi baştan çizmeden önce çağrılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    var g = ui.graphics().id("yuzey");
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 40, 100, 0xff55ff55);
+    ui.button("Artır").id("artir").rx(0.5).ry(0.5, 60).wh(60, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "artir")
+    {
+        var yuzey = ctx.get("yuzey");
+
+        yuzey.removeAll();
+        yuzey.rect(0, 0, Math.min(200, 40 + ctx.getData().getInt("artir") * 20), 100, 0xff55ff55);
+    }
+}
+```

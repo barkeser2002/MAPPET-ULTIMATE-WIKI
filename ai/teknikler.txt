@@ -51,7 +51,7 @@ c.scheduleScript(1, function dongu(ctx) {
 - Döngünün tamamı try/catch içindedir; hata olursa da toparlama fonksiyonu çalışır.
 - Sonraki tick yalnızca en sonda zamanlanır; erken `return` döngüyü bitirir.
 
-Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-2.md), toparlama [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEvent.scheduleScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt), [`IScriptServer.getPlayer`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt). Dışarıdan durdurma: jetonla iptal (bu dosyada).
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-2.md), toparlama [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEvent.scheduleScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt), [`IScriptServer.getPlayer`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt). Dışarıdan durdurma: jetonla iptal (bu dosyada).
 
 ---
 
@@ -80,7 +80,7 @@ p.getStates().setNumber("dv_tok", 0); p.getStates().setNumber("dv_aktif", 0);
 - Toparlama fonksiyonu kilidi her çıkış yolunda 0'a çekmeli; yoksa oyuncu kilitli kalır.
 - Aynı oyuncuya yeni bir sahne yeni jeton yazarsa eski döngü bunu iptal sanar ve toparlarken yeni sahnenin kilidini ve iksirlerini de siler. Eski döngü sürerken yeniden başlatmayı engelle ya da toparlamadan önce jetonun hâlâ kendine ait olduğunu denetle.
 
-Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [iptal()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iptal.md), [main()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/main.md). API: [`IMappetStates.setNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt), [`IMappetStates.getNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt).
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [iptal()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iptal.md), [main()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/main.md). API: [`IMappetStates.setNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt), [`IMappetStates.getNumber`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt).
 
 ---
 
@@ -108,10 +108,10 @@ pl.setRotations(pitch, yaw, yaw);   // pitch, yaw, yawHead
 Morph, iksirler ve state kilidi tek bir toparlama fonksiyonunda geri alınır; normal bitiş, iptal, oyuncunun çıkması ve hata aynı fonksiyona düşer.
 
 #### Dikkat
-- dovus.js hızı sıfırlamak için `setVelocity(0, 0, 0)` dener; bu ad Javadoc'ta yok ve çağrı atlanır. Belgeli ad [`IScriptEntity.setMotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
-- Yalnızca yerinde tutmak yetiyorsa [`IScriptEntity.lockPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) ve `lockRotation` daha basittir.
+- dovus.js hızı sıfırlamak için `setVelocity(0, 0, 0)` dener; bu ad Javadoc'ta yok ve çağrı atlanır. Belgeli ad [`IScriptEntity.setMotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt).
+- Yalnızca yerinde tutmak yetiyorsa [`IScriptEntity.lockPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt) ve `lockRotation` daha basittir.
 
-Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-3.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.setPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setRotations`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setFallDistance`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.applyPotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat-3.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.setPosition`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), [`IScriptEntity.setRotations`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), [`IScriptEntity.setFallDistance`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), [`IScriptEntity.applyPotion`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt).
 
 ---
 
@@ -140,7 +140,7 @@ Her tick, hesaplanan `x, z` için başlangıç yüksekliğinin 3 üstünden 4 al
 
 Katı blok testi: `getBlock` sonucu `isAir()` değilse `hasCollision(world, x, y, z)`.
 
-Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [alanOlc()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/alanOlc.md), [zeminBul()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/zeminBul.md), [blokKati()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/blokKati.md). API: [`IScriptWorld.getBlock`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [`IScriptBlockState.hasCollision`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt).
+Örnek: dovus.js [dovusBaslat()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBaslat.md), [alanOlc()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/alanOlc.md), [zeminBul()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/zeminBul.md), [blokKati()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/blokKati.md). API: [`IScriptWorld.getBlock`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt), [`IScriptBlockState.hasCollision`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptBlockState.txt).
 
 ---
 
@@ -174,9 +174,9 @@ for (var i = 0; i < L.size(); i++) {
 #### Dikkat
 - Engel denetimi yok; duvar arkasındaki oyuncu da seçilir.
 - `getEntities` Java listesi döndürür: `size()` ve `get(i)` kullanılır.
-- Tam isabetle seçim için [`IScriptEntity.rayTrace`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+- Tam isabetle seçim için [`IScriptEntity.rayTrace`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt).
 
-Örnek: dovus.js [hedefBulOyuncu()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hedefBulOyuncu.md). API: [`IScriptEvent.getObject`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt), [`IScriptWorld.getEntities`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [`IScriptEntity.getLook`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt).
+Örnek: dovus.js [hedefBulOyuncu()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hedefBulOyuncu.md). API: [`IScriptEvent.getObject`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt), [`IScriptWorld.getEntities`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt), [`IScriptEntity.getLook`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt).
 
 ---
 
@@ -320,7 +320,7 @@ Morph SNBT'si JSON değildir (`1b`, `0.5f`, tırnaksız anahtarlar); `JSON.parse
 #### Dikkat
 - Blok yoksa metnin başındaki `{` ardına eklenir; arkada başka alan varsa araya virgül gerekir ([varsayilanBaz()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/varsayilanBaz.md) içindeki `virgul`).
 - `-0.00` yazmamak için yuvarlanan sayıya `+ 0` eklenir.
-- Alan alan okumak için `mappet.toNBT(morph)` yolu da var ([`IScriptFactory.toNBT`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt); örnek: [EyeHarvest.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EyeHarvest/index.md)). Metin yöntemi burada tüm bloğu tek seferde yeniden yazmak için seçilmiş.
+- Alan alan okumak için `mappet.toNBT(morph)` yolu da var ([`IScriptFactory.toNBT`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt); örnek: [EyeHarvest.js](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/scripts/EyeHarvest/index.md)). Metin yöntemi burada tüm bloğu tek seferde yeniden yazmak için seçilmiş.
 
 ---
 
@@ -354,7 +354,7 @@ function morphMetni(p) {
 - Morph'u olmayan oyuncuda yedek `null` olur; ona poz uygulanmaz, geri yükleme de yapılmaz.
 - `Java.type` dalı yalnızca yedektir; sınıf engellenirse `catch` ile atlanır ([guvenlik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md)).
 
-Örnek: dovus.js [morphMetni()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphMetni.md), [morphUygula()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphUygula.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.getMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptEntity.setMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt), [`IScriptFactory.createMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt).
+Örnek: dovus.js [morphMetni()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphMetni.md), [morphUygula()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/morphUygula.md), [dovusBitir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/dovusBitir.md). API: [`IScriptEntity.getMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), [`IScriptEntity.setMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt), [`IScriptFactory.createMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt).
 
 ---
 
@@ -380,7 +380,7 @@ function fx(w, ad, x, y, z, adet, dx, dy, dz, hiz) {
 
 Şekil noktalarında `adet = 1`, yayılma ve hız 0 verilir; nokta yerinde durur.
 
-Bileşik efektler: [darbe()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/darbe.md) (4 kademe), [yereVurus()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/yereVurus.md). Renkli nokta için: renkli toz (bu dosyada). API: [`IScriptFactory.getParticleType`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt), [`IScriptWorld.spawnParticles`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt).
+Bileşik efektler: [darbe()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/darbe.md) (4 kademe), [yereVurus()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/yereVurus.md). Renkli nokta için: renkli toz (bu dosyada). API: [`IScriptFactory.getParticleType`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt), [`IScriptWorld.spawnParticles`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt).
 
 ---
 
@@ -479,7 +479,7 @@ c.executeCommand("title " + ad + " actionbar " + JSON.stringify({ text: metin })
 - `§` renk kodları başlık metninde doğrudan çalışır (`"§4§lK.O."`).
 
 #### API ile aynı iş
-Tek oyuncuya göndermek için komut gerekmez: [`IScriptPlayer.sendTitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.sendSubtitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.sendActionBar`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt), [`IScriptPlayer.send`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt). Komut yolu, seçiciyle alandaki herkese ulaşmak gerektiğinde işe yarar.
+Tek oyuncuya göndermek için komut gerekmez: [`IScriptPlayer.sendTitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), [`IScriptPlayer.sendSubtitle`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), [`IScriptPlayer.sendActionBar`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), [`IScriptPlayer.send`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt). Komut yolu, seçiciyle alandaki herkese ulaşmak gerektiğinde işe yarar.
 
 Örnek: dovus.js [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [mesajHerkes()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/mesajHerkes.md), [baslik()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/baslik.md), [actionbar()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/actionbar.md).
 
@@ -506,7 +506,7 @@ function gn(s, k) { try { var v = Number(s.getNumber(k)); return isNaN(v) ? 0 : 
 #### Dikkat
 `typeof` denetimi ve boş `catch`, yanlış yazılmış yöntem adını da sessizce gizler. dovus.js'teki `setVelocity` ve `setRotation` wikideki Javadoc'ta yok; bu dallar hiçbir şey yapmaz. Yeni script yazarken adı önce [API listesinden](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md) doğrula.
 
-Örnek: dovus.js [pName()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pName.md), [gn()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/gn.md), [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [hata()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hata.md), [iksir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iksir.md). API: [`IScriptFactory.getLogger`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt), [`IMappetLogger.error`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt).
+Örnek: dovus.js [pName()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/pName.md), [gn()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/gn.md), [runCmd()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/runCmd.md), [hata()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/hata.md), [iksir()](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/dovus/iksir.md). API: [`IScriptFactory.getLogger`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt), [`IMappetLogger.error`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetLogger.txt).
 
 ---
 

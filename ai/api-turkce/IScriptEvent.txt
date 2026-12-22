@@ -1,0 +1,415 @@
+# IScriptEvent
+
+> Mappet scripting API sınıfı, 19 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt
+
+Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünyaya, sunucuya ve olayın taşıdığı değerlere buradan ulaşılır.
+
+- Nasıl alınır: `function main(c)` içindeki `c`.
+- Ayrıca bak: [Kopya kâğıdı: olay nesnesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Kim ve nerede
+
+### getSubject
+
+```java
+IScriptEntity getSubject()
+```
+
+Olayın öznesini, yani olayı başlatan varlığı döndürür. Oyuncu tetikleyicilerinde bu, oyuncunun kendisidir.
+
+Özne her olayda yoktur (sunucu olayları, konsoldan çalıştırma); o zaman `null` gelir. Oyuncuya özgü yöntem çağırmadan önce `isPlayer()` ile denetle.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (!s || !s.isPlayer()) return;
+
+    s.send("Merhaba " + s.getName());
+}
+```
+
+### getObject
+
+```java
+IScriptEntity getObject()
+```
+
+Olayın ikinci varlığını döndürür; yoksa `null`. Örneğin hasar ve ölüm olaylarında karşı taraftır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var diger = c.getObject();
+
+    if (diger && s.isPlayer()) s.send("Karşı taraf: " + diger.getName());
+}
+```
+
+### getPlayer
+
+```java
+IScriptPlayer getPlayer()
+```
+
+Özne ya da nesneden oyuncu olan ilk varlığı döndürür; ikisi de oyuncu değilse `null`. Yalnızca oyuncuyla ilgilenen scriptte `getSubject()` ve `isPlayer()` denetiminin kısa yoludur.
+
+```javascript
+function main(c)
+{
+    var p = c.getPlayer();
+
+    if (p) p.sendActionBar("Seviyen: " + p.getXpLevel());
+}
+```
+
+### getNPC
+
+```java
+IScriptNpc getNPC()
+```
+
+Olaydaki Mappet NPC'sini döndürür; yoksa `null`.
+
+Yalnızca özne NPC ise güvenilirdir. NPC olayın nesnesiyse `null` gelir; özne NPC değilken nesne oyuncuysa (örneğin oyuncunun bir yaratığa vurması) çağrı hata verir. Bu yüzden `c.getObject()` al ve `isNPC()` ile kendin denetle.
+
+```javascript
+function main(c)
+{
+    var o = c.getObject();
+    var npc = c.getSubject().isNPC() ? c.getSubject() : (o && o.isNPC() ? o : null);
+
+    if (npc) c.send("NPC: " + npc.getNpcId());
+}
+```
+
+### getWorld
+
+```java
+IScriptWorld getWorld()
+```
+
+Olayın geçtiği dünyayı döndürür. Blok, parçacık, ses ve varlık doğurma işleri bu nesneyle yapılır.
+
+Sunucu olaylarında ve `c.getServer().executeScript(...)` ile çalışan scriptte `null` gelir; o zaman `c.getServer().getWorld(0)` kullan.
+
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+    var pos = c.getSubject().getPosition();
+
+    w.playSound("minecraft:entity.player.levelup", pos.x, pos.y, pos.z);
+}
+```
+
+### getServer
+
+```java
+IScriptServer getServer()
+```
+
+Sunucuyu döndürür. Oyuncu listesi, seçiciyle varlık arama ve genel state'ler buradadır.
+
+```javascript
+function main(c)
+{
+    c.send("Çevrim içi oyuncu: " + c.getServer().getAllPlayers().size());
+}
+```
+
+## Olay değerleri
+
+### getValues
+
+```java
+Map<String,Object> getValues()
+```
+
+Olayın taşıdığı bütün ek değerleri Java `Map` olarak döndürür. Bir tetikleyicinin hangi değerleri gönderdiğini görmek için yazdırmak en kolay yoldur.
+
+```javascript
+function main(c)
+{
+    var it = c.getValues().keySet().iterator();
+
+    while (it.hasNext())
+    {
+        var ad = it.next();
+        print(ad + " = " + c.getValue(ad));
+    }
+}
+```
+
+### getValue
+
+```java
+Object getValue(String key)
+```
+
+Verilen addaki olay değerini döndürür; yoksa `null`. Hangi tetikleyicinin hangi adı gönderdiği tetikleyiciye göre değişir.
+
+```javascript
+function main(c)
+{
+    // Sohbet tetikleyicisi yazılan metni "message" adıyla verir
+    var mesaj = c.getValue("message");
+
+    if (mesaj !== null) print("Yazılan: " + mesaj);
+}
+```
+
+### setValue
+
+```java
+void setValue(String key, Object value)
+```
+
+Olaya değer ekler ya da var olanı değiştirir. Zamanlanan fonksiyona veri taşımanın yolu budur: değeri `scheduleScript` çağrısından **önce** koy.
+
+```javascript
+function main(c)
+{
+    c.setValue("kalan", 5);
+    c.scheduleScript("say", 20);
+}
+
+function say(c)
+{
+    var kalan = c.getValue("kalan");
+
+    c.getSubject().sendActionBar("Kalan: " + kalan);
+
+    if (kalan > 1)
+    {
+        c.setValue("kalan", kalan - 1);
+        c.scheduleScript("say", 20);
+    }
+}
+```
+
+### getScript
+
+```java
+String getScript()
+```
+
+Çalışan scriptin kimliğini (dosya adını) döndürür. Aynı scripti başka yerden çağırırken adı elle yazmamak için kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c.getScript(), "handler").background();
+
+    c.getSubject().openUI(ui);
+}
+
+function handler(c) {}
+```
+
+### getFunction
+
+```java
+String getFunction()
+```
+
+Çalışan fonksiyonun adını döndürür (çoğunlukla `main`). Tetikleyicide fonksiyon alanı boş bırakıldıysa `main` çalışır ama sonuç boş metindir.
+
+```javascript
+function main(c)
+{
+    print(c.getScript() + " / " + c.getFunction());
+}
+```
+
+## Akış
+
+### cancel
+
+```java
+void cancel()
+```
+
+Olayı iptal eder; olayın normal sonucu gerçekleşmez. Örneğin sohbet tetikleyicisinde mesaj sohbete düşmez, hasar tetikleyicisinde hasar işlenmez.
+
+Yalnızca iptal edilebilen tetikleyicilerde etkisi vardır.
+
+```javascript
+function main(c)
+{
+    // Sohbet tetikleyicisi: "!" ile başlayan mesajı gizle
+    var mesaj = String(c.getValue("message"));
+
+    if (mesaj.indexOf("!") === 0)
+    {
+        c.cancel();
+        c.getSubject().send("Komut alındı: " + mesaj.substring(1));
+    }
+}
+```
+
+### scheduleScript
+
+```java
+int scheduleScript(int delay)
+int scheduleScript(String function, int delay)
+int scheduleScript(String script, String function, int delay)
+int scheduleScript(int delay, ScriptObjectMirror function)
+int scheduleScript(int delay, Consumer<IScriptEvent> consumer)
+```
+
+Bir fonksiyonu verilen tick kadar sonra çalıştırır (20 tick = 1 saniye). Fonksiyon adı verilmezse aynı fonksiyon, script adı verilmezse aynı script çalışır.
+
+- `delay`: kaç tick bekleneceği
+- `function`: aynı scriptteki fonksiyonun adı ya da doğrudan bir JavaScript fonksiyonu
+- `script`: başka bir scriptin adı
+
+Zamanlanan fonksiyon aynı özne, dünya ve `setValue` ile konan değerlerle çalışır. Yeni sürümde dönüş değeri, `cancelScheduled` ile iptal için kullanılan bir sayıdır; eski sürümde dönüş yoktur.
+
+Doğrudan verilen JavaScript fonksiyonunun aldığı `c`'de script adı boştur: `c.getScript()` boş metin döner, `c.getStorage()` hata verir; `c.scheduleScript("ad", 20)` ve `mappet.createUI(c, "handler")` ise sessizce işe yaramaz. Bunlar gerekiyorsa fonksiyonu adıyla zamanla ya da dıştaki `c`'yi kullan.
+
+```javascript
+function main(c)
+{
+    // Adla: 1 saniye sonra ikinci() çalışır
+    c.scheduleScript("ikinci", 20);
+
+    // Fonksiyonla: 3 saniye sonra
+    c.scheduleScript(60, function (c)
+    {
+        c.getSubject().send("Üç saniye doldu.");
+    });
+}
+
+function ikinci(c)
+{
+    c.getSubject().send("Bir saniye doldu.");
+}
+```
+
+### cancelScheduled (yeni sürüm)
+
+```java
+boolean cancelScheduled(int handle)
+```
+
+Henüz çalışmamış zamanlanmış işi iptal eder. Parametre, `scheduleScript` çağrısının döndürdüğü sayıdır. İş hâlâ bekliyorsa ve silindiyse `true` döner.
+
+```javascript
+function main(c)
+{
+    var is = c.scheduleScript(200, function (c) { c.send("Süre doldu!"); });
+
+    // Vazgeçildi
+    if (c.cancelScheduled(is)) c.send("İptal edildi.");
+}
+```
+
+## Mesaj ve komut
+
+### send
+
+```java
+void send(String message)
+```
+
+Mesajı sunucudaki **bütün** oyunculara gönderir. Tek oyuncuya yazmak için `c.getSubject().send(...)` kullan.
+
+```javascript
+function main(c)
+{
+    c.send("§6[Duyuru] §f" + c.getSubject().getName() + " etkinliği başlattı!");
+}
+```
+
+### executeCommand
+
+```java
+int executeCommand(String command)
+```
+
+Komutu olayın bağlamında çalıştırır ve başarılı olan komut sayısını döndürür: 0 hata, 1 başarı, 2 ve üstü seçiciyle birden çok hedef.
+
+Komut sunucu yetkisiyle çalışır; oyuncunun yazdığı metni denetlemeden komuta ekleme.
+
+Yeni sürümde `op`, `deop`, `ban`, `pardon`, `whitelist`, `stop`, `reload` gibi yönetim komutları scriptten çalıştırılamaz (`execute` içinde de); sonuç 0 olur.
+
+```javascript
+function main(c)
+{
+    var ad = c.getSubject().getName();
+    var sonuc = c.executeCommand("/give " + ad + " minecraft:apple 3");
+
+    if (sonuc < 1) c.getSubject().send("Komut çalışmadı.");
+}
+```
+
+## Yeni sürüm: depolama ve HTTP
+
+### getStorage (yeni sürüm)
+
+```java
+IScriptStorage getStorage()
+```
+
+Bu scripte ait kalıcı depoyu ([IScriptStorage](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptStorage.txt)) döndürür. Değerler sunucu yeniden başlasa da kalır ve başka scriptler onları göremez.
+
+Yalnızca kayıtlı script dosyasında çalışır; satır içi kodda, REPL'de ve `scheduleScript` ya da `httpGet`'e verilen fonksiyonun kendi `c`'sinde hata verir. Geri çağrıda kullanacaksan depoyu önceden al: `var depo = c.getStorage();`.
+
+```javascript
+function main(c)
+{
+    var depo = c.getStorage();
+    var sayi = depo.getNumber("calisma") + 1;
+
+    depo.set("calisma", sayi);
+    c.getSubject().send("Bu script " + sayi + " kez çalıştı.");
+}
+```
+
+### httpGet (yeni sürüm)
+
+```java
+void httpGet(String url, ScriptObjectMirror callback)
+```
+
+Bir `https://` adresine GET isteği atar; cevap gelince `callback(response, c)` çağrılır. İstek arka planda gider, script beklemez.
+
+Sunucu sahibi alan adını `scripts.http_allowed_hosts` ayarına yazmadıysa ya da 10'dan çok istek bekliyorsa çağrı **hata fırlatır** ve geri çağrı çalışmaz; bağlantı ve süre sorunları ise `getError()` ile gelir. `response` nesnesi: [IScriptHttpResponse](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptHttpResponse.txt).
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum", function (cevap, c)
+    {
+        if (cevap.isOk()) c.send("Durum: " + cevap.getBody());
+        else c.send("İstek başarısız: " + cevap.getStatus() + " " + cevap.getError());
+    });
+}
+```
+
+### httpPost (yeni sürüm)
+
+```java
+void httpPost(String url, String body, String contentType, ScriptObjectMirror callback)
+```
+
+Bir `https://` adresine gövdeli POST isteği atar. Kurallar `httpGet` ile aynıdır.
+
+- `body`: gönderilecek metin
+- `contentType`: örneğin `"application/json"`
+- `callback`: `function (response, c)`
+
+```javascript
+function main(c)
+{
+    var veri = JSON.stringify({ oyuncu: String(c.getSubject().getName()) });
+
+    c.httpPost("https://api.example.com/olay", veri, "application/json", function (cevap, c)
+    {
+        print("Durum kodu: " + cevap.getStatus());
+    });
+}
+```

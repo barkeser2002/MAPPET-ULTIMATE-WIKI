@@ -1,0 +1,173 @@
+# IAthenaUIContext (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 9 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Açılmış Athena ekranının bağlamı: son olay ve ekrandaki öğeleri güncelleme.
+
+- Nasıl alınır: `c.getSubject().getAthenaUI()`; hiç ekran açılmadıysa `null`
+- Ayrıca bak: [Athena UI kavramları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt)
+
+## Olay
+
+### getLast
+
+```java
+String getLast()
+```
+
+Son olayı gönderen öğenin kimliğini döndürür; kapanışta boş metindir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler");
+
+    ui.button("evet", "Evet", 60, 100, 90, 18);
+    ui.button("hayir", "Hayır", 170, 100, 90, 18);
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getAthenaUI();
+
+    if (String(ctx.getLast()) === "evet") c.getSubject().send("Onaylandı.");
+    if (!ctx.isClosed()) ctx.close();
+}
+```
+
+### getKind
+
+```java
+String getKind()
+```
+
+Son olayın türünü döndürür: `button`, `slider`, `link` ya da `close`. İlk olaydan önce boş metindir.
+
+```javascript
+function handler(c)
+{
+    var ctx = c.getSubject().getAthenaUI();
+
+    if (String(ctx.getKind()) === "close") c.getSubject().send("Ekran kapandı.");
+}
+```
+
+### getValue
+
+```java
+double getValue()
+```
+
+Son olayın kaydırıcı değerini döndürür; başka olaylarda 0.
+
+```javascript
+function handler(c)
+{
+    var ctx = c.getSubject().getAthenaUI();
+
+    if (String(ctx.getLast()) === "ses") ctx.text("yazi", "Ses: " + Math.round(ctx.getValue()));
+}
+```
+
+### getId
+
+```java
+String getId()
+```
+
+Ekranın kimliğini döndürür. Birden çok ekran aynı handler'ı kullanıyorsa ayırmaya yarar.
+
+```javascript
+function handler(c)
+{
+    if (String(c.getSubject().getAthenaUI().getId()) === "dukkan") c.getSubject().send("Dükkân ekranı.");
+}
+```
+
+### isClosed
+
+```java
+boolean isClosed()
+```
+
+Ekran kapandı mı (oyuncu ya da script tarafından), söyler. Gecikmeli güncellemeden önce denetle.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.label("sayac", "3", 160, 60).align("center").scale(3);
+    c.getSubject().openAthenaUI(ui);
+
+    c.scheduleScript(20, function (c)
+    {
+        var ctx = c.getSubject().getAthenaUI();
+
+        if (ctx && !ctx.isClosed()) ctx.text("sayac", "2");
+    });
+}
+```
+
+## Güncelleme
+
+### text
+
+```java
+boolean text(String id, String text)
+```
+
+Kimliği verilen öğenin yazısını değiştirir.
+
+```javascript
+function handler(c)
+{
+    c.getSubject().getAthenaUI().text("durum", "Kaydedildi");
+}
+```
+
+### value
+
+```java
+boolean value(String id, double value)
+```
+
+Kaydırıcının değerini değiştirir ya da tuşu yakar (0'dan büyük) ve söndürür (0).
+
+```javascript
+function handler(c)
+{
+    if (String(c.getValue("id")) === "sifirla") c.getSubject().getAthenaUI().value("hiz", 5);
+}
+```
+
+### color
+
+```java
+boolean color(String id, String color)
+```
+
+Kimliği verilen öğenin rengini değiştirir. Renk biçimi [IAthenaUIElement.color](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIElement.txt) ile aynıdır.
+
+```javascript
+function handler(c)
+{
+    c.getSubject().getAthenaUI().color("durum", "green");
+}
+```
+
+### close
+
+```java
+void close()
+```
+
+Ekranı kapatır; `oyuncu.closeAthenaUI()` ile aynı işi yapar.
+
+```javascript
+function handler(c)
+{
+    if (String(c.getValue("id")) === "kapat") c.getSubject().getAthenaUI().close();
+}
+```

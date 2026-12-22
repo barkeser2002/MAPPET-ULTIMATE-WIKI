@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAPPET ULTIMATE WIKI · yapay zekâ sayfası</title>
-<meta name="description" content="Mappet (Minecraft 1.12.2) scripting bilgi bankasının yapay zekâ asistanları için giriş sayfası: 120 tarif, 43 API sınıfı, 262 gerçek script.">
+<meta name="description" content="Mappet (Minecraft 1.12.2) scripting bilgi bankasının yapay zekâ asistanları için giriş sayfası: 120 tarif, 51 API sınıfı, 262 gerçek script.">
 <link rel="alternate" type="text/plain" href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt" title="llms.txt">
 <style>
 :root {
@@ -65,7 +65,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 <header>
   <p class="etiket">Yapay zekâ sayfası</p>
   <h1>MAPPET ULTIMATE WIKI</h1>
-  <p class="ozet">Aşağıdaki bağlantıyı ChatGPT, Claude, Gemini ya da başka bir asistana ver; Mappet scripti yazmayı bu wiki'den öğrensin. 120 tarif, 43 API sınıfı ve 262 gerçek script arkasında duruyor.</p>
+  <p class="ozet">Aşağıdaki bağlantıyı ChatGPT, Claude, Gemini ya da başka bir asistana ver; Mappet scripti yazmayı bu wiki'den öğrensin. 120 tarif, 51 API sınıfı ve 262 gerçek script arkasında duruyor.</p>
 
   <div class="kartlar">
     <section class="kart">
@@ -78,7 +78,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
     </section>
     <section class="kart">
       <h2>Her şey tek dosyada</h2>
-      <p>Yaklaşık 680 KB. Geniş bağlamlı modeller için ya da indirip dosya olarak yüklemek için.</p>
+      <p>Yaklaşık 700 KB. Geniş bağlamlı modeller için ya da indirip dosya olarak yüklemek için.</p>
       <div class="adres">
         <code id="adres-tam">https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt</code>
         <button type="button" data-kopya="adres-tam">Kopyala</button>
@@ -98,7 +98,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 
 <main>
 <p class="not">Buradan aşağısı <a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt">llms.txt</a> dosyasının aynısıdır; bu sayfayı açan asistanlar da aynı içeriği okur.</p>
-<blockquote><p>Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.</p></blockquote>
+<blockquote><p>Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.</p></blockquote>
 <p>English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.</p>
 <h2>Asistan için talimat</h2>
 <p>Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:</p>
@@ -122,7 +122,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 <li>Zamanlama: bekleyen <code>while</code> döngüsü yazılmaz, sunucuyu dondurur. <code>c.scheduleScript(tick, function (ctx) { ... })</code> ya da <code>c.scheduleScript("fonksiyonAdi", tick)</code> kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. <code>c.setValue</code> çağrısı <code>scheduleScript</code> çağrısından önce yapılır.</li>
 <li>Java nesneleri: API'den dönen listeler Java <code>List</code> nesnesidir, <code>size()</code> ve <code>get(i)</code> ile gezilir. Java String'i karşılaştırmadan önce <code>String(...)</code>, sayıyı <code>Number(...)</code> ile çevir. <code>int</code> bekleyen yöntemlere <code>Math.round</code> ya da <code>Math.floor</code> ile tam sayı ver.</li>
 <li>Arayüz iki fonksiyondur: <code>main</code> menüyü kurar (<code>var ui = mappet.createUI(c, "handler").background();</code> ardından <code>p.openUI(ui, true);</code>), her etkileşimde aynı scriptteki <code>handler(c)</code> çağrılır. Orada <code>var ctx = c.getSubject().getUIContext();</code> alınır; <code>ctx.getLast()</code> son dokunulan bileşenin <code>id</code> değeri, <code>ctx.getData()</code> bütün değerlerin NBT'sidir.</li>
-<li>Athena UI (<code>mappet.createAthenaUI</code>) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinde değil, rehberde (<code>ai/rehber-athena-arayuz.txt</code>) ve kopya kâğıdında ara. <code>p.hasAthenaUI()</code> false ise <code>mappet.createUI</code> ile yedek menü kur.</li>
+<li>Athena UI (<code>mappet.createAthenaUI</code>) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinin IAthenaUIBuilder, IAthenaUIElement ve IAthenaUIContext bölümlerinde, tarifleri rehberdedir (<code>ai/rehber-athena-arayuz.txt</code>). <code>p.hasAthenaUI()</code> false ise <code>mappet.createUI</code> ile yedek menü kur.</li>
 <li>Mesaj: <code>p.send("§a...")</code> sohbete, <code>p.sendActionBar(...)</code> aksiyon çubuğuna, <code>p.sendTitle(...)</code> ekran ortasına yazar; <code>c.send(...)</code> herkese gider. Renkler <code>§</code> kodlarıyla verilir.</li>
 <li>Tetikleyiciler (<code>player_chat</code>, <code>entity_damaged</code>, <code>block_break</code>, <code>player_login</code> ve diğerleri) scripte <code>c.getValue</code> ile değer gönderir; <code>c.cancel()</code> olayı iptal eder. Tam liste Temeller rehberindedir.</li>
 <li>Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı <code>try/catch</code> içine al, <code>mappet.getLogger().error("script_adi: " + err)</code> ile logla.</li>
@@ -191,7 +191,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>Yeni sürüm</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt">Yeni sürüm deneme rehberi</a>: 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (<code>playAudio</code>, <code>playStaticAudio</code>, <code>fadeAudio</code>, <code>mappet.getAudioError</code>), doku kütüphanesi (<code>mp.tex:</code> adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur ve API özetinde geçmez; kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt">Yeni sürüm deneme rehberi</a>: 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (<code>playAudio</code>, <code>playStaticAudio</code>, <code>fadeAudio</code>, <code>mappet.getAudioError</code>), doku kütüphanesi (<code>mp.tex:</code> adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur; API özetinde "[yeni sürüm]" işaretiyle geçerler. Kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor.</li>
 </ul>
 <p>Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot, ayar ayar yazılmış hâli (oyunda denenmedi, llms-full.txt'de yok). Bir yöntemin imzası, sınırı ya da ayarı sorulduğunda buradan bak; deneme rehberiyle çelişirse bu bölüm koda daha yakındır.</p>
 <ul>
@@ -206,53 +206,62 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>API</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt">API özeti</a>: 43 sınıfın 736 yönteminin imzası ve kısa açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt">API özeti</a>: 51 sınıfın 733 yönteminin imzası ve tek cümlelik Türkçe açıklaması tek dosyada. Yöntem adından ve parametrelerinden emin olmak için önce buraya bak. "[yeni sürüm]" işaretli yöntemler eski Mappet'te yoktur.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt">Özgün Javadoc özeti</a>: aynı API'nin İngilizce metni (yeni sürümde eklenenler yok). Tek sınıf için: <code>https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/&lt;Sınıf&gt;.txt</code>.</li>
 </ul>
-<p>Tek bir sınıfın örnekli tam belgesi:</p>
+<p>Tek bir sınıfın bütün yöntemleri, ayrıntılı açıklama ve örnekleriyle:</p>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt">IScriptEvent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt">IScriptFactory</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt">IScriptServer</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt">IScriptWorld</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt">IScriptEntity</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt">IScriptPlayer</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptNpc.txt">IScriptNpc</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntityItem.txt">IScriptEntityItem</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt">IMappetStates</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetQuests.txt">IMappetQuests</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt">IMappetLogger</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt">IMappetSchematic</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt">IScriptItemStack</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItem.txt">IScriptItem</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptInventory.txt">IScriptInventory</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt">IScriptBlockState</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptTileEntity.txt">IScriptTileEntity</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt">IScriptRayTrace</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt">ScriptVector</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptBox.txt">ScriptBox</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt">INBT</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTCompound.txt">INBTCompound</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTList.txt">INBTList</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt">IMappetUIBuilder</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIContext.txt">IMappetUIContext</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt">UIComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIParentComponent.txt">UIParentComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelBaseComponent.txt">UILabelBaseComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/Graphic.txt">Graphic</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIButtonComponent.txt">UIButtonComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIClickComponent.txt">UIClickComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt">UIGraphicsComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIIconButtonComponent.txt">UIIconButtonComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelComponent.txt">UILabelComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILayoutComponent.txt">UILayoutComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIMorphComponent.txt">UIMorphComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStackComponent.txt">UIStackComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStringListComponent.txt">UIStringListComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextComponent.txt">UITextComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextareaComponent.txt">UITextareaComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextboxComponent.txt">UITextboxComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIToggleComponent.txt">UIToggleComponent</a></li>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITrackpadComponent.txt">UITrackpadComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt">IScriptEvent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt">IScriptFactory</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt">IScriptServer</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetLogger.txt">IMappetLogger</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptHttpResponse.txt">IScriptHttpResponse</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt">IScriptEntity</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt">IScriptPlayer</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt">IScriptNpc</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntityItem.txt">IScriptEntityItem</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt">IScriptWorld</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptBlockState.txt">IScriptBlockState</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptTileEntity.txt">IScriptTileEntity</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetSchematic.txt">IMappetSchematic</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptRayTrace.txt">IScriptRayTrace</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptVector.txt">ScriptVector</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptBox.txt">ScriptBox</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItemStack.txt">IScriptItemStack</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItem.txt">IScriptItem</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptInventory.txt">IScriptInventory</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt">IMappetStates</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptStorage.txt">IScriptStorage</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetQuests.txt">IMappetQuests</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBT.txt">INBT</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt">INBTCompound</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTList.txt">INBTList</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt">IMappetUIBuilder</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIContext.txt">IMappetUIContext</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt">UIComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIParentComponent.txt">UIParentComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt">UILabelBaseComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILayoutComponent.txt">UILayoutComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptTextureInfo.txt">IScriptTextureInfo</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIButtonComponent.txt">UIButtonComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIIconButtonComponent.txt">UIIconButtonComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelComponent.txt">UILabelComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextComponent.txt">UITextComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextboxComponent.txt">UITextboxComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextareaComponent.txt">UITextareaComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIToggleComponent.txt">UIToggleComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITrackpadComponent.txt">UITrackpadComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStringListComponent.txt">UIStringListComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStackComponent.txt">UIStackComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIMorphComponent.txt">UIMorphComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIProgressComponent.txt">UIProgressComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UISoundComponent.txt">UISoundComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIClickComponent.txt">UIClickComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIGraphicsComponent.txt">UIGraphicsComponent</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/Graphic.txt">Graphic</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIBuilder.txt">IAthenaUIBuilder</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIElement.txt">IAthenaUIElement</a></li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIContext.txt">IAthenaUIContext</a></li>
 </ul>
 <h2>Güvenlik</h2>
 <ul>
@@ -265,7 +274,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>Optional</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt">Her şey tek dosyada</a>: temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 680 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt">Her şey tek dosyada</a>: temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 700 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.</li>
 <li><a href="https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI">GitHub deposu</a>: wiki'nin kaynağı.</li>
 </ul>
 </main>

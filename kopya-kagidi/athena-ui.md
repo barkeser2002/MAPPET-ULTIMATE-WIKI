@@ -4,7 +4,7 @@
 
 Parça 1/3 · [sonraki](athena-ui-2.md)
 
-Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: [Athena UI çizim ekranı](../rehberler/athena-arayuz/index.md). Ayrı bir API sayfası yoktur; imzalar Mappet kaynağındaki arayüzlerden alındı.
+Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: [Athena UI çizim ekranı](../rehberler/athena-arayuz/index.md). Yöntemlerin ayrıntısı ve örnekleri: [IAthenaUIBuilder](../api/IAthenaUIBuilder/index.md), [IAthenaUIElement](../api/IAthenaUIElement/index.md), [IAthenaUIContext](../api/IAthenaUIContext/index.md).
 
 ## Açma ve kapatma
 

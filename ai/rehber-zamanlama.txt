@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Zamanlama ve döngüler" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Birkaç tick sonra çalıştırma ve kendini yeniden zamanlayan döngüler. Sahne döngüsünün ayrıntılı anlatımı: [tick döngüsü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) ve [zaman çizelgesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt).
+Birkaç tick sonra çalıştırma ve kendini yeniden zamanlayan döngüler. Sahne döngüsünün ayrıntılı anlatımı: [tick döngüsü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) ve [zaman çizelgesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt).
 
 ## Bu paketteki tarifler
 
@@ -275,7 +275,7 @@ var sizma = Math.floor(gecen / 60000);
 if (sizma > 0) enerji = enerji * Math.pow(0.9, sizma);
 ```
 
-Eşyaya bağlı güçlerde oyunun kendi bekleme göstergesi de kullanılabilir ([IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt)):
+Eşyaya bağlı güçlerde oyunun kendi bekleme göstergesi de kullanılabilir ([IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt)):
 
 ```javascript
 p.setCooldown(p.getMainItem(), 60);   // eşya ikonunda 3 saniyelik gri örtü

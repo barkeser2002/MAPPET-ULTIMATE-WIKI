@@ -1,0 +1,145 @@
+# IScriptTileEntity
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptTileEntity.txt
+
+Verisi olan bloklar: sandık, tabela, komut bloğu, Blockbuster model bloğu, Mappet bölge bloğu.
+
+- Nasıl alınır: `world.getTileEntity(x, y, z)`
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(371, 4, -100);
+
+    if (te.getId() === "mappet:region")
+    {
+        var data = te.getData();
+
+        // Replace on enter trigger of the tile entity to /toggledownfall
+        data.getCompound("Region").setNBT("OnEnter", '{Blocks:[{Command:"/toggledownfall",Type:"command"}]}');
+        te.setData(data);
+    }
+}
+```
+
+## Veri
+
+### getId
+
+```java
+String getId()
+```
+
+Tile entity türünün kimliğini döndürür: `minecraft:chest`, `mappet:region` gibi.
+
+```javascript
+function main(c)
+{
+    var BlockTileEntity = c.getWorld().getTileEntity(-218, 101, 199)
+
+    c.send(BlockTileEntity.getId())
+}
+```
+
+### getData
+
+```java
+INBTCompound getData()
+```
+
+Tile entity verisinin **kopyasını** döndürür. Değişikliği uygulamak için `setData` çağır.
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(100, 64, 200);
+
+    if (te) c.getSubject().send(te.getData().stringify());
+}
+```
+
+### setData
+
+```java
+void setData(INBTCompound compound)
+```
+
+Tile entity verisinin üstüne yazar. Yanlış veri bloğu bozabilir; önce `getData` ile al ve yalnızca gereken alanı değiştir.
+
+Oyuncular eski görünümü görmeye devam eder; yenilemek için bloğu `removeBlock` ile kaldırıp `setTileEntity` ile geri koy. Sandıkta bu, içindekileri yere düşürür.
+
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+    var te = w.getTileEntity(100, 64, 200);
+
+    if (!te || String(te.getId()) !== "minecraft:sign") return;
+
+    var blok = w.getBlock(100, 64, 200);
+    var veri = te.getData();
+
+    veri.setString("Text1", '{"text":"Kapalı"}');
+    te.setData(veri);
+
+    // Oyuncular yeni yazıyı görsün
+    w.removeBlock(100, 64, 200);
+    w.setTileEntity(100, 64, 200, blok, veri);
+}
+```
+
+### getTileData
+
+```java
+INBTCompound getTileData()
+```
+
+Forge'un serbest veri bileşiğini döndürür. Dönen nesne canlıdır; yazdığın değer hemen geçerli olur, `setData` gerekmez.
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(100, 64, 200);
+
+    if (te) te.getTileData().setString("sahip", c.getSubject().getName());
+}
+```
+
+### isInvalid
+
+```java
+boolean isInvalid()
+```
+
+Tile entity artık geçersiz mi (blok kırılmış ya da değiştirilmiş), söyler. Chunk yalnızca boşaltıldıysa `false` kalabilir; uzun süre saklamak yerine `getTileEntity` ile yeniden al.
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(100, 64, 200);
+
+    c.scheduleScript(100, function (c)
+    {
+        if (!te || te.isInvalid()) c.getSubject().send("Blok artık yok.");
+    });
+}
+```
+
+### getMinecraftTileEntity
+
+```java
+TileEntity getMinecraftTileEntity()
+```
+
+Ham Minecraft tile entity nesnesini döndürür. Yöntem adları karışıktır (SRG).
+
+```javascript
+function main(c)
+{
+    var itemInFirstSlot = c.getWorld().getTileEntity(-218, 101, 199).getMinecraftTileEntity().func_70301_a(0)
+
+    c.send(itemInFirstSlot)
+}
+```

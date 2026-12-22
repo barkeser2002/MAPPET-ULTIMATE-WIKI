@@ -1,0 +1,2089 @@
+# IScriptEntity
+
+> Mappet scripting API sınıfı, 118 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt
+
+Her varlık: oyuncu, NPC, yaratık, yerdeki eşya. Oyuncuysa [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), Mappet NPC'siyse [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt) yöntemleri de aynı nesnede çağrılır.
+
+- Nasıl alınır: `c.getSubject()`, `c.getObject()`, `world.getEntities(...)`, `ray.getEntity()`
+- Alt sınıflar: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt), [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt), [IScriptEntityItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntityItem.txt)
+- Ayrıca bak: [Kopya kâğıdı: oyuncu ve varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Tür ve kimlik
+
+### isPlayer
+
+```java
+boolean isPlayer()
+```
+
+Varlık oyuncu mu, söyler. Oyuncuya özgü yöntemlerden (`send`, `openUI`, `getInventory`) önce denetle.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s && s.isPlayer()) s.send("Sen bir oyuncusun.");
+}
+```
+
+### isNPC
+
+```java
+boolean isNPC()
+```
+
+Varlık Mappet NPC'si mi, söyler.
+
+`isNpc()` aynı işi yapan eski addır ve kullanımdan kaldırılmıştır; yeni scriptte `isNPC()` yaz.
+
+```javascript
+function main(c)
+{
+    var o = c.getObject();
+
+    if (o && o.isNPC()) c.send("NPC kimliği: " + o.getNpcId());
+}
+```
+
+### isItem
+
+```java
+boolean isItem()
+```
+
+Varlık yerde duran bir eşya mı, söyler. Öyleyse [IScriptEntityItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntityItem.txt) yöntemleri çağrılabilir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, 8);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        if (liste.get(i).isItem()) liste.get(i).remove();
+    }
+}
+```
+
+### isLivingBase
+
+```java
+boolean isLivingBase()
+```
+
+Varlık canlı mı (oyuncu, NPC, yaratık), söyler. Can, iksir ve zırh yöntemleri yalnızca canlılarda işler; yakındaki varlıkları tararken eşya ve okları elemek için kullan.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, 6);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isLivingBase() && !e.isSame(s)) e.damageAs(s, 4);
+    }
+}
+```
+
+### isSame
+
+```java
+boolean isSame(IScriptEntity entity)
+```
+
+İki varlık aynı mı, söyler. `==` yerine bunu kullan: aynı varlık her çağrıda farklı bir sarmalayıcı nesneyle gelebilir.
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject().rayTrace(16).getEntity();
+
+    if (hedef && !hedef.isSame(c.getSubject())) hedef.setBurning(3);
+}
+```
+
+### getName
+
+```java
+String getName()
+```
+
+Varlığın adını döndürür; oyuncuda kullanıcı adıdır.
+
+Java metni döner. `===` ile karşılaştırmadan önce `String(...)` ile sar.
+
+```javascript
+function main(c)
+{
+    var ad = String(c.getSubject().getName());
+
+    c.send(ad + " geldi!");
+}
+```
+
+### setName
+
+```java
+void setName(String name)
+```
+
+Varlığın üstünde görünen özel adı koyar. Boş metin adı gizler. Oyuncuda etkisizdir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var domuz = c.getWorld().spawnEntity("minecraft:pig", pos.x, pos.y, pos.z);
+
+    if (domuz) domuz.setName("§dPembiş");
+}
+```
+
+### getUniqueId
+
+```java
+String getUniqueId()
+```
+
+Varlığın değişmeyen benzersiz kimliğini (UUID) metin olarak döndürür. Varlığı state'te saklamak ve komutta hedeflemek için uygundur.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var hedef = s.rayTrace(32).getEntity();
+
+    if (hedef) s.getStates().setString("hedef", hedef.getUniqueId());
+}
+```
+
+### getEntityId
+
+```java
+String getEntityId()
+```
+
+Varlık türünün kimliğini döndürür: `minecraft:zombie`, `minecraft:pig` gibi. Oyuncuda boş metin döner.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e && String(e.getEntityId()) === "minecraft:zombie") e.kill();
+}
+```
+
+### getMinecraftEntity
+
+```java
+Entity getMinecraftEntity()
+```
+
+Ham Minecraft varlığını döndürür. Alan ve yöntem adları karışıktır (SRG); Mappet API'si yetmediğinde kullanılır.
+
+```javascript
+function main(c)
+{
+    var ham = c.getSubject().getMinecraftEntity();
+
+    // field_70172_ad: hasar sonrası dokunulmazlık süresi
+    ham.field_70172_ad = 0;
+}
+```
+
+## Konum ve hareket
+
+### getPosition
+
+```java
+ScriptVector getPosition()
+```
+
+Varlığın konumunu [ScriptVector](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptVector.txt) olarak döndürür (`x`, `y`, `z`). `y` ayak hizasıdır; göz hizası için `getEyeHeight()` ekle. Blok koordinatı için `Math.floor` kullan.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getSubject().send("Konum: " + Math.floor(pos.x) + " " + Math.floor(pos.y) + " " + Math.floor(pos.z));
+}
+```
+
+### setPosition
+
+```java
+void setPosition(double x, double y, double z)
+```
+
+Varlığı aynı dünyada verilen noktaya ışınlar. Düşerken ışınlanan oyuncu hasar almasın diye ardından `setFallDistance(0)` çağır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setPosition(100.5, 64, 200.5);
+    s.setFallDistance(0);
+}
+```
+
+### getMotion
+
+```java
+ScriptVector getMotion()
+```
+
+Varlığın sunucudaki hız vektörünü döndürür (tick başına blok). Oyuncunun yürüyüşü istemcide hesaplandığı için bu değer oyuncularda çoğu zaman gerçek hızı göstermez.
+
+```javascript
+function main(c)
+{
+    var m = c.getSubject().getMotion();
+
+    c.getSubject().send("Dikey hız: " + m.y);
+}
+```
+
+### setMotion
+
+```java
+void setMotion(double x, double y, double z)
+```
+
+Varlığın hızını değiştirir. `y` için 0.4 yaklaşık bir zıplama, 1.0 belirgin bir fırlatmadır. Oyuncuda her eksen en çok 3.9 olabilir.
+
+```javascript
+function main(c)
+{
+    // Baktığı yöne atılma
+    var s = c.getSubject();
+    var bak = s.getLook();
+
+    s.setMotion(bak.x * 1.5, 0.4, bak.z * 1.5);
+}
+```
+
+### addMotion
+
+```java
+void addMotion(double x, double y, double z)
+```
+
+Varlığın sunucudaki hızına ekler.
+
+Oyuncuda sunucu yürüyüş hızını bilmez; çıkan toplam, oyuncunun o anki hızının yerine geçer. Koşan oyuncunun yatay hızı `addMotion(0, 0.6, 0)` ile de kesilir; korumak için yatay hızı bakış yönünden hesaplayıp `setMotion` ile ver.
+
+```javascript
+function main(c)
+{
+    c.getSubject().addMotion(0, 0.6, 0);
+}
+```
+
+### moveTo
+
+```java
+void moveTo(String interpolation, int durationTicks, double x, double y, double z, boolean disableAI)
+```
+
+Varlığı verilen sürede hedefe kaydırır; geçişin biçimini `interpolation` belirler.
+
+- `durationTicks`: süre (20 tick = 1 saniye)
+- `disableAI`: hareket boyunca yapay zekâ kapatılsın mı. Oyuncuda ve zırh askısında `false` ver.
+
+Geçiş türleri: `linear` ile `quad`, `cubic`, `exp`, `back`, `elastic`, `bounce`, `sine`, `quart`, `quint` adlarının `_in`, `_out`, `_inout` biçimleri.
+
+Son adım hedefe tam varmaz; tam oturtmak için süre bitince `setPosition` çağır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    s.moveTo("quad_out", 30, pos.x, pos.y + 5, pos.z, false);
+}
+```
+
+### lockPosition
+
+```java
+void lockPosition(double x, double y, double z)
+```
+
+Varlığı verilen noktada tutar; `unlockPosition` çağrılana kadar yerinden ayrılamaz. Kilit varlığa kaydedildiği için scriptin hata vermesi kilidi açmaz: açma yolunu mutlaka ekle.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    s.lockPosition(pos.x, pos.y, pos.z);
+    c.scheduleScript(60, function (c) { c.getSubject().unlockPosition(); });
+}
+```
+
+### unlockPosition
+
+```java
+void unlockPosition()
+```
+
+`lockPosition` ile konan konum kilidini kaldırır.
+
+```javascript
+c.getSubject().unlockPosition();
+```
+
+### isPositionLocked
+
+```java
+boolean isPositionLocked()
+```
+
+Konum kilidi açık mı, söyler.
+
+```javascript
+if (c.getSubject().isPositionLocked())
+{
+    // Do something
+}
+```
+
+### getDimension
+
+```java
+int getDimension()
+```
+
+Bulunduğu boyutun numarasını döndürür: 0 normal dünya, -1 Nether, 1 End.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getDimension() === -1) c.getSubject().send("Nether'dasın!");
+}
+```
+
+### setDimension
+
+```java
+void setDimension(int dimension)
+```
+
+Varlığı başka boyuta gönderir. Yalnızca 0 (dünya), -1 (Nether) ve 1 (End) kabul edilir; başka sayı hata verir.
+
+Oyuncuda, hedef boyuttaki konumu ayarlamak için ardından `setPosition` çağır. Oyuncu dışındaki varlık hedef boyutta yeni bir varlık olarak oluşur; elindeki nesne eski, silinmiş varlıktır ve ardından yapılan çağrılar işlemez.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setDimension(0);
+    s.setPosition(0.5, 80, 0.5);
+}
+```
+
+### getWorld
+
+```java
+IScriptWorld getWorld()
+```
+
+Varlığın bulunduğu dünyayı döndürür. Varlık başka boyuttaysa `c.getWorld()` ile aynı değildir.
+
+```javascript
+function main(c)
+{
+    var p = c.getServer().getPlayer("Notch");
+
+    if (p) p.getWorld().setRaining(true);
+}
+```
+
+### getFallDistance
+
+```java
+float getFallDistance()
+```
+
+Son yere basıştan beri düşülen blok sayısını döndürür.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getFallDistance() > 10) c.getSubject().send("Uzun bir düşüş!");
+}
+```
+
+### setFallDistance
+
+```java
+void setFallDistance(float distance)
+```
+
+Düşme mesafesini değiştirir. 0 vermek düşme hasarını sıfırlar; ışınlama ve fırlatmadan sonra kullanılır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setMotion(0, 1.5, 0);
+    c.scheduleScript(33, function (c) { c.getSubject().setFallDistance(0); }); // yere inmeden hemen önce
+}
+```
+
+### isOnGround
+
+```java
+boolean isOnGround()
+```
+
+Yerde mi, söyler. Havada kullanılmasını istemediğin yeteneklerde denetle.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.isOnGround()) s.addMotion(0, 0.8, 0);
+}
+```
+
+### setSpeed
+
+```java
+void setSpeed(float speed)
+```
+
+Canlının temel yürüme hızını değiştirir. Oyuncunun olağan değeri 0.1, zombinin 0.23'tür.
+
+Oyuncuda etkisizdir: değer her tick yürüme hızına geri döner. Oyuncuda `setModifier("generic.movementSpeed", ...)` kullan.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e && e.isLivingBase()) e.setSpeed(0.05);
+}
+```
+
+## Bakış ve ışın
+
+### getLook
+
+```java
+ScriptVector getLook()
+```
+
+Baktığı yönün birim vektörünü döndürür. Konuma çarpanla eklenince "önündeki nokta" bulunur.
+
+```javascript
+function main(c)
+{
+    // 3 blok önündeki nokta
+    var s = c.getSubject();
+    var pos = s.getPosition();
+    var bak = s.getLook();
+    var tur = mappet.getParticleType("cloud");
+
+    c.getWorld().spawnParticles(tur, true, pos.x + bak.x * 3, pos.y + s.getEyeHeight() + bak.y * 3, pos.z + bak.z * 3, 10, 0.1, 0.1, 0.1, 0);
+}
+```
+
+### rayTrace
+
+```java
+IScriptRayTrace rayTrace(double maxDistance)
+```
+
+Bakış yönünde ışın gönderir ve çarptığı ilk şeyi döndürür: blok, varlık ya da hiçbiri. Varlıkları da yakalar.
+
+- `maxDistance`: en uzak mesafe (blok)
+
+Sonuç: [IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptRayTrace.txt).
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var ray = s.rayTrace(32);
+
+    if (ray.isEntity()) ray.getEntity().setMotion(0, 1, 0);
+    else if (ray.isBlock()) s.send("Bloğa bakıyorsun.");
+    else s.send("Hiçbir şeye bakmıyorsun.");
+}
+```
+
+### rayTraceBlock
+
+```java
+IScriptRayTrace rayTraceBlock(double maxDistance)
+```
+
+`rayTrace` gibidir ama varlıkları yok sayar; yalnızca blok arar.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(64);
+
+    if (ray.isBlock())
+    {
+        var b = ray.getBlock();
+        c.getSubject().send("Blok: " + b.x + " " + b.y + " " + b.z);
+    }
+}
+```
+
+### getRotations
+
+```java
+ScriptVector getRotations()
+```
+
+Dönüş açılarını döndürür: `x` pitch (dikey), `y` yaw (yatay), `z` baş yaw'ı.
+
+```javascript
+function main(c)
+{
+    var r = c.getSubject().getRotations();
+
+    c.getSubject().send("Yaw " + Math.round(r.y) + ", pitch " + Math.round(r.x));
+}
+```
+
+### setRotations
+
+```java
+void setRotations(float pitch, float yaw, float yawHead)
+```
+
+Varlığı verilen açılara çevirir. Sıra **pitch, yaw, baş yaw**'dır; pitch eksi değerde yukarı bakar.
+
+```javascript
+function main(c)
+{
+    // Arkasını döndür
+    var s = c.getSubject();
+    var r = s.getRotations();
+
+    s.setRotations(r.x, r.y + 180, r.z + 180);
+}
+```
+
+### getPitch
+
+```java
+float getPitch()
+```
+
+Dikey bakış açısını döndürür: -90 yukarı, 0 düz, 90 aşağı.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getPitch() < -60) c.getSubject().send("Gökyüzüne bakıyorsun.");
+}
+```
+
+### getYaw
+
+```java
+float getYaw()
+```
+
+Yatay dönüş açısını derece olarak döndürür: 0 güney, 90 batı, 180 kuzey, 270 (-90) doğu. Değer 360'ı aşabilir; gerekirse mod al.
+
+```javascript
+function main(c)
+{
+    var yaw = ((c.getSubject().getYaw() % 360) + 360) % 360;
+
+    c.getSubject().send("Yön: " + ["güney", "batı", "kuzey", "doğu"][Math.round(yaw / 90) % 4]);
+}
+```
+
+### getYawHead
+
+```java
+float getYawHead()
+```
+
+Başın yatay açısını döndürür. NPC ve yaratıklarda gövdeden farklı olabilir.
+
+### getEyeHeight
+
+```java
+float getEyeHeight()
+```
+
+Gözün ayaktan yüksekliğini döndürür (oyuncuda 1.62, eğilince daha az). Mermi ve parçacık başlangıcı için konuma eklenir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    s.send("Göz hizası: " + (pos.y + s.getEyeHeight()));
+}
+```
+
+### lockRotation
+
+```java
+void lockRotation(float yaw, float pitch, float yawHead)
+```
+
+Bakışı verilen açıda tutar; `unlockRotation` çağrılana kadar dönemez. Sıra **yaw, pitch, baş yaw**'dır (`setRotations`'tan farklı).
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var r = s.getRotations();
+
+    s.lockRotation(r.y, r.x, r.z);
+    c.scheduleScript(40, function (c) { c.getSubject().unlockRotation(); });
+}
+```
+
+### unlockRotation
+
+```java
+void unlockRotation()
+```
+
+`lockRotation` ile konan bakış kilidini kaldırır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().unlockRotation();
+}
+```
+
+### isRotationLocked
+
+```java
+boolean isRotationLocked()
+```
+
+Bakış kilidi açık mı, söyler.
+
+```javascript
+if (c.getSubject().isRotationLocked())
+{
+    // Do something
+}
+```
+
+## Can ve hasar
+
+### getHp
+
+```java
+float getHp()
+```
+
+Canı döndürür; oyuncuda olağan üst sınır 20'dir (10 kalp). Canlı olmayan varlıkta 0 gelir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.sendActionBar("Can: " + Math.ceil(s.getHp()) + " / " + s.getMaxHp());
+}
+```
+
+### setHp
+
+```java
+void setHp(float hp)
+```
+
+Canı ayarlar; en yüksek candan büyük değer kırpılır. Hasar sesi çıkmaz; canı düşürülen oyuncunun yalnızca kendi ekranı kısa süre sarsılır.
+
+0 verme: ölüm olayı ve eşya düşmesi çalışmaz, oyuncunun envanteri kaybolur; öldürmek için `kill` kullan.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setHp(s.getMaxHp()); // tam iyileştir
+}
+```
+
+### getMaxHp
+
+```java
+float getMaxHp()
+```
+
+En yüksek can değerini döndürür.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.getHp() < s.getMaxHp() / 4) s.send("§cCanın kritik!");
+}
+```
+
+### setMaxHp
+
+```java
+void setMaxHp(float hp)
+```
+
+En yüksek canı değiştirir (20 = 10 kalp). Şimdiki can kendiliğinden dolmaz; ardından `setHp` çağır.
+
+Mappet NPC'sinde, NPC yeniden yüklenince ya da durumu değişince paneldeki değere döner.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setMaxHp(40);
+    s.setHp(40);
+}
+```
+
+### damage
+
+```java
+void damage(float health)
+```
+
+Kaynağı olmayan hasar verir; zırh ve yaratıcı mod korumaz. Hasarı bir oyuncuya yazdırmak için `damageAs` kullan.
+
+```javascript
+function main(c)
+{
+    c.getSubject().damage(4); // 2 kalp
+}
+```
+
+### damageAs
+
+```java
+void damageAs(IScriptEntity entity, float health)
+```
+
+Hasarı, saldıran `entity` imiş gibi verir: NPC'ler ona döner, öldürme ona yazılır. Saldıran canlı bir varlık olmalıdır.
+
+Hasar alan varlık yarım saniye kadar dokunulmaz kalır; hızlı tekrarlarda bazı vuruşlar işlemez.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var hedef = s.rayTrace(5).getEntity();
+
+    if (hedef) hedef.damageAs(s, 6);
+}
+```
+
+### damageWithItemsAs
+
+```java
+void damageWithItemsAs(IScriptPlayer player)
+```
+
+Oyuncu elindeki eşyayla vurmuş gibi hasar verir; silahın hasarı, büyüleri ve bekleme süresi hesaba katılır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var hedef = p.rayTrace(8).getEntity();
+
+    if (hedef) hedef.damageWithItemsAs(p);
+}
+```
+
+### kill
+
+```java
+void kill()
+```
+
+Varlığı öldürür (`/kill` gibi); ölüm animasyonu ve eşya düşmesi gerçekleşir. Sessizce silmek için `remove` kullan.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e && !e.isPlayer()) e.kill();
+}
+```
+
+### remove
+
+```java
+void remove()
+```
+
+Varlığı ölüm efekti ve eşya düşmesi olmadan yok eder. Oyuncuda kullanma.
+
+```javascript
+function main(c)
+{
+    var eskiler = c.getServer().getEntities("@e[type=armor_stand,name=hologram]");
+
+    for (var i = 0; i < eskiler.size(); i++) eskiler.get(i).remove();
+}
+```
+
+### isBurning
+
+```java
+boolean isBurning()
+```
+
+Yanıyor mu, söyler.
+
+```javascript
+var subject = c.getSubject();
+
+// Extinguish the entity if it's on fire
+if (subject.isBurning())
+{
+    subject.setBurning(0);
+}
+```
+
+### setBurning
+
+```java
+void setBurning(int seconds)
+```
+
+Varlığı verilen **saniye** kadar yakar; 0 ateşi söndürür. Javadoc metni "tick" der ama birim saniyedir.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setBurning(5); // 5 saniye
+}
+```
+
+## Durum denetimi
+
+### isSneaking
+
+```java
+boolean isSneaking()
+```
+
+Eğiliyor mu (Shift), söyler. Aynı eşyaya ikinci işlev bağlamak için sık kullanılır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.send(s.isSneaking() ? "İkinci yetenek" : "Birinci yetenek");
+}
+```
+
+### isSprinting
+
+```java
+boolean isSprinting()
+```
+
+Koşuyor mu, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isSprinting()) c.getSubject().addMotion(0, 0.3, 0);
+}
+```
+
+### isInWater
+
+```java
+boolean isInWater()
+```
+
+Suda mı, söyler.
+
+```javascript
+var subject = c.getSubject();
+
+c.send("Is the entity in water? " + subject.isInWater());
+```
+
+### isInLava
+
+```java
+boolean isInLava()
+```
+
+Lavda mı, söyler.
+
+```javascript
+var subject = c.getSubject();
+
+c.send("Is the entity in lava? " + subject.isInLava());
+```
+
+### isInBlock
+
+```java
+boolean isInBlock(int x, int y, int z)
+```
+
+Verilen bloğun içinde mi durduğunu söyler. Kapı, portal ve basınç alanı denetimi için kullanılır.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isInBlock(100, 64, 200)) c.getSubject().setPosition(0.5, 80, 0.5);
+}
+```
+
+### isInArea
+
+```java
+boolean isInArea(double x1, double y1, double z1, double x2, double y2, double z2)
+```
+
+İki köşe arasındaki kutuya değiyor mu, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isInArea(0, 60, 0, 20, 80, 20)) c.getSubject().sendActionBar("§aGüvenli bölge");
+}
+```
+
+### isEntityInRadius
+
+```java
+boolean isEntityInRadius(IScriptEntity entity, double radius)
+```
+
+Başka bir varlık verilen yarıçapın içinde mi, söyler.
+
+```javascript
+function main(c)
+{
+    var p = c.getServer().getPlayer("Notch");
+
+    if (p && c.getSubject().isEntityInRadius(p, 10)) c.getSubject().send("Notch çok yakın!");
+}
+```
+
+### getTicks
+
+```java
+int getTicks()
+```
+
+Varlığın yüklendiğinden beri geçen tick sayısını döndürür; oyuncu yeniden girince ya da chunk yeniden yüklenince 0'dan başlar. Döngü içinde "her N tick'te bir" işi için kullanılabilir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.getTicks() % 20 === 0) s.sendActionBar("Bir saniye daha geçti");
+}
+```
+
+### getCombinedLight
+
+```java
+int getCombinedLight()
+```
+
+Durduğu yerin gök ışığı ile blok ışığını tek sayıda döndürür. İki değeri ayırmak için bit işlemi gerekir.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+
+```javascript
+function main(c)
+{
+    var isik = c.getSubject().getCombinedLight();
+    var blok = (isik >> 4) & 15;  // meşale
+    var gok = (isik >> 20) & 15;  // gökyüzü
+
+    c.getSubject().send("Blok " + blok + ", gök " + gok);
+}
+```
+
+### getWidth
+
+```java
+float getWidth()
+```
+
+Çarpışma kutusunun genişliğini (derinliği de aynıdır) döndürür. Oyuncuda 0.6'dır.
+
+### getHeight
+
+```java
+float getHeight()
+```
+
+Çarpışma kutusunun yüksekliğini döndürür. Oyuncuda 1.8'dir. Efekti gövdenin ortasına koymak için yarısı alınır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+    var tur = mappet.getParticleType("heart");
+
+    c.getWorld().spawnParticles(tur, true, pos.x, pos.y + s.getHeight() / 2, pos.z, 5, 0.3, 0.3, 0.3, 0);
+}
+```
+
+### getBoundingBox
+
+```java
+ScriptBox getBoundingBox()
+```
+
+Çarpışma kutusunu [ScriptBox](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptBox.txt) olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var kutu = c.getSubject().getBoundingBox();
+    var bolge = mappet.box(0, 60, 0, 5, 65, 5);
+
+    if (kutu.isColliding(bolge)) c.getSubject().send("Bölgeye değiyorsun.");
+}
+```
+
+## Eşya ve zırh
+
+### getMainItem
+
+```java
+IScriptItemStack getMainItem()
+```
+
+Ana eldeki eşya yığınını döndürür. El boşsa `null` değil, boş yığın gelir; `isEmpty()` ile denetle.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (!esya.isEmpty()) c.getSubject().send("Elinde: " + esya.getDisplayName());
+}
+```
+
+### setMainItem
+
+```java
+void setMainItem(IScriptItemStack stack)
+```
+
+Ana ele eşya koyar; eldeki eşyanın yerini alır ve eskisi silinir.
+
+```javascript
+// We did a little bit of trolling
+c.getSubject().setMainItem(mappet.createItem("minecraft:diamond_hoe"));
+```
+
+### getOffItem
+
+```java
+IScriptItemStack getOffItem()
+```
+
+Yan eldeki eşya yığınını döndürür; boşsa boş yığın gelir.
+
+```javascript
+var subject = c.getSubject();
+var item = subject.getOffItem();
+
+// Lightning bolt admin stick (but in off hand) idk I didn't play on servers
+if (item.getItem().getId() === "minecraft:stick")
+{
+    c.executeCommand("/summon lightning_bolt ~ ~ ~");
+}
+```
+
+### setOffItem
+
+```java
+void setOffItem(IScriptItemStack stack)
+```
+
+Yan ele eşya koyar; eldeki eşyanın yerini alır.
+
+```javascript
+c.getSubject().setOffItem(mappet.createItem("minecraft:shield"));
+```
+
+### giveItem
+
+```java
+void giveItem(IScriptItemStack stack)
+void giveItem(IScriptItemStack stack, boolean playSound, boolean dropIfInventoryFull)
+```
+
+Eşya verir. Üç parametreli biçimde `playSound` alma sesini, `dropIfInventoryFull` envanter doluysa yere düşürmeyi belirler; tek parametrelide ikisi de açıktır.
+
+NPC ve yaratıkta eşya boş ele konur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().giveItem(mappet.createItem("minecraft:golden_apple", 2), true, true);
+}
+```
+
+### dropItem
+
+```java
+ScriptEntityItem dropItem(int amount)
+ScriptEntityItem dropItem()
+ScriptEntityItem dropItem(IScriptItemStack itemStack)
+```
+
+Yere eşya düşürür ve düşen varlığı ([IScriptEntityItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntityItem.txt)) döndürür.
+
+- `dropItem()`: eldekinden 1 tane; `dropItem(amount)`: verilen kadar. El boşsa `null` döner.
+- `dropItem(itemStack)`: verilen eşya; envanterden eksilmez. Aynı yığını birden çok kez düşüreceksen her seferinde `esya.copy()` ver.
+
+```javascript
+function main(c)
+{
+    var dusen = c.getSubject().dropItem(mappet.createItem("minecraft:diamond"));
+
+    if (dusen) dusen.setPickupDelay(40); // 2 saniye alınamaz
+}
+```
+
+### getHelmet
+
+```java
+IScriptItemStack getHelmet()
+```
+
+Başlık yuvasındaki eşya yığınını döndürür. Özel kask takan oyuncuyu tanımak için kullanılır.
+
+Dönen yığın kopyadır; değişikliği uygulamak için `setHelmet` ile geri koy. Canlı olmayan varlıkta `null` gelir.
+
+```javascript
+function main(c)
+{
+    var kask = c.getSubject().getHelmet();
+
+    if (String(kask.getDisplayName()) === "Gece Maskesi") c.getSubject().sendActionBar("Maske etkin");
+}
+```
+
+### getChestplate
+
+```java
+IScriptItemStack getChestplate()
+```
+
+Göğüslük yuvasındaki eşya yığınını döndürür.
+
+Dönen yığın kopyadır; değişikliği uygulamak için `setChestplate` ile geri koy. Canlı olmayan varlıkta `null` gelir.
+
+```javascript
+c.send( c.getSubject().getChestplate().serialize() )
+```
+
+### getLeggings
+
+```java
+IScriptItemStack getLeggings()
+```
+
+Pantolon yuvasındaki eşya yığınını döndürür.
+
+Dönen yığın kopyadır; değişikliği uygulamak için `setLeggings` ile geri koy. Canlı olmayan varlıkta `null` gelir.
+
+```javascript
+c.send( c.getSubject().getLeggings().serialize() )
+```
+
+### getBoots
+
+```java
+IScriptItemStack getBoots()
+```
+
+Bot yuvasındaki eşya yığınını döndürür.
+
+Dönen yığın kopyadır; değişikliği uygulamak için `setBoots` ile geri koy. Canlı olmayan varlıkta `null` gelir.
+
+```javascript
+c.send( c.getSubject().getBoots().serialize() )
+```
+
+### setHelmet
+
+```java
+void setHelmet(IScriptItemStack itemStack)
+```
+
+Başlık yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_helmet\",Count:1b,tag:{ench:[{lvl:3s,id:0s}],RepairCost:1},Damage:0s}"));
+c.getSubject().setHelmet(item)
+```
+
+### setChestplate
+
+```java
+void setChestplate(IScriptItemStack itemStack)
+```
+
+Göğüslük yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_chestplate\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setChestplate(item)
+```
+
+### setLeggings
+
+```java
+void setLeggings(IScriptItemStack itemStack)
+```
+
+Pantolon yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_leggings\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setLeggings(item)
+```
+
+### setBoots
+
+```java
+void setBoots(IScriptItemStack itemStack)
+```
+
+Bot yuvasına eşya koyar; oradaki eşya silinir.
+
+Boşaltmak için `null` değil `mappet.createItem("minecraft:air")` ver. Aynı yığını başka yerde de kullanacaksan `esya.copy()` ver.
+
+```javascript
+var item = mappet.createItemNBT(mappet.createCompound("{id:\"minecraft:diamond_boots\",Count:1b,tag:{ench:[{id:0,lvl:4}],RepairCost:1},Damage:0s}"));
+c.getSubject().setBoots(item)
+```
+
+### setArmor
+
+```java
+void setArmor(IScriptItemStack helmet, IScriptItemStack chestplate, IScriptItemStack leggings, IScriptItemStack boots)
+```
+
+Bütün zırhı tek çağrıda giydirir. Sıra: başlık, göğüslük, pantolon, bot.
+
+Boş kalacak yuva için `null` değil `mappet.createItem("minecraft:air")` ver.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setArmor(
+        mappet.createItem("minecraft:diamond_helmet"),
+        mappet.createItem("minecraft:diamond_chestplate"),
+        mappet.createItem("minecraft:diamond_leggings"),
+        mappet.createItem("minecraft:diamond_boots")
+    );
+}
+```
+
+### clearArmor
+
+```java
+void clearArmor()
+```
+
+Bütün zırhı siler; eşyalar düşmez, kaybolur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().clearArmor();
+}
+```
+
+## Görünüm ve morph
+
+### getMorph
+
+```java
+AbstractMorph getMorph()
+```
+
+Varlığın morph'unu döndürür; morph yoksa `null`. Oyuncu ve NPC'lerde çalışır.
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject().rayTrace(16).getEntity();
+
+    // Bakılan varlığın görünümünü kopyala
+    if (hedef && hedef.getMorph()) c.getSubject().setMorph(hedef.getMorph());
+}
+```
+
+### setMorph
+
+```java
+boolean setMorph(AbstractMorph morph)
+```
+
+Oyuncunun ya da Mappet NPC'sinin görünümünü değiştirir (Blockbuster aktöründe de çalışır). `null` oyuncuyu kendi görünümüne döndürür, NPC'yi ise görünmez bırakır.
+
+Oyuncu ve NPC'de her zaman `true` döner; başka yaratıklarda etkisizdir ve `false` döner.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setMorph(mappet.createMorph('{Name:"blockbuster.alex"}'));
+    c.scheduleScript(200, function (c) { c.getSubject().setMorph(null); }); // 10 saniye
+}
+```
+
+### displayMorph
+
+```java
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)
+```
+
+Varlığa bağlı geçici bir morph gösterir; varlıkla birlikte hareket eder. Kanat, aura, hologram gibi efektler böyle yapılır.
+
+- `expiration`: ekranda kalma süresi (tick)
+- `x`, `y`, `z`: varlığa göre kayma; dünya eksenlerindedir, bakışla dönmez
+- `rotate`: varlığın bakışını izlesin mi; `yaw`, `pitch`: ek dönüş, yalnızca `rotate` doğruyken işler
+- `player`: yalnızca bu oyuncu görsün; `null` ise herkes
+
+```javascript
+function main(c)
+{
+    var kup = mappet.createMorph('{Name:"block",Block:"minecraft:diamond_block"}');
+
+    // Başının üstünde 5 saniye
+    c.getSubject().displayMorph(kup, 100, 0, 2.5, 0);
+}
+```
+
+### setInvisible
+
+```java
+void setInvisible(boolean invisible)
+```
+
+Varlığı görünmez yapar ya da görünür kılar. Zırh ve eldeki eşya görünmeye devam eder.
+
+Bir iksir etkisi başlayınca ya da bitince sıfırlanır; kalıcı görünmezlik için `invisibility` etkisi ver.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.setInvisible(true);
+    c.scheduleScript(100, function (c) { c.getSubject().setInvisible(false); });
+}
+```
+
+### swingArm
+
+```java
+void swingArm()
+void swingArm(int arm)
+```
+
+Kol sallama animasyonu oynatır. `arm`: 0 ana el, 1 yan el. Yetenek kullanımında görsel geri bildirim sağlar.
+
+```javascript
+function main(c)
+{
+    c.getSubject().swingArm();
+}
+```
+
+## İksir ve özellikler
+
+### applyPotion
+
+```java
+void applyPotion(Potion potion, int duration, int amplifier, boolean particles)
+```
+
+İksir etkisi verir (yalnızca canlılara).
+
+- `potion`: `mappet.getPotion("speed")`
+- `duration`: süre, tick (200 = 10 saniye)
+- `amplifier`: 0 seviye I, 1 seviye II
+- `particles`: parçacıklar görünsün mü
+
+```javascript
+function main(c)
+{
+    c.getSubject().applyPotion(mappet.getPotion("regeneration"), 100, 1, false);
+}
+```
+
+### hasPotion
+
+```java
+boolean hasPotion(Potion potion)
+```
+
+Varlıkta bu iksir etkisi var mı, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().hasPotion(mappet.getPotion("invisibility"))) c.getSubject().send("Görünmezsin.");
+}
+```
+
+### removePotion
+
+```java
+boolean removePotion(Potion potion)
+```
+
+Tek bir iksir etkisini kaldırır. Etki vardıysa `true` döner.
+
+```javascript
+function main(c)
+{
+    c.getSubject().removePotion(mappet.getPotion("poison"));
+}
+```
+
+### clearPotions
+
+```java
+void clearPotions()
+```
+
+Bütün iksir etkilerini kaldırır.
+
+```javascript
+var subject = c.getSubject();
+
+subject.clearPotions();
+subject.send("You've been freed from all potion effects!");
+```
+
+### setModifier
+
+```java
+void setModifier(String modifierName, double value)
+```
+
+Canlının bir özelliğine (attribute) ek değer koyar; değer temel değere **eklenir**. Aynı özelliğe ikinci çağrı öncekinin yerini alır.
+
+Adlar: `generic.maxHealth`, `generic.movementSpeed`, `generic.attackDamage`, `generic.attackSpeed`, `generic.armor`, `generic.knockbackResistance`, `generic.followRange`.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setModifier("generic.movementSpeed", 0.05);
+}
+```
+
+### getModifier
+
+```java
+double getModifier(String modifierName)
+```
+
+`setModifier` ile konan değeri döndürür; yoksa 0. Özelliğin toplam değeri değildir.
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getModifier("generic.movementSpeed"));
+}
+```
+
+### removeModifier
+
+```java
+void removeModifier(String modifierName)
+```
+
+`setModifier` ile konan tek bir eki kaldırır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().removeModifier("generic.movementSpeed");
+}
+```
+
+### removeAllModifiers
+
+```java
+void removeAllModifiers()
+```
+
+`setModifier` ile konan bütün özellik eklerini kaldırır. Zırh, eşya ve iksirden gelen ekler kalır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().removeAllModifiers();
+}
+```
+
+## Binme ve tasma
+
+### mount
+
+```java
+void mount(IScriptEntity entity)
+```
+
+Bu varlığı başka bir varlığa bindirir.
+
+```javascript
+function main(c)
+{
+    var binek = c.getSubject().rayTrace(16).getEntity();
+
+    if (binek) c.getSubject().mount(binek);
+}
+```
+
+### dismount
+
+```java
+void dismount()
+```
+
+Bindiği varlıktan indirir.
+
+```javascript
+function main(c)
+{
+     c.getSubject().dismount()
+}
+```
+
+### getMount
+
+```java
+IScriptEntity getMount()
+```
+
+Bindiği varlığı döndürür; binmiyorsa `null`.
+
+```javascript
+function main(c)
+{
+    var binek = c.getSubject().getMount();
+
+    if (binek) c.getSubject().send("Bineğin: " + binek.getName());
+}
+```
+
+### setLeashHolder
+
+```java
+boolean setLeashHolder(IScriptEntity leashHolder)
+```
+
+Bu varlığı `leashHolder` tutuyormuş gibi tasmaya bağlar. Tasma yeni takıldıysa `true` döner. Varlık zaten bağlıysa tutan kişi değişir ama `false` döner; tasmaya uygun olmayan varlıkta da `false` gelir.
+
+```javascript
+function main(c)
+{
+    var hayvan = c.getSubject().rayTrace(8).getEntity();
+
+    if (hayvan && !hayvan.isPlayer()) hayvan.setLeashHolder(c.getSubject());
+}
+```
+
+### getLeashHolder
+
+```java
+IScriptEntity getLeashHolder()
+```
+
+Tasmayı tutan varlığı döndürür; bağlı değilse `null`.
+
+```javascript
+//in scripted item (player: on entity interaction)
+//this leashes the entity to the player if it is not already leashed
+function main(c)
+{
+    var player = c.getSubject();
+    var entity = c.getObject();
+    if (entity.getLeashHolder()!=null) return;
+    c.scheduleScript(0, function (c)
+    {
+        entity.setLeashHolder(player);
+    });
+}
+```
+
+### clearLeashHolder
+
+```java
+boolean clearLeashHolder(boolean dropLead)
+```
+
+Tasmayı çözer. `dropLead` doğruysa tasma eşyası yere düşer. Bağlıydı ve çözüldüyse `true` döner.
+
+```javascript
+function main(c)
+{
+    var hayvanlar = c.getSubject().getLeashedEntities();
+
+    for (var i = 0; i < hayvanlar.size(); i++) hayvanlar.get(i).clearLeashHolder(true);
+}
+```
+
+### getLeashedEntities
+
+```java
+List<IScriptEntity> getLeashedEntities()
+```
+
+Bu varlığın tasmayla tuttuğu varlıkların listesini döndürür.
+
+```javascript
+var leashedEntities = c.getSubject().getLeashedEntities();
+leashedEntities.forEach(function(leashedEntity){
+    leashedEntity.kill();
+});
+```
+
+## Yapay zekâ
+
+### getTarget
+
+```java
+IScriptEntity getTarget()
+```
+
+Yaratığın ya da NPC'nin saldırı hedefini döndürür; yoksa `null`.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e && e.getTarget()) c.getSubject().send("Hedefi: " + e.getTarget().getName());
+}
+```
+
+### setTarget
+
+```java
+void setTarget(IScriptEntity entity)
+```
+
+Yaratığın ya da NPC'nin saldırı hedefini belirler. `null` hedefi bıraktırır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var kurtlar = c.getServer().getEntities("@e[type=wolf]");
+    var hedef = p.rayTrace(32).getEntity();
+
+    for (var i = 0; hedef && i < kurtlar.size(); i++) kurtlar.get(i).setTarget(hedef);
+}
+```
+
+### isAIEnabled
+
+```java
+boolean isAIEnabled()
+```
+
+Yapay zekâ açık mı, söyler. Oyuncuda ve zırh askısında çağırma: hata oluşur.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+    var yaratik = e && e.isLivingBase() && !e.isPlayer() && String(e.getEntityId()) !== "minecraft:armor_stand";
+
+    if (yaratik) c.getSubject().send("AI açık: " + e.isAIEnabled());
+}
+```
+
+### setAIEnabled
+
+```java
+void setAIEnabled(boolean enabled)
+```
+
+Yapay zekâyı açar ya da kapatır; kapalıyken varlık yürümez ve saldırmaz. Oyuncuda ve zırh askısında çağırma: hata oluşur.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+    var yaratik = e && e.isLivingBase() && !e.isPlayer() && String(e.getEntityId()) !== "minecraft:armor_stand";
+
+    if (yaratik) e.setAIEnabled(false);
+}
+```
+
+### observe
+
+```java
+void observe(IScriptEntity entity)
+```
+
+Yaratık ya da NPC'nin sürekli verilen varlığa bakmasını sağlar. `null` bakmayı bırakır. Oyuncuda etkisizdir.
+
+Hedef değiştirmeden önce `observe(null)` çağır; yoksa varlık eski ve yeni hedefe dönüşümlü bakar.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (!npc || npc.isPlayer()) return;
+
+    npc.observe(null); // eski hedefi bırak
+    npc.observe(c.getSubject());
+}
+```
+
+### addEntityPatrol
+
+```java
+void addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, String executeCommandOnArrival)
+```
+
+Yaratığa devriye noktası ekler; her çağrı yeni bir nokta koyar.
+
+- `speed`: hız çarpanı (1 olağan); yalnızca ilk eklenen noktada verilen değer geçerlidir
+- `shouldCirculate`: noktalar bitince başa dönsün mü
+- `executeCommandOnArrival`: varınca çalışacak komut. Bu sürümde bir noktaya varınca o noktanın değil, sıradaki noktanın komutu çalışır
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (!e || e.isPlayer()) return;
+
+    e.addEntityPatrol(440, 64, 640, 1, true, "");
+    e.addEntityPatrol(450, 64, 640, 1, true, "");
+}
+```
+
+### clearEntityPatrols
+
+```java
+void clearEntityPatrols()
+```
+
+`addEntityPatrol` ile eklenen bütün devriye noktalarını siler.
+
+```javascript
+c.getSubject().clearEntityPatrols();
+```
+
+### setRotationsAI
+
+```java
+void setRotationsAI(float yaw, float pitch, float yawHead)
+```
+
+Yaratığın ya da NPC'nin yapay zekâsını verilen yöne baktırır; açı sürekli korunur. Sıra **yaw, pitch, baş yaw**'dır.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.setRotationsAI(90, 0, 90); // batıya bak
+}
+```
+
+### clearRotationsAI
+
+```java
+void clearRotationsAI()
+```
+
+`setRotationsAI` ile verilen bakışı kaldırır.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.clearRotationsAI();
+}
+```
+
+### executeRepeatingCommand
+
+```java
+void executeRepeatingCommand(String command, int frequency)
+```
+
+Yaratık ya da NPC adına, `frequency` tick'te bir komut çalıştırır. Oyuncuda etkisizdir; oyuncu için `scheduleScript` döngüsü kur.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.executeRepeatingCommand("/particle heart ~ ~2 ~ 0.2 0.2 0.2 1", 20);
+}
+```
+
+### removeRepeatingCommand
+
+```java
+void removeRepeatingCommand(String command)
+```
+
+Tekrarlanan tek bir komutu durdurur. Metin, eklerken verilenle aynı olmalıdır.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.removeRepeatingCommand("/particle heart ~ ~2 ~ 0.2 0.2 0.2 1");
+}
+```
+
+### clearAllRepeatingCommands
+
+```java
+void clearAllRepeatingCommands()
+```
+
+Varlığın tekrarlanan komutlarını siler.
+
+Bu sürümde yalnızca ilk eklenen komut hemen durur; ötekiler varlık yeniden yüklenene kadar sürer. Birden çok komut varsa her birini `removeRepeatingCommand` ile durdur.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.clearAllRepeatingCommands();
+}
+```
+
+## Komut ve script
+
+### executeCommand
+
+```java
+void executeCommand(String command)
+```
+
+Komutu bu varlık çalıştırıyormuş gibi yürütür: `@s` ve `~ ~ ~` ona göre çözülür. Oyuncuda oyuncunun kendi yetkisi geçerlidir; yetki gereken komut için `c.executeCommand` kullan.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    // NPC'nin olduğu yerde çalışır
+    if (npc && npc.isNPC()) npc.executeCommand("/particle heart ~ ~2 ~ 0.3 0.3 0.3 0 10");
+}
+```
+
+### executeScript
+
+```java
+void executeScript(String scriptName)
+void executeScript(String scriptName, String function)
+void executeScript(String scriptName, String function, Object... args)
+```
+
+Bu varlık özne olacak biçimde başka bir script çalıştırır. Fonksiyon verilmezse `main` çalışır.
+
+Ek argüman verirsen fonksiyona **yalnızca** o argümanlar gider; `c` kendiliğinden eklenmez, gerekiyorsa ilk argüman olarak sen ver.
+
+```javascript
+// Script "odul":  function ver(c, miktar) { c.getSubject().send("+" + miktar); }
+function main(c)
+{
+    c.getSubject().executeScript("odul", "ver", c, 50);
+}
+```
+
+### shootBBGunProjectile
+
+```java
+IScriptEntity shootBBGunProjectile(String gunPropsNBT)
+```
+
+Varlığın baktığı yöne Blockbuster silah mermisi atar. Blockbuster modu ister.
+
+`gunPropsNBT` almak için: silahı oyunda ayarla, eline al, `/item_nbt false` yaz ve sonuçtaki `Gun:{...}` bölümünü `{Gun:{...}}` biçiminde, sarmalıyla birlikte kopyala.
+
+```javascript
+function main(c)
+{
+    c.getSubject().shootBBGunProjectile('{Gun:{Damage:4.0f,Gravity:0.0f,Projectile:{Name:"block",Block:"minecraft:stone"}}}');
+}
+```
+
+## Veri
+
+### getStates
+
+```java
+IMappetStates getStates()
+```
+
+Varlığın state'lerini ([IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt)) döndürür. Yalnızca oyuncu ve NPC'lerde vardır; diğerlerinde `null`.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+
+    if (st) st.add("tiklama", 1);
+}
+```
+
+### getFullData
+
+```java
+INBTCompound getFullData()
+```
+
+Varlığın bütün NBT verisinin **kopyasını** döndürür. Kopyayı değiştirmek varlığı değiştirmez; geri yazmak için `setFullData` gerekir.
+
+```javascript
+function main(c)
+{
+    var nbt = c.getSubject().getFullData();
+
+    c.getSubject().send("Açlık: " + nbt.getInt("foodLevel"));
+}
+```
+
+### setFullData
+
+```java
+void setFullData(INBTCompound data)
+```
+
+Varlığın NBT verisinin üstüne yazar. Yanlış veri varlığı bozabilir; önce `getFullData` ile al, yalnızca gereken alanı değiştir ve oyuncuda kullanmaktan kaçın.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (!e || e.isPlayer()) return;
+
+    var nbt = e.getFullData();
+
+    nbt.setBoolean("Glowing", true);
+    e.setFullData(nbt);
+}
+```
+
+### getEntityData
+
+```java
+INBTCompound getEntityData()
+```
+
+Varlığın serbest veri bileşiğini döndürür. Dönen nesne canlıdır: yazdığın değer hemen varlığa kaydedilir, ayrıca geri yazmak gerekmez. State'i olmayan yaratıklara işaret koymak için uygundur.
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+
+    if (e) e.getEntityData().setBoolean("isaretli", true);
+}
+```
+
+## Yeni sürüm: ses
+
+### playAudio (yeni sürüm)
+
+```java
+String playAudio(String audio)
+String playAudio(String audio, double distance)
+String playAudio(String audio, double distance, boolean loop)
+String playAudio(String audio, double distance, boolean loop, float volume, float pitch)
+```
+
+Ses dosyasını varlığa bağlı çalar; ses varlıkla birlikte hareket eder. Dönen metin, sesi durdurmak için saklanır; çalınamadıysa `null`.
+
+- `distance`: duyulma mesafesi (yoksa 48 blok)
+- `loop`: `stopAudio` çağrılana kadar tekrarlansın mı
+- `volume` 0-1, `pitch` 0.5-2
+
+```javascript
+function main(c)
+{
+    var ses = c.getSubject().playAudio("motor", 32, true, 0.6, 1);
+
+    if (ses) c.getSubject().getStates().setString("motor_ses", ses);
+}
+```
+
+### stopAudio (yeni sürüm)
+
+```java
+boolean stopAudio(String handle)
+```
+
+`playAudio` ya da `playStaticAudio` ile başlatılan sesi durdurur. Parametre, o çağrının döndürdüğü metindir. Ses biliniyorsa `true` döner.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+
+    c.getSubject().stopAudio(st.getString("motor_ses"));
+    st.reset("motor_ses");
+}
+```

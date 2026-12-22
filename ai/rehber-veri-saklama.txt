@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Veri saklama: state ve JSON" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Scriptin hatırlaması gereken her şey buraya yazılır. API: [IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetStates.txt).
+Scriptin hatırlaması gereken her şey buraya yazılır. API: [IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt).
 
 ## Bu paketteki tarifler
 
@@ -364,7 +364,7 @@ function cantaYaz(canta, slotlar)
 
 Nasıl çalışır:
 
-- `p.getEntityData()` varlığın Forge veri etiketini verir ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)). Üzerinde yapılan değişiklik doğrudan varlığa yazılır.
+- `p.getEntityData()` varlığın Forge veri etiketini verir ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt)). Üzerinde yapılan değişiklik doğrudan varlığa yazılır.
 - Çantadaki her eşya NBT dizgisi olarak saklanır (`stack.serialize()`), geri alınırken `mappet.createItemNBT(dizgi)` ile eşyaya dönüştürülür, bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
 - Yazmadan önce mevcut etiketin kopyası alınır; kopya değiştirilip tek hamlede geri konur.
 
@@ -424,7 +424,7 @@ function yapistir(world, p, ad, havayiDaKoy)
 }
 ```
 
-- `createSchematic()` dünyadan alınır ([IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt), [IMappetSchematic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt)).
+- `createSchematic()` dünyadan alınır ([IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt), [IMappetSchematic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetSchematic.txt)).
 - `loadFromWorld` iki köşe alır, `saveToFile(ad)` şematiği Mappet'in klasörüne yazar.
 - `place(x, y, z, üzerineYaz, havayıKoy)`: son iki argüman mevcut blokların değiştirilip değiştirilmeyeceğini ve şematikteki hava bloklarının da yerleştirilip yerleştirilmeyeceğini belirler.
 

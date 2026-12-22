@@ -1,0 +1,273 @@
+# IAthenaUIBuilder (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 13 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Athena UI çizim ekranının kurucusu. Oyuncuda athena-ui 1.6.0 ya da üstü gerekir; ekranda en çok 200 öğe olabilir. Yalnızca adanmış (dedicated) sunucuda çalışır; tek oyunculu dünyada `hasAthenaUI()` hep `false` döner.
+
+- Nasıl alınır: `mappet.createAthenaUI(c, "handler")`
+- Ayrıca bak: [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt) · [Athena UI kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Ekran ayarları
+
+### id
+
+```java
+IAthenaUIBuilder id(String id)
+```
+
+Ekranın kimliğini ayarlar (yoksa `main`). En çok 32 karakter: İngilizce harf (Türkçe harf olmaz), rakam ve `_ . : -`; uymayan kimlik sessizce yok sayılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler").id("dukkan").title("Dükkân");
+
+    ui.button("kapat", "Kapat", 110, 104, 100, 18);
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (String(c.getValue("id")) === "kapat") c.getSubject().closeAthenaUI();
+}
+```
+
+### title
+
+```java
+IAthenaUIBuilder title(String title)
+```
+
+Tuvalin üstünde görünen başlığı ayarlar.
+
+```javascript
+function main(c)
+{
+    c.getSubject().openAthenaUI(mappet.createAthenaUI().title("Bilgi"));
+}
+```
+
+### size
+
+```java
+IAthenaUIBuilder size(int w, int h)
+```
+
+Tuval boyutunu ayarlar: 120x80 ile 640x480 arası, yoksa 320x240. Bütün koordinatlar bu tuvale göredir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI().size(480, 270);
+
+    ui.text("Geniş tuval", 240, 20).align("center");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### background
+
+```java
+IAthenaUIBuilder background(boolean background)
+```
+
+Arkadaki karartmayı ve paneli açar ya da kapatır (olağan: açık).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI().background(false);
+
+    ui.text("Yalnızca yazı", 160, 20).align("center").scale(2);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### closable
+
+```java
+IAthenaUIBuilder closable(boolean closable)
+```
+
+Ekranın Esc ile kapanıp kapanmayacağını seçer (olağan: kapanır). `false` verdiğinde `closeAthenaUI()` çağıran bir çıkış yolu bırak.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler").closable(false);
+
+    ui.button("tamam", "Tamam", 110, 110, 100, 18).primary();
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (String(c.getValue("id")) === "tamam") c.getSubject().closeAthenaUI();
+}
+```
+
+### glyph
+
+```java
+IAthenaUIBuilder glyph(String character, String replacement)
+```
+
+Oyunun yazı tipinde olmayan bir karakterin yerine ne çizileceğini belirler. Karakter tek harf ya da `U+XXXX`, karşılığı en çok 8 karakterdir; en çok 64 eşleme yapılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI().glyph("U+2183", "C");
+
+    ui.text("\u2183 eşlenen karakter", 20, 20);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+## Öğeler
+
+### rect
+
+```java
+IAthenaUIElement rect(int x, int y, int w, int h)
+```
+
+Dolu dikdörtgen ekler. Renk verilmezse panel rengi kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI().background(false);
+
+    ui.rect(4, 4, 90, 14).color("#99000000");
+    ui.text("Can: 20", 8, 7);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### text
+
+```java
+IAthenaUIElement text(String text, int x, int y)
+```
+
+Yazı ekler. Sonradan değişecekse `label` kullan ya da `.id(...)` ver.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.text("Hoş geldin", 160, 40).align("center").scale(2).color("accent");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### label
+
+```java
+IAthenaUIElement label(String id, String text, int x, int y)
+```
+
+Kimlikli yazı ekler; metni sonradan `IAthenaUIContext.text(id, metin)` ile değişir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler");
+
+    ui.label("durum", "Bekliyor", 160, 40).align("center");
+    ui.button("basla", "Başlat", 110, 80, 100, 18);
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (String(c.getValue("id")) === "basla") c.getSubject().getAthenaUI().text("durum", "Başladı!");
+}
+```
+
+### key
+
+```java
+IAthenaUIElement key(String key, int x, int y)
+```
+
+Klavye tuşu görünümlü kutu ekler (18x18). Oklar ve özel tuşlar simgeyle çizilir. Yanması için `value(1)` verilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.key("W", 40, 20);
+    ui.key("space", 20, 60).wh(60, 18).value(1);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### button
+
+```java
+IAthenaUIElement button(String id, String text, int x, int y, int w, int h)
+```
+
+Düğme ekler. Basılınca handler çağrılır; `c.getValue("id")` düğmenin kimliğidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler");
+
+    ui.button("al", "Satın al", 110, 80, 100, 18).primary();
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (String(c.getValue("id")) === "al") c.getSubject().send("Alındı.");
+}
+```
+
+### slider
+
+```java
+IAthenaUIElement slider(String id, int x, int y, int w, double min, double max, double value)
+```
+
+Kaydırıcı ekler. Değeri sürüklenirken ve bırakılınca handler'a gelir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI(c, "handler");
+
+    ui.slider("hiz", 60, 60, 200, 1, 10, 5).step(1).text("Hız");
+    c.getSubject().openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getAthenaUI();
+
+    if (String(ctx.getLast()) === "hiz") c.getSubject().getStates().setNumber("hiz", ctx.getValue());
+}
+```
+
+### link
+
+```java
+IAthenaUIElement link(String id, String text, String code, int x, int y)
+```
+
+Tıklanabilir yazı ekler. Tıklanınca `code` oyuncunun sohbetine yazılır; `/` ile başlıyorsa oyuncunun komutu olarak çalışır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.link("kurallar", "Kuralları göster", "/kurallar", 10, 20);
+    c.getSubject().openAthenaUI(ui);
+}
+```

@@ -1,0 +1,540 @@
+# INBTCompound
+
+> Mappet scripting API sınıfı, 29 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTCompound.txt
+
+NBT bileşiği: anahtar ve değer çiftleri (`{ad:"Kule",kat:3}`). Eşya, varlık, morph ve tile entity verisi bu yapıdadır.
+
+- Nasıl alınır: `mappet.createCompound(...)`, `yigin.getData()`, `varlik.getFullData()`, `ctx.getData()`
+- Üst sınıf: [INBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBT.txt); oradaki yöntemler burada da çağrılır
+
+## Anahtarlar
+
+### has
+
+```java
+boolean has(String key)
+```
+
+Bu anahtar var mı, söyler. Olmayan anahtar okunurken hata çıkmaz, 0 ya da boş metin gelir; "yok" ile "0" ayrımı için denetle.
+
+```javascript
+function main(c)
+{
+    var veri = c.getSubject().getMainItem().getData();
+
+    if (veri.has("ench")) c.getSubject().send("Eşya büyülü.");
+}
+```
+
+### keys
+
+```java
+Set<String> keys()
+```
+
+Bütün anahtarları Java `Set` olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound("{can:20,hiz:2}");
+    var it = veri.keys().iterator();
+
+    while (it.hasNext())
+    {
+        var ad = it.next();
+        print(ad + " = " + veri.get(ad));
+    }
+}
+```
+
+### get
+
+```java
+Object get(String key)
+```
+
+Değeri kendi türünde döndürür: sayı, metin, `INBTCompound`, `INBTList` ya da yoksa `null`. Türünü önceden bilmediğin veride kullan. Bayt ve tam sayı dizilerinde de `null` gelir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound('{ad:"Kule",kat:3}');
+
+    print(veri.get("ad") + " " + veri.get("kat") + " " + veri.get("olmayan")); // Kule 3 null
+}
+```
+
+### remove
+
+```java
+void remove(String key)
+```
+
+Anahtarı ve değerini siler.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+    var veri = esya.getData();
+
+    veri.remove("ench");
+    esya.setData(veri);
+}
+```
+
+## Sayı, metin ve doğru/yanlış
+
+### getByte
+
+```java
+byte getByte(String key)
+```
+
+Anahtardaki değeri 8 bit tam sayı (-128..127) olarak döndürür; anahtar yoksa 0.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setByte("deger", 1);
+    print(veri.getByte("deger"));
+}
+```
+
+### setByte
+
+```java
+void setByte(String key, byte value)
+```
+
+Anahtara 8 bit tam sayı (-128..127) yazar; anahtar yoksa ekler, varsa değiştirir. Mappet ve oyun verisinde tür önemlidir: oyun `byte` bekliyorsa bu yöntemi kullan.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setByte("deger", 1);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getShort
+
+```java
+short getShort(String key)
+```
+
+Anahtardaki değeri 16 bit tam sayı olarak döndürür; anahtar yoksa 0.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setShort("deger", 300);
+    print(veri.getShort("deger"));
+}
+```
+
+### setShort
+
+```java
+void setShort(String key, short value)
+```
+
+Anahtara 16 bit tam sayı yazar; anahtar yoksa ekler, varsa değiştirir. Mappet ve oyun verisinde tür önemlidir: oyun `short` bekliyorsa bu yöntemi kullan.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setShort("deger", 300);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getInt
+
+```java
+int getInt(String key)
+```
+
+Anahtardaki değeri tam sayı olarak döndürür; anahtar yoksa 0. Anahtar başka bir sayı türündeyse çevrilir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setInt("deger", 42);
+    print(veri.getInt("deger"));
+}
+```
+
+### setInt
+
+```java
+void setInt(String key, int value)
+```
+
+Anahtara tam sayı yazar; anahtar yoksa ekler, varsa değiştirir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setInt("deger", 42);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getLong
+
+```java
+long getLong(String key)
+```
+
+Anahtardaki değeri 64 bit tam sayı olarak döndürür; anahtar yoksa 0.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setLong("deger", 1700000);
+    print(veri.getLong("deger"));
+}
+```
+
+### setLong
+
+```java
+void setLong(String key, long value)
+```
+
+Anahtara 64 bit tam sayı yazar; anahtar yoksa ekler, varsa değiştirir. Mappet ve oyun verisinde tür önemlidir: oyun `long` bekliyorsa bu yöntemi kullan.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setLong("deger", 1700000);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getFloat
+
+```java
+float getFloat(String key)
+```
+
+Anahtardaki değeri ondalık sayı (32 bit) olarak döndürür; anahtar yoksa 0.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setFloat("deger", 0.5);
+    print(veri.getFloat("deger"));
+}
+```
+
+### setFloat
+
+```java
+void setFloat(String key, float value)
+```
+
+Anahtara ondalık sayı (32 bit) yazar; anahtar yoksa ekler, varsa değiştirir. Mappet ve oyun verisinde tür önemlidir: oyun `float` bekliyorsa bu yöntemi kullan.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setFloat("deger", 0.5);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getDouble
+
+```java
+double getDouble(String key)
+```
+
+Anahtardaki değeri ondalık sayı (64 bit) olarak döndürür; anahtar yoksa 0.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setDouble("deger", 3.75);
+    print(veri.getDouble("deger"));
+}
+```
+
+### setDouble
+
+```java
+void setDouble(String key, double value)
+```
+
+Anahtara ondalık sayı (64 bit) yazar; anahtar yoksa ekler, varsa değiştirir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setDouble("deger", 3.75);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getString
+
+```java
+String getString(String key)
+```
+
+Anahtardaki değeri metin olarak döndürür; anahtar yoksa boş metin. Java metni döner; `===` ile karşılaştırmadan önce `String(...)` ile sar.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setString("deger", "kule");
+    print(veri.getString("deger"));
+}
+```
+
+### setString
+
+```java
+void setString(String key, String value)
+```
+
+Anahtara metin yazar; anahtar yoksa ekler, varsa değiştirir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setString("deger", "kule");
+    c.getSubject().send(veri.stringify());
+}
+```
+
+### getBoolean
+
+```java
+boolean getBoolean(String key)
+```
+
+Anahtardaki değeri doğru/yanlış değer olarak döndürür; anahtar yoksa `false`. NBT'de 0b ya da 1b olarak saklanır.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setBoolean("deger", true);
+    print(veri.getBoolean("deger"));
+}
+```
+
+### setBoolean
+
+```java
+void setBoolean(String key, boolean value)
+```
+
+Anahtara doğru/yanlış değer yazar; anahtar yoksa ekler, varsa değiştirir.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setBoolean("deger", true);
+    c.getSubject().send(veri.stringify());
+}
+```
+
+## İç içe veri
+
+### getCompound
+
+```java
+INBTCompound getCompound(String key)
+```
+
+Anahtardaki iç bileşiği döndürür; yoksa boş bileşik gelir. Boş gelen bileşiğe yazılanlar ana veriye işlemez; `setCompound` ile geri koy.
+
+```javascript
+function main(c)
+{
+    var veri = c.getSubject().getMainItem().getData();
+    var gorunum = veri.getCompound("display");
+
+    c.getSubject().send("Özel ad: " + gorunum.getString("Name"));
+}
+```
+
+### setCompound
+
+```java
+void setCompound(String key, INBTCompound value)
+```
+
+Anahtara iç bileşik koyar.
+
+```javascript
+function main(c)
+{
+    var ana = mappet.createCompound();
+    var konum = mappet.createCompound();
+
+    konum.setInt("x", 10);
+    ana.setCompound("konum", konum);
+    print(ana.stringify()); // {konum:{x:10}}
+}
+```
+
+### addCompound
+
+```java
+void addCompound(String key)
+```
+
+Anahtara boş bir iç bileşik ekler; aynı anahtarda veri varsa silinir.
+
+```javascript
+function main(c)
+{
+    var ana = mappet.createCompound();
+
+    ana.addCompound("konum");
+    ana.getCompound("konum").setInt("x", 10);
+    print(ana.stringify());
+}
+```
+
+### getList
+
+```java
+INBTList getList(String key)
+```
+
+Anahtardaki listeyi ([INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTList.txt)) döndürür; yoksa boş liste gelir.
+
+```javascript
+function main(c)
+{
+    var buyuler = c.getSubject().getMainItem().getData().getList("ench");
+
+    for (var i = 0; i < buyuler.size(); i++)
+    {
+        var b = buyuler.getCompound(i);
+        c.getSubject().send("Büyü " + b.getShort("id") + ", seviye " + b.getShort("lvl"));
+    }
+}
+```
+
+### setList
+
+```java
+void setList(String key, INBTList value)
+```
+
+Anahtara liste koyar.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+    var liste = mappet.createList();
+
+    liste.addString("elma");
+    liste.addString("armut");
+    veri.setList("meyveler", liste);
+}
+```
+
+### setNBT
+
+```java
+boolean setNBT(String key, String nbt)
+```
+
+Anahtara NBT metninden çözülen veriyi koyar. Metin geçersizse `false` döner ve veri değişmez.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    if (!veri.setNBT("ench", "[{id:16s,lvl:5s}]")) print("NBT metni hatalı.");
+}
+```
+
+## Karşılaştırma ve dönüştürme
+
+### equals
+
+```java
+boolean equals(INBTCompound compound)
+```
+
+İki bileşik aynı mı, söyler; anahtar sırası önemsizdir.
+
+```javascript
+function main(c)
+{
+    var a = mappet.createCompound("{x:1,y:2}");
+    var b = mappet.createCompound("{y:2,x:1}");
+
+    print(a.equals(b)); // true
+}
+```
+
+### dumpJSON
+
+```java
+String dumpJSON()
+```
+
+Veriyi JSON metnine çevirir; `JSON.parse` ile JavaScript nesnesi elde edilir. Tür harfleri (`5b`, `1.0f`) atılır, `0b` ve `1b` değerleri `false` ve `true` olur.
+
+Metin değerlerinde `:` geçen veride (`minecraft:stone` gibi) sonuç geçersiz JSON olur ve `JSON.parse` hata verir; eşya ve varlık verisinde bunun yerine `getString`, `getInt` gibi yöntemlerle oku.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound('{ad:"Kule",kat:3}');
+    var nesne = JSON.parse(veri.dumpJSON());
+
+    c.getSubject().send(nesne.ad + ", " + nesne.kat + " kat");
+}
+```
+
+### getNBTTagCompound
+
+```java
+NBTTagCompound getNBTTagCompound()
+```
+
+Ham Minecraft NBT nesnesini döndürür; oyunun kendi yöntemlerine NBT verirken gerekir. `getNBTTagComound()` (yazım hatalı) eski addır, kullanma.

@@ -1,0 +1,737 @@
+# IScriptFactory
+
+> Mappet scripting API sınıfı, 37 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt
+
+Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, arayüz ve vektör üretir; scriptler arası geçici veri tutar.
+
+- Nasıl alınır: Global `mappet` değişkeni; oluşturmak gerekmez.
+- Ayrıca bak: [Rehber: temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+
+## Eşya ve blok
+
+### createItem
+
+```java
+IScriptItemStack createItem(INBTCompound compound)
+IScriptItemStack createItem(String itemId)
+IScriptItemStack createItem(String itemId, int count)
+IScriptItemStack createItem(String itemId, int count, int meta)
+```
+
+Eşya kimliğinden ya da NBT'den eşya yığını oluşturur.
+
+- `itemId`: `"minecraft:diamond_sword"` gibi kimlik
+- `count`: adet (yoksa 1)
+- `meta`: hasar ya da alt tür değeri (yoksa 0)
+- `compound`: `{id:..., Count:..., Damage:..., tag:{...}}` yapısındaki NBT
+
+Kimlik yanlışsa boş yığın döner; `isEmpty()` ile denetle.
+
+```javascript
+function main(c)
+{
+    var yun = mappet.createItem("minecraft:wool", 16, 14); // kırmızı yün
+
+    yun.setDisplayName("§cKırmızı Yün");
+    c.getSubject().giveItem(yun);
+}
+```
+
+### createItemNBT
+
+```java
+IScriptItemStack createItemNBT(String nbt)
+```
+
+NBT metninden eşya yığını oluşturur. Büyü, isim, açıklama gibi ayrıntılı eşyaları tek satırda kurmak için uygundur. Metin geçersizse boş yığın döner.
+
+```javascript
+function main(c)
+{
+    var kilic = mappet.createItemNBT('{id:"minecraft:iron_sword",Count:1b,Damage:0s,tag:{display:{Name:"§bBuz Kılıcı"},ench:[{id:16s,lvl:5s}]}}');
+
+    c.getSubject().giveItem(kilic);
+}
+```
+
+### createBlockItem
+
+```java
+IScriptItemStack createBlockItem(String blockId)
+IScriptItemStack createBlockItem(String blockId, int count)
+IScriptItemStack createBlockItem(String blockId, int count, int meta)
+```
+
+Blok kimliğinden eşya yığını oluşturur. Kimlik yalnızca üç parametreli biçimde blok kaydında aranır; bir ve iki parametreli biçim `createItem` ile aynıdır.
+
+```javascript
+function main(c)
+{
+    var tas = mappet.createBlockItem("minecraft:stone", 64, 5); // andezit
+
+    c.getSubject().giveItem(tas);
+}
+```
+
+### createBlockState
+
+```java
+IScriptBlockState createBlockState(String blockId, int meta)
+IScriptBlockState createBlockState(String blockId)
+```
+
+Dünyaya koymak ya da karşılaştırmak için blok durumu oluşturur. `meta` verilmezse 0 kabul edilir.
+
+Kimlik yanlışsa hata vermez, **hava** döner; `setBlock` ile kullanılırsa oradaki blok silinir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var blok = mappet.createBlockState("minecraft:wool", 11); // mavi yün
+
+    c.getWorld().setBlock(blok, Math.floor(pos.x), Math.floor(pos.y) - 1, Math.floor(pos.z));
+}
+```
+
+## NBT ve morph
+
+### createCompound
+
+```java
+INBTCompound createCompound()
+INBTCompound createCompound(String nbt)
+```
+
+Boş ya da verilen metinden bir NBT bileşiği oluşturur. Metin geçersizse hata vermez, **boş** bileşik döndürür; beklediğin anahtarı `has` ile denetle.
+
+```javascript
+function main(c)
+{
+    var nbt = mappet.createCompound('{Ad:"Kule",Kat:3}');
+
+    if (nbt.has("Kat")) c.getSubject().send(nbt.getString("Ad") + ": " + nbt.getInt("Kat") + " kat");
+}
+```
+
+### createCompoundFromJS
+
+```java
+INBTCompound createCompoundFromJS(Object jsObject)
+```
+
+JavaScript nesnesini NBT bileşiğine çevirir.
+
+- Doğrudan yazılan tam sayılar `int`, ondalıklılar ve `Math.floor(...)` gibi hesap sonuçları `double`, `true`/`false` ise `byte` olur; belirli bir tür isteyen yerlerde NBT metni kullan.
+- NBT listesi tek tür tutar; karışık türlü dizide yalnızca ilk öğenin türü korunur.
+
+```javascript
+function main(c)
+{
+    var nbt = mappet.createCompoundFromJS({ ad: "Kule", katlar: [1, 2, 3], konum: { x: 10.5, z: -4.5 } });
+
+    c.getSubject().send(nbt.stringify());
+}
+```
+
+### createList
+
+```java
+INBTList createList()
+INBTList createList(String nbt)
+```
+
+Boş ya da verilen metinden bir NBT listesi oluşturur. Metin geçersizse boş liste döner.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[1,2,3]");
+
+    liste.addInt(4);
+    c.getSubject().send("Öğe sayısı: " + liste.size());
+}
+```
+
+### createListFromJS
+
+```java
+INBTList createListFromJS(Object jsObject)
+```
+
+JavaScript dizisini NBT listesine çevirir. Tür kuralları `createCompoundFromJS` ile aynıdır.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createListFromJS(["elma", "armut", "kiraz"]);
+
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### toNBT
+
+```java
+INBTCompound toNBT(Object object)
+```
+
+Morph'u ya da oyunun NBT nesnesini `INBTCompound` yapar. Bilinmeyen türde `null` döner. En sık, oyuncunun o anki morph'unu metin olarak saklamak için kullanılır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var morph = s.getMorph();
+
+    if (morph) s.getStates().setString("yedek_morph", mappet.toNBT(morph).stringify());
+}
+```
+
+### createMorph
+
+```java
+AbstractMorph createMorph(String nbt)
+AbstractMorph createMorph(INBTCompound compound)
+```
+
+NBT'den ya da NBT metninden morph oluşturur. Metin geçersizse ya da morph adı bilinmiyorsa `null` dönebilir; `setMorph(null)` oyuncuyu normal görünüme döndürdüğü için sonucu denetle.
+
+```javascript
+function main(c)
+{
+    var morph = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    if (morph) c.getSubject().setMorph(morph);
+}
+```
+
+## Arayüz
+
+### createUI
+
+```java
+IMappetUIBuilder createUI()
+IMappetUIBuilder createUI(IScriptEvent event, String function)
+IMappetUIBuilder createUI(String script, String function)
+```
+
+Yeni bir arayüz kurucusu ([IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt)) döndürür. Oyuncuya `openUI` ile gösterilir.
+
+- `createUI()`: yalnızca gösterir, girdi dinlemez
+- `createUI(c, "handler")`: girdiler aynı scriptteki `handler` fonksiyonuna gelir
+- `createUI("script", "fonksiyon")`: girdiler başka scriptteki fonksiyona gelir
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Selam ver").id("selam").rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (ctx.getLast() === "selam") c.send(c.getSubject().getName() + " selam verdi!");
+}
+```
+
+### createAthenaUI (yeni sürüm)
+
+```java
+IAthenaUIBuilder createAthenaUI()
+IAthenaUIBuilder createAthenaUI(IScriptEvent event, String function)
+IAthenaUIBuilder createAthenaUI(String script, String function)
+```
+
+AthenaRP istemcisinin çizdiği tuval ekranı için kurucu ([IAthenaUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIBuilder.txt)) döndürür. Parametreleri `createUI` ile aynı mantıktadır; parametresiz sürümde olay gelmez.
+
+Önce `p.hasAthenaUI()` ile oyuncunun istemcisini denetle.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p.hasAthenaUI()) return p.send("Athena UI 1.6.0 gerekli.");
+
+    var ui = mappet.createAthenaUI(c, "handler").id("menu").title("Menü");
+
+    ui.button("tamam", "Tamam", 110, 100, 100, 18).primary();
+    p.openAthenaUI(ui);
+}
+
+function handler(c)
+{
+    if (c.getValue("id") == "tamam") c.getSubject().closeAthenaUI();
+}
+```
+
+## Ad ile oyun nesneleri
+
+### getParticleType
+
+```java
+EnumParticleTypes getParticleType(String type)
+```
+
+Parçacık türünü adıyla bulur; sonuç `spawnParticles` çağrılarına verilir. Ad yanlışsa `null` döner.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var tur = mappet.getParticleType("flame");
+
+    c.getWorld().spawnParticles(tur, true, pos.x, pos.y + 1, pos.z, 30, 0.3, 0.5, 0.3, 0.02);
+}
+```
+
+### getPotion
+
+```java
+Potion getPotion(String type)
+```
+
+İksir etkisini adıyla bulur; sonuç `applyPotion`, `hasPotion` ve `removePotion` çağrılarına verilir. Ad yanlışsa `null` döner.
+
+```javascript
+function main(c)
+{
+    var hiz = mappet.getPotion("speed");
+
+    // 10 saniye, seviye II, parçacıksız
+    c.getSubject().applyPotion(hiz, 200, 1, false);
+}
+```
+
+### getMappetEntity
+
+```java
+IScriptEntity getMappetEntity(Entity minecraftEntity)
+```
+
+Ham Minecraft varlığını Mappet varlığına çevirir. `Java.type` ile ya da ham nesnelerle çalışırken geri dönmek için kullanılır.
+
+```javascript
+function main(c)
+{
+    var ham = c.getSubject().getMinecraftEntity();
+    var varlik = mappet.getMappetEntity(ham);
+
+    c.send(varlik.getName());
+}
+```
+
+## Paylaşılan veri
+
+### get
+
+```java
+Object get(String key)
+```
+
+Scriptler arası ortak bellekten değer okur; yoksa `null`.
+
+```javascript
+function main(c)
+{
+    var sayac = mappet.get("acilis_sayaci") || 0;
+
+    c.send("Sayaç: " + sayac);
+}
+```
+
+### set
+
+```java
+void set(String key, Object object)
+```
+
+Scriptler arası ortak belleğe değer yazar. Her türde nesne (fonksiyon, dizi, Java nesnesi) konabilir.
+
+Sunucu kapanınca **silinir**. Kalıcı veri için state ya da JSON dosyası kullan.
+
+```javascript
+function main(c)
+{
+    mappet.set("acilis_sayaci", (mappet.get("acilis_sayaci") || 0) + 1);
+}
+```
+
+## Sayı ve metin
+
+### random
+
+```java
+double random(double max)
+double random(double min, double max)
+double random(double min, double max, long seed)
+```
+
+Rastgele ondalık sayı üretir; üst sınır dahil değildir. Tam sayı için `Math.floor` ile sar.
+
+- `random(max)`: 0 ile `max` arası
+- `random(min, max)`: `min` ile `max` arası
+- `random(min, max, seed)`: aynı tohum hep aynı sonucu verir
+
+```javascript
+function main(c)
+{
+    var zar = Math.floor(mappet.random(1, 7)); // 1..6
+
+    c.send("Zar: " + zar);
+}
+```
+
+### style
+
+```java
+String style(String... codes)
+```
+
+Renk ve biçim adlarını Minecraft biçim kodlarına (`§...`) çevirir. Bilinmeyen ad atlanır.
+
+Renkler: `black`, `dark_blue`, `dark_green`, `dark_aqua`, `dark_red`, `dark_purple`, `gold`, `gray`, `dark_gray`, `blue`, `green`, `aqua`, `red`, `light_purple`, `yellow`, `white`. Biçimler: `obfuscated`, `bold`, `strikethrough`, `underline`, `italic`, `reset`.
+
+```javascript
+function main(c)
+{
+    c.send(mappet.style("gold", "bold") + "Hazine bulundu!" + mappet.style("reset") + " Tebrikler.");
+}
+```
+
+### format
+
+```java
+String format(String format, Object... args)
+```
+
+Java'nın `String.format` kurallarıyla metin üretir: `%s` metin, `%d` tam sayı, `%.1f` tek ondalık.
+
+Tür uymazsa hata oluşur: `%d` yalnızca tam sayı, `%.1f` yalnızca ondalık sayı kabul eder. `5` tam sayı, `5.5` ve `Math.floor(5.5)` ondalık sayılır. Emin değilsen `%s` ile `Number(sayi).toFixed(1)` ver.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.send(mappet.format("%s: %.1f can", s.getName(), s.getHp()));
+}
+```
+
+### dump
+
+```java
+String dump(Object object)
+String dump(Object object, boolean simple)
+```
+
+Java nesnesinin alanlarını ve yöntemlerini metin olarak döker. Belgesi olmayan oyun nesnelerini incelemek için kullanılır. `simple` değeri `false` ise tam tür adları da yazılır. Yalnızca nesnenin kendi sınıfında tanımlı olanlar görünür; üst sınıflardan gelenler listelenmez.
+
+```javascript
+function main(c)
+{
+    print(mappet.dump(c.getSubject().getMinecraftEntity()));
+}
+```
+
+### getLogger
+
+```java
+IMappetLogger getLogger()
+```
+
+Mappet günlüğüne yazan nesneyi ([IMappetLogger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetLogger.txt)) döndürür.
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().info("Script çalıştı: " + c.getScript());
+}
+```
+
+## Vektör, matris ve kutu
+
+### vector
+
+```java
+ScriptVector vector(double x, double y, double z)
+```
+
+`ScriptVector` (x, y, z) oluşturur; konum ve yön hesapları için [toplama, çarpma, uzunluk](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptVector.txt) yöntemleri vardır.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var hedef = mappet.vector(100, 64, 200);
+    var uzaklik = hedef.subtract(s.getPosition()).length();
+
+    s.send("Hedefe " + Math.round(uzaklik) + " blok kaldı.");
+}
+```
+
+### vector2
+
+```java
+Vector2d vector2()
+Vector2d vector2(double x, double y)
+Vector2d vector2(Vector2d v)
+```
+
+İki bileşenli `Vector2d` oluşturur ya da kopyalar. Alanları `x` ve `y`.
+
+```javascript
+var a = mappet.vector2(3, 4);
+var b = mappet.vector2(a);
+
+b.x = 10;
+print(a.length()); // 5
+```
+
+### vector3
+
+```java
+Vector3d vector3()
+Vector3d vector3(double x, double y, double z)
+Vector3d vector3(Vector3d v)
+```
+
+Üç bileşenli `Vector3d` oluşturur ya da kopyalar. `replaceBlocks` ve `isPointInBounds` bu türü ister.
+
+```javascript
+var a = mappet.vector3(0, 60, 0);
+var b = mappet.vector3(20, 70, 20);
+
+b.sub(a); // b artık farkı tutar
+print(b.x + ", " + b.y + ", " + b.z);
+```
+
+### vector4
+
+```java
+Vector4d vector4()
+Vector4d vector4(double x, double y, double z, double w)
+Vector4d vector4(Vector4d v)
+```
+
+Dört bileşenli `Vector4d` oluşturur ya da kopyalar. 4x4 matrisle dönüşüm yaparken kullanılır (konum için `w` 1 olmalı).
+
+```javascript
+var nokta = mappet.vector4(1, 0, 0, 1);
+var m = mappet.matrix4();
+
+m.rotY(Math.PI / 2);
+m.transform(nokta);
+print(nokta.x + ", " + nokta.z);
+```
+
+### matrix3
+
+```java
+Matrix3d matrix3()
+Matrix3d matrix3(Matrix3d m)
+```
+
+Birim 3x3 matris oluşturur ya da verilen matrisi kopyalar. Yön vektörlerini döndürmek için kullanılır.
+
+```javascript
+var yon = mappet.vector3(0, 0, 1);
+var m = mappet.matrix3();
+
+m.rotY(Math.PI / 2); // 90 derece
+m.transform(yon);
+print(yon.x + ", " + yon.z);
+```
+
+### matrix4
+
+```java
+Matrix4d matrix4()
+Matrix4d matrix4(Matrix4d m)
+```
+
+Birim 4x4 matris oluşturur ya da verilen matrisi kopyalar. Döndürme ve taşımayı tek matriste birleştirir.
+
+`rotX`, `rotY` ve `rotZ` matrisi baştan yazar, önceki taşımayı siler; birleştirmek için ayrı matrisleri `mul` ile çarp.
+
+```javascript
+function main(c)
+{
+    var don = mappet.matrix4();
+    var tasi = mappet.matrix4();
+
+    don.rotY(Math.PI / 2);
+    tasi.setTranslation(mappet.vector3(0, 0, 5));
+    don.mul(tasi); // önce taşı, sonra döndür
+    print(don);
+}
+```
+
+### box
+
+```java
+ScriptBox box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ)
+```
+
+İki köşeden kutu ([ScriptBox](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptBox.txt)) oluşturur. Köşelerin sırası önemli değildir; küçük ve büyük değerler kendiliğinden sıralanır.
+
+```javascript
+function main(c)
+{
+    var bolge = mappet.box(-10, 60, -10, 10, 70, 10);
+
+    if (bolge.contains(c.getSubject().getPosition())) c.getSubject().send("Bölgenin içindesin.");
+}
+```
+
+### isPointInBounds
+
+```java
+boolean isPointInBounds(Object point, Object bound1, Object bound2)
+```
+
+Noktanın iki köşe arasındaki alanda olup olmadığını söyler. Üç parametre de aynı vektör türünde (`vector2`, `vector3` ya da `vector4`) olmalıdır; başka tür verilirse hata oluşur.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject().getPosition();
+    var nokta = mappet.vector3(p.x, p.y, p.z);
+    var icinde = mappet.isPointInBounds(nokta, mappet.vector3(0, 0, 0), mappet.vector3(50, 255, 50));
+
+    c.getSubject().send(icinde ? "İçeride" : "Dışarıda");
+}
+```
+
+## Yeni sürüm: ses hazırlama
+
+### loadAudio (yeni sürüm)
+
+```java
+boolean loadAudio(String audio)
+```
+
+Sesi çalmadan önce sunucuda hazırlatır ve hemen döner. Ses hazırsa ya da sıraya alındıysa `true` döner. Ad çözülemez, adres yasak, ses son bir dakikada başarısız olmuş ya da kuyruk doluysa `false`.
+
+- `audio`: `http://` ya da `https://` adresi, kayıtlı ses kimliği, panelden yüklenmiş sesin kimliği ya da dünyanın `mappet/sounds` klasöründeki dosya
+
+```javascript
+function main(c)
+{
+    if (!mappet.loadAudio("boss_theme")) print("Ses hazırlanamadı: " + mappet.getAudioError("boss_theme"));
+}
+```
+
+### isAudioReady (yeni sürüm)
+
+```java
+boolean isAudioReady(String audio)
+```
+
+Sesin sunucuda hazır olup olmadığını söyler. `loadAudio` çağrısındaki adın aynısı verilir.
+
+```javascript
+function main(c)
+{
+    if (mappet.isAudioReady("boss_theme")) c.getSubject().playStaticAudio("boss_theme");
+    else mappet.loadAudio("boss_theme");
+}
+```
+
+### getAudioError (yeni sürüm)
+
+```java
+String getAudioError(String audio)
+```
+
+Sesin neden hazırlanamadığını metin olarak döndürür; sorun yoksa ya da ses hâlâ hazırlanıyorsa `null`.
+
+```javascript
+function main(c)
+{
+    var hata = mappet.getAudioError("boss_theme");
+
+    if (hata !== null) c.getSubject().send("Ses hatası: " + hata);
+}
+```
+
+## Yeni sürüm: dokular
+
+### texture (yeni sürüm)
+
+```java
+String texture(String id)
+```
+
+Sunucunun doku kütüphanesindeki resmin adresini (`mp.tex:...`) döndürür. Adres arayüz resminde, morph skin'inde ve HUD'da kullanılır. Geçersiz kimlikte `mp.tex:invalid.png` döner.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var resim = ui.graphics().rx(0.5, -64).ry(0.5, -64).wh(128, 128);
+
+    resim.image(mappet.texture("doom/maske.png"), 0, 0, 128, 128);
+    c.getSubject().openUI(ui);
+}
+```
+
+### loadTexture (yeni sürüm)
+
+```java
+String loadTexture(String id, String url)
+String loadTexture(String url)
+```
+
+Resmi internetten sunucuya indirtir ve adresini hemen döndürür; indirme arka planda sürer.
+
+- `id`: kütüphanedeki ad, örneğin `"doom/portal.png"`; verilmezse adresten üretilir
+- `url`: `http` ya da `https`; PNG, JPEG ya da GIF
+
+Başarısız istekte de adres döner; hazır olduğunu `isTextureReady` ile denetle.
+
+```javascript
+function main(c)
+{
+    var adres = mappet.loadTexture("doom/portal.png", "https://example.com/portal.png");
+
+    print("Doku adresi: " + adres);
+}
+```
+
+### isTextureReady (yeni sürüm)
+
+```java
+boolean isTextureReady(String id)
+```
+
+Dokunun kütüphanede hazır olup olmadığını söyler. Kimlik ya da `mp.tex:` adresi verilebilir.
+
+```javascript
+function main(c)
+{
+    if (!mappet.isTextureReady("doom/portal.png")) c.getSubject().send("Resim hâlâ yükleniyor.");
+}
+```
+
+### getTextureInfo (yeni sürüm)
+
+```java
+IScriptTextureInfo getTextureInfo(String id)
+```
+
+Hazır dokunun boyut ve animasyon bilgisini ([IScriptTextureInfo](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptTextureInfo.txt)) döndürür; hazır değilse `null`.
+
+```javascript
+function main(c)
+{
+    var bilgi = mappet.getTextureInfo("doom/portal.png");
+
+    if (bilgi) print(bilgi.getWidth() + " x " + bilgi.getHeight());
+}
+```

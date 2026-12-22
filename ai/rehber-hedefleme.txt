@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Hedef bulma" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Gücün kime ya da nereye uygulanacağını bulma. Bakış doğrusuna en yakın oyuncuyu seçmenin başka bir anlatımı: [bakış hedefi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt), [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt).
+Gücün kime ya da nereye uygulanacağını bulma. Bakış doğrusuna en yakın oyuncuyu seçmenin başka bir anlatımı: [bakış hedefi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt). API: [IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptRayTrace.txt), [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt).
 
 ## Bu paketteki tarifler
 
@@ -44,7 +44,7 @@ function bakilanOyuncu(p, mesafe)
 }
 ```
 
-Sonuç nesnesi ([IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt)):
+Sonuç nesnesi ([IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptRayTrace.txt)):
 
 - `isEntity()`: bir varlığa çarptı. `getEntity()` o varlığı verir.
 - `isBlock()`: bir bloğa çarptı. `getBlock()` bloğun tam sayı koordinatını verir.
@@ -69,7 +69,7 @@ else
 }
 ```
 
-`getPosition()`, `getLook()` ve `mappet.vector` [ScriptVector](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptVector.txt) döndürür; `add`, `subtract`, `multiply`, `length`, `normalize` yöntemleri ve `x`, `y`, `z` alanları vardır.
+`getPosition()`, `getLook()` ve `mappet.vector` [ScriptVector](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/ScriptVector.txt) döndürür; `add`, `subtract`, `multiply`, `length`, `normalize` yöntemleri ve `x`, `y`, `z` alanları vardır.
 
 Sınırlar:
 
@@ -392,7 +392,7 @@ function aciFarki(a, b)
 }
 ```
 
-Hangi açı nereden okunur ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)):
+Hangi açı nereden okunur ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt)):
 
 - `getRotations()`: `x` pitch, `y` gövde yaw, `z` kafa yaw.
 - `getYaw()`, `getPitch()`, `getYawHead()`: aynı değerler tek tek.
@@ -407,7 +407,7 @@ Kaynak scriptler: `arkayatp.js`, `deicideye.js`, `denemeke.js`, `SuperDuyma.js`,
 
 Sayfa: rehberler/hedefleme/secici-ile-bulma.md
 
-Bakış ve yarıçap dışında, varlığa doğrudan ulaşmanın üç yolu var ([IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt)).
+Bakış ve yarıçap dışında, varlığa doğrudan ulaşmanın üç yolu var ([IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt)).
 
 İsimle oyuncu:
 

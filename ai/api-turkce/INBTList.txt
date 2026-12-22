@@ -1,0 +1,621 @@
+# INBTList
+
+> Mappet scripting API sınıfı, 34 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBTList.txt
+
+NBT listesi: sırayla numaralanan öğeler (`[1,2,3]`). Bütün öğeler **aynı türde** olmalıdır; ilk eklenen öğe türü belirler.
+
+- Nasıl alınır: `mappet.createList(...)`, `bilesik.getList("anahtar")`
+- Üst sınıf: [INBT](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBT.txt); oradaki yöntemler burada da çağrılır
+
+## Liste
+
+### has
+
+```java
+boolean has(int index)
+```
+
+Bu sırada öğe var mı, söyler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[4,8]");
+
+    print(liste.has(1) + " " + liste.has(2)); // true false
+}
+```
+
+### remove
+
+```java
+void remove(int index)
+```
+
+Verilen sıradaki öğeyi siler; sonrakiler bir öne kayar. Döngüde silerken sondan başa git. Bu sırada öğe yoksa hata oluşur.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[1,2,3,4]");
+
+    for (var i = liste.size() - 1; i >= 0; i--)
+    {
+        if (liste.getInt(i) % 2 === 0) liste.remove(i);
+    }
+
+    print(liste.stringify()); // [1,3]
+}
+```
+
+### toArray
+
+```java
+Object[] toArray()
+```
+
+Listeyi Java dizisine çevirir. Öğeler ham NBT nesneleridir; değer okumak için `getInt(i)` gibi yöntemler daha rahattır.
+
+```javascript
+function main(c)
+{
+    var dizi = mappet.createList("[1,2,3]").toArray();
+
+    print(dizi.length); // 3
+}
+```
+
+### getNBTTagList
+
+```java
+NBTTagList getNBTTagList()
+```
+
+Ham Minecraft NBT listesini döndürür. Yöntem adları karışıktır (SRG).
+
+## Sayı, metin ve doğru/yanlış
+
+### getByte
+
+```java
+byte getByte(int index)
+```
+
+Verilen sıradaki değeri 8 bit tam sayı (-128..127) olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addByte(1);
+    print(liste.getByte(0));
+}
+```
+
+### setByte
+
+```java
+void setByte(int index, byte value)
+```
+
+Verilen sıradaki öğeyi 8 bit tam sayı (-128..127) ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addByte` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addByte(1);
+    liste.setByte(0, 1);
+    print(liste.stringify());
+}
+```
+
+### addByte
+
+```java
+void addByte(byte value)
+```
+
+Listenin sonuna 8 bit tam sayı (-128..127) ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addByte(1);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getShort
+
+```java
+short getShort(int index)
+```
+
+Verilen sıradaki değeri 16 bit tam sayı olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addShort(300);
+    print(liste.getShort(0));
+}
+```
+
+### setShort
+
+```java
+void setShort(int index, short value)
+```
+
+Verilen sıradaki öğeyi 16 bit tam sayı ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addShort` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addShort(300);
+    liste.setShort(0, 300);
+    print(liste.stringify());
+}
+```
+
+### addShort
+
+```java
+void addShort(short value)
+```
+
+Listenin sonuna 16 bit tam sayı ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addShort(300);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getInt
+
+```java
+int getInt(int index)
+```
+
+Verilen sıradaki değeri tam sayı olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addInt(42);
+    print(liste.getInt(0));
+}
+```
+
+### setInt
+
+```java
+void setInt(int index, int value)
+```
+
+Verilen sıradaki öğeyi tam sayı ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addInt` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addInt(42);
+    liste.setInt(0, 42);
+    print(liste.stringify());
+}
+```
+
+### addInt
+
+```java
+void addInt(int value)
+```
+
+Listenin sonuna tam sayı ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addInt(42);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getLong
+
+```java
+long getLong(int index)
+```
+
+Verilen sıradaki değeri 64 bit tam sayı olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addLong(1700000);
+    print(liste.getLong(0));
+}
+```
+
+### setLong
+
+```java
+void setLong(int index, long value)
+```
+
+Verilen sıradaki öğeyi 64 bit tam sayı ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addLong` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addLong(1700000);
+    liste.setLong(0, 1700000);
+    print(liste.stringify());
+}
+```
+
+### addLong
+
+```java
+void addLong(long value)
+```
+
+Listenin sonuna 64 bit tam sayı ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addLong(1700000);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getFloat
+
+```java
+float getFloat(int index)
+```
+
+Verilen sıradaki değeri ondalık sayı (32 bit) olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addFloat(0.5);
+    print(liste.getFloat(0));
+}
+```
+
+### setFloat
+
+```java
+void setFloat(int index, float value)
+```
+
+Verilen sıradaki öğeyi ondalık sayı (32 bit) ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addFloat` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addFloat(0.5);
+    liste.setFloat(0, 0.5);
+    print(liste.stringify());
+}
+```
+
+### addFloat
+
+```java
+void addFloat(float value)
+```
+
+Listenin sonuna ondalık sayı (32 bit) ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addFloat(0.5);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getDouble
+
+```java
+double getDouble(int index)
+```
+
+Verilen sıradaki değeri ondalık sayı (64 bit) olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addDouble(3.75);
+    print(liste.getDouble(0));
+}
+```
+
+### setDouble
+
+```java
+void setDouble(int index, double value)
+```
+
+Verilen sıradaki öğeyi ondalık sayı (64 bit) ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addDouble` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addDouble(3.75);
+    liste.setDouble(0, 3.75);
+    print(liste.stringify());
+}
+```
+
+### addDouble
+
+```java
+void addDouble(double value)
+```
+
+Listenin sonuna ondalık sayı (64 bit) ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addDouble(3.75);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getString
+
+```java
+String getString(int index)
+```
+
+Verilen sıradaki değeri metin olarak döndürür. Öğe yoksa ya da türü farklıysa boş metin gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addString("kule");
+    print(liste.getString(0));
+}
+```
+
+### setString
+
+```java
+void setString(int index, String value)
+```
+
+Verilen sıradaki öğeyi metin ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addString` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addString("kule");
+    liste.setString(0, "kule");
+    print(liste.stringify());
+}
+```
+
+### addString
+
+```java
+void addString(String value)
+```
+
+Listenin sonuna metin ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addString("kule");
+    c.getSubject().send(liste.stringify());
+}
+```
+
+### getBoolean
+
+```java
+boolean getBoolean(int index)
+```
+
+Verilen sıradaki değeri doğru/yanlış değer olarak döndürür. Öğe yoksa ya da türü farklıysa `false` gelir; tür çevrilmez.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addBoolean(true);
+    print(liste.getBoolean(0));
+}
+```
+
+### setBoolean
+
+```java
+void setBoolean(int index, boolean value)
+```
+
+Verilen sıradaki öğeyi doğru/yanlış değer ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addBoolean` kullan.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addBoolean(true);
+    liste.setBoolean(0, true);
+    print(liste.stringify());
+}
+```
+
+### addBoolean
+
+```java
+void addBoolean(boolean value)
+```
+
+Listenin sonuna doğru/yanlış değer ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addBoolean(true);
+    c.getSubject().send(liste.stringify());
+}
+```
+
+## İç içe veri
+
+### getCompound
+
+```java
+INBTCompound getCompound(int index)
+```
+
+Verilen sıradaki bileşiği döndürür; öğe bileşik değilse boş bileşik gelir.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList('[{ad:"Ali"},{ad:"Veli"}]');
+
+    for (var i = 0; i < liste.size(); i++) print(liste.getCompound(i).getString("ad"));
+}
+```
+
+### setCompound
+
+```java
+void setCompound(int index, INBTCompound value)
+```
+
+Verilen sıradaki öğeyi bileşikle değiştirir.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[{puan:1}]");
+
+    liste.setCompound(0, mappet.createCompound("{puan:5}"));
+}
+```
+
+### addCompound
+
+```java
+void addCompound(INBTCompound value)
+```
+
+Listenin sonuna bileşik ekler.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addCompound(mappet.createCompound('{ad:"Ali",puan:3}'));
+    print(liste.stringify());
+}
+```
+
+### getList
+
+```java
+INBTList getList(int index)
+```
+
+Verilen sıradaki iç listeyi döndürür.
+
+```javascript
+function main(c)
+{
+    var tablo = mappet.createList("[[1,2],[3,4]]");
+
+    print(tablo.getList(1).getInt(0)); // 3
+}
+```
+
+### setList
+
+```java
+void setList(int index, INBTList value)
+```
+
+Verilen sıradaki öğeyi listeyle değiştirir.
+
+```javascript
+function main(c)
+{
+    var tablo = mappet.createList("[[1,2]]");
+
+    tablo.setList(0, mappet.createList("[9,9]"));
+}
+```
+
+### addList
+
+```java
+void addList(INBTList value)
+```
+
+Listenin sonuna iç liste ekler.
+
+```javascript
+function main(c)
+{
+    var tablo = mappet.createList();
+
+    tablo.addList(mappet.createList("[1,2]"));
+}
+```

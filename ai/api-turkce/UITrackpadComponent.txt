@@ -1,0 +1,197 @@
+# UITrackpadComponent
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITrackpadComponent.txt
+
+Sayı kutusu: sürüklenerek, yazılarak ya da yandaki oklarla değiştirilir. Değeri `integer()` verildiyse `getInt`, verilmediyse `getDouble` ile okunur.
+
+- Nasıl alınır: `ui.trackpad(5)`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var trackpad = ui.trackpad(5).id("number").limit(0, 25, true);
+
+    trackpad.rxy(0.5, 0.5).wh(160, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "number")
+    {
+        // If integer wasn't enabled, you would use:
+        // data.getDouble("number")
+        if (data.getInt("number") === 19)
+        {
+            c.getSubject().send("21");
+        }
+    }
+}
+```
+
+## Değer ve sınır
+
+### value
+
+```java
+UITrackpadComponent value(double value)
+```
+
+Kutudaki sayıyı değiştirir.
+
+Handler'da değiştirilen değer `getData()` içine yazılmaz; oyuncu bileşeni değiştirene kadar orada eski değer okunur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.trackpad(5).id("n").xy(20, 20).wh(100, 20);
+    ui.button("Sıfırla").id("sifirla").xy(20, 45).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "sifirla") ctx.get("n").value(0);
+}
+```
+
+### min
+
+```java
+UITrackpadComponent min(double min)
+```
+
+Seçilebilecek en küçük sayıyı ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.trackpad(5).id("n").min(0).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### max
+
+```java
+UITrackpadComponent max(double max)
+```
+
+Seçilebilecek en büyük sayıyı ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.trackpad(5).id("n").max(100).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### limit
+
+```java
+UITrackpadComponent limit(double min, double max)
+UITrackpadComponent limit(double min, double max, boolean integer)
+```
+
+En küçük ve en büyük sayıyı birlikte ayarlar; `integer` doğruysa yalnızca tam sayı kabul edilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.trackpad(5).id("n").limit(1, 64, true).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "n") c.getSubject().send("Adet: " + ctx.getData().getInt("n"));
+}
+```
+
+### integer
+
+```java
+UITrackpadComponent integer()
+UITrackpadComponent integer(boolean integer)
+```
+
+Yalnızca tam sayı kabul edilmesini sağlar; `integer(false)` ondalığa döner. Açıkken değer `getInt` ile okunur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.trackpad(5).id("n").integer().rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "n") c.getSubject().send("Sayı: " + ctx.getData().getInt("n"));
+}
+```
+
+## Değişme hızı
+
+### increment
+
+```java
+UITrackpadComponent increment(double increment)
+```
+
+Yandaki `<` ve `>` düğmelerinin bir tıklamada ne kadar değiştireceğini ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.trackpad(5).id("n").increment(0.5).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### amplitudes
+
+```java
+UITrackpadComponent amplitudes(double normal)
+UITrackpadComponent amplitudes(double normal, double weak, double strong)
+```
+
+Fareyle sürüklerken piksel başına değişimi ayarlar: `normal` olağan, `weak` Alt basılı, `strong` Shift basılıyken.
+
+Tek sayı verilirse Alt 5 kat yavaş, Shift 5 kat hızlı olur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.trackpad(5).id("n").amplitudes(0.1, 0.01, 1).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

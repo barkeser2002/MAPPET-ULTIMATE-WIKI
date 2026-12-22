@@ -1,6 +1,6 @@
 # Mappet scripting API özeti
 
-> 43 sınıf, 736 yöntem: her yöntemin imzası ve tek cümlelik açıklaması. İmzalar Java biçimindedir (`DönüşTipi ad(parametreler)`), açıklamalar özgün Mappet Javadoc metnidir (İngilizce). Burada olmayan bir yöntemi var sayma. Giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> 43 sınıf, 736 yöntem: her yöntemin imzası ve tek cümlelik açıklaması. İmzalar Java biçimindedir (`DönüşTipi ad(parametreler)`), açıklamalar özgün Mappet Javadoc metnidir (İngilizce). Yeni sürümde eklenen sınıf ve yöntemler burada yoktur; onlarla birlikte bütün API'nin Türkçe özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · Giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Nesnelere nasıl ulaşılır
 

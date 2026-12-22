@@ -1,0 +1,72 @@
+# UITextboxComponent
+
+> Mappet scripting API sınıfı, 2 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextboxComponent.txt
+
+Tek satırlık yazı kutusu. Değeri kutudaki metindir.
+
+- Nasıl alınır: `ui.textbox()`
+- Üst sınıf: [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var textbox = ui.textbox().id("textbox").tooltip("Enter your name:");
+
+    textbox.rxy(0.5, 0.5).wh(160, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "textbox")
+    {
+        c.getSubject().send("Your name is: " + data.getString("textbox"));
+    }
+}
+```
+
+## Ayarlar
+
+### maxLength
+
+```java
+UITextboxComponent maxLength(int maxLength)
+```
+
+Yazılabilecek en çok karakter sayısını ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.textbox().id("kod").maxLength(6).rxy(0.5, 0.5).wh(80, 20).anchor(0.5).tooltip("6 haneli kod");
+    c.getSubject().openUI(ui);
+}
+```
+
+### noBackground
+
+```java
+UITextboxComponent noBackground()
+```
+
+Kutunun arka planını kaldırır; kendi çiziminin üstüne oturtmak için kullanılır. Yalnızca ekran açılmadan önce etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.graphics().xy(20, 20).wh(140, 20).rect(0xff202030).rwh(1, 1);
+    ui.textbox().id("ad").noBackground().xy(26, 26).wh(128, 12);
+    c.getSubject().openUI(ui);
+}
+```
