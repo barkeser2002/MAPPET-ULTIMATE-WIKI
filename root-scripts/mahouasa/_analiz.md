@@ -14,6 +14,7 @@ Bakış yönünde yarım blokluk adımlarla ilerlenir ve hava olmayan ilk bloğu
 
 ## Dikkat
 - `VoidlarSpine` olayı sunucuda tanımlı olmalıdır; `mp event trigger` satırında kendi olayınızı yazabilirsiniz.
+- Menzildeki NPC'ler de seçilir, ama komuta kimlik yerine ad gönderilir; komut adla oyuncu aradığı için NPC'lerde olay çalışmayabilir. NPC için `getName()` yerine `getUniqueId()` deneyin.
 
 ## İlgili rehberler
 - [Bakılan bloğu ve boş noktayı bulma](../../rehberler/hedefleme/bakilan-blok.md)
