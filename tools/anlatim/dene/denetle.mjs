@@ -58,6 +58,9 @@ for (const slug of secilen.length ? secilen : hepsi) {
     // Tahta boş açılmasın: ilk cümlede bir şey görünmeli
     if (s.duzen === 'tahta' && s.gosteri && d.no > 1) { const g = s.perde?.gorsel ?? [], ilk = (v) => typeof v === 'number' || /^@0/.test(v ?? ''); if (!g.some((x) => [x.goster ?? x.gir ?? (Array.isArray(x.an) ? x.an[0] : x.an) ?? 0].some(ilk))) de(s.ad, 'tahta ilk cümlede boş'); }
     if (s.dokun) for (const k of Object.values(s.dokun.cevap)) if (!tepki[k]) de(s.ad, `cevap yok: ${k}`);
+    if (s.dokun && s.kod) for (const h of [...(s.dokun.dogru ?? []), ...(s.dokun.yakin ?? [])]) { // dokunulacak yer kodda gerçekten var mı
+      const m = /^(\d+):([\s\S]*)$/.exec(h); if (m && !(s.kod[m[1] - 1] ?? '').includes(m[2])) de(s.ad, `dokunulacak yer kodda yok: ${h}`);
+    }
   }
   adimlar.forEach((a, i) => { const t = turu(a); if (t !== 'son' && !d.akis.some((s) => (s.gorev ?? s.soru) === i + 1)) de(slug, `${i + 1}. adımın (${a.ad}, ${t}) sahnesi yok`); });
   for (const [n, g] of Object.entries(d.gorevler)) {
