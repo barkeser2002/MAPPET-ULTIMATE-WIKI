@@ -876,7 +876,7 @@ function acikMi(c, ozellik, p)
 # Bitirme projesi: boss arenası
 Ortam: tarayıcıda parça parça kurulur, sonunda gerçek oyunda çalıştırılıp kontrol listesiyle tamamlanır.
 
-@ arena-tasarimi | Tasarla ve böl | yeni
+@ arena-tasarimi
 h: Büyük bir işi kağıtta bölmek, parçaların birbirine ne vereceğini yazmak.
 k: oyuncunun göreceği; durum makinesi: kapalı, bekliyor, savaş, ödül; tek ayar tablosu; modüller ve arayüzleri; başarısızlık halleri listesi; en küçük oynanabilir hal
 s: Bitmiş arena baştan sona oynanır: giriş, geri sayım, üç aşama, ödül, onarım.
@@ -889,14 +889,14 @@ q: İlk yazılacak şey ne? = Baştan sona dönen en küçük hal.
 var ARENA = {
     merkez: { x: 0, y: 65, z: 0 }, yaricap: 20, geriSayim: 10,
     asama: [
-        { can: 1.0, hiz: 0.23, saldiri: ["vurus"] },
-        { can: 0.6, hiz: 0.28, saldiri: ["vurus", "atesTopu"] },
-        { can: 0.3, hiz: 0.33, saldiri: ["yerSars", "atesTopu", "cagir"] }
+        { can: 1.0, durum: "default", saldiri: ["vurus"] },
+        { can: 0.6, durum: "ofke", saldiri: ["vurus", "atesTopu"] },
+        { can: 0.3, durum: "kudurma", saldiri: ["yerSars", "atesTopu", "cagir"] }
     ]
 };
 ```
 
-@ boss-asamalari | Boss ve aşamaları | yeni
+@ boss-asamalari
 h: Can yüzdesine göre davranış değiştiren, haber vererek saldıran boss yazmak.
 k: aşama seçimi; saldırı sırası ve bekleme; haber verme (yerde çember, ses); hedef seçme; aşama geçişinde kısa dokunulmazlık; oyuncu sayısına göre can; oyuncu kalmayınca sıfırlama
 s: Boss %60'ta kükrer, renk değiştirir, ateş topuna başlar; yerdeki kırmızı çemberden çıkan kurtulur.
@@ -917,7 +917,7 @@ function asamaBak(c, boss)
 }
 ```
 
-@ katki-ve-odul | Katkı ve ödül | yeni
+@ katki-ve-odul
 h: Kim ne kadar vurdu saymak, ödülü adil ve tek kez dağıtmak.
 k: hasar olayından katkı toplama; oyuncu kimliğiyle saklama; sıralama; en az katkı sınırı; çanta doluysa; oyundan çıkanın ödülü; iki kez ödemeyi önleme
 s: Savaş biter, ekranda katkı sıralaması açılır, herkes payını alır; o anda oyunda olmayan ertesi gün girince alır.
@@ -946,7 +946,7 @@ function girisTe(c)
 }
 ```
 
-@ yayina-hazirlik | Yayına hazırlık | yeni
+@ yayina-hazirlik
 h: Bütün projeyi bozmaya çalışmak, bulduklarını düzeltmek, başkasına verilebilir hale getirmek.
 k: bozma listesi: çıkma, ölme, ışınlanma, sunucu kapanması, yetkisiz hesap; ölçüm: tick başına süre; günlük temizliği; ayar tablosunun açıklaması; kurulum notu; paket
 s: Yirmi maddelik bozma listesi arenaya karşı çalıştırılır; geçen yeşil, kalan kırmızı yanar.
@@ -956,7 +956,7 @@ g: Kendi arenanı bozma listesinden geçir.
 z: Bir arkadaşına kurdur, sana hiç sormadan kurabilsin.
 q: Ne zaman hazırdır? = Listenin tamamı geçtiğinde ve boş dünyada kurulduğunda.
 
-@ mezuniyet-projesi | Mezuniyet projesi | yeni
+@ mezuniyet-projesi
 h: Kursun tamamını kullanan, sana ait bir içerik yapıp gerçek oyunda çalıştırmak.
 k: konu seçme: köy, zindan, mini oyun ya da kendi fikrin; zorunlu parçalar: NPC, diyalog, görev, bölge, kalıcı veri, arayüz, yetki denetimi; plan, iskelet, parça parça tamamlama; değerlendirme ölçütleri; gerçek oyunda kontrol listesi; paket ve tanıtım yazısı
 s: Üç örnek mezuniyet projesi gezilir; her birinde istenen parçaların nerede olduğu işaretlenir.

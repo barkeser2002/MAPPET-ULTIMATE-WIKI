@@ -572,7 +572,7 @@ g: Projeyi bitir.
 z: Yedi gün üst üste yapana büyük ödül.
 q: Önce verip sonra işaretlemek ne zaman zarar verir? = Arada hata olursa ödül tekrar alınır.
 
-@ yasayan-koy | Seviye projesi: yaşayan köy | yeni
+@ yasayan-koy
 h: Bölge, NPC, diyalog, görev, fraksiyon, üretim ve sesi tek köyde birleştirmek.
 k: önce kâğıtta plan; adlandırma kuralı (koy_ öneki); kurma sırası (bölge, NPC, diyalog, görev, zincir); scriptin gerektiği yer; kontrol listesiyle deneme; paketleyip yedekleme
 s: Baştan sona bir tur: köye giriş, muhtarla konuşma, haydut avı, itibar artışı, demircide üretim, köyün teşekkürü.

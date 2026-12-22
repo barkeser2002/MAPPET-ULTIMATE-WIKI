@@ -94,7 +94,21 @@
     tetik = (this.k.settings || {}).server_tick;
     if (x) t = x.tut();
     if (tetik && tetik.length) this.genel('server_tick', null);
-    if (x) x.yaz('tick', 'mappet server tick', TIK + x.tut() - t);
+    if (x) { x.yaz('tick', 'mappet server tick', TIK + (x.sira || 0) + x.tut() - t); x.sira = 0; }
+  };
+  /* Zamanlanan işler sunucunun turunda çalışır (EventHandler.serverTick), süreleri o satıra girer. Adıyla çağrılanın kendi satırı da olur
+     (Script.execute); scheduleScript(10, function...) ile verilenin olmaz. */
+  var scriptBul = T.Ortam.prototype.scriptBul;
+  T.Ortam.prototype.scriptBul = function (ad) {
+    var s = scriptBul.apply(this, arguments), o = this, x = this.sirada && this.sistem && this.sistem.olc;
+    if (!x || !s || s.hata) return s;
+    return {
+      cagir: function (f, l) {
+        var t = x.tut(), adli = typeof f === 'string';
+        if (adli) o.is.ek += SCRIPT;
+        try { return s.cagir(f, l); } finally { t = x.tut() - t; x.sira = (x.sira || 0) + t; if (adli) x.yaz('script', ad + ':' + f, t); }
+      }
+    };
   };
   (Sistem.KUR = Sistem.KUR || []).push(function () { if (this.k.profil) olcum(this); });
 

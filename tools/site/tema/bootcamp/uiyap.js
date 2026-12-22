@@ -257,7 +257,7 @@
       var c = p._.ui, s;
       if (kapandi) { c._.kapali = true; c._.son = ''; }
       if (!c._.ui.fonksiyon || !c._.ui.script) { temizle(c._.ui); return { hata: null, iptal: false }; }
-      s = this.tetikle(c._.ui.fonksiyon, p);
+      s = this.sistem && this.sistem.script(c._.ui.script) ? this.sistem.calistir(c._.ui.script, c._.ui.fonksiyon, this.sistem.baglam(p)) : this.tetikle(c._.ui.fonksiyon, p);      // panelde handler kendi scriptinde aranır
       if (!kapandi && !s.hata) yolla(c); else temizle(c._.ui);
       return s;
     },
