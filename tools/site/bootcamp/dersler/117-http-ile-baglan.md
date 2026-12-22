@@ -256,6 +256,7 @@ dene("İyi günde ödül yazıyor", function (d) { d.calistir(); d.bekle(40); d.
 dene("Site kapalıyken haber veriyor", function (d) { d.webKapat(); d.calistir(); d.bekle(40); d.olsun(d.gordu("ogrenilemedi"), "Site kapalıydı, oyuncu \"Ödül bugün öğrenilemedi.\" yazısını görmeli."); d.olsun(d.kayit("warning").length > 0, "Sebep günlüğe yazılmadı."); });
 dene("Sayfa silinmişse haber veriyor", function (d) { d.web("https://kasaba.example.com/odul.json", { durum: 404, govde: {} }); d.calistir(); d.bekle(40); d.olsun(!d.gordu("undefined"), "Durum 404 geldi, oyuncuya \"undefined\" yazıldı. Yalnız getError sormak yetmez, 404'te o boştur."); d.olsun(d.gordu("ogrenilemedi"), "Sayfa yoktu (404), oyuncu \"Ödül bugün öğrenilemedi.\" yazısını görmeli."); });
 dene("Yazı bozuksa haber veriyor", function (d) { d.web("https://kasaba.example.com/odul.json", { govde: "<h1>Bakımdayız</h1>" }); d.calistir(); d.bekle(40); d.olsun(d.gordu("ogrenilemedi"), "Site 200 ile bir bakım sayfası yolladı, JSON değildi. Oyuncu yine haber almalı."); });
+dene("Sebep günlükte okunuyor", function (d) { d.webKapat(); d.calistir(); d.bekle(40); d.olsun(!/null|undefined|true|false/.test(d.kayit("warning").join(" ")), "Site kapalıydı, günlükte \"" + d.kayit("warning").join(" ") + "\" yazıyor. Sebebi cevap.getError() verir."); d.webKapat(false); d.web("https://kasaba.example.com/odul.json", { durum: 404, govde: {} }); d.calistir(); d.bekle(40); d.olsun(/404/.test(d.kayit("warning").join(" ")), "Sayfa yoktu ama günlükte 404 yazmıyor. getError boşsa cevap.getStatus() yaz."); });
 ```
 
 ```yanlis
@@ -451,6 +452,7 @@ dene("Sitedeki ödül hemen veriliyor", function (d) { d.calistir("yenile"); d.b
 dene("main siteye gitmiyor", function (d) { d.calistir(); d.olsun(d.istekler().length === 0, "main bir web isteği attı. Yüz oyuncu tıklayınca yüz istek çıkar, on birincisi hata verir."); });
 dene("Site hiç açılmadıysa ekmek", function (d) { d.webKapat(); d.calistir("yenile"); d.bekle(40); d.calistir(); d.olsun(d.esya("bread") === 1, "Site kapalıydı ve defter boştu. Oyuncu 1 ekmek almalı."); });
 dene("Site çökünce son ödül kalıyor", function (d) { d.calistir("yenile"); d.bekle(40); d.webKapat(); d.calistir("yenile"); d.bekle(40); d.webKapat(false); d.web("https://kasaba.example.com/odul.json", { govde: { not: "yarın" } }); d.calistir("yenile"); d.bekle(40); d.calistir(); d.olsun(d.esya("diamond") === 1, "İlk okumada ödül elmastı, sonra site bir kez çöktü, bir kez de içinde odul olmayan bir cevap yolladı. Son bilinen ödül elmas kalmalıydı, çantada elmas yok."); });
+dene("404 cevabındaki ödül sayılmıyor", function (d) { d.web("https://kasaba.example.com/odul.json", { durum: 404, govde: { odul: "minecraft:dirt" } }); d.calistir("yenile"); d.bekle(40); d.calistir(); d.olsun(d.esya("dirt") === 0 && d.esya("bread") === 1, "Site 404 dedi ama gövdesindeki yazı ödül sayıldı. Önce cevap.isOk() sor."); d.olsun(d.kayit("warning").length > 0, "Kötü cevapta günlüğe uyarı yazılmadı."); });
 ```
 
 ```yanlis

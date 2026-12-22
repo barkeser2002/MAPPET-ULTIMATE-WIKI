@@ -423,7 +423,7 @@
         if (o === undefined) at('calisma', satir, 'Cannot read property "' + ad + '" from undefined', '"' + kaynak + '" tanımsız (undefined): bu kutuya hiç değer konmamış ya da öyle bir eleman yok.');
         var f = o[ad];
         if (typeof f !== 'function') yontemYok(o, ad, satir, kaynak);
-        if ((typeof o === 'string' || Array.isArray(o)) && ES6_YONTEM[ad]) yontemYok(o, ad, satir, kaynak);
+        if ((typeof o === 'string' || Array.isArray(o) || o === Math || o === Number || o === Object) && ES6_YONTEM[ad]) yontemYok(o, ad, satir, kaynak);
         imzaDenetle(o, ad, satir, kaynak, arg);
         if (o.__sinif && ortam.sayim) ortam.sayim[ad] = (ortam.sayim[ad] || 0) + 1;
         var r;

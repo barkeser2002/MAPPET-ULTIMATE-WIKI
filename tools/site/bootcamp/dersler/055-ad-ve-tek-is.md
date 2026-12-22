@@ -90,6 +90,10 @@ dene("alabilirMi doğru cevap veriyor", function (d) {
 }, { seviye: 7, defter: { altin: 80 } });
 dene("main ona soruyor", function (d, kod) { d.olsun(kod.cagri("alabilirMi") >= 1, "main içinde alabilirMi(p) çağrılmıyor."); d.olsun((kod.temiz.match(/getXpLevel/g) || []).length === 1, "Seviye denetimi iki yerde duruyor; yalnız alabilirMi içinde kalmalı."); });
 dene("Davranış aynı kaldı", function (d) { d.calistir(); d.olsun(d.gordu("artik vip") && d.oyuncu.getStates().getNumber("altin") === 30, "80 altınla satın alınca 30 altın kalmalı ve VIP mesajı gelmeli."); d.calistir(); d.olsun(d.gordu("alamazsin"), "İkinci kez alınabildi."); }, { seviye: 7, defter: { altin: 80 } });
+dene("Sınırdaki oyuncu ve VIP", function (d) {
+  d.olsun(d.fonk("alabilirMi", d.oyuncu) === true, "Tam 50 altını olan tam 5. seviye oyuncu alabilmeli. Şart: >= FIYAT ve >= EN_AZ_SEVIYE");
+  d.oyuncu.getStates().setNumber("altin", 80); d.oyuncu.getStates().setNumber("vip", 1); d.olsun(d.fonk("alabilirMi", d.oyuncu) === false, "Zaten VIP olan oyuncuya alabilirMi false vermeli.");
+}, { seviye: 5, defter: { altin: 50 } });
 ```
 
 ## Nedenini söyle
@@ -177,6 +181,7 @@ dene("Seviye engeli", function (d) { d.calistir(); d.olsun(d.gordu("5. seviye ge
 dene("Altın engeli", function (d) { d.calistir(); d.olsun(d.gordu("50 altin gerekiyor"), "10 altınlı oyuncuya \"" + d.sonMesaj() + "\" yazdı."); }, { seviye: 9, defter: { altin: 10 } });
 dene("Zaten VIP", function (d) { d.calistir(); d.olsun(d.gordu("zaten vip"), "VIP oyuncuya \"" + d.sonMesaj() + "\" yazdı."); }, { seviye: 1, defter: { altin: 0, vip: 1 } });
 dene("Engel yoksa alıyor", function (d) { d.calistir(); d.olsun(d.gordu("artik vip"), "Engeli olmayan oyuncu VIP olamadı: \"" + d.sonMesaj() + "\""); }, { seviye: 9, defter: { altin: 80 } });
+dene("Tam sınırdaki oyuncu alabiliyor", function (d) { d.calistir(); d.olsun(d.gordu("artik vip"), "Tam 50 altını olan tam 5. seviye oyuncuya \"" + d.sonMesaj() + "\" yazdı. Yetmiyorsa demek < demektir, <= değil."); }, { seviye: 5, defter: { altin: 50 } });
 ```
 
 ## Aynı şeyi üç kez yazma

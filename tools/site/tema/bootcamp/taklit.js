@@ -372,7 +372,7 @@
     getMainItem: function () { return this._.env.getStack(this._.secili); },
     setMainItem: function (e) { this._.env.setStack(this._.secili, e); },
     giveItem: function (e) {
-      if (!e || e.isEmpty()) { this._.o.yay({ t: 'bosesya', yazi: e && e._ ? e._.yazilan : '' }); return; }
+      if (!e || e.isEmpty()) { this._.o.yay({ t: 'bosesya', yazi: e && e._ ? e._.yazilan : '', adet: e && e._ && e._.id !== 'air' ? e._.n : undefined }); return; }
       var y = this._.env._.y, kalan = e._.n, i;
       for (i = 0; i < 36 && kalan > 0; i++) {
         if (y[i] && y[i].equals(e) && y[i]._.n < 64) { var s = Math.min(kalan, 64 - y[i]._.n); y[i]._.n += s; kalan -= s; }

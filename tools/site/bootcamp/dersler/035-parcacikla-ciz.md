@@ -99,10 +99,16 @@ dene("Noktalar eşit aralıklı", function (d) {
   d.fonk("cizgi", d.ortam.dunya, { x: 0, y: 65, z: 0 }, { x: 10, y: 65, z: 0 }); var l = d.olay("parcacik"), o = l[Math.floor(l.length / 2)];
   d.olsun(Math.abs(o.x - 5) < 0.3, "Ortadaki parçacık x: " + o.x.toFixed(1) + " noktasında, 5 olmalı.");
 });
+dene("Başlangıç sıfır değilken de doğru", function (d) {
+  d.fonk("cizgi", d.ortam.dunya, { x: 2, y: 66, z: 3 }, { x: 8, y: 68, z: -1 }); var l = d.olay("parcacik"), y = function (e) { return e ? [e.x, e.y, e.z].map(function (n) { return Number(n).toFixed(1); }).join(", ") : "yok"; };
+  d.olsun(y(l[0]) === "2.0, 66.0, 3.0", "a noktası (2, 66, 3) iken ilk parçacık (" + y(l[0]) + ") noktasında. Kalıp a.x + ile başlamalı.");
+  d.olsun(y(l[l.length - 1]) === "8.0, 68.0, -1.0", "b noktası (8, 68, -1) iken son parçacık (" + y(l[l.length - 1]) + ") noktasında. Fark: b eksi a.");
+  d.olsun(y(l[Math.floor(l.length / 2)]) === "5.0, 67.0, 1.0", "Ortadaki parçacık (" + y(l[Math.floor(l.length / 2)]) + ") noktasında, (5, 67, 1) olmalı.");
+});
 ```
 
 ## Halka
-ortam: {"tetik": "sagtik", "elde": "blaze_rod"}
+ortam: {"tetik": "sagtik", "elde": "blaze_rod", "gorus": 1}
 bravo: cos x'i, sin z'yi verdi. Açı döndükçe nokta çemberde yürüdü.
 
 Çember çizmek için saat düşün: akrep döndükçe ucu bir halka çizer. Ucun yerini iki hazır hesap verir:
@@ -189,7 +195,7 @@ dene("Halka tam kapanıyor", function (d) {
 ```
 
 ## Yükselen sarmal
-ortam: {"tetik": "sagtik", "elde": "blaze_rod"}
+ortam: {"tetik": "sagtik", "elde": "blaze_rod", "gorus": 1}
 bravo: Halkaya yükseklik eklendi, sarmal oldu. Zamana yayınca da canlandı.
 
 Sarmal, dönerken **yükselen** halkadır: aynı formül, y de her adımda biraz artar. Bir de zamana yayarsan oyuncunun çevresinde yılan gibi tırmanır.
@@ -258,6 +264,10 @@ dene("Sarmal yükseliyor", function (d) {
 });
 dene("Nokta dönüyor", function (d) { d.calistir(); d.bekle(60); var l = d.olay("parcacik"); d.olsun(l.length > 5 && Math.abs(l[4].x - l[0].x) > 0.5, "Noktalar üst üste biniyor, açı değişmiyor."); });
 dene("Zamana yayılıyor", function (d) { d.calistir(); d.bekle(5); var n = d.olay("parcacik").length; d.olsun(n >= 2 && n < 12, "5 tickte " + n + " nokta çizildi. Her tick bir nokta olmalı."); });
+dene("Açı her adımda 0.4", function (d) {
+  d.calistir(); d.bekle(60); var l = d.olay("parcacik"), a = l.length > 5 ? Math.atan2(l[5].z - 0.5, l[5].x - 0.5) : 0;
+  d.olsun(l.length > 5 && Math.abs(a - 2) < 0.02, "Beşinci adımda açı " + a.toFixed(2) + " oldu, 5 * 0.4 = 2 olmalıydı.");
+});
 ```
 
 ## Son

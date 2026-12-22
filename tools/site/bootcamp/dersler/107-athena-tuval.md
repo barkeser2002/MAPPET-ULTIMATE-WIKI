@@ -2050,6 +2050,7 @@ dene("Hiç basmayan da çıkabiliyor", function (d) { d.calistir(); d.olsun(!d.t
 dene("İp parça parça kısalıyor", function (d) { d.calistir(); d.olsun(ip(d) === 8, "Başta 8 parça da amber olmalıydı, " + ip(d) + " tanesi öyle."); d.bekle(25); d.olsun(d.tuval(), "Oyun 25 tickte bitti. İp 8 parça, her biri en az 5 tick sürmeli."); d.olsun(ip(d) >= 3 && ip(d) <= 5, "25 tick geçti, ipin yarısı sönmeliydi. " + ip(d) + " parça hâlâ amber."); });
 dene("Eski ip yeni tuşu koparmıyor", function (d) { d.calistir(); var o = oyunu(d); d.bekle(35); d.tuvalBas(o.sira[0]); d.olsun(ip(d) === 8, "Yeni tuşta ip baştan dolmalıydı, " + ip(d) + " parça var."); d.bekle(21); d.olsun(d.tuval(), "İkinci tuş yanalı 21 tick oldu, ip koptu. İlk tuşun zamanlayıcısı hâlâ sayıyor: no değiştiyse dursun."); d.olsun(ip(d) >= 3, "İkinci tuşun ipi iki kat hızlı kısalıyor. Eski ipin zamanlayıcısı da parça söndürüyor."); });
 dene("Kaydı silinen de çıkabiliyor", function (d) { d.calistir(); delete d.al("OYUN")[d.ben.ad]; d.bekle(60); d.tuval() && d.tuvalBas("W"); d.olsun(!d.tuval(), "OYUN kaydı silindi (script yeniden yüklenince böyle olur). Oyuncu tuşa basıyor ama tuval kapanmıyor: kilitli kaldı."); });
+dene("Kaydı silinenin ipi hata çıkarmıyor", function (d) { d.calistir(); delete d.al("OYUN")[d.ben.ad]; d.tuval() && d.tuvalBas("W"); d.temizle(); d.bekle(60); d.olsun(!d.ekranda("İp koptu"), "Oyun kaydı silinmişti ama eski ipin zamanlayıcısı saymayı sürdürüp ipi kopardı. OYUN kaydı değiştiyse dursun."); });
 ```
 
 ## Zor hali: ip her turda incelsin
@@ -3112,6 +3113,7 @@ dene("Yakalayınca yeni tur açılıyor", function (d) { for (var i = 0; i < 6; 
 dene("İp her turda daha çabuk kopuyor", function (d) { var a = sure(d, 1), b = sure(d, 2), e = sure(d, 3); d.olsun(a > b && b > e, "İp 1. turda " + a + ", 2. turda " + b + ", 3. turda " + e + " tick dayandı. Her tur bir öncekinden kısa olmalıydı."); });
 dene("İpin bir alt sınırı var", function (d) { var n = sure(d, 12); d.olsun(n >= 20, "12. turda ip " + n + " tickte koptu. Hiç kimse yetişemez. adim 2'nin altına inmemeli."); });
 dene("Sonunda sayı doğru", function (d) { d.calistir(); turGec(d); turGec(d); turGec(d); d.bekle(80); d.olsun(!d.tuval(), "80 tick beklendi, oyun hâlâ açık."); d.olsun(d.ekranda("İp koptu") && d.ekranda("3 balık"), "3 balık tutulup ip koptu. Başlığın altında \"3 balık\" yazmalıydı, " + (d.altbaslik().length ? "\"" + d.altbaslik().pop().replace(/§./g, "") + "\" yazdı." : "hiçbir şey yazmadı.")); });
+dene("Yanlış tuş da oyunu bitiriyor", function (d) { d.calistir(); turGec(d); turGec(d); var o = oyunu(d), y = ["W", "A", "S", "D"].filter(function (h) { return h !== o.sira[0]; })[0]; d.tuvalBas(y); d.olsun(!d.tuval() && d.ekranda("İp koptu") && d.ekranda("2 balık"), "İki balıktan sonra yanlış tuşa basıldı. Oyun bitmeli, \"İp koptu\" ve \"2 balık\" yazmalıydı."); });
 ```
 
 ## Kendi oyununda yap
