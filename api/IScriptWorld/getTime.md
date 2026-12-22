@@ -1,7 +1,20 @@
 ﻿# IScriptWorld.getTime
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getTime()
+```java
+long getTime()
+```
 
-long Get current time of day (the one that is set by /time set command).
+Günün saatini tick olarak döndürür (`/time set` değeri). Bir gün 24000 tick'tir; günün kaçıncı anı olduğunu bulmak için mod al.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var saat = c.getWorld().getTime() % 24000;
+
+    c.getSubject().send(saat > 13000 && saat < 23000 ? "Gece" : "Gündüz");
+}
+```

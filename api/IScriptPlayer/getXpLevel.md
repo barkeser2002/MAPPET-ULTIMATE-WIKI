@@ -1,6 +1,18 @@
 ﻿# IScriptPlayer.getXpLevel
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getXpLevel()
-int Get player's current experience level.
+```java
+int getXpLevel()
+```
+
+Deneyim seviyesini döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getXpLevel() < 10) c.getSubject().send("10. seviye gerekli.");
+}
+```

@@ -1,8 +1,18 @@
 ﻿# IScriptPlayer.getHotbarIndex
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getHotbarIndex()
+```java
+int getHotbarIndex()
+```
 
-int Get the inventory index of main item.
-int getHunger()
+Seçili hızlı erişim yuvasını döndürür (0-8).
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("Seçili yuva: " + (c.getSubject().getHotbarIndex() + 1));
+}
+```

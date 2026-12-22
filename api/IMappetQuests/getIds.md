@@ -1,7 +1,22 @@
 ﻿# IMappetQuests.getIds
 
-[← IMappetQuests](index.md) · [← Master](../../wiki.md)
+[← IMappetQuests](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getIds()
+```java
+Set<String> getIds()
+```
 
-java.util.Set<java.lang.String> Get all present quests' IDs.
+Oyuncudaki görevlerin kimliklerini Java `Set` olarak döndürür.
+
+Küme canlıdır: gezerken `add`, `complete` ya da `decline` çağırırsan hata oluşur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var it = c.getSubject().getQuests().getIds().iterator();
+
+    while (it.hasNext()) c.getSubject().send("- " + it.next());
+}
+```

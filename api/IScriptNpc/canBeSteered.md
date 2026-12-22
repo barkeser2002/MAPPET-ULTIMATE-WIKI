@@ -1,7 +1,15 @@
 ﻿# IScriptNpc.canBeSteered
 
-[← IScriptNpc](index.md) · [← Master](../../wiki.md)
+[← IScriptNpc](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-canBeSteered()
+```java
+boolean canBeSteered()
+```
 
-boolean Checks if the NPC can be steered.
+Binici NPC'yi yönlendirebiliyor mu, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+c.getSubject().canBeSteered();
+```

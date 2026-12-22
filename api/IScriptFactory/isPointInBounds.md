@@ -1,7 +1,22 @@
 ﻿# IScriptFactory.isPointInBounds
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isPointInBounds(java.lang.Object point, java.lang.Object bound1, java.lang.Object bound2)
+```java
+boolean isPointInBounds(Object point, Object bound1, Object bound2)
+```
 
-boolean Determines whether a point is located inside a bounding volume specified by two corners.
+Noktanın iki köşe arasındaki alanda olup olmadığını söyler. Üç parametre de aynı vektör türünde (`vector2`, `vector3` ya da `vector4`) olmalıdır; başka tür verilirse hata oluşur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject().getPosition();
+    var nokta = mappet.vector3(p.x, p.y, p.z);
+    var icinde = mappet.isPointInBounds(nokta, mappet.vector3(0, 0, 0), mappet.vector3(50, 255, 50));
+
+    c.getSubject().send(icinde ? "İçeride" : "Dışarıda");
+}
+```

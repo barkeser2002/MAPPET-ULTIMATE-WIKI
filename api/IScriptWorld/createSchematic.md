@@ -1,7 +1,18 @@
 ﻿# IScriptWorld.createSchematic
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-createSchematic()
+```java
+MappetSchematic createSchematic()
+```
 
-MappetSchematic Returns a new empty Schematic object.
+Boş bir blok kopyası nesnesi ([IMappetSchematic](../IMappetSchematic/index.md)) döndürür. Alanı kopyalayıp dosyaya kaydetmek ya da başka yere yapıştırmak için kullanılır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getWorld().createSchematic().loadFromWorld(0, 60, 0, 10, 70, 10).saveToFile("ev");
+}
+```

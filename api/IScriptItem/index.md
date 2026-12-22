@@ -1,12 +1,14 @@
 ﻿# IScriptItem
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IScriptItem.txt`
+Eşya türü (adet ve veri içermez). Türü öğrenmek ve karşılaştırmak için kullanılır.
 
-All Methods Instance Methods Abstract Methods
+- Nasıl alınır: `yigin.getItem()`
+- Özgün İngilizce Javadoc: [ai/api/IScriptItem.txt](../../ai/api/IScriptItem.txt)
 
-- [giriş metni](_giris.md)
-- [`getId`](getId.md)
-- [`getMinecraftItem`](getMinecraftItem.md)
-- [`isSame`](isSame.md)
+## Tür
+
+- [`getId`](getId.md): Eşya kimliğini döndürür: `minecraft:stick` gibi
+- [`isSame`](isSame.md): İki eşya türü aynı mı, söyler
+- [`getMinecraftItem`](getMinecraftItem.md): Ham Minecraft eşya nesnesini döndürür

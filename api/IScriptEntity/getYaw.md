@@ -1,9 +1,20 @@
 ﻿# IScriptEntity.getYaw
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getYaw()
+```java
+float getYaw()
+```
 
-float Get entity's yaw (horizontal rotation).
+Yatay dönüş açısını derece olarak döndürür: 0 güney, 90 batı, 180 kuzey, 270 (-90) doğu. Değer 360'ı aşabilir; gerekirse mod al.
 
-Scriptte kullanım: dovus.js → [yawAl()](../../root-scripts/dovus/yawAl.md)
+## Örnek
+
+```javascript
+function main(c)
+{
+    var yaw = ((c.getSubject().getYaw() % 360) + 360) % 360;
+
+    c.getSubject().send("Yön: " + ["güney", "batı", "kuzey", "doğu"][Math.round(yaw / 90) % 4]);
+}
+```

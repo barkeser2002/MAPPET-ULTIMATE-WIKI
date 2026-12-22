@@ -1,6 +1,20 @@
 ﻿# IScriptBlockState.getMeta
 
-[← IScriptBlockState](index.md) · [← Master](../../wiki.md)
+[← IScriptBlockState](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMeta()
-int Get meta value of this state (it will always be between 0 and 15).
+```java
+int getMeta()
+```
+
+Meta değerini döndürür (0-15): yün rengi, taş türü, yön gibi alt bilgiler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var blok = c.getWorld().getBlock(100, 64, 200);
+
+    c.getSubject().send(blok.getBlockId() + ":" + blok.getMeta());
+}
+```

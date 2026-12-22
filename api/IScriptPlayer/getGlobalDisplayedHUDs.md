@@ -1,8 +1,19 @@
 ﻿# IScriptPlayer.getGlobalDisplayedHUDs
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getGlobalDisplayedHUDs()
+```java
+INBTCompound getGlobalDisplayedHUDs()
+```
 
-INBTCompound Get all global HUD scenes that are currently saved on player and displayed for
-him and other players.
+Oyuncuda kayıtlı olan ve başka oyunculara da gösterilen genel HUD sahnelerini NBT olarak döndürür.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+var player = c.getSubject();
+var huds = player.getGlobalDisplayedHUDs();
+print(huds);
+```
+
+Ayrıca bak: [INBTCompound](../INBTCompound/index.md)

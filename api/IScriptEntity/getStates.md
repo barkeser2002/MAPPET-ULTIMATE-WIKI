@@ -1,23 +1,20 @@
 ﻿# IScriptEntity.getStates
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getStates()
+```java
+IMappetStates getStates()
+```
 
-IMappetStates Get entity's states (if it has some, only players and NPCs have states).
+Varlığın state'lerini ([IMappetStates](../IMappetStates/index.md)) döndürür. Yalnızca oyuncu ve NPC'lerde vardır; diğerlerinde `null`.
 
-Returns: entity's states, or null if this entity doesn't have states.
-
-Örnek (Javadoc):
+## Örnek
 
 ```javascript
 function main(c)
 {
-    var states = c.getSubject().getStates()
-    states.add("run", 1)
+    var st = c.getSubject().getStates();
 
-    c.send("state run: §6"+states.getNumber("run"))
+    if (st) st.add("tiklama", 1);
 }
 ```
-
-Scriptte kullanım: dovus.js → [main()](../../root-scripts/dovus/main.md), [iptal()](../../root-scripts/dovus/iptal.md), [dovusBaslat()](../../root-scripts/dovus/dovusBaslat.md)

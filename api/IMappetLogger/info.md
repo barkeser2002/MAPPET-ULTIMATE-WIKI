@@ -1,7 +1,18 @@
 ﻿# IMappetLogger.info
 
-[← IMappetLogger](index.md) · [← Master](../../wiki.md)
+[← IMappetLogger](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-info(java.lang.String message)
+```java
+void info(String message)
+```
 
-void Logging a message with INFO level.
+Bilgi düzeyinde kayıt yazar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().info(c.getSubject().getName() + " kasayı açtı.");
+}
+```

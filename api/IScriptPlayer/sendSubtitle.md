@@ -1,7 +1,21 @@
 ﻿# IScriptPlayer.sendSubtitle
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-sendSubtitle(java.lang.String title)
+```java
+void sendSubtitle(String title)
+```
 
-void Send the subtitle to this player that will be displayed in the middle of the screen.
+Büyük yazının altına küçük yazı koyar. Tek başına görünmez; `sendTitle` da çağrılmalıdır (alt yazı yeterliyse başlığı boş gönder).
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.sendSubtitle("§eKapı açıldı");
+    p.sendTitle("");
+}
+```

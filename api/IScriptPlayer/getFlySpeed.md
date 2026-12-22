@@ -1,7 +1,18 @@
 ﻿# IScriptPlayer.getFlySpeed
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getFlySpeed()
+```java
+float getFlySpeed()
+```
 
-float Returns if the flight speed of the player.
+Uçuş hızını döndürür; olağan değer 0.05'tir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getFlySpeed());
+}
+```

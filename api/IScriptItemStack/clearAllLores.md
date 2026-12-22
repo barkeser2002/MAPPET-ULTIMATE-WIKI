@@ -1,7 +1,18 @@
 ﻿# IScriptItemStack.clearAllLores
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearAllLores()
+```java
+void clearAllLores()
+```
 
-void Remove all lore lines from the item stack.
+Bütün açıklama satırlarını siler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().clearAllLores();
+}
+```

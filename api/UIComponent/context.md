@@ -1,29 +1,36 @@
 ﻿# UIComponent.context
 
-[← UIComponent](index.md) · [← Master](../../wiki.md)
+[← UIComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-context(java.lang.String icon, java.lang.String action, java.lang.String label,
+```java
+UIComponent context(String icon, String action, String label)
+UIComponent context(String icon, String action, String label, int color)
+```
 
-UIComponent int color)
-Add a context menu item.
+Bileşene sağ tık menüsü öğesi ekler; birden çok kez çağrılabilir. Seçilince `ctx.getContext()` `action` değerini verir.
 
-abstract GuiElement create(Minecraft mc, UIContext context)
-protected void createContext(GuiSimpleContextMenu menu, GuiElement element, UIContext context)
-void deserializeNBT(NBTTagCompound tag)
-UIComponent enabled(boolean enabled)
+- `icon`: McLib simge adı
+- `label`: menüde görünen yazı
+- `color`: arka plan vurgusu, `0xRRGGBB`
 
-Toggle component's user input.
-java.util.Set<java.lang.String> getChanges()
-java.util.List<UIComponent> getChildComponents()
-protected int getDefaultUpdateDelay()
-UIComponent h(int value)
+## Örnek
 
-Set height in pixels.
-void handleChanges(UIContext context, NBTTagCompound changes, GuiElement element)
-UIComponent id(java.lang.String id)
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
 
-Set the ID of the component.
-protected boolean isDataReserved()
-UIComponent keybind(int keyCode, java.lang.String action, java.lang.String label)
+    var oge = ui.label("Sağ tıkla").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
 
-Add a keybind with no modifiers.
+    oge.context("edit", "duzenle", "Düzenle");
+    oge.context("remove", "sil", "Sil", 0xff0000);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getContext()) === "sil") c.getSubject().send("Silindi.");
+}
+```

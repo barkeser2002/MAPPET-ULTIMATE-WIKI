@@ -1,7 +1,22 @@
 ﻿# IScriptItemStack.setDisplayName
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setDisplayName(java.lang.String name)
+```java
+void setDisplayName(String name)
+```
 
-void Set display name of the item stack.
+Görünen adı değiştirir. Renk için `§` kodu kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var asa = mappet.createItem("minecraft:blaze_rod");
+
+    asa.setDisplayName("§6Ateş Asası");
+    asa.addLore("§7Sağ tık: alev topu");
+    c.getSubject().giveItem(asa);
+}
+```

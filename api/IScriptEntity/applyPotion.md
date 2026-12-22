@@ -1,7 +1,25 @@
 ﻿# IScriptEntity.applyPotion
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-applyPotion(Potion potion, int duration, int amplifier, boolean particles)
+```java
+void applyPotion(Potion potion, int duration, int amplifier, boolean particles)
+```
 
-void Apply given potion effect on the entity for given duration, with given amplifier, and optionally with particles.
+İksir etkisi verir (yalnızca canlılara).
+
+- `potion`: `mappet.getPotion("speed")`
+- `duration`: süre, tick (200 = 10 saniye)
+- `amplifier`: 0 seviye I, 1 seviye II
+- `particles`: parçacıklar görünsün mü
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().applyPotion(mappet.getPotion("regeneration"), 100, 1, false);
+}
+```
+
+Ayrıca bak: [İksir etkileri](../../rehberler/efektler/iksir-etkileri.md)

@@ -1,7 +1,21 @@
 ﻿# INBTCompound.getInt
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getInt(java.lang.String key)
+```java
+int getInt(String key)
+```
 
-int Get integer (32-bit integer) value by given key.
+Anahtardaki değeri tam sayı olarak döndürür; anahtar yoksa 0. Anahtar başka bir sayı türündeyse çevrilir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setInt("deger", 42);
+    print(veri.getInt("deger"));
+}
+```

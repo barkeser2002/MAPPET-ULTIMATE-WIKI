@@ -1,12 +1,20 @@
 ﻿# IScriptPlayer.resetWalkSpeed
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-resetWalkSpeed()
+```java
+void resetWalkSpeed()
+```
 
-void Reset the walking speed of the player.
+Yürüme hızını olağan değerine (0.1) döndürür.
 
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setModifier("generic.movementSpeed", ...)` kullan.
 
+## Örnek
 
-void send(java.lang.String message)
-Send a message to this player.
+```javascript
+function main(c)
+{
+    c.getSubject().resetWalkSpeed();
+}
+```

@@ -1,7 +1,23 @@
 ﻿# IScriptEvent.getValue
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getValue(java.lang.String key)
+```java
+Object getValue(String key)
+```
 
-java.lang.Object Get a value for given key (might be a null).
+Verilen addaki olay değerini döndürür; yoksa `null`. Hangi tetikleyicinin hangi adı gönderdiği tetikleyiciye göre değişir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    // Sohbet tetikleyicisi yazılan metni "message" adıyla verir
+    var mesaj = c.getValue("message");
+
+    if (mesaj !== null) print("Yazılan: " + mesaj);
+}
+```
+
+Ayrıca bak: [Tetikleyici değerleri](../../rehberler/esya-tetikleyici/tetikleyici-degerleri.md)

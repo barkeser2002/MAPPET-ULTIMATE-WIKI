@@ -1,7 +1,25 @@
 ﻿# IScriptEntity.observe
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-observe(IScriptEntity entity)
+```java
+void observe(IScriptEntity entity)
+```
 
-void Makes the entity observe the given entity.
+Yaratık ya da NPC'nin sürekli verilen varlığa bakmasını sağlar. `null` bakmayı bırakır. Oyuncuda etkisizdir.
+
+Hedef değiştirmeden önce `observe(null)` çağır; yoksa varlık eski ve yeni hedefe dönüşümlü bakar.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (!npc || npc.isPlayer()) return;
+
+    npc.observe(null); // eski hedefi bırak
+    npc.observe(c.getSubject());
+}
+```

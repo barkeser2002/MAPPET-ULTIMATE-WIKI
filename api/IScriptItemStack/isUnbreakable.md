@@ -1,7 +1,9 @@
 ﻿# IScriptItemStack.isUnbreakable
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isUnbreakable()
+```java
+boolean isUnbreakable()
+```
 
-boolean Check if an item stack is unbreakable.
+Eşya kırılmaz mı, söyler. Dayanıklılığı olmayan eşyalarda (çubuk, taş, boş el) da `true` döner.

@@ -1,7 +1,22 @@
 ﻿# INBTCompound.addCompound
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addCompound(java.lang.String key)
+```java
+void addCompound(String key)
+```
 
-void Adds a new compound to this compound.
+Anahtara boş bir iç bileşik ekler; aynı anahtarda veri varsa silinir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ana = mappet.createCompound();
+
+    ana.addCompound("konum");
+    ana.getCompound("konum").setInt("x", 10);
+    print(ana.stringify());
+}
+```

@@ -1,7 +1,21 @@
 ﻿# INBTList.getDouble
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getDouble(int index)
+```java
+double getDouble(int index)
+```
 
-double Get double (64-bit floating point number) value at given index
+Verilen sıradaki değeri ondalık sayı (64 bit) olarak döndürür. Öğe yoksa ya da türü farklıysa 0 gelir; tür çevrilmez.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addDouble(3.75);
+    print(liste.getDouble(0));
+}
+```

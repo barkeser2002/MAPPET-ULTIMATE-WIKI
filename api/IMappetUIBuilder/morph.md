@@ -1,18 +1,28 @@
 ﻿# IMappetUIBuilder.morph
 
-[← IMappetUIBuilder](index.md) · [← Master](../../wiki.md)
+[← IMappetUIBuilder](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-morph(AbstractMorph morph, boolean editing)
-UIMorphComponent Create and insert a morph UI component into UI, with a flag whether the player can pick or edit the
+```java
+UIMorphComponent morph(AbstractMorph morph)
+UIMorphComponent morph(AbstractMorph morph, boolean editing)
+```
 
-morph, being built by this builder.
-default notClosable()
-IMappetUIBuilder Disable an ability for players to manually close opened screens built with an API by pressing escape.
-IMappetUIBuilder paused(boolean paused)
+Morph önizlemesi ekler ([UIMorphComponent](../UIMorphComponent/index.md)). `editing` doğruysa oyuncu morph seçebilir ve düzenleyebilir.
 
-Toggle pausing of this UI screen.
-default row(int margin)
-IMappetUIBuilder Create and insert a row layout UI component into UI being built by this builder.
-IMappetUIBuilder row(int margin, int padding)
+`blockbuster.` ile başlayan morph'lar Blockbuster ister. Morph bulunamazsa (`null`) ve bileşene `id` verildiyse ekran açılmaz.
 
-Create and insert a row layout UI component into UI being built by this builder.
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var steve = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(steve).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+Ayrıca bak: [Önizleme](../../rehberler/arayuz/onizleme.md)

@@ -1,7 +1,9 @@
 ﻿# IScriptItem.getMinecraftItem
 
-[← IScriptItem](index.md) · [← Master](../../wiki.md)
+[← IScriptItem](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftItem()
+```java
+Item getMinecraftItem()
+```
 
-Item Get Minecraft item instance.
+Ham Minecraft eşya nesnesini döndürür. Yöntem adları karışıktır (SRG).

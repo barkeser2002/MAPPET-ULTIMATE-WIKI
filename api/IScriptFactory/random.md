@@ -1,21 +1,26 @@
 ﻿# IScriptFactory.random
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-random(double max)
+```java
+double random(double max)
+double random(double min, double max)
+double random(double min, double max, long seed)
+```
 
-double Generate a random number between 0 and the given max value (but not including the maximum value).
+Rastgele ondalık sayı üretir; üst sınır dahil değildir. Tam sayı için `Math.floor` ile sar.
 
----
+- `random(max)`: 0 ile `max` arası
+- `random(min, max)`: `min` ile `max` arası
+- `random(min, max, seed)`: aynı tohum hep aynı sonucu verir
 
-random(double min, double max)
+## Örnek
 
-double Generate a random number between the given min value and the given max value (but not including the maximum
-value).
+```javascript
+function main(c)
+{
+    var zar = Math.floor(mappet.random(1, 7)); // 1..6
 
----
-
-random(double min, double max, long seed)
-
-double Generate a random number between the given min value and the given max value (but not including the maximum
-value) with given seed.
+    c.send("Zar: " + zar);
+}
+```

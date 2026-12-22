@@ -1,15 +1,19 @@
 ﻿# IScriptFactory.dump
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-dump(java.lang.Object object)
-default
-java.lang.String Dump the simple representation of given non-JS object into the string (to see what fields and methods are
+```java
+String dump(Object object)
+String dump(Object object, boolean simple)
+```
 
-available for use).
+Java nesnesinin alanlarını ve yöntemlerini metin olarak döker. Belgesi olmayan oyun nesnelerini incelemek için kullanılır. `simple` değeri `false` ise tam tür adları da yazılır. Yalnızca nesnenin kendi sınıfında tanımlı olanlar görünür; üst sınıflardan gelenler listelenmez.
 
----
+## Örnek
 
-dump(java.lang.Object object, boolean simple)
-
-java.lang.String Dump given non-JS object into the string (to see what fields and methods are available for use).
+```javascript
+function main(c)
+{
+    print(mappet.dump(c.getSubject().getMinecraftEntity()));
+}
+```

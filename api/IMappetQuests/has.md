@@ -1,7 +1,19 @@
 ﻿# IMappetQuests.has
 
-[← IMappetQuests](index.md) · [← Master](../../wiki.md)
+[← IMappetQuests](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-has(java.lang.String id)
+```java
+boolean has(String id)
+```
 
-boolean Check whether these quests have a quest by given ID.
+Oyuncunun listesinde bu görev var mı, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+if (c.getSubject().getQuests().has("important_quest"))
+{
+    // § is section symbol
+    c.getSubject().send("You can't do this until you finish §6Important quest§r!");
+}
+```

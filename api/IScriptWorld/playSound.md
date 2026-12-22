@@ -1,13 +1,23 @@
 ﻿# IScriptWorld.playSound
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-playSound(java.lang.String event, double x, double y, double z)
+```java
+void playSound(String event, double x, double y, double z)
+void playSound(String event, double x, double y, double z, float volume, float pitch)
+```
 
-default void Play a sound event in the world.
+Oyun sesini verilen noktadan bütün oyunculara çalar; uzaktakiler kısık duyar ya da duymaz. `volume` 1'in üstünde duyulma mesafesini artırır, `pitch` 0.5-2 arası perdedir.
 
----
+## Örnek
 
-playSound(java.lang.String event, double x, double y, double z, float volume, float pitch)
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
 
-void Play a sound event in the world with volume and pitch.
+    c.getWorld().playSound("minecraft:entity.lightning.thunder", pos.x, pos.y, pos.z, 2, 0.8);
+}
+```
+
+Ayrıca bak: [Ses çalma](../../rehberler/efektler/ses-calma.md)

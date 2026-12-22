@@ -1,7 +1,22 @@
 ﻿# INBTList.setFloat
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setFloat(int index, float value)
+```java
+void setFloat(int index, float value)
+```
 
-void Set float (32-bit floating point number) value at given index
+Verilen sıradaki öğeyi ondalık sayı (32 bit) ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addFloat` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addFloat(0.5);
+    liste.setFloat(0, 0.5);
+    print(liste.stringify());
+}
+```

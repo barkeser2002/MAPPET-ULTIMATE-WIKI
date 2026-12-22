@@ -1,7 +1,21 @@
 ﻿# INBTCompound.getBoolean
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getBoolean(java.lang.String key)
+```java
+boolean getBoolean(String key)
+```
 
-boolean Get boolean (true or false) value by given key.
+Anahtardaki değeri doğru/yanlış değer olarak döndürür; anahtar yoksa `false`. NBT'de 0b ya da 1b olarak saklanır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setBoolean("deger", true);
+    print(veri.getBoolean("deger"));
+}
+```

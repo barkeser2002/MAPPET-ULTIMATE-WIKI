@@ -1,6 +1,18 @@
 ﻿# IScriptPlayer.getWalkSpeed
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getWalkSpeed()
-float Returns if the walk speed of the player.
+```java
+float getWalkSpeed()
+```
+
+Yürüme hızını döndürür; olağan değer 0.1'dir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getWalkSpeed());
+}
+```

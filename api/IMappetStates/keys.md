@@ -1,7 +1,22 @@
 ﻿# IMappetStates.keys
 
-[← IMappetStates](index.md) · [← Master](../../wiki.md)
+[← IMappetStates](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-keys()
+```java
+Set<String> keys()
+```
 
-java.util.Set<java.lang.String> Get IDs of all states.
+Bütün state kimliklerini Java `Set` olarak döndürür.
+
+Küme canlıdır: gezerken state ekler ya da silersen hata oluşur; toplu silme için `resetMasked` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var it = c.getSubject().getStates().keys().iterator();
+
+    while (it.hasNext()) print(it.next());
+}
+```

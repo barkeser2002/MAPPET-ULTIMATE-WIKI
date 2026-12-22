@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.setRepairCost
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setRepairCost(int cost)
+```java
+void setRepairCost(int cost)
+```
 
-void Set repair cost of the item stack.
+Örste onarım için gereken ek seviye maliyetini ayarlar. Çok büyük değer onarımı fiilen engeller.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (!esya.isEmpty()) esya.setRepairCost(1000);
+}
+```

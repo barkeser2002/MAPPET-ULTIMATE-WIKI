@@ -1,15 +1,23 @@
 ﻿# IScriptRayTrace
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IScriptRayTrace.txt`
+Işın izlemenin sonucu: bloğa mı, varlığa mı çarptı, yoksa boşa mı gitti.
 
-This interface represents a ray tracing result.
+- Nasıl alınır: `varlik.rayTrace(mesafe)`, `varlik.rayTraceBlock(mesafe)`, `world.rayTrace(...)`
+- [Tam örnek](_giris.md)
+- Ayrıca bak: [Hedef bulma](../../rehberler/hedefleme/index.md)
+- Özgün İngilizce Javadoc: [ai/api/IScriptRayTrace.txt](../../ai/api/IScriptRayTrace.txt)
 
-- [giriş metni](_giris.md)
-- [`getBlock`](getBlock.md)
-- [`getEntity`](getEntity.md)
-- [`getHitPosition`](getHitPosition.md)
-- [`getMinecraftRayTraceResult`](getMinecraftRayTraceResult.md)
-- [`isEntity`](isEntity.md)
-- [`isMissed`](isMissed.md)
+## Ne vuruldu
+
+- [`isMissed`](isMissed.md): Işın hiçbir şeye çarpmadı mı, söyler
+- [`isBlock`](isBlock.md): Işın bloğa mı çarptı, söyler
+- [`isEntity`](isEntity.md): Işın varlığa mı çarptı, söyler
+
+## Sonuç
+
+- [`getEntity`](getEntity.md): Çarpılan varlığı döndürür; varlığa çarpmadıysa `null`
+- [`getBlock`](getBlock.md): Çarpılan bloğun koordinatını döndürür (blok durumunu değil)
+- [`getHitPosition`](getHitPosition.md): Işının çarptığı tam noktayı (ondalıklı) döndürür
+- [`getMinecraftRayTraceResult`](getMinecraftRayTraceResult.md): Ham Minecraft ışın sonucunu döndürür

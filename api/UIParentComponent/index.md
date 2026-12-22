@@ -1,10 +1,10 @@
 ﻿# UIParentComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UIParentComponent.txt`
+İçine başka bileşen alabilen bileşenlerin ortak sınıfı. Kendine ait yöntemi yoktur; `UILayoutComponent` bundan türer.
 
-Fields inherited from class mchorse.mappet.api.ui.components.UIComponent
-
-- [giriş metni](_giris.md)
-- [`UIParentComponent`](UIParentComponent.md)
+- Nasıl alınır: `ui.getCurrent()`
+- Üst sınıf: [UIComponent](../UIComponent/index.md); oradaki yöntemler burada da çağrılır
+- Alt sınıflar: [UILayoutComponent](../UILayoutComponent/index.md)
+- Özgün İngilizce Javadoc: [ai/api/UIParentComponent.txt](../../ai/api/UIParentComponent.txt)

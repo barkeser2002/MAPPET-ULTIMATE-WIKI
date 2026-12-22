@@ -1,7 +1,25 @@
 ﻿# IMappetLogger.error
 
-[← IMappetLogger](index.md) · [← Master](../../wiki.md)
+[← IMappetLogger](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-error(java.lang.String message)
+```java
+void error(String message)
+```
 
-void Logging a message with ERROR level.
+Hata düzeyinde kayıt yazar. `catch` bloğunda nedeni kaydetmek için uygundur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    try
+    {
+        JSON.parse(c.getSubject().getStates().getString("ayar"));
+    }
+    catch (e)
+    {
+        mappet.getLogger().error("Ayar okunamadı: " + e);
+    }
+}
+```

@@ -1,44 +1,26 @@
 ﻿# IScriptItemStack
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IScriptItemStack.txt`
+Parça 1/3 · [sonraki](index-2.md)
 
-All Methods Instance Methods Abstract Methods
+Eşya yığını: tür, adet, meta, ad, açıklama ve NBT. Boş yuva da `null` değil, boş yığındır.
 
-- [giriş metni](_giris.md)
-- [`add`](add.md)
-- [`addCanDestroyBlock`](addCanDestroyBlock.md)
-- [`addCanPlaceOnBlock`](addCanPlaceOnBlock.md)
-- [`addLore`](addLore.md)
-- [`clearAllCanDestroyBlocks`](clearAllCanDestroyBlocks.md)
-- [`clearAllCanPlaceOnBlocks`](clearAllCanPlaceOnBlocks.md)
-- [`clearAllEnchantments`](clearAllEnchantments.md)
-- [`clearAllLores`](clearAllLores.md)
-- [`clearCanDestroyBlock`](clearCanDestroyBlock.md)
-- [`clearCanPlaceOnBlock`](clearCanPlaceOnBlock.md)
-- [`clearLore`](clearLore.md)
-- [`copy`](copy.md)
-- [`equals`](equals.md)
-- [`getCanDestroyBlocks`](getCanDestroyBlocks.md)
-- [`getCount`](getCount.md)
-- [`getData`](getData.md)
-- [`getDisplayName`](getDisplayName.md)
-- [`getItem`](getItem.md)
-- [`getLore`](getLore.md)
-- [`getLoreList`](getLoreList.md)
-- [`getMaxCount`](getMaxCount.md)
-- [`getMeta`](getMeta.md)
-- [`getMinecraftItemStack`](getMinecraftItemStack.md)
-- [`getRepairCost`](getRepairCost.md)
-- [`hasData`](hasData.md)
-- [`isEmpty`](isEmpty.md)
-- [`isUnbreakable`](isUnbreakable.md)
-- [`serialize`](serialize.md)
-- [`setCount`](setCount.md)
-- [`setData`](setData.md)
-- [`setDisplayName`](setDisplayName.md)
-- [`setLore`](setLore.md)
-- [`setMeta`](setMeta.md)
-- [`setRepairCost`](setRepairCost.md)
-- [`setUnbreakable`](setUnbreakable.md) (3 parça)
+- Nasıl alınır: `mappet.createItem(...)`, `varlik.getMainItem()`, `envanter.getStack(i)`
+- Ayrıca bak: [Eşya oluşturma](../../rehberler/envanter/esya-olusturma.md)
+- Özgün İngilizce Javadoc: [ai/api/IScriptItemStack.txt](../../ai/api/IScriptItemStack.txt)
+
+Yöntem grupları: [Temel bilgi](index.md) · [Ad ve açıklama](index-2.md) · [NBT](index-2.md) · [Büyü, onarım ve dayanıklılık](index-2.md) · [Macera kipi izinleri](index-3.md) · [Ham nesne](index-3.md)
+
+## Temel bilgi
+
+- [`isEmpty`](isEmpty.md): Yığın boş mu, söyler
+- [`getItem`](getItem.md): Eşya türünü döndürür; kimlik için `getItem().getId()`
+- [`getCount`](getCount.md): Yığındaki adedi döndürür
+- [`setCount`](setCount.md): Adedi ayarlar; 0 yığını boşaltır
+- [`add`](add.md): Adedi artırır; eksi sayı azaltır. 0'a inerse yığın boşalır
+- [`getMaxCount`](getMaxCount.md): Bir yuvaya sığan en büyük adedi döndürür (çoğu eşyada 64, silahta 1)
+- [`getMeta`](getMeta.md): Meta değerini döndürür: alt tür (yün rengi) ya da aletlerde alınan hasar
+- [`setMeta`](setMeta.md): Meta değerini ayarlar
+- [`copy`](copy.md): Yığının bağımsız kopyasını döndürür
+- [`equals`](equals.md): İki yığın aynı mı, söyler: tür, meta ve NBT karşılaştırılır, adet karşılaştırılmaz

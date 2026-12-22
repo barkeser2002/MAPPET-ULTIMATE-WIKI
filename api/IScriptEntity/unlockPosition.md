@@ -1,7 +1,15 @@
 ﻿# IScriptEntity.unlockPosition
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-unlockPosition()
+```java
+void unlockPosition()
+```
 
-void Unlock the entity's position.
+`lockPosition` ile konan konum kilidini kaldırır.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+c.getSubject().unlockPosition();
+```

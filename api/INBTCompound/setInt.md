@@ -1,7 +1,21 @@
 ﻿# INBTCompound.setInt
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setInt(java.lang.String key, int value)
+```java
+void setInt(String key, int value)
+```
 
-void Set integer (32-bit integer) value by given key.
+Anahtara tam sayı yazar; anahtar yoksa ekler, varsa değiştirir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setInt("deger", 42);
+    c.getSubject().send(veri.stringify());
+}
+```

@@ -1,7 +1,22 @@
 ﻿# IScriptServer.getPlayer
 
-[← IScriptServer](index.md) · [← Master](../../wiki.md)
+[← IScriptServer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getPlayer(java.lang.String username)
+```java
+IScriptPlayer getPlayer(String username)
+```
 
-IScriptPlayer Get a player by their username.
+Oyuncuyu adıyla bulur; çevrim içi değilse `null` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getServer().getPlayer("Notch");
+
+    if (p) p.send("Seni arıyorlar!");
+}
+```
+
+Ayrıca bak: [IScriptPlayer](../IScriptPlayer/index.md)

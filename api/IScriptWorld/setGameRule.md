@@ -1,7 +1,18 @@
 ﻿# IScriptWorld.setGameRule
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setGameRule(java.lang.String gameRule, java.lang.Object value)
+```java
+void setGameRule(String gameRule, Object value)
+```
 
-void Set a game rule to a given value.
+Oyun kuralını değiştirir. Değer `true`/`false`, tam sayı ya da metin olmalıdır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getWorld().setGameRule("doDaylightCycle", false);
+}
+```

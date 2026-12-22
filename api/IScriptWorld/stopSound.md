@@ -1,13 +1,19 @@
 ﻿# IScriptWorld.stopSound
 
-[← IScriptWorld](index.md) · [← Master](../../wiki.md)
+[← IScriptWorld](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-stopSound(java.lang.String event)
+```java
+void stopSound(String event)
+void stopSound(String event, String category)
+```
 
-default void Stop specific sound event for every player.
+Belirli bir oyun sesini bütün oyuncularda keser. İstenirse yalnızca bir ses kategorisinde aranır.
 
----
+## Örnek
 
-stopSound(java.lang.String event, java.lang.String category)
-
-void Stop specific sound event in given sound category for every player.
+```javascript
+function main(c)
+{
+    c.getWorld().stopSound("minecraft:music.game", "music");
+}
+```

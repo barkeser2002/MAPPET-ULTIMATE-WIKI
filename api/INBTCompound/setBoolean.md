@@ -1,7 +1,21 @@
 ﻿# INBTCompound.setBoolean
 
-[← INBTCompound](index.md) · [← Master](../../wiki.md)
+[← INBTCompound](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setBoolean(java.lang.String key, boolean value)
+```java
+void setBoolean(String key, boolean value)
+```
 
-void Set boolean (true or false) value by given key.
+Anahtara doğru/yanlış değer yazar; anahtar yoksa ekler, varsa değiştirir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound();
+
+    veri.setBoolean("deger", true);
+    c.getSubject().send(veri.stringify());
+}
+```

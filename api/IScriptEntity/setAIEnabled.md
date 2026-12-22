@@ -1,7 +1,21 @@
 ﻿# IScriptEntity.setAIEnabled
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setAIEnabled(boolean enabled)
+```java
+void setAIEnabled(boolean enabled)
+```
 
-void Set entity's AI to be enabled or disabled (if it has it).
+Yapay zekâyı açar ya da kapatır; kapalıyken varlık yürümez ve saldırmaz. Oyuncuda ve zırh askısında çağırma: hata oluşur.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var e = c.getSubject().rayTrace(16).getEntity();
+    var yaratik = e && e.isLivingBase() && !e.isPlayer() && String(e.getEntityId()) !== "minecraft:armor_stand";
+
+    if (yaratik) e.setAIEnabled(false);
+}
+```

@@ -1,7 +1,21 @@
 ﻿# IMappetQuests.complete
 
-[← IMappetQuests](index.md) · [← Master](../../wiki.md)
+[← IMappetQuests](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-complete(java.lang.String id)
+```java
+boolean complete(String id)
+```
 
-boolean Complete (and reward) the quest in these quests by given ID.
+Görevi bitirir, ödülünü verir ve listeden çıkarır. Şartların tamamlanıp tamamlanmadığına **bakmaz**; önce `isComplete` ile denetle. Görev listede yoksa `false` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var gorevler = c.getSubject().getQuests();
+
+    if (gorevler.isComplete("ilk_gorev")) gorevler.complete("ilk_gorev");
+    else c.getSubject().send("Görev henüz bitmedi.");
+}
+```

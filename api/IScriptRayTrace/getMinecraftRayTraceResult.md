@@ -1,12 +1,20 @@
 ﻿# IScriptRayTrace.getMinecraftRayTraceResult
 
-[← IScriptRayTrace](index.md) · [← Master](../../wiki.md)
+[← IScriptRayTrace](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getMinecraftRayTraceResult()
+```java
+RayTraceResult getMinecraftRayTraceResult()
+```
 
-RayTraceResult Get Minecraft ray trace result.
-boolean isBlock()
+Ham Minecraft ışın sonucunu döndürür. Çarpılan yüz (`field_178784_b`) gibi API'de olmayan bilgiler için kullanılır.
 
+## Örnek
 
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(32);
 
-Check whether this ray trace result hit a block.
+    if (ray.isBlock()) c.getSubject().send("Yüz: " + ray.getMinecraftRayTraceResult().field_178784_b);
+}
+```

@@ -1,16 +1,22 @@
 ﻿# UIMorphComponent
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/UIMorphComponent.txt`
+Morph önizlemesi; istenirse oyuncu morph seçebilir. Düzenlenebilirse değeri morph'un NBT bileşiğidir. Çevrilmesini istemiyorsan `enabled(false)` ver.
 
-This component allows to display a morph. Users can inspect it, but it can also be edited, if configured. If you want disable users to turn around the morph by disabling user input using
+- Nasıl alınır: `ui.morph(morph)`
+- Üst sınıf: [UIComponent](../UIComponent/index.md); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Önizleme](../../rehberler/arayuz/onizleme.md)
+- Özgün İngilizce Javadoc: [ai/api/UIMorphComponent.txt](../../ai/api/UIMorphComponent.txt)
 
-- [giriş metni](_giris.md)
-- [`UIMorphComponent`](UIMorphComponent.md)
-- [`distance`](distance.md)
-- [`editing`](editing.md)
-- [`fov`](fov.md)
-- [`morph`](morph.md)
-- [`position`](position.md)
-- [`rotation`](rotation.md) (3 parça)
+## Morph
+
+- [`morph`](morph.md): Gösterilen morph'u değiştirir
+- [`editing`](editing.md): Oyuncunun morph seçmesine ve düzenlemesine izin verir
+
+## Kamera
+
+- [`position`](position.md): Kameranın çevresinde döndüğü noktayı ayarlar (olağan: 0, 1, 0)
+- [`rotation`](rotation.md): Kameranın açısını derece olarak ayarlar: `pitch` dikey, `yaw` yatay
+- [`distance`](distance.md): Kameranın uzaklığını ayarlar (olağan: 2)
+- [`fov`](fov.md): Kameranın görüş açısını ayarlar (olağan: 70)

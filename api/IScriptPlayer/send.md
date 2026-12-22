@@ -1,17 +1,20 @@
 ﻿# IScriptPlayer.send
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-send(java.lang.String message)
-
-void Send a message to this player.
-
-Örnek (Javadoc):
-
-```javascript
-// Assuming that c.getSubject() is a player
-c.send("I love all my players equally.");
-c.getSubject().send("...but between you and me, you're my favorite player ;)");
+```java
+void send(String message)
 ```
 
-Scriptte kullanım: dovus.js → [main()](../../root-scripts/dovus/main.md), [dovusBitir()](../../root-scripts/dovus/dovusBitir.md)
+Yalnızca bu oyuncunun sohbetine mesaj yazar. Renk için `§` kodları kullanılır. Herkese göndermek için `c.send`.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("§aKayıt tamam! §7(1/3)");
+}
+```
+
+Ayrıca bak: [Renk kodları](../../kopya-kagidi/renk-kodlari.md)

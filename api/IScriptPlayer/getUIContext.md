@@ -1,6 +1,21 @@
 ﻿# IScriptPlayer.getUIContext
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getUIContext()
-IMappetUIContext Get the UI context of currently opened user UI.
+```java
+IMappetUIContext getUIContext()
+```
+
+Açık script arayüzünün bağlamını ([IMappetUIContext](../IMappetUIContext/index.md)) döndürür; açık arayüz yoksa `null`. Handler içinde girdileri okumanın yoludur.
+
+## Örnek
+
+```javascript
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (ctx.isClosed()) return;
+    if (ctx.getLast() === "ses") c.getSubject().send("Seçilen: " + ctx.getData().getString("ses"));
+}
+```

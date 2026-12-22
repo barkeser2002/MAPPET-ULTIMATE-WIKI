@@ -1,6 +1,21 @@
 ﻿# INBTList.addString
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addString(java.lang.String value)
-void Add string value at the end of the list
+```java
+void addString(String value)
+```
+
+Listenin sonuna metin ekler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addString("kule");
+    c.getSubject().send(liste.stringify());
+}
+```

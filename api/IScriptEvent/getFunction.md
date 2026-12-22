@@ -1,7 +1,18 @@
 ﻿# IScriptEvent.getFunction
 
-[← IScriptEvent](index.md) · [← Master](../../wiki.md)
+[← IScriptEvent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getFunction()
+```java
+String getFunction()
+```
 
-java.lang.String Get script's function name.
+Çalışan fonksiyonun adını döndürür (çoğunlukla `main`). Tetikleyicide fonksiyon alanı boş bırakıldıysa `main` çalışır ama sonuç boş metindir.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    print(c.getScript() + " / " + c.getFunction());
+}
+```

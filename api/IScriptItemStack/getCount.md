@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.getCount
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getCount()
+```java
+int getCount()
+```
 
-int Get item stack's count.
+Yığındaki adedi döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getCount() >= 10) c.getSubject().send("Yeterince var.");
+}
+```

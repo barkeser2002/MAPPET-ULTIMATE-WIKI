@@ -1,8 +1,23 @@
 ﻿# IScriptFactory.createCompound
 
-[← IScriptFactory](index.md) · [← Master](../../wiki.md)
+[← IScriptFactory](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-createCompound(java.lang.String nbt)
-INBTCompound Parse an NBT compound data out of given string, if string NBT was invalid then an empty compound will be
+```java
+INBTCompound createCompound()
+INBTCompound createCompound(String nbt)
+```
 
-returned.
+Boş ya da verilen metinden bir NBT bileşiği oluşturur. Metin geçersizse hata vermez, **boş** bileşik döndürür; beklediğin anahtarı `has` ile denetle.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var nbt = mappet.createCompound('{Ad:"Kule",Kat:3}');
+
+    if (nbt.has("Kat")) c.getSubject().send(nbt.getString("Ad") + ": " + nbt.getInt("Kat") + " kat");
+}
+```
+
+Ayrıca bak: [INBTCompound](../INBTCompound/index.md)

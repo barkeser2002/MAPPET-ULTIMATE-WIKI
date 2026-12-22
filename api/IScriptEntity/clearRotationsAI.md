@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.clearRotationsAI
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-clearRotationsAI()
+```java
+void clearRotationsAI()
+```
 
-void Clears the entity's AI rotations c.getSubject().clearRotationsAI();
+`setRotationsAI` ile verilen bakışı kaldırır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.clearRotationsAI();
+}
+```

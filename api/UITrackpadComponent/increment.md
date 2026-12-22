@@ -1,11 +1,21 @@
 ﻿# UITrackpadComponent.increment
 
-[← UITrackpadComponent](index.md) · [← Master](../../wiki.md)
+[← UITrackpadComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-increment(double increment)
-UITrackpadComponent Changes the incremental value of this trackpad fields, i.e. how much being added or
+```java
+UITrackpadComponent increment(double increment)
+```
 
-subtracted when user presses < and > buttons on the sides of the trackpad value.
-UITrackpadComponent integer()
+Yandaki `<` ve `>` düğmelerinin bir tıklamada ne kadar değiştireceğini ayarlar.
 
-Set this trackpad component to accept only whole numbers.
+## Örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.trackpad(5).id("n").increment(0.5).rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.isSneaking
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isSneaking()
+```java
+boolean isSneaking()
+```
 
-boolean Is this entity is sneaking.
+Eğiliyor mu (Shift), söyler. Aynı eşyaya ikinci işlev bağlamak için sık kullanılır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.send(s.isSneaking() ? "İkinci yetenek" : "Birinci yetenek");
+}
+```

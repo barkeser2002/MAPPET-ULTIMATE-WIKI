@@ -1,7 +1,20 @@
 ﻿# IScriptItemStack.getLoreList
 
-[← IScriptItemStack](index.md) · [← Master](../../wiki.md)
+[← IScriptItemStack](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getLoreList()
+```java
+List<String> getLoreList()
+```
 
-java.util.List<java.lang.String> Get all lore lines of the item stack as a list.
+Bütün açıklama satırlarını liste olarak döndürür.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var satirlar = c.getSubject().getMainItem().getLoreList();
+
+    for (var i = 0; i < satirlar.size(); i++) c.getSubject().send(satirlar.get(i));
+}
+```

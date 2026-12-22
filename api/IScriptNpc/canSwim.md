@@ -1,7 +1,15 @@
 ﻿# IScriptNpc.canSwim
 
-[← IScriptNpc](index.md) · [← Master](../../wiki.md)
+[← IScriptNpc](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-canSwim()
+```java
+boolean canSwim()
+```
 
-boolean Checks if the NPC can swim.
+NPC yüzebiliyor mu, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+c.getSubject().canSwim();
+```

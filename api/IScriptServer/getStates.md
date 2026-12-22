@@ -1,12 +1,20 @@
 ﻿# IScriptServer.getStates
 
-[← IScriptServer](index.md) · [← Master](../../wiki.md)
+[← IScriptServer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getStates()
+```java
+IMappetStates getStates()
+```
 
-IMappetStates Get global (server) states.
+Sunucu geneli state'leri ([IMappetStates](../IMappetStates/index.md)) döndürür. Bütün oyuncular ve scriptler aynı değerleri görür.
 
+## Örnek
 
+```javascript
+function main(c)
+{
+    var toplam = c.getServer().getStates().add("toplam_ziyaret", 1);
 
-IScriptWorld getWorld(int dimension)
-Get world at dimension ID.
+    c.send("Toplam ziyaret: " + toplam);
+}
+```

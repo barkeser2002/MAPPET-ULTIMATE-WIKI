@@ -1,7 +1,20 @@
 ﻿# IScriptEntity.removeRepeatingCommand
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-removeRepeatingCommand(java.lang.String command)
+```java
+void removeRepeatingCommand(String command)
+```
 
-void Removes a repeating command from an entity.
+Tekrarlanan tek bir komutu durdurur. Metin, eklerken verilenle aynı olmalıdır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc) npc.removeRepeatingCommand("/particle heart ~ ~2 ~ 0.2 0.2 0.2 1");
+}
+```

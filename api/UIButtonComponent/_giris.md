@@ -1,72 +1,36 @@
 ﻿# UIButtonComponent — giriş
 
-[← UIButtonComponent](index.md) · [← Master](../../wiki.md)
+[← UIButtonComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-mchorse.mappet.api.ui.components
+Düz renkli, yazılı düğme. Değeri her basışta 1 artan bir sayıdır; ilk basışta 2 gelebilir, bu yüzden basılmayı değerle değil `ctx.getLast()` ile yakala.
 
-Class UIButtonComponent
-java.lang.Object
+Nasıl alınır: `ui.button("Yazı")`
 
-mchorse.mappet.api.ui.components.UIComponent
-mchorse.mappet.api.ui.components.UILabelBaseComponent
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+    var button = ui.button("Start...").id("button");
 
-mchorse.mappet.api.ui.components.UIButtonComponent
+    button.rxy(0.5, 0.5).wh(160, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
 
-public class UIButtonComponent
-extends UILabelBaseComponent
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
 
-Clickable button component.
+    if (uiContext.getLast() === "button")
+    {
+        var data = uiContext.getData();
+        var pressed = data.getInt("button");
 
-This component displays a flat colored box with a label on top, which allows users to trigger the handler script. The
-value that gets written to UI context's data (if ID is present) is how many times the button was pressed.
+        if (pressed >= 100)
+        {
+            c.send("We have a winner!");
+        }
 
-This component can be created using IMappetUIBuilder.button(String) method.
-
- function main(c)
- {
- var ui = mappet.createUI(c, "handler").background();
- var button = ui.button("Start...").id("button");
-
- button.rxy(0.5, 0.5).wh(160, 20).anchor(0.5);
- c.getSubject().openUI(ui);
- }
-
- function handler(c)
- {
- var uiContext = c.getSubject().getUIContext();
-
- if (uiContext.getLast() === "button")
- {
- var data = uiContext.getData();
- var pressed = data.getInt("button");
-
- if (pressed >= 100)
- {
- c.send("We have a winner!");
- }
-
- uiContext.get("button").label("You pressed: " + pressed);
- }
- }
-
-
-
-
-Field Summary
-Fields
-
-Modifier and Type Field and Description
-java.lang.Integer background
-
-Fields inherited from
-class mchorse.mappet.api.ui.components.UILabelBaseComponent
-hasBackground, label
-
-Fields inherited from class mchorse.mappet.api.ui.components.UIComponent
-changedProperties, context, DELAY, enabled, h, id, keybinds, marginBottom, marginLeft, marginRight, marginTop,
-tooltip, tooltipDirection, updateDelay, visible, w, x, y
-
-Constructor Summary
-Constructors
-
-Constructor and Description
+        uiContext.get("button").label("You pressed: " + pressed);
+    }
+}
+```

@@ -1,12 +1,20 @@
 ﻿# IScriptEntity.isEntityInRadius
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isEntityInRadius(IScriptEntity entity, double radius)
+```java
+boolean isEntityInRadius(IScriptEntity entity, double radius)
+```
 
-boolean Check if an entity is in a radius of another specific entity // Kills all cows within 5 blocks of the player function main(c) { var tracker =
+Başka bir varlık verilen yarıçapın içinde mi, söyler.
 
+## Örnek
 
+```javascript
+function main(c)
+{
+    var p = c.getServer().getPlayer("Notch");
 
-c.getSubject(); var trackedEntities = c.getServer().getEntities("@e[type=cow]"); for each (var trackedEntity in trackedEntities) { if
-(trackedEntity.isEntityInRadius(tracker, 5)) { trackedEntity.kill(); } } }
+    if (p && c.getSubject().isEntityInRadius(p, 10)) c.getSubject().send("Notch çok yakın!");
+}
+```

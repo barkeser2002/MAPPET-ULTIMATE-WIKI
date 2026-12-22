@@ -1,6 +1,21 @@
 ﻿# INBTList.addBoolean
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addBoolean(boolean value)
-void Add boolean (true or false) value at the end of the list
+```java
+void addBoolean(boolean value)
+```
+
+Listenin sonuna doğru/yanlış değer ekler.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addBoolean(true);
+    c.getSubject().send(liste.stringify());
+}
+```

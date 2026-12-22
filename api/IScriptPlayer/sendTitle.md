@@ -1,7 +1,22 @@
 ﻿# IScriptPlayer.sendTitle
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-sendTitle(java.lang.String title)
+```java
+void sendTitle(String title)
+```
 
-void Send the title to this player that will be displayed in the middle of the screen.
+Ekranın ortasında büyük yazı gösterir. Süreyi önce `sendTitleDurations` ile ayarla.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.sendTitleDurations(10, 40, 10);
+    p.sendSubtitle("§7Karanlık Orman");
+    p.sendTitle("§2Bölüm 1");
+}
+```

@@ -1,7 +1,22 @@
 ﻿# IScriptRayTrace.getEntity
 
-[← IScriptRayTrace](index.md) · [← Master](../../wiki.md)
+[← IScriptRayTrace](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-getEntity()
+```java
+IScriptEntity getEntity()
+```
 
-IScriptEntity Get entity that was captured by this ray trace result (it can be null).
+Çarpılan varlığı döndürür; varlığa çarpmadıysa `null`.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject().rayTrace(32).getEntity();
+
+    if (hedef && hedef.isLivingBase()) hedef.damageAs(c.getSubject(), 4);
+}
+```
+
+Ayrıca bak: [IScriptEntity](../IScriptEntity/index.md)

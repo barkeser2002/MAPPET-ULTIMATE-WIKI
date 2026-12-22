@@ -1,15 +1,17 @@
 ﻿# IMappetQuests
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IMappetQuests.txt`
+Oyuncunun görev listesi: görev verme, bitirme, bırakma ve denetleme.
 
-This interface represents Mappet player's quests.
+- Nasıl alınır: `oyuncu.getQuests()` (yalnızca oyuncularda)
+- Özgün İngilizce Javadoc: [ai/api/IMappetQuests.txt](../../ai/api/IMappetQuests.txt)
 
-- [giriş metni](_giris.md)
-- [`add`](add.md)
-- [`complete`](complete.md)
-- [`decline`](decline.md)
-- [`getIds`](getIds.md)
-- [`has`](has.md)
-- [`isComplete`](isComplete.md) (2 parça)
+## Görevler
+
+- [`has`](has.md): Oyuncunun listesinde bu görev var mı, söyler
+- [`add`](add.md): Görevi oyuncuya verir
+- [`isComplete`](isComplete.md): Görevin şartları tamamlandı mı, söyler
+- [`complete`](complete.md): Görevi bitirir, ödülünü verir ve listeden çıkarır
+- [`decline`](decline.md): Görevi ödül vermeden listeden siler
+- [`getIds`](getIds.md): Oyuncudaki görevlerin kimliklerini Java `Set` olarak döndürür

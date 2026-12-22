@@ -1,15 +1,24 @@
 ﻿# IMappetUIContext
 
-[← Master](../../wiki.md)
+[← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Kaynak: `mappet-wiki-MAPPET/IMappetUIContext.txt`
+Açık arayüzün bağlamı: hangi bileşen değişti, değeri ne ve ekranda ne güncellenecek.
 
-This interface represents an UI context, which is an object that stores UI data when player has opened custom GUI
+- Nasıl alınır: `c.getSubject().getUIContext()` (arayüzün handler fonksiyonunda)
+- [Tam örnek](_giris.md)
+- Ayrıca bak: [Canlı güncelleme](../../rehberler/arayuz/canli-guncelleme.md) · [Bileşen değerlerini okuma](../../rehberler/arayuz/bilesenler.md)
+- Özgün İngilizce Javadoc: [ai/api/IMappetUIContext.txt](../../ai/api/IMappetUIContext.txt)
 
-- [giriş metni](_giris.md)
-- [`get`](get.md)
-- [`getContext`](getContext.md)
-- [`getData`](getData.md)
-- [`getHotkey`](getHotkey.md)
-- [`getLast`](getLast.md)
-- [`sendToPlayer`](sendToPlayer.md) (3 parça)
+## Olay
+
+- [`getLast`](getLast.md): Son değişen bileşenin `id` değerini döndürür
+- [`getData`](getData.md): Bileşen değerlerini tutan bileşiği döndürür; anahtarlar bileşen `id` değerleridir
+- [`isClosed`](isClosed.md): Ekran az önce kapandı mı, söyler
+- [`getHotkey`](getHotkey.md): Son basılan kısayolun `action` değerini döndürür; kısayola basılmadıysa boş metin
+- [`getContext`](getContext.md): Son seçilen sağ tık menüsü öğesinin `action` değerini döndürür; seçilmediyse boş metin
+
+## Güncelleme
+
+- [`get`](get.md): Bileşeni `id` ile bulur; yoksa `null`
+- [`sendToPlayer`](sendToPlayer.md): Bileşen değişikliklerini hemen oyuncuya gönderir
+- [`notify`](notify.md): Açık ekranın sağ üstünde kısa bildirim gösterir (yeni sürüm)

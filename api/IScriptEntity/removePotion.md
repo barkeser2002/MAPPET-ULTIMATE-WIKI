@@ -1,7 +1,18 @@
 ﻿# IScriptEntity.removePotion
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-removePotion(Potion potion)
+```java
+boolean removePotion(Potion potion)
+```
 
-boolean Remove given potion effect from this entity.
+Tek bir iksir etkisini kaldırır. Etki vardıysa `true` döner.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().removePotion(mappet.getPotion("poison"));
+}
+```

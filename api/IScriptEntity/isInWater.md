@@ -1,7 +1,17 @@
 ﻿# IScriptEntity.isInWater
 
-[← IScriptEntity](index.md) · [← Master](../../wiki.md)
+[← IScriptEntity](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-isInWater()
+```java
+boolean isInWater()
+```
 
-boolean Check whether this entity is in water.
+Suda mı, söyler.
+
+## Örnek (özgün Javadoc)
+
+```javascript
+var subject = c.getSubject();
+
+c.send("Is the entity in water? " + subject.isInWater());
+```

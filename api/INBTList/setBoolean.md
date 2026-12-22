@@ -1,7 +1,22 @@
 ﻿# INBTList.setBoolean
 
-[← INBTList](index.md) · [← Master](../../wiki.md)
+[← INBTList](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-setBoolean(int index, boolean value)
+```java
+void setBoolean(int index, boolean value)
+```
 
-void Set boolean (true or false) value at given index
+Verilen sıradaki öğeyi doğru/yanlış değer ile değiştirir. Sıra listede var olmalıdır; yeni öğe için `addBoolean` kullan.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList();
+
+    liste.addBoolean(true);
+    liste.setBoolean(0, true);
+    print(liste.stringify());
+}
+```

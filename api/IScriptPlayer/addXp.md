@@ -1,7 +1,18 @@
 ﻿# IScriptPlayer.addXp
 
-[← IScriptPlayer](index.md) · [← Master](../../wiki.md)
+[← IScriptPlayer](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-addXp(int points)
+```java
+void addXp(int points)
+```
 
-void Add experience points to this player.
+Deneyim puanı ekler; yeterliyse seviye atlatır.
+
+## Örnek
+
+```javascript
+function main(c)
+{
+    c.getSubject().addXp(50);
+}
+```

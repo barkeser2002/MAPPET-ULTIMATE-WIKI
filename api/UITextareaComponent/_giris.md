@@ -1,65 +1,36 @@
 ﻿# UITextareaComponent — giriş
 
-[← UITextareaComponent](index.md) · [← Master](../../wiki.md)
+[← UITextareaComponent](index.md) · [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](_giris-2.md)
+Çok satırlı yazı kutusu. Değeri kutudaki metindir. Tek satır için [UITextboxComponent](../UITextboxComponent/index.md).
 
-mchorse.mappet.api.ui.components
+Nasıl alınır: `ui.textarea("İlk değer")`
 
-Class UITextareaComponent
-java.lang.Object
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var story = s.getStates().getString("story");
+    var ui = mappet.createUI(c, "handler").background();
+    var textarea = ui.textarea(story).id("textarea").tooltip("Tell us your story...");
 
-mchorse.mappet.api.ui.components.UIComponent
-mchorse.mappet.api.ui.components.UILabelBaseComponent
+    // Don't send updates too often, only half a second after the player
+    // stopped typing into a text area
+    textarea.updateDelay(500);
+    textarea.rxy(0.5, 0.5).wh(300, 200).anchor(0.5);
+    s.openUI(ui);
+}
 
-mchorse.mappet.api.ui.components.UITextareaComponent
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
 
-public class UITextareaComponent
-extends UILabelBaseComponent
+    if (uiContext.getLast() === "textarea")
+    {
+        // Write down the input
+        c.getSubject().getStates().setString("story", data.getString("textarea"));
+    }
 
-Text area UI component.
-
-This component allows users to input multiple lines of text (for single-line input use UITextboxComponent component).
-This could be used to let players input a multi-line description about themselves.
-
-The value that gets written to UI context's data (if ID is present) is the multi-line string that user typed into the
-component.
-
-This component can be created using IMappetUIBuilder.textarea(String) method.
-
- function main(c)
- {
- var s = c.getSubject();
- var story = s.getStates().getString("story");
- var ui = mappet.createUI(c, "handler").background();
- var textarea = ui.textarea(story).id("textarea").tooltip("Tell us your story...");
-
- // Don't send updates too often, only half a second after the player
- // stopped typing into a text area
- textarea.updateDelay(500);
- textarea.rxy(0.5, 0.5).wh(300, 200).anchor(0.5);
- s.openUI(ui);
- }
-
- function handler(c)
- {
- var uiContext = c.getSubject().getUIContext();
- var data = uiContext.getData();
-
- if (uiContext.getLast() === "textarea")
- {
- // Write down the input
- c.getSubject().getStates().setString("story", data.getString("textarea"));
- }
-
-
-
- }
-
-
-Field Summary
-Fields inherited from
-class mchorse.mappet.api.ui.components.UILabelBaseComponent
-hasBackground, label
-
-Fields inherited from class mchorse.mappet.api.ui.components.UIComponent
+}
+```
