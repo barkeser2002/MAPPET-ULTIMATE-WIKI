@@ -1,6 +1,6 @@
 ﻿# Örnek: Can bağı
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 4/5 · [önceki](can-bagi-3.md) · [sonraki](can-bagi-5.md)
 

@@ -1,6 +1,6 @@
 ﻿# Örnek: Rüzgâr yayı
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](ruzgar-yayi.md) · [sonraki](ruzgar-yayi-3.md)
 

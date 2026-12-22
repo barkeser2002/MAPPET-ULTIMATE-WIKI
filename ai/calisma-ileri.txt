@@ -1,8 +1,8 @@
 # Mappet çalışmaları: İleri
 
-> MAPPET ULTIMATE WIKI içindeki "İleri" çalışmalarının hepsi tek dosyada (6 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "İleri" çalışmalarının hepsi tek dosyada (9 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Tek bir yetenek değil, bir sistemin parçası olan çalışmalar: ortak kütüphane, veriyle yönetilen kurallar, canlı arayüz, çok nesneyi yöneten tek döngü, NPC yaşam döngüsü ve kayıt biçimini değiştirme. Her biri 45 ile 55 dakika sürer.
+Tek bir yetenek değil, bir sistemin parçası olan çalışmalar: ortak kütüphane, veriyle yönetilen kurallar, canlı arayüz, tek döngü, büyük işi bölme, durum makinesi. Her biri 45 ile 55 dakika sürer.
 
 Buradaki çözümlerde asıl öğrenilecek şey kodun kendisi değil, verilen kararlardır; "Neden böyle" bölümlerini atlama. [Orta düzey çalışmaları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt) bitirmiş olman beklenir.
 
@@ -14,6 +14,9 @@ Buradaki çözümlerde asıl öğrenilecek şey kodun kendisi değil, verilen ka
 - İ4. Tek döngü, çok bölge: Bütün etkin bölgeleri yöneten tek döngü, nabız damgasıyla yeniden başlatma, hataya dayanma
 - İ5. Nöbetçi NPC: NPC çağırma ve kimliğini saklama, sahibini izletme, saldırana yöneltme, ömür döngüsü ve temizlik
 - İ6. Kayıt biçimini değiştirme: veri göçü: Eski anahtarlardan yeni JSON profile geçiş, eksik alanı tamamlama, bozuk kaydı yedekleme
+- İ7. Büyük işi tick'lere bölme: Sıra numarasından koordinat üretme, tick başına bütçe, ilerleme yüzdesi, işi durdurma
+- İ8. Olay kaydı ve sayfalı liste: Son olayları halka biçiminde saklama, başka scriptlerden yazdırma, sayfa butonlu menü
+- İ9. Tur yöneticisi (durum makinesi): Bekleme, geri sayım, oyun ve bitiş aşamaları; tek saat, geçiş fonksiyonu, son kalan kazanır
 
 ---
 
@@ -792,3 +795,432 @@ function main(c)
 4. Profil büyüdükçe her işlemde tamamını okuyup yazmak pahalılaşır. Hangi alanları ayrı anahtarda tutmak mantıklıdır? Bkz. [büyük veri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt).
 
 Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md), [`codemanmarket.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmarket/index.md), `athenaarena.js`
+
+---
+
+## Çalışma İ7: Büyük işi tick'lere bölme
+
+Sayfa: calismalar/ileri/is-kuyrugu.md
+
+**Düzey:** ileri · **Süre:** 45 dk · **Önce oku:** [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt), [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt) · **Önceki:** [O13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Görev
+
+Bakılan bloğun çevresinde 41x41x20'lik bir alandaki bütün suyu camla değiştiren bir script yaz. Alan 33.620 bloktur; tek seferde yapılırsa oyun gözle görülür biçimde takılır.
+
+- İş tick başına 800 bloğa bölünsün.
+- Her saniye yüzde kaçta olduğu aksiyon çubuğunda yazsın, bitince kaç blok değiştiği söylensin.
+- Aynı anda tek iş dönsün. `dur` fonksiyonu işi yarıda kessin.
+- Başlatan oyuncu çıksa da iş bitsin.
+
+#### İpuçları
+
+- İç içe üç döngüyü ortasında bırakıp sonraki tick'te sürdürmek zordur. Tek sayaç tut ve koordinatı sayaçtan hesapla.
+- `n` bloğun sırasıysa: `x = n % EN`, `z = Math.floor(n / EN) % EN`, `y = Math.floor(n / (EN * EN))`.
+- İşin durumu tek nesnedir. Kapanışla (closure) taşı; durdurma bilgisini ortak bir yerde tut.
+
+#### Çözüm
+
+```javascript
+var EN = 41, YUKSEKLIK = 20, TICK_BASI = 800;
+var KAYNAK = { "minecraft:water": true, "minecraft:flowing_water": true };
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var iz = p.rayTraceBlock(32);
+
+    if (iz.isMissed()) { p.send("§cBir bloğa bak."); return; }
+    if (mappet.get("is_etkin")) { p.send("§cBaşka bir iş sürüyor."); return; }
+
+    var b = iz.getBlock(), yari = Math.floor(EN / 2);
+
+    var is = {
+        kimlik: Date.now(), ad: String(p.getName()),
+        x: b.x - yari, y: b.y, z: b.z - yari,
+        n: 0, toplam: EN * EN * YUKSEKLIK, degisen: 0, tur: 0
+    };
+
+    mappet.set("is_etkin", is.kimlik);
+    adim(c, is);
+}
+
+function adim(c, is)
+{
+    if (mappet.get("is_etkin") !== is.kimlik) return;
+
+    try { parcaYap(c.getWorld(), is); }
+    catch (e)
+    {
+        mappet.set("is_etkin", null);
+        haber(c, is, "§cİş hatayla durdu: " + e);
+        return;
+    }
+
+    if (is.n >= is.toplam)
+    {
+        mappet.set("is_etkin", null);
+        haber(c, is, "§aBitti, " + is.degisen + " blok değişti.");
+        return;
+    }
+
+    if (is.tur++ % 20 === 0) haber(c, is, "§7%" + Math.floor(is.n * 100 / is.toplam));
+
+    c.scheduleScript(1, function (e) { adim(e, is); });
+}
+```
+
+```javascript
+function parcaYap(dunya, is)
+{
+    var cam = mappet.createBlockState("minecraft:glass", 0);
+    var son = Math.min(is.n + TICK_BASI, is.toplam);
+
+    for (; is.n < son; is.n++)
+    {
+        var x = is.x + is.n % EN;
+        var z = is.z + Math.floor(is.n / EN) % EN;
+        var y = is.y + Math.floor(is.n / (EN * EN));
+        var blok = dunya.getBlock(x, y, z);
+
+        if (!KAYNAK[String(blok.getBlockId())]) continue;
+
+        dunya.setBlock(cam, x, y, z);
+        is.degisen++;
+    }
+}
+
+function haber(c, is, yazi)
+{
+    var p = c.getServer().getPlayer(is.ad);
+
+    if (p) p.sendActionBar(yazi);
+}
+
+function dur(c)
+{
+    mappet.set("is_etkin", null);
+    c.send("§eİş durduruldu.");
+}
+```
+
+#### Neden böyle
+
+- Bütün durum `is` nesnesinde. `parcaYap` nesneyi ilerletir, `adim` ne zaman süreceğine karar verir, `haber` yalnızca yazar. Aynı `adim` başka bir işi de yürütebilir; değişmesi gereken tek yer `parcaYap`'tır.
+- `is_etkin` hem "iş var mı" hem "hangisi" sorusunu cevaplar. `dur` çalışınca eski işin sıradaki turu kendi kimliğini bulamaz ve çıkar.
+- `try` olmasaydı bir hata döngüyü keser ama `is_etkin` dolu kalırdı; sunucu yeniden başlayana kadar yeni iş başlatılamazdı.
+- `getBlock` yüklenmemiş bir yığında hata vermez, hava döndürür. Kimsenin gitmediği yerdeki su bu yüzden sessizce atlanır; büyük alanlarda işi oyuncular oradayken çalıştır.
+- `mappet.set` ile tutulan değer sunucu kapanınca silinir. Zamanlanmış çağrılar da silindiği için ikisi hep birlikte sıfırlanır.
+
+#### Bütçe nasıl seçilir
+
+Bir tick 50 milisaniyedir ve bütün sunucu bu süreyi paylaşır. İşine 5 ile 10 milisaniye ayır. 800 yalnızca başlangıç değeridir: `parcaYap` öncesinde ve sonrasında `Date.now()` alıp farkı yaz, sonra sayıyı ona göre değiştir.
+
+#### Kendini sına
+
+1. Sabit sayı yerine süreye bak: döngü 8 milisaniyeyi geçince dursun. `Date.now()` her blokta mı, her 50 blokta bir mi çağrılmalı?
+2. İkinci iş reddedilmek yerine sıraya girsin. Sırayı nerede tutarsın?
+3. Değişen blokları sakla ve `geri` fonksiyonuyla aynı hızda geri al.
+
+---
+
+## Çalışma İ8: Olay kaydı ve sayfalı liste
+
+Sayfa: calismalar/ileri/olay-kaydi.md
+
+**Düzey:** ileri · **Süre:** 50 dk · **Önce oku:** [liste ve geçmiş](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt), [scriptten script çağırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt) · **Önceki:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [O8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+
+#### Görev
+
+Sunucuda olanları kaydeden ve menüde gösteren bir script yaz (adı `kayit.js` olsun):
+
+- `yaz(c, tur, metin)` bir satır eklesin. En çok 200 satır tutulsun, eskiler düşsün.
+- Başka scriptler de satır ekleyebilsin.
+- `main` son kayıtları en yeni üstte, sayfa başına 8 satır göstersin. "Önceki" ve "Sonraki" butonları çalışsın.
+- Her satırda ne kadar önce olduğu yazsın: "3 dk önce".
+
+#### İpuçları
+
+- Listeyi tek JSON olarak sunucu state'inde tut. Sona ekle, baştan kırp, gösterirken ters oku.
+- Hangi sayfada olduğun menünün değil oyuncunun bilgisidir; state'inde dursun ya da menü yeniden kurulurken argümanla geçsin.
+- Başka scriptten çağırmak için değeri olay nesnesine koy: `c.setValue(...)`, sonra `c.scheduleScript("kayit", "disardan", 1)`.
+
+#### Çözüm
+
+```javascript
+var ANAHTAR = "olay_kaydi", EN_COK = 200, SAYFA = 8;
+
+function oku(c)
+{
+    try
+    {
+        var t = JSON.parse(String(c.getServer().getStates().getString(ANAHTAR)) || "[]");
+
+        return Array.isArray(t) ? t : [];
+    }
+    catch (e) { return []; }
+}
+
+function yaz(c, tur, metin)
+{
+    var t = oku(c);
+
+    t.push({ an: Date.now(), tur: String(tur), metin: String(metin).substring(0, 80) });
+
+    if (t.length > EN_COK) t = t.slice(t.length - EN_COK);
+
+    c.getServer().getStates().setString(ANAHTAR, JSON.stringify(t));
+}
+
+// player_login tetikleyicisi
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) yaz(c, "giriş", p.getName() + " girdi");
+}
+
+// başka scriptten: c.setValue("tur", ..), c.setValue("metin", ..), c.scheduleScript("kayit", "disardan", 1)
+function disardan(c)
+{
+    yaz(c, c.getValue("tur") || "diğer", c.getValue("metin") || "");
+}
+
+function sureYaz(ms)
+{
+    var sn = Math.floor(ms / 1000);
+
+    if (sn < 60) return sn + " sn";
+    if (sn < 3600) return Math.floor(sn / 60) + " dk";
+    if (sn < 86400) return Math.floor(sn / 3600) + " sa";
+
+    return Math.floor(sn / 86400) + " gün";
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) ac(c, p, 0);
+}
+```
+
+```javascript
+function ac(c, p, sayfa)
+{
+    var t = oku(c).reverse();
+    var son = Math.max(0, Math.ceil(t.length / SAYFA) - 1);
+
+    sayfa = Math.max(0, Math.min(son, sayfa));
+    p.getStates().setNumber("kayit_sayfa", sayfa);
+
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("§lOlay kaydı  §7" + (sayfa + 1) + "/" + (son + 1)).rx(0.5, -140).ry(0.5, -92).wh(280, 14);
+
+    if (t.length === 0) ui.label("§7Kayıt yok.").rx(0.5, -140).ry(0.5, -70).wh(280, 14);
+
+    for (var i = 0; i < SAYFA; i++)
+    {
+        var k = t[sayfa * SAYFA + i];
+
+        if (!k) break;
+
+        ui.label("§8" + sureYaz(Date.now() - k.an) + " önce §e" + k.tur + " §f" + k.metin)
+            .rx(0.5, -140).ry(0.5, -70 + i * 16).wh(280, 14);
+    }
+
+    ui.button("Önceki").id("onceki").rx(0.5, -140).ry(0.5, 66).wh(90, 20).enabled(sayfa > 0);
+    ui.button("Yenile").id("yenile").rx(0.5, -45).ry(0.5, 66).wh(90, 20);
+    ui.button("Sonraki").id("sonraki").rx(0.5, 50).ry(0.5, 66).wh(90, 20).enabled(sayfa < son);
+
+    p.openUI(ui);
+}
+
+function handler(c)
+{
+    var p = c.getSubject(), ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed()) return;
+
+    var sayfa = p.getStates().getNumber("kayit_sayfa");
+    var son = String(ctx.getLast());
+
+    if (son === "onceki") ac(c, p, sayfa - 1);
+    else if (son === "sonraki") ac(c, p, sayfa + 1);
+    else if (son === "yenile") ac(c, p, 0);
+}
+```
+
+#### Neden böyle
+
+- Kayıt eskiden yeniye duruyor, gösterirken `reverse` ile dönüyor. Eklemek dizinin sonunda ucuzdur, kırpmak baştan `slice` ile tek satırdır.
+- `ac` sayfa numarasını kendisi sınırlıyor. Butonlar eksi bir ya da olmayan bir sayfa istese de menü bozulmaz.
+- Metin 80 karaktere kırpılıyor. 200 satır, satır başına 80 karakter: anahtar en çok 25 KB civarında kalır. Sınır koymadığın her liste bir gün sorun olur.
+- `disardan` ayrı bir kapıdır: başka script `yaz` fonksiyonunu göremez, ama olay nesnesinin değerleri zamanlanan çağrıya kopyalanır ([hata avı H4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- Her `yaz` çağrısı bütün listeyi okuyup yeniden yazar. Saniyede bir iki olay için sorun değildir; her vuruşu kaydetmek istersen [büyük veri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sistemler.txt) rehberine bak.
+
+#### Kendini sına
+
+1. Türe göre süzme ekle: "yalnızca giriş". Sayfa sayısı süzülmüş listeden hesaplanmalı.
+2. Menüyü yalnızca yetkili açabilsin, ama `yaz` herkes için çalışsın.
+3. Oyuncu ölümlerini kaydet: `player_death` tetikleyicisinde öldüreni `c.getObject()` ile yaz. Düşerek ölünce ne gelir? (`entity_death` oyuncular için çalışmaz.)
+
+---
+
+## Çalışma İ9: Tur yöneticisi (durum makinesi)
+
+Sayfa: calismalar/ileri/tur-yoneticisi.md
+
+**Düzey:** ileri · **Süre:** 55 dk · **Önce oku:** [oyun iskeleti](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-oyunlar.txt), [nabız kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) · **Önceki:** İ4 (bu dosyada)
+
+#### Görev
+
+"Son kalan kazanır" oyununun yönetimini yaz:
+
+- `katil` ile oyuncu listeye girer. İki kişi olunca 10 saniyelik geri sayım başlar.
+- Sayım bitince herkes arenaya ışınlanır, oyun başlar. Ölen ya da çıkan elenir.
+- Tek kişi kalınca ya da 3 dakika dolunca tur biter, kazanan duyurulur, 5 saniye sonra yeni kayıt açılır.
+- Sayım sırasında kişi sayısı ikinin altına düşerse beklemeye dönülür.
+
+#### İpuçları
+
+- Dört aşama var. Her an yalnızca biri geçerlidir; "sayım açık mı", "oyun başladı mı" gibi ayrı bayraklar tutma, tek `asama` değişkeni tut.
+- Saniyede bir çalışan tek saat olsun. Saat her turda bulunduğu aşamanın fonksiyonunu çağırsın.
+- Aşama değiştiren tek bir `gec` fonksiyonu olsun; aşamaya girerken yapılacak işler orada toplansın.
+
+#### Çözüm
+
+```javascript
+var ARENA = { x: 100, y: 65, z: 100 }, EN_AZ = 2;
+var SURE = { sayim: 10, oyun: 180, bitis: 5 };
+
+function tur()
+{
+    var t = mappet.get("tur_durum");
+
+    if (!t) { t = { asama: "bekle", kalan: 0, oyuncular: [], saat: 0 }; mappet.set("tur_durum", t); }
+
+    return t;
+}
+
+function katil(c)
+{
+    var p = c.getSubject(), t = tur();
+
+    if (!p || !p.isPlayer()) return;
+    if (t.asama !== "bekle" && t.asama !== "sayim") { p.send("§cTur sürüyor, bitince katıl."); return; }
+
+    var ad = String(p.getName());
+
+    if (t.oyuncular.indexOf(ad) === -1) t.oyuncular.push(ad);
+
+    p.send("§aKatıldın. Oyuncu: §f" + t.oyuncular.length);
+
+    if (Date.now() - t.saat > 3000) { t.saat = Date.now(); saat(c); }
+}
+
+function saat(c)
+{
+    var t = tur();
+
+    t.saat = Date.now();
+    t.oyuncular = t.oyuncular.filter(function (ad) { return c.getServer().isOnline(ad); });
+
+    if (t.kalan > 0) t.kalan--;
+
+    ASAMA[t.asama](c, t);
+
+    if (t.asama === "bekle" && t.oyuncular.length === 0) { t.saat = 0; return; }
+
+    c.scheduleScript(20, function (e) { saat(e); });
+}
+```
+
+```javascript
+var ASAMA = {
+    bekle: function (c, t)
+    {
+        if (t.oyuncular.length >= EN_AZ) gec(c, t, "sayim");
+    },
+    sayim: function (c, t)
+    {
+        if (t.oyuncular.length < EN_AZ) { herkese(c, t, "§eOyuncu yetersiz."); gec(c, t, "bekle"); }
+        else if (t.kalan === 0) gec(c, t, "oyun");
+        else herkese(c, t, "§e" + t.kalan);
+    },
+    oyun: function (c, t)
+    {
+        if (t.oyuncular.length <= 1 || t.kalan === 0) gec(c, t, "bitis");
+        else herkese(c, t, "§7Kalan §f" + t.oyuncular.length + " §7oyuncu, §f" + t.kalan + " sn");
+    },
+    bitis: function (c, t)
+    {
+        if (t.kalan === 0) { t.oyuncular = []; gec(c, t, "bekle"); }
+    }
+};
+
+function gec(c, t, yeni)
+{
+    t.asama = yeni;
+    t.kalan = SURE[yeni] || 0;
+
+    if (yeni === "oyun")
+    {
+        t.oyuncular.forEach(function (ad)
+        {
+            var p = c.getServer().getPlayer(ad);
+
+            p.setPosition(ARENA.x, ARENA.y, ARENA.z);
+            p.setHp(p.getMaxHp());
+            p.sendTitle("§cBaşla!");
+        });
+    }
+
+    if (yeni === "bitis")
+    {
+        c.send(t.oyuncular.length === 1 ? "§6" + t.oyuncular[0] + " §ekazandı!" : "§7Tur berabere bitti.");
+    }
+}
+
+function herkese(c, t, yazi)
+{
+    t.oyuncular.forEach(function (ad)
+    {
+        var p = c.getServer().getPlayer(ad);
+
+        if (p) p.sendActionBar(yazi);
+    });
+}
+
+// player_death tetikleyicisi
+function olum(c)
+{
+    var p = c.getSubject(), t = tur();
+
+    if (!p || t.asama !== "oyun") return;
+
+    var i = t.oyuncular.indexOf(String(p.getName()));
+
+    if (i !== -1) t.oyuncular.splice(i, 1);
+}
+```
+
+#### Neden böyle
+
+- `ASAMA[t.asama](c, t)`: aşama adı doğrudan fonksiyonu seçer. Yeni aşama eklemek yeni bir satır eklemektir, uzayan bir `if` zinciri değil.
+- Geçişler yalnızca `gec` içinde. "Oyun başlarken ne olur" sorusunun tek adresi vardır; ışınlamayı iki farklı yerden iki kez yapma olasılığı kalmaz.
+- `kalan` her aşamada ortaktır ve geçişte baştan kurulur. Aşama başına ayrı sayaç tutsaydık birini sıfırlamayı unutmak kolay olurdu.
+- `olum` turu bitirmez, yalnızca listeden düşer. Kararı bir saniye içinde saat verir. Aynı anda ölen son iki kişi böylece doğru sonucu, beraberliği verir.
+- `katil` içindeki `t.saat` denetimi nabızdır: saat üç saniyedir atmadıysa döngü ölmüştür ve yeniden başlatılır.
+- Durum `mappet.set` ile bellekte. Sunucu kapanınca tur zaten biter; dosyaya yazmak yarım kalmış turu diriltirdi.
+
+#### Kendini sına
+
+1. Oyuncuları turdan önceki yerlerine geri gönder. Konumu hangi geçişte saklar, hangisinde geri verirsin? Elenen oyuncu ne olacak?
+2. Berabere biterken kalan herkesi yaz. Tek satır değişiklik yeter mi?
+3. `ayril` fonksiyonu ekle: sayımda listeden çıkarsın, oyunda elensin.
+4. İki arena olsun. `tur()` fonksiyonuna hangi arena olduğunu nasıl söylersin?

@@ -1,6 +1,6 @@
 ﻿# Örnek: Parçacık kanat
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/3 · [sonraki](parcacik-kanat-2.md)
 

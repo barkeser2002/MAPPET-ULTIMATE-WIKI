@@ -1,6 +1,6 @@
 ﻿# Örnek: Çifte zıplama
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/2 · [sonraki](cifte-ziplama-2.md)
 

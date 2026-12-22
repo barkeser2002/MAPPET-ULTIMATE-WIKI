@@ -1,6 +1,6 @@
 ﻿# Örnek: Yere çakılma
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](yere-cakilma-2.md) · [sonraki](yere-cakilma-4.md)
 
@@ -37,10 +37,3 @@ function dalga(c, m, r, kare)
 ```
 
 Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `hazirMi`, `uzaklik`, `hedefMi`, `canlilar`, `savur`, `fx`, `toz`, `nokta`, `halka`, `ses`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.
-
-## Nasıl çalışıyor
-
-- İnişte `isOnGround()` ilk üç turda sorulmaz: sıçrama ya da iniş yeni başlarken istemciden gelen "yerdeyim" bilgisi hâlâ eskidir ve güç anında biterdi.
-- Güç, fırlatma anındaki değil inişin başladığı yükseklikten hesaplanır; sıçramadan kullanınca zayıf, uçurumdan atlayınca güçlü çalışır.
-- `setFallDistance(0)` her tick yazılır, çünkü mesafe her tick yeniden birikir.
-- Döngüde `scheduleScript` süresi bir eksik yazılır; 0 bir sonraki tick demektir. Nedeni: [döngü süresi](dongu-suresi.md).

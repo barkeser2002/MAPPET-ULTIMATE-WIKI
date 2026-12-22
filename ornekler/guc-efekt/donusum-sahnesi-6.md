@@ -1,10 +1,26 @@
 ﻿# Örnek: Dönüşüm sahnesi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 6/7 · [önceki](donusum-sahnesi-5.md) · [sonraki](donusum-sahnesi-7.md)
 
 ```javascript
+function geriDon(p)
+{
+    var sureTick = AYAR.yorgunluk * 20;
+
+    morphGeriVer(p);
+
+    for (var i = 0; i < AYAR.gucler.length; i++) p.removePotion(mappet.getPotion(AYAR.gucler[i][0]));
+
+    p.applyPotion(mappet.getPotion("weakness"), sureTick, 1, true);
+    p.applyPotion(mappet.getPotion("slowness"), sureTick, 0, true);
+
+    fx(p.getWorld(), "cloud", govde(p), 25, 0.4, 0.05);
+    ses(p.getWorld(), "block.fire.extinguish", p.getPosition(), 0.8, 0.8);
+    p.sendActionBar("§7Güç tükendi");
+}
+
 function morphGeriVer(p)
 {
     var st = p.getStates();
@@ -29,10 +45,3 @@ function giris(c)
 ```
 
 Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `hazirMi`, `tekTik`, `govde`, `hedefMi`, `canlilar`, `savur`, `fx`, `toz`, `nokta`, `halka`, `ses`, `cubuk`, `morphMetni`, `morphTak`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.
-
-## Nasıl çalışıyor
-
-- Dönüşüm dört aşamalıdır ve her aşamanın kendi işlevi vardır. `FORM[ad]` kaydı hangi aşamada olduğunu söyler; hem çift başlatmayı önler hem de erken bitirme isteğini taşır.
-- Erken bitirme isteği işi hemen yapmaz, yalnızca `bitir` bayrağını yazar. Geri dönüş tek yerden, döngüden çalışır; böylece iki kez geri dönülmez.
-- Eski morph state'te durur. Sunucu üst biçimdeyken kapansa bile kayıt silinmez ve `giris` onu geri verir.
-- Döngüde `scheduleScript` süresi bir eksik yazılır; 0 bir sonraki tick demektir. Nedeni: [döngü süresi](dongu-suresi.md).

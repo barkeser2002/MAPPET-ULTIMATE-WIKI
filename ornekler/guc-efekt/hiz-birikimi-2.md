@@ -1,6 +1,6 @@
 ﻿# Örnek: Hız birikimi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/4 · [önceki](hiz-birikimi.md) · [sonraki](hiz-birikimi-3.md)
 

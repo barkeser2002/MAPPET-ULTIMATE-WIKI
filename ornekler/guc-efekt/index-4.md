@@ -1,22 +1,27 @@
 ﻿# Güç ve efekt örnekleri
 
-[← Master](../../wiki.md)
+[← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 4/4 · [önceki](index-3.md)
+Parça 4/5 · [önceki](index-3.md) · [sonraki](index-5.md)
 
-## Dönüşüm ve destek güçleri
+## Hareket ve ışınlanma
 
 | Örnek | Ne yapar | Düzey |
 |---|---|---|
-| [Şans iksiri](sans-iksiri.md) | İçilince ağırlıklı bir tablodan rastgele etki veren şişe | Başlangıç |
-| [Mıknatıs tılsımı](miknatis-tilsim.md) | Açıkken yerdeki eşyaları oyuncuya çeker, eğilince duraklar | Başlangıç |
-| [Avcı gözü](avci-gozu.md) | Yakındaki canlıları parlatır, en yakınının yönünü okla gösterir | Başlangıç |
-| [Gece dönüşümü](gece-donusumu.md) | Gece olunca kurda dönüştürüp güç verir, gün doğunca eski haline getirir | Orta |
-| [Can bağı](can-bagi.md) | İki oyuncunun canını bağlar; birinin aldığı hasar ikisine bölünür | İleri |
-| [Dönüşüm sahnesi](donusum-sahnesi.md) | Havalanıp güç toplama, patlama, süreli üst biçim ve geri dönüş: baştan sona dönüşüm | İleri |
+| [Rüzgâr yayı](ruzgar-yayi.md) | Yay gerildiği kadar oyuncuyu ileri fırlatır, ok atmaz | Başlangıç |
+| [Çifte zıplama](cifte-ziplama.md) | Havadayken eğilme tuşuna basınca bir kez daha zıplatır | Başlangıç |
+| [Süzülme pelerini](suzulme-pelerini.md) | Düşerken eğilme tuşu basılıysa yavaşça ileri süzülürsün | Başlangıç |
+| [İşaret ve dönüş](isaret-ve-donus.md) | Bir yeri işaretler, sonra kısa bir hazırlıkla oraya geri ışınlar | Başlangıç |
+| [Yer değiştirme](yer-degistirme.md) | Baktığın canlıyla yerlerinizi anında değiştirir | Başlangıç |
+| [Duvara tırmanma](duvar-tirmanisi.md) | Duvara bakınca tırmanır, eğilince duvarda asılı kalır, tepede kendini yukarı çeker | Orta |
+| [Hız birikimi](hiz-birikimi.md) | Koştukça hızlanır, iz bırakır, tam hızda çarptığını savurur | Orta |
+| [Zamanı geri sarma](zamani-geri-sar.md) | Son beş saniyeyi kaydeder; kullanınca aynı yoldan geriye gidip canını geri alırsın | İleri |
 
-## Sonra ne okumalı
+## Parçacık ve görsel efekt
 
-- Kodun arkasındaki konular: [hedef bulma](../../rehberler/hedefleme/index.md), [hareket](../../rehberler/hareket/index.md), [efektler](../../rehberler/efektler/index.md), [hasar](../../rehberler/hasar/index.md), [morph](../../rehberler/morph/index.md).
-- Kendin yazmak için: [çalışmalar](../../calismalar/index.md) ve [yetenek seti projesi](../../calismalar/projeler/yetenek-seti.md).
-- Sunucuda kullanılmış büyük güç setleri: [doom.js](../../root-scripts/doom/index.md), [gojo_skills.js](../../root-scripts/gojo_skills/index.md), [dovus.js](../../root-scripts/dovus/index.md).
+| Örnek | Ne yapar | Düzey |
+|---|---|---|
+| [Parçacık havai fişeği](havai-fisek.md) | Yükselip küre, halka ya da çift halka biçiminde açılan renkli havai fişek | Başlangıç |
+| [Aura seçici](aura-secici.md) | Beş hazır parçacık aurası; tıkladıkça sıradakine geçer, seçim hatırlanır | Orta |
+| [Parçacık kanat](parcacik-kanat.md) | Sırtta çırpınan kanatlar; biçimi harflerle çizilen bir desenden okunur | Orta |
+| [Parçacık yazısı](parcacik-yazi.md) | Havaya renkli noktalarla yazı yazar; harfler scriptin içindeki yazı tipinden gelir | Orta |

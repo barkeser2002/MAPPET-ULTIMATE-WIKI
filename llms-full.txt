@@ -1,10 +1,10 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 44 çözümlü çalışma, 12 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 93 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 12 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (44 sayfa) bu dosyada yoktur; giriş sayfasındaki çalışma paketlerinden okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 22 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (90 sayfa) ve 93 hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Asistan için talimat
 
@@ -10597,7 +10597,543 @@ Ham dosyalar izin listesiyle karşılaştırıldı (oyunda denenmedi):
 
 Script yazarken açık tutulacak özet sayfalar: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Burada anlatım yoktur; bir işin nasıl ve neden yapıldığı rehberlerde, alıştırması [çalışmalarda](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt) durur.
 
-Tablolardaki çağrılar Mappet API belgesiyle, davranış notları Mappet kaynak koduyla karşılaştırıldı. Sayılar yüklenen 198 scriptten ve 110 efsane setinden sayıldı.
+Tablolardaki çağrılar Mappet API belgesiyle, davranış notları Mappet kaynak koduyla karşılaştırıldı; oyunda tek tek denenmedi. Sayılar yüklenen 198 scriptten ve 110 efsane setinden sayıldı.
+
+## JavaScript temelleri
+
+Sayfa: kopya-kagidi/javascript-temelleri.md
+
+Mappet scriptinde en çok kullanılan JavaScript, sonuçlarıyla birlikte. Hiç kod yazmadıysan önce [ilk adımlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) derslerini yap; bu sayfa hatırlatma içindir. Yeni yazımların karşılığı: ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md).
+
+#### Değerler
+
+| Yazım | Tür | Not |
+| --- | --- | --- |
+| `5`, `2.5`, `-3` | sayı | Ondalık ayırıcı noktadır. |
+| `"elmas"`, `'elmas'` | yazı | İki tırnak da olur; açılan kapanmalı. |
+| `true`, `false` | doğru, yanlış | Koşulların sonucu. |
+| `null` | boş | "Aradım, yok." Mappet çağrıları çoğu zaman bunu verir. |
+| `undefined` | tanımsız | Değer hiç verilmemiş. |
+| `[1, 2, 3]` | dizi | Sıralı liste, ilk eleman 0 numara. |
+| `{ ad: "Zindan", can: 40 }` | nesne | Adlı alanlar. |
+
+Koşulda **yanlış** sayılanlar: `false`, `0`, `""`, `null`, `undefined`, `NaN`. Geri kalan her şey doğrudur; boş dizi, boş nesne ve `"0"` da.
+
+#### İşaretler
+
+| Yazım | Sonuç |
+| --- | --- |
+| `7 / 2`, `7 % 2` | `3.5`, `1` (kalan) |
+| `"Can: " + 5` | `"Can: 5"` |
+| `"5" + 1`, `"5" - 1` | `"51"`, `4` |
+| `a === b`, `a !== b` | Eşit mi, farklı mı. Tek `=` atamadır. |
+| `a && b` | İkisi de doğruysa |
+| `!a` | Tersi |
+| `n++`, `n += 5`, `s += "x"` | 1 ekle, 5 ekle, sona yazı ekle |
+| `can > 10 ? "iyi" : "kötü"` | Koşula göre iki değerden biri |
+
+"Veya" iki dikey çizgidir ve varsayılan değer vermekte de kullanılır:
+
+```javascript
+var ad = c.getValue("ad") || "bilinmiyor";      // değer yoksa ikincisi
+```
+
+#### Karar ve tekrar
+
+```javascript
+if (can <= 0)
+{
+    p.send("Öldün");
+}
+else if (can < 5)
+{
+    p.send("Az kaldı");
+}
+else
+{
+    p.send("İyi durumda");
+}
+
+for (var i = 0; i < 3; i++) p.send("Tur " + i);       // Tur 0, Tur 1, Tur 2
+
+var n = 3;
+
+while (n > 0) { p.send(String(n)); n--; }             // 3, 2, 1
+```
+
+`break` döngüden çıkar, `continue` o turu atlayıp sonrakine geçer. `while` ile süre beklenmez: [hata avı H3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+Tek değeri birçok seçenekle karşılaştırırken:
+
+```javascript
+switch (son)
+{
+    case "ac": kapiAc(c); break;
+    case "kapat": kapiKapat(c); break;
+    default: p.send("Bilinmeyen buton");
+}
+```
+
+`break` unutulursa sonraki seçenek de çalışır.
+
+#### Fonksiyon
+
+```javascript
+function hasarHesapla(guc, zirh)
+{
+    if (zirh >= 20) return 1;           // return fonksiyonu bitirir
+
+    return guc - zirh / 2;
+}
+
+var h = hasarHesapla(10, 4);            // 8
+```
+
+- Verilmeyen argüman `undefined` gelir. `return` yazmayan fonksiyon da `undefined` verir.
+- Fonksiyon içinde `var` ile açılan değişken yalnızca orada yaşar. Dosyanın en üstündeki değişken bütün oyuncularda ortaktır ([hata avı H6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- Fonksiyon değer olarak da geçirilir: `c.scheduleScript(20, function (c2) { ... })`.
+
+#### Dizi
+
+`var d = ["taş", "kum", "cam"];` için:
+
+| Yazım | Sonuç |
+| --- | --- |
+| `d[0]`, `d[d.length - 1]` | `"taş"`, `"cam"` |
+| `d[9]` | `undefined` |
+| `d.length` | `3` |
+| `d.push("buz")` | Sona ekler |
+| `d.pop()`, `d.shift()` | Sondan, baştan çıkarır ve verir |
+| `d.indexOf("kum")` | `1`; yoksa `-1` |
+| `d.slice(0, 2)` | `["taş", "kum"]`, `d` değişmez |
+| `d.splice(1, 1)` | 1. sıradakini siler, `d` değişir |
+| `d.join(", ")` | `"taş, kum, cam"` |
+| `d.reverse()` | Yerinde ters çevirir |
+| `d.sort(function (a, b) { return a - b; })` | Sayıları küçükten büyüğe dizer |
+| `d.concat(["buz"])` | Birleşmiş yeni dizi |
+
+```javascript
+d.forEach(function (ad, i) { p.send(i + ": " + ad); });
+
+var ikiKat = [1, 2, 3].map(function (n) { return n * 2; });        // [2, 4, 6]
+var buyukler = [4, 9, 12].filter(function (n) { return n > 5; });  // [9, 12]
+```
+
+Mappet'in verdiği listeler (`getAllPlayers`, `getEntities`) dizi değil Java listesidir: `liste.size()` ve `liste.get(i)` ile gezilir ([hata avı H7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Nesne
+
+```javascript
+var oyuncu = { ad: "Ali", puan: 10 };
+
+oyuncu.puan += 5;                       // 15
+oyuncu["takim"] = "mavi";               // adı değişkenden gelen alan için köşeli parantez
+delete oyuncu.takim;
+
+oyuncu.hasOwnProperty("puan");          // true
+oyuncu.seviye;                          // undefined, hata değil
+Object.keys(oyuncu);                    // ["ad", "puan"]
+
+for (var k in oyuncu) p.send(k + " = " + oyuncu[k]);
+```
+
+`undefined` üzerinden devam etmek hatadır: `oyuncu.takim.renk` satırı `Cannot read property "renk" from undefined` verir.
+
+#### Yazı
+
+`var s = "Elmas Kılıç";` için:
+
+| Yazım | Sonuç |
+| --- | --- |
+| `s.length` | `11` |
+| `s.toLowerCase()`, `s.toUpperCase()` | `"elmas kılıç"`, `"ELMAS KILIÇ"` |
+| `s.indexOf("Kılıç")` | `6`; yoksa `-1` |
+| `s.substring(0, 5)`, `s.substring(6)` | `"Elmas"`, `"Kılıç"` |
+| `s.charAt(0)` | `"E"` |
+| `s.split(" ")` | `["Elmas", "Kılıç"]` |
+| `s.replace("Elmas", "Demir")` | `"Demir Kılıç"`, yalnızca ilkini değiştirir |
+| `s.replace(/a/g, "o")` | Hepsini değiştirir |
+| `"  a b ".trim()` | `"a b"` |
+| `"a\nb"`, `"\"a\""` | Satır sonu, yazı içinde tırnak |
+
+#### Sayı ve Math
+
+| Yazım | Sonuç |
+| --- | --- |
+| `Math.floor(3.7)`, `Math.floor(-3.2)` | `3`, `-4` |
+| `Math.round(3.5)`, `Math.ceil(3.1)` | `4`, `4` |
+| `Math.abs(-5)`, `Math.sqrt(9)`, `Math.pow(2, 3)` | `5`, `3`, `8` |
+| `Math.min(4, 9)`, `Math.max(4, 9)` | `4`, `9` |
+| `Math.random()` | 0 ile 1 arası; 1 hiç gelmez |
+| `Math.floor(Math.random() * 6) + 1` | 1 ile 6 arası zar |
+| `parseInt("12 blok", 10)`, `parseFloat("2.5")` | `12`, `2.5` |
+| `parseInt("elma", 10)` | `NaN`; `isNaN(x)` ile sına |
+| `(3.14159).toFixed(2)` | `"3.14"`, sonuç yazıdır |
+| `0.1 + 0.2` | `0.30000000000000004`; gösterirken yuvarla |
+
+Kopyalanacak küçük fonksiyonlar: hazır fonksiyonlar (kopya-kagidi/hazir-fonksiyonlar.md). Bozuk satırdan hataya: hatalı, mesajı, doğrusu (sss/hatali-dogru.md).
+
+## ES5 karşılıkları
+
+Sayfa: kopya-kagidi/es5-karsiliklari.md
+
+Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Sözdizimi
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
+| `(a) => a * 2` | `function (a) { return a * 2; }` |
+| `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
+| `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |
+| `var { x, y } = pos;` | `var x = pos.x, y = pos.y;` |
+| `for (var e of dizi)` | `for (var i = 0; i < dizi.length; i++)` |
+| `[...a, ...b]` | `a.concat(b)` |
+| `Math.max(...dizi)` | `Math.max.apply(null, dizi)` |
+| `{ ad, yas }` | `{ ad: ad, yas: yas }` |
+| `class Sayac { ... }` | Fonksiyon ve düz nesne |
+| `async`, `await`, `Promise`, `setTimeout` | `c.scheduleScript` |
+
+#### Dizgi
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `s.includes("a")` | `s.indexOf("a") !== -1` |
+| `s.startsWith("a")` | `s.indexOf("a") === 0` |
+| `s.endsWith(".js")` | `s.slice(-3) === ".js"` |
+| `s.repeat(3)` | `new Array(3 + 1).join(s)` |
+| `s.padStart(2, "0")` | `("0" + s).slice(-2)` |
+| `s.replaceAll("a", "b")` | `s.split("a").join("b")` |
+
+#### Dizi ve nesne
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `dizi.includes(x)` | `dizi.indexOf(x) !== -1` |
+| `dizi.find(f)` | `dizi.filter(f)[0]` |
+| `dizi.findIndex(f)` | `for` döngüsü |
+| `Array.from(javaListesi)` | `Java.from(javaListesi)` |
+| `Object.assign(a, b)` | `for (var k in b) a[k] = b[k];` |
+| `Object.values(o)` | `Object.keys(o).map(function (k) { return o[k]; })` |
+| `Object.entries(o)` | `Object.keys(o)` ile gezip `o[k]` okuma |
+| `new Map()`, `new Set()` | Düz nesne: `var m = {}; m[anahtar] = deger;` |
+
+#### Sayı
+
+| Çalışmaz | Karşılığı |
+| --- | --- |
+| `Math.sign(x)` | `x > 0 ? 1 : (x < 0 ? -1 : 0)` |
+| `Math.trunc(x)` | `x < 0 ? Math.ceil(x) : Math.floor(x)` |
+| `Math.hypot(a, b)` | `Math.sqrt(a * a + b * b)` |
+| `Number.isInteger(x)` | `Math.floor(x) === x` |
+| `Number.parseInt(s)` | `parseInt(s, 10)` |
+| `2 ** 3` | `Math.pow(2, 3)` |
+
+#### Var olanlar
+
+Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
+
+`console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
+
+Java listesi dizi değildir: uzunluğu ve sırayla okuma çalışır ama `filter`, `map`, `push` yoktur ([hata avı H7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Öteki kurallar: Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
+
+## Matematik ve yön
+
+Sayfa: kopya-kagidi/matematik-ve-yon.md
+
+`sinirla`, `rastgele`, `sec` ve `mesafe` hazır duruyor: hazır küçük fonksiyonlar (kopya-kagidi/hazir-fonksiyonlar.md). Yön formüllerinin anlatımı: yön hesapları (rehberler/hedefleme/yon-hesaplama.md).
+
+#### Sayı
+
+| İş | Yazım | Not |
+| --- | --- | --- |
+| Aşağı yuvarla | `Math.floor(-2.3)` | -3. Blok koordinatı için hep bu. |
+| En yakına, yukarı | `Math.round(2.5)`, `Math.ceil(2.1)` | 3 ve 3 |
+| Bir ondalık | `Math.round(n * 10) / 10` | Yazdırırken `n.toFixed(1)`; sonucu yazıdır. |
+| Yazıdan sayı | `parseInt(s, 10)`, `parseFloat(s)` | Olmazsa `NaN`; `isNaN(n)` ile sına. |
+| Kalan | `17 % 5` | 2. Eksi sayıda sonuç eksidir: `-1 % 5` = -1 |
+| Her 5 turda bir | `tur % 5 === 0` | |
+| Yüzde 30 şans | `Math.random() < 0.3` | |
+| İki değer arası ondalık | `mappet.random(1.5, 3)` | |
+| Artı ya da eksi | `Math.random() < 0.5 ? -1 : 1` | |
+| Dereceden radyana | `d * Math.PI / 180` | `Math.sin` ve `Math.cos` radyan ister. |
+| Büyüğü, küçüğü | `Math.max(a, b)`, `Math.min(a, b)` | |
+
+```javascript
+// Eksi sayıda da 0 ile m-1 arasında kalan: mod(-1, 5) -> 4
+function mod(n, m) { return ((n % m) + m) % m; }
+
+// a'dan b'ye t oranında yol: t 0 ise a, 1 ise b
+function ara(a, b, t) { return a + (b - a) * t; }
+```
+
+#### Uzaklık
+
+| İş | Yazım |
+| --- | --- |
+| Yarıçapın içinde mi (en ucuz) | `dx * dx + dy * dy + dz * dz < r * r` |
+| Yalnızca yatayda | `dx * dx + dz * dz < r * r` |
+| İki varlık | `a.isEntityInRadius(b, 10)` |
+| Kutunun içinde mi | `e.isInArea(x1, y1, z1, x2, y2, z2)`; kutuya değmesi yeter |
+| Bir noktaya birim yön | Farkları uzunluğa böl: `dx / uz`, `dy / uz`, `dz / uz`. Uzunluk 0 ise bölme. |
+
+Çok varlık karşılaştırırken karekök alma; kareleri karşılaştırmak aynı sonucu verir.
+
+#### Yaw ve pitch
+
+| Yaw | Yön | Pitch | Bakış |
+| --- | --- | --- | --- |
+| 0 | güney (+Z) | -90 | tam yukarı |
+| 90 | batı (-X) | 0 | ufuk |
+| 180, -180 | kuzey (-Z) | 90 | tam aşağı |
+| -90, 270 | doğu (+X) | | |
+
+Yaw 180'i geçebilir; karşılaştırmadan önce `aciFarki` kullan.
+
+```javascript
+var RAD = Math.PI / 180;
+
+// Açıdan yön. Oyuncunun kendi bakışı için p.getLook() aynı sonucu hazır verir.
+function yon(yaw, pitch)
+{
+    var c = Math.cos(pitch * RAD);
+
+    return { x: -Math.sin(yaw * RAD) * c, y: -Math.sin(pitch * RAD), z: Math.cos(yaw * RAD) * c };
+}
+
+// a noktasından b noktasına bakan açı
+function bakis(a, b)
+{
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+
+    return {
+        yaw: Math.atan2(-dx, dz) / RAD,
+        pitch: -Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) / RAD
+    };
+}
+
+// İki yaw arasındaki en kısa dönüş, -180 ile 180 arasında
+function aciFarki(a, b)
+{
+    return mod(b - a + 180, 360) - 180;
+}
+
+// Oyuncunun önüne, sağına ve yukarısına göre nokta; pitch'e bakmaz
+function yanNokta(p, ileri, sag, yukari)
+{
+    var s = p.getPosition(), a = p.getYaw() * RAD;
+
+    return {
+        x: s.x - Math.sin(a) * ileri - Math.cos(a) * sag,
+        y: s.y + yukari,
+        z: s.z + Math.cos(a) * ileri - Math.sin(a) * sag
+    };
+}
+```
+
+Arkası: `yanNokta(p, -2, 0, 0)`. Solu: `yanNokta(p, 0, -1, 0)`. Çağrılarda sıra farklıdır: `setRotations(pitch, yaw, kafaYaw)` ama `lockRotation(yaw, pitch, kafaYaw)`.
+
+#### Şekiller
+
+Hepsi nokta dizisi döndürür; her noktada parçacık çiz ya da blok koy.
+
+```javascript
+// Yatay çember, n nokta
+function cember(m, r, n)
+{
+    var t = [];
+
+    for (var i = 0; i < n; i++)
+    {
+        var a = i / n * Math.PI * 2;
+
+        t.push({ x: m.x + Math.cos(a) * r, y: m.y, z: m.z + Math.sin(a) * r });
+    }
+
+    return t;
+}
+
+// Küre yüzeyine eşit dağılmış n nokta
+function kure(m, r, n)
+{
+    var t = [], altin = Math.PI * (3 - Math.sqrt(5));
+
+    for (var i = 0; i < n; i++)
+    {
+        var y = 1 - 2 * (i + 0.5) / n, k = Math.sqrt(1 - y * y), a = i * altin;
+
+        t.push({ x: m.x + Math.cos(a) * k * r, y: m.y + y * r, z: m.z + Math.sin(a) * k * r });
+    }
+
+    return t;
+}
+
+// a'dan b'ye, aralarında en çok "adim" blok olan noktalar
+function cizgi(a, b, adim)
+{
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    var n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy + dz * dz) / adim)), t = [];
+
+    for (var i = 0; i <= n; i++)
+    {
+        t.push({ x: a.x + dx * i / n, y: a.y + dy * i / n, z: a.z + dz * i / n });
+    }
+
+    return t;
+}
+```
+
+| Şekil | Nasıl |
+| --- | --- |
+| Büyüyen halka | `cember` yarıçapını her tick artır |
+| Sarmal | `cember` noktalarında `y` değerini `i` ile yükselt |
+| Dolu daire içinde rastgele nokta | Açı rastgele, uzaklık `r * Math.sqrt(Math.random())` |
+| Dönen halka | Açıya `tick * hiz` ekle |
+
+Çevre ya da yüzey büyüdükçe nokta sayısını da artır: çemberde blok başına iki nokta yeter, yani `Math.ceil(r * 12)`.
+
+#### Yumuşatma
+
+`t` 0'dan 1'e giden ilerlemedir (`gecenTick / toplamTick`). Sonucu `ara(a, b, ...)` içine ver.
+
+| Hareket | Formül |
+| --- | --- |
+| Sabit hız | `t` |
+| Yavaş başla | `t * t` |
+| Yavaş bitir | `1 - (1 - t) * (1 - t)` |
+| Yavaş başla, yavaş bitir | `t * t * (3 - 2 * t)` |
+| Zıplama yayı (0, 1, 0) | `4 * t * (1 - t)` |
+| Nabız (0 ile 1 arası gidip gelir) | `0.5 + 0.5 * Math.sin(tick * 0.2)` |
+
+## Hazır küçük fonksiyonlar
+
+Sayfa: kopya-kagidi/hazir-fonksiyonlar.md
+
+Hemen her scriptte yeniden yazılan küçük işler. Hepsi ES5'tir ve birbirinden bağımsızdır (yalnızca `cubuk`, `sinirla` fonksiyonunu kullanır); gerekeni scriptinin başına kopyala. Birçok scriptte lazımsa ortak kütüphaneye koy: [çalışma İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+#### Sayı
+
+```javascript
+// Sayıyı alt ve üst sınırın arasına sıkıştırır
+function sinirla(n, alt, ust)
+{
+    return Math.max(alt, Math.min(ust, n));
+}
+
+// alt ve ust dahil rastgele tam sayı
+function rastgele(alt, ust)
+{
+    return alt + Math.floor(Math.random() * (ust - alt + 1));
+}
+
+// Diziden rastgele bir eleman
+function sec(dizi)
+{
+    return dizi[Math.floor(Math.random() * dizi.length)];
+}
+```
+
+#### Yazı
+
+```javascript
+// 125000 milisaniye -> "2:05"
+function sureYaz(ms)
+{
+    var sn = Math.max(0, Math.ceil(ms / 1000));
+    var dk = Math.floor(sn / 60);
+
+    sn = sn % 60;
+
+    return dk + ":" + (sn < 10 ? "0" : "") + sn;
+}
+
+// 1234567.8 -> "1.234.567"
+function binlik(n)
+{
+    return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// cubuk(0.6, 10) -> altısı yeşil, dördü gri on çizgi
+function cubuk(oran, uzunluk)
+{
+    var dolu = Math.round(sinirla(oran, 0, 1) * uzunluk);
+
+    return "§a" + new Array(dolu + 1).join("|") + "§8" + new Array(uzunluk - dolu + 1).join("|");
+}
+```
+
+#### Konum
+
+```javascript
+// İki konum arasındaki uzaklık (blok)
+function mesafe(a, b)
+{
+    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// Oyuncunun göz hizasından, baktığı yönde d blok ilerideki nokta
+function onundeki(p, d)
+{
+    var pos = p.getPosition(), yon = p.getLook();
+
+    return { x: pos.x + yon.x * d, y: pos.y + p.getEyeHeight() + yon.y * d, z: pos.z + yon.z * d };
+}
+
+// Konumun içinde durduğu blok; eksi koordinatta da doğru
+function blokKonumu(pos)
+{
+    return { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) };
+}
+```
+
+`Math.floor` yerine `Math.round` ya da `parseInt` kullanılınca eksi koordinatlarda bir blok kayar: [hata avı H11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Liste ve oyuncu
+
+```javascript
+// Java listesini de JavaScript dizisini de gezer
+function herBiri(liste, f)
+{
+    var java = (typeof liste.size === "function");
+    var n = java ? liste.size() : liste.length;
+
+    for (var i = 0; i < n; i++) f(java ? liste.get(i) : liste[i], i);
+}
+
+// Çevrimiçi oyuncuyu adıyla bulur; yoksa null
+function oyuncuBul(c, ad)
+{
+    var o = c.getServer().getPlayer(ad);
+
+    return (o && o.isPlayer()) ? o : null;
+}
+```
+
+Zamanlanan çağrıda oyuncuyu nesnesiyle değil adıyla taşımanın nedeni: [hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Hata
+
+```javascript
+// f'yi çalıştırır; hata çıkarsa günlüğe yazar ve null döndürür
+function guvenli(ad, f)
+{
+    try
+    {
+        return f();
+    }
+    catch (err)
+    {
+        mappet.getLogger().error(ad + ": " + err);
+
+        return null;
+    }
+}
+```
+
+Kullanımı: `guvenli("market", function () { satinAl(c, p); });`. Döngü fonksiyonunun gövdesini böyle sararsan tek hata döngüyü öldürmez. Ayrıntı: hata yakalama (rehberler/temeller/hata-yakalama.md), savunmacı çağrı (teknikler/savunmaci-cagri.md).
 
 ## Olay nesnesi (c)
 
@@ -10659,6 +11195,114 @@ function main(c)
 
 Subject denetimi atlanırsa ne olduğu: [hata avı H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt). Subject'in kurban olduğu durum: [hata avı H13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 
+## Sunucu tetikleyicileri
+
+Sayfa: kopya-kagidi/tetikleyiciler.md
+
+Mappet panelinde sunucu ayarlarındaki tetikleyiciler ve scripte verdikleri. Anlatımı: tetikleyiciler rehberi (rehberler/temeller/tetikleyiciler.md). Eşyaya bağlananların listesi ayrıdır: eşya tetikleyicileri (rehberler/esya-tetikleyici/tetikleyici-degerleri.md).
+
+Değerler `c.getValue("ad")` ile okunur. **İptal** sütununda "evet" yazıyorsa `c.cancel()` olayı durdurur; "hayır" yazanda çağrının etkisi yoktur.
+
+#### Blok
+
+Dördünde de subject oyuncudur, object yoktur.
+
+| Tetikleyici | Değerler | İptal | Ne zaman |
+| --- | --- | --- | --- |
+| `block_break` | `block`, `meta`, `x`, `y`, `z` | evet | Blok kırılırken |
+| `block_place` | `block`, `meta`, `x`, `y`, `z` | evet | Blok konurken |
+| `block_interact` | `block`, `meta`, `x`, `y`, `z`, `hand` | evet | Bloğa sağ tık |
+| `block_click` | `x`, `y`, `z`, `hand` | evet | Bloğa sol tık, hayatta kalma kipinde |
+
+#### Oyuncu
+
+Subject her zaman oyuncudur.
+
+| Tetikleyici | Object ve değerler | İptal | Ne zaman |
+| --- | --- | --- | --- |
+| `player_chat` | `message` | evet | Sohbete yazınca; `/` ile başlayan komutta çalışmaz |
+| `player_login` | yok | hayır | Sunucuya girince |
+| `player_logout` | yok | hayır | Çıkarken |
+| `player_death` | object öldüren | evet | Ölünce; iptal edersen can da ver |
+| `player_respawn` | yok | hayır | Yeniden doğunca |
+| `player_item_interact` | `x`, `y`, `z`, `hand` | evet | Elde eşyayla havaya sağ tık |
+| `player_entity_interact` | object tıklanan; `hand` | evet | Varlığa sağ tık |
+| `player_entity_leash` | object tasma takılan; `hand` | evet | Tasma takınca |
+| `player_item_pickup` | `item`, `entityItem` | evet | Yerden eşya alınca |
+| `player_item_toss` | `entityItem` | evet | Eşya atınca |
+| `player_lmb`, `player_rmb` | yok | hayır | Boşluğa sol, boş elle sağ tık |
+| `player_open_container`, `player_close_container` | `inventory`, blok ise `x`, `y`, `z` | hayır | Sandık, fırın gibi bir kap açılınca, kapanınca |
+| `player_journal` | yok | evet | Günlük tuşuna basınca; iptal edip kendi menünü aç |
+
+- `player_item_toss` iptal edilince eşya envantere dönmez, yok olur. Atmayı engellemek istiyorsan iptal ettikten sonra `p.giveItem(c.getValue("entityItem").getItem())` ile geri ver.
+- Kap tetikleyicileri her kurulumda çalışmayabilir; üstüne iş kurmadan önce kendi sunucunda bir kez dene.
+
+#### Varlık
+
+| Tetikleyici | Subject ve object | Değerler | İptal |
+| --- | --- | --- | --- |
+| `entity_attacked` | vurulan, vuran | `damage`, `damageType` | evet |
+| `entity_damaged` | hasar alan, saldıran | `damage`, `damageType`, `attacker` | evet |
+| `entity_death` | ölen, öldüren | yok | evet |
+| `living_knockback` | itilen, iten | `strength`, `ratioX`, `ratioZ` | evet |
+| `projectile_impact` | mermi, çarptığı varlık | `pos`, `entity`, `projectile`, `thrower` | evet |
+| `living_equipment_change` | kuşanan varlık | `item`, `slot` | hayır |
+
+- `entity_attacked` saldırı anında, `entity_damaged` zırh hesaplandıktan sonra, can azalmadan hemen önce çalışır. Gerçekten alınacak hasar ikincisindedir.
+- Oyuncunun ölümü `entity_death` değil `player_death` tetikler. İkisini de istiyorsan scripti ikisine de bağla.
+- Düşme, ateş, açlık gibi hasarlarda saldıran yoktur: `c.getObject()` `null` gelir.
+
+#### Sunucu ve state
+
+| Tetikleyici | Subject | Değerler | Ne zaman |
+| --- | --- | --- | --- |
+| `server_load` | yok | yok | Sunucu açılırken bir kez |
+| `server_tick` | yok | yok | Saniyede 20 kez |
+| `state_changed` | state'in sahibi; sunucu state'inde yok | `entity`, `key`, `current`, `previous` | Bir state değişince |
+
+- Subject olmayan olayda `c.getWorld()` da `null` gelir. Dünyayı `c.getServer().getWorld(0)` ile al, oyuncuları `c.getServer().getAllPlayers()` ile gez.
+- `server_tick` için tetikleyici bloğundaki sıklık (frequency) ayarını kullan; saniyede bir yetecek işi her tick yapma.
+- `state_changed` içinde state yazmak aynı tetikleyiciyi yeniden doğurur. Yalnızca belirli bir `key` için iş yap ve onu yazma.
+
+Sunucunun yeni sürümünde iki tane daha vardır: [komut tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt), [boyut değiştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+
+#### Kullanım kalıpları
+
+İki kez gelen tıklama: `block_interact` ve `player_entity_interact` sağ ve sol el için ayrı ayrı çalışabilir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+    if (String(c.getValue("hand")) === "off") return;       // yalnızca sağ el
+
+    if (String(c.getValue("block")) !== "minecraft:lever") return;
+
+    p.send("§7Kol: " + c.getValue("x") + " " + c.getValue("y") + " " + c.getValue("z"));
+}
+```
+
+Bir script, birden çok tetikleyici: her tetikleyici bloğunda ayrı fonksiyon adı yazılabilir.
+
+```javascript
+function giris(c) { duyur(c, "§a+ "); }          // player_login
+function cikis(c) { duyur(c, "§c- "); }          // player_logout
+
+function duyur(c, isaret)
+{
+    var p = c.getSubject();
+
+    if (p && p.isPlayer()) c.send(isaret + p.getName());
+}
+```
+
+- İlgisiz olayı ilk satırlarda ele; `block_break` ve `entity_damaged` çok sık çalışır.
+- `c.cancel()` çağrısını koşuldan sonra yaz: [hata avı H16](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- Hasar tetikleyicisinde hasar verme: [hata avı H17](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- Scripti elle denerken (`/mp script exec`) değerler gelmez; `c.getValue(...)` `null` olur.
+
 ## Oyuncu ve varlık
 
 Sayfa: kopya-kagidi/oyuncu-ve-varlik.md
@@ -10712,6 +11356,451 @@ Her varlıkta çalışanlar IScriptEntity, yalnızca oyuncuda çalışanlar IScr
 | `p.getHotbarIndex()` | Seçili hızlı erişim yuvası, 0 ile 8 arası. |
 
 Oyuncuyu bulma: `c.getServer().getPlayer("ad")` çevrimiçi değilse `null` verir; `c.getServer().getAllPlayers()` Java listesidir.
+
+## NPC
+
+Sayfa: kopya-kagidi/npc.md
+
+Mappet NPC'sinin kendi çağrıları IScriptNpc, her varlıkta çalışanlar oyuncu ve varlık (kopya-kagidi/oyuncu-ve-varlik.md) sayfasındadır. Anlatımı: NPC rehberi. Komutları: komutlar (kopya-kagidi/komutlar.md).
+
+#### Çağırma ve bulma
+
+| Çağrı | Not |
+| --- | --- |
+| `w.spawnNpc("asker", x, y, z)` | Panodaki `asker` NPC'sini `default` durumuyla çağırır. |
+| `w.spawnNpc("asker", "ofkeli", x, y, z)` | Belirli durumla. NPC ya da durum adı yoksa `null` döner. |
+| `w.spawnNpc(ad, durum, x, y, z, yaw, pitch, kafaYaw)` | Bakış yönüyle. |
+| `npc.getUniqueId()` | Saklanacak kimlik. NPC nesnesini saklama. |
+| `c.getServer().getEntity(kimlik)` | Kimlikle bulur; ölmüşse ya da bulunduğu yer yüklü değilse `null`. |
+| `e.isNPC()`, `e.getNpcId()`, `e.getNpcState()` | NPC mi, hangi NPC, hangi durumda. |
+| `c.getNPC()` | Olaydaki NPC (subject ya da object); yoksa `null`. |
+
+#### Davranış
+
+| Çağrı | İş |
+| --- | --- |
+| `npc.setNpcState("ofkeli")` | Bütün ayar takımını değiştirir: morph, hız, hasar, hizip. Ad yoksa `default` durumuna geçer. |
+| `npc.follow("Ali")` | Oyuncuyu izler. Ad, kimlik ya da `@` ile başlayan seçici. `""` bırakır. |
+| `npc.setTarget(e)`, `npc.setTarget(null)` | Saldırtır, bıraktırır. |
+| `npc.setAIEnabled(false)` | Dondurur: yürümez, dönmez, saldırmaz. |
+| `npc.setMorph(morph)` | Görünüş. NPC ile birlikte kaydedilir. |
+| `npc.moveTo("quad_out", 30, x, y, z, true)` | 30 tick'te noktaya kaydırır; yol bulmaz, duvardan geçer. |
+| `npc.setRotationsAI(yaw, pitch, kafaYaw)` | Başını sabit yöne çevirir. `clearRotationsAI()` bırakır. |
+| `npc.observe(e)`, `npc.observe(null)` | Bir varlığa bakar, bırakır. |
+
+#### Ayarlar ne zaman işler
+
+| Hemen işleyenler | Değer |
+| --- | --- |
+| `setDamage(8)` | Vuruş hasarı (varsayılan 2) |
+| `setInvincible(true)` | Hasar almaz; yaratıcı kipteki oyuncu yine vurur |
+| `setKillable(false)` | Hasar alır, canı bitmez |
+| `canFallDamage(false)` | Düşünce hasar almaz |
+| `canPickUpLoot(false)` | Yerden eşya toplamaz |
+| `setImmovable(true)` | Üstüne yürüyen itemez |
+
+`setNpcSpeed`, `setDamageDelay`, `setPathDistance`, `setWander`, `setLookAround`, `setLookAtPlayer`, `setCanSwim`, `canGetBurned` ve `setXpValue` ise yapay zekâ kurulurken okunur. Scriptten değiştirince değer saklanır ama ayaktaki NPC eski haliyle sürebilir. Sağlam yol: bu ayarları panoda ayrı bir durum olarak hazırla, scriptte `setNpcState` ile o duruma geç.
+
+Hedef arama uzaklığı `setPathDistance` değeridir (varsayılan 32).
+
+#### Devriye
+
+```javascript
+npc.clearEntityPatrols();
+npc.addEntityPatrol(100, 64, 200, 1.0, true, "");
+npc.addEntityPatrol(110, 64, 210, 1.0, true, "");
+```
+
+- Değerler: konum, hız, sona gelince başa dönsün mü, varınca çalışacak komut. Hız ilk noktada verilendir.
+- Hedefi olan NPC devriyeyi bırakır, hedef kalkınca sürdürür.
+- Bu noktalar kaydedilmez: bölge boşalıp yeniden yüklenince ya da sunucu kapanınca silinir. Kalıcı devriyeyi panoda tanımla; onu `clearPatrolPoints()` siler, `clearEntityPatrols()` silmez.
+
+#### Can, hasar, ölüm
+
+- `setMaxHp(60)` tek başına canı doldurmaz; ardından `setHp(60)`. Durum değişince ve NPC yeniden yüklenince panodaki en yüksek can geri gelir.
+- `npc.damage(n)` boşluk hasarıdır, `setInvincible` açık olsa da işler. `damageAs(kim, n)` normal saldırıdır.
+- `npc.kill()` ölüm animasyonu ve ganimetle öldürür, `setKillable(false)` olanı da. `npc.remove()` iz bırakmadan siler.
+- Dost hizipteki oyuncu NPC'ye hasar veremez; yaratıcı kipteki verebilir.
+- NPC'nin de state'i vardır: `npc.getStates()`. NPC ile birlikte silinir.
+
+#### Temizlik kalıbı
+
+```javascript
+// Sahibin state'inde kimliği duran NPC'yi kaldırır
+function eskiyiKaldir(c, p)
+{
+    var st = p.getStates(), kimlik = String(st.getString("npc_kimlik"));
+
+    st.reset("npc_kimlik");
+
+    if (!kimlik) return;
+
+    var npc = c.getServer().getEntity(kimlik);
+
+    if (npc) npc.remove();
+}
+
+function cagir(c, p)
+{
+    eskiyiKaldir(c, p);
+
+    var s = p.getPosition();
+    var npc = c.getWorld().spawnNpc("asker", s.x, s.y, s.z);
+
+    if (!npc) { p.send("§cNPC bulunamadı: asker"); return; }
+
+    p.getStates().setString("npc_kimlik", npc.getUniqueId());
+}
+```
+
+NPC'ler dünyayla kaydedilir; çağıran script silmezse birikir. Kişi başı sınır koy ve ömür ver: [çalışma İ5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+## Dünya ve blok
+
+Sayfa: kopya-kagidi/dunya-ve-blok.md
+
+`var dunya = c.getWorld();` (IScriptWorld). Başka boyut: `c.getServer().getWorld(-1)`; 0 üst dünya, -1 Nether, 1 End. Anlatımı: blok okuma ve koyma (rehberler/bloklar/blok-okuma-ve-koyma.md).
+
+#### Koordinat
+
+- Blok konumu tam sayıdır, varlık konumu ondalıklı. Çevirirken `Math.floor`: `Math.floor(-3.2)` sonucu `-4`'tür ve doğrudur ([hata avı H11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- Bloğun ortası `x + 0.5, z + 0.5`. Işınlama ve parçacıkta bunu kullan, yoksa oyuncu blok köşesine gider.
+- Oyuncunun bastığı blok: `Math.floor(pos.y) - 1`.
+- Yükseklik 0 ile 255 arasıdır.
+
+#### Blok çağrıları
+
+| Çağrı | Not |
+| --- | --- |
+| `mappet.createBlockState("minecraft:wool", 14)` | Koymak ve karşılaştırmak için blok durumu; ikincisi meta. Tanınmayan ad hava verir. |
+| `dunya.getBlock(x, y, z)` | Blok durumu. Yüklü olmayan yerde hava. |
+| `dunya.setBlock(durum, x, y, z)` | **Önce durum**, sonra konum. |
+| `dunya.removeBlock(x, y, z)` | Havaya çevirir. |
+| `dunya.fill(durum, x1, y1, z1, x2, y2, z2)` | Kutuyu doldurur; köşe sırası önemsiz. |
+| `dunya.replaceBlocks(eski, yeni, k1, k2)` | Yalnızca `eski` olanları değiştirir. Köşeler `mappet.vector3(x, y, z)`. |
+| `dunya.clone(x1, y1, z1, x2, y2, z2, x, y, z)` | Kutuyu başka yere kopyalar; havayı atlar. |
+| `dunya.hasTileEntity(x, y, z)` | Sandık, tabela gibi verisi olan blok mu. |
+| `dunya.getTileEntity(x, y, z)` | O veri; yoksa `null`. `getData()`, `setData(nbt)`. |
+| `dunya.getInventory(x, y, z)` | Sandığın envanteri; yoksa `null`. |
+| `dunya.isActive(x, y, z)` | Kızıltaş gücü geliyor mu. |
+| `dunya.setFallingBlock(x, y, z)` | Bloğu düşen bloğa çevirir. |
+
+Blok durumunda (IScriptBlockState):
+
+| Çağrı | Verdiği |
+| --- | --- |
+| `b.getBlockId()`, `b.getMeta()` | `"minecraft:wool"`, `14` |
+| `b.isAir()` | Hava mı. Su ve çimen hava değildir. |
+| `b.isSame(b2)`, `b.isSameBlock(b2)` | Meta dahil aynı mı; yalnızca türü aynı mı. |
+| `b.isOpaque()` | Işık geçirmeyen tam blok mu. |
+| `b.hasCollision(dunya, x, y, z)` | İçinden geçilemez mi. Uzun çimen için `false`. |
+
+- `setBlock` komşu bloklara haber vermez: altını boşalttığın kum düşmez, yanındaki su akmaya başlamaz. Tepki isteniyorsa silerken `removeBlock` kullan.
+- Sandığın üstüne `setBlock` yazmak içindekileri yok eder.
+
+#### Işın
+
+| Çağrı | Neye çarpar |
+| --- | --- |
+| `p.rayTrace(32)` | Baktığı yöndeki ilk varlık ya da blok |
+| `p.rayTraceBlock(32)` | Yalnızca blok, varlıkların içinden geçer |
+| `dunya.rayTrace(x1, y1, z1, x2, y2, z2)` | İki nokta arasında varlık ya da blok |
+| `dunya.rayTraceBlock(x1, y1, z1, x2, y2, z2)` | İki nokta arasında blok: "görüş açık mı" |
+
+Sonuçta: `isMissed()`, `isBlock()`, `isEntity()`, `getBlock()` (blok konumu), `getEntity()`, `getHitPosition()` (tam değdiği nokta). Bloğu okumak için konumu dünyaya sor:
+
+```javascript
+function bakilanBlok(p, menzil)
+{
+    var iz = p.rayTraceBlock(menzil);
+
+    if (!iz.isBlock()) return null;
+
+    var k = iz.getBlock();
+
+    return { x: k.x, y: k.y, z: k.z, durum: p.getWorld().getBlock(k.x, k.y, k.z) };
+}
+```
+
+#### Varlık, eşya, ses, zaman
+
+| Çağrı | Not |
+| --- | --- |
+| `dunya.getEntities(x, y, z, yaricap)` | Java listesi. Yarıçap en çok 50. |
+| `dunya.getEntities(x1, y1, z1, x2, y2, z2)` | Kutu; her kenar en çok 100. Sona `true` eklenirse sınır kalkar. |
+| `dunya.spawnEntity("minecraft:zombie", x, y, z)` | Doğan varlığı verir. Sona NBT eklenebilir. |
+| `dunya.dropItemStack(esya, x, y, z)` | Yere eşya bırakır. |
+| `dunya.explode(x, y, z, guc, ates, kir)` | Patlama; son iki değer `true` ya da `false`. TNT'nin gücü 4. |
+| `dunya.spawnParticles(tur, true, x, y, z, n, dx, dy, dz, hiz)` | Parçacık; tür `mappet.getParticleType("flame")`. |
+| `dunya.playSound("minecraft:block.anvil.land", x, y, z, 1, 1)` | Ses düzeyi ve perde sonda. |
+| `dunya.getTime()`, `dunya.setTime(1000)` | Gün saati, gün 24000 tick. |
+| `dunya.getTotalTime()` | Dünyanın toplam tick'i; `/time` ile değişmez. |
+| `dunya.isRaining()`, `dunya.setRaining(false)` | Yağmur. |
+| `dunya.setGameRule("keepInventory", true)` | Oyun kuralı. |
+| `dunya.getDimensionId()` | 0, -1 ya da 1. |
+
+#### Sessiz sınırlar
+
+- `getEntities` sınırı aşınca hata değil **boş liste** verir: [hata avı H23](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- Yüklü olmayan bölgede `setBlock` hiçbir şey yapmaz, `getBlock` hava der. İkisi de hata vermez.
+- `fill` tek tick'te çalışır. Birkaç bin bloktan büyük işi böl: [çalışma İ7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+
+#### Kutu gezme
+
+```javascript
+// İki köşe arasındaki her blok için f(x, y, z) çağırır
+function kutuGez(a, b, f)
+{
+    var x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x);
+    var y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y);
+    var z1 = Math.min(a.z, b.z), z2 = Math.max(a.z, b.z);
+
+    for (var x = x1; x <= x2; x++)
+    {
+        for (var y = y1; y <= y2; y++)
+        {
+            for (var z = z1; z <= z2; z++) f(x, y, z);
+        }
+    }
+}
+```
+
+Örnek: kutudaki sandıkları saymak için `kutuGez(a, b, function (x, y, z) { if (dunya.hasInventory(x, y, z)) n++; });`
+
+## Eşya ve envanter
+
+Sayfa: kopya-kagidi/esya-ve-envanter.md
+
+Anlatımı: eşya oluşturma (rehberler/envanter/esya-olusturma.md), envanter okuma (rehberler/envanter/envanter-okuma.md). API: IScriptItemStack, IScriptInventory.
+
+#### Eşya üretme
+
+| Çağrı | Not |
+| --- | --- |
+| `mappet.createItem("minecraft:diamond", 3)` | Kimlik ve adet. Adet yazılmazsa 1. |
+| `mappet.createItem("minecraft:wool", 16, 14)` | Sondaki meta: renk, tür. |
+| `mappet.createItemNBT('{id:"minecraft:stick",Count:1b}')` | NBT metninden. |
+| `mappet.createItem(nbt)` | `serialize()` ile saklanan eşyayı geri üretir. |
+
+Tanınmayan kimlik hata vermez, **boş eşya** verir. "Eşya gelmiyor" derken ilk bakılacak yer `esya.isEmpty()` ve yazım: `minecraft:diamond_sword`, `minecraft:diamondsword` değil.
+
+#### Eşyayı okuma ve değiştirme
+
+| Çağrı | Verdiği ya da yaptığı |
+| --- | --- |
+| `e.isEmpty()` | Boş mu. Her okumadan önce sor. |
+| `e.getItem().getId()` | `"minecraft:diamond"`. Kimlik yığında değil, `getItem()` içindedir. |
+| `e.getCount()`, `e.setCount(n)`, `e.add(n)` | Adet; `add(-1)` bir azaltır. |
+| `e.getMaxCount()` | Yığın sınırı: 64, 16 ya da 1. |
+| `e.getMeta()`, `e.setMeta(n)` | Alt tür; alet ve zırhta alınan yıpranma. |
+| `e.getDisplayName()`, `e.setDisplayName("§6Ad")` | Görünen ad. |
+| `e.getLoreList()`, `e.addLore("§7satır")` | Açıklama satırları (Java listesi). |
+| `e.setLore(i, "...")`, `e.clearAllLores()` | Satırı değiştirir; hepsini siler. Olmayan satırda `setLore` hata verir. |
+| `e.isUnbreakable()`, `e.setUnbreakable(true)` | Kırılmazlık. |
+| `e.clearAllEnchantments()` | Büyüleri siler. Eklemek NBT ile: NBT (kopya-kagidi/nbt.md). |
+| `e.addCanDestroyBlock("minecraft:stone")` | Macera kipinde kırabileceği blok. |
+| `e.hasData()`, `e.getData()`, `e.setData(nbt)` | NBT etiketi var mı, oku, yaz. |
+| `e.serialize()` | Eşyanın tamamı NBT olarak; saklamak için. |
+| `e.copy()` | Bağımsız kopya. |
+
+**Sıra tuzağı:** hiç etiketi olmayan düz eşyada `addLore` ve `setUnbreakable` sessizce hiçbir şey yapmaz. Önce `setDisplayName` çağır; o, etiketi kendisi oluşturur. Adı değişmesin istiyorsan `e.setData(e.getData())` da etiketi açar.
+
+```javascript
+var kilic = mappet.createItem("minecraft:diamond_sword");
+
+kilic.setDisplayName("§bBuz Kılıcı");       // önce ad
+kilic.addLore("§7Vurduğunu yavaşlatır");
+kilic.setUnbreakable(true);
+p.giveItem(kilic);
+```
+
+#### Yuva numaraları
+
+| Yuva | Yer |
+| --- | --- |
+| 0 ile 8 | Alt çubuk, soldan sağa. Seçili olan: `p.getHotbarIndex()` |
+| 9 ile 35 | Ana envanter |
+| 36, 37, 38, 39 | Bot, pantolon, göğüslük, kask |
+| 40 | Sol el |
+
+Ender sandığı `p.getEnderChest()`, 27 yuva. Tek sandık 27 yuva; büyük sandığın iki yarısı ayrı bloktur, her yarısı kendi 27 yuvasını verir.
+
+#### Envanter çağrıları
+
+| Çağrı | Not |
+| --- | --- |
+| `p.getInventory()`, `dunya.getInventory(x, y, z)` | Oyuncunun, sandığın envanteri. Sandık yoksa `null`. |
+| `inv.size()`, `inv.isEmpty()` | Yuva sayısı, bütünüyle boş mu. |
+| `inv.getStack(i)` | Yuvadaki eşya; boş yuvada boş eşya. |
+| `inv.setStack(i, esya)` | Yuvaya koyar, **eskisinin üstüne yazar**. |
+| `inv.removeStack(i)` | Yuvayı boşaltır, eşyayı verir. |
+| `inv.clear()` | Zırh dahil her şeyi siler. |
+| `p.getMainItem()`, `p.setMainItem(esya)` | Eldeki eşya. Boş elde boş eşya gelir, `null` değil. |
+| `p.getOffItem()`, `p.getHelmet()`, `p.setBoots(esya)` | Sol el ve zırh için kısa yollar. |
+| `p.giveItem(esya)` | Uygun yuvaya ekler, yer yoksa yere bırakır. |
+| `p.giveItem(esya, false, false)` | Sessiz; yer yoksa eşya **kaybolur**. |
+
+#### Sayma, alma, verme
+
+```javascript
+function say(inv, id)
+{
+    var n = 0;
+
+    for (var i = 0; i < Math.min(36, inv.size()); i++)
+    {
+        var e = inv.getStack(i);
+
+        if (!e.isEmpty() && String(e.getItem().getId()) === id) n += e.getCount();
+    }
+
+    return n;
+}
+
+// Yeterince varsa alır ve true döndürür; yoksa hiçbirine dokunmaz
+function al(inv, id, adet)
+{
+    if (say(inv, id) < adet) return false;
+
+    for (var i = 0; i < Math.min(36, inv.size()) && adet > 0; i++)
+    {
+        var e = inv.getStack(i);
+
+        if (e.isEmpty() || String(e.getItem().getId()) !== id) continue;
+
+        var n = Math.min(adet, e.getCount());
+
+        e.setCount(e.getCount() - n);
+        inv.setStack(i, e);
+        adet -= n;
+    }
+
+    return true;
+}
+
+// 64'ten çok eşyayı yığınlara bölerek verir
+function ver(p, id, adet)
+{
+    var sinir = mappet.createItem(id).getMaxCount();
+
+    for (; adet > 0; adet -= sinir) p.giveItem(mappet.createItem(id, Math.min(sinir, adet)));
+}
+```
+
+Kullanımı: `if (al(p.getInventory(), "minecraft:emerald", 5)) ver(p, "minecraft:diamond", 1);`
+
+- Sırası önemli: önce al, sonra ver. Tersi, hata çıkınca bedava eşya demektir.
+- Bir eşyayı iki yere koyacaksan ikincisine `e.copy()` ver; aynı nesne iki yuvada birlikte değişir.
+- Eşyayı tanırken ada değil kimliğe ya da kendi NBT etiketine bak; adı her oyuncu örste değiştirebilir.
+
+## NBT
+
+Sayfa: kopya-kagidi/nbt.md
+
+NBT, oyunun eşya, varlık ve blok verisini tuttuğu biçimdir. Anlatımı: NBT okuma ve yazma (rehberler/java/nbt-okuma-yazma.md). API: INBTCompound, INBTList.
+
+#### Türler
+
+| Tür | Metinde | Oku ve yaz | Kullanıldığı yer |
+| --- | --- | --- | --- |
+| Bayt, boolean | `1b` | `getByte`, `getBoolean` | `Count`, `NoAI`, `Unbreakable` |
+| Kısa | `16s` | `getShort` | Büyünün `id` ve `lvl` değeri |
+| Tam sayı | `5` | `getInt` | Renk, süre |
+| Uzun | `5L` | `getLong` | Zaman damgası |
+| Ondalık | `1.5f` | `getFloat` | `Health` |
+| Çift | `1.5d` | `getDouble` | Konum, hız |
+| Yazı | `"ad"` | `getString` | Ad, kimlik |
+| Compound | `{a:1}` | `getCompound` | İç içe kayıt |
+| Liste | `[1,2]` | `getList` | Bütün elemanları aynı türde |
+
+Her `get...` için bir `set...` vardır: `nbt.setInt("puan", 5)`.
+
+#### Üretme
+
+| Çağrı | Not |
+| --- | --- |
+| `mappet.createCompound()`, `mappet.createList()` | Boş kayıt, boş liste. |
+| `mappet.createCompound('{a:1b,ad:"x"}')` | Metinden. Metin bozuksa hata değil **boş** kayıt gelir. |
+| `mappet.createCompoundFromJS({ a: 1, ad: "x" })` | Nesneden. Tam sayı `int`, ondalık `double`, `true` bayt olur. |
+| `mappet.createListFromJS([1, 2, 3])` | Diziden. |
+
+#### Compound çağrıları
+
+| Çağrı | Not |
+| --- | --- |
+| `n.has("a")`, `n.remove("a")` | Var mı, sil. |
+| `n.keys()`, `n.size()`, `n.isEmpty()` | Adlar (Java `Set`), sayısı, boş mu. |
+| `n.getCompound("display")` | Yoksa boş bir kayıt gelir, ama o kayıt `n`'ye **bağlı değildir**. |
+| `n.setCompound("display", d)`, `n.setList("l", liste)` | İç kaydı bağlar. |
+| `n.addCompound("display")` | Boş iç kayıt ekler; varsa üstüne yazar. |
+| `n.setNBT("ench", "[{id:16s,lvl:5s}]")` | Alanı metinden yazar; metin bozuksa `false` döner. |
+| `n.get("a")` | Türü bilinmeyen alanı kendi türünde verir, yoksa `null`. |
+| `n.combine(baska)` | Ötekinin alanlarını üstüne ekler. |
+| `n.copy()`, `n.isSame(baska)` | Bağımsız kopya, eşit mi. |
+| `n.stringify()` | Metne çevirir; `createCompound` ile geri okunur. |
+
+Olmayan alan hata vermez: sayı 0, yazı boş, boolean `false` gelir. Sayı türleri birbirinin yerine okunur (`1b` alanı `getInt` ile 1), ama sayı `getString` ile okunursa boş gelir.
+
+#### Liste çağrıları
+
+`l.size()`, `l.has(i)`, `l.remove(i)`; okumak için `l.getString(i)`, `l.getInt(i)`, `l.getCompound(i)`; eklemek için `l.addString("x")`, `l.addInt(5)`, `l.addCompound(n)`. Listede tür tam tutmalıdır: `16s` elemanı `getInt` ile okunursa 0 gelir, `getShort` gerekir.
+
+```javascript
+// Eşyaya büyü ekler: buyule(esya, 16, 5) Keskinlik V
+function buyule(esya, id, seviye)
+{
+    var tag = esya.getData();
+    var liste = tag.getList("ench");
+
+    liste.addCompound(mappet.createCompound("{id:" + id + "s,lvl:" + seviye + "s}"));
+    tag.setList("ench", liste);
+    esya.setData(tag);                       // etiketi olmayan eşyada şart
+}
+```
+
+`esya.getData()` etiketi olmayan eşyada boş ve bağsız bir kayıt verir. Bu yüzden kalıp hep aynıdır: al, değiştir, `setData` ile geri yaz.
+
+#### JSON ile arası
+
+| Yön | Yol |
+| --- | --- |
+| JavaScript nesnesinden NBT'ye | `mappet.createCompoundFromJS(nesne)` |
+| NBT'den saklanacak metne | `n.stringify()`; geri okuması `mappet.createCompound(metin)` |
+| NBT'den JavaScript nesnesine | `JSON.parse(n.dumpJSON())`, `try` içinde |
+
+`dumpJSON` metin üzerinde bul ve değiştir yapar. Yazı alanlarında `a:` ya da `5b` gibi parçalar varsa onları da değiştirir ve sonuç bozulabilir. Yalnızca basit kayıtta kullan, gerisini `get...` ile tek tek oku. NBT metni JSON değildir: `JSON.parse(n.stringify())` çoğu zaman hata verir.
+
+#### Eşyada sık kullanılan etiketler (1.12.2)
+
+`esya.getData()` içinde ya da `/give` metninin sonunda:
+
+| Etiket | Örnek |
+| --- | --- |
+| Ad ve açıklama | `{display:{Name:"§6Ad",Lore:["§7satır"]}}` |
+| Büyü | `{ench:[{id:16s,lvl:5s}]}` |
+| Kırılmazlık | `{Unbreakable:1b}` |
+| Oyuncu kafası | `{SkullOwner:"OyuncuAdı"}`, eşya `minecraft:skull`, meta 3 |
+| Gizleme | `{HideFlags:63}`: 1 büyü, 2 nitelik, 4 kırılmazlık; toplanır |
+| Deri zırh rengi | `{display:{color:16711680}}` |
+| Nitelik | `{AttributeModifiers:[{AttributeName:"generic.attackDamage",Name:"a",Amount:8,Operation:0,UUIDMost:1L,UUIDLeast:2L,Slot:"mainhand"}]}` |
+| Kendi işaretin | `{benim_id:"buz_kilici"}` |
+
+Büyü numaraları: 0 Koruma, 2 Tüy Düşüşü, 16 Keskinlik, 19 Savurma, 20 Ateş Darbesi, 21 Ganimet, 32 Verimlilik, 33 İpeksi Dokunuş, 34 Kırılmazlık, 35 Servet, 48 Güç, 51 Sonsuzluk, 70 Tamir.
+
+#### Varlıkta sık kullanılanlar
+
+`e.getFullData()` al, değiştir, `e.setFullData(veri)` ile yaz; ya da `spawnEntity` çağrısının sonuna ver.
+
+| Etiket | Anlamı |
+| --- | --- |
+| `NoAI:1b`, `Silent:1b` | Kıpırdamaz, ses çıkarmaz |
+| `NoGravity:1b`, `Invulnerable:1b`, `Glowing:1b` | Düşmez, hasar almaz, parlar |
+| `CustomName:"Ad"`, `CustomNameVisible:1b` | Başının üstünde ad |
+| `PersistenceRequired:1b` | Uzaklaşınca kaybolmaz |
+| `Health:40.0f` | Can |
+| `Tags:["zindan"]` | `/scoreboard players tag` etiketi; `@e[tag=zindan]` ile bulunur |
+
+Hazır bir eşyanın NBT'sini kopyalamak elle yazmaktan güvenlidir; elindekini yazdırmak için: `p.send(p.getMainItem().serialize().stringify());`
 
 ## State
 
@@ -11135,70 +12224,190 @@ Ad `minecraft:` önekiyle yazılır. 1.12.2'de çoğul ve eski adlar geçerlidir
 
 Ayrıntı: iksir etkileri (rehberler/efektler/iksir-etkileri.md).
 
-## ES5 karşılıkları
+## Blok ve eşya adları (1.12.2)
 
-Sayfa: kopya-kagidi/es5-karsiliklari.md
+Sayfa: kopya-kagidi/blok-ve-esya-adlari.md
 
-Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+Minecraft 1.13'te birçok ad değişti ve meta kalktı; internetteki listelerin çoğu yenidir. Yanlış ad hata vermez: `createItem` boş eşya, `createBlockState` hava verir. Emin değilsen oyundan oku:
 
-#### Sözdizimi
+```javascript
+function main(c)
+{
+    var p = c.getSubject(), e = p.getMainItem(), iz = p.rayTraceBlock(16);
 
-| Çalışmaz | Karşılığı |
+    p.send("Elde: " + e.getItem().getId() + " meta " + e.getMeta());
+
+    if (iz.isMissed()) return;
+
+    var b = c.getWorld().getBlock(iz.getBlock());
+
+    p.send("Bakılan: " + b.getBlockId() + " meta " + b.getMeta());
+}
+```
+
+#### Renk metası
+
+Eşyada üçüncü, blokta ikinci değer: `mappet.createItem("minecraft:wool", 16, 14)`, `mappet.createBlockState("minecraft:wool", 14)`.
+
+| Meta | Yün ve benzerleri | Boya (`dye`) | Meta | Yün ve benzerleri | Boya (`dye`) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | beyaz | siyah (mürekkep) | 8 | açık gri | gri |
+| 1 | turuncu | kırmızı | 9 | camgöbeği | pembe |
+| 2 | macenta | yeşil | 10 | mor | açık yeşil |
+| 3 | açık mavi | kahverengi (kakao) | 11 | mavi | sarı |
+| 4 | sarı | mavi (lapis) | 12 | kahverengi | açık mavi |
+| 5 | açık yeşil | mor | 13 | yeşil | macenta |
+| 6 | pembe | camgöbeği | 14 | kırmızı | turuncu |
+| 7 | gri | açık gri | 15 | siyah | beyaz (kemik tozu) |
+
+- Yün sütunu şunlarda da geçerli: `carpet`, `stained_glass`, `stained_glass_pane`, `stained_hardened_clay`, `concrete`, `concrete_powder`, `bed` (eşya).
+- Boya sıranın tersidir: `15 - yün`. Sancak (`banner`) boya sırasını kullanır.
+- Shulker kutusu ve sırlı terakota renk başına ayrı addır: `red_shulker_box`, `red_glazed_terracotta`. Açık gri burada `silver` yazılır.
+
+#### Tür metası
+
+| Ad | Meta |
 | --- | --- |
-| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
-| `(a) => a * 2` | `function (a) { return a * 2; }` |
-| `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
-| `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |
-| `var { x, y } = pos;` | `var x = pos.x, y = pos.y;` |
-| `for (var e of dizi)` | `for (var i = 0; i < dizi.length; i++)` |
-| `[...a, ...b]` | `a.concat(b)` |
-| `Math.max(...dizi)` | `Math.max.apply(null, dizi)` |
-| `{ ad, yas }` | `{ ad: ad, yas: yas }` |
-| `class Sayac { ... }` | Fonksiyon ve düz nesne |
-| `async`, `await`, `Promise`, `setTimeout` | `c.scheduleScript` |
+| `planks`, `sapling`, `wooden_slab` | 0 meşe, 1 ladin, 2 huş, 3 orman, 4 akasya, 5 koyu meşe |
+| `log`, `leaves` | 0 meşe, 1 ladin, 2 huş, 3 orman |
+| `log2`, `leaves2` | 0 akasya, 1 koyu meşe |
+| `stone` | 0 taş, 1 granit, 3 diyorit, 5 andezit; 2, 4, 6 cilalı halleri |
+| `dirt` | 0 toprak, 1 kaba toprak, 2 podzol |
+| `sand` | 0 kum, 1 kızıl kum |
+| `stonebrick` | 0 düz, 1 yosunlu, 2 çatlak, 3 oymalı |
+| `sandstone`, `red_sandstone` | 0 düz, 1 oymalı, 2 pürüzsüz |
+| `quartz_block` | 0 düz, 1 oymalı, 2 sütun |
+| `stone_slab` | 0 taş, 1 kumtaşı, 3 kırıktaş, 4 tuğla, 5 taş tuğla, 6 nether tuğlası, 7 kuvars |
+| `tallgrass` | 1 çim, 2 eğrelti |
+| `red_flower` | 0 gelincik, 1 mavi orkide, 2 allium, 3 azur, 4-7 laleler, 8 papatya |
+| `coal` | 0 kömür, 1 odun kömürü |
+| `golden_apple` | 0 altın elma, 1 büyülü altın elma |
+| `fish` | 0 morina, 1 somon, 2 palyaço balığı, 3 balon balığı |
+| `skull` | 0 iskelet, 1 wither iskeleti, 2 zombi, 3 oyuncu, 4 creeper, 5 ejderha |
 
-#### Dizgi
+Odunda yön metaya eklenir: dik 0, doğu-batı +4, kuzey-güney +8. Yatay ladin kütüğü `log` 5 ya da 9'dur. Basamakta (`slab`) üst yarı +8. Yaprakta +4, "çürümesin" demektir.
 
-| Çalışmaz | Karşılığı |
+#### Yön metası
+
+| Blok | Meta |
 | --- | --- |
-| `s.includes("a")` | `s.indexOf("a") !== -1` |
-| `s.startsWith("a")` | `s.indexOf("a") === 0` |
-| `s.endsWith(".js")` | `s.slice(-3) === ".js"` |
-| `s.repeat(3)` | `new Array(3 + 1).join(s)` |
-| `s.padStart(2, "0")` | `("0" + s).slice(-2)` |
-| `s.replaceAll("a", "b")` | `s.split("a").join("b")` |
+| `chest`, `furnace`, `ladder`, `wall_sign` | 2 kuzey, 3 güney, 4 batı, 5 doğu |
+| Merdiven basamağı (`oak_stairs` ve diğerleri) | Yükseldiği yön: 0 doğu, 1 batı, 2 güney, 3 kuzey; ters hali +4 |
+| `torch` | 5 yerde; duvarda baktığı yön 1 doğu, 2 batı, 3 güney, 4 kuzey |
 
-#### Dizi ve nesne
+#### Yeni sürümde adı değişenler
 
-| Çalışmaz | Karşılığı |
+| Aranan | 1.12.2 adı | Yeni ad (burada yok) |
+| --- | --- | --- |
+| Çim blok | `grass` | `grass_block` |
+| Tuğla blok | `brick_block` | `bricks` |
+| Terakota | `hardened_clay` | `terracotta` |
+| Magma, slime bloğu | `magma`, `slime` | `magma_block`, `slime_block` |
+| Kar katmanı, kar bloğu | `snow_layer`, `snow` | `snow`, `snow_block` |
+| Örümcek ağı | `web` | `cobweb` |
+| Nilüfer | `waterlily` | `lily_pad` |
+| Şeker kamışı | `reeds` | `sugar_cane` |
+| Yaratık üreteci | `mob_spawner` | `spawner` |
+| Nota bloğu | `noteblock` | `note_block` |
+| Hızlandırıcı ray | `golden_rail` | `powered_rail` |
+| Balkabağı feneri | `lit_pumpkin` | `jack_o_lantern` |
+| Karpuz bloğu, dilimi | `melon_block`, `melon` | `melon`, `melon_slice` |
+| Kırıktaş merdiven | `stone_stairs` | `cobblestone_stairs` |
+| Meşe kapı, çit, tuzak kapı | `wooden_door`, `fence`, `trapdoor` | `oak_door`, `oak_fence`, `oak_trapdoor` |
+| Tabela | `sign` (eşya), `standing_sign`, `wall_sign` (blok) | `oak_sign` |
+| Havai fişek | `fireworks` | `firework_rocket` |
+
+- Işıklı haller ayrı bloktur: `lit_furnace`, `lit_redstone_lamp`, `lit_redstone_ore`. Akan su `flowing_water`, durgun su `water`.
+- Bukkit eklentilerindeki `GOLD_SWORD`, `WOOD_AXE`, `DIAMOND_SPADE` burada `golden_sword`, `wooden_axe`, `diamond_shovel` yazılır.
+- 1.12.2'de hiç olmayanlar: `trident`, `crossbow`, `netherite_ingot`, `barrel`, `lantern`, `campfire`, `honey_block`.
+
+#### Verisi NBT'de duranlar
+
+Tür burada metada değil eşyanın NBT'sindedir. `createItemNBT` ile üret:
+
+| İstenen | NBT |
 | --- | --- |
-| `dizi.includes(x)` | `dizi.indexOf(x) !== -1` |
-| `dizi.find(f)` | `dizi.filter(f)[0]` |
-| `dizi.findIndex(f)` | `for` döngüsü |
-| `Array.from(javaListesi)` | `Java.from(javaListesi)` |
-| `Object.assign(a, b)` | `for (var k in b) a[k] = b[k];` |
-| `Object.values(o)` | `Object.keys(o).map(function (k) { return o[k]; })` |
-| `Object.entries(o)` | `Object.keys(o)` ile gezip `o[k]` okuma |
-| `new Map()`, `new Set()` | Düz nesne: `var m = {}; m[anahtar] = deger;` |
+| Can iksiri II | `{id:"minecraft:potion",Count:1b,tag:{Potion:"minecraft:strong_healing"}}` |
+| Fırlatılan zehir | `{id:"minecraft:splash_potion",Count:1b,tag:{Potion:"minecraft:poison"}}` |
+| Zombi yumurtası | `{id:"minecraft:spawn_egg",Count:1b,tag:{EntityTag:{id:"minecraft:zombie"}}}` |
+| Keskinlik V kitabı | `{id:"minecraft:enchanted_book",Count:1b,tag:{StoredEnchantments:[{id:16s,lvl:5s}]}}` |
+| Oyuncu kafası | `{id:"minecraft:skull",Count:1b,Damage:3s,tag:{SkullOwner:"Ad"}}` |
 
-#### Sayı
+İksir türleri: `healing`, `harming`, `regeneration`, `swiftness`, `slowness`, `strength`, `weakness`, `poison`, `leaping`, `night_vision`, `invisibility`, `fire_resistance`, `water_breathing`. Uzun süreli hali `long_`, ikinci seviyesi `strong_` önekiyle; ikisi her türde yoktur. Etki adları ayrıdır: efekt adları (kopya-kagidi/efekt-adlari.md).
 
-| Çalışmaz | Karşılığı |
+## Varlık adları (1.12.2)
+
+Sayfa: kopya-kagidi/varlik-adlari.md
+
+Kimlik `minecraft:` önekiyle yazılır: `c.getWorld().spawnEntity("minecraft:zombie", x, y, z)`. `getEntityId()` aynı biçimde döner. Komuttaki `@e[type=zombie]` aynı adları kullanır.
+
+#### Çağırırken
+
+- Ad yanlışsa ya da oradaki bölge yüklü değilse `spawnEntity` hata vermez, `null` döner. Sonucu sına.
+- `spawnEntity` ile gelen iskelet yaysız, zombi domuz adam kılıçsız doğar; doğal doğuş donanımı verilmez. Donanımı `setMainItem` ile ya da NBT ile ver.
+- Yıldırım bu listede yoktur. Komutla çağır: `c.executeCommand("summon lightning_bolt " + x + " " + y + " " + z)`.
+- Oyuncuda `getEntityId()` boş yazı verir. Oyuncuyu `isPlayer()` ile, Mappet NPC'sini (`mappet:npc`) `isNPC()` ile ayır.
+
+#### Adı farklı olanlar
+
+| Varlık | 1.12.2 adı | Yeni sürümdeki ad (burada yok) |
+| --- | --- | --- |
+| Zombi domuz adam | `zombie_pigman` | `zombified_piglin` |
+| Demir golem | `villager_golem` | `iron_golem` |
+| Kar golemi | `snowman` | `snow_golem` |
+| Büyücü (evoker) | `evocation_illager` | `evoker` |
+| Baltalı (vindicator) | `vindication_illager` | `vindicator` |
+| İllüzyoncu | `illusion_illager` | `illusioner` |
+| Yerden çıkan dişler | `evocation_fangs` | `evoker_fangs` |
+| Deneyim küresi | `xp_orb` | `experience_orb` |
+| Deneyim şişesi (atılan) | `xp_bottle` | `experience_bottle` |
+| Havai fişek | `fireworks_rocket` | `firework_rocket` |
+| Ender kristali | `ender_crystal` | `end_crystal` |
+| Ender gözü (atılan) | `eye_of_ender_signal` | `eye_of_ender` |
+
+1.10 ve öncesinin adları da (`PigZombie`, `LavaSlime`, `VillagerGolem`, `PrimedTnt`) geçmez.
+
+#### Kimlik listesi
+
+| Tür | Adlar |
 | --- | --- |
-| `Math.sign(x)` | `x > 0 ? 1 : (x < 0 ? -1 : 0)` |
-| `Math.trunc(x)` | `x < 0 ? Math.ceil(x) : Math.floor(x)` |
-| `Math.hypot(a, b)` | `Math.sqrt(a * a + b * b)` |
-| `Number.isInteger(x)` | `Math.floor(x) === x` |
-| `Number.parseInt(s)` | `parseInt(s, 10)` |
-| `2 ** 3` | `Math.pow(2, 3)` |
+| Düşman | `zombie`, `husk`, `zombie_villager`, `skeleton`, `stray`, `wither_skeleton`, `creeper`, `spider`, `cave_spider`, `enderman`, `endermite`, `silverfish`, `witch`, `slime`, `magma_cube`, `blaze`, `ghast`, `guardian`, `elder_guardian`, `shulker`, `vex`, `giant` |
+| Büyük düşman | `wither`, `ender_dragon` |
+| Dost | `cow`, `mooshroom`, `pig`, `sheep`, `chicken`, `rabbit`, `horse`, `donkey`, `mule`, `skeleton_horse`, `zombie_horse`, `llama`, `wolf`, `ocelot`, `parrot`, `polar_bear`, `bat`, `squid`, `villager` |
+| Atılan | `arrow`, `spectral_arrow`, `snowball`, `egg`, `ender_pearl`, `potion`, `fireball`, `small_fireball`, `dragon_fireball`, `wither_skull`, `shulker_bullet`, `llama_spit` |
+| Eşya ve süs | `item`, `armor_stand`, `item_frame`, `painting`, `tnt`, `falling_block`, `area_effect_cloud`, `boat`, `minecart`, `chest_minecart` |
 
-#### Var olanlar
+1.12.2'de olmayanlar: `cat`, `fox`, `bee`, `panda`, `phantom`, `drowned`, `pillager`, `ravager`, `piglin`, `warden`, balıklar.
 
-Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
+#### NBT ile çağırma
 
-`console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
+```javascript
+function muhafizZombi(c, x, y, z)
+{
+    var nbt = mappet.createCompound('{CustomName:"§cBekçi",CustomNameVisible:1b,PersistenceRequired:1b,'
+        + 'Health:60.0f,Attributes:[{Name:"generic.maxHealth",Base:60.0d}],'
+        + 'HandItems:[{id:"minecraft:iron_sword",Count:1b},{}],Tags:["bekci"]}');
 
-Java listesi dizi değildir: uzunluğu ve sırayla okuma çalışır ama `filter`, `map`, `push` yoktur ([hata avı H7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Öteki kurallar: Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
+    return c.getWorld().spawnEntity("minecraft:zombie", x, y, z, nbt);
+}
+```
+
+| Varlık | NBT | Sonuç |
+| --- | --- | --- |
+| hepsi | `{NoGravity:1b,Silent:1b,Tags:["sahne"]}` | Düşmez, ses çıkarmaz, `@e[tag=sahne]` ile seçilir |
+| canlılar | `{NoAI:1b,Invulnerable:1b}` | Kıpırdamaz, hasar almaz |
+| `zombie` | `{IsBaby:1b}` | Bebek zombi |
+| `slime`, `magma_cube` | `{Size:3}` | Büyüklük; 0 en küçük |
+| `creeper` | `{powered:1b,Fuse:10s,ExplosionRadius:5b}` | Yüklü, yarım saniyede, daha geniş patlar |
+| `tnt` | `{Fuse:80s}` | 4 saniyelik fitil |
+| `xp_orb` | `{Value:50s}` | 50 deneyim puanı |
+| `falling_block` | `{Block:"minecraft:stone",Time:1,DropItem:0b}` | Düşen taş; `Time` olmazsa hemen kaybolur |
+| `armor_stand` | `{Marker:1b,Invisible:1b,NoGravity:1b,CustomName:"Bilgi",CustomNameVisible:1b}` | Havada duran yazı |
+
+- `HandItems` sağ ve sol el; `ArmorItems` sırası bot, pantolon, göğüslük, miğfer.
+- Verdiğin `Pos` yok sayılır; konum her zaman çağrıdaki `x, y, z` olur.
+- Bazılarının hazır yolu var: yerde eşya `w.dropItemStack(esya, x, y, z)`, düşen blok `w.summonFallingBlock(x, y, z, "minecraft:stone", 0)`.
+- Çağırdığın her varlığı `Tags` ile işaretle; temizlemek tek komut olur: `/kill @e[tag=sahne]`.
 
 ## Komutlar
 
@@ -11256,134 +12465,111 @@ Efsane setlerinin eşyalarında `@s` 6.940, `@p` 3.983 kez geçiyor. Eşyayı ku
 
 Bu wiki'nin anlattığı Mappet sürümünde yetki ve sunucu yönetimi komutları (`op`, `ban`, `stop` gibi) scriptten çalışmaz: güvenlik.
 
-## Hazır küçük fonksiyonlar
+## Hata ayıklama
 
-Sayfa: kopya-kagidi/hazir-fonksiyonlar.md
+Sayfa: kopya-kagidi/hata-ayiklama.md
 
-Hemen her scriptte yeniden yazılan küçük işler. Hepsi ES5'tir ve birbirinden bağımsızdır (yalnızca `cubuk`, `sinirla` fonksiyonunu kullanır); gerekeni scriptinin başına kopyala. Birçok scriptte lazımsa ortak kütüphaneye koy: [çalışma İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+Sıra her zaman aynıdır: hatayı **gör**, yerini **daralt**, değeri **yazdır**, tek şeyi **değiştir**. Belirtiden arama: sık sorulanlar.
 
-#### Sayı
+#### Çalıştırma yolları
+
+| Yol | Ne zaman |
+| --- | --- |
+| `/mp script exec @s ad` | Scriptin tamamı. Hata sohbete satır numarasıyla yazılır. |
+| `/mp script exec @s ad odulVer` | Yalnızca bir fonksiyon; ona da `c` verilir. |
+| `/mp script exec @s ad main {x:10,tur:"altin"}` | Dışarıdan değer verme; `c.getValue("tur")` ile okunur. |
+| `/mp script eval c.getSubject().send("a")` | Tek satır deneme, script açmadan. |
+| Paneldeki oynat düğmesi | Kaydeder ve `main` fonksiyonunu çalıştırır. |
+| Paneldeki REPL | Satır satır deneme. `c`, `s` (sen) ve `mappet` hazırdır, değişkenler kalır. |
+
+Yeni bir çağrıyı scripte yazmadan önce REPL'de dene: `s.getMainItem().getItem().getId()`.
+
+#### Nereye yazdırmalı
+
+| Çağrı | Kim görür |
+| --- | --- |
+| `p.send("...")` | Yalnızca o oyuncu |
+| `c.send("...")` | Bütün oyuncular; özne yokken de çalışır |
+| `p.sendActionBar("...")` | Sürekli değişen değer: döngüde sohbeti doldurmaz |
+| `mappet.getLogger().info("...")` | Mappet günlüğü; tetikleyicide ve kimse çevrimiçi değilken |
+
+Günlük dosyaları dünya klasöründe `mappet/logs/` altındadır. Satırın başına scriptin adını yaz.
+
+#### Değeri doğru yazdırma
+
+| Değer | Yazdırma |
+| --- | --- |
+| Yazı ya da sayı | `p.send("[" + ad + "] " + typeof ad)`; köşeli parantez boş yazıyı ve boşluğu gösterir |
+| JavaScript nesnesi, dizisi | `JSON.stringify(o)`; yoksa `[object Object]` görürsün |
+| Java listesi | `liste.size()` ve `liste.get(0)` |
+| Konum | `Math.floor(s.x) + " " + Math.floor(s.y) + " " + Math.floor(s.z)` |
+| Eşya | `esya.serialize().stringify()` |
+| NBT | `nbt.stringify()`, anahtarlar `nbt.keys()` |
+| State'lerin hepsi | `/mp state print @s`, sunucununki `/mp state print ~` |
+| Bilinmeyen Java nesnesi | `mappet.dump(nesne, true)`: alanlarını yazar; `null` verme |
+
+#### Ara noktalar
 
 ```javascript
-// Sayıyı alt ve üst sınırın arasına sıkıştırır
-function sinirla(n, alt, ust)
+var DEBUG = true;
+
+function iz(c, no, deger)
 {
-    return Math.max(alt, Math.min(ust, n));
+    if (DEBUG) c.send("§8[" + no + "] §7" + deger);
 }
 
-// alt ve ust dahil rastgele tam sayı
-function rastgele(alt, ust)
+function main(c)
 {
-    return alt + Math.floor(Math.random() * (ust - alt + 1));
-}
+    var p = c.getSubject();
 
-// Diziden rastgele bir eleman
-function sec(dizi)
-{
-    return dizi[Math.floor(Math.random() * dizi.length)];
+    iz(c, 1, "özne " + (p ? p.getName() : "yok"));
+
+    if (!p || !p.isPlayer()) return;
+
+    var hedef = p.rayTrace(20).getEntity();
+
+    iz(c, 2, "hedef " + (hedef ? hedef.getEntityId() : "yok"));
+
+    if (!hedef) return;
+
+    hedef.damageAs(p, 4);
+    iz(c, 3, "can " + hedef.getHp());
 }
 ```
 
-#### Yazı
+- Son görünen numara ile ilk görünmeyen numara arasına bak.
+- Hiçbiri görünmüyorsa script çalışmıyordur: ad, fonksiyon adı ya da tetikleyici yanlış.
+- Hepsi görünüyor ama sonuç yanlışsa sorun değerdedir. Yazdırılan sayıya inan, beklediğine değil.
+- Bitince `DEBUG = false`; satırları silmene gerek yok.
 
-```javascript
-// 125000 milisaniye -> "2:05"
-function sureYaz(ms)
-{
-    var sn = Math.max(0, Math.ceil(ms / 1000));
-    var dk = Math.floor(sn / 60);
+#### Tetikleyiciyi tek başına deneme
 
-    sn = sn % 60;
+1. Fonksiyonun ilk satırına yazdırma koy ve olayı oyunda yap. Yazı gelmiyorsa sorun kodda değil bağlamadadır.
+2. Geliyorsa gelen değerleri gör: `c.send(c.getValues().keySet().toString());`
+3. Aynı olayı elle ver: `/mp script exec @s maden main {block:"minecraft:iron_ore",x:10,y:64,z:5}`. Artık her deneme tek komuttur.
+4. Elle verirken subject sensin, object boştur. İkinci varlık isteyen script için oyunda denemek gerekir.
 
-    return dk + ":" + (sn < 10 ? "0" : "") + sn;
-}
+Değerlerin yazımı bozuksa komut uyarmaz, `getValue` boş gelir. Hangi tetikleyici ne verir: tetikleyiciler (kopya-kagidi/tetikleyiciler.md).
 
-// 1234567.8 -> "1.234.567"
-function binlik(n)
-{
-    return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
+#### Hangi mesaj ne demek
 
-// cubuk(0.6, 10) -> altısı yeşil, dördü gri on çizgi
-function cubuk(oran, uzunluk)
-{
-    var dolu = Math.round(sinirla(oran, 0, 1) * uzunluk);
+| Mesajda geçen | Kısaca | Ayrıntı |
+| --- | --- | --- |
+| `Expected ... but found ...` | Yazım hatası, dosya hiç okunmadı | ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) |
+| `is not defined` | Ad yanlış ya da değişken yok | hata mesajları (sss/hata-mesajlari.md) |
+| `is not a function` | Nesnede o adda çağrı yok | [Java listesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `of null`, `null has no such function` | Bir önceki çağrı boş döndü | [özne yok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `from undefined` | Dizide o sıra, nesnede o anahtar yok | [döngüde son değer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `method signatures` | Argüman sayısı ya da türü yanlış | hata mesajları (sss/hata-mesajlari.md) |
+| `has no main function` | Script ya da fonksiyon adı yanlış; yanında `NullPointerException` yazıyorsa asıl hata odur | script çalışmıyor (sss/script-calismiyor.md) |
+| Mesaj yok, döngü durdu | Zamanlanan fonksiyon hata verdi | zamanlama (sss/zamanlama-sorunlari.md) |
 
-    return "§a" + new Array(dolu + 1).join("|") + "§8" + new Array(uzunluk - dolu + 1).join("|");
-}
-```
+#### Bulamıyorsan
 
-#### Konum
-
-```javascript
-// İki konum arasındaki uzaklık (blok)
-function mesafe(a, b)
-{
-    var dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-
-    return Math.sqrt(dx * dx + dy * dy + dz * dz);
-}
-
-// Oyuncunun göz hizasından, baktığı yönde d blok ilerideki nokta
-function onundeki(p, d)
-{
-    var pos = p.getPosition(), yon = p.getLook();
-
-    return { x: pos.x + yon.x * d, y: pos.y + p.getEyeHeight() + yon.y * d, z: pos.z + yon.z * d };
-}
-
-// Konumun içinde durduğu blok; eksi koordinatta da doğru
-function blokKonumu(pos)
-{
-    return { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) };
-}
-```
-
-`Math.floor` yerine `Math.round` ya da `parseInt` kullanılınca eksi koordinatlarda bir blok kayar: [hata avı H11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
-
-#### Liste ve oyuncu
-
-```javascript
-// Java listesini de JavaScript dizisini de gezer
-function herBiri(liste, f)
-{
-    var java = (typeof liste.size === "function");
-    var n = java ? liste.size() : liste.length;
-
-    for (var i = 0; i < n; i++) f(java ? liste.get(i) : liste[i], i);
-}
-
-// Çevrimiçi oyuncuyu adıyla bulur; yoksa null
-function oyuncuBul(c, ad)
-{
-    var o = c.getServer().getPlayer(ad);
-
-    return (o && o.isPlayer()) ? o : null;
-}
-```
-
-Zamanlanan çağrıda oyuncuyu nesnesiyle değil adıyla taşımanın nedeni: [hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
-
-#### Hata
-
-```javascript
-// f'yi çalıştırır; hata çıkarsa günlüğe yazar ve null döndürür
-function guvenli(ad, f)
-{
-    try
-    {
-        return f();
-    }
-    catch (err)
-    {
-        mappet.getLogger().error(ad + ": " + err);
-
-        return null;
-    }
-}
-```
-
-Kullanımı: `guvenli("market", function () { satinAl(c, p); });`. Döngü fonksiyonunun gövdesini böyle sararsan tek hata döngüyü öldürmez. Ayrıntı: hata yakalama (rehberler/temeller/hata-yakalama.md), savunmacı çağrı (teknikler/savunmaci-cagri.md).
+- Yarısını kapat: şüpheli bloğu `/* ... */` içine al. Sorun kaybolduysa oradadır; o yarıyı da ikiye böl.
+- En küçük örneği yaz: aynı işi yapan beş satırlık yeni bir script. Çalışıyorsa farkı ara.
+- İkinci hesapla, yaratıcı kipte olmayan oyuncuyla ve boş state ile dene.
+- Son çalışan hali sakla. Aynı anda iki şeyi değiştirme; hangisinin düzelttiğini bilemezsin.
 
 ## En çok kullanılan çağrılar
 
@@ -11459,6 +12645,239 @@ Belirtiden çözüme giden kısa cevaplar. Her soru oyunda görülen bir durumla
 
 Nereden başlayacağını bilmiyorsan ilk iş hatayı görünür yapmaktır: scripti `/mp script exec @s ad` ile çalıştır ve çıkan mesajı hata mesajları (sss/hata-mesajlari.md) sayfasında ara.
 
+## Başlarken
+
+Sayfa: sss/baslarken.md
+
+#### Hiç kod yazmadım, yapabilir miyim?
+
+Evet. İngilizce ya da ileri matematik de gerekmez; aynı birkaç düzine İngilizce kelime sürekli tekrar eder ve dersler hepsini açıklar. [İlk adımlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) yolu sıfırdan başlar: ilk derste panel açılır ve ekrana yazı yazılır, son derste çalışan bir şans kutusu çıkar.
+
+#### Ne kadar sürer?
+
+İlk adımlar 12 derstir, okuyup denemesi toplam dört saat kadar tutar. Ondan sonra kısa [başlangıç çalışmaları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt) gelir. Günde bir çalışma yaparsan başlangıç ve orta düzey bir ay kadar sürer; kendi küçük fikirlerini ise ilk haftadan sonra denemeye başlayabilirsin.
+
+#### Ne kurmam gerekiyor?
+
+Yalnızca oyunun kendisi: Minecraft 1.12.2, Forge ve Mappet (yanında istediği McLib ve Metamorph modlarıyla). Script yazmak için ayrı bir program gerekmez; Mappet panelinin içinde bir düzenleyici var. Java ya da JavaScript kurmazsın, script motoru oyunla birlikte gelir.
+
+#### Bedrock'ta ya da 1.20'de çalışır mı?
+
+Hayır. Mappet yalnızca Java sürümünün 1.12.2'si için yazılmış bir Forge modudur. Bukkit ya da Spigot eklentisi de değildir; eklenti örnekleri burada çalışmaz. Komut ve eşya adları da 1.12.2'ye göre yazılır, yeni sürümden kopyalanan adlar çoğu zaman tutmaz.
+
+#### Java mı öğreneceğim, JavaScript mi?
+
+JavaScript. Adları benzer ama iki ayrı dildir. İnternette ararken dikkat: Mappet JavaScript'in eski yazımını kullanır (ES5). `let`, `const` ve `=>` gördüğün örnekler olduğu gibi çalışmaz; karşılıkları ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) sayfasındadır.
+
+#### Panel açılmıyor
+
+- Tuş varsayılan olarak `=` tuşudur. Türkçe klavyede başka bir tuşa denk gelebilir; Minecraft'ın tuş ayarlarında Mappet bölümüne bak ve istediğin tuşu ver.
+- Paneli yalnızca yetkili oyuncu açar. Tek oyunculu dünyada hileler açık olmalı, sunucuda operatör yetkin olmalı.
+
+#### Script dosyaları nerede duruyor?
+
+Dünya klasöründe `mappet/scripts/` altında, her script bir `.js` dosyasıdır. Yanındaki `.js.json` dosyası o scriptin ayarlarını tutar. Her dünyanın kendi klasörü vardır: bir dünyada yazdığın script ötekinde görünmez. Sunucuda klasör sunucu bilgisayarındadır, seninkinde değil.
+
+#### Script benim bilgisayarımda mı çalışıyor?
+
+Hayır, sunucuda. Tek oyunculu dünyada bile oyun arkada küçük bir sunucu çalıştırır ve script orada döner. Bu yüzden script senin klavyeni, ekranını ya da dosyalarını göremez; oyuncuya ancak mesaj, menü, ses ve parçacık yollar.
+
+#### Oyuncular scriptimi görebilir mi?
+
+Kodu göremezler: dosya sunucudadır ve panel yetki ister. Menüye yazdıkların ise oyuncunun bilgisayarına gider. Şifre, gizli koordinat ya da yönetici listesi gibi şeyleri menüdeki etikete ya da kutuya koyma; denetimi sunucuda yap ([çalışma O12](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)).
+
+#### Sunucuya giren oyuncuların da Mappet kurması gerekir mi?
+
+Evet, sunucudakiyle aynı sürümü. Menüler, HUD ve morph'lar oyuncunun kendi ekranında çizilir; modu olmayan ya da sürümü farklı olan oyuncu ya giremez ya da bunları göremez.
+
+#### Tek oyunculu dünyada yazdığım script sunucuda çalışır mı?
+
+Çalışır, ama önce şunları dene:
+
+1. İkinci bir hesapla ya da arkadaşınla: iki kişi aynı anda kullanınca karışıyor mu ([hata avı H6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt))?
+2. Yetkisiz oyuncuyla: komutlar yine çalışıyor mu (script çalışmıyor (sss/script-calismiyor.md))?
+3. Oyuncu ortasında çıkarsa ne oluyor ([hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt))?
+
+Tek oyunculuda menü açılınca oyun durur, sunucuda durmaz; süreli menüler farklı davranır.
+
+#### Yanlış bir şey yazarsam dünyam bozulur mu?
+
+Çoğu hata yalnızca o scripti durdurur, dünya etkilenmez. Zarar verebilen üç şey vardır: biteceği yeri olmayan döngü (sunucu donar), çok geniş alanda blok değiştirme ve bütün oyuncuların kaydına yazma. Denemelerini ayrı bir dünyada yap, asıl dünyanın kopyasını al (yedek (sss/dosya-yedek-yapay-zeka.md)).
+
+#### Hangi programla yazmalıyım?
+
+Başlarken Mappet panelindeki düzenleyici yeter: kaydeder, çalıştırır, sağ tık menüsünden konum ve ses adı yapıştırır. Scriptler uzayınca bilgisayarındaki bir kod düzenleyicisi daha rahattır. O zaman dosyayı UTF-8 olarak kaydet (yoksa Türkçe harfler bozulur) ve değişikliği oyuna tanıt: eski hali çalışıyor (sss/script-calismiyor.md).
+
+#### Script yazmadan yapamaz mıyım?
+
+Bir kısmını yaparsın. Diyalog, görev, HUD sahnesi, NPC ve basit olay zincirleri panelden kodsuz hazırlanır. Script; hesap yapmak, bir şeyi hatırlamak, hedef seçmek ve menüye tepki vermek gerektiğinde devreye girer. İkisi birlikte de çalışır: script paneldeki olayı başlatabilir (olay tetikleme (rehberler/sohbet-ve-komut/olay-tetikleme.md)).
+
+#### Scriptimi arkadaşıma nasıl veririm?
+
+`.js` dosyasını ve yanındaki `.js.json` dosyasını gönder; o da kendi dünyasının `mappet/scripts/` klasörüne koysun. Yanına şunları yaz: hangi tetikleyiciye bağlanacağı, hangi NPC, HUD ya da olay adlarını beklediği, kütüphane scripti gerekip gerekmediği. Dosyada kendi oyuncu adın ya da şifren kalmadığına bak.
+
+#### Başkasının scriptini kullanabilir miyim?
+
+Evet, ama önce oku. Script sunucuda çalıştığı için eşya dağıtabilir, komut çalıştırabilir, kayıtları silebilir. En azından `executeCommand`, `Java.type` ve oyuncu adıyla yapılan denetimleri ara; ne yaptığını anlamadığın satırı çalıştırma. Okuma alıştırması: [kod okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-kod-okuma.txt).
+
+#### Takıldım, yardımı nasıl isterim?
+
+Şu dördünü birlikte ver: ne olmasını istediğin, onun yerine ne olduğu, hata mesajının tamamı, scriptin tamamı. "Çalışmıyor" tek başına cevaplanamaz. Sormadan önce script çalışmıyor (sss/script-calismiyor.md) sayfasındaki dört adım çoğu sorunu kendiliğinden bulur.
+
+## Nasıl yaparım
+
+Sayfa: sss/nasil-yaparim.md
+
+Aradığın işi bul, çağrıyı kopyala, ayrıntısı için bağlantıya git. Örneklerde `p` oyuncu, `c` olay nesnesi, `dunya` ise `c.getWorld()` sonucudur.
+
+#### Oyuncu
+
+- **Canını nasıl doldururum?** `p.setHp(p.getMaxHp());` hasar verme ve iyileştirme (rehberler/hasar/hasar-verme.md)
+- **Açlığını nasıl doldururum?** `p.setHunger(20);` oyuncu ve varlık (kopya-kagidi/oyuncu-ve-varlik.md)
+- **Nasıl ışınlarım?** `p.setPosition(x, y, z);` ışınlanma (rehberler/hareket/isinlanma.md)
+- **Nasıl uçururum?** `p.setFlyingEnabled(true);` hız ve uçuş (rehberler/hareket/hiz-ve-ucus.md)
+- **Nasıl hızlandırırım?** `p.setWalkSpeed(0.2);` varsayılan 0.1'dir. hız ve uçuş (rehberler/hareket/hiz-ve-ucus.md)
+- **Oyun modunu nasıl değiştiririm?** `p.setGameMode(1);` 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici.
+- **Baktığı yöne nasıl fırlatırım?** `var v = p.getLook(); p.setMotion(v.x * 2, v.y * 2, v.z * 2);` atılma (rehberler/hareket/atilma-ve-firlatma.md)
+- **Yerinde nasıl dondururum?** `p.lockPosition(x, y, z);` ve bitince `p.unlockPosition();` dondurma (rehberler/hareket/dondurma.md)
+- **Doğma noktasını nasıl ayarlarım?** `p.setSpawnPoint(x, y, z);`
+- **Seviye nasıl veririm?** `p.setXp(p.getXpLevel() + 5, 0);`
+- **Eğilip eğilmediğini nasıl anlarım?** `p.isSneaking()`; aynı eşyaya ikinci iş vermenin kolay yoludur.
+- **Herkese aynı işi nasıl yaparım?** `c.getServer().getAllPlayers()` listesini gez. [dizi ve tekrar dersi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+- **Bir oyuncuyu adıyla nasıl bulurum?** `c.getServer().getPlayer("Ad")`; çevrimdışıysa `null`. isimle bulma (rehberler/hedefleme/secici-ile-bulma.md)
+
+#### Mesaj, ses, görüntü
+
+- **Sohbete nasıl yazarım?** Bir kişiye `p.send("...")`, herkese `c.send("...")`. mesaj gönderme (rehberler/temeller/mesaj-gonderme.md)
+- **Yazıyı nasıl renklendiririm?** Başına kod koy: `"§aYeşil §lkalın"`. renk kodları (kopya-kagidi/renk-kodlari.md)
+- **Ekranın ortasına nasıl yazarım?** `p.sendTitle("§6Başla");` ve altına `p.sendSubtitle("...");`
+- **Can çubuğunun üstüne nasıl yazarım?** `p.sendActionBar("...");`
+- **Ses nasıl çalarım?** `p.playStaticSound("minecraft:entity.player.levelup", 1, 1);` ses çalma (rehberler/efektler/ses-calma.md)
+- **Parçacık nasıl çıkarırım?** `dunya.spawnParticles(mappet.getParticleType("flame"), true, x, y, z, 20, 0.3, 0.3, 0.3, 0);` parçacık temelleri (rehberler/efektler/parcacik-temelleri.md)
+- **Blok kırmadan nasıl patlatırım?** `dunya.explode(x, y, z, 4, false, false);` patlama (rehberler/efektler/patlama-ve-yildirim.md)
+- **İksir etkisi nasıl veririm?** `p.applyPotion(mappet.getPotion("speed"), 200, 1, true);` 200 tick 10 saniyedir. iksir etkileri (rehberler/efektler/iksir-etkileri.md)
+
+#### Eşya
+
+- **Eşya nasıl veririm?** `p.giveItem(mappet.createItem("minecraft:diamond", 3));` eşya oluşturma (rehberler/envanter/esya-olusturma.md)
+- **Eşyaya ad ve açıklama nasıl eklerim?** `esya.setDisplayName("§6Ad");` ve `esya.addLore("§7Açıklama");`
+- **Elindeki eşyayı nasıl öğrenirim?** `p.getMainItem().getItem().getId()` [çalışma B13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+- **Eşyayı ücret olarak nasıl alırım?** Envanterde say, yeterse düş. eşyayla ödeme (rehberler/envanter/esyayla-odeme.md)
+- **Envanteri nasıl temizlerim?** `p.getInventory().clear();` Geri dönüşü yoktur, önce kaydet (rehberler/envanter/esya-kaydetme.md).
+- **Eşyaya güç nasıl bağlarım?** Scripti sağ tık tetikleyicilerine ekle. scripti eşyaya bağlama (rehberler/esya-tetikleyici/scripti-baglama.md)
+
+#### Blok ve dünya
+
+- **Blok nasıl koyarım?** `dunya.setBlock(mappet.createBlockState("minecraft:stone", 0), x, y, z);` blok okuma ve koyma (rehberler/bloklar/blok-okuma-ve-koyma.md)
+- **Baktığı bloğu nasıl bulurum?** `p.rayTraceBlock(32)`, sonra `isMissed()` ve `getBlock()`. bakılan blok (rehberler/hedefleme/bakilan-blok.md)
+- **Bir alanı nasıl doldururum?** `dunya.fill(durum, x1, y1, z1, x2, y2, z2);` [çalışma O13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+- **Bir alanı nasıl korurum?** `block_break` ve `block_place` içinde `c.cancel()`. [çalışma O10](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+- **Gündüz nasıl yaparım, yağmuru nasıl durdururum?** `dunya.setTime(1000);` ve `dunya.setRaining(false);`
+
+#### Hedef, hasar, yaratık
+
+- **Baktığı oyuncuyu nasıl bulurum?** `p.rayTrace(16)`, sonra `isEntity()` ve `getEntity()`. bakılan varlık (rehberler/hedefleme/bakilan-varlik.md)
+- **Çevremdekileri nasıl bulurum?** `dunya.getEntities(x, y, z, 8)` yarıçap taraması (rehberler/hedefleme/yaricap-taramasi.md)
+- **Hasarı nasıl veririm?** `hedef.damageAs(p, 6);` vuran sen sayılırsın. hasar verme (rehberler/hasar/hasar-verme.md)
+- **Hasarı nasıl engellerim?** `entity_damaged` tetikleyicisinde `c.cancel();` [çalışma O7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt)
+- **Yaratık nasıl çağırırım?** `dunya.spawnEntity("minecraft:zombie", x, y, z);`
+- **NPC nasıl çağırırım?** `dunya.spawnNpc("asker", x, y, z);` ad paneldeki NPC adıdır. NPC çağırma (rehberler/npc/npc-cagirma.md)
+- **Morph nasıl giydiririm, nasıl çıkarırım?** `p.setMorph(mappet.createMorph(metin));` ve `p.setMorph(null);` morph oluşturma (rehberler/morph/morph-olusturma.md)
+
+#### Kayıt, süre, menü
+
+- **Bir değeri nasıl hatırlatırım?** `p.getStates().setNumber("puan", 5);` ve `getNumber("puan")`. state temelleri (rehberler/veri-saklama/state-temelleri.md)
+- **Bütün sunucuya ortak kayıt nasıl tutarım?** Aynı çağrılar, `c.getServer().getStates()` üstünde.
+- **Nasıl bekletirim?** `c.scheduleScript(60, function (e) { p.send("3 saniye geçti"); });` gecikmeli çalıştırma (rehberler/zamanlama/gecikmeli-calistirma.md)
+- **Bekleme süresi nasıl koyarım?** Son kullanım anını `Date.now()` ile sakla, farka bak. bekleme süresi (rehberler/zamanlama/bekleme-suresi.md)
+- **Sürekli çalışan bir şeyi nasıl yaparım?** Fonksiyon işini yapıp kendini yeniden zamanlar. döngü kurma (rehberler/zamanlama/dongu-kurma.md)
+- **Aç/kapa nasıl yaparım?** Bayrak ve jeton. aç/kapa (rehberler/zamanlama/ac-kapa.md)
+- **Rastgele sayı nasıl üretirim?** 1 ile 6 arası: `1 + Math.floor(Math.random() * 6)`. [çalışma B2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+- **Menü nasıl açarım?** `mappet.createUI(c, "handler")` ile kur, `p.openUI(ui, true);` ile aç. ilk menü (rehberler/arayuz/ilk-menu.md)
+- **Sohbet komutu nasıl yaparım?** `player_chat` tetikleyicisinde `c.getValue("message")` değerine bak. sohbet komutu (rehberler/sohbet-ve-komut/sohbet-komutu.md)
+- **Oyun komutu nasıl çalıştırırım?** `c.executeCommand("/time set day");` sunucu yetkisiyle çalışır. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md)
+- **Başka bir scripti nasıl çalıştırırım?** `p.executeScript("ad", "fonksiyon");` scriptten script çağırma (rehberler/sohbet-ve-komut/scriptten-script-cagirma.md)
+- **Yalnızca bana nasıl çalışır?** Adını bir listede ara, yoksa çık. yetki kontrolü (rehberler/temeller/yetki-kontrolu.md)
+
+Burada yoksa: rehberlerin tamamı, en çok kullanılan çağrılar (kopya-kagidi/en-cok-kullanilanlar.md).
+
+## Dosya, yedek ve yapay zekâ
+
+Sayfa: sss/dosya-yedek-yapay-zeka.md
+
+#### Scriptlerimi nasıl yedeklerim?
+
+Dünya klasöründeki `mappet` klasörünü kopyala. İçinde yalnızca scriptler değil NPC, görev, diyalog ve HUD'lar da vardır. Sunucu tetikleyicileri `mappet/settings.json`, sunucu state'leri `mappet/states.json` dosyasındadır; tek başına `scripts` klasörünü almak ikisini de dışarıda bırakır. Oyuncu kayıtları (oyuncu state'leri) dünyanın oyuncu verisindedir, onlar için dünya klasörünün tamamını yedekle.
+
+Kopyayı oyun ya da sunucu kapalıyken al. Açıkken alınan kopyada son değişiklikler eksik kalabilir.
+
+#### Scripti başka dünyaya nasıl taşırım?
+
+1. `mappet/scripts/` içinden `ad.js` ve `ad.js.json` dosyalarını al, öteki dünyanın aynı klasörüne koy.
+2. Kütüphane kullanıyorsa kütüphane scriptlerini de götür. Adlar `ad.js.json` içindeki `Libraries` listesindedir.
+3. Tetikleyicileri yeni dünyada kur; onlar script dosyasının içinde değildir.
+4. Scriptin beklediği NPC, HUD, olay ve state'lerin yeni dünyada olup olmadığına bak.
+5. `/mp script exec @s ad` ile dene.
+
+Scriptli eşyalar kendi NBT'sinde yalnızca script adını taşır; script yoksa eşya sessiz kalır.
+
+#### Scriptin adını değiştirdim, eşyalar çalışmıyor
+
+Yeniden adlandırmak dosyayı taşır ama adı kullanan yerleri düzeltmez. Elle bakılacaklar: sunucu tetikleyicileri, scriptli eşyalar, komut blokları, NPC'ler, başka scriptlerdeki `executeScript`, `scheduleScript` ve `createUI` adları, scriptin kendi içinde yazılı adı ([kod okuma K8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-kod-okuma.txt)). Yayındaki bir scriptin adını değiştirmek yerine içini değiştirmek daha ucuzdur.
+
+Ad seçerken yalnızca İngilizce harf, rakam ve alt çizgi kullan. Boşluk komutta adı ikiye böler, Türkçe harf başka bir bilgisayarda bozulabilir.
+
+#### Eski sürüme nasıl dönerim?
+
+Panelde sürüm geçmişi olduğuna güvenme; kendin tut:
+
+- En basit yol: büyük bir değişiklikten önce scripti panelde kopyala, sonuna tarih yaz (`market_2212`). Kopyaları tetikleyiciye bağlama.
+- Daha iyisi: `mappet/scripts/` klasörünü Git ile izle. Her çalışan halde bir kayıt al, not yaz ("indirim eklendi"). Hangi satırın ne zaman değiştiğini görürsün.
+- Depoyu herkese açık yapacaksan önce oyuncu adlarını, şifreleri ve gizli koordinatları ara ve çıkar. Silinen satır eski kayıtlarda durmaya devam eder.
+
+#### Yanlışlıkla sildim, geri gelir mi?
+
+Oyundaki silme işlemini geri alan bir düğmeye güvenme. Dosyanın yedeği yoksa sunucu bilgisayarının kendi yedeklerine bak. Dosya duruyor ama panelde görünmüyorsa uzantısını ve klasörünü denetle: `mappet/scripts/` altında, `.js` ile bitmeli.
+
+#### Yapay zekâya script yazdırabilir miyim?
+
+Evet, ama ona Mappet'i öğretmen gerekir. Mappet API'sini ezberden bilen asistan azdır; bilmeyen, Bukkit'e benzeyen ve burada olmayan çağrılar uydurur. Sohbetin başında şunu ver:
+
+```
+https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+Bu sayfadaki kurallara göre Mappet scripti yaz. API özetinde olmayan yöntem kullanma.
+```
+
+Asistan bağlantı açamıyorsa `llms-full.txt` dosyasını indirip sohbete yükle.
+
+#### Yapay zekâdan iyi sonuç nasıl alırım?
+
+- Tek iş iste. "Bana oyun yap" yerine "sağ tıkla açılan, üç butonlu bir menü yap; ilk buton canı doldursun".
+- Nereden çalışacağını yaz: eşyaya sağ tık mı, `player_chat` mı, komut mu. Bunu bilmezse subject'i yanlış seçer.
+- Hata çıkınca mesajın tamamını ve scriptin son halini ver.
+- "Neden böyle yaptın" diye sor. Açıklayamadığı satır çoğu zaman uydurmadır.
+
+#### Yapay zekânın yazdığını nasıl denetlerim?
+
+Çalıştırmadan önce iki dakika ayır:
+
+1. `let`, `const`, `=>`, ters tırnak var mı? Varsa hiç yüklenmez (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md)).
+2. Tanımadığın her çağrıyı [API özetinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt) ara. Yoksa uydurmadır.
+3. Her fonksiyonun başında oyuncu denetimi var mı (script iskeleti (rehberler/temeller/script-iskeleti.md))?
+4. Döngüsü nasıl duruyor? Bitiş koşulu yoksa çalıştırma.
+5. `executeCommand`, `getAllPlayers`, `fill`, `clear` ve `Java.type` geçen satırları tek tek oku: yanlış olduklarında bedelini herkes öder.
+6. Önce deneme dünyasında, sonra ikinci bir hesapla dene.
+
+"Çalışıyor" yetmez; ne yaptığını kendi cümlenle anlatabiliyorsan scripti sahiplenmişsindir. Zorlanıyorsan [satır satır okuma dersi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) tam bunun içindir.
+
+#### Scriptimi yapay zekâya ya da herkese açık bir yere yapıştırmak güvenli mi?
+
+Kodun kendisi çoğu zaman sorun değildir, içindekiler olabilir. Yapıştırmadan önce şifreleri, yönetici adlarını, sunucu adresini ve gizli koordinatları genel sözlerle değiştir. Şifre bir kez paylaşıldıysa silmek yetmez, değiştir.
+
+#### Yazdıklarımda Türkçe harfler soru işareti çıkıyor
+
+Dosya UTF-8 dışında bir kodlamayla kaydedilmiştir. Düzenleyicinde "UTF-8" seçip yeniden kaydet. Dosyayı Not Defteri ile açacaksan kaydederken kodlamayı kendin seç. Sorun sürüyorsa metni panelde yeniden yaz (Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md)).
+
 ## Script çalışmıyor
 
 Sayfa: sss/script-calismiyor.md
@@ -11468,8 +12887,8 @@ Sayfa: sss/script-calismiyor.md
 Önce hatayı görünür yap: sohbete `/mp script exec @s ad` yaz (`ad` yerine scriptin adı, `.js` olmadan). Komut, script hata verirse satır ve sütun numarasıyla birlikte sohbete yazar. Sonra sırayla bak:
 
 1. Hata "Expected ... but found ..." diyorsa dosya hiç yüklenmemiştir: yeni JavaScript yazımı kullanılmıştır (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md), [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
-2. Hata "missing or has no main function" diyorsa ad yanlıştır ya da çağrılan fonksiyon dosyada yoktur. Tetikleyicide fonksiyon adı boşsa `main` aranır.
-3. Hata yoksa script erken çıkıyordur. En sık neden baştaki `if (!p || !p.isPlayer()) return;` satırıdır: subject sen değilsin ([hata avı H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+2. Hata "missing or has no main function" diyorsa çağrılan fonksiyon dosyada yoktur ya da bir çağrı boş değer almıştır (yanıltan mesaj (sss/hata-mesajlari.md)). Tetikleyicide fonksiyon adı boşsa `main` aranır.
+3. Hata yoksa önce adı denetle: olmayan script adında komut uyarı vermez. Ad doğruysa script erken çıkıyordur; en sık neden baştaki `if (!p || !p.isPlayer()) return;` satırıdır: subject sen değilsin ([hata avı H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
 4. Hâlâ bulamadıysan fonksiyonun ilk satırına `c.send("buradayım");` koy ve satırı adım adım aşağı taşı. Mesajın çıkmadığı yer sorunun yeridir.
 
 Hata mesajlarının anlamı: hata mesajları (sss/hata-mesajlari.md).
@@ -11504,44 +12923,346 @@ Sayfa: sss/hata-mesajlari.md
 
 Mesajlar Nashorn'dan İngilizce gelir. Tam metin sürüme göre biraz değişebilir; aşağıda mesajın içinde geçen ayırt edici ifade yazıyor. `/mp script exec` ile çalıştırınca mesajın yanında satır ve sütun numarası da çıkar.
 
+Bozuk satırın düzeltilmiş halini görmek istiyorsan: hatalı satır, doğru satır (sss/hatali-dogru.md).
+
 #### Yükleme hataları
+
+Dosya hiç yüklenmez, hiçbir satır çalışmaz.
 
 | Mesajda geçen | Anlamı | İlk bakılacak |
 | --- | --- | --- |
 | `Expected ... but found ...` | Sözdizimi hatası; dosya hiç yüklenmedi. | O satırda `let`, `const`, `=>`, ters tırnak, eksik parantez ya da virgül. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md) |
-| `missing or has no main function` | Script ya da fonksiyon bulunamadı. | Scriptin adı, tetikleyicideki fonksiyon adı. |
+| `Expected } but found eof` | Dosya bitti (`eof`), açılan `{` kapanmadı. | Hata son satırı gösterir ama eksik yukarıdadır. Son eklediğin fonksiyondan başla. |
+| `Expected ident but found ...` | Ad olarak ayrılmış bir kelime kullanıldı. | `class`, `new`, `default`, `delete`, `in` değişken ya da fonksiyon adı olamaz. |
+| `Missing close quote` | Açılan tırnak o satırda kapanmadı. | Yazının içindeki kesme işareti ya da tırnak: `"Ali'nin"` olur, `'Ali'nin'` olmaz. |
+| `Invalid return statement` | `return` hiçbir fonksiyonun içinde değil. | Üstte fazladan bir `}` fonksiyonu erken kapatmıştır. |
+| `Invalid left hand side for assignment` | `=` işaretinin soluna değer yazılamayan bir şey kondu. | `p.getHp() = 20` olmaz, `p.setHp(20)` olur. |
+| `missing or has no main function` | Dosya var ama çağrılan fonksiyon içinde yok; ya da aşağıdaki yanıltan durum. | Tetikleyicideki ya da komuttaki fonksiyon adı. Devamında `No such function` yazar. |
+
+Script **adı** yanlışsa mesaj çıkmayabilir, komut sessizce biter. Hiç tepki yoksa önce adı denetle.
+
+#### "has no main function" diyor ama fonksiyon yerinde
+
+Bu mesaj iki ayrı durumda çıkar ve ikincisi yanıltır. Mesajın **sonuna** bak:
+
+| Sonunda yazan | Gerçek neden |
+| --- | --- |
+| `NoSuchMethodException: No such function ...` | Fonksiyon gerçekten yok ya da adı farklı yazılmış. |
+| `NullPointerException: ...` | Fonksiyon çalıştı, içinden bir Mappet çağrısı boş değer yüzünden patladı. |
+| `ClassCastException: ...` | Fonksiyon çalıştı, bir çağrıya yanlış türde değer verildi. |
+| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar. |
+
+Komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. Bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var dunya = c.getWorld();
+    var pos = p.getPosition();
+
+    try
+    {
+        var at = dunya.spawnEntity("minecraft:at", pos.x, pos.y, pos.z);     // yanlış ad: null döner
+
+        p.mount(at);                                                         // boş değere binilemez
+    }
+    catch (e) { p.send("§cat çağırma: " + e); }
+}
+```
 
 #### Çalışma hataları
 
 | Mesajda geçen | Anlamı | İlk bakılacak |
 | --- | --- | --- |
-| `"x" is not defined` | Öyle bir değişken ya da fonksiyon yok. | Yazım hatası; büyük ve küçük harf; kütüphane scripti eklenmemiş; `console`, `setTimeout` gibi burada olmayan adlar. |
+| `"x" is not defined` | Öyle bir değişken ya da fonksiyon yok. | Yazım hatası; büyük ve küçük harf; başka fonksiyonun içindeki değişken; kütüphane scripti eklenmemiş; `console`, `setTimeout` gibi burada olmayan adlar. |
 | `null has no such function "send"` | Boş değerin üstünde çağrı yapıldı. | Soldaki değer neden boş: subject yok, oyuncu çevrimdışı, ışın bir şeye çarpmadı, `ctx.get` bileşeni bulamadı. |
 | `Cannot get property "x" of null` | Boş değerden alan okundu. | Aynı: bir önceki çağrının sonucu sınanmamış. |
-| `Cannot read property "x" from undefined` | Tanımsız değerden alan okundu. | Dizide olmayan sıra, nesnede olmayan anahtar, verilmemiş argüman. |
+| `Cannot read property "x" from undefined` | Tanımsız değerden alan okundu. | Dizide olmayan sıra, nesnede olmayan anahtar, verilmemiş argüman, değer döndürmeyen fonksiyon ([hata avı H19](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). |
+| `Cannot set property "x" of ...` | Boş ya da tanımsız değere alan yazıldı. | Tablodaki kayıt henüz oluşturulmamış: önce `tablo[ad] = {}`. |
 | `... is not a function` | O adda yöntem yok. | Yöntem adını [API'de](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md) ara. Java listesinde `filter`, `map` yoktur ([hata avı H7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). |
 | `Cannot call undefined` | Var olmayan fonksiyon çağrıldı. | Fonksiyon adı; nesnede o adda alan yok. |
 | `Unexpected token` ya da `Invalid JSON` | `JSON.parse` bozuk ya da boş metin aldı. | Kaydı okuyan satır ([hata avı H10](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). |
+
+"null" ile "undefined" ayrı ipuçlarıdır: `null` çoğu zaman Mappet'ten gelir ("aradığın yok"), `undefined` çoğu zaman kendi kodundan ("böyle bir alan ya da eleman yok").
 
 #### Java'dan gelen hatalar
 
 | Mesajda geçen | Anlamı | İlk bakılacak |
 | --- | --- | --- |
-| `NullPointerException` | Bir API çağrısına boş değer verildi. | Yanlış adla alınan parçacık ya da iksir türü (`null` döner), boş eşya, silinmiş varlık. |
+| `NullPointerException` | Bir API çağrısına boş değer verildi. | Yanlış adla çağrılan yaratık ya da alınan iksir türü (ikisi de `null` döner), bulunamayan oyuncu. |
 | `ClassNotFoundException` ya da sınıf süzgeci uyarısı | `Java.type` ile istenen sınıf yok ya da engelli. | İzinli ve engelli sınıflar |
 | `do not match any of its method signatures` | Yönteme yanlış sayıda ya da türde argüman verildi. | Argüman sayısı ve sırası; sayı yerine dizgi; `Number(...)` ve `Math.round(...)` ile çevir. |
-| `ClassCastException` | Değer beklenen türde değil. | Oyuncu bekleyen yere başka varlık, eşya bekleyen yere boş değer. |
+| `ClassCastException` | Değer beklenen türde değil. | Oyuncu bekleyen yere başka varlık, eşya ya da blok bekleyen yere yazı. |
+| `IllegalArgumentException` | Değer aralık dışında. | Örneğin `setDimension` yalnızca -1, 0 ve 1 kabul eder. |
+| `IllegalStateException: Given object is null` | `scheduleScript` fonksiyon yerine başka bir şey aldı. | `scheduleScript(20, adim)` yerine `adim()` yazılmış. |
 | `ConcurrentModificationException` | Gezilirken liste değişti. | Döngü içinde varlık silme ya da çağırma; önce topla, döngüden sonra uygula. |
+| `StackOverflowError` | Fonksiyonlar birbirini durmadan çağırdı. | Bir sonraki başlık. |
+
+`do not match` mesajı çağrıyı da yazar. API sayfasındaki imzayla yan yana koy: kaç değer istiyor, hangisi sayı, hangisi nesne?
+
+#### "An unknown error occurred while attempting to perform this command"
+
+Bu cümle Mappet'in değil Minecraft'ındır ve neredeyse her zaman sonsuz çağrı demektir (`StackOverflowError`). Asıl hata sunucu günlüğündedir. Bakılacaklar:
+
+- Kendini **zamanlamadan** çağıran fonksiyon: `dongu(c)` yerine `c.scheduleScript("dongu", 1)` olmalı.
+- Birbirini `executeScript` ile çağıran iki script.
+- Hasar tetikleyicisinde hasar vermek ([hata avı H17](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+Aynı hata komuttan değil tetikleyiciden gelirse sunucuyu kapatabilir. Kendini çağıran kodu önce deneme dünyasında çalıştır.
 
 #### Mesaj yok ama döngü durdu
 
 Zamanlanmış fonksiyonda çıkan hata sohbete yazılmaz; o tur kesilir ve fonksiyon kendini yeniden zamanlayamadığı için döngü sessizce biter. Döngü gövdesini `try/catch` içine alıp hatayı günlüğe yaz: hata yakalama (rehberler/temeller/hata-yakalama.md).
+
+#### Mesaj yok, sonuç da yok
+
+Bazı çağrılar yanlış değerde hata vermek yerine "boş" bir sonuç döndürür:
+
+| Çağrı | Sessizce ne olur | Nasıl anlaşılır |
+| --- | --- | --- |
+| `mappet.createItem("minecraft:elmas")` | Boş eşya döner; `giveItem` hiçbir şey vermez. | `esya.isEmpty()` |
+| `mappet.createBlockState("minecraft:tas", 0)` | Hava döner; `setBlock` bloğu **siler**. | `durum.isAir()` |
+| `getEntities` yarıçapı 50'den büyük | Boş liste. | `liste.size()`, [hata avı H23](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `getNumber`, `getString` olmayan anahtarda | 0 ve boş yazı. | `st.has("anahtar")`, [hata avı H20](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `spawnNpc` yanlış NPC ya da durum adıyla | `null` döner, NPC gelmez. | `if (!npc)` |
+| `spawnEntity` yanlış adla ya da yüklü olmayan yerde | `null` döner, yaratık gelmez. | `if (!at)` |
+| `getBlock` yüklü olmayan yerde | Orada ne olursa olsun hava döner. | Oyuncu yakınındayken yeniden dene. |
+| `getParticleType`, `getPotion` yanlış adla | `null` döner; bunu kullanan sonraki çağrı bozulur. | `if (!tur)` ile sına, boşsa hiç kullanma. |
+| `playSound` yanlış ses adıyla | Ses çıkmaz. | Efekt adları (kopya-kagidi/efekt-adlari.md) |
+| Var olmayan script adı | Hiçbir şey çalışmaz. | Adı panelden kopyala. |
+
+Blok satırına dikkat: yanlış adla `fill` çağırmak alanı doldurmaz, boşaltır. Büyük alanda kullanmadan önce `isAir()` ile sına.
 
 #### Okuma alışkanlığı
 
 - Önce satır numarasına git. Hata çoğu zaman o satırın solundaki değerdedir, çağrılan yöntemde değil.
 - "null" görürsen bir önceki adıma bak: o değeri veren çağrı hangi durumda boş döner?
 - Script kütüphane kullanıyorsa mesajdaki script adına da bak: hata kütüphanenin içinde olabilir.
+- Birden çok hata varsa yalnızca **ilkini** düzelt ve yeniden çalıştır. Ötekiler çoğu zaman onun sonucudur.
+
+## Hatalı satır, doğru satır
+
+Sayfa: sss/hatali-dogru.md
+
+Scriptindeki satıra benzeyeni bul, sağındakiyle karşılaştır. Mesajlar Nashorn'un bilinen metinleridir ve oyunda tek tek üretilip kopyalanmadı; sürüme göre birkaç kelime değişebilir. Mesajların ayrıntılı anlamı: hata mesajları (sss/hata-mesajlari.md).
+
+#### Hatalı yazım: dosya hiç açılmıyor
+
+Bu grupta hiçbir satır çalışmaz. Mesaj `Expected`, `Missing` ya da `Invalid` ile başlar.
+
+| Yazılan | Mesajda geçen | Doğrusu |
+| --- | --- | --- |
+| `let puan = 5;` | `Expected ; but found puan` | `var puan = 5;` |
+| `function (e) => { ... }` ya da `e => ...` | `Expected ... but found ...` | `function (e) { ... }` |
+| `` `Selam ${ad}` `` (ters tırnak) | `Expected ... but found ...` | `"Selam " + ad` |
+| `p.send("Can: " can);` | `Expected , but found can` | `p.send("Can: " + can);` |
+| `p.send("Merhaba);` | `Missing close quote` | `p.send("Merhaba");` |
+| `if (can < 5 {` | `Expected ) but found {` | `if (can < 5) {` |
+| Son `}` unutulmuş | `Expected } but found eof` | Her `{` için bir `}` |
+| `var tablo = { ad: "Kum" adet: 3 };` | `Expected , but found adet` | `{ ad: "Kum", adet: 3 }` |
+| `var class = 2;` | `Expected ident but found class` | `var sinif = 2;` |
+| Fonksiyonun dışında `return;` | `Invalid return statement` | `return` satırını fonksiyonun içine al; çoğu zaman fazladan bir `}` vardır. |
+| Kıvrık tırnak: `p.send(“Selam”);` | `Expected ... but found ...` | Düz tırnak: `p.send("Selam");` |
+
+Kıvrık tırnak, kodu Word'den ya da bazı sohbet uygulamalarından kopyalayınca gelir. Kodu düz metin alanından kopyala.
+
+#### Hatalı ad: çalışırken duruyor
+
+| Yazılan | Mesajda geçen | Doğrusu |
+| --- | --- | --- |
+| `Mappet.createItem("minecraft:stone")` | `"Mappet" is not defined` | `mappet.createItem(...)`, küçük harfle |
+| `p.getname()` | `is not a function` | `p.getName()` |
+| `console.log(can)` | `"console" is not defined` | `p.send("can: " + can)` |
+| `elseif (can < 5)` | `"elseif" is not defined` ya da `Expected ; but found {` | `else if (can < 5)` |
+| `liste.filter(...)` (Java listesi) | `is not a function` | `Java.from(liste).filter(...)` |
+| `oduller[9].ad` (dokuzuncu yok) | `Cannot read property "ad" from undefined` | Önce sına: `if (oduller[9]) ...` |
+| `c.getObject().send("Selam")` (karşı taraf yok) | `null has no such function "send"` | `var o = c.getObject(); if (o) o.send("Selam");` |
+
+#### Hatalı argüman: sayı, sıra ya da tür yanlış
+
+| Yazılan | Mesajda geçen | Doğrusu |
+| --- | --- | --- |
+| `p.setMotion(0, 1)` | `do not match any of its method signatures` | `p.setMotion(0, 1, 0)`: üç sayı ister |
+| `dunya.setBlock(x, y, z, "minecraft:stone")` | `ClassCastException` ya da `do not match ...` | `dunya.setBlock(mappet.createBlockState("minecraft:stone", 0), x, y, z)` |
+| `p.giveItem("minecraft:diamond")` | `ClassCastException` ya da `do not match ...` | `p.giveItem(mappet.createItem("minecraft:diamond"))` |
+| `JSON.parse(st.getString("kayit"))` (kayıt hiç yazılmamış) | `Invalid JSON` | Önce `st.has("kayit")` ile sor, [H10](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+
+`ClassCastException` gibi Java hataları komutta "has no main function" cümlesinin arkasında görünür; script adın doğru olsa bile. Nedeni: hata mesajları (sss/hata-mesajlari.md).
+
+#### Hatalı ama sessiz: mesaj yok, sonuç yanlış
+
+| Yazılan | Ne olur | Doğrusu |
+| --- | --- | --- |
+| `if (rutbe = "vip")` | Herkes VIP sayılır. | `if (rutbe === "vip")`, [H14](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `"5" + 1` | `51` olur. | `parseInt("5", 10) + 1`, [H15](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+| `p.send(p.getName);` | Ad yerine `SimpleDynamicMethod` geçen uzun bir yazı çıkar. | `p.send(p.getName());`, sonda parantez |
+| `mappet.createItem("minecraft:elmas")` | Boş eşya döner, `giveItem` hiçbir şey vermez. | `"minecraft:diamond"`: 1.12.2 adı |
+| `p.applyPotion(guc, 10, 0, true)` | Yarım saniye sürer. | 10 saniye için `200`, [H25](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
+
+#### Hatalı zamanlama: iki uzun örnek
+
+Fonksiyonu vermek yerine çağırmak. `adim()` hemen çalışır, zamanlayıcıya ise onun sonucu gider:
+
+<!-- kontrol: atla -->
+
+```javascript
+c.scheduleScript(20, adim(c));
+```
+
+Doğrusu, sonunda parantez olmayan bir fonksiyon ya da adı:
+
+```javascript
+c.scheduleScript(20, function (e) { adim(e); });
+c.scheduleScript("adim", 20);
+```
+
+Yerel değişkeni ikinci fonksiyonda beklemek. `can` yalnızca `main` içinde vardır, `goster` onu göremez ve `"can" is not defined` çıkar:
+
+<!-- kontrol: atla -->
+
+```javascript
+function main(c)
+{
+    var can = c.getSubject().getHp();
+
+    goster(c);
+}
+
+function goster(c)
+{
+    c.getSubject().send("Can: " + can);
+}
+```
+
+Doğrusu, değeri argüman olarak geçirmek:
+
+```javascript
+function main(c)
+{
+    var can = c.getSubject().getHp();
+
+    goster(c, can);
+}
+
+function goster(c, can)
+{
+    c.getSubject().send("Can: " + can);
+}
+```
+
+Hatayı kendin bulmak istersen: [bozup düzelt dersi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) ve [hata avı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+## Tetikleyici ve sohbet sorunları
+
+Sayfa: sss/tetikleyici-ve-sohbet-sorunlari.md
+
+#### Hangi iş için hangi tetikleyici?
+
+| İstediğin | Tetikleyici |
+| --- | --- |
+| Oyuncu girince, çıkınca | `player_login`, `player_logout` |
+| Sohbete yazılana tepki, sohbet komutu | `player_chat` |
+| Oyuncu ölünce, yeniden doğunca | `player_death`, `player_respawn` |
+| Yaratık ya da NPC ölünce | `entity_death` (oyuncu ölümünde çalışmaz) |
+| Birinin aldığı hasarı görmek, azaltmak, silmek | `entity_damaged` |
+| Blok kırma, koyma | `block_break`, `block_place` |
+| Düğmeye, sandığa, kapıya sağ tık | `block_interact` |
+| Bir varlığa sağ tık | `player_entity_interact` |
+| Eşyayla sağ tık (her eşya) | `player_item_interact` |
+| Tek bir özel eşyayla sağ tık | Sunucu tetikleyicisi değil, scriptli eşya (rehberler/esya-tetikleyici/scriptli-esya.md) |
+| Boş elle havaya sağ tık, havaya sol tık | `player_rmb`, `player_lmb` |
+| Sunucu açılınca (döngüyü yeniden kurmak) | `server_load` |
+| Sürekli bir iş | Önce zamanlanmış döngü düşün; `server_tick` saniyede 20 kez çalışır (performans (sss/performans.md)) |
+
+Her birinin getirdiği değerler: tetikleyiciler rehberi (rehberler/temeller/tetikleyiciler.md), kopya kâğıdı (kopya-kagidi/tetikleyiciler.md).
+
+#### Tetikleyiciye bağladım, hiç çalışmıyor
+
+1. Scripti elle çalıştır: `/mp script exec @s ad fonksiyon`. Hata varsa önce onu çöz. Script adı yanlışsa komut da tetikleyici de sessiz kalır.
+2. Fonksiyonun ilk satırına, denetimlerden de önce, `c.send("tetiklendi");` koy. Yazı çıkıyorsa tetikleyici çalışıyor, koşullardan biri eliyordur.
+3. Panelde doğru tetikleyiciyi mi doldurdun? Adları yakın olanlar karışır: `block_click` sol tık, `block_interact` sağ tık.
+4. Script bloğundaki fonksiyon adı dosyadakiyle aynı mı? Boşsa `main` çalışır.
+5. Ayar bu dünyaya mı ait? Tetikleyiciler dünyayla birlikte saklanır; başka dünyaya yalnızca script dosyasını taşırsan tetikleyiciyi orada yeniden kurman gerekir.
+
+`block_click` için ayrıca: incelenen Mappet kaynağında bu tetikleyici yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) kayıtlı görünüyor. Ayrı çalışan sunucuda gelmiyorsa `block_break` ya da scriptli eşyayı kullan.
+
+#### Sağ tıklayınca script iki kez çalışıyor
+
+Minecraft sağ tıkı iki el için ayrı ayrı dener. `block_interact` ve `player_entity_interact` bu yüzden tek tıkta iki kez gelebilir: biri ana el, biri öbür el. İkincisini ele:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+    if (String(c.getValue("hand")) === "off") return;
+
+    p.send("§aBloğa bir kez tıkladın.");
+}
+```
+
+`=== "off"` yazmak `!== "main"` yazmaktan iyidir: elle çalıştırınca `hand` hiç gelmez ve script yine çalışır.
+
+#### Başka nedenlerle iki kez çalışıyor
+
+- Aynı script hem eşyaya hem sunucu tetikleyicisine bağlıdır. Eşyayla sağ tıkta ikisi de çalışır.
+- Aynı tetikleyicide iki script bloğu vardır. Birini silmeyi unutmuşsundur.
+- `entity_attacked` ile `entity_damaged` ikisi de doluysa bir vuruşta ikisi de gelir: ilki vuruş denendiğinde, ikincisi hasar uygulanırken. Çoğu iş için ikincisi yeterlidir.
+- Script bir döngü başlatıyordur ve döngü ikiye katlanmıştır ([hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### Mesaj ya da değer boş geliyor
+
+- Scripti elle çalıştırıyorsundur. `message`, `block`, `damage` gibi değerleri yalnızca tetikleyici doldurur. Denerken sen ver: `/mp script exec @s ad main {message:"!can"}`.
+- Değer adı yanlıştır: `c.getValue("mesaj")` değil `c.getValue("message")`. Gelenlerin hepsini görmek için `c.send(String(c.getValues()));`.
+- Değer yoksa `null` gelir ve `String(null)` sonucu `"null"` yazısıdır. Boş yazıya çevir: `String(c.getValue("message") || "")`.
+
+#### Sohbet komutum başkalarına görünüyor
+
+`c.cancel()` çağrılmamıştır ya da çağrıya gelmeden script hata vermiştir. Komutun sana ait olduğunu anladığın satırdan hemen sonra çağır. Tersine, **hiçbir** mesaj görünmüyorsa `cancel` koşuldan önce çalışıyordur ([hata avı H16](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+
+#### İptal ettim ama iş yine de oldu
+
+- `c.cancel()` yalnızca olayın kendi anında işler. Zamanlanmış fonksiyonun içinde çağırmak geç kalmaktır.
+- Olmuş bitmiş bir şeyi bildiren tetikleyiciler (giriş, çıkış, yeniden doğma) iptal edilmez. Girişi reddetmek isteyen, oyuncuyu ayrıca atmalıdır.
+- Yanlış tetikleyicidir: düşme hasarını iptal etmek için `entity_damaged`, saldırıyı baştan durdurmak için `entity_attacked` gerekir.
+
+#### Eğik çizgiyle yazılan komut player_chat'e gelmiyor
+
+Doğru davranış budur: `/` ile başlayan her şey komut sayılır ve sohbete hiç uğramaz. Kendi komutların için `!git`, `.ev` gibi başka bir işaret seç (sohbet komutu (rehberler/sohbet-ve-komut/sohbet-komutu.md)).
+
+#### Büyük harfle yazınca komut tanınmıyor
+
+`toLowerCase()` ile küçült. Türkçede bir tuzak var: `I` harfi `i` olur, `ı` olmaz; "ISINLAN" yazan `ışınlan` komutunu tutturamaz. Komut adlarını ı, ş, ğ, ü, ö, ç harfleri olmadan seç ya da karşılaştırmadan önce sadeleştir ([bilgi yarışması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt) içindeki `sade` fonksiyonu).
+
+#### server_tick ve server_load içinde oyuncu yok
+
+Bu iki tetikleyicide `c.getSubject()` ve `c.getWorld()` boştur, çünkü olayı bir oyuncu başlatmaz. Dünyayı `c.getServer().getWorld(0)` ile al. Oyuncularla iş yapacaksan `c.getServer().getAllPlayers()` listesini gez. Sunucu açılırken bu liste de boştur; döngüyü `server_load` ile başlatıyorsan ilk turda kimse olmamasına hazırlıklı ol.
+
+#### Oyuncu ölünce entity_death çalışmıyor
+
+Oyuncunun ölümü ayrı bir tetikleyicidir: `player_death`. `entity_death` geri kalan canlılar içindir. İkisinde de subject ölen, object öldürendir; öldüren yoksa (düşme, lav) object boş gelir.
+
+#### player_login içindeki başlık görünmüyor
+
+Tetikleyici, oyuncunun ekranı daha yüklenirken çalışır. Başlığı ve menüyü bir iki saniye geciktir:
+
+```javascript
+function main(c)
+{
+    var ad = String(c.getSubject().getName());
+
+    c.scheduleScript(40, function (e)
+    {
+        var p = e.getServer().getPlayer(ad);
+
+        if (p) p.sendTitle("§6Hoş geldin!");
+    });
+}
+```
+
+Sohbet mesajında bu sorun olmaz; onu hemen yollayabilirsin.
 
 ## Menü sorunları
 
@@ -11629,6 +13350,129 @@ Tick süresi sabit değildir: sunucu yüklüyken 20 tick bir saniyeden uzun sür
 #### Çok sayıda döngü sunucuyu yoruyor
 
 Her oyuncu ve her nesne için ayrı döngü kurmak yerine tek döngü hepsini gezsin; liste boşalınca döngü kendini kapatsın ([çalışma İ4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt), nabız kontrolü (rehberler/zamanlama/nabiz-kontrolu.md)).
+
+## Performans ve takılma
+
+Sayfa: sss/performans.md
+
+#### Takılmanın nedeni benim scriptim mi?
+
+Tahmin etme, dene:
+
+1. Sunucuda `/forge tps` yaz. Ortalama tick süresi 50 milisaniyenin altındaysa sunucu yetişiyordur; sorun oyuncunun kendi bilgisayarında (parçacık, morph, görüntü mesafesi) olabilir.
+2. Şüphelendiğin döngüyü durdur ve yeniden bak. Fark varsa nedeni bulmuşsundur.
+3. Takılma düzenli aralıklarla geliyorsa (her 5 saniyede bir gibi) aynı aralıkla dönen bir döngü ara.
+
+#### Bir fonksiyonun ne kadar sürdüğünü nasıl ölçerim?
+
+Başında ve sonunda saati al:
+
+```javascript
+function olc(p, ad, is)
+{
+    var bas = Date.now();
+
+    is();
+
+    var ms = Date.now() - bas;
+
+    if (ms > 5) p.send("§e" + ad + ": " + ms + " ms");
+}
+```
+
+Kullanımı: `olc(p, "tarama", function () { tara(c, p); });`. Bir tick 50 milisaniyedir ve sunucudaki her şey bu süreyi paylaşır; tek script 5 milisaniyeyi sık sık geçiyorsa ele alınmalıdır. `Date.now()` milisaniyeden küçük süreyi göstermez, 0 çıkması "bedava" demek değildir; işi 100 kez yapıp bölmek gerçek sayıyı verir.
+
+#### Hangi işler pahalı, hangileri ucuz?
+
+| Ucuz | Orta | Pahalı |
+| --- | --- | --- |
+| Hesap, `if`, küçük dizi | `getEntities` ile tarama | Çok sayıda `setBlock`, büyük `fill` |
+| State okuma, yazma | Uzun `rayTrace` | Büyük JSON'u her turda çözüp yazma |
+| `getPlayer`, `getAllPlayers` | NPC çağırma | Yüzlerce ayrı `spawnParticles` çağrısı |
+| Aksiyon çubuğu, tek ses | Menü kurma ve açma | Her tick menü ya da morph gönderme |
+
+Asıl çarpan sıklıktır. Pahalı bir iş günde bir kez olabilir; ucuz bir iş her tick, her oyuncu için yapılınca pahalıya gelir.
+
+#### Döngüm ne sıklıkta dönmeli?
+
+Gereken en seyrek aralıkta:
+
+| İş | Aralık |
+| --- | --- |
+| Akıcı hareket, kare kare animasyon | 1 ya da 2 tick |
+| Bölgede mi, yakında mı denetimi | 5 ile 10 tick |
+| Aksiyon çubuğu sayacı | 10 ya da 20 tick |
+| İksir tazeleme | 40 tick ve üstü |
+| Kayıt, sıralama güncelleme | Yalnızca değişince |
+
+Her tick dönen bir döngüyü 5 tick'e çıkarmak yükü beşte bire indirir ve çoğu işte fark edilmez.
+
+#### Her oyuncuya ayrı döngü mü, tek döngü mü?
+
+Bir güç açıkken yalnızca o oyuncu için dönen döngü sorun değildir. Bütün oyuncularda sürekli dönen işler ise tek döngüde toplanmalı: listeyi bir kez alır, herkesi gezer, iş kalmayınca kendini kapatır ([çalışma İ4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt)).
+
+`server_tick` tetikleyicisine bağlı script saniyede 20 kez, kimse yokken bile çalışır. Kullanman gerekiyorsa ilk satırda ele:
+
+```javascript
+function main(c)
+{
+    var dunya = c.getServer().getWorld(0);                    // burada c.getWorld() boştur
+
+    if (dunya.getTotalTime() % 20 !== 0) return;              // saniyede bir
+
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.size(); i++) kontrol(c, liste.get(i));
+}
+
+function kontrol(c, p)
+{
+    if (p.getPosition().y < 0) p.setPosition(0, 80, 0);
+}
+```
+
+#### Varlık taramasını nasıl hafifletirim?
+
+- Yarıçapı küçült. 10 yerine 20 yazmak taranan hacmi sekiz katına çıkarır.
+- Oyuncu arıyorsan tarama yapma; `getAllPlayers()` listesinde uzaklığa bak ([hata avı H23](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- Ucuz elemeyi başa koy: önce `isPlayer()`, sonra uzaklık, en son ışın ya da kayıt okuma.
+- Uzaklıkta karekök alma, kareleri karşılaştır: `dx * dx + dy * dy + dz * dz < r * r`.
+
+#### Parçacıklar oyunu kastırıyor
+
+- Çağrı sayısını azalt, `n` değerini büyüt. `n` 30 olan tek çağrı tek pakettir; 30 ayrı çağrı 30 paket eder ve her biri yakındaki her oyuncuya gider.
+- Daireyi 100 noktayla değil 24 noktayla çiz ve her turda biraz döndür; göz aradaki boşluğu doldurur.
+- İkinci argümanı `false` ver: parçacık 32 blok ötesine yollanmaz.
+- `hugeexplosion` gibi büyük parçacıklar oyuncunun ekranında ağırdır; tek tane yeter.
+
+#### State'e çok yazmak yavaşlatır mı?
+
+Tek bir sayı yazmak ucuzdur. Yazılan değer önce bellekte durur, diske her çağrıda değil oyun kaydedilirken gider. Pahalı olan, içinde yüzlerce kayıt bulunan bir JSON'u her turda okuyup çözüp yeniden yazmaktır (büyük veri (rehberler/sistemler/buyuk-veri.md)).
+
+Bu davranışın öbür yüzü: sunucu çökerse son kaydetmeden sonra yazılanlar kaybolabilir.
+
+Sık değişen geçici değeri (kombo, hareket sayacı) state yerine `mappet.set` ile bellekte tut, sonucu iş bitince bir kez yaz.
+
+#### Çok blok değiştiren script oyunu donduruyor
+
+Alanı tick'lere böl: her turda birkaç yüz blok, kalan sonraki tura. Tam örnek ve bütçe seçimi: [çalışma İ7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt). Her blok değişikliği ışığı yeniden hesaplatır ve çevredeki oyunculara yollanır; pahalı olan budur.
+
+#### Kaç NPC çağırabilirim?
+
+Tek bir sayı yok; bilgisayara, NPC'lerin yol arayıp aramadığına ve morph'larına bağlıdır. Yükü asıl yapanlar yürüyen, hedef arayan ve ayrıntılı morph taşıyan NPC'lerdir.
+
+- Kalabalık yalnızca görüntü içinse duran NPC ya da süreli morph kullan (hologram (rehberler/morph/hologram.md)).
+- Yol bulma mesafesini düşür (`npc.setPathDistance`), gezinmeyi kapat (`npc.setWander(false)`).
+- Her NPC'ye ömür ver ve çıkışta sil. Unutulan NPC'ler birikir (birikiyor (sss/esya-ve-npc-sorunlari.md)).
+- Ondan ona çoğaltarak dene ve her adımda `/forge tps` değerine bak.
+
+#### Menü açıkken takılıyor
+
+Menüyü her tick baştan kurup açıyorsundur. Yalnızca değişen yazıyı güncelle ve 10 tick'te bir gönder (canlı güncelleme (rehberler/arayuz/canli-guncelleme.md)). Arama kutusu olan menüde `updateDelay(150)` kullan; yoksa her harfte sunucuya gidilir.
+
+#### Sunucu açık kaldıkça ağırlaşıyor
+
+Bir şey birikiyordur. Sırayla bak: durmayan döngüler (her girişte bir tane daha başlatılıyor mu?), silinmeyen NPC ve varlıklar, `mappet.set` ile konup hiç silinmeyen oyuncu kayıtları, sınırı olmayan listeler. Yeniden başlatınca düzelip saatler sonra dönüyorsa döngü ya da bellektir; yeniden başlatınca da sürüyorsa dünyadaki varlıklar ya da kayıttır.
 
 ## Kayıt ve değer sorunları
 
@@ -11791,69 +13635,156 @@ Her çağrı yeni NPC yaratır. Çağırmadan önce eskisinin yaşayıp yaşamad
 
 Sayfa: sozluk/index.md
 
-Wiki'de ve scriptlerde geçen terimler, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
+Wiki'de ve scriptlerde geçen 101 terim, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
 
-#### A - D
+Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M · N · O - R · S · T · U - V · Y - Z
+
+#### A
 
 - **Aksiyon çubuğu (action bar)**: envanter çubuğunun hemen üstünde kısa süre görünen yazı alanı. `p.sendActionBar` ile yazılır; sohbeti kirletmeden bilgi vermek için kullanılır. Bkz. mesaj gönderme (rehberler/temeller/mesaj-gonderme.md).
 - **Anahtar kare (keyframe)**: bir animasyonda değerin belirlendiği an; aradaki kareler hesaplanır. Bkz. anahtar kare (teknikler/anahtar-kare.md).
 - **API**: Mappet'in scriptlere açtığı nesne ve yöntemlerin tümü. Sınıf listesi [ana sayfada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md).
 - **ARGB**: saydamlık baytıyla başlayan renk yazımı, `0xAARRGGBB`. Bkz. renk kodları (kopya-kagidi/renk-kodlari.md).
+- **Argüman (argument)**: fonksiyon çağrılırken parantezin içinde verilen bilgi. `p.setHp(20)` çağrısında argüman 20'dir. Bkz. [kendi fonksiyonun](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Atama**: sağdaki değeri soldaki değişkene koyma, tek `=` ile: `can = 20`. Karşılaştırma değildir. Bkz. [hata avı H14](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **Ayar dosyası**: her scriptin yanındaki `ad.js.json`; `Unique`, `GlobalLibrary` ve `Libraries` ayarlarını tutar. Bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
+
+#### B - C
+
 - **Bayrak**: iki değerli kayıt. State'te boolean olmadığı için 0 ve 1 yazılır. Bkz. [çalışma B3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
 - **Bekleme süresi (cooldown)**: bir yeteneğin yeniden kullanılabilmesi için geçmesi gereken süre. Bkz. bekleme süresi (rehberler/zamanlama/bekleme-suresi.md).
 - **Bileşen (component)**: menünün parçası: buton, etiket, yazı kutusu, liste. Bkz. bileşenler (rehberler/arayuz/bilesenler.md).
+- **Blok (kod bloğu)**: süslü parantezlerin arasındaki satırlar. `if`, `for` ve fonksiyon, bloğun tamamını kapsar; parantez yoksa yalnızca bir cümleyi. Bkz. [hata avı H21](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- **Blok durumu (block state)**: bir bloğun türü ile alt türünün birlikte adı. `mappet.createBlockState("minecraft:wool", 14)` kırmızı yün verir. Bkz. blok okuma ve koyma (rehberler/bloklar/blok-okuma-ve-koyma.md).
+- **Boolean**: yalnızca `true` (doğru) ya da `false` (yanlış) olabilen değer. `p.isSneaking()` gibi soruların cevabı böyle gelir. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Boyut (dimension)**: ayrı bir dünya katmanı: 0 normal dünya, -1 Nether, 1 End. `p.getDimension()` numarasını verir. Bkz. ışınlanma (rehberler/hareket/isinlanma.md).
+- **Chunk (harita parçası)**: haritanın 16x16 blokluk dilimi. Yakınında oyuncu olmayan dilim genellikle yüklü değildir; oradaki bloklar ve varlıklar okunamaz. Bkz. [hata avı H23](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **CustomData**: eşyadaki script bloğunun scripte gönderdiği ek ayar. Tek scripti birçok eşyada farklı değerlerle kullanmayı sağlar. Bkz. scripti eşyaya bağlama (rehberler/esya-tetikleyici/scripti-baglama.md).
 
+#### Ç
+
+- **Çağrı yığını (call stack)**: o anda bitmeyi bekleyen, birbirini çağırmış fonksiyonların listesi. Kendini durmadan çağıran kod onu doldurur ve `StackOverflowError` çıkar. Bkz. [hata avı H17](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- **Çalışma hatası (runtime error)**: script başladıktan sonra bir satırda çıkan hata, örneğin `... is not defined`. Önceki satırlar çalışmış olur, sonrakiler çalışmaz. Bkz. [hatayı okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Çapa (anchor)**: bileşenin hangi noktasının verilen konuma oturacağı: 0 sol ya da üst, 0.5 orta, 1 sağ ya da alt. Bkz. yerleşim (rehberler/arayuz/yerlesim.md).
+
+#### D
+
+- **Değişken (variable)**: değer tutan adlandırılmış kutu: `var puan = 5;`. Çalıştırma bitince silinir; kalıcı olması gereken bilgi state'e yazılır. Bkz. [değişkenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Dizgi (string)**: tırnak içinde yazılan metin; başlangıç derslerinde adı "yazı"dır. `"5"` dizgidir, `5` sayıdır. Bkz. [hata avı H15](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- **Dizi (array)**: birden çok değeri sırayla tutan yapı: `["elma", "ekmek"]`. Saymaya sıfırdan başlanır. Bkz. [diziler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Dokunulmazlık süresi**: vurulan varlığın, aldığından büyük olmayan yeni hasarları yok saydığı yarım saniye. Art arda hasar veren scriptlerde ikinci vuruşun kaybolma nedenidir. Bkz. hasar verme (rehberler/hasar/hasar-verme.md).
+- **Döndürme (return)**: fonksiyonun işini bitirip çağırana bir cevap vermesi: `return a + b;`. Değersiz `return;` yalnızca çıkar. Bkz. [kendi fonksiyonun](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Döngü**: işini yapıp kendini yeniden zamanlayan fonksiyon. Mappet'te bekleyen `while` yerine bu kullanılır. Bkz. döngü kurma (rehberler/zamanlama/dongu-kurma.md).
 - **Durum (NPC state)**: bir NPC'nin adlandırılmış ayar takımı (görünüm, can, davranış). State ile karıştırma: o veri deposudur. Bkz. NPC çağırma (rehberler/npc/npc-cagirma.md).
+- **Durum makinesi (state machine)**: her an tek bir aşamada bulunan sistem: bekleme, sayım, oyun, bitiş. Aşama tek değişkende durur, geçişler tek yerden yapılır. Bkz. [çalışma İ9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
 
-#### E - H
+#### E - F
 
+- **Erken çıkış (early return)**: koşul tutmuyorsa fonksiyonun başında `return` ile bitirmek: `if (!p) return;`. İç içe `if` yazmaktan kurtarır. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **ES5**: Nashorn'un konuştuğu JavaScript sürümü. `let`, `const`, ok fonksiyonu ve şablon dizgisi yoktur. Bkz. ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md).
+- **Eşitlik (`===`)**: iki değerin hem türünü hem kendisini karşılaştırır; farklı mı sorusu `!==` ile sorulur. İki varlık için kullanılmaz, onlarda `a.isSame(b)` vardır. Bkz. [hata avı H24](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- **Fonksiyon (function)**: adı olan ve çağrılınca çalışan kod parçası. Mappet bir scripti çalıştırınca `main` adlı fonksiyonu çağırır. Bkz. [kendi fonksiyonun](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+
+#### G
+
 - **Geçici bellek**: `mappet.set` ve `mappet.get` ile kullanılan, sunucu kapanınca silinen depo. Sık okunan ve kalıcı olması gerekmeyen veriler için. Bkz. geçici bellek (rehberler/veri-saklama/gecici-bellek.md).
+- **Geri çağırma (callback)**: sonra çalışsın diye başka bir çağrıya verilen fonksiyon: `c.scheduleScript(20, function (e) { ... })`. Çalıştığında `var` ile tanımlı değişkenlerin **o anki** değerini görür. Bkz. [hata avı H18](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **Global kütüphane (GlobalLibrary)**: kodu bütün scriptlerin başına eklenen script. Bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
 - **Göreli konum**: komutlarda `~` ile yazılan, çalıştıranın yerine göre konum. Arayüzde üst bileşene oranla verilen konum (`rxy`).
 - **Grafik katmanı**: `ui.graphics()` ile alınan, üstüne dikdörtgen, renk geçişi, resim ve yazı çizilen bileşen. Bkz. panel çizimi (rehberler/grafik/panel-cizimi.md).
+- **Günlük (log)**: sunucunun ve scriptlerin mesaj yazdığı dosya. Script `mappet.getLogger().info("...")` ile yazar. Bkz. hata yakalama (rehberler/temeller/hata-yakalama.md).
+
+#### H - I
+
 - **Handler**: menüdeki her etkileşimde çağrılan fonksiyon. Adı `mappet.createUI(c, "handler")` çağrısında verilir. Bkz. ilk menü (rehberler/arayuz/ilk-menu.md).
+- **Hata ayıklama (debug)**: hatanın yerini daraltarak bulma. En kısa yolu satırların arasına `p.send("1")`, `p.send("2")` koyup hangisinin gelmediğine bakmaktır. Bkz. script çalışmıyor (sss/script-calismiyor.md).
 - **Hizip (faction)**: Mappet'in grup ve ilişki sistemi; oyuncunun her hizipte bir puanı olur.
 - **HUD**: menü açmadan ekranda duran görüntü sahnesi. `p.setupHUD` ile açılır. Bkz. HUD (rehberler/arayuz/hud.md).
-
-#### I - M
-
 - **Işın (ray trace)**: bir noktadan bir yöne çekilen doğrunun ilk çarptığı blok ya da varlığı bulma. Bkz. bakılan varlık (rehberler/hedefleme/bakilan-varlik.md), bakılan blok (rehberler/hedefleme/bakilan-blok.md).
+
+#### İ - J
+
+- **İndis (index)**: elemanın dizideki sıra numarası. İlk eleman `dizi[0]`, son eleman `dizi[dizi.length - 1]`. Bkz. [diziler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **İptal etme (cancel)**: olayın normal sonucunu durdurma, `c.cancel()`. Mesaj sohbete düşmez, blok kırılmaz. Koşuldan önce yazılırsa herkesi etkiler. Bkz. [hata avı H16](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **İptal jetonu**: her başlatmada değişen sayı. Döngü her turda jetonun hâlâ kendi sayısı olduğuna bakar; değilse çıkar. Eski döngüleri durdurmanın yolu. Bkz. iptal jetonu (teknikler/iptal-jetonu.md).
+- **İstemci ve sunucu (client, server)**: istemci oyuncunun bilgisayarındaki oyun, sunucu dünyayı yöneten taraftır; tek kişilik dünyada ikisi aynı bilgisayardadır. Scriptler sunucuda çalışır, menüden gelen değer istemciden gelir ve yeniden denetlenir. Bkz. [çalışma O5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-orta.txt).
 - **Java listesi**: API'nin döndürdüğü `List`. Diziye benzer ama dizi değildir: `filter`, `map`, `push` yoktur. Bkz. Java koleksiyonları (rehberler/java/java-koleksiyonlari.md).
 - **JSON**: nesne ve dizileri dizgiye çeviren yazım. State yalnızca sayı ve dizgi tuttuğu için yapılı veri böyle saklanır. Bkz. JSON kayıt (rehberler/veri-saklama/json-kayit.md).
+
+#### K - L
+
 - **Kapanış (closure)**: iç fonksiyonun, tanımlandığı yerdeki değişkenleri sonradan da görebilmesi. İsimsiz fonksiyonla zamanlamada veri böyle taşınır. Bkz. gecikmeli çalıştırma (rehberler/zamanlama/gecikmeli-calistirma.md).
+- **Kapsam (scope)**: bir değişkenin görülebildiği alan. `var`, tanımlandığı fonksiyonun içinde geçerlidir; dışarıdaki başka fonksiyon onu göremez, değeri argümanla verirsin. Bkz. [kendi fonksiyonun](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Karşı taraf (object)**: olayın ikinci varlığı: hasarda saldıran, tıklamada tıklanan. `c.getObject()`. Bkz. olay nesnesi (kopya-kagidi/olay-nesnesi.md).
+- **Kimlik (id)**: bir şeyin makinece bilinen, hep aynı kalan adı: eşyada `minecraft:diamond`, menü bileşeninde `id("kaydet")`. Görünen ad değişse de kimlik değişmez. Bkz. [çalışma B13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
+- **Koşul (condition)**: doğru ya da yanlış çıkan ifade; `if` parantezinin içine yazılır: `p.getHp() < 10`. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Kütüphane (library)**: kodu başka scriptlerin başına eklenen ortak script. Bkz. [çalışma İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
+- **Lore**: eşyanın adının altında görünen açıklama satırları. `esya.addLore("§7Efsane")` ile eklenir. Bkz. eşya oluşturma (rehberler/envanter/esya-olusturma.md).
+
+#### M
+
+- **Mantık işleçleri**: `&&` ve, `||` ya da, `!` değil. `a || b` ayrıca "a boşsa b'yi kullan" demektir. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Meta**: 1.12.2'de bloğun ya da eşyanın alt türünü belirten sayı (yünün rengi, tahtanın cinsi). Bkz. blok okuma ve koyma (rehberler/bloklar/blok-okuma-ve-koyma.md).
+- **Modulo (`%`)**: bölmeden kalan: `7 % 3` sonucu 1'dir. "Her 20 turda bir" (`tur % 20 === 0`) ve başa dönen sayaçlar için kullanılır. Bkz. [çalışma B11](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
 - **Morph**: bir varlığın görünümü. Oyuncuya ve NPC'ye verilebilir, dünyada tek başına da gösterilebilir. Bkz. morph oluşturma (rehberler/morph/morph-olusturma.md).
 
-#### N - S
+#### N
 
 - **Nabız (heartbeat)**: döngünün her turda yazdığı zaman damgası. Damga eskiyse döngü ölmüştür ve yeniden başlatılır. Bkz. nabız kontrolü (rehberler/zamanlama/nabiz-kontrolu.md).
+- **NaN**: "sayı değil" anlamına gelen sayı değeri; `parseInt("elma", 10)` verir. Kendisine bile eşit değildir, `isNaN(x)` ile sorulur. Bkz. [hata avı H15](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - **Nashorn**: Java 8 ile gelen JavaScript motoru; Mappet scriptlerini o çalıştırır. Bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
 - **NBT**: Minecraft'ın eşya, varlık ve blok verisini tuttuğu etiketli yapı. Menü verisi de NBT olarak gelir. Bkz. NBT okuma ve yazma (rehberler/java/nbt-okuma-yazma.md).
+- **Nesne (object)**: bilgileri ve yapabildiği işleri olan değer. `p` bir nesnedir, `p.getName()` ona adını sorar. Kendi nesneni `{ ad: "Kılıç", hasar: 6 }` ile kurarsın. Bkz. [nokta ve API](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **NPC**: Mappet panelinde tanımlanan, scriptle çağrılıp yönetilebilen karakter. Bkz. NPC rehberi.
+- **null ve undefined**: ikisi de "yok" demektir. API bulamadığında `null` verir; hiç değer verilmemiş değişken ya da olmayan alan `undefined` olur. İkisinin üstünde yöntem çağırmak hata verir. Bkz. hata mesajları (sss/hata-mesajlari.md).
+
+#### O - R
+
 - **Olay (event)**: Mappet panelinde düğümlerle kurulan akış. `/mp event trigger` ile başlatılır. Olay nesnesiyle karıştırma. Bkz. olay tetikleme (rehberler/sohbet-ve-komut/olay-tetikleme.md).
 - **Olay nesnesi (`c`)**: her fonksiyona verilen tek argüman: kim tetikledi, hangi dünyada, hangi değerlerle. Bkz. olay nesnesi (kopya-kagidi/olay-nesnesi.md).
 - **Özne (subject)**: olayı tetikleyen varlık. `c.getSubject()`. Her zaman oyuncu değildir. Bkz. script iskeleti (rehberler/temeller/script-iskeleti.md).
+- **Özyineleme (recursion)**: fonksiyonun kendini çağırması. Bitiş koşulu yoksa çağrı yığını taşar. Kendini `scheduleScript` ile çağıran döngü özyineleme değildir, çünkü önceki çağrı bitmiş olur. Bkz. tick döngüsü (teknikler/tick-dongusu.md).
+- **Parçacık (particle)**: duman, alev, kalp gibi yalnızca görüntü olan efekt. `world.spawnParticles` ile çıkarılır, oyunu etkilemez. Bkz. parçacık temelleri (rehberler/efektler/parcacik-temelleri.md).
+- **REPL**: yazılan tek satırı hemen çalıştıran deneme satırı; Mappet panelinde ve `/mp script eval` komutunda bulunur. Bir yöntemin ne döndürdüğüne bakmanın en hızlı yolu. Bkz. komutlar (kopya-kagidi/komutlar.md).
+
+#### S
+
+- **Sabit (constant)**: çalışırken değişmeyen, dosyanın başında adıyla yazılan ayar: `var SURE = 5;`. ES5'te `const` olmadığı için büyük harfle yazmak "bunu kodda değiştirme" işaretidir. Bkz. [değişkenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Sarmalayıcı (wrapper)**: oyunun kendi nesnesini kaplayan Mappet nesnesi. Her çağrıda yenisi oluşur, bu yüzden aynı oyuncunun iki sarmalayıcısı `===` ile eşit çıkmaz. Bkz. Minecraft nesneleri (rehberler/java/minecraft-nesneleri.md).
+- **Sayaç (counter)**: her olayda bir artan sayı. State'te `st.add("sayi", 1)` hem artırır hem yeni değeri verir. Bkz. [hatırlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Script**: Mappet panelinde yazılan ya da `mappet/scripts` klasöründe duran JavaScript dosyası. Bkz. [ilk çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **Scriptli eşya (scripted item)**: üstündeki tetikleyicilerle komut, morph ya da script çalıştıran eşya. Bkz. scriptli eşyalar.
 - **Seçici (selector)**: komutlarda hedefi belirleyen yazım: `@s`, `@p`, `@a[r=10]`. Bkz. komutlar (kopya-kagidi/komutlar.md).
 - **Sınır kutusu (hitbox)**: varlığın çarpışma ve vurulma hacmi. Bkz. yarıçap taraması (rehberler/hedefleme/yaricap-taramasi.md).
+- **Sözdizimi (syntax)**: dilin yazım kuralları. Eksik parantez gibi bir sözdizimi hatasında dosya hiç okunamaz ve hiçbir satır çalışmaz. Bkz. [hatayı okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **State**: Mappet'in kalıcı anahtar ve değer deposu. Oyuncunun, NPC'nin ve sunucunun ayrı state'i vardır. Bkz. state (kopya-kagidi/state.md).
 
-#### T - Z
+#### T
 
+- **Tellraw**: sohbete JSON ile biçimli mesaj yazan komut. Tıklanabilir ve üstüne gelince açıklama gösteren mesaj böyle yapılır. Bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md).
 - **Tetikleyici (trigger)**: bir olay olduğunda script, komut ya da başka bir iş çalıştıran ayar. Sunucuda, eşyada, NPC'de ve bloklarda bulunur. Bkz. tetikleyiciler (rehberler/temeller/tetikleyiciler.md).
 - **Tick**: sunucunun bir adımı, saniyenin yirmide biri. Bütün gecikmeler tick ile verilir. Bkz. zamanlama (kopya-kagidi/zamanlama.md).
+- **Tile entity (içi dolu blok)**: sandık, tabela, komut bloğu gibi kendi verisi olan blok. `getBlock` yalnızca türünü verir, içeriği `getTileEntity` ya da `getInventory` ile okunur. Bkz. düşen sandık (rehberler/bloklar/dusen-sandik.md).
+- **try ve catch**: hata çıkabilecek satırları `try` içine alıp hatayı `catch` bölümünde karşılama. `finally` bölümü hata olsa da olmasa da çalışır. Bkz. hata yakalama (rehberler/temeller/hata-yakalama.md).
+- **Tür çevirme**: bir değeri başka türe dönüştürme: dizgiden sayıya `parseInt(x, 10)`, Java değerinden dizgiye `String(x)`. Sohbetten ve yazı kutusundan gelen sayı önce çevrilir. Bkz. [hata avı H15](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### U - V
+
 - **UI bağlamı (UI context)**: açık menünün sunucudaki karşılığı: değerler, son dokunulan bileşen, kapanma bilgisi. `p.getUIContext()`. Bkz. arayüz (kopya-kagidi/arayuz.md).
 - **Unique**: ayar dosyasındaki seçenek. Açıkken script bir kez yüklenir ve üst seviye değişkenleri çalıştırmalar arasında yaşar. Bkz. ayar dosyası (rehberler/temeller/ayar-dosyasi.md).
+- **UUID**: her varlığın hiç değişmeyen, tekil kimliği. `String(e.getUniqueId())` ile alınır; ad değiştirebilen oyuncular için addan sağlamdır. Bkz. isim, kimlik ve seçici (rehberler/hedefleme/secici-ile-bulma.md).
 - **Üst seviye değişken**: fonksiyonların dışında, dosyanın en üstünde tanımlanan `var`. Unique açıkken bütün oyuncular için ortaktır. Bkz. [hata avı H6](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+- **Varlık (entity)**: dünyada yeri olan ve hareket edebilen her şey: oyuncu, NPC, yaratık, ok, yerdeki eşya. Can isteyen işten önce `e.isLivingBase()` sorulur. Bkz. oyuncu ve varlık (kopya-kagidi/oyuncu-ve-varlik.md).
+- **Vektör**: `x`, `y`, `z` sayılarını birlikte tutan değer; bir yer ya da bir yön gösterir. `p.getPosition()` ve `p.getLook()` vektör verir. Bkz. yön hesaplama (rehberler/hedefleme/yon-hesaplama.md).
+
+#### Y - Z
+
 - **Yaw ve pitch**: bakışın yatay ve dikey açısı, derece olarak. Bkz. yön hesaplama (rehberler/hedefleme/yon-hesaplama.md).
+- **Yetki (op)**: komut kullanma izni. `c.executeCommand` sunucu yetkisiyle, `p.executeCommand` oyuncunun kendi yetkisiyle çalışır; scripti kimin tetikleyebildiğini kod denetler. Bkz. yetki kontrolü (rehberler/temeller/yetki-kontrolu.md).
+- **Yığın (stack)**: bir yuvadaki eşya ile adedi: 16 ekmek bir yığındır. Çoğu eşyada en çok 64 olur. API'de adı `IScriptItemStack`. Bkz. envanter okuma (rehberler/envanter/envanter-okuma.md).
+- **Yorum satırı (comment)**: `//` ile başlayan, çalışmayan not. Bir satırı silmeden kapatmak için de başına `//` konur. Bkz. [satır satır oku](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Yöntem (method)**: bir nesnenin noktayla çağrılan işi: `p.send("...")`. Hangi nesnede hangi yöntem olduğu API sayfasında yazar. Bkz. [nokta ve API](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Yuva (slot)**: envanterdeki tek eşyalık yer. Oyuncuda 0-8 alt çubuk, 9-35 ana envanter, 36-39 zırh, 40 sol eldir. Bkz. envanter okuma (rehberler/envanter/envanter-okuma.md).
 - **Zaman damgası**: bir anın sayı olarak kaydı; `Date.now()` milisaniye verir. Bekleme süresi ve nabız bununla tutulur.
 - **Zamanlama**: bir fonksiyonu belirli tick sonra çalıştırma, `c.scheduleScript`. Bkz. gecikmeli çalıştırma (rehberler/zamanlama/gecikmeli-calistirma.md).
 

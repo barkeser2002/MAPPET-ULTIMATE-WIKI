@@ -1,8 +1,8 @@
 # Mappet çalışmaları: Orta
 
-> MAPPET ULTIMATE WIKI içindeki "Orta" çalışmalarının hepsi tek dosyada (8 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Orta" çalışmalarının hepsi tek dosyada (14 sayfa): görev, ipuçları, çalışan çözüm ve çözümün gerekçesi. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Birkaç kavramı bir araya getiren çalışmalar: bekleme süresi, döngü, hedef seçme, menü, kalıcı kayıt. Her biri 25 ile 40 dakika sürer ve oyunda kullanılabilecek küçük ama tam bir parça üretir.
+Birkaç kavramı bir araya getiren 14 çalışma: bekleme süresi, döngü, hedef seçme, menü, kalıcı kayıt, tetikleyiciler. Her biri 25 ile 40 dakika sürer ve oyunda kullanılabilecek küçük ama tam bir parça üretir.
 
 [Başlangıç çalışmalarını](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt) bitirmiş olman beklenir; sayfaların başındaki "Önceki" satırı hangi çalışmaya dayandığını söyler. Buradaki sıra zorunlu değildir, ilgini çekenden başlayabilirsin.
 
@@ -16,6 +16,12 @@ Birkaç kavramı bir araya getiren çalışmalar: bekleme süresi, döngü, hede
 - O6. Genişleyen şok dalgası: Tick tick büyüyen halka, çember üzerinde parçacık, her hedefe bir kez vurma ve dışarı itme
 - O7. Şarjlı hasar kalkanı: entity_damaged tetikleyicisi, hasarı iptal etme, şarj sayacı ve süre sınırı
 - O8. Sunucu sıralama tablosu: Sunucu state'inde JSON dizi, sıralama ve eşitlik kuralı, tabloyu kırpma, bozuk kayda dayanma
+- O9. Madenci sayacı ve ödül eşikleri: block_break tetikleyicisi, sayılacak blokları tabloda tutma, eşiği bir kez ödüllendirme
+- O10. Korumalı bölge: Kutu içinde olma denetimi, olayı iptal etme, bölge tablosu, yetkiliye izin
+- O11. Ağırlıklı ödül çekilişi: Nadir ödülü yüzde yerine ağırlıkla seçme, dağılımı sayarak denetleme, art arda şanssızlığa sınır
+- O12. Şifreli kapı menüsü: Yazı kutusundan şifre okuma, yanlış denemeyi sayma, süreli kilit, kapıyı komut bloğu yerine scriptle açma
+- O13. İki köşeyle alan doldurma: Bakılan bloğu köşe olarak seçme, hacim sınırı, geri alma için eski blokları saklama
+- O14. Işınlanma isteği (tpa): İki oyuncu arasında istek ve onay, süreli kayıt, komut ayrıştırma, her adımda yeniden denetim
 
 ---
 
@@ -868,3 +874,649 @@ function dene(c)
 4. `tabloOku` dizi olmayan veriyi eliyor ama dizinin içindeki bozuk satırı elemiyor. `skor` alanı sayı olmayan satırları ayıklayan bir süzgeç ekle.
 
 Kaynak scriptler: `arcade.js`, `atari.js`, `athenaarena.js`
+
+---
+
+## Çalışma O9: Madenci sayacı ve ödül eşikleri
+
+Sayfa: calismalar/orta/blok-sayaci.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önce oku:** [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [rekor ve sayaç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) · **Önceki:** [B9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Oyuncunun kırdığı madenleri sayan bir script yaz:
+
+- Yalnızca kömür, demir, altın ve elmas cevheri sayılsın. Her birinin puanı farklı olsun.
+- Puan aksiyon çubuğunda görünsün.
+- 100, 500 ve 2000 puana ulaşınca **bir kerelik** ödül verilsin.
+- Yaratıcı kipte kırılan bloklar sayılmasın.
+
+#### İpuçları
+
+- `block_break` tetikleyicisinde kırılan bloğun kimliği `c.getValue("block")` ile gelir.
+- "500'e tam eşit mi" diye sorma: puanlar 5'er 5'er artıyorsa 500'ün üstünden atlanabilir. Eklemeden önceki ve sonraki değeri karşılaştır.
+- `st.add` toplamı yazar ve yeni değeri döndürür.
+
+#### Çözüm
+
+```javascript
+var PUAN = {
+    "minecraft:coal_ore": 1,
+    "minecraft:iron_ore": 3,
+    "minecraft:gold_ore": 5,
+    "minecraft:diamond_ore": 20
+};
+
+var ESIKLER = [
+    { puan: 100, esya: "minecraft:iron_pickaxe", adet: 1, ad: "Çırak" },
+    { puan: 500, esya: "minecraft:gold_ingot", adet: 16, ad: "Kalfa" },
+    { puan: 2000, esya: "minecraft:diamond", adet: 8, ad: "Usta" }
+];
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer() || p.getGameMode() !== 0) return;
+
+    var blok = String(c.getValue("block"));
+
+    if (!PUAN.hasOwnProperty(blok)) return;
+
+    var yeni = p.getStates().add("maden_puan", PUAN[blok]);
+    var eski = yeni - PUAN[blok];
+
+    p.sendActionBar("§7Madenci puanı §e" + yeni + " §8(+" + PUAN[blok] + ")");
+
+    for (var i = 0; i < ESIKLER.length; i++)
+    {
+        if (eski < ESIKLER[i].puan && yeni >= ESIKLER[i].puan) odul(c, p, ESIKLER[i]);
+    }
+}
+
+function odul(c, p, e)
+{
+    p.giveItem(mappet.createItem(e.esya, e.adet));
+    p.sendTitle("§6" + e.ad);
+    p.sendSubtitle("§7" + e.puan + " madenci puanı");
+    c.send("§6" + p.getName() + " §emadencilikte §6" + e.ad + " §eoldu!");
+}
+```
+
+#### Neden böyle
+
+- `eski < eşik && yeni >= eşik` koşulu yalnızca eşiğin **geçildiği** blokta doğrudur. "Ödül alındı" diye ayrı bir kayıt tutmaya gerek kalmaz.
+- Tetikleyici her blok kırılışında çalışır, yani sunucunun en sık çalışan scriptlerinden biri olur. Bu yüzden ilk iki satır elemedir: ilgisiz blokta hiçbir state okunmaz.
+- `PUAN.hasOwnProperty(blok)` yerine `if (!PUAN[blok])` da çalışırdı; ama ileride puanı 0 olan bir blok eklenince sessizce elenirdi.
+- Ödüller tabloda: yeni eşik eklemek tek satırdır ve sıra önemli değildir.
+
+#### Bağlama
+
+Sunucu ayarlarında `block_break` tetikleyicisine script bloğu eklenir. `p.getGameMode()` 0 hayatta kalma, 1 yaratıcı kiptir.
+
+#### Kendini sına
+
+1. Oyuncu cevheri ipeksi dokunuşlu kazmayla alıp geri koyarak sonsuz puan toplayabilir. `block_place` tetikleyicisine bağlı ikinci bir fonksiyon, konan cevherin puanını geri düşsün. Eşik ödülünü iki kez alma yolu açılır mı? Nasıl kapatırsın?
+2. `main` yerine `durum` fonksiyonu ekle: bir sonraki eşiğe kaç puan kaldığını yazsın.
+3. En çok puanlı on madenciyi göster: O8 (bu dosyada).
+
+---
+
+## Çalışma O10: Korumalı bölge
+
+Sayfa: calismalar/orta/korumali-bolge.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önce oku:** [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt), [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) · **Önceki:** [B8](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Haritanın belirli yerlerinde blok kırmayı ve koymayı yasakla:
+
+- Bölgeler bir tabloda dursun: ad, iki köşe, izinli oyuncular.
+- Köşeler hangi sırayla yazılırsa yazılsın çalışsın.
+- Yasak bir blokta işlem iptal edilsin ve oyuncuya bölgenin adı söylensin. Uyarı en çok 2 saniyede bir çıksın.
+
+#### İpuçları
+
+- Hem `block_break` hem `block_place` olayında konum `c.getValue("x")`, `"y"`, `"z"` ile gelir; aynı fonksiyonu ikisine de bağlayabilirsin.
+- `c.cancel()` olayı iptal eder: blok kırılmaz ya da konmaz.
+- "Arasında mı" sorusu için önce küçük ve büyük köşeyi bul: `Math.min(a, b)`, `Math.max(a, b)`.
+
+#### Çözüm
+
+```javascript
+var BOLGELER = [
+    { ad: "Doğuş alanı", a: [-40, 0, -40], b: [40, 255, 40], izinli: ["YoneticiBir"] },
+    { ad: "Pazar", a: [120, 60, 15], b: [80, 90, -25], izinli: ["YoneticiBir", "PazarSorumlusu"] }
+];
+
+function icinde(b, x, y, z)
+{
+    var n = [x, y, z];
+
+    for (var i = 0; i < 3; i++)
+    {
+        if (n[i] < Math.min(b.a[i], b.b[i]) || n[i] > Math.max(b.a[i], b.b[i])) return false;
+    }
+
+    return true;
+}
+
+function bolgeBul(x, y, z)
+{
+    for (var i = 0; i < BOLGELER.length; i++)
+    {
+        if (icinde(BOLGELER[i], x, y, z)) return BOLGELER[i];
+    }
+
+    return null;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var b = bolgeBul(Number(c.getValue("x")), Number(c.getValue("y")), Number(c.getValue("z")));
+
+    if (!b || b.izinli.indexOf(String(p.getName())) !== -1) return;
+
+    c.cancel();
+    uyar(p, b.ad);
+}
+
+function uyar(p, ad)
+{
+    var st = p.getStates(), simdi = Date.now();
+
+    if (simdi - st.getNumber("bolge_uyari") < 2000) return;
+
+    st.setNumber("bolge_uyari", simdi);
+    p.sendActionBar("§cBurası korumalı: §f" + ad);
+}
+```
+
+#### Neden böyle
+
+- Bakılan şey oyuncunun değil **bloğun** konumudur. Oyuncu bölgenin dışında durup içerideki bloğu kırabilir.
+- `icinde` üç ekseni döngüyle denetler. `Math.min` ve `Math.max` sayesinde "Pazar" satırındaki ters sıralı köşeler de çalışır.
+- `Number(...)`: değerler Java sayısı olarak gelir; bir kez JavaScript sayısına çevirmek sonraki hesapları güvene alır.
+- `String(p.getName())`: Java yazısını JavaScript yazısına çevirir; `indexOf` dizi içinde kesin eşitlik arar.
+- Eleme sırası: önce bölge, sonra izin. Oyuncuların kırdığı blokların çoğu hiçbir bölgede değildir, o yolda izin listesine hiç bakılmaz.
+
+#### Kendini sına
+
+1. Bölgeye sandık koruması ekle: `block_interact` olayında blok `minecraft:chest` ise iptal et.
+2. Patlamalar bu tetikleyicilerden geçmez. Bölgede TNT koymayı yasaklamak yeter mi? Dışarıdan yuvarlanan patlamayı düşün.
+3. Bölgeleri koddan çıkarıp sunucu state'inde JSON olarak tut ve `/mp script exec @s bolge koseBir` gibi iki komutla yeni bölge ekle. Kalıp: [JSON kayıt](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
+
+---
+
+## Çalışma O11: Ağırlıklı ödül çekilişi
+
+Sayfa: calismalar/orta/agirlikli-odul.md
+
+**Düzey:** orta · **Süre:** 30 dk · **Önceki:** [B2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt), [A12](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt)
+
+#### Görev
+
+Bir çekiliş fonksiyonu yaz:
+
+- Her ödülün bir ağırlığı olsun: ağırlığı 60 olan ödül, 6 olandan on kat sık çıksın. Ağırlıkların toplamı 100 olmak zorunda değil.
+- 1000 çekiliş yapıp her ödülün kaç kez çıktığını yazan bir `sina` fonksiyonu ekle.
+- En nadir ödül art arda 30 çekilişte çıkmadıysa 30'uncuda kesin çıksın.
+
+#### İpuçları
+
+- Ağırlıkları topla. 0 ile toplam arasında rastgele bir sayı seç. Listeyi gezerken ağırlıkları sayıdan düş; sayı sıfırın altına indiği ödül seçilir.
+- Bir çubuk düşün: her ödülün çubuktaki payı ağırlığı kadar uzun. Rastgele sayı çubuğa atılan iğnedir.
+
+#### Çözüm
+
+```javascript
+var ODULLER = [
+    { ad: "Ekmek", id: "minecraft:bread", adet: 8, agirlik: 60 },
+    { ad: "Demir", id: "minecraft:iron_ingot", adet: 4, agirlik: 30 },
+    { ad: "Altın", id: "minecraft:gold_ingot", adet: 4, agirlik: 12 },
+    { ad: "Elmas", id: "minecraft:diamond", adet: 1, agirlik: 3, nadir: true }
+];
+
+var GARANTI = 30;
+
+function sec(liste)
+{
+    var toplam = 0, i;
+
+    for (i = 0; i < liste.length; i++) toplam += liste[i].agirlik;
+
+    var n = Math.random() * toplam;
+
+    for (i = 0; i < liste.length; i++)
+    {
+        n -= liste[i].agirlik;
+
+        if (n < 0) return liste[i];
+    }
+
+    return liste[liste.length - 1];
+}
+
+function nadirBul(liste)
+{
+    for (var i = 0; i < liste.length; i++) if (liste[i].nadir) return liste[i];
+
+    return null;
+}
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var st = p.getStates();
+    var bos = st.add("cekilis_bos", 1);
+    var odul = bos >= GARANTI ? nadirBul(ODULLER) : sec(ODULLER);
+
+    if (odul.nadir) st.setNumber("cekilis_bos", 0);
+
+    p.giveItem(mappet.createItem(odul.id, odul.adet));
+    p.send((odul.nadir ? "§b§l" : "§a") + odul.ad + " x" + odul.adet);
+}
+
+function sina(c)
+{
+    var sayac = {}, i, ad;
+
+    for (i = 0; i < 1000; i++)
+    {
+        ad = sec(ODULLER).ad;
+        sayac[ad] = (sayac[ad] || 0) + 1;
+    }
+
+    for (ad in sayac) c.getSubject().send("§7" + ad + ": §f" + sayac[ad]);
+}
+```
+
+#### Neden böyle
+
+- Yüzde yerine ağırlık: yeni ödül eklerken eskilerin sayılarını düzeltmek gerekmez, toplam kendiliğinden değişir. Elmasın gerçek olasılığı `3 / 105`, yani yaklaşık yüzde 2,9'dur.
+- `if (Math.random() < 0.6) ... else if (Math.random() < 0.3)` yazmak sık görülen bir hatadır: her `random` çağrısı yeni bir zardır, oranlar yazdığın gibi çıkmaz.
+- Son satırdaki `return` ondalık yuvarlama yüzünden döngüden boş çıkma olasılığına karşıdır.
+- Garanti sayacı yalnızca nadir ödül çıkınca sıfırlanır, garanti yüzünden çıksa da şansla çıksa da.
+- `sina` eşya vermez, state yazmaz; seçimi istediğin kadar denersin. Rastgelelik içeren kodu gözle değil sayarak denetle.
+
+#### Kendini sına
+
+1. `sina` çıktısını beklenen sayıyla yan yana yaz: Ekmek 571 beklenir.
+2. Ödül tablosunu oyuncunun seviyesine göre değiştir: 20 seviyenin altında elmas satırı hiç olmasın. `sec` değişir mi?
+3. Çekilişi bir anahtar eşyasına bağla: elindeki anahtar bir azalsın, envanter boşsa çekiliş yapılmasın ([eşyayla ödeme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)).
+
+---
+
+## Çalışma O12: Şifreli kapı menüsü
+
+Sayfa: calismalar/orta/sifre-menusu.md
+
+**Düzey:** orta · **Süre:** 35 dk · **Önce oku:** [ilk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · **Önceki:** [B7](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt)
+
+#### Görev
+
+Bir düğmeye basınca açılan şifre menüsü yaz:
+
+- Doğru şifrede demir bloklardan yapılmış kapı 5 saniye açılsın, sonra kapansın.
+- Yanlışta kalan hak yazsın. Üç yanlışta oyuncu 60 saniye deneyemesin.
+- Kapı açıkken ikinci kez açılırsa süre bozulmasın.
+
+#### İpuçları
+
+- Kapı için gerçek kapı bloğu gerekmez: `world.fill` ile bir duvarı havaya çevirip geri koy.
+- Kilidin bittiği anı sakla: `Date.now() + 60000`. Kalan süre ikisinin farkıdır.
+- Kapının açık olduğu bilgisi oyuncuya değil kapıya aittir; sunucu state'inde dursun.
+
+#### Çözüm
+
+```javascript
+var SIFRE = "4812", HAK = 3, KILIT_MS = 60000;
+var KAPI = { a: [10, 64, 20], b: [11, 66, 20], blok: "minecraft:iron_block" };
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var kalan = p.getStates().getNumber("sifre_kilit") - Date.now();
+
+    if (kalan > 0) { p.sendActionBar("§cKilitli, " + Math.ceil(kalan / 1000) + " sn"); return; }
+
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.label("Şifre").id("bilgi").rx(0.5, -60).ry(0.5, -34).wh(120, 14).labelAnchor(0.5, 0.5);
+    ui.textbox("", 8).id("sifre").rx(0.5, -60).ry(0.5, -14).wh(120, 20);
+    ui.button("Aç").id("ac").rx(0.5, -60).ry(0.5, 12).wh(120, 20);
+
+    p.openUI(ui, true);
+}
+
+function handler(c)
+{
+    var p = c.getSubject();
+    var ctx = p.getUIContext();
+
+    if (!ctx || ctx.isClosed() || String(ctx.getLast()) !== "ac") return;
+
+    var st = p.getStates();
+
+    if (String(ctx.getData().getString("sifre")).trim() === SIFRE)
+    {
+        st.setNumber("sifre_yanlis", 0);
+        p.closeUI();
+        kapiAc(c);
+        return;
+    }
+
+    var yanlis = st.add("sifre_yanlis", 1);
+
+    if (yanlis >= HAK)
+    {
+        st.setNumber("sifre_yanlis", 0);
+        st.setNumber("sifre_kilit", Date.now() + KILIT_MS);
+        p.closeUI();
+        p.sendActionBar("§cÇok fazla deneme, " + (KILIT_MS / 1000) + " sn bekle.");
+        return;
+    }
+
+    ctx.get("bilgi").label("§cYanlış, kalan hak: " + (HAK - yanlis));
+}
+
+function kapiYaz(c, blok)
+{
+    c.getWorld().fill(mappet.createBlockState(blok, 0),
+        KAPI.a[0], KAPI.a[1], KAPI.a[2], KAPI.b[0], KAPI.b[1], KAPI.b[2]);
+}
+```
+
+```javascript
+function kapiAc(c)
+{
+    var jeton = c.getServer().getStates().add("kapi_jeton", 1);
+
+    kapiYaz(c, "minecraft:air");
+
+    c.scheduleScript(100, function (e)
+    {
+        if (e.getServer().getStates().getNumber("kapi_jeton") !== jeton) return;
+
+        kapiYaz(e, KAPI.blok);
+    });
+}
+```
+
+#### Neden böyle
+
+- Şifre yalnızca sunucudaki scriptte durur; menüye hiç gönderilmez. Menüye yazılan her şey oyuncunun bilgisayarına gider.
+- Kilit denetimi menüyü açarken yapılıyor ve üçüncü yanlışta menü kapanıyor. Kilitliyken menüye ulaşmanın yolu kalmaz.
+- Jeton kapıya aittir: kapı açıkken ikinci kişi doğru şifreyi girerse eski kapanış geçersiz olur ve 5 saniye yeniden başlar ([hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- `kapiYaz` hem açar hem kapatır; köşeler tek yerde yazılıdır.
+- `label` handler içinde değiştirildiği için `sendToPlayer` çağrılmaz; Mappet handler bitince değişikliği kendisi yollar.
+
+#### Kendini sına
+
+1. Sunucu kapı açıkken yeniden başlarsa zamanlanmış kapanış kaybolur ve kapı açık kalır. `server_load` tetikleyicisinde kapıyı kapatan bir fonksiyon yaz. İpucu: orada özne de dünya da yoktur; `c.getWorld()` yerine `c.getServer().getWorld(0)` gerekir.
+2. Şifreyi yazmak yerine 0'dan 9'a on butonlu bir tuş takımı yap ([hafıza oyunu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-projeler.txt) ızgarasına bak).
+3. Kapanırken aralıkta duran oyuncu bloğun içinde kalır. Kapatmadan önce aralığı `getEntities` ile tara; biri varsa 1 saniye sonra yeniden dene.
+
+---
+
+## Çalışma O13: İki köşeyle alan doldurma
+
+Sayfa: calismalar/orta/alan-doldurma.md
+
+**Düzey:** orta · **Süre:** 40 dk · **Önce oku:** [blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt), [bakılan blok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)
+
+#### Görev
+
+Yapı yaparken kullanılacak küçük bir araç yaz:
+
+- `kose1` ve `kose2` fonksiyonları bakılan bloğu köşe olarak saklasın.
+- `doldur` aradaki alanı elde tutulan blokla doldursun. 4096 bloktan büyük alan reddedilsin.
+- `geri` son doldurmayı geri alsın.
+
+#### İpuçları
+
+- Bakılan blok: `p.rayTraceBlock(32)`, sonra `isMissed()` ve `getBlock()`.
+- Köşeleri oyuncunun state'ine altı sayı olarak yazabilirsin.
+- Geri almak için doldurmadan **önce** alanı oku. Blok durumu nesneleri state'e yazılmaz; bellekte tutmak için `mappet.set` ve `mappet.get` var.
+
+#### Çözüm
+
+```javascript
+var EN_COK = 4096;
+
+function kose(c, n)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var iz = p.rayTraceBlock(32);
+
+    if (iz.isMissed()) { p.send("§cBir bloğa bak."); return; }
+
+    var b = iz.getBlock(), st = p.getStates();
+
+    st.setNumber("alan_x" + n, b.x);
+    st.setNumber("alan_y" + n, b.y);
+    st.setNumber("alan_z" + n, b.z);
+    p.send("§a" + n + ". köşe: §f" + b.x + " " + b.y + " " + b.z);
+}
+
+function kose1(c) { kose(c, 1); }
+function kose2(c) { kose(c, 2); }
+
+function alan(p)
+{
+    var st = p.getStates();
+
+    if (!st.has("alan_x1") || !st.has("alan_x2")) return null;
+
+    function en(ek, f) { return f(st.getNumber("alan_" + ek + "1"), st.getNumber("alan_" + ek + "2")); }
+
+    var k = {
+        x1: en("x", Math.min), y1: en("y", Math.min), z1: en("z", Math.min),
+        x2: en("x", Math.max), y2: en("y", Math.max), z2: en("z", Math.max)
+    };
+
+    k.hacim = (k.x2 - k.x1 + 1) * (k.y2 - k.y1 + 1) * (k.z2 - k.z1 + 1);
+
+    return k;
+}
+```
+
+```javascript
+function doldur(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var k = alan(p), esya = p.getMainItem();
+
+    if (!k) { p.send("§cÖnce iki köşe seç."); return; }
+    if (k.hacim > EN_COK) { p.send("§cAlan çok büyük: " + k.hacim + " blok, sınır " + EN_COK); return; }
+    if (esya.isEmpty()) { p.send("§cEline doldurulacak bloğu al."); return; }
+
+    var blok = mappet.createBlockState(esya.getItem().getId(), esya.getMeta());
+
+    if (blok.isAir()) { p.send("§cElindeki bir blok değil."); return; }
+
+    mappet.set("alan_geri_" + p.getUniqueId(), yedekle(c.getWorld(), k));
+    c.getWorld().fill(blok, k.x1, k.y1, k.z1, k.x2, k.y2, k.z2);
+    p.send("§a" + k.hacim + " blok dolduruldu.");
+}
+
+function yedekle(dunya, k)
+{
+    var eski = [];
+
+    for (var x = k.x1; x <= k.x2; x++)
+    for (var y = k.y1; y <= k.y2; y++)
+    for (var z = k.z1; z <= k.z2; z++) eski.push([dunya.getBlock(x, y, z), x, y, z]);
+
+    return eski;
+}
+
+function geri(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var anahtar = "alan_geri_" + p.getUniqueId();
+    var eski = mappet.get(anahtar);
+
+    if (!eski) { p.send("§7Geri alınacak bir şey yok."); return; }
+
+    for (var i = 0; i < eski.length; i++) c.getWorld().setBlock(eski[i][0], eski[i][1], eski[i][2], eski[i][3]);
+
+    mappet.set(anahtar, null);
+    p.send("§a" + eski.length + " blok geri alındı.");
+}
+```
+
+#### Neden böyle
+
+- `kose1` ile `kose2` tek satırlık iki kapıdır, işi `kose(c, n)` yapar. Komuttan fonksiyona argüman geçirmek yerine iki ad vermek kullanmayı kolaylaştırır.
+- Hacim `+ 1` ile hesaplanıyor: 5'ten 7'ye üç blok vardır (5, 6, 7).
+- Sınır denetimi okumadan önce. Yanlışlıkla haritanın iki ucunu seçen oyuncu milyonlarca blokluk bir döngüyle sunucuyu dondururdu.
+- Yedek `mappet.set` ile bellekte. Sunucu kapanınca kaybolur; geri alma için bu yeterlidir ve state dosyasını şişirmez.
+- Sandık gibi içi dolu blokların içeriği yedeklenmez: `getBlock` yalnızca blok türünü verir. Sayfanın ilk sorusu bu.
+
+#### Kendini sına
+
+1. Alanda sandık, tabela gibi bir blok varsa doldurmayı reddet (`world.hasTileEntity(x, y, z)`).
+2. `cerceve` fonksiyonu ekle: yalnızca dış kabuk dolsun. Bir blok kabukta mı sorusunu tek koşulla yaz.
+3. Scripti yalnızca yaratıcı kipteki oyuncular çalıştırabilsin. Denetimi kaç yere yazman gerekti, bire nasıl indirirsin?
+
+---
+
+## Çalışma O14: Işınlanma isteği (tpa)
+
+Sayfa: calismalar/orta/isinlanma-istegi.md
+
+**Düzey:** orta · **Süre:** 40 dk · **Önce oku:** [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt), [ışınlanma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt) · **Önceki:** O4 (bu dosyada)
+
+#### Görev
+
+Sohbetten çalışan üç komut yaz:
+
+- `!git <ad>`: o oyuncuya yanına gelme isteği yollar.
+- `!kabul`: gelen isteği kabul eder; isteyen 3 saniye sonra ışınlanır. Bu sürede yerinden kıpırdarsa iptal olur.
+- `!ret`: isteği siler. İstek 30 saniye sonra kendiliğinden geçersiz olur.
+
+#### İpuçları
+
+- İstek **alıcının** state'inde dursun: "kim istedi, ne zaman". Kabul eden kişi kendi kaydına bakar.
+- Süre dolumu için zamanlayıcı gerekmez; kabul anında kaydın yaşına bak.
+- Kabulden ışınlanmaya kadar üç saniye geçer. O arada iki oyuncudan biri çıkmış olabilir.
+
+#### Çözüm
+
+```javascript
+var GECERLI_MS = 30000, BEKLEME_TICK = 60;
+
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    var parca = String(c.getValue("message") || "").trim().split(/\s+/);
+
+    if (parca[0] === "!git") { c.cancel(); iste(c, p, parca[1]); }
+    else if (parca[0] === "!kabul") { c.cancel(); kabul(c, p); }
+    else if (parca[0] === "!ret") { c.cancel(); istekSil(p); p.send("§7İstek silindi."); }
+}
+
+function iste(c, p, ad)
+{
+    var hedef = ad ? c.getServer().getPlayer(ad) : null;
+
+    if (!hedef) { p.send("§cKullanım: !git <çevrimiçi oyuncu>"); return; }
+    if (hedef.isSame(p)) { p.send("§cZaten kendi yanındasın."); return; }
+
+    var st = hedef.getStates();
+
+    st.setString("tpa_kimden", String(p.getName()));
+    st.setNumber("tpa_an", Date.now());
+
+    p.send("§7İstek yollandı: §f" + hedef.getName());
+    hedef.send("§f" + p.getName() + " §7yanına gelmek istiyor. §a!kabul §7ya da §c!ret §7(30 sn)");
+}
+
+function istekSil(p)
+{
+    p.getStates().reset("tpa_kimden");
+    p.getStates().reset("tpa_an");
+}
+
+function kabul(c, p)
+{
+    var st = p.getStates();
+    var ad = String(st.getString("tpa_kimden"));
+    var taze = Date.now() - st.getNumber("tpa_an") < GECERLI_MS;
+
+    istekSil(p);
+
+    if (!ad || !taze) { p.send("§cBekleyen istek yok."); return; }
+
+    var gelen = c.getServer().getPlayer(ad);
+
+    if (!gelen) { p.send("§c" + ad + " çıkmış."); return; }
+
+    var ilk = gelen.getPosition(), hedefAd = String(p.getName());
+
+    p.send("§aKabul edildi.");
+    gelen.send("§a" + hedefAd + " kabul etti. 3 saniye kıpırdama.");
+
+    c.scheduleScript(BEKLEME_TICK, function (e) { isinla(e, ad, hedefAd, ilk.x, ilk.y, ilk.z); });
+}
+```
+
+```javascript
+function isinla(c, ad, hedefAd, x, y, z)
+{
+    var gelen = c.getServer().getPlayer(ad);
+    var hedef = c.getServer().getPlayer(hedefAd);
+
+    if (!gelen) return;
+    if (!hedef) { gelen.send("§c" + hedefAd + " çıktı, ışınlanma iptal."); return; }
+
+    var s = gelen.getPosition(), dx = s.x - x, dy = s.y - y, dz = s.z - z;
+
+    if (dx * dx + dy * dy + dz * dz > 0.25) { gelen.send("§cKıpırdadın, iptal."); return; }
+    if (gelen.getDimension() !== hedef.getDimension()) { gelen.send("§cFarklı boyuttasınız."); return; }
+
+    var h = hedef.getPosition();
+
+    gelen.setPosition(h.x, h.y, h.z);
+    gelen.setFallDistance(0);
+}
+```
+
+#### Neden böyle
+
+- İstek kabul edilmeden önce siliniyor. Sona bıraksaydık aynı istek iki kez kabul edilebilirdi.
+- Yeni istek eskisinin üstüne yazar; alıcıda her zaman en son istek durur. Bu bir karar, unutulmuş bir durum değil: alıcı kimi kabul ettiğini mesajdan görür.
+- `isinla` oyuncuları adıyla yeniden bulur. Üç saniye önceki nesneyi saklamak, çıkıp giren oyuncuda ölü bir nesneye konum yazardı ([hata avı H9](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
+- Kıpırdama uzaklığın **karesiyle** ölçülüyor: yarım blok için `0.5 * 0.5 = 0.25`. Karekök almaya gerek yok.
+- Işınlanan kişi kabul anındaki değil ışınlanma anındaki yere gider.
+
+#### Kendini sına
+
+1. "!git" komutuna 60 saniye bekleme süresi ekle. Süre istek yollayınca mı, ışınlanınca mı başlamalı?
+2. Kabul mesajı isteyenin adını yazmıyor. Alıcı tam `!kabul` yazarken başka biri istek yollarsa yanlış kişiyi kabul eder. `!kabul <ad>` ile çöz.
+3. Işınlanma iptal olmasın, geri sayım göstersin ve hasar alınca iptal olsun (O7 (bu dosyada) hasar tetikleyicisi).

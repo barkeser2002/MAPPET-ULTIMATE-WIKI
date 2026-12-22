@@ -1,10 +1,21 @@
 ﻿# Örnek: Parçacık havai fişeği
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/3 · [önceki](havai-fisek.md) · [sonraki](havai-fisek-3.md)
 
 ```javascript
+function firlat(c, pos, gecikme)
+{
+    var bas = { x: pos.x + (Math.random() - 0.5) * 4, y: pos.y + 1, z: pos.z + (Math.random() - 0.5) * 4 };
+
+    c.scheduleScript(1 + gecikme, function (ctx)
+    {
+        ses(ctx.getWorld(), "entity.firework.launch", bas, 2, 1);
+        yuksel(ctx, bas, 0);
+    });
+}
+
 function yuksel(c, bas, tick)
 {
     var m = { x: bas.x, y: bas.y + tick, z: bas.z };
@@ -51,26 +62,5 @@ function kure(adet)
     }
 
     return liste;
-}
-
-function tekHalka(adet)
-{
-    var liste = [];
-
-    for (var i = 0; i < adet; i++)
-    {
-        var a = i / adet * Math.PI * 2;
-
-        liste.push([Math.cos(a), 0, Math.sin(a)]);
-    }
-
-    return liste;
-}
-
-function ciftHalka(adet)
-{
-    var yatay = tekHalka(Math.floor(adet / 2));
-
-    return yatay.concat(yatay.map(function (n) { return [n[0], n[2], 0]; }));
 }
 ```

@@ -1,6 +1,6 @@
 ﻿# Örnek: Parçacık havai fişeği
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/3 · [sonraki](havai-fisek-2.md)
 
@@ -44,16 +44,5 @@ function main(c)
     var adet = Math.max(1, Math.min(10, Math.floor(Number(c.getValue("adet")) || 1)));
 
     for (var i = 0; i < adet; i++) firlat(c, p.getPosition(), i * 8);
-}
-
-function firlat(c, pos, gecikme)
-{
-    var bas = { x: pos.x + (Math.random() - 0.5) * 4, y: pos.y + 1, z: pos.z + (Math.random() - 0.5) * 4 };
-
-    c.scheduleScript(1 + gecikme, function (ctx)
-    {
-        ses(ctx.getWorld(), "entity.firework.launch", bas, 2, 1);
-        yuksel(ctx, bas, 0);
-    });
 }
 ```

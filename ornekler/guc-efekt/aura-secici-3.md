@@ -1,6 +1,6 @@
 ﻿# Örnek: Aura seçici
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](aura-secici-2.md) · [sonraki](aura-secici-4.md)
 

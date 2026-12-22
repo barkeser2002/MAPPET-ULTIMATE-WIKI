@@ -1,6 +1,6 @@
 ﻿# Örnek: Gece dönüşümü
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/4 · [önceki](gece-donusumu-2.md) · [sonraki](gece-donusumu-4.md)
 
@@ -38,9 +38,3 @@ Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `tekTik`, `
 - Morph'u olmayan oyuncu için `"yok"` yazılır. Böylece geri verilecek bir morph olmadığı açıkça bellidir.
 - Etkiler uzun değil kısa verilip tazelenir. Script durursa oyuncu en çok 15 saniye güçlü kalır.
 - Döngüde `scheduleScript` süresi bir eksik yazılır; 0 bir sonraki tick demektir. Nedeni: [döngü süresi](dongu-suresi.md).
-
-## Genişletme fikirleri
-
-- Yalnızca dolunayda çalışsın: `Math.floor(getTime() / 24000) % 8 === 0` dolunay günüdür.
-- Gündüz güneşte yanan bir vampir yap: saat gündüzse ve üstünde blok yoksa `setBurning(2)`.
-- Kurtken yiyecek yerine vuruşla doy: `AttackEntity` içinde `setHunger` ile artır.

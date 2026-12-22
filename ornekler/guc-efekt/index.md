@@ -1,8 +1,8 @@
 ﻿# Güç ve efekt örnekleri
 
-[← Master](../../wiki.md)
+[← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/4 · [sonraki](index-2.md)
+Parça 1/5 · [sonraki](index-2.md)
 
 Güçler, dövüş, parçacık, dönüşüm, hareket ve scriptli eşyalar için 36 hazır script. Tam dosya indirilip olduğu gibi kullanılabilir; her sayfa ne yaptığını, kurulumunu, değiştirilecek ayarları ve geliştirme fikirlerini anlatır.
 

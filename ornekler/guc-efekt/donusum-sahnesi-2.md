@@ -1,6 +1,6 @@
 ﻿# Örnek: Dönüşüm sahnesi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/7 · [önceki](donusum-sahnesi.md) · [sonraki](donusum-sahnesi-3.md)
 

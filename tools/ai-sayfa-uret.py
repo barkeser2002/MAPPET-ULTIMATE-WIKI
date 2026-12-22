@@ -976,11 +976,16 @@ def denetim(sayilar):
             uyari.append('wiki.md: ornekler/%s satırı yok ya da sayısı %d değil' % (kisa, n))
         dizin = 'ornekler/' + kisa
         yazili = set(sayfa for _, l in konu_listesi for _, sayfa, _, _ in l)
+        _, metin = birlestir(dizin + '/index.md')           # tablo dışı yardımcı sayfalar düz bağlantıyla durur
+        bagli = set(posixpath.normpath(posixpath.join(dizin, m.group(2))) for m in BAGLANTI.finditer(metin))
         for ad in sorted(os.listdir(tam_yol(dizin))):
             sayfa = '%s/%s' % (dizin, ad) if ad.endswith('.md') else '%s/%s/index.md' % (dizin, ad)
-            if var_mi(sayfa) and not ad.startswith('index') and parca_koku(sayfa) not in yazili:
+            if var_mi(sayfa) and not ad.startswith('index') and parca_koku(sayfa) not in bagli:
                 uyari.append('%s/index.md: %s için satır yok' % (dizin, sayfa))
         uyari += ['%s: raw/ bağlantısı yok' % s for s in sorted(yazili) if not ornek_hami(s)]
+    kb = re.search(r'Yaklaşık (\d+) KB', oku('README.md'))
+    if not kb or abs(int(kb.group(1)) - sayilar['tam_kb']) > sayilar['tam_kb'] * 0.05:
+        uyari.append('README.md: llms-full.txt boyutu yaklaşık %d KB' % sayilar['tam_kb'])
     for grup, l in script_gruplari():
         if '(#%s) | %d |' % (capa(grup), len(l)) not in oku('wiki.md'):
             uyari.append('wiki.md: "%s" grubunun sayısı %d değil' % (grup, len(l)))
@@ -1247,7 +1252,8 @@ def main():
           % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, yeni_sayisi, teknik_sayisi, api_sinif,
              api_yontem, script_sayisi, ornek_sayisi))
     denetim({'konu': len(konu_listesi), 'tarif': tarif_sayisi, 'calisma': calisma_sayisi, 'kopya': kopya_sayisi,
-             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi, 'ornek': ornek_sayisi})
+             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi, 'ornek': ornek_sayisi,
+             'tam_kb': degerler['TAM_KB']})
 
 
 if __name__ == '__main__':

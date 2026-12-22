@@ -1,38 +1,58 @@
 ﻿# Örnek: Element asası
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 6/7 · [önceki](element-asasi-5.md) · [sonraki](element-asasi-7.md)
+Parça 6/8 · [önceki](element-asasi-5.md) · [sonraki](element-asasi-7.md)
 
 ```javascript
-function kabuk(c, ad, el, tick)
+function gokSimsegi(c, p, el)
 {
-    var p = c.getServer().getPlayer(ad);
+    var iz = p.rayTrace(35), ad = String(p.getName());
+    var v = iz && !iz.isMissed() ? iz.getHitPosition() : ileri(goz(p), p.getLook(), 20);
+    var m = { x: v.x, y: zeminBul(p.getWorld(), v.x, v.y, v.z), z: v.z };
 
-    if (!p || tick >= 120) return;
+    halka(p.getWorld(), el.renk, { x: m.x, y: m.y + 0.2, z: m.z }, 2.5, 30, 0);
+    ses(p.getWorld(), "block.note.pling", m, 1, 2);
 
-    var pos = p.getPosition();
-
-    for (var i = 0; i < 3; i++)
+    c.scheduleScript(12, function (ctx)
     {
-        halka(p.getWorld(), el.renk, { x: pos.x, y: pos.y + 0.4 + i * 0.6, z: pos.z }, 1 + (i === 1 ? 0.2 : 0), 7, tick * 0.08 * (i % 2 ? -1 : 1));
-    }
+        var o = ctx.getServer().getPlayer(ad), w = ctx.getWorld();
 
-    c.scheduleScript(3, function (ctx) { kabuk(ctx, ad, el, tick + 4); });
+        if (!o) return;
+
+        var ust = { x: m.x + (Math.random() - 0.5) * 6, y: m.y + 18, z: m.z + (Math.random() - 0.5) * 6 };
+
+        for (var i = 9; i >= 0; i--)
+        {
+            var alt = { x: m.x + (Math.random() - 0.5) * i * 0.4, y: m.y + i * 1.8, z: m.z + (Math.random() - 0.5) * i * 0.4 };
+
+            cizgi(w, i % 2 ? el.renk : [1, 1, 1], ust, alt, 0.2);
+            ust = alt;
+        }
+
+        fx(w, "fireworksSpark", m, 40, 0.4, 0.25);
+        ses(w, "entity.lightning.thunder", m, 2, 1.2);
+
+        canlilar(w, m, 2.8, o).forEach(function (e) { e.damageAs(o, 11); });
+    });
+}
+
+// ---- Toprak: kabuk ve itme ----
+
+function toprakKabugu(c, p, el)
+{
+    var w = p.getWorld(), m = p.getPosition();
+
+    p.applyPotion(mappet.getPotion("resistance"), 120, 1, true);
+    p.applyPotion(mappet.getPotion("absorption"), 120, 1, true);
+    ses(w, "entity.irongolem.attack", m, 1, 0.6);
+
+    canlilar(w, m, 4, p).forEach(function (e)
+    {
+        e.damageAs(p, 4);
+        savur(e, m, 1.1, 0.45);
+    });
+
+    kabuk(c, String(p.getName()), el, 0);
 }
 ```
-
-Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `goz`, `govde`, `ileri`, `uzaklik`, `hedefMi`, `canlilar`, `yoldakiler`, `savur`, `doluMu`, `zeminBul`, `engel`, `fx`, `toz`, `nokta`, `cizgi`, `halka`, `ses`, `cubuk`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.
-
-## Nasıl çalışıyor
-
-- Mana için hiçbir döngü çalışmaz. Son değer ve yazıldığı an saklanır, okunduğunda aradan geçen süre kadar dolmuş sayılır. Oyuncu çıkıp girse de doğru hesaplanır.
-- Dört büyü birbirini tanımaz; hepsi `yap(c, p, el)` biçiminde aynı üç değeri alır. Beşinci element için tabloya bir satır ve bir işlev eklemek yeter.
-- `elde` işlevindeki etki 2 saniye verilip yarım saniyede bir tazelenir; asa elden çıkınca kendiliğinden biter.
-- Döngüde `scheduleScript` süresi bir eksik yazılır; 0 bir sonraki tick demektir. Nedeni: [döngü süresi](dongu-suresi.md).
-
-## Genişletme fikirleri
-
-- Element tepkimeleri: buzla yavaşlamış hedefe şimşek 1.5 kat vursun (`hasPotion` ile bak).
-- Sağ el ve sol el için ayrı element: `c.getValue("hand")` değerine göre iki state anahtarı kullan.
-- Büyüleri seviyeyle aç: [gelişen silah](gelisen-silah.md) örneğindeki gibi seviyeyi asanın NBT'sinde tut.

@@ -1,6 +1,6 @@
 ﻿# Örnek: Yer değiştirme
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/3 · [sonraki](yer-degistirme-2.md)
 
@@ -30,36 +30,4 @@ Parça 1/3 · [sonraki](yer-degistirme-2.md)
 ```javascript
 var AYAR = { menzil: 24, bekleme: 8, sersem: 3 };
 var MAVI = [0.1, 0.9, 1], TURUNCU = [1, 0.5, 0.05];
-
-function main(c)
-{
-    var p = oyuncu(c);
-
-    if (!p) return;
-
-    var iz = p.rayTrace(AYAR.menzil);
-    var hedef = iz && iz.isEntity() ? iz.getEntity() : null;
-
-    if (!hedefMi(hedef, p))
-    {
-        p.sendActionBar("§cBir canlıya bakmalısın");
-        return;
-    }
-
-    if (!hazirMi(p, "yerdegis_bekleme", AYAR.bekleme)) return;
-
-    var w = p.getWorld(), a = p.getPosition(), b = hedef.getPosition();
-
-    p.dismount();
-    hedef.dismount();
-
-    tasi(p, b);
-    tasi(hedef, a);
-
-    if (AYAR.sersem > 0) hedef.applyPotion(mappet.getPotion("nausea"), AYAR.sersem * 20, 0, false);
-
-    izCiz(w, a, b);
-    ses(w, "entity.endermen.teleport", a, 1, 0.8);
-    ses(w, "entity.endermen.teleport", b, 1, 1.4);
-}
 ```

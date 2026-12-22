@@ -1,6 +1,6 @@
 ﻿# Örnek: Büyü mermisi
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 1/4 · [sonraki](buyu-mermisi-2.md)
 

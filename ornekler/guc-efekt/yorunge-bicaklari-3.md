@@ -1,10 +1,31 @@
 ﻿# Örnek: Yörünge bıçakları
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](yorunge-bicaklari-2.md) · [sonraki](yorunge-bicaklari-4.md)
+Parça 3/5 · [önceki](yorunge-bicaklari-2.md) · [sonraki](yorunge-bicaklari-4.md)
 
 ```javascript
+function kes(w, p, m, set, tick)
+{
+    var liste = canlilar(w, m, AYAR.yaricap + 0.8, p);
+
+    for (var i = 0; i < liste.length; i++)
+    {
+        var e = liste[i], pos = e.getPosition(), kimlik = String(e.getUniqueId());
+        var dx = pos.x - m.x, dz = pos.z - m.z;
+
+        if (Math.sqrt(dx * dx + dz * dz) < AYAR.yaricap - 1.2) continue;       // içeride, bıçak değmez
+        if (tick < (set.bagisik[kimlik] || 0)) continue;                       // az önce kesildi
+        if (!bicakVar(Math.atan2(dz, dx), set.kalan, tick)) continue;
+
+        set.bagisik[kimlik] = tick + 10;
+        e.damageAs(p, AYAR.temas);
+        savur(e, m, 0.35, 0.15);
+        fx(w, "crit", govde(e), 8, 0.2, 0.2);
+        ses(w, "entity.player.attack.sweep", pos, 0.6, 1.5);
+    }
+}
+
 // Verilen açının 0.5 radyan yakınında bıçak var mı
 function bicakVar(aci, adet, tick)
 {
@@ -33,35 +54,4 @@ function firlat(c, p, ad, set)
 
     uc(c, ad, ileri(goz(p), yon, 1), { x: yon.x, y: yon.y, z: yon.z }, 0);
 }
-
-function uc(c, ad, m, yon, tick)
-{
-    var p = c.getServer().getPlayer(ad);
-
-    if (!p || tick > 30) return;
-
-    var w = c.getWorld(), son = ileri(m, yon, AYAR.hiz), duvar = engel(w, m, son);
-
-    if (duvar) son = duvar;
-
-    var vurulan = yoldakiler(w, m, son, 0.5, p)[0];
-
-    cizgi(w, RENK, m, son, 0.25);
-
-    if (vurulan)
-    {
-        vurulan.damageAs(p, AYAR.firlatma);
-        fx(w, "magicCrit", govde(vurulan), 20, 0.3, 0.3);
-    }
-
-    if (vurulan || duvar)
-    {
-        ses(w, "block.glass.break", son, 0.8, 1.6);
-        return;
-    }
-
-    c.scheduleScript(0, function (ctx) { uc(ctx, ad, son, yon, tick + 1); });
-}
 ```
-
-Kullandığı [ortak yardımcılar](ortak-yardimcilar.md): `oyuncu`, `hazirMi`, `tekTik`, `goz`, `govde`, `ileri`, `uzaklik`, `hedefMi`, `canlilar`, `yoldakiler`, `savur`, `doluMu`, `engel`, `fx`, `toz`, `nokta`, `cizgi`, `ses`. Kodu sayfadan kopyalıyorsan bunları da altına ekle; tam dosyada hazırdır.

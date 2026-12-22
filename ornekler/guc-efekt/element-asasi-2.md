@@ -1,10 +1,17 @@
 ﻿# Örnek: Element asası
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/7 · [önceki](element-asasi.md) · [sonraki](element-asasi-3.md)
+Parça 2/8 · [önceki](element-asasi.md) · [sonraki](element-asasi-3.md)
 
 ```javascript
+var ELEMENTLER = [
+    { ad: "§6Ateş", renk: [1, 0.45, 0.05], kod: "§6", bedel: 22, etki: "fire_resistance", yap: atesTopu },
+    { ad: "§bBuz", renk: [0.55, 0.85, 1], kod: "§b", bedel: 18, etki: "water_breathing", yap: buzDikeni },
+    { ad: "§eŞimşek", renk: [1, 1, 0.45], kod: "§e", bedel: 30, etki: "speed", yap: gokSimsegi },
+    { ad: "§2Toprak", renk: [0.45, 0.32, 0.15], kod: "§2", bedel: 40, etki: "resistance", yap: toprakKabugu }
+];
+
 var SON = {};       // oyuncu adı -> son kullanım (milisaniye)
 var UYARI = {};     // oyuncu adı -> uyarının ekranda kalacağı an
 
@@ -53,22 +60,5 @@ function elde(c)
     p.applyPotion(mappet.getPotion(element(p).etki), 40, 0, false);
     // "mana yetersiz" uyarısı okunmadan üstüne yazma
     if (Date.now() > (UYARI[String(p.getName())] || 0)) goster(p);
-}
-
-function element(p)
-{
-    return ELEMENTLER[p.getStates().getNumber("asa_element") % ELEMENTLER.length];
-}
-
-// Mana için döngü yok: son yazılan değer ve geçen süreden hesaplanır
-function manaOku(p)
-{
-    var st = p.getStates();
-
-    if (!st.has("asa_zaman")) return AYAR.mana;
-
-    var gecen = (Date.now() - st.getNumber("asa_zaman")) / 1000;
-
-    return Math.min(AYAR.mana, st.getNumber("asa_mana") + gecen * AYAR.dolma);
 }
 ```

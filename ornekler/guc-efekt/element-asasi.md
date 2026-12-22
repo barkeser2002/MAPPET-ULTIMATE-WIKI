@@ -1,8 +1,8 @@
 ﻿# Örnek: Element asası
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/7 · [sonraki](element-asasi-2.md)
+Parça 1/8 · [sonraki](element-asasi-2.md)
 
 **Düzey:** ileri · **Tetikleyici:** sağ tık ve `OnHolderTick` · **Fonksiyon:** `main`, `elde`
 
@@ -30,11 +30,4 @@ Tek asada dört büyü: ateş topu kavis çizip patlar, buz dikenleri zeminden i
 
 ```javascript
 var AYAR = { mana: 100, dolma: 6, ara: 400 };
-
-var ELEMENTLER = [
-    { ad: "§6Ateş", renk: [1, 0.45, 0.05], kod: "§6", bedel: 22, etki: "fire_resistance", yap: atesTopu },
-    { ad: "§bBuz", renk: [0.55, 0.85, 1], kod: "§b", bedel: 18, etki: "water_breathing", yap: buzDikeni },
-    { ad: "§eŞimşek", renk: [1, 1, 0.45], kod: "§e", bedel: 30, etki: "speed", yap: gokSimsegi },
-    { ad: "§2Toprak", renk: [0.45, 0.32, 0.15], kod: "§2", bedel: 40, etki: "resistance", yap: toprakKabugu }
-];
 ```

@@ -1,10 +1,31 @@
 ﻿# Örnek: Parçacık havai fişeği
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/3 · [önceki](havai-fisek-2.md)
 
 ```javascript
+function tekHalka(adet)
+{
+    var liste = [];
+
+    for (var i = 0; i < adet; i++)
+    {
+        var a = i / adet * Math.PI * 2;
+
+        liste.push([Math.cos(a), 0, Math.sin(a)]);
+    }
+
+    return liste;
+}
+
+function ciftHalka(adet)
+{
+    var yatay = tekHalka(Math.floor(adet / 2));
+
+    return yatay.concat(yatay.map(function (n) { return [n[0], n[2], 0]; }));
+}
+
 function rastgele(dizi)
 {
     return dizi[Math.floor(Math.random() * dizi.length)];

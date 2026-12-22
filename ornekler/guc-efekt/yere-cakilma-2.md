@@ -1,6 +1,6 @@
 ﻿# Örnek: Yere çakılma
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 2/4 · [önceki](yere-cakilma.md) · [sonraki](yere-cakilma-3.md)
 

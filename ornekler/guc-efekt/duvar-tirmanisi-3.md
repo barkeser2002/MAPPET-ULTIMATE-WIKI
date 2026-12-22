@@ -1,6 +1,6 @@
 ﻿# Örnek: Duvara tırmanma
 
-[← Güç ve efekt örnekleri](index.md) · [← Master](../../wiki.md)
+[← Güç ve efekt örnekleri](index.md) · [← Örnekler](../index.md) · [← Master](../../wiki.md)
 
 Parça 3/3 · [önceki](duvar-tirmanisi-2.md)
 
