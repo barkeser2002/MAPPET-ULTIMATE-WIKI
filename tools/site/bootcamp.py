@@ -254,6 +254,9 @@ def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', '
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
     ek += ''.join('<script src="%stema/bootcamp/%s.js?%s" defer></script>' % (kok, ad, s) for ad in betikler)
+    if u.DISCORD['giris']:
+        ek += '<script src="%stema/discord.js?%s" data-giris="%s" data-davet="%s" defer></script>' % (
+            kok, s, u.kacir(u.DISCORD['giris']), u.kacir(u.DISCORD['davet']))
     u.yaz(cikti, u.cerceve(cikti, baslik, aciklama, govde, sinif='kurs', menu=False, ek_bas=ek))
 
 
@@ -303,6 +306,12 @@ def _seviye(u, no, seviye, dersler):
         '' if benim else ' bos', kimlik, doku, no, ad, u.kacir(ozet), durum, govde)
 
 
+KAYIT_YEREL = 'Yalnızca bu tarayıcıda. Adın, bitirdiğin adımlar ve yazdığın kodlar hiçbir yere gönderilmez. Tarayıcı verilerini silersen ya da başka cihaza geçersen kurs baştan başlar.'
+KAYIT_DISCORD = ('Giriş yapmazsan yalnızca bu tarayıcıda: tarayıcı verilerini silersen ya da başka cihaza geçersen kurs baştan başlar. '
+                 'Discord ile giriş yaparsan bitirdiğin adımlar Discord numaranla birlikte saklanır ve öteki cihazlarına da gelir. Bu kaydı üst çubuktaki adına basıp istediğin an silebilirsin. '
+                 'Karakterinin adı ve yazdığın kodlar her durumda yalnız bu tarayıcıda kalır.')
+
+
 def _giris(u, dersler):
     cikti = GIRIS
     plan = sum(k[2] for s in SEVIYELER for k in s[4])
@@ -341,7 +350,7 @@ def _giris(u, dersler):
 <section><h2>Taklit oyun ne kadar gerçek</h2>
 <p>Buradaki oyun gerçek Minecraft ya da Mappet değildir. Derslerde geçen emirleri Mappet'in kaynak koduna bakarak taklit eder: sohbet, can, eşya, state, zamanlama. Görüntü ve sesler temsilidir. Kod yazım kuralları gerçeğiyle aynıdır, yani burada çalışan ders kodunu oyundaki Mappet paneline yapıştırabilirsin.</p></section>
 <section><h2>İlerlemen nerede duruyor</h2>
-<p>Yalnızca bu tarayıcıda. Adın, bitirdiğin adımlar ve yazdığın kodlar hiçbir yere gönderilmez. Tarayıcı verilerini silersen ya da başka cihaza geçersen kurs baştan başlar.</p></section>
+<p>{KAYIT_DISCORD if u.DISCORD['giris'] else KAYIT_YEREL}</p></section>
 </div>
 <dialog class="kilit-kutusu" aria-labelledby="kilit-baslik"><h2 id="kilit-baslik">Bu ders kilitli</h2><p></p><div><a class="tas ana" href="#harita">Sıradaki derse git</a><a class="tas yine" href="#harita">Yine de aç</a><button class="tas kapat" type="button">Kapat</button></div></dialog>
 </main>''', betikler=('simgeler', 'sahne', 'dunya', 'arayuz'))

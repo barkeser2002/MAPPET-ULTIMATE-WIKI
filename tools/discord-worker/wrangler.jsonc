@@ -1,0 +1,35 @@
+// Ayarların anlamı ve kurulum: OKU.md
+// DISCORD_CLIENT_SECRET ve DISCORD_BOT_TOKEN buraya YAZILMAZ. Bu depo herkese açık;
+// ikisi yalnız Cloudflare'de "Secret" olarak durur.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "mappet-discord",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mappet-discord.bariskeser.com", "custom_domain": true }],
+  "vars": {
+    "SITE": "https://mappet.bariskeser.com",
+    "DISCORD_CLIENT_ID": "1584760272978055281",
+    "DISCORD_SUNUCU": "1584760335070404750",
+    "DISCORD_ROLLER": {
+      "ogrenci": "1584762260457398334",
+      "kolay": "1584762259543162982",
+      "orta": "1584762256908877837",
+      "zor": "1584762256007102478"
+    },
+    "DISCORD_KANALLAR": {
+      "hosgeldin": "1584761952398217226",
+      "yardim": "1584761967191662612",
+      "genel": "1584760336215576649"
+    }
+  },
+  // Bitirilen ders adımları. Veritabanını ilk yayında Cloudflare kendisi açar.
+  "d1_databases": [{ "binding": "VT" }],
+  // Davet bağlantısıyla gelenleri karşılamak için iki dakikada bir.
+  "triggers": { "crons": ["*/2 * * * *"] },
+  // Kişi ya da IP başına dakikada en çok 30 istek.
+  "ratelimits": [{ "name": "SINIR", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -140,7 +140,7 @@ img { max-width: 100%; height: auto; }
 .kirik { color: var(--soluk); text-decoration: line-through; }
 .kunye { color: var(--soluk); font-size: 15px; }
 .kunye a { margin-right: 4px; }
-.duzelt { margin-top: 28px; font-size: 14px; }
+.duzelt { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 28px; font-size: 14px; }
 code { font: .88em/1.5 var(--kod-yazi); }
 :not(pre) > code { padding: .12em .38em; border-radius: 4px; background: var(--kod-zemin); overflow-wrap: anywhere; }
 a.api { text-decoration: none; }
@@ -254,6 +254,20 @@ td:first-child { overflow-wrap: normal; }
 .sonuclar mark { background: none; color: var(--pembe); font-weight: 600; }
 .sonuclar .bos { padding: 18px 10px; font-size: 15px; display: block; }
 
+/* Discord girişi (discord.js, yalnız Bootcamp sayfalarında). Pencerenin görünümü bootcamp.css'teki .kilit-kutusu'ndan. */
+.dc-hesap { font: inherit; border: 1px solid var(--editor-cizgi); background: none; cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.dc-hesap.girisli::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--yesil); }
+.dc-pencere p { margin: 0 0 10px; line-height: 1.5; }
+.dc-pencere .dc-ince { font-size: 14.5px; color: #b9bab0; }
+.dc-bildirim {
+  position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translate(-50%, 12px); width: max-content; max-width: min(92vw, 520px); margin: 0; padding: 12px 18px;
+  background: var(--editor-koyu); color: var(--editor-yazi); border: 1px solid var(--editor-cizgi); border-radius: 6px; font-size: 15px; line-height: 1.45;
+  opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s;
+}
+.dc-bildirim.ac { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.dc-bildirim a { color: var(--mavi); }
+@media (prefers-reduced-motion: reduce) { .dc-bildirim { transition: none; } }
+
 @media (max-width: 960px) {
   .govde { display: block; }
   .menu-ac { display: inline-grid; }
@@ -268,7 +282,8 @@ td:first-child { overflow-wrap: normal; }
   .ust { padding: 0 12px; }
 }
 @media (max-width: 640px) {
-  .ust-bag { display: none; }
+  .ust-bag:not(.dc-hesap) { display: none; }
+  .dc-hesap { max-width: 110px; }
   .marka b { display: none; }
   .ust .ara-ac { width: 40px; height: 40px; padding: 0; justify-content: center; background: none; border: 0; color: inherit; }
   .ust .ara-ac span, .ust .ara-ac kbd, .ara-ac.buyuk kbd { display: none; }
