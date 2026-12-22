@@ -67,7 +67,56 @@
     varlik: function (tur, x, z) { return this.ortam.varlikEkle(tur, x === undefined ? 2 : x, 64, z === undefined ? 2 : z); },
     /** Saati n gün ileri alır (tick işlemez): günlük ödül denetimleri için. */
     gunAtla: function (n) { this.ortam.bas += (n || 1) * 86400000; },
-    kayit: function () { return this.ortam.olaylar.filter(function (e) { return e.t === 'kayit'; }).map(function (e) { return e.yazi; }); },
+    /** Mappet günlüğüne yazılanlar; duzey verilirse yalnız o düzey: "info", "warning", "error", "debug". */
+    kayit: function (duzey) { return this.ortam.olaylar.filter(function (e) { return e.t === 'kayit' && (!duzey || e.duzey === duzey); }).map(function (e) { return e.yazi; }); },
+    /** Bu Mappet emri kaç kez çağrıldı? d.cagri("getEntities") */
+    cagri: function (ad) { return this.ortam.sayim[ad] || 0; },
+    cagriSifirla: function () { this.ortam.sayim = {}; },
+    /** Bir tick içinde en çok kaç blok değişti? */
+    enCokBlok: function () { var s = {}, n = 0; this.olay('blok').forEach(function (e) { s[e.tick] = (s[e.tick] || 0) + 1; n = Math.max(n, s[e.tick]); }); return n; },
+    komut: function () { return this.olay('komut').map(function (e) { return e.yazi; }); },
+
+    // ---- Arayüz ----
+
+    /** Açık arayüz: { yazilar, dugmeler, bul(id) } ya da null. Yazılar düz (renksiz) ve ekrandaki sırayla. */
+    arayuz: function (kim) {
+      var u = (kim || this.oyuncu)._.ui;
+      if (!u || u._.kapali) return null;
+      var kok = u._.ui.kok, s = { yazilar: [], dugmeler: [], gorunmeyen: [], bul: function (id) { var b = T.bulBilesen(kok, id); return b && b._; } };
+      T.gezBilesen(kok, function (b, ust) {
+        var h = b._;
+        if (!h.gorunur) return;
+        // Ölçüsü sıfır kalan bileşen Mappet'te görünmez: en sık yapılan arayüz hatası.
+        if (h.tur !== 'layout' && !h.h.o && !h.h.r && ust._.yon !== 'satir') s.gorunmeyen.push(h.yazi || h.id || h.tur);
+        if (h.yazi) s.yazilar.push(duz(h.yazi));
+        if (h.tur === 'button') s.dugmeler.push({ id: h.id, yazi: duz(h.yazi), acik: h.acik });
+      });
+      return s;
+    },
+    _bilesen: function (id, kim) {
+      var u = (kim || this.oyuncu)._.ui;
+      if (!u) throw new Kaldi('Ekranda açık bir arayüz yok. p.openUI(ui) çağrıldı mı?');
+      var b = T.bulBilesen(u._.ui.kok, id);
+      if (!b) throw new Kaldi('Arayüzde id\'si "' + id + '" olan bir bileşen yok. .id("' + id + '") verilmiş olmalı.');
+      return b._;
+    },
+    /** Düğmeye basar. Kapalı ya da gizli düğmeye basılamaz: false döner. */
+    tikla: function (id, kim) {
+      var b = this._bilesen(id, kim), p = kim || this.oyuncu, v = {};
+      if (!b.gorunur || !b.acik) return false;
+      v[id] = (p._.ui._.veri.d[id] || 0) + 1;
+      this._bak(this.ortam.arayuzVeri(p, v, id));
+      return true;
+    },
+    /** Kutuya yazar ya da anahtarı çevirir. */
+    doldur: function (id, deger, kim) {
+      var v = {}; this._bilesen(id, kim); v[id] = deger;
+      this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, v, id));
+    },
+    /** Hileli istemci: ekranda ne olduğuna bakmadan istediği paketi yollar. */
+    paket: function (veri, son, kim) { this._bak(this.ortam.arayuzVeri(kim || this.oyuncu, veri, son)); },
+    /** Oyuncu pencereyi Esc ile kapatır. */
+    kapat: function (kim) { this._bak(this.ortam.arayuzKapat(kim || this.oyuncu)); },
     blok: function (x, y, z) { return this.ortam.blokAl(x, y, z)._.id; },
     bekle: function (tick) {
       this.ortam.ilerle(tick);
@@ -83,6 +132,10 @@
         throw e;
       }
     },
+
+    /** Öğrencinin en dıştaki değişkenini okur, değiştirir: d.al("SURE"), d.ata("SURE", 5) */
+    al: function (ad) { return this.ortam.script.degisken(ad); },
+    ata: function (ad, deger) { return this.ortam.script.degisken('(' + ad + ' = ' + JSON.stringify(deger) + ')'); },
 
     _liste: function (t, kim) {
       var u = (kim || this.oyuncu)._.uuid;

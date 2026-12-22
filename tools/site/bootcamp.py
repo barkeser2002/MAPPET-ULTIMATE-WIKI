@@ -56,7 +56,7 @@ SEVIYELER = [
         ('Durum makinesi', 'Karışan bayrakların yerine düzenli geçişler.', 4),
         ('Yetenek sistemi', 'Mermi, isabet, menzil ve tek tabloda yetenekler.', 4),
         ('Arayüz', 'Düğmeli, formlu, canlı paneller.', 4),
-        ('Bitirme projesi', 'Baştan sona bir pazar sistemi.', 4)]),
+        ('Bitirme projesi', 'Baştan sona bir boss arenası.', 4)]),
 ]
 
 # API özetinde (ai/api.txt) alt sınıfı belirtilmiş olanlar
@@ -192,6 +192,9 @@ def api_tablosu():
             if m:
                 sinif = api.setdefault(m.group(1), {})
                 continue
+            m = re.match(r'^class extends (\w+)', satir)
+            if m and sinif is not None:
+                sinif['__ust'] = m.group(1)
             m = re.match(r'^- `(.+?)`', satir)
             m = m and re.search(r'(\w+)\((.*)\)$', m.group(1))
             if not m or sinif is None:
@@ -246,7 +249,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'panel', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)

@@ -348,9 +348,9 @@
       else if (e.t === 'olum' && bana) this.satir('Öldün ve doğduğun yere döndün.', 'sistem');
       else if (e.t === 'iptal') this.satir('(mesajın iptal edildi, kimse görmedi)', 'sistem');
       else if (e.t === 'bosesya') this.satir('(boş eşya: ' + (e.yazi ? '"' + e.yazi + '" adında bir eşya yok' : 'eşya oluşturulamadı') + ')', 'sistem');
-      else if (e.t === 'uyari' || e.t === 'kayit') this.satir('(' + e.yazi + ')', 'sistem');
-      else if (e.t === 'sistem') this.satir('(' + e.yazi + ')', 'sistem');
-      else if (e.t === 'komut') this.satir('(komut taklit edilmiyor: ' + e.yazi + ')', 'sistem');
+      else if (e.t === 'kayit') this.satir('[' + { info: 'BİLGİ', warning: 'UYARI', error: 'HATA', debug: 'AYRINTI' }[e.duzey] + '] ' + e.yazi, 'kayit ' + e.duzey);
+      else if (e.t === 'uyari' || e.t === 'sistem') this.satir('(' + e.yazi + ')', 'sistem');
+      else if (e.t === 'komut') this.satir('/' + e.yazi + (e.yetkisiz ? '  (oyuncunun bu komuta yetkisi yok)' : e.bilinen ? '' : '  (bu komut taklit edilmiyor)'), 'sistem');
       else if (e.t === 'hata' && e.zamanlanmis) this.satir('(sunucu günlüğü) ' + (e.hata.satir ? 'satır ' + e.hata.satir + ': ' : '') + e.hata.mesaj, 'kirmizi');
     }
   };
@@ -368,6 +368,11 @@
     this.durum = sec('.tz-durum', kutu); this.ozet = sec('.tz-ozet', kutu); this.kontrol = sec('.tz-kontrol', kutu); this.defter = sec('.tz-defter', kutu);
     this.ed = new Editor(sec('.ed', kutu), function (k) { secenek.degisti(k); }, function () { self.calistir(); });
     this.oyun = new Oyun(sec('.oyun', kutu));
+    this.panel = new window.BootPanel(sec('.oyun', kutu), {
+      renkli: renkli, yolla: function (veri, son) { self.yolla({ t: 'arayuz', veri: veri, son: son }, true); },
+      kapat: function () { self.yolla({ t: 'arayuz', kapat: true }, true); },
+      degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); }
+    });
     sec('.tz-calis', kutu).addEventListener('click', function () { self.calistir(); });
     sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.y.focus(); self.ed.y.select(); self.ed.yaz(self.adim.baslangic); self.ed.kaydir.scrollTop = 0; });
     sec('.tz-kopya', kutu).addEventListener('click', function (o) {
@@ -482,7 +487,7 @@
 
     gelen: function (m) {
       if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); }, this);
-      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
+      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
       else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); }

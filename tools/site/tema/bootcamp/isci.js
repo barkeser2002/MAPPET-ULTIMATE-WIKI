@@ -79,6 +79,12 @@ onmessage = function (m) {
       postMessage({ t: 'oldu', hata: h });
       break;
     }
+    case 'arayuz': {
+      var a = i.kapat ? dunya.arayuzKapat(dunya.ben) : dunya.arayuzVeri(dunya.ben, i.veri, i.son);
+      gonder();
+      postMessage({ t: 'oldu', hata: a.hata });
+      break;
+    }
     case 'gun': dunya.bas += 86400000; dunya.yay({ t: 'sistem', yazi: 'Bir gün geçti' }); gonder(); break;
     case 'ilerlet': dunya.ilerle(i.tick); gonder(); postMessage({ t: 'ilerledi', tick: i.tick }); break;
   }
