@@ -2,7 +2,7 @@
 
 [← Rehberler](../index.md) · [← Master](../../wiki.md)
 
-Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Neyin engelli olduğu [güvenlik sayfasında](../../guvenlik/index.md). Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: [Java Timer](../zamanlama/java-timer.md).
+Mappet API'sinin yetmediği yerde Java sınıflarına ve oyunun kendi nesnelerine inme. Hangi sınıfların açık olduğu [güvenlik sayfasında](../../guvenlik/index.md). Zamanlayıcı ve ana iş parçacığı konusu ayrı sayfada: [Java Timer](../zamanlama/java-timer.md).
 
 ## Tarifler
 

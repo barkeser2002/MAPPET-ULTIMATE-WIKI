@@ -9,7 +9,7 @@ Bir script, oyuncunun Mappet tuş tetikleyicisi (hotkey trigger) atanmış tuşl
 ## Nasıl kullanılır
 
 1. Tuş tetikleyicisini tanımla: Sunucu ayarları ekranında **"Tetikleyici kısayol tuşlarını düzenle..."** (`mappet.gui.settings.hotkeys`) düğmesini aç. Her satır bir kısayol tuşu (`Kısayol tuşu`), bir tetikleyici (`Tetikleyici`) ve bir etkinlik koşulu (`Etkin`) içerir.
-2. Tuşa basıldığında tetikleyici çalışır. Değişken `key` tuşun kodudur, `down` ise `1` (basıldı) ya da `0` (bırakıldı) değeridir.
+2. Tuşa basıldığında tetikleyici çalışır. Değişken `key` tuşun kodudur, `down` ise `1` (basıldı) ya da `0` (bırakıldı) değeridir. Tuşu scriptten atamak için: [Kısayol tuşlarını scriptten kurma](kisayol-tuslari.md).
 3. `Aç/kapat modu` (toggle) açıksa tuş bırakıldığında da tetikleyici çalışır (`down = 0`). Kapalıysa yalnızca basış gelir.
 4. Script içinde `c.getPlayer().setHotkeyOverride(true)` çağır. Sunucu paketi (`PacketHotkeyOverride`) oyuncuya gönderir.
 5. Modu kapatmak için `setHotkeyOverride(false)` çağır. Kapatma her zaman uygulanır.

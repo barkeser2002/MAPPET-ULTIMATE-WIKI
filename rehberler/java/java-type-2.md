@@ -20,4 +20,4 @@ Dikkat edilecekler:
 
 - `Java.type` çağrısını döngünün dışına al; sınıfı bir kez al, değişkende tut.
 - API'de karşılığı olan işi Java ile yapma. API çağrıları sürüm değişikliklerinden etkilenmez, doğrudan Java erişimi etkilenir.
-- Nashorn kuralları (ok işlevi yok, `let` yok) için bkz. [Nashorn kuralları](../temeller/nashorn-kurallari.md).
+- Yazım kuralları (`var` ve `function`, ok işlevi yok) için bkz. [Nashorn kuralları](../temeller/nashorn-kurallari.md).

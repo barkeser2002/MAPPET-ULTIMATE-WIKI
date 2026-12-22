@@ -56,8 +56,6 @@ function yakinOyuncular(c, p, menzil)
 
 Hangisi ne zaman:
 
-- `world.getEntities(x, y, z, r)` mobları ve NPC'leri de verir, yalnızca o dünyaya bakar. Taradığı hacim sınırlıdır; çok büyük yarıçapta hata verir. Birkaç yüz blokluk taramalar için oyuncu listesi daha güvenlidir.
+- `world.getEntities(x, y, z, r)` mobları ve NPC'leri de verir, yalnızca o dünyaya bakar. Yarıçap 50 bloğu geçerse hata vermez, **boş liste** döner. Taranan kutunun alt ve üst köşesi yüklü bir bölgede değilse de sonuç boştur. Daha uzak hedefler için oyuncu listesini kullan.
 - `getAllPlayers()` sunucudaki herkesi verir, mesafe ve boyutu kendin süzersin. Sohbet menzili (`YaziStiliByPolat.js`) ve sunucu geneli etkiler için uygundur.
-- Kutu biçimli alan için `world.getEntities(x1, y1, z1, x2, y2, z2)` iki köşe alır.
-
-Ayrıntılar:
+- Kutu biçimli alan için `world.getEntities(x1, y1, z1, x2, y2, z2)` iki köşe alır; bir kenar 100 bloğu geçerse sonuç yine boştur.

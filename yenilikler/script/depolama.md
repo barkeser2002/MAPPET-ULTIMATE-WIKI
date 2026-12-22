@@ -28,7 +28,7 @@ Bir script'in kendi kayıtlı değerlerini (sayaç, son oyuncu, ayar gibi) sunuc
 ### `getString(String key)` — `IScriptStorage`
 
 - Dönüş: `String`. Anahtar yoksa boş metin `""`.
-- Sayı kayıtlıysa metne çevrilir (ör. `5` yerine `"5.0"` gelebilir; doğrulanmadı).
+- Sayı kayıtlıysa metne çevrilir. Sayılar ondalıklı saklandığı için `5` değeri `"5.0"` olarak gelir; sayı için `getNumber` kullanın.
 
 ### `getNumber(String key)` — `IScriptStorage`
 

@@ -4,7 +4,7 @@
 
 Parça 4/4 · [önceki](hud-sahneleri-3.md)
 
-**Kaydetme.** Alanlar değiştikçe değerler doğrudan `HUDScene` ve `HUDMorph` nesnesine yazılır. Ayrı bir "kaydet" düğmesi bu panelde yoktur; dashboard'un genel kayıt mekanizması ne zaman kaydettiğini belirler (doğrulanmadı).
+**Kaydetme.** Alanlar değiştikçe değerler doğrudan `HUDScene` ve `HUDMorph` nesnesine yazılır. Kayıt bütün içerik panellerinde ortaktır (`GuiMappetDashboardPanel`): `Ctrl+S` ya da yeni görünümdeki **Kaydet** düğmesi hemen kaydeder; başka sahneye geçince, panel değişince ve dashboard kapanınca da kaydedilir. İçerik değişmediyse sunucuya bir şey gönderilmez.
 
 ## Sınırlar ve dikkat edilecekler
 

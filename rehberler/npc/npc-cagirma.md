@@ -13,7 +13,7 @@ var npc2 = world.spawnNpc("asker", "ofkeli", x, y, z);    // belirli durumla
 if (!npc) { p.send("§cNPC şablonu bulunamadı: asker"); return; }
 ```
 
-Şablon yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
+Şablon ya da istenen durum yoksa sonuç `null` olur. Her çağrıdan sonra sına; yoksa sonraki satır anlaşılmaz bir hatayla durur.
 
 Üretilen NPC'nin özellikleri hemen değiştirilebilir:
 
@@ -51,5 +51,3 @@ function zemin(world, nokta, yukseklik)
     return null;
 }
 ```
-
-Birden çok NPC üretirken ya hep ya hiç davran: biri üretilemezse o ana kadar üretilenleri kaldır.

@@ -10,7 +10,7 @@ Parça 2/5 · [önceki](tus-bypass.md) · [sonraki](tus-bypass-3.md)
 
 - `enabled = true`: Oyuncunun kısayol tuşu atanmış tuşları yalnızca tetikleyiciye gider. Sunucu bu durumu `HotkeyOverrides` içinde kaydeder ve `PacketHotkeyOverride(true)` gönderir.
 - `enabled = false`: Tuşlar eski haline döner. Kayıt silinir ve `PacketHotkeyOverride(false)` gönderilir.
-- Dönüş: `void`. Kayıt her durumda değişir, ardından paket `Dispatcher.sendTo` ile gönderilir (`ScriptPlayer.java:559-564`). Çevrimdışı oyuncuda davranış kontrol edilmedi.
+- Dönüş: `void`. Sunucu kaydı değişir, ardından oyuncuya paket gönderilir. Oyuncu bağlıyken çağırın; girişte yeniden açmak için aşağıdaki 3. örneğe bakın.
 
 ```js
 function main(c)
@@ -43,7 +43,7 @@ function main(c)
 
 ## Örnek: oyun modu için WASD'yi scripte vermek
 
-Aşağıdaki örnek bir fikir içindir. Tuş kodlarının (W=17, A=30, S=31, D=32) LWJGL standart değerleri olduğu bu depoda doğrulanmadı.
+Tuş kodları LWJGL kodlarıdır: W = 17, A = 30, S = 31, D = 32.
 
 1. Sunucu ayarlarında dört tetikleyici kısayol tuşu ekle: W, A, S, D. Her birinin tetikleyicisi hareket bilgisini script değişkenine yazabilir. `Aç/kapat modu`nu gerektiğinde aç (tuş bırakma olayı için).
 2. Modu açan script:

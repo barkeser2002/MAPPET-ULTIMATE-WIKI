@@ -19,4 +19,4 @@ Konsol komutları (kod yorumlarında geçer): `/mp security set`, `/mp security 
 - Filtre yalnızca kök komut adına bakar. Kendi mod komutları (ör. başka bir modun `op` benzeri komutu) kapsam dışıdır.
 - `getMinecraft*` metotları hâlâ ham Minecraft nesnesi döndürür. Filtre bunları kısıtlamaz, yalnızca ölçer.
 - `setMorph` dahil NPC setter'ları aynı tick içinde birden çok kez çağrılsa da coalesce açıkken istemciye tek paket gider. Anlık görsel değişiklik bir tick gecikebilir.
-- Yeni ses metotları `volume` ve `pitch` için `float` kullanır. Değerin 0–1 ve 0.5–2 aralığına sıkıştırılıp sıkıştırılmadığı kodda doğrulanmadı.
+- Yeni ses metotlarında `volume` 0–1, `pitch` 0.5–2 aralığına sıkıştırılır. Ayrıntı: [Çalan sesi script ile kontrol](ses-kontrol.md).

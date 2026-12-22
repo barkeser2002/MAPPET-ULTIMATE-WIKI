@@ -4,14 +4,12 @@
 
 Parça 2/3 · [önceki](nbt-okuma-yazma.md) · [sonraki](nbt-okuma-yazma-3.md)
 
-Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)): API'de mob türünü veren ayrı bir yöntem olmadığı için kayıttaki `id` alanı okunur.
+Varlığın türünü öğrenme ([`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md)): script kayıttaki `id` alanını okur. Aynı bilgiyi veren daha kısa bir yöntem var: `e.getEntityId()`.
 
 ```javascript
 function varlikTuru(e)
 {
-    var nbt = e.getFullData();
-
-    return nbt ? String(nbt.getString("id")) : "";       // "minecraft:zombie"
+    return String(e.getEntityId());       // "minecraft:zombie"
 }
 
 var DUSMANLAR = ["zombie", "skeleton", "creeper", "spider"];

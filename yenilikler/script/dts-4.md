@@ -14,7 +14,7 @@ Parça 4/4 · [önceki](dts-3.md)
 }
 ```
 
-Mappet script'leri ES5 (Nashorn) olduğu için `let`, `const`, ok fonksiyonu ve şablon dizesi kullanılmaz.
+Örnekler ES5 (Nashorn) ile yazılır: `var` ve `function`. `let` ve `const` yeni sürümde çalışır; ok fonksiyonu ve şablon dizesi kullanılmaz.
 
 ## Ayarlar ve komutlar
 

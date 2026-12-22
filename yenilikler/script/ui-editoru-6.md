@@ -19,7 +19,7 @@ Dışa aktarılan scriptte kullanılan çağrılar (`UIScriptExporter` içinde �
 
 ### `mappet.createUI(c, "uiHandler")` — global `mappet`
 
-Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman işleyici fonksiyon adı. Dönüş: UI nesnesi (`ui`). İmza ve dönüş tipi bu dosyalarda doğrulanmadı.
+Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman aynı scriptteki işleyici fonksiyonun adı. Dönüş: arayüz kurucusu (`IMappetUIBuilder`). İşleyici başka scriptteyse `mappet.createUI("script", "fonksiyon")` biçimi kullanılır.
 
 ```js
 function main(c) {

@@ -5,7 +5,7 @@
 Parça 5/7 · [önceki](dokular-4.md) · [sonraki](dokular-6.md)
 
 - Kütüphanedeki resimler McLib'in doku seçicisinde de listelenir (`MappetTextureTree`). Oyuncu bunları elle seçebilir.
-- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için bu üçü hedeflenmiştir. Her üç yerin adresi ayrı ayrı doğrulanmadı.
+- Script API'nin kendi doc'u "UI resmi, morph skin'i, HUD sprite'ı" dediği için adres bu üç yerde kullanılır. `mp.tex:` adresi oyunun kendi doku adı olarak kaydedilir; doku adı isteyen her alana yazılabilir.
 
 ## Ayarlar ve komutlar
 
@@ -25,5 +25,3 @@ Not: `max_side` ve `max_megapixels` kodda `builder.getInt` ile yazılmıştır. 
 Komut: `mp textures` alt komutları. Lang dosyasına göre:
 - `mp textures` (yardım): kütüphanenin ne tuttuğunu anlatır.
 - `mp textures refresh`: `mappet/textures` klasörünü kütüphaneyle karşılaştırır. Yeni ve değişen resimleri dönüştürür, silinmişleri düşürür. İş arka planda yapılır, sorunlar log'a yazılır.
-
-Yetki/kısıt: Lang metinlerinde komutun yetki seviyesi yazmıyor. Kod kontrolü `CommandTextures*.java` içinde yapılmadı.

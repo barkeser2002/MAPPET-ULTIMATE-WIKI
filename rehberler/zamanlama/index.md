@@ -6,7 +6,7 @@ Birkaç tick sonra çalıştırma ve kendini yeniden zamanlayan döngüler. Sahn
 
 ## Tarifler
 
-- [Gecikmeli çalıştırma: scheduleScript](gecikmeli-calistirma.md) (2 parça): Üç çağrı biçimi, tick hesabı, değerlerin taşınması
+- [Gecikmeli çalıştırma: scheduleScript](gecikmeli-calistirma.md) (2 parça): Dört çağrı biçimi, tick hesabı, değerlerin taşınması, iptal
 - [Döngü kurma: kendini yeniden zamanlama](dongu-kurma.md) (2 parça): Sayaçlı döngü, bitiş koşulu, iki yazım biçimi
 - [Aç/kapa döngüsü ve jeton](ac-kapa.md) (2 parça): Aynı tuşla başlatıp durdurma, çifte döngüyü engelleme
 - [Bekleme süresi (cooldown)](bekleme-suresi.md) (2 parça): Son kullanım zamanını state'te tutma, kalan süreyi gösterme

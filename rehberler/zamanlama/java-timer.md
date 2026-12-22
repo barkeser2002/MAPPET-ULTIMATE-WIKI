@@ -25,10 +25,11 @@ function baslat(c, ad)
             var server = c.getServer();
 
             // Timer başka iş parçacığında çalışır: oyun nesnelerine dokunma!
-            server.getMinecraftServer().addScheduledTask(function ()
-            {
-                anaIsParcacigi(server, ad);
-            });
+            var ms = server.getMinecraftServer();
+            var is = function () { anaIsParcacigi(server, ad); };
+
+            if (typeof ms.func_152344_a === "function") ms.func_152344_a(is);   // sunucudaki ad
+            else ms.addScheduledTask(is);                                       // geliştirme ortamı
         }
     }), 1000, 1000);                                   // ilk gecikme, aralık (ms)
 }
@@ -51,7 +52,3 @@ function durdur(ad)
     if (kayit) { try { kayit.timer.cancel(); } catch (e) {} delete LOOPS[ad]; }
 }
 ```
-
-Kurallar:
-
-- Timer görevi sunucunun ana iş parçacığında çalışmaz. Oyuncu, dünya, state ve arayüz çağrılarını oradan yapmak çökme ya da bozuk veriyle sonuçlanabilir. Her işi `addScheduledTask` ile ana iş parçacığına gönder.

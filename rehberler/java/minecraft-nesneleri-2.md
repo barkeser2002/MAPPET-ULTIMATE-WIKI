@@ -20,19 +20,14 @@ Ters örnek (`sez2.js`): oyuncuyu sunucudan atmak için `mp.connection.disconnec
 Oyun sınıflarından nesne üretme:
 
 ```javascript
-var Metin = Java.type("net.minecraft.util.text.TextComponentString");
-var BlockPos = Java.type("net.minecraft.util.math.BlockPos");
-
-var konum = new BlockPos(10, 64, -5);
+var NBTTagCompound = Java.type("net.minecraft.nbt.NBTTagCompound");
+var etiket = new NBTTagCompound();
 ```
+
+Yalnızca [izin listesindeki](../../yenilikler/script/sandbox-4.md) birkaç oyun sınıfı açılır. `BlockPos` ya da `TextComponentString` gibi sınıflar kapalıdır ve `Java.type` hata verir. API'nin döndürdüğü nesneleri kullanmak ise serbesttir.
 
 Ne zaman gerekir, ne zaman gerekmez:
 
 - Can, hız, konum, bakış, iksir, envanter: API'de var. Doğrudan erişme.
 - Vurulma sayacı, hasar almama süresi, yol bulucu: API'de yok. Doğrudan erişim tek yol.
 - Hız değişti bayrağı: bu wiki'deki Mappet sürümünde gerekmez; oyuncuda `setMotion` paketi kendisi yollar, diğer varlıklarda `addMotion` bayrağı kaldırır, bkz. [çekme ve kanca](../hareket/cekme-ve-kanca.md).
-
-Dikkat edilecekler:
-
-- Karışık adlar oyun sürümüne özeldir (burada 1.12.2). Başka sürüme taşınan script sessizce bozulur.
-- Bir adı kullanmadan önce varlığını sına: `typeof mc.func_70606_e === "function"`.

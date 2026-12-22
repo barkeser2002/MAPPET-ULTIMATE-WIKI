@@ -26,7 +26,7 @@ function main(c) {
 
 ### `isTextureReady(String id)` — `IScriptFactory`
 
-- Parametre: id ya da adres. http(s) adresi de verilebilir (kodda `idOf` ile çözülür; oyunda denenmedi).
+- Parametre: id ya da adres (`mp.tex:...`). http(s) adresi de verilebilir.
 - Dönüş: `boolean`. Kütüphanede hazırsa `true`. Sunucu kapalıysa ya da hata olursa `false`.
 
 ```js
