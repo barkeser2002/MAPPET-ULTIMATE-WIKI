@@ -70,7 +70,7 @@ k.npcs = { ayla: { durumlar: { "default": { yenilmez: true, bak: true } } } };
 ## NPC aracıyla dünyaya koy
 bravo: Ayla tezgâhın başında. Çevresinde yürü, seni gözleriyle izliyor.
 bolumler: npcs
-ortam: {"dunya":"demirci","kip":1,"kontrol":["hava","yere","npc"],"esyalar":["mappet:npc_tool"],"koy":[0.5,5.5]}
+ortam: {"dunya":"demirci","kip":1,"kontrol":["hava","yere","npc","egil"],"esyalar":["mappet:npc_tool"],"koy":[0.5,5.5]}
 
 Elinde **NPC aracı** var. Yaratıcı modda envanterden alınır. Ne yapacağı nereye tıkladığına bağlıdır:
 
@@ -128,7 +128,7 @@ k.canlilar = [{ npc: "ayla", x: 0.5, z: 5.5 }, { npc: "ayla", x: 2.5, z: 5.5 }];
 bravo: Sağ tık, selam, kol sallama. Ayla artık bir heykel değil.
 bolumler: scripts, npcs
 ac: scripts/ayla_selam
-ortam: {"dunya":"demirci","kip":1,"kontrol":["npc","el","yere","hava"],"esyalar":["mappet:npc_tool",""],"koy":[0.5,5.5]}
+ortam: {"dunya":"demirci","kip":1,"kontrol":["npc","el","yere","hava","egil"],"esyalar":["mappet:npc_tool",""],"koy":[0.5,5.5]}
 
 NPC'ye boş elle sağ tıklanınca **NPC etkileşim tetikleyicisi** çalışır. Oraya bir script koyacağız.
 
@@ -180,6 +180,7 @@ dene("Ayla'nın etkileşim tetikleyicisi dolu", function (d) { d.olsun(d.npcHal(
 dene("Oyuncu selamı alıyor", function (d) { d.tazeNpc("ayla"); d.konus("ayla"); d.olsun(d.sonMesaj(), "Konuşunca sohbete bir şey yazılmadı. Mesajı c.getObject() ile alınan oyuncuya gönder."); d.olsun(d.gordu("hoş geldin"), "Mesaj geldi ama içinde \"hoş geldin\" yok: " + d.sonMesaj()); d.olsun(d.gordu(d.oyuncu.getName()), "Mesajda oyuncunun adı geçmiyor. p.getName() ekle."); });
 dene("Kolunu sallıyor", function (d) { d.tazeNpc("ayla"); d.konus("ayla"); d.olsun(d.cagri("swingArm"), "npc.swingArm() çağrılmadı."); });
 dene("Dünyada konuştun", function (d) { d.olsun((d.k.canlilar || []).length, "Script hazır. Şimdi Ayla'yı araçla dünyaya koy."); d.olsun(d.yapti(/^npc:konus:ayla$/), "Ayla dünyada. Ona sağ tıkla ve cevabını dinle."); });
+dene("Dünyadaki Ayla da cevap veriyor", function (d) { d.konus("ayla"); d.olsun(d.gordu("hoş geldin"), "Panel hazır ama dünyadaki Ayla susuyor: onu scripti bağlamadan önce koymuşsun, elinde eski kopya var. Eğil, araçla ona sağ tıkla ki silinsin, sonra yeniden koy ve konuş."); });
 ```
 
 ```yanlis
