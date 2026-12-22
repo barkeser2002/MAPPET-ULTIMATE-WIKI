@@ -1,0 +1,686 @@
+# UIComponent
+
+> Mappet scripting API sınıfı, 31 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
+
+Bütün arayüz bileşenlerinin ortak yöntemleri: kimlik, konum, boyut, görünürlük, kısayol ve sağ tık menüsü.
+
+- Nasıl alınır: `IMappetUIBuilder` yöntemlerinden (`ui.button(...)`) ya da handler'da `ctx.get("id")`
+- Alt sınıflar: [UIParentComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIParentComponent.txt), [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt), [UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIClickComponent.txt), [UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIGraphicsComponent.txt), [UIIconButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIIconButtonComponent.txt), [UIMorphComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIMorphComponent.txt), [UIStackComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStackComponent.txt), [UIStringListComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStringListComponent.txt), [UITrackpadComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITrackpadComponent.txt), [UISoundComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UISoundComponent.txt)
+- Ayrıca bak: [Yerleşim](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Kimlik ve durum
+
+### id
+
+```java
+UIComponent id(String id)
+```
+
+Bileşene kimlik verir. Kimliği olmayan bileşenin değeri handler'a gelmez ve `ctx.get` ile bulunamaz. Aynı kimliği iki bileşene verme.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Tamam").id("tamam").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "tamam") c.getSubject().closeUI();
+}
+```
+
+### visible
+
+```java
+UIComponent visible(boolean visible)
+```
+
+Bileşeni gösterir ya da gizler. Gizli bileşen tıklama da almaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Göster").id("goster").xy(20, 20).wh(80, 20);
+    ui.label("Gizli yazı").id("gizli").xy(20, 50).wh(100, 20).visible(false);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "goster") ctx.get("gizli").visible(true);
+}
+```
+
+### enabled
+
+```java
+UIComponent enabled(boolean enabled)
+```
+
+Bileşenin girdi almasını açar ya da kapatır. Görünmeye devam eder ama tıklanamaz, yazılamaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Bir kez basılır").id("tek").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "tek") ctx.get("tek").enabled(false);
+}
+```
+
+### tooltip
+
+```java
+UIComponent tooltip(String tooltip)
+UIComponent tooltip(String tooltip, int direction)
+```
+
+Fareyle üzerine gelince çıkan ipucunu ayarlar. `direction`: 0 alt, 1 üst, 2 sağ, 3 sol.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.icon("help").rxy(0.5, 0.5).wh(20, 20).anchor(0.5).tooltip("Yardım metni", 1);
+    c.getSubject().openUI(ui);
+}
+```
+
+### updateDelay
+
+```java
+UIComponent updateDelay(int updateDelay)
+```
+
+Değerin handler'a gönderilmesini verilen milisaniye kadar bekletir. Yazı kutusunda her tuşta istek gitmesini önler.
+
+Süre dolmadan ekran kapanırsa son değişiklik handler'a ulaşmaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textbox().id("ara").updateDelay(400).xy(20, 20).wh(140, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "ara") c.getSubject().send("Aranan: " + ctx.getData().getString("ara"));
+}
+```
+
+## Konum
+
+### x
+
+```java
+UIComponent x(int value)
+```
+
+Sol kenarın üst bileşene göre yerini piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(20).y(10).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### y
+
+```java
+UIComponent y(int value)
+```
+
+Üst kenarın üst bileşene göre yerini piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).y(30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### xy
+
+```java
+UIComponent xy(int x, int y)
+```
+
+X ve Y konumunu üst bileşene göre piksel olarak birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").xy(20, 30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rx
+
+```java
+UIComponent rx(float value)
+UIComponent rx(float value, int offset)
+```
+
+X konumunu üst bileşenin genişliğine oranla ayarlar: 0 sol, 0.5 orta, 1 sağ. `offset` piksel olarak eklenir, eksi olabilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").rx(1, -90).y(10).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### ry
+
+```java
+UIComponent ry(float value)
+UIComponent ry(float value, int offset)
+```
+
+Y konumunu üst bileşenin yüksekliğine oranla ayarlar: 0 üst, 0.5 orta, 1 alt. `offset` piksel olarak eklenir, eksi olabilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).ry(1, -30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rxy
+
+```java
+UIComponent rxy(float x, float y)
+```
+
+X ve Y konumunu oranla birlikte ayarlar. Tam ortalamak için `rxy(0.5, 0.5).anchor(0.5)`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Boyut
+
+### w
+
+```java
+UIComponent w(int value)
+```
+
+Genişliği piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").xy(10, 10).w(120).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### h
+
+```java
+UIComponent h(int value)
+```
+
+Yüksekliği piksel olarak ayarlar. `column` içindeki bileşenlere çoğu zaman yalnızca bu yeter.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").xy(10, 10).w(120).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### wh
+
+```java
+UIComponent wh(int w, int h)
+```
+
+Genişlik ve yüksekliği piksel olarak birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").xy(10, 10).wh(120, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rw
+
+```java
+UIComponent rw(float value)
+UIComponent rw(float value, int offset)
+```
+
+Genişliği üst bileşenin genişliğine oranla ayarlar (1 tamamı). `offset` piksel olarak eklenir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).y(10).rw(1, -20).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rh
+
+```java
+UIComponent rh(float value)
+UIComponent rh(float value, int offset)
+```
+
+Yüksekliği üst bileşenin yüksekliğine oranla ayarlar (1 tamamı). `offset` piksel olarak eklenir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).y(10).w(80).rh(1, -20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rwh
+
+```java
+UIComponent rwh(float w, float h)
+```
+
+Genişlik ve yüksekliği üst bileşenin boyutuna oranla birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").rxy(0.25, 0.25).rwh(0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Hizalama noktası
+
+### anchor
+
+```java
+UIComponent anchor(float anchor)
+UIComponent anchor(float anchorX, float anchorY)
+```
+
+Bileşenin hangi noktasının verilen konuma oturacağını seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt. Tek sayı iki eksene birden uygulanır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").rxy(1, 1).wh(80, 20).anchor(1);
+    c.getSubject().openUI(ui);
+}
+```
+
+### anchorX
+
+```java
+UIComponent anchorX(float anchor)
+```
+
+Hizalama noktasını yalnızca yatayda ayarlar: 0 sol, 0.5 orta, 1 sağ.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").rx(0.5).y(10).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### anchorY
+
+```java
+UIComponent anchorY(float anchor)
+```
+
+Hizalama noktasını yalnızca dikeyde ayarlar: 0 üst, 0.5 orta, 1 alt.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Düğme").id("dugme").x(10).ry(1).wh(80, 20).anchorY(1);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Boşluk (yalnızca düzen kutularında)
+
+### margin
+
+```java
+UIComponent margin(int margin)
+```
+
+Dört kenara boşluk verir. Yalnızca `column` ve `row` içinde etkilidir; `grid` boşlukları yok sayar. `column` içinde öğe daralmaz, sağa kayar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(2);
+
+    kutu.getCurrent().rxy(0.5, 0.5).w(140).anchor(0.5);
+    kutu.button("Bir").id("bir").h(20);
+    kutu.button("İki").id("iki").h(20).margin(10);
+    kutu.button("Üç").id("uc").h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### marginTop
+
+```java
+UIComponent marginTop(int margin)
+```
+
+Üste boşluk verir. Yalnızca `column` ve `row` içinde etkilidir; `grid` boşlukları yok sayar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(2);
+
+    kutu.getCurrent().rxy(0.5, 0.5).w(140).anchor(0.5);
+    kutu.button("Bir").id("bir").h(20);
+    kutu.button("İki").id("iki").h(20).marginTop(20);
+    kutu.button("Üç").id("uc").h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### marginBottom
+
+```java
+UIComponent marginBottom(int margin)
+```
+
+Alta boşluk verir. Yalnızca `column` ve `row` içinde etkilidir; `grid` boşlukları yok sayar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(2);
+
+    kutu.getCurrent().rxy(0.5, 0.5).w(140).anchor(0.5);
+    kutu.button("Bir").id("bir").h(20);
+    kutu.button("İki").id("iki").h(20).marginBottom(20);
+    kutu.button("Üç").id("uc").h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### marginLeft
+
+```java
+UIComponent marginLeft(int margin)
+```
+
+Sola boşluk verir. Yalnızca `column` ve `row` içinde etkilidir; `grid` boşlukları yok sayar. `column` içinde öğe daralmaz, sağa kayar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(2);
+
+    kutu.getCurrent().rxy(0.5, 0.5).w(140).anchor(0.5);
+    kutu.button("Bir").id("bir").h(20);
+    kutu.button("İki").id("iki").h(20).marginLeft(20);
+    kutu.button("Üç").id("uc").h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### marginRight
+
+```java
+UIComponent marginRight(int margin)
+```
+
+Sağa boşluk verir; sonraki öğeyi iter. Yalnızca `row` içinde etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var satir = ui.row(0);
+
+    satir.getCurrent().rxy(0.5, 0.5).w(150).anchor(0.5);
+    satir.button("Bir").id("bir").wh(50, 20).marginRight(20);
+    satir.button("İki").id("iki").wh(50, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Kısayol ve sağ tık menüsü
+
+### keybind
+
+```java
+UIComponent keybind(int keyCode, String action, String label)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift)
+UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift, boolean alt)
+```
+
+Ekran açıkken çalışan klavye kısayolu ekler. Basılınca handler çağrılır ve `ctx.getHotkey()` `action` değerini verir.
+
+- `keyCode`: tuş numarası (57 boşluk, 28 Enter)
+- `label`: kısayol listesinde görünen ad
+- `ctrl`, `shift`, `alt`: birlikte basılı tutulması gereken tuşlar
+
+Her kısayola farklı bir `label` ver; aynı adlı iki kısayol tek tuşu paylaşır. Oyuncu bir kutuya yazarken kısayollar çalışmaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    // Ctrl + S (31)
+    ui.getCurrent().keybind(31, "kaydet", "Kaydet", true);
+    ui.label("Ctrl + S ile kaydet").xy(10, 10).wh(140, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getHotkey()) === "kaydet") c.getSubject().send("Kaydedildi.");
+}
+```
+
+### context
+
+```java
+UIComponent context(String icon, String action, String label)
+UIComponent context(String icon, String action, String label, int color)
+```
+
+Bileşene sağ tık menüsü öğesi ekler; birden çok kez çağrılabilir. Seçilince `ctx.getContext()` `action` değerini verir.
+
+- `icon`: McLib simge adı
+- `label`: menüde görünen yazı
+- `color`: arka plan vurgusu, `0xRRGGBB`
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    var oge = ui.label("Sağ tıkla").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+
+    oge.context("edit", "duzenle", "Düzenle");
+    oge.context("remove", "sil", "Sil", 0xff0000);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getContext()) === "sil") c.getSubject().send("Silindi.");
+}
+```
+
+## Yer tutucu ve animasyon (yeni sürüm)
+
+### bind (yeni sürüm)
+
+```java
+UIComponent bind(String placeholder, String target)
+```
+
+Yazıdaki `${ad}` yer tutucusunu başka bir bileşenin değerine bağlar. Değer değişince yazı istemcide kendiliğinden güncellenir.
+
+Yazısı güncellenecek bileşenin de `id` değeri olmalıdır.
+
+Değer yalnızca o bileşen değiştiği anda bilinir: başka bir girdi değişince ya da handler bir bileşeni güncelleyince `${id}` boş sayılır. Birden çok girdi varsa handler'da `ctx.get(id).label(...)` kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.textbox("Steve").id("ad").xy(20, 20).wh(120, 20);
+    ui.label("Merhaba ${oyuncu}!").id("selam").xy(20, 50).wh(160, 20).bind("oyuncu", "ad");
+    c.getSubject().openUI(ui);
+}
+```
+
+### animate (yeni sürüm)
+
+```java
+UIComponent animate(String animation)
+UIComponent animate(String animation, int duration)
+UIComponent animate(String animation, int duration, int delay, boolean loop)
+```
+
+Bileşen görünürken oynayan animasyonu seçer: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right`, `zoom`, `pulse`, `typewriter`, `progress`.
+
+`duration` ve `delay` milisaniyedir; `loop` doğruysa sürekli tekrarlanır.
+
+Yalnızca etiket, metin, düğme, simge düğmesi ve açma kapama kutusunda, ekran açılmadan önce verilirse çalışır. `fade` seçeneği şu an görünür bir fark yaratmaz (kod incelemesi).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Bölüm 1").rxy(0.5, 0.4).wh(160, 20).anchor(0.5).animate("slide_up", 800, 200, false);
+    c.getSubject().openUI(ui);
+}
+```
+
+### hover (yeni sürüm)
+
+```java
+UIComponent hover(String animation)
+```
+
+Fare üzerindeyken oynayan animasyonu seçer. Şu an yalnızca `pulse` etkilidir. Etiket, metin, düğme, simge düğmesi ve açma kapama kutusunda, ekran açılmadan önce verilirse çalışır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Üzerime gel").id("d").rxy(0.5, 0.5).wh(100, 20).anchor(0.5).hover("pulse");
+    c.getSubject().openUI(ui);
+}
+```
+
+### click (yeni sürüm)
+
+```java
+UIComponent click(String animation)
+```
+
+Tıklanınca oynayan animasyonu seçer. Şu an yalnızca `pulse` etkilidir. Tıklamayı yakalamak için `id` ve `ctx.getLast()` kullanılır. Düğme, simge düğmesi ve açma kapama kutusunda, ekran açılmadan önce verilirse çalışır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.button("Bas").id("d").rxy(0.5, 0.5).wh(100, 20).anchor(0.5).click("pulse");
+    c.getSubject().openUI(ui);
+}
+```

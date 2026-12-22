@@ -1,0 +1,349 @@
+# IScriptEntityItem
+
+> Mappet scripting API sınıfı, 16 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntityItem.txt
+
+Yerde duran eşya varlığı: alınma gecikmesi, ömrü ve kime ait olduğu ayarlanır.
+
+- Nasıl alınır: `world.dropItemStack(...)`, `varlik.dropItem(...)` ya da `isItem()` denetiminden sonra varlığın kendisi
+- Üst sınıf: [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt); oradaki yöntemler burada da çağrılır
+
+## Eşya
+
+### getItem
+
+```java
+IScriptItemStack getItem()
+```
+
+Yerdeki eşya yığınını döndürür.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    var entities = c.getWorld().getEntities(pos.x, pos.y + 1, pos.z, 3);
+
+    for (var i in entities)
+    {
+        var entity = entities[i];
+
+        if (entity.isItem())
+        {
+            c.player.send(entity.getItem().getItem().getId());
+        }
+    }
+}
+```
+
+### setItem
+
+```java
+void setItem(IScriptItemStack itemStack)
+```
+
+Yerdeki eşyayı başka bir yığınla değiştirir.
+
+```javascript
+// Midas :D
+// Turns any item in radius of 3 blocks into golden nuggets.
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var entities = c.getWorld().getEntities(pos.x, pos.y + 1, pos.z, 3);
+
+    for (var i in entities)
+    {
+        var entity = entities[i];
+
+        if (entity.isItem())
+        {
+            entity.setItem(mappet.createItem("minecraft:golden_nugget"))
+        }
+    }
+}
+```
+
+## Alınma ve ömür
+
+### getPickupDelay
+
+```java
+int getPickupDelay()
+```
+
+Eşyanın alınabilmesine kalan tick sayısını döndürür.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    c.getSubject().send("You can pick up this item in " + entityItem.getPickupDelay() + " ticks.");
+}
+```
+
+### setPickupDelay
+
+```java
+void setPickupDelay(int delay)
+```
+
+Alınma gecikmesini tick olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var odul = c.getWorld().dropItemStack(mappet.createItem("minecraft:diamond"), pos.x, pos.y + 3, pos.z);
+
+    if (odul) odul.setPickupDelay(60); // 3 saniye alınamaz
+}
+```
+
+### setDefaultPickupDelay
+
+```java
+void setDefaultPickupDelay()
+```
+
+Alınma gecikmesini olağan değerine (10 tick) döndürür.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var esya = c.getWorld().dropItemStack(mappet.createItem("minecraft:apple"), pos.x, pos.y, pos.z);
+
+    if (esya) esya.setDefaultPickupDelay();
+}
+```
+
+### setInfinitePickupDelay
+
+```java
+void setInfinitePickupDelay()
+```
+
+Eşyayı hiç alınamaz yapar. Süs amaçlı, yerde dönen eşyalar için `setAge(-32768)` ile birlikte kullanılır.
+
+```javascript
+function main(c)
+{
+    var vitrin = c.getWorld().dropItemStack(mappet.createItem("minecraft:nether_star"), 100.5, 65, 200.5);
+
+    if (vitrin)
+    {
+        vitrin.setInfinitePickupDelay();
+        vitrin.setAge(-32768); // hiç kaybolmaz
+    }
+}
+```
+
+### canPickup
+
+```java
+boolean canPickup()
+```
+
+Eşya şu anda alınabilir mi, söyler.
+
+```javascript
+// Item magnet :D
+function main(c)
+{
+    var player = c.getSubject();
+    var pos = player.getPosition();
+    var entities = c.getWorld().getEntities(pos.x, pos.y + 1, pos.z, 10);
+
+    for (var i in entities)
+    {
+        var entity = entities[i];
+
+        if (entity.isItem() && entity.canPickup())
+        {
+            player.giveItem(entity.getItem());
+            entity.remove(); // despawn
+        }
+    }
+}
+```
+
+### getAge
+
+```java
+int getAge()
+```
+
+Eşyanın yaşını tick olarak döndürür. Yaş, ömre ulaşınca eşya kaybolur.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    c.getSubject().send("Item's age: " + entityItem.getAge());
+}
+```
+
+### setAge
+
+```java
+void setAge(int age)
+```
+
+Eşyanın yaşını ayarlar. 0 vermek kaybolma süresini baştan başlatır.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    entityItem.setAge(5000);
+    c.getSubject().send("Item's age: " + entityItem.getAge());
+}
+```
+
+### getLifespan
+
+```java
+int getLifespan()
+```
+
+Eşyanın ömrünü tick olarak döndürür; olağan değer 6000'dir (5 dakika).
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    c.getSubject().send("Item disappear in " + (entityItem.getLifespan() - entityItem.getAge()) + " ticks.");
+}
+```
+
+### setLifespan
+
+```java
+void setLifespan(int lifespan)
+```
+
+Eşyanın ömrünü tick olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    entityItem.setLifespan(1200); // 60 seconds
+    c.getSubject().send("Item disappear in " + (entityItem.getLifespan() - entityItem.getAge()) + " ticks.");
+}
+```
+
+### setNoDespawn
+
+```java
+void setNoDespawn()
+```
+
+Eşyanın yaşını -6000 yapar: olağan ömürle yaklaşık 10 dakika durur, sonra yine kaybolur. Hiç kaybolmaması için `setAge(-32768)` kullan.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+
+    entityItem.setNoDespawn();
+    entityItem.setInfinitePickupDelay();
+}
+```
+
+## Sahiplik
+
+### getOwner
+
+```java
+String getOwner()
+```
+
+Eşyayı alabilecek tek oyuncunun adını döndürür; herkes alabiliyorsa `null` gelir.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    c.getSubject().send(entityItem.getOwner());
+}
+```
+
+### setOwner
+
+```java
+void setOwner(String owner)
+```
+
+Eşyayı yalnızca verilen addaki oyuncu alabilsin diye işaretler; ömrünün son 10 saniyesinde herkes alabilir. Herkese açmak için `null` ver. Boş metin verme: o zaman kimse alamaz.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+    var ganimet = c.getWorld().dropItemStack(mappet.createItem("minecraft:emerald", 3), pos.x, pos.y, pos.z);
+
+    if (ganimet) ganimet.setOwner(p.getName());
+}
+```
+
+### getThrower
+
+```java
+String getThrower()
+```
+
+Eşyayı atan oyuncunun adını döndürür; `world.dropItemStack` ile oluşturulan eşyada `null` gelir. `varlik.dropItem(...)` atan olarak varlığın adını (NPC'de NPC kimliğini) yazar.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    c.getSubject().send(entityItem.getThrower());
+}
+```
+
+### setThrower
+
+```java
+void setThrower(String thrower)
+```
+
+Eşyayı atan oyuncu adını değiştirir.
+
+```javascript
+function main(c)
+{
+    var item = mappet.createItem("minecraft:diamond_hoe");
+    var pos = c.getSubject().getPosition();
+
+    var entityItem = c.getWorld().dropItemStack(item, pos.x, pos.y + 3, pos.z);
+    entityItem.setThrower(c.getSubject().getName());
+}
+```

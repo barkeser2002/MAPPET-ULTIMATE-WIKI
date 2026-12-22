@@ -540,7 +540,7 @@ Yanında beş oyuncu varken bile hata veriyor: "filter bir fonksiyon değil". He
 
 #### İpucu
 
-`getEntities` ne döndürüyor? [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt) sayfasındaki dönüş türüne bak. `length` çalışıyorsa bu onun dizi olduğunu gösterir mi?
+`getEntities` ne döndürüyor? [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt) sayfasındaki dönüş türüne bak. `length` çalışıyorsa bu onun dizi olduğunu gösterir mi?
 
 #### Neden
 

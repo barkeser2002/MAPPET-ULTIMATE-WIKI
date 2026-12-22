@@ -1,0 +1,100 @@
+# ScriptBox
+
+> Mappet scripting API sınıfı, 4 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/ScriptBox.txt
+
+Eksenlere paralel kutu: bölge denetimi ve blok arama için. Alanları `minX`, `minY`, `minZ`, `maxX`, `maxY`, `maxZ`.
+
+- Nasıl alınır: `mappet.box(minX, minY, minZ, maxX, maxY, maxZ)`, `varlik.getBoundingBox()`
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var subject = c.getSubject();
+    var subjectPosition = subject.getPosition();
+    var box = mappet.box(-10, 4, -10, 10, 6, 10);
+    if (box.contains(subjectPosition)){
+        c.send("the player in in the box")
+    }
+}
+```
+
+## Denetim
+
+### contains
+
+```java
+boolean contains(double x, double y, double z)
+boolean contains(ScriptVector vector)
+boolean contains(Vector3d vector)
+```
+
+Nokta kutunun içinde mi (kenarlar dahil), söyler. Üç sayı, `ScriptVector` ya da `Vector3d` verilebilir.
+
+```javascript
+function main(c)
+{
+    var arena = mappet.box(-20, 60, -20, 20, 90, 20);
+
+    if (!arena.contains(c.getSubject().getPosition())) c.getSubject().send("Arenadan çıktın!");
+}
+```
+
+### isColliding
+
+```java
+boolean isColliding(ScriptBox box)
+```
+
+İki kutu kesişiyor mu, söyler. Yalnızca kenardan değmek kesişme sayılmaz.
+
+```javascript
+function main(c)
+{
+    var vurus = mappet.box(99, 63, 199, 102, 67, 202);
+
+    if (vurus.isColliding(c.getSubject().getBoundingBox())) c.getSubject().damage(2);
+}
+```
+
+## Değiştirme ve arama
+
+### offset
+
+```java
+void offset(double x, double y, double z)
+```
+
+Kutuyu verilen kadar kaydırır. Yeni kutu döndürmez, **bu kutuyu** değiştirir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var alan = mappet.box(-2, 0, -2, 2, 3, 2);
+
+    alan.offset(pos.x, pos.y, pos.z); // oyuncunun çevresine taşı
+    print(alan.minX + " .. " + alan.maxX);
+}
+```
+
+### getBlocksPositions
+
+```java
+List<ScriptVector> getBlocksPositions(ScriptWorld scriptWorld, ScriptBlockState state)
+```
+
+Kutudaki, verilen blok durumuyla aynı olan bütün blokların konumlarını liste olarak döndürür. Kutudaki her blok tek tek okunur; büyük kutuda sunucu takılır.
+
+Blok durumunu `mappet.createBlockState` ile oluştur; `getBlock` sonucu çit gibi bloklarda eşleşmeyebilir.
+
+```javascript
+function main(c)
+{
+    var kutu = mappet.box(0, 60, 0, 15, 70, 15);
+    var liste = kutu.getBlocksPositions(c.getWorld(), mappet.createBlockState("minecraft:diamond_ore", 0));
+
+    c.getSubject().send("Elmas cevheri: " + liste.size());
+}
+```

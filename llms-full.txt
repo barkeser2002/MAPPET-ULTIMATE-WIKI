@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 43 API sınıfının 736 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -28,7 +28,7 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 - Zamanlama: bekleyen `while` döngüsü yazılmaz, sunucuyu dondurur. `c.scheduleScript(tick, function (ctx) { ... })` ya da `c.scheduleScript("fonksiyonAdi", tick)` kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır.
 - Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
 - Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
-- Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinde değil, rehberde (`ai/rehber-athena-arayuz.txt`) ve kopya kâğıdında ara. `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
+- Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinin IAthenaUIBuilder, IAthenaUIElement ve IAthenaUIContext bölümlerinde, tarifleri rehberdedir (`ai/rehber-athena-arayuz.txt`). `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
 - Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
 - Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
 - Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
@@ -9467,7 +9467,7 @@ Kapatma çağrısı `CFG.tusBypass` false olsa da gider: ayar sonradan kapatıl�
 
 # Bölüm 3: Mappet scripting API özeti
 
-> 43 sınıf, 736 yöntem: her yöntemin imzası ve tek cümlelik açıklaması. İmzalar Java biçimindedir (`DönüşTipi ad(parametreler)`), açıklamalar özgün Mappet Javadoc metnidir (İngilizce). Burada olmayan bir yöntemi var sayma. Giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+51 sınıf, 733 yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.
 
 ## Nesnelere nasıl ulaşılır
 
@@ -9491,1045 +9491,1556 @@ Alt sınıflar üst sınıfın yöntemlerini taşır: IScriptPlayer, IScriptNpc 
 
 ## IScriptEvent
 
-interface · mchorse.mappet.api.scripts.user.
+Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünyaya, sunucuya ve olayın taşıdığı değerlere buradan ulaşılır.
 
-Script event.
+- Nasıl alınır: `function main(c)` içindeki `c`.
+- Ayrıca bak: [Kopya kâğıdı: olay nesnesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
 
-- `String getScript()` — Get script's ID to which this event was passed to.
-- `String getFunction()` — Get script's function name.
-- `IScriptEntity getSubject()` — Get subject (primary) entity that was passed into the event.
-- `IScriptEntity getObject()` — Get object (secondary) entity that was passed into the event.
-- `IScriptPlayer getPlayer()` — Get the first player from either subject or object (or null, if there is no player).
-- `IScriptNpc getNPC()` — Get the first Mappet NPC from either subject or object (or null, if there is no NPC).
-- `IScriptWorld getWorld()` — Get the world in which this event happened.
-- `IScriptServer getServer()` — Get the server in which this event happened.
-- `Map<String,Object> getValues()` — Get a map of extra context values that was passed into the event.
-- `Object getValue(String key)` — Get a value for given key (might be a null).
-- `void setValue(String key, Object value)` — Set a value for given key in extra data.
-- `void cancel()` — Cancel the trigger event.
-- `void scheduleScript(int delay)` — Schedule execution of the same script (with same function) given ticks forward.
-- `void scheduleScript(String function, int delay)` — Schedule execution of the same script with given function given ticks forward.
-- `void scheduleScript(String script, String function, int delay)` — Schedule execution of given script with specific function given ticks forward.
-- `void scheduleScript(int delay, ScriptObjectMirror function)` — Schedule a JavaScript function (instead of script). Once the timer has expired, given function will be called with this context as the only argument.
-- `void scheduleScript(int delay, Consumer<IScriptEvent> consumer)` — Schedule a function (instead of script). Once the timer has expired, given function will be called with this context as the only argument.
-- `int executeCommand(String command)` — Execute a command.
-- `void send(String message)` — Send a message to all players in the chat.
+### Kim ve nerede
+
+- `IScriptEntity getSubject()`: Olayın öznesini, yani olayı başlatan varlığı döndürür
+- `IScriptEntity getObject()`: Olayın ikinci varlığını döndürür; yoksa `null`
+- `IScriptPlayer getPlayer()`: Özne ya da nesneden oyuncu olan ilk varlığı döndürür; ikisi de oyuncu değilse `null`
+- `IScriptNpc getNPC()`: Olaydaki Mappet NPC'sini döndürür; yoksa `null`
+- `IScriptWorld getWorld()`: Olayın geçtiği dünyayı döndürür
+- `IScriptServer getServer()`: Sunucuyu döndürür
+
+### Olay değerleri
+
+- `Map<String,Object> getValues()`: Olayın taşıdığı bütün ek değerleri Java `Map` olarak döndürür
+- `Object getValue(String key)`: Verilen addaki olay değerini döndürür; yoksa `null`
+- `void setValue(String key, Object value)`: Olaya değer ekler ya da var olanı değiştirir
+- `String getScript()`: Çalışan scriptin kimliğini (dosya adını) döndürür
+- `String getFunction()`: Çalışan fonksiyonun adını döndürür (çoğunlukla `main`)
+
+### Akış
+
+- `void cancel()`: Olayı iptal eder; olayın normal sonucu gerçekleşmez
+- `int scheduleScript(int delay)` · `int scheduleScript(String function, int delay)` · `int scheduleScript(String script, String function, int delay)` · `int scheduleScript(int delay, ScriptObjectMirror function)` · `int scheduleScript(int delay, Consumer<IScriptEvent> consumer)`: Bir fonksiyonu verilen tick kadar sonra çalıştırır (20 tick = 1 saniye)
+- `boolean cancelScheduled(int handle)` [yeni sürüm]: Henüz çalışmamış zamanlanmış işi iptal eder (yeni sürüm)
+
+### Mesaj ve komut
+
+- `void send(String message)`: Mesajı sunucudaki **bütün** oyunculara gönderir
+- `int executeCommand(String command)`: Komutu olayın bağlamında çalıştırır ve başarılı olan komut sayısını döndürür: 0 hata, 1 başarı, 2 ve üstü seçiciyle birden çok hedef
+
+### Yeni sürüm: depolama ve HTTP
+
+- `IScriptStorage getStorage()` [yeni sürüm]: Bu scripte ait kalıcı depoyu döndürür
+- `void httpGet(String url, ScriptObjectMirror callback)` [yeni sürüm]: Bir `https://` adresine GET isteği atar; cevap gelince `callback(response, c)` çağrılır
+- `void httpPost(String url, String body, String contentType, ScriptObjectMirror callback)` [yeni sürüm]: Bir `https://` adresine gövdeli POST isteği atar
 
 ## IScriptFactory
 
-interface · mchorse.mappet.api.scripts.user.
+Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, arayüz ve vektör üretir; scriptler arası geçici veri tutar.
 
-Scripting API factory that allows to initialize/create different stuff.
+- Nasıl alınır: Global `mappet` değişkeni; oluşturmak gerekmez.
+- Ayrıca bak: [Rehber: temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
 
-- `IScriptBlockState createBlockState(String blockId, int meta)` — Get a block state that can be used to place and compare blocks in the IScriptWorld.
-- `IScriptBlockState createBlockState(String blockId)` — Create a block state that can with the default meta value.
-- `INBTCompound createCompound()` — Create an empty NBT compound.
-- `INBTCompound createCompound(String nbt)` — Parse an NBT compound data out of given string, if string NBT was invalid then an empty compound will be returned.
-- `INBTCompound createCompoundFromJS(Object jsObject)` — Turn a JS object into an NBT compound.
-- `INBTList createList()` — Create an empty NBT list.
-- `INBTList createList(String nbt)` — Parse an NBT list data out of given string, if string NBT was invalid then an empty list will be returned.
-- `INBTList createListFromJS(Object jsObject)` — Turn a JS object into an NBT compound.
-- `IScriptItemStack createItemNBT(String nbt)` — Create an item stack out of string NBT.
-- `IScriptItemStack createItem(INBTCompound compound)` — Create an item stack out of string NBT.
-- `IScriptItemStack createItem(String itemId)` — Create an item stack with item ID.
-- `IScriptItemStack createItem(String itemId, int count)` — Create an item stack with item ID, count
-- `IScriptItemStack createItem(String itemId, int count, int meta)` — Create an item stack with item ID, count and meta
-- `IScriptItemStack createBlockItem(String blockId)` — Create an item stack with block ID.
-- `IScriptItemStack createBlockItem(String blockId, int count)` — Create an item stack with block ID and count.
-- `IScriptItemStack createBlockItem(String blockId, int count, int meta)` — Create an item stack with block ID, count and meta.
-- `EnumParticleTypes getParticleType(String type)` — Get Minecraft particle type by its name.
-- `Potion getPotion(String type)` — Get Minecraft potion effect by its name.
-- `AbstractMorph createMorph(String nbt)` — Create a morph out of string NBT.
-- `AbstractMorph createMorph(INBTCompound compound)` — Create a morph out of NBT.
-- `IMappetUIBuilder createUI()` — Create a UI. You can send it to the player by using IScriptPlayer.openUI(IMappetUIBuilder) method.
-- `IMappetUIBuilder createUI(IScriptEvent event, String function)` — Create a UI with a script handler. You can send it to the player by using IScriptPlayer.openUI(IMappetUIBuilder) method.
-- `IMappetUIBuilder createUI(String script, String function)` — Create a UI with a script handler. You can send it to the player by using IScriptPlayer.openUI(IMappetUIBuilder) method.
-- `Object get(String key)` — Get a global arbitrary object.
-- `void set(String key, Object object)` — Set a global arbitrary object during server's existence (other scripts can access this data too).
-- `String dump(Object object)` — Dump the simple representation of given non-JS object into the string (to see what fields and methods are available for use).
-- `String dump(Object object, boolean simple)` — Dump given non-JS object into the string (to see what fields and methods are available for use).
-- `double random(double max)` — Generate a random number between 0 and the given max value (but not including the maximum value).
-- `double random(double min, double max)` — Generate a random number between the given min value and the given max value (but not including the maximum value).
-- `double random(double min, double max, long seed)` — Generate a random number between the given min value and the given max value (but not including the maximum value) with given seed.
-- `String style(String... codes)` — Return Minecraft's formatting code.
-- `IMappetLogger getLogger()` — Return a mappet logger instance.
-- `IScriptEntity getMappetEntity(Entity minecraftEntity)` — Return a mappet entity/player/npc by given minecraft entity.
-- `ScriptVector vector(double x, double y, double z)` — Create a ScriptVector.
-- `Vector2d vector2()` — Create an empty (0, 0) 2D vector.
-- `Vector2d vector2(double x, double y)` — Create a 2D vector.
-- `Vector2d vector2(Vector2d v)` — Copy a 2D vector.
-- `Vector3d vector3()` — Create an empty (0, 0, 0) 3D vector.
-- `Vector3d vector3(double x, double y, double z)` — Create a 3D vector.
-- `Vector3d vector3(Vector3d v)` — Copy a 3D vector.
-- `Vector4d vector4()` — Create a 4D vector.
-- `Vector4d vector4(double x, double y, double z, double w)` — Create a 4D vector.
-- `Vector4d vector4(Vector4d v)` — Copy a 4D vector.
-- `Matrix3d matrix3()` — Create an identity 3x3 matrix.
-- `Matrix3d matrix3(Matrix3d m)` — Copy a 3x3 matrix.
-- `Matrix4d matrix4()` — Create an identity 4x4 matrix.
-- `Matrix4d matrix4(Matrix4d m)` — Copy a 4x4 matrix.
-- `ScriptBox box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ)` — Create a bounding box.
-- `boolean isPointInBounds(Object point, Object bound1, Object bound2)` — Determines whether a point is located inside a bounding volume specified by two corners. This method works with different vector types (2D, 3D, and 4D).
-- `INBTCompound toNBT(Object object)` — Converts an object to an INBTCompound representation.
-- `String format(String format, Object... args)` — Formates strings (placeholders).
+### Eşya ve blok
+
+- `IScriptItemStack createItem(INBTCompound compound)` · `IScriptItemStack createItem(String itemId)` · `IScriptItemStack createItem(String itemId, int count)` · `IScriptItemStack createItem(String itemId, int count, int meta)`: Eşya kimliğinden ya da NBT'den eşya yığını oluşturur
+- `IScriptItemStack createItemNBT(String nbt)`: NBT metninden eşya yığını oluşturur
+- `IScriptItemStack createBlockItem(String blockId)` · `IScriptItemStack createBlockItem(String blockId, int count)` · `IScriptItemStack createBlockItem(String blockId, int count, int meta)`: Blok kimliğinden eşya yığını oluşturur
+- `IScriptBlockState createBlockState(String blockId, int meta)` · `IScriptBlockState createBlockState(String blockId)`: Dünyaya koymak ya da karşılaştırmak için blok durumu oluşturur
+
+### NBT ve morph
+
+- `INBTCompound createCompound()` · `INBTCompound createCompound(String nbt)`: Boş ya da verilen metinden bir NBT bileşiği oluşturur
+- `INBTCompound createCompoundFromJS(Object jsObject)`: JavaScript nesnesini NBT bileşiğine çevirir
+- `INBTList createList()` · `INBTList createList(String nbt)`: Boş ya da verilen metinden bir NBT listesi oluşturur
+- `INBTList createListFromJS(Object jsObject)`: JavaScript dizisini NBT listesine çevirir
+- `INBTCompound toNBT(Object object)`: Morph'u ya da oyunun NBT nesnesini `INBTCompound` yapar
+- `AbstractMorph createMorph(String nbt)` · `AbstractMorph createMorph(INBTCompound compound)`: NBT'den ya da NBT metninden morph oluşturur
+
+### Arayüz
+
+- `IMappetUIBuilder createUI()` · `IMappetUIBuilder createUI(IScriptEvent event, String function)` · `IMappetUIBuilder createUI(String script, String function)`: Yeni bir arayüz kurucusu döndürür
+- `IAthenaUIBuilder createAthenaUI()` · `IAthenaUIBuilder createAthenaUI(IScriptEvent event, String function)` · `IAthenaUIBuilder createAthenaUI(String script, String function)` [yeni sürüm]: AthenaRP istemcisinin çizdiği tuval ekranı için kurucu (IAthenaUIBuilder) döndürür (yeni sürüm)
+
+### Ad ile oyun nesneleri
+
+- `EnumParticleTypes getParticleType(String type)`: Parçacık türünü adıyla bulur; sonuç `spawnParticles` çağrılarına verilir
+- `Potion getPotion(String type)`: İksir etkisini adıyla bulur; sonuç `applyPotion`, `hasPotion` ve `removePotion` çağrılarına verilir
+- `IScriptEntity getMappetEntity(Entity minecraftEntity)`: Ham Minecraft varlığını Mappet varlığına çevirir
+
+### Paylaşılan veri
+
+- `Object get(String key)`: Scriptler arası ortak bellekten değer okur; yoksa `null`
+- `void set(String key, Object object)`: Scriptler arası ortak belleğe değer yazar
+
+### Sayı ve metin
+
+- `double random(double max)` · `double random(double min, double max)` · `double random(double min, double max, long seed)`: Rastgele ondalık sayı üretir; üst sınır dahil değildir
+- `String style(String... codes)`: Renk ve biçim adlarını Minecraft biçim kodlarına (`§...`) çevirir
+- `String format(String format, Object... args)`: Java'nın `String.format` kurallarıyla metin üretir: `%s` metin, `%d` tam sayı, `%.1f` tek ondalık
+- `String dump(Object object)` · `String dump(Object object, boolean simple)`: Java nesnesinin alanlarını ve yöntemlerini metin olarak döker
+- `IMappetLogger getLogger()`: Mappet günlüğüne yazan nesneyi döndürür
+
+### Vektör, matris ve kutu
+
+- `ScriptVector vector(double x, double y, double z)`: `ScriptVector` (x, y, z) oluşturur; konum ve yön hesapları için toplama, çarpma, uzunluk yöntemleri vardır
+- `Vector2d vector2()` · `Vector2d vector2(double x, double y)` · `Vector2d vector2(Vector2d v)`: İki bileşenli `Vector2d` oluşturur ya da kopyalar
+- `Vector3d vector3()` · `Vector3d vector3(double x, double y, double z)` · `Vector3d vector3(Vector3d v)`: Üç bileşenli `Vector3d` oluşturur ya da kopyalar
+- `Vector4d vector4()` · `Vector4d vector4(double x, double y, double z, double w)` · `Vector4d vector4(Vector4d v)`: Dört bileşenli `Vector4d` oluşturur ya da kopyalar. 4x4 matrisle dönüşüm yaparken kullanılır (konum için `w` 1 olmalı)
+- `Matrix3d matrix3()` · `Matrix3d matrix3(Matrix3d m)`: Birim 3x3 matris oluşturur ya da verilen matrisi kopyalar
+- `Matrix4d matrix4()` · `Matrix4d matrix4(Matrix4d m)`: Birim 4x4 matris oluşturur ya da verilen matrisi kopyalar
+- `ScriptBox box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ)`: İki köşeden kutu (ScriptBox) oluşturur
+- `boolean isPointInBounds(Object point, Object bound1, Object bound2)`: Noktanın iki köşe arasındaki alanda olup olmadığını söyler
+
+### Yeni sürüm: ses hazırlama
+
+- `boolean loadAudio(String audio)` [yeni sürüm]: Sesi çalmadan önce sunucuda hazırlatır ve hemen döner
+- `boolean isAudioReady(String audio)` [yeni sürüm]: Sesin sunucuda hazır olup olmadığını söyler
+- `String getAudioError(String audio)` [yeni sürüm]: Sesin neden hazırlanamadığını metin olarak döndürür; sorun yoksa ya da ses hâlâ hazırlanıyorsa `null`
+
+### Yeni sürüm: dokular
+
+- `String texture(String id)` [yeni sürüm]: Sunucunun doku kütüphanesindeki resmin adresini (`mp.tex:...`) döndürür
+- `String loadTexture(String id, String url)` · `String loadTexture(String url)` [yeni sürüm]: Resmi internetten sunucuya indirtir ve adresini hemen döndürür; indirme arka planda sürer
+- `boolean isTextureReady(String id)` [yeni sürüm]: Dokunun kütüphanede hazır olup olmadığını söyler
+- `IScriptTextureInfo getTextureInfo(String id)` [yeni sürüm]: Hazır dokunun boyut ve animasyon bilgisini döndürür; hazır değilse `null`
 
 ## IScriptServer
 
-interface · mchorse.mappet.api.scripts.user.
+Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
 
-This interface represent the server passed in the event.
+- Nasıl alınır: `c.getServer()`
 
-- `MinecraftServer getMinecraftServer()` — Get Minecraft server instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `IScriptWorld getWorld(int dimension)` — Get world at dimension ID.
-- `List<IScriptEntity> getEntities(String targetSelector)` — Get all entities matching giving target selector.
-- `IScriptEntity getEntity(String uuid)` — Get an entity by its UUID.
-- `List<IScriptPlayer> getAllPlayers()` — Get all players on the server.
-- `IScriptPlayer getPlayer(String username)` — Get a player by their username.
-- `boolean isOnline(String username)` — Check if a player is online.
-- `IMappetStates getStates()` — Get global (server) states.
-- `boolean entityExists(String uuid)` — Check if an entity with given UUID exists.
-- `void executeScript(String scriptName)` — Execute a script with a given script name and the default function "main".
-- `void executeScript(String scriptName, String function)` — Execute a script with a given script name and a specified function.
-- `void executeScript(String scriptName, String function, Object... args)` — Execute a script with a given script name, a specified function and arguments.
+### Oyuncular ve varlıklar
 
-## IScriptWorld
+- `List<IScriptPlayer> getAllPlayers()`: Çevrim içi bütün oyuncuları Java listesi olarak döndürür: `size()` ve `get(i)` ile gezilir
+- `IScriptPlayer getPlayer(String username)`: Oyuncuyu adıyla bulur; çevrim içi değilse `null` döner
+- `boolean isOnline(String username)`: Bu addaki oyuncu çevrim içi mi, söyler
+- `IScriptEntity getEntity(String uuid)`: Varlığı benzersiz kimliğiyle (UUID) bulur
+- `List<IScriptEntity> getEntities(String targetSelector)`: Komutlardaki hedef seçiciyle (`@a`, `@e[...]`) varlıkları bulur
+- `boolean entityExists(String uuid)`: Verilen UUID'li varlık şu anda var mı, söyler
 
-interface · mchorse.mappet.api.scripts.user.
+### Dünya ve state
 
-This interface represent a world passed in the event.
+- `IScriptWorld getWorld(int dimension)`: Boyut numarasıyla dünyayı döndürür: 0 normal dünya, -1 Nether, 1 End
+- `IMappetStates getStates()`: Sunucu geneli state'leri döndürür
+- `MinecraftServer getMinecraftServer()`: Ham Minecraft sunucu nesnesini döndürür
 
-- `World getMinecraftWorld()` — Get Minecraft world instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `void setGameRule(String gameRule, Object value)` — Set a game rule to a given value.
-- `Object getGameRule(String gameRule)` — Get a game rule value.
-- `void setBlock(IScriptBlockState state, int x, int y, int z)` — Set a block at XYZ, use IScriptFactory.createBlockState(String, int) to get the block state.
-- `void removeBlock(int x, int y, int z)` — Remove a block at given XYZ.
-- `IScriptBlockState getBlock(int x, int y, int z)` — Get block state at given XYZ.
-- `IScriptBlockState getBlock(ScriptVector pos)` — Get block state at given XYZ.
-- `boolean hasTileEntity(int x, int y, int z)` — Whether a tile entity is present at given XYZ.
-- `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2)` — Replace all blocks in the given area with the given block state.
-- `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2)` — Replace all blocks in the given area with the given block state and tile entity data.
-- `IScriptTileEntity getTileEntity(int x, int y, int z)` — Get tile entity at given XYZ.
-- `boolean hasInventory(int x, int y, int z)` — Check whether there is an inventory tile entity at given XYZ.
-- `IScriptInventory getInventory(int x, int y, int z)` — Get inventory tile entity at given XYZ.
-- `boolean isRaining()` — Check whether it's raining in the world.
-- `void setRaining(boolean raining)` — Set raining state.
-- `long getTime()` — Get current time of day (the one that is set by /time set command).
-- `void setTime(long time)` — Set current time of day.
-- `long getTotalTime()` — Get total time that this world existed for (in ticks).
-- `int getDimensionId()` — Get world's dimension ID.
-- `void spawnParticles(EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)` — Spawn vanilla particles.
-- `void spawnParticles(IScriptPlayer player, EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)` — Spawn vanilla particles only to a specific player.
-- `IScriptEntity spawnEntity(String id, double x, double y, double z)` — Spawn an entity at given position.
-- `IScriptEntity spawnEntity(String id, double x, double y, double z, INBTCompound compound)` — Spawn an entity at given position with additional data.
-- `IScriptNpc spawnNpc(String id, double x, double y, double z)` — Spawn an NPC at given position with default state.
-- `IScriptNpc spawnNpc(String id, String state, double x, double y, double z)` — Spawn an NPC at given position with given state.
-- `IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)` — Spawn an NPC at given position with given state and rotation.
-- `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)` — Get entities within the box specified by given coordinates in this world. This method limits to scanning entities only within 100 blocks in any direction. If the box provided has any of its sizes that is longer than 100 blocks, then it will simply return an empty list.
-- `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)` — Get entities within the box specified by given coordinates in this world ignoring the volume limit. This method does not limit to scanning entities only within 100 blocks
-- `List<IScriptEntity> getEntities(double x, double y, double z, double radius)` — Get entities within the sphere specified by given coordinates and radius in this world. This method limits to scanning entities only within 50 blocks radius in any direction. If the sphere provided has the radius that is longer than 100 blocks, then it will simply return an empty list.
-- `void playSound(String event, double x, double y, double z)` — Play a sound event in the world.
-- `void playSound(String event, double x, double y, double z, float volume, float pitch)` — Play a sound event in the world with volume and pitch.
-- `void stopAllSounds()` — Stop all playing sound events for every player.
-- `void stopSound(String event)` — Stop specific sound event for every player.
-- `void stopSound(String event, String category)` — Stop specific sound event in given sound category for every player.
-- `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)` — Drop item stack at given XYZ position with no velocity applied.
-- `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)` — Drop an item stack at given XYZ position in this world with desired velocity.
-- `void explode(double x, double y, double z, float distance)` — Make an explosion in this world at given coordinates, and distance that destroys blocks, damages entities but not places fire. See explode(IScriptEntity, double, double, double, float, boolean, boolean) for more thorough definition of arguments.
-- `void explode(double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)` — Make an explosion in this world at given coordinates, and distance with options to place fire and destroy blocks. See explode(IScriptEntity, double, double, double, float, boolean, boolean) for more thorough definition of arguments.
-- `void explode(IScriptEntity exploder, double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)` — Make an explosion in this world at given coordinates, distance, and entity that caused the explosion.
-- `IScriptRayTrace rayTrace(double x1, double y1, double z1, double x2, double y2, double z2)` — Ray trace in this world, between two given points (including any entity intersection). Check IScriptRayTrace for an example.
-- `IScriptRayTrace rayTraceBlock(double x1, double y1, double z1, double x2, double y2, double z2)` — Ray trace in this world, between two given points (excluding entities). Check IScriptRayTrace for an example.
-- `boolean isActive(int x, int y, int z)` — Return whether a button, plate or lever is active or not.
-- `boolean testForBlock(int x, int y, int z, String blockId, int meta)` — Test for a specific block and meta in a specific coordinates.
-- `void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2)` — Fill a 3D area with a block.
-- `IScriptEntity summonFallingBlock(double x, double y, double z, String blockId, int meta)` — Summon a falling block with a specific block id and meta.
-- `IScriptEntity setFallingBlock(int x, int y, int z)` — Transform a block to a falling block in specific coordinates.
-- `void setTileEntity(int x, int y, int z, IScriptBlockState blockState, INBTCompound tileData)` — Sets a tile entity.
-- `void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData)` — Fills a range with tile entities.
-- `void clone(int x1, int y1, int z1, int x2, int y2, int z2, int xNew, int yNew, int zNew)` — Clones am area to another area.
-- `void clone(int x, int y, int z, int xNew, int yNew, int zNew)` — Clones the block to another coordinates.
-- `IScriptItemStack getBlockStackWithTile(int x, int y, int z)` — Gets the block stack at given position, including tile entity data.
-- `MappetSchematic createSchematic()` — Returns a new empty Schematic object.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)` — Display a world morph to all players around 64 blocks away from given point.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)` — Display a world morph to all players at given point.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)` — Display a world morph to all players at given point with rotation.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)` — Display a world morph to all players at given point with rotation some blocks away in this world.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)` — Display a world morph to all players at given point with rotation some blocks away in this world only to given player.
-- `IScriptEntity shootBBGunProjectile(IScriptEntity shooter, double x, double y, double z, double yaw, double pitch, String gunPropsNbtString)` — Shoots a gun projectile entity.
+### Script çalıştırma
 
-## IScriptEntity
+- `void executeScript(String scriptName)` · `void executeScript(String scriptName, String function)` · `void executeScript(String scriptName, String function, Object... args)`: Başka bir scripti hemen çalıştırır
 
-interface · mchorse.mappet.api.scripts.user.entities.
+### Yeni sürüm: tuş tetikleyicileri
 
-Entity interface.
-
-- `Entity getMinecraftEntity()` — Get Minecraft entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `IScriptWorld getWorld()` — Get entity's world.
-- `ScriptVector getPosition()` — Get entity's position.
-- `void setPosition(double x, double y, double z)` — Set entity's position (teleport).
-- `int getDimension()` — Returns the dimension of the entity.
-- `void setDimension(int dimension)` — Set the dimension of the entity.
-- `ScriptVector getMotion()` — Get entity's motion.
-- `void setMotion(double x, double y, double z)` — Set entity's motion.
-- `void addMotion(double x, double y, double z)` — Set entity's server-sided motion. (.setMotion() causes rubber banding) Adds to the current velocity of the entity.
-- `ScriptVector getRotations()` — Get entity's rotation (x is pitch, y is yaw, and z is yaw head, if entity is living base).
-- `void setRotations(float pitch, float yaw, float yawHead)` — Set entity's rotation.
-- `float getPitch()` — Get entity's pitch (vertical rotation).
-- `float getYaw()` — Get entity's yaw (horizontal rotation).
-- `float getYawHead()` — Get entity's head yaw.
-- `ScriptVector getLook()` — Get a vector in which direction entity looks.
-- `float getEyeHeight()` — Returns the eye height of the entity.
-- `float getWidth()` — Get entity's current hitbox width (and depth, it's the same number).
-- `float getHeight()` — Get entity's current hitbox height.
-- `float getHp()` — Get health points of this entity (20 is the max default for players).
-- `void setHp(float hp)` — Set entity's health points. Given value that is more than max HP will get limited to max HP.
-- `float getMaxHp()` — Get maximum health points this entity can have.
-- `void setMaxHp(float hp)` — Set entity's maximum health points.
-- `boolean isInWater()` — Check whether this entity is in water.
-- `boolean isInLava()` — Check whether this entity is in lava.
-- `boolean isBurning()` — Check whether this entity is on fire.
-- `void setBurning(int seconds)` — Set entity on fire for given amount of ticks. If 0 will be provided as the sole argument, then entity's fire will be extinguished.
-- `boolean isSneaking()` — Is this entity is sneaking.
-- `boolean isSprinting()` — Is this entity is sprinting.
-- `boolean isOnGround()` — Is this entity on the ground.
-- `IScriptRayTrace rayTrace(double maxDistance)` — Ray trace from entity's looking direction (including any entity intersection). Check IScriptRayTrace for an example.
-- `IScriptRayTrace rayTraceBlock(double maxDistance)` — Ray trace from entity's looking direction (excluding entities). Check IScriptRayTrace for an example.
-- `IScriptItemStack getMainItem()` — Get item held in main hand.
-- `void setMainItem(IScriptItemStack stack)` — Set item held in main hand.
-- `IScriptItemStack getOffItem()` — Get item held in off hand.
-- `void setOffItem(IScriptItemStack stack)` — Set item held in off hand.
-- `void giveItem(IScriptItemStack stack)` — Give item to this entity. (like the /give command)
-- `void giveItem(IScriptItemStack stack, boolean playSound, boolean dropIfInventoryFull)` — Give item to this entity. (like the /give command)
-- `IScriptItemStack getHelmet()` — Return the entity's helmet's item stack.
-- `IScriptItemStack getChestplate()` — Return the entity's chestplate's item stack.
-- `IScriptItemStack getLeggings()` — Return the entity's leggings' item stack.
-- `IScriptItemStack getBoots()` — Return the entity's boots' item stack.
-- `void setHelmet(IScriptItemStack itemStack)` — Set the entity's helemt.
-- `void setChestplate(IScriptItemStack itemStack)` — Set the entity's chestplate.
-- `void setLeggings(IScriptItemStack itemStack)` — Set the entity's leggings.
-- `void setBoots(IScriptItemStack itemStack)` — Set the entity's boots.
-- `void setArmor(IScriptItemStack helmet, IScriptItemStack chestplate, IScriptItemStack leggings, IScriptItemStack boots)` — Set the entity's whole armor set.
-- `void clearArmor()` — Clear the entity's whole armor set.
-- `void setSpeed(float speed)` — Set entity's speed.
-- `IScriptEntity getTarget()` — Get this entity's attack target.
-- `void setTarget(IScriptEntity entity)` — Set this entity's attack target to given entity.
-- `boolean isAIEnabled()` — Check whether entity's AI is enabled.
-- `void setAIEnabled(boolean enabled)` — Set entity's AI to be enabled or disabled (if it has it).
-- `String getUniqueId()` — Get unique ID of this entity, which can be used, if needed, in commands as a target selector.
-- `String getEntityId()` — Get entity's resource location ID, like minecraft:pig or minecraft:zombie.
-- `int getTicks()` — Get how many ticks did this entity existed.
-- `int getCombinedLight()` — Get combined light value of where the entity is currently standing. In order to get torch and sky light values separately, see the example below to "unpack" the combined value.
-- `String getName()` — Get entity name.
-- `void setName(String name)` — Set entity name.
-- `void setInvisible(boolean invisible)` — Set entity to invisible.
-- `INBTCompound getFullData()` — Get entity's full (copy of its) NBT data.
-- `void setFullData(INBTCompound data)` — Overwrite NBT data of this entity. WARNING: use it only if you know what are you doing as this method can corrupt entities.
-- `INBTCompound getEntityData()` — Get Forge's custom tag compound in which you can story any data you want.
-- `boolean isPlayer()` — Check whether this entity is a player.
-- `boolean isNPC()` — Check whether this entity is an NPC.
-- `boolean isItem()` — Check whether this entity is an item.
-- `boolean isLivingBase()` — Check whether this entity is living base.
-- `boolean isSame(IScriptEntity entity)` — Check whether this entity is same as given entity.
-- `boolean isEntityInRadius(IScriptEntity entity, double radius)` — Check if an entity is in a radius of another specific entity
-- `boolean isInBlock(int x, int y, int z)` — Check if this entity is standing in a given block.
-- `boolean isInArea(double x1, double y1, double z1, double x2, double y2, double z2)` — Check if this entity is standing in a given area.
-- `void damage(float health)` — Inflict some damage on this entity (use kill() to kill the entity though).
-- `void damageAs(IScriptEntity entity, float health)` — Damage this entity as given entity was the source of attack.
-- `void damageWithItemsAs(IScriptPlayer player)` — Damage this entity as given player was the source of the attack with its equipment.
-- `void mount(IScriptEntity entity)` — Mount this entity to given entity.
-- `void dismount()` — Dismount this entity from the entity it's riding.
-- `IScriptEntity getMount()` — Returns the entity that this entity rides on.
-- `ScriptBox getBoundingBox()` — Returns the bounding box of this entity.
-- `ScriptEntityItem dropItem(int amount)` — Drop the item an entity is holding.
-- `ScriptEntityItem dropItem()` — Drop one item of what the entity is holding.
-- `ScriptEntityItem dropItem(IScriptItemStack itemStack)` — Drop an item of the entity even if it is not holding it. Therefore, it doesn't remove the item from the entity's inventory.
-- `float getFallDistance()` — Get entity's fall distance.
-- `void setFallDistance(float distance)` — Set entity's fall distance.
-- `void remove()` — Remove this entity from the server without any dead effects (essentially despawn).
-- `void kill()` — Kill this entity from the server by inflicting lots of damage (similar to /kill command).
-- `void swingArm()` — Swing entity's main hand.
-- `void swingArm(int arm)` — Swing entity's arm.
-- `List<IScriptEntity> getLeashedEntities()` — Returns leashed entities by this entity.
-- `boolean setLeashHolder(IScriptEntity leashHolder)` — Sets the leash holder of this entity.
-- `IScriptEntity getLeashHolder()` — Returns the leash holder of this entity.
-- `boolean clearLeashHolder(boolean dropLead)` — Clears the leash holder of this entity.
-- `void setModifier(String modifierName, double value)` — Set entity's modifier to a certain value.
-- `double getModifier(String modifierName)` — Return an entity's modifier.
-- `void removeModifier(String modifierName)` — Remove entity's modifier.
-- `void removeAllModifiers()` — Remove all the modifiers of the entity.
-- `void applyPotion(Potion potion, int duration, int amplifier, boolean particles)` — Apply given potion effect on the entity for given duration, with given amplifier, and optionally with particles.
-- `boolean hasPotion(Potion potion)` — Check whether given potion effect is present on this entity.
-- `boolean removePotion(Potion potion)` — Remove given potion effect from this entity.
-- `void clearPotions()` — Remove all potion effects from this entity.
-- `IMappetStates getStates()` — Get entity's states (if it has some, only players and NPCs have states).
-- `AbstractMorph getMorph()` — Get entity's morph (works with player and NPCs).
-- `boolean setMorph(AbstractMorph morph)` — Set entity's morph (works with player and NPCs).
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)` — Display a world morph to all players that see this entity (including themselves).
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)` — Display a world morph to all players that see this entity (including themselves) with toggleable following rotation.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)` — Display a world morph to all players that see this entity (including themselves) toggleable following rotation and rotation offsets.
-- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)` — Display a world morph to given player that sees this entity toggleable following rotation and rotation offsets.
-- `IScriptEntity shootBBGunProjectile(String gunPropsNBT)` — Spawn a BB gun projectile. It works only if Blockbuster mod is present.
-- `void executeCommand(String command)` — Executes a command as a entity.
-- `void executeScript(String scriptName)` — Execute for the entity a script with a given script name and the default function "main".
-- `void executeScript(String scriptName, String function)` — Execute for the entity a script with a given script name.
-- `void executeScript(String scriptName, String function, Object... args)` — Execute for the entity a script with a given script name and arguments.
-- `void lockPosition(double x, double y, double z)` — Lock the entity's position.
-- `void unlockPosition()` — Unlock the entity's position.
-- `boolean isPositionLocked()` — Check if the entity's position is locked.
-- `void lockRotation(float yaw, float pitch, float yawHead)` — Lock the entity's rotation.
-- `void unlockRotation()` — Unlock the entity's rotation.
-- `boolean isRotationLocked()` — Check if the entity's rotation is locked.
-- `void moveTo(String interpolation, int durationTicks, double x, double y, double z, boolean disableAI)` — Moves the entity to the specified position (x, y, z) with the given interpolation type and duration. The following interpolation types are supported:
-- `void observe(IScriptEntity entity)` — Makes the entity observe the given entity.
-- `void addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, String executeCommandOnArrival)` — Adds a patrol point to the entity
-- `void clearEntityPatrols()` — Clears all patrol points from the entity
-- `void setRotationsAI(float yaw, float pitch, float yawHead)` — Sets the entity's AI to look with specific rotations
-- `void clearRotationsAI()` — Clears the entity's AI rotations
-- `void executeRepeatingCommand(String command, int frequency)` — Executes a command at a specific frequency on an entity. {@code
-- `void removeRepeatingCommand(String command)` — Removes a repeating command from an entity.
-- `void clearAllRepeatingCommands()` — Clears all the repeating commands of an entity.
-
-## IScriptPlayer
-
-interface extends IScriptEntity · mchorse.mappet.api.scripts.user.entities (IScriptEntity yöntemleri de geçerlidir).
-
-Player entity interface.
-
-- `EntityPlayerMP getMinecraftPlayer()` — Get Minecraft player entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `int getGameMode()` — Get player's game mode.
-- `void setGameMode(int gameMode)` — Set player's game mode.
-- `IScriptInventory getInventory()` — Get player's inventory.
-- `IScriptInventory getEnderChest()` — Get player's ender chest inventory.
-- `void executeCommand(String command)` — Executes a command as a player.
-- `void setSpawnPoint(double x, double y, double z)` — Sets the player's spawn point.
-- `ScriptVector getSpawnPoint()` — Gets the player's spawn point.
-- `boolean isFlying()` — Returns if the player is flying.
-- `float getWalkSpeed()` — Returns if the walk speed of the player.
-- `void setFlyingEnabled(boolean enabled)` — Allows the player to fly in whatever game mode they're in.
-- `float getFlySpeed()` — Returns if the flight speed of the player.
-- `void setWalkSpeed(float speed)` — Set the walk speed of the player.
-- `void setFlySpeed(float speed)` — Set the flight speed of the player.
-- `void resetFlySpeed()` — Reset the flight speed of the player.
-- `void resetWalkSpeed()` — Reset the walking speed of the player.
-- `float getCooldown(int inventorySlot)` — Get cooldown of a particular inventory index of the player.
-- `float getCooldown(IScriptItemStack item)` — Get cooldown of a particular inventory index of the player.
-- `void setCooldown(int inventorySlot, int ticks)` — Set cooldown of a particular inventory index of the player.
-- `void setCooldown(IScriptItemStack item, int ticks)` — Set cooldown for given item.
-- `void resetCooldown(int inventorySlot)` — Reset cooldown for given item.
-- `void resetCooldown(IScriptItemStack item)` — Reset cooldown of a particular inventory index of the player.
-- `int getHotbarIndex()` — Get the inventory index of main item. Useful for e.g. main hand's cooldown methods.
-- `void setHotbarIndex(int slot)` — Set forcefully player's current hotbar inventory index. Acceptable values are 0 - 8.
-- `void send(String message)` — Send a message to this player.
-- `void sendRaw(INBT message)` — Send a message to this player using text component (like /tellraw command).
-- `String getSkin()` — Get player's skin.
-- `void sendTitleDurations(int fadeIn, int idle, int fadeOut)` — Send title and subtitle durations (in ticks, 20 ticks = 1 second). These must be sent before sending title or subtitle.
-- `void sendTitle(String title)` — Send the title to this player that will be displayed in the middle of the screen.
-- `void sendSubtitle(String title)` — Send the subtitle to this player that will be displayed in the middle of the screen. Title must be sent as well, using sendTitle(String), in order for subtitle to appear.
-- `void sendActionBar(String title)` — Send a message to this player that will be displayed in action bar. The duration of action bar line is 60 ticks (3 seconds).
-- `void setXp(int level, int points)` — Set experience level and amount of points for that level.
-- `void addXp(int points)` — Add experience points to this player. Inputting more points than player's current level can contain will result into leveling up one or more times.
-- `int getXpLevel()` — Get player's current experience level.
-- `int getXpPoints()` — Get player's experience points in their current level.
-- `void setHunger(int value)`
-- `int getHunger()`
-- `void setSaturation(float value)`
-- `float getSaturation()`
-- `void playSound(String event, double x, double y, double z)` — Play a sound event only to this player.
-- `void playSound(String event, String soundCategory, double x, double y, double z)` — Play a sound event only to this player at specific sound channel.
-- `void playSound(String event, String soundCategory, double x, double y, double z, float volume, float pitch)` — Play a sound event only to this player with volume and pitch at specific channel.
-- `void playSound(String event, double x, double y, double z, float volume, float pitch)` — Play a sound event only to this player with volume and pitch.
-- `void stopAllSounds()` — Stop all playing sound events for this player.
-- `void stopSound(String event)` — Stop specific sound event for this player.
-- `void stopSound(String event, String category)` — Stop specific sound event in given sound category for this player.
-- `void playStaticSound(String event, float volume, float pitch)` — Play a sound event to this player stationary.
-- `void playStaticSound(String event, String soundCategory, float volume, float pitch)` — Play a sound event to this player stationary at specific channel.
-- `IMappetQuests getQuests()` — Get entity's quests (if it has some, only players have quests).
-- `void openUI(IMappetUIBuilder builder)` — Open UI for this player.
-- `boolean openUI(IMappetUIBuilder builder, boolean defaultData)` — Open UI for this player with default data populated.
-- `void closeUI()` — Close the user interface.
-- `IMappetUIContext getUIContext()` — Get the UI context of currently opened user UI. See IMappetUIContext for code examples.
-- `Set<String> getFactions()` — Returns the faction of the npc as a string
-- `boolean setupHUD(String id)` — Setup (initiate) an HUD scene for this player.
-- `void changeHUDMorph(String id, int index, AbstractMorph morph)` — Change a morph in a HUD scene at given index with given morph.
-- `void closeAllHUD()` — Close all HUD scenes.
-- `void closeHUD(String id)` — Close specific HUD scene for this player.
-- `INBTCompound getDisplayedHUDs()` — Get all HUD scenes (including global HUDs) that are currently displayed for this player.
-- `INBTCompound getGlobalDisplayedHUDs()` — Get all global HUD scenes that are currently saved on player and displayed for him and other players.
-- `void playScene(String sceneName)` — Plays an Aperture scene for this player.
-- `void stopScene()` — Plays Aperture scenes for this player.
-
-## IScriptNpc
-
-interface extends IScriptEntity · mchorse.mappet.api.scripts.user.entities (IScriptEntity yöntemleri de geçerlidir).
-
-Mappet's NPC entity interface.
-
-- `EntityNpc getMappetNpc()` — Get Mappet entity NPC instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `String getNpcId()` — Get NPC's NPC ID.
-- `String getNpcState()` — Get NPC's state.
-- `void setNpcState(String stateId)` — Set NPC's state.
-- `void canPickUpLoot(boolean canPickUpLoot)` — Make NPC can pick up stuff.
-- `void follow(String target)` — Make NPC follow a target.
-- `String getFaction()` — Returns the faction of the NPC as a string
-- `void setCanBeSteered(boolean enabled)` — Sets whether the NPC can be steered.
-- `boolean canBeSteered()` — Checks if the NPC can be steered.
-- `void setSteeringOffset(int index, float x, float y, float z)` — Sets the steering offset for the NPC.
-- `void addSteeringOffset(float x, float y, float z)` — Gets the steering offset of the NPC.
-- `List<ScriptVector> getSteeringOffsets()` — Gets the steering offset of the NPC.
-- `void setNpcSpeed(float speed)` — Sets the speed of the NPC.
-- `float getNpcSpeed()` — Gets the speed of the NPC.
-- `void setJumpPower(float jumpHeight)` — Sets the jump power of the NPC.
-- `float getJumpPower()` — Gets the jump power of the NPC.
-- `void setInvincible(boolean invincible)` — Sets whether the NPC is invincible.
-- `boolean isInvincible()` — Checks if the NPC is invincible.
-- `void setCanSwim(boolean canSwim)` — Sets whether the NPC can swim.
-- `boolean canSwim()` — Checks if the NPC can swim.
-- `void setImmovable(boolean immovable)` — Sets whether the NPC is immovable.
-- `boolean isImmovable()` — Checks if the NPC is immovable.
-- `void setShadowSize(float size)` — Sets the shadow size of the NPC.
-- `float getShadowSize()` — Gets the shadow size of the NPC.
-- `float setXpValue(int xp)` — Sets the XP value of the NPC.
-- `int getXpValue()` — Gets the XP value of the NPC.
-- `float getPathDistance()` — Gets the path distance of the NPC. Also determines the NPC's sight radius of "look at player" option.
-- `void setPathDistance(float sightRadius)` — Sets the path distance of the NPC. Also determines the NPC's sight radius of "look at player" option.
-- `void setAttackRange(float sightDistance)` — Sets the attack range of the NPC.
-- `float getAttackRange()` — Gets the attack range of the NPC.
-- `void setKillable(boolean killable)` — Sets the killable status of the NPC. If false, then NPCs can be killed only by a command. Regardless of the state, killable allows to make this NPC damaged until 0 health.
-- `boolean isKillable()` — Gets the killable status of the NPC. If false, then NPCs can be killed only by a command. Regardless of the state, killable allows to make this NPC damaged until 0 health.
-- `boolean canGetBurned()` — Gets the burnable status of the NPC.
-- `void canGetBurned(boolean canGetBurned)` — Sets the burnable status of the NPC.
-- `boolean canFallDamage()` — Gets the status if the NPC can take fall damage.
-- `void canFallDamage(boolean canFallDamage)` — Sets the status if the NPC can take fall damage.
-- `float getDamage()` — Gets the damage strength points of the NPC.
-- `void setDamage(float damage)` — Sets the damage strength points of the NPC.
-- `int getDamageDelay()` — Gets the damage delay of the NPC.
-- `void setDamageDelay(int damageDelay)` — Sets the damage delay of the NPC.
-- `boolean doesWander()` — Gets the wandering status of the NPC.
-- `void setWander(boolean wander)` — Sets the wandering status of the NPC.
-- `boolean doesLookAround()` — Gets the status of the NPC's idle look around behavior.
-- `void setLookAround(boolean lookAround)` — Sets the status of the NPC's idle look around behavior.
-- `boolean doesLookAtPlayer()` — Gets the status of the NPC's behavior to look at the player.
-- `void setLookAtPlayer(boolean lookAtPlayer)` — Sets the status of the NPC's behavior to look at the player.
-- `void removePatrolPoint(int index)` — Removes a patrol point at a certain indext from the NPC.
-- `void removePatrolPoint(int x, int y, int z)` — Removes a patrol point at a certain position from the NPC.
-- `void clearPatrolPoints()` — Removes all NPC's patrol points.
-
-## IScriptEntityItem
-
-interface extends IScriptEntity · mchorse.mappet.api.scripts.user.entities (IScriptEntity yöntemleri de geçerlidir).
-
-EntityItem interface.
-
-- `int getAge()` — Get entity's age.
-- `void setAge(int age)` — Set entity's age.
-- `int getPickupDelay()` — Get entity's pickup delay.
-- `void setPickupDelay(int delay)` — Set entity's pickup delay.
-- `int getLifespan()` — Get entity's lifespan (max age).
-- `void setLifespan(int lifespan)` — Set entity's lifespan (max age).
-- `String getOwner()` — Get entity's owner nickname (Who can pick up this item). Returns empty string if anyone able to pick it up.
-- `void setOwner(String owner)` — Set entity's owner nickname (Who can pick up this item). use with empty string, if you want anyone to be able to pick it up.
-- `String getThrower()` — Get entity's thrower nickname (Who throw this item). Returns empty string if it spawns through code.
-- `void setThrower(String thrower)` — Set entity's thrower nickname (Who throw this item).
-- `IScriptItemStack getItem()` — Get itemStack from this entity.
-- `void setItem(IScriptItemStack itemStack)` — Get itemStack from this entity.
-- `void setInfinitePickupDelay()` — Makes item unaffordable.
-- `void setDefaultPickupDelay()` — Set's default pick up delay (10, actually).
-- `void setNoDespawn()` — Entity will not despawn.
-- `boolean canPickup()` — Returns whether it's possible to pick up this item, or not.
-
-## IMappetStates
-
-interface · mchorse.mappet.api.scripts.user.mappet.
-
-This interface represents Mappet states. Server (IScriptServer), players (IScriptPlayer) and NPCs (IScriptNpc) can have states.
-
-- `double add(String id, double value)` — Add some value to existing state by ID.
-- `void setNumber(String id, double value)` — Set numeric value to existing state by ID.
-- `void setString(String id, String value)` — Set string value to existing state by ID.
-- `double getNumber(String id)` — Get a numeric value of a state by given ID.
-- `boolean isNumber(String id)` — Check if a state instance of number.
-- `String getString(String id)` — Get a string value of a state by given ID.
-- `boolean isString(String id)` — Check if a state instance of string.
-- `void reset(String id)` — Removes a state by given ID.
-- `void resetMasked(String id)` — Removes multiple states by using mask.
-- `void clear()` — Remove all states.
-- `boolean has(String id)` — Check whether state by given ID exists.
-- `Set<String> keys()` — Get IDs of all states.
-
-## IMappetQuests
-
-interface · mchorse.mappet.api.scripts.user.mappet.
-
-This interface represents Mappet player's quests.
-
-- `boolean has(String id)` — Check whether these quests have a quest by given ID.
-- `boolean add(String id)` — Add a quest into these quests by given ID.
-- `boolean isComplete(String id)` — Check whether a quest by given ID can be completed.
-- `boolean complete(String id)` — Complete (and reward) the quest in these quests by given ID.
-- `boolean decline(String id)` — Remove the quest from these quests by given ID.
-- `Set<String> getIds()` — Get all present quests' IDs.
+- `List<Integer> getHotkeys()` [yeni sürüm]: Sunucu ayarlarında tetikleyici atanmış tuşların kodlarını liste olarak döndürür
+- `String getHotkeyScript(int keycode)` [yeni sürüm]: Tuşa bağlı scriptin adını döndürür
+- `String getHotkeyFunction(int keycode)` [yeni sürüm]: Tuşa bağlı fonksiyonun adını döndürür
+- `boolean setHotkey(int keycode, String script, String function, boolean toggle)` [yeni sürüm]: Tuşa script tetikleyicisi atar; ayar panelini açmadan tuş kurmanın yoludur
+- `boolean removeHotkey(int keycode)` [yeni sürüm]: Tuşun tetikleyicisini siler
 
 ## IMappetLogger
 
-interface · mchorse.mappet.api.scripts.user.logs.
+Mappet günlüğü. Mesajlar Mappet panelindeki günlük ekranında düzeyine göre görünür; oyuncuya gitmez.
 
-This interface represents Mappet logger.
+- Nasıl alınır: `mappet.getLogger()`
+- Ayrıca bak: [Yeni sürüm: loglar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt)
 
-- `void error(String message)` — Logging a message with ERROR level.
-- `void warning(String message)` — Logging a message with WARNING level.
-- `void info(String message)` — Logging a message with INFO level.
-- `void debug(String message)` — Logging a message with DEBUG level.
+### Düzeyler
 
-## IMappetSchematic
+- `void error(String message)`: Hata düzeyinde kayıt yazar
+- `void warning(String message)`: Uyarı düzeyinde kayıt yazar: script çalışıyor ama beklenmeyen bir durum var
+- `void info(String message)`: Bilgi düzeyinde kayıt yazar
+- `void debug(String message)`: Hata ayıklama düzeyinde kayıt yazar
 
-interface · mchorse.mappet.api.scripts.user.mappet.
+## IScriptHttpResponse
 
-- `IMappetSchematic loadFromWorld(int x1, int y1, int z1, int x2, int y2, int z2)` — Uses to copy blocks from world to schematic.
-- `IMappetSchematic place(int x, int y, int z, boolean replaceBlocks, boolean placeAir)` — Places schematic's blocks into the world.
-- `IMappetSchematic place(int x, int y, int z, boolean replaceBlocks)` — Places schematic's blocks into the world.
-- `IMappetSchematic place(int x, int y, int z)` — Places schematic's blocks into the world.
-- `IMappetSchematic saveToFile(String name)` — Uses to save schematic.
-- `IMappetSchematic loadFromFile(String name)` — Uses to get schematic from file.
+Yalnızca yeni sürümde. `c.httpGet` ve `c.httpPost` isteğinin cevabı.
 
-## IScriptItemStack
+- Nasıl alınır: geri çağırma fonksiyonunun ilk parametresi: `function (response, c) { ... }`
+- Ayrıca bak: [Yeni sürüm: HTTP istekleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
 
-interface · mchorse.mappet.api.scripts.user.items.
+### Sonuç
 
-This interface represents an item stack
+- `boolean isOk()`: Sunucu 2xx koduyla cevap verdi mi, söyler
+- `int getStatus()`: HTTP durum kodunu döndürür (200, 404)
+- `String getError()`: Cevap alınamadıysa nedenini döndürür: bağlanamadı, süre doldu, gövde çok büyük
 
-- `ItemStack getMinecraftItemStack()` — Get Minecraft item stack instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `boolean isEmpty()` — Whether this item is empty.
-- `IScriptItem getItem()` — Get item stack's item.
-- `IScriptItemStack copy()` — Get a copy of item stack.
-- `int getMaxCount()` — Get item stack's maximum size.
-- `int getCount()` — Get item stack's count.
-- `void setCount(int count)` — Set item stack's count.
-- `int getMeta()` — Get item stack's meta.
-- `void setMeta(int meta)` — Set item stack's meta.
-- `boolean hasData()` — Check whether an item stack has an NBT compound tag.
-- `INBTCompound getData()` — Get item stack's NBT compound tag.
-- `void setData(INBTCompound tag)` — Replace item stack's NBT compound tag.
-- `INBTCompound serialize()` — Serialize item stack to an NBT compound.
-- `String getDisplayName()` — Get display name of the item stack.
-- `void setDisplayName(String name)` — Set display name of the item stack.
-- `String getLore(int index)` — Get lore of the item stack.
-- `List<String> getLoreList()` — Get all lore lines of the item stack as a list.
-- `void setLore(int index, String lore)` — Set lore of the item stack.
-- `void addLore(String lore)` — Add a lore line to the item stack.
-- `void clearAllLores()` — Remove all lore lines from the item stack.
-- `void clearLore(int index)` — Remove a lore line from the item stack.
-- `void clearAllEnchantments()` — Clear all enchantments from the item stack.
-- `List<String> getCanDestroyBlocks()` — Get a list of all blocks the item stack can destroy.
-- `void addCanDestroyBlock(String block)` — Add a block that the item stack can destroy.
-- `void clearAllCanDestroyBlocks()` — Clear all blocks that the item stack can destroy.
-- `void clearCanDestroyBlock(String block)` — Clear a block that the item stack can destroy.
-- `List<String> getCanPlaceOnBlocks()` — Get a list of all blocks the item stack can place on.
-- `void addCanPlaceOnBlock(String block)` — Add a block that the item stack can place on.
-- `void clearAllCanPlaceOnBlocks()` — Clear all blocks that the item stack can place on.
-- `void clearCanPlaceOnBlock(String block)` — Clear a block that the item stack can place on.
-- `int getRepairCost()` — Get repair cost of the item stack.
-- `void setRepairCost(int cost)` — Set repair cost of the item stack.
-- `boolean isUnbreakable()` — Check if an item stack is unbreakable.
-- `void setUnbreakable(boolean unbreakable)` — Set whether an item stack is unbreakable or not.
-- `void add(int amount)` — Add/remove more items to the stack.
-- `boolean equals(ScriptItemStack other)` — Check if this item stack is equal to another item stack.
+### İçerik
 
-## IScriptItem
+- `String getBody()`: Cevabın gövdesini UTF-8 metin olarak döndürür; yoksa boş metin
+- `String getHeader(String name)`: Cevap başlığını döndürür; ad büyük küçük harfe duyarsızdır
+- `String getUrl()`: İstenen adresi döndürür
 
-interface · mchorse.mappet.api.scripts.user.items.
+## IScriptEntity
 
-This interface represents an item
+Her varlık: oyuncu, NPC, yaratık, yerdeki eşya. Oyuncuysa IScriptPlayer, Mappet NPC'siyse IScriptNpc yöntemleri de aynı nesnede çağrılır.
 
-- `Item getMinecraftItem()` — Get Minecraft item instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `String getId()` — Get item's ID like "minecraft:stick" or "minecraft:diamond_hoe"
-- `boolean isSame(IScriptItem item)` — Check whether given item is same as this one
+- Nasıl alınır: `c.getSubject()`, `c.getObject()`, `world.getEntities(...)`, `ray.getEntity()`
+- Alt sınıflar: IScriptPlayer, IScriptNpc, IScriptEntityItem
+- Ayrıca bak: [Kopya kâğıdı: oyuncu ve varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
 
-## IScriptInventory
+### Tür ve kimlik
 
-interface · mchorse.mappet.api.scripts.user.items.
+- `boolean isPlayer()`: Varlık oyuncu mu, söyler
+- `boolean isNPC()`: Varlık Mappet NPC'si mi, söyler
+- `boolean isItem()`: Varlık yerde duran bir eşya mı, söyler
+- `boolean isLivingBase()`: Varlık canlı mı (oyuncu, NPC, yaratık), söyler
+- `boolean isSame(IScriptEntity entity)`: İki varlık aynı mı, söyler
+- `String getName()`: Varlığın adını döndürür; oyuncuda kullanıcı adıdır
+- `void setName(String name)`: Varlığın üstünde görünen özel adı koyar
+- `String getUniqueId()`: Varlığın değişmeyen benzersiz kimliğini (UUID) metin olarak döndürür
+- `String getEntityId()`: Varlık türünün kimliğini döndürür: `minecraft:zombie`, `minecraft:pig` gibi
+- `Entity getMinecraftEntity()`: Ham Minecraft varlığını döndürür
 
-This interface represents an inventory.
+### Konum ve hareket
 
-- `IInventory getMinecraftInventory()` — Get Minecraft inventory instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `boolean isEmpty()` — Check whether this inventory is empty.
-- `int size()` — Return the maximum amount of item stacks in this inventory.
-- `IScriptItemStack getStack(int index)` — Get stack in slot at given index.
-- `IScriptItemStack removeStack(int index)` — Remove a stack at given index
-- `void setStack(int index, IScriptItemStack stack)` — Replace given stack at index.
-- `void clear()` — Empty the inventory.
-- `String getName()` — Get basic inventory's name. This works only for inventories that support naming, like chests.
-- `boolean hasCustomName()` — Whether this inventory has a name. This works only for inventories that support naming, like chests.
-- `void setName(String name)` — Set basic inventory's name. This works only for inventories that support naming, like chests.
+- `ScriptVector getPosition()`: Varlığın konumunu ScriptVector olarak döndürür (`x`, `y`, `z`)
+- `void setPosition(double x, double y, double z)`: Varlığı aynı dünyada verilen noktaya ışınlar
+- `ScriptVector getMotion()`: Varlığın sunucudaki hız vektörünü döndürür (tick başına blok)
+- `void setMotion(double x, double y, double z)`: Varlığın hızını değiştirir
+- `void addMotion(double x, double y, double z)`: Varlığın sunucudaki hızına ekler
+- `void moveTo(String interpolation, int durationTicks, double x, double y, double z, boolean disableAI)`: Varlığı verilen sürede hedefe kaydırır; geçişin biçimini `interpolation` belirler
+- `void lockPosition(double x, double y, double z)`: Varlığı verilen noktada tutar; `unlockPosition` çağrılana kadar yerinden ayrılamaz
+- `void unlockPosition()`: `lockPosition` ile konan konum kilidini kaldırır
+- `boolean isPositionLocked()`: Konum kilidi açık mı, söyler
+- `int getDimension()`: Bulunduğu boyutun numarasını döndürür: 0 normal dünya, -1 Nether, 1 End
+- `void setDimension(int dimension)`: Varlığı başka boyuta gönderir
+- `IScriptWorld getWorld()`: Varlığın bulunduğu dünyayı döndürür
+- `float getFallDistance()`: Son yere basıştan beri düşülen blok sayısını döndürür
+- `void setFallDistance(float distance)`: Düşme mesafesini değiştirir. 0 vermek düşme hasarını sıfırlar; ışınlama ve fırlatmadan sonra kullanılır
+- `boolean isOnGround()`: Yerde mi, söyler
+- `void setSpeed(float speed)`: Canlının temel yürüme hızını değiştirir
+
+### Bakış ve ışın
+
+- `ScriptVector getLook()`: Baktığı yönün birim vektörünü döndürür
+- `IScriptRayTrace rayTrace(double maxDistance)`: Bakış yönünde ışın gönderir ve çarptığı ilk şeyi döndürür: blok, varlık ya da hiçbiri
+- `IScriptRayTrace rayTraceBlock(double maxDistance)`: `rayTrace` gibidir ama varlıkları yok sayar; yalnızca blok arar
+- `ScriptVector getRotations()`: Dönüş açılarını döndürür: `x` pitch (dikey), `y` yaw (yatay), `z` baş yaw'ı
+- `void setRotations(float pitch, float yaw, float yawHead)`: Varlığı verilen açılara çevirir
+- `float getPitch()`: Dikey bakış açısını döndürür: -90 yukarı, 0 düz, 90 aşağı
+- `float getYaw()`: Yatay dönüş açısını derece olarak döndürür: 0 güney, 90 batı, 180 kuzey, 270 (-90) doğu
+- `float getYawHead()`: Başın yatay açısını döndürür
+- `float getEyeHeight()`: Gözün ayaktan yüksekliğini döndürür (oyuncuda 1.62, eğilince daha az)
+- `void lockRotation(float yaw, float pitch, float yawHead)`: Bakışı verilen açıda tutar; `unlockRotation` çağrılana kadar dönemez
+- `void unlockRotation()`: `lockRotation` ile konan bakış kilidini kaldırır
+- `boolean isRotationLocked()`: Bakış kilidi açık mı, söyler
+
+### Can ve hasar
+
+- `float getHp()`: Canı döndürür; oyuncuda olağan üst sınır 20'dir (10 kalp)
+- `void setHp(float hp)`: Canı ayarlar; en yüksek candan büyük değer kırpılır
+- `float getMaxHp()`: En yüksek can değerini döndürür
+- `void setMaxHp(float hp)`: En yüksek canı değiştirir (20 = 10 kalp)
+- `void damage(float health)`: Kaynağı olmayan hasar verir; zırh ve yaratıcı mod korumaz
+- `void damageAs(IScriptEntity entity, float health)`: Hasarı, saldıran `entity` imiş gibi verir: NPC'ler ona döner, öldürme ona yazılır
+- `void damageWithItemsAs(IScriptPlayer player)`: Oyuncu elindeki eşyayla vurmuş gibi hasar verir; silahın hasarı, büyüleri ve bekleme süresi hesaba katılır
+- `void kill()`: Varlığı öldürür (`/kill` gibi); ölüm animasyonu ve eşya düşmesi gerçekleşir
+- `void remove()`: Varlığı ölüm efekti ve eşya düşmesi olmadan yok eder
+- `boolean isBurning()`: Yanıyor mu, söyler
+- `void setBurning(int seconds)`: Varlığı verilen **saniye** kadar yakar; 0 ateşi söndürür
+
+### Durum denetimi
+
+- `boolean isSneaking()`: Eğiliyor mu (Shift), söyler
+- `boolean isSprinting()`: Koşuyor mu, söyler
+- `boolean isInWater()`: Suda mı, söyler
+- `boolean isInLava()`: Lavda mı, söyler
+- `boolean isInBlock(int x, int y, int z)`: Verilen bloğun içinde mi durduğunu söyler
+- `boolean isInArea(double x1, double y1, double z1, double x2, double y2, double z2)`: İki köşe arasındaki kutuya değiyor mu, söyler
+- `boolean isEntityInRadius(IScriptEntity entity, double radius)`: Başka bir varlık verilen yarıçapın içinde mi, söyler
+- `int getTicks()`: Varlığın yüklendiğinden beri geçen tick sayısını döndürür; oyuncu yeniden girince ya da chunk yeniden yüklenince 0'dan başlar
+- `int getCombinedLight()`: Durduğu yerin gök ışığı ile blok ışığını tek sayıda döndürür
+- `float getWidth()`: Çarpışma kutusunun genişliğini (derinliği de aynıdır) döndürür
+- `float getHeight()`: Çarpışma kutusunun yüksekliğini döndürür
+- `ScriptBox getBoundingBox()`: Çarpışma kutusunu ScriptBox olarak döndürür
+
+### Eşya ve zırh
+
+- `IScriptItemStack getMainItem()`: Ana eldeki eşya yığınını döndürür
+- `void setMainItem(IScriptItemStack stack)`: Ana ele eşya koyar; eldeki eşyanın yerini alır ve eskisi silinir
+- `IScriptItemStack getOffItem()`: Yan eldeki eşya yığınını döndürür; boşsa boş yığın gelir
+- `void setOffItem(IScriptItemStack stack)`: Yan ele eşya koyar; eldeki eşyanın yerini alır
+- `void giveItem(IScriptItemStack stack)` · `void giveItem(IScriptItemStack stack, boolean playSound, boolean dropIfInventoryFull)`: Eşya verir
+- `ScriptEntityItem dropItem(int amount)` · `ScriptEntityItem dropItem()` · `ScriptEntityItem dropItem(IScriptItemStack itemStack)`: Yere eşya düşürür ve düşen varlığı döndürür
+- `IScriptItemStack getHelmet()`: Başlık yuvasındaki eşya yığınını döndürür
+- `IScriptItemStack getChestplate()`: Göğüslük yuvasındaki eşya yığınını döndürür
+- `IScriptItemStack getLeggings()`: Pantolon yuvasındaki eşya yığınını döndürür
+- `IScriptItemStack getBoots()`: Bot yuvasındaki eşya yığınını döndürür
+- `void setHelmet(IScriptItemStack itemStack)`: Başlık yuvasına eşya koyar; oradaki eşya silinir
+- `void setChestplate(IScriptItemStack itemStack)`: Göğüslük yuvasına eşya koyar; oradaki eşya silinir
+- `void setLeggings(IScriptItemStack itemStack)`: Pantolon yuvasına eşya koyar; oradaki eşya silinir
+- `void setBoots(IScriptItemStack itemStack)`: Bot yuvasına eşya koyar; oradaki eşya silinir
+- `void setArmor(IScriptItemStack helmet, IScriptItemStack chestplate, IScriptItemStack leggings, IScriptItemStack boots)`: Bütün zırhı tek çağrıda giydirir
+- `void clearArmor()`: Bütün zırhı siler; eşyalar düşmez, kaybolur
+
+### Görünüm ve morph
+
+- `AbstractMorph getMorph()`: Varlığın morph'unu döndürür; morph yoksa `null`
+- `boolean setMorph(AbstractMorph morph)`: Oyuncunun ya da Mappet NPC'sinin görünümünü değiştirir (Blockbuster aktöründe de çalışır)
+- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, boolean rotate)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, boolean rotate, IScriptPlayer player)`: Varlığa bağlı geçici bir morph gösterir; varlıkla birlikte hareket eder
+- `void setInvisible(boolean invisible)`: Varlığı görünmez yapar ya da görünür kılar
+- `void swingArm()` · `void swingArm(int arm)`: Kol sallama animasyonu oynatır
+
+### İksir ve özellikler
+
+- `void applyPotion(Potion potion, int duration, int amplifier, boolean particles)`: İksir etkisi verir (yalnızca canlılara)
+- `boolean hasPotion(Potion potion)`: Varlıkta bu iksir etkisi var mı, söyler
+- `boolean removePotion(Potion potion)`: Tek bir iksir etkisini kaldırır
+- `void clearPotions()`: Bütün iksir etkilerini kaldırır
+- `void setModifier(String modifierName, double value)`: Canlının bir özelliğine (attribute) ek değer koyar; değer temel değere **eklenir**
+- `double getModifier(String modifierName)`: `setModifier` ile konan değeri döndürür; yoksa 0
+- `void removeModifier(String modifierName)`: `setModifier` ile konan tek bir eki kaldırır
+- `void removeAllModifiers()`: `setModifier` ile konan bütün özellik eklerini kaldırır
+
+### Binme ve tasma
+
+- `void mount(IScriptEntity entity)`: Bu varlığı başka bir varlığa bindirir
+- `void dismount()`: Bindiği varlıktan indirir
+- `IScriptEntity getMount()`: Bindiği varlığı döndürür; binmiyorsa `null`
+- `boolean setLeashHolder(IScriptEntity leashHolder)`: Bu varlığı `leashHolder` tutuyormuş gibi tasmaya bağlar
+- `IScriptEntity getLeashHolder()`: Tasmayı tutan varlığı döndürür; bağlı değilse `null`
+- `boolean clearLeashHolder(boolean dropLead)`: Tasmayı çözer
+- `List<IScriptEntity> getLeashedEntities()`: Bu varlığın tasmayla tuttuğu varlıkların listesini döndürür
+
+### Yapay zekâ
+
+- `IScriptEntity getTarget()`: Yaratığın ya da NPC'nin saldırı hedefini döndürür; yoksa `null`
+- `void setTarget(IScriptEntity entity)`: Yaratığın ya da NPC'nin saldırı hedefini belirler
+- `boolean isAIEnabled()`: Yapay zekâ açık mı, söyler
+- `void setAIEnabled(boolean enabled)`: Yapay zekâyı açar ya da kapatır; kapalıyken varlık yürümez ve saldırmaz
+- `void observe(IScriptEntity entity)`: Yaratık ya da NPC'nin sürekli verilen varlığa bakmasını sağlar
+- `void addEntityPatrol(double x, double y, double z, double speed, boolean shouldCirculate, String executeCommandOnArrival)`: Yaratığa devriye noktası ekler; her çağrı yeni bir nokta koyar
+- `void clearEntityPatrols()`: `addEntityPatrol` ile eklenen bütün devriye noktalarını siler
+- `void setRotationsAI(float yaw, float pitch, float yawHead)`: Yaratığın ya da NPC'nin yapay zekâsını verilen yöne baktırır; açı sürekli korunur
+- `void clearRotationsAI()`: `setRotationsAI` ile verilen bakışı kaldırır
+- `void executeRepeatingCommand(String command, int frequency)`: Yaratık ya da NPC adına, `frequency` tick'te bir komut çalıştırır
+- `void removeRepeatingCommand(String command)`: Tekrarlanan tek bir komutu durdurur
+- `void clearAllRepeatingCommands()`: Varlığın tekrarlanan komutlarını siler
+
+### Komut ve script
+
+- `void executeCommand(String command)`: Komutu bu varlık çalıştırıyormuş gibi yürütür: `@s` ve `~ ~ ~` ona göre çözülür
+- `void executeScript(String scriptName)` · `void executeScript(String scriptName, String function)` · `void executeScript(String scriptName, String function, Object... args)`: Bu varlık özne olacak biçimde başka bir script çalıştırır
+- `IScriptEntity shootBBGunProjectile(String gunPropsNBT)`: Varlığın baktığı yöne Blockbuster silah mermisi atar
+
+### Veri
+
+- `IMappetStates getStates()`: Varlığın state'lerini döndürür
+- `INBTCompound getFullData()`: Varlığın bütün NBT verisinin **kopyasını** döndürür
+- `void setFullData(INBTCompound data)`: Varlığın NBT verisinin üstüne yazar
+- `INBTCompound getEntityData()`: Varlığın serbest veri bileşiğini döndürür
+
+### Yeni sürüm: ses
+
+- `String playAudio(String audio)` · `String playAudio(String audio, double distance)` · `String playAudio(String audio, double distance, boolean loop)` · `String playAudio(String audio, double distance, boolean loop, float volume, float pitch)` [yeni sürüm]: Ses dosyasını varlığa bağlı çalar; ses varlıkla birlikte hareket eder
+- `boolean stopAudio(String handle)` [yeni sürüm]: `playAudio` ya da `playStaticAudio` ile başlatılan sesi durdurur
+
+## IScriptPlayer
+
+Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
+
+- Nasıl alınır: `c.getPlayer()`, `c.getServer().getPlayer("ad")` ya da `isPlayer()` denetiminden sonra `c.getSubject()`
+- Üst sınıf: IScriptEntity; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Kopya kâğıdı: oyuncu ve varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+### Mesaj ve ekran yazısı
+
+- `void send(String message)`: Yalnızca bu oyuncunun sohbetine mesaj yazar
+- `void sendRaw(INBT message)`: JSON metin bileşeniyle mesaj gönderir (`/tellraw` gibi): tıklanabilir ve üzerine gelince açıklama gösteren yazılar yapılır
+- `void sendActionBar(String title)`: Hızlı erişim çubuğunun üstünde yaklaşık 3 saniye yazı gösterir
+- `void sendTitle(String title)`: Ekranın ortasında büyük yazı gösterir
+- `void sendSubtitle(String title)`: Büyük yazının altına küçük yazı koyar
+- `void sendTitleDurations(int fadeIn, int idle, int fadeOut)`: Başlık sürelerini tick olarak ayarlar: belirme, bekleme, kaybolma
+
+### Arayüz ve HUD
+
+- `void openUI(IMappetUIBuilder builder)` · `boolean openUI(IMappetUIBuilder builder, boolean defaultData)`: `mappet.createUI` ile kurulan arayüzü oyuncuya açar
+- `void closeUI()`: Oyuncunun açık ekranını kapatır: script arayüzü, sandık, envanter, Mappet paneli
+- `IMappetUIContext getUIContext()`: Açık script arayüzünün bağlamını döndürür; açık arayüz yoksa `null`
+- `boolean setupHUD(String id)`: Mappet panelinde hazırlanmış HUD sahnesini oyuncunun ekranına koyar
+- `void changeHUDMorph(String id, int index, AbstractMorph morph)` · `void changeHUDMorph(String id, int index, INBTCompound morph)  // yeni sürüm`: Açık HUD sahnesindeki tek bir morph'u değiştirir; sahnenin tamamını yeniden göndermez
+- `void closeHUD(String id)`: Tek bir HUD sahnesini kapatır
+- `void closeAllHUD()`: Oyuncunun bütün HUD sahnelerini kapatır
+- `INBTCompound getDisplayedHUDs()`: Oyuncuda görünen bütün HUD sahnelerini (genel olanlar dahil) NBT olarak döndürür
+- `INBTCompound getGlobalDisplayedHUDs()`: Oyuncuda kayıtlı olan ve başka oyunculara da gösterilen genel HUD sahnelerini NBT olarak döndürür
+
+### Envanter ve eşya
+
+- `IScriptInventory getInventory()`: Oyuncunun envanterini döndürür
+- `IScriptInventory getEnderChest()`: Oyuncunun ender sandığı envanterini döndürür (27 yuva)
+- `int getHotbarIndex()`: Seçili hızlı erişim yuvasını döndürür (0-8)
+- `void setHotbarIndex(int slot)`: Seçili hızlı erişim yuvasını değiştirir. 0-8 dışındaki değer yok sayılır
+- `float getCooldown(int inventorySlot)` · `float getCooldown(IScriptItemStack item)`: Eşyanın kalan beklemesini **oran** olarak döndürür: 1 yeni başladı, 0 hazır
+- `void setCooldown(int inventorySlot, int ticks)` · `void setCooldown(IScriptItemStack item, int ticks)`: Eşyaya bekleme koyar; yuvada beyaz perde görünür
+- `void resetCooldown(int inventorySlot)` · `void resetCooldown(IScriptItemStack item)`: Eşyanın beklemesini kaldırır
+
+### Oyun kipi, hız ve uçuş
+
+- `int getGameMode()`: Oyun kipini sayı olarak döndürür: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici
+- `void setGameMode(int gameMode)`: Oyun kipini değiştirir: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici
+- `boolean isFlying()`: Oyuncu şu anda uçuyor mu, söyler
+- `void setFlyingEnabled(boolean enabled)`: Hayatta kalma kipinde de çift zıplamayla uçmaya izin verir ya da izni kaldırır
+- `float getWalkSpeed()`: Yürüme hızını döndürür; olağan değer 0.1'dir
+- `void setWalkSpeed(float speed)`: Yürüme hızını değiştirir; olağan değer 0.1'dir
+- `void resetWalkSpeed()`: Yürüme hızını olağan değerine (0.1) döndürür
+- `float getFlySpeed()`: Uçuş hızını döndürür; olağan değer 0.05'tir
+- `void setFlySpeed(float speed)`: Uçuş hızını değiştirir; olağan değer 0.05'tir
+- `void resetFlySpeed()`: Uçuş hızını olağan değerine (0.05) döndürür
+
+### XP, açlık ve doğma noktası
+
+- `int getXpLevel()`: Deneyim seviyesini döndürür
+- `int getXpPoints()`: Şimdiki seviyenin içindeki deneyim puanını döndürür (toplam puan değil)
+- `void addXp(int points)`: Deneyim puanı ekler; yeterliyse seviye atlatır
+- `void setXp(int level, int points)`: Seviyeyi ve o seviyedeki puanı ayarlar
+- `int getHunger()`: Açlık değerini döndürür: 20 tok, 0 aç
+- `void setHunger(int value)`: Açlık değerini ayarlar (0-20)
+- `float getSaturation()`: Doygunluğu döndürür
+- `void setSaturation(float value)`: Doygunluğu ayarlar
+- `ScriptVector getSpawnPoint()`: Oyuncunun yeniden doğma noktasını döndürür; kendine ait noktası yoksa dünyanın doğma noktası gelir
+- `void setSpawnPoint(double x, double y, double z)`: Oyuncunun yeniden doğma noktasını ayarlar
+
+### Ses
+
+- `void playSound(String event, double x, double y, double z)` · `void playSound(String event, String soundCategory, double x, double y, double z)` · `void playSound(String event, String soundCategory, double x, double y, double z, float volume, float pitch)` · `void playSound(String event, double x, double y, double z, float volume, float pitch)`: Oyun sesini yalnızca bu oyuncuya, verilen noktadan çalar
+- `void playStaticSound(String event, float volume, float pitch)` · `void playStaticSound(String event, String soundCategory, float volume, float pitch)`: Oyun sesini konumsuz çalar: oyuncu ışınlansa bile kesilmez ve kısılmaz
+- `void stopSound(String event)` · `void stopSound(String event, String category)`: Bu oyuncuda çalan belirli bir oyun sesini keser
+- `void stopAllSounds()`: Bu oyuncuda çalan bütün oyun seslerini keser
+
+### Görev, fraksiyon, sahne ve komut
+
+- `IMappetQuests getQuests()`: Oyuncunun görev listesini döndürür
+- `Set<String> getFactions()`: Oyuncunun fraksiyon adlarını Java `Set` olarak döndürür
+- `void playScene(String sceneName)`: Oyuncuya Aperture kamera sahnesi oynatır
+- `void stopScene()`: Oynayan Aperture kamera sahnesini durdurur
+- `void executeCommand(String command)`: Komutu oyuncu yazmış gibi çalıştırır; oyuncunun kendi yetkisi geçerlidir
+- `String getSkin()`: Oyuncu skin'inin kaynak adresini döndürür (`minecraft:skins/...`)
+- `EntityPlayerMP getMinecraftPlayer()`: Ham Minecraft oyuncu nesnesini (`EntityPlayerMP`) döndürür
+
+### Yeni sürüm: ses dosyası çalma
+
+- `String playStaticAudio(String audio)` · `String playStaticAudio(String audio, boolean loop)` · `String playStaticAudio(String audio, boolean loop, float volume, float pitch)` [yeni sürüm]: Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar
+
+### Yeni sürüm: tuş bypass
+
+- `void setHotkeyOverride(boolean enabled)` [yeni sürüm]: Açıkken, tetikleyici atanmış tuşlar oyuncuda yalnızca tetikleyiciyi çalıştırır; tuşun Minecraft işlevi kapanır
+- `boolean isHotkeyOverride()` [yeni sürüm]: Tuş bypass'ının sunucu tarafında açık olup olmadığını söyler
+
+### Yeni sürüm: Athena UI
+
+- `boolean hasAthenaUI()` [yeni sürüm]: Oyuncunun istemcisinde Athena UI (1.6.0 ve üstü) var mı, söyler
+- `boolean openAthenaUI(IAthenaUIBuilder builder)` [yeni sürüm]: `mappet.createAthenaUI` ile kurulan tuvali açar; açık olan tuvalin yerini alır
+- `IAthenaUIContext getAthenaUI()` [yeni sürüm]: Son açılan Athena tuvalinin bağlamını (IAthenaUIContext) döndürür; hiç açılmadıysa `null`
+- `void closeAthenaUI()` [yeni sürüm]: Oyuncunun Athena tuvalini kapatır
+
+## IScriptNpc
+
+Mappet NPC'si: durum, davranış, savaş ayarları, binicilik ve devriye.
+
+- Nasıl alınır: `world.spawnNpc(...)` ya da `isNPC()` denetiminden sonra varlığın kendisi
+- Üst sınıf: IScriptEntity; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [NPC yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt)
+
+### Kimlik ve durum
+
+- `String getNpcId()`: NPC'nin Mappet panelindeki kimliğini döndürür
+- `String getNpcState()`: NPC'nin şu anki durum adını döndürür (panelde tanımlanan durumlardan biri)
+- `void setNpcState(String stateId)`: NPC'yi panelde tanımlı başka bir duruma geçirir; görünüm, hız ve can o duruma göre değişir
+- `String getFaction()`: NPC'nin fraksiyon adını döndürür
+- `EntityNpc getMappetNpc()`: Ham `EntityNpc` nesnesini döndürür
+
+### Davranış
+
+- `void follow(String target)`: NPC'nin izleyeceği hedefi değiştirir: oyuncu adı ya da `"@r"`; boş metin izlemeyi bıraktırır
+- `void setWander(boolean wander)`: Boştayken rastgele gezinmeyi açar ya da kapatır
+- `boolean doesWander()`: NPC boştayken geziniyor mu, söyler
+- `void setLookAround(boolean lookAround)`: Boştayken etrafa bakınmayı açar ya da kapatır
+- `boolean doesLookAround()`: NPC boştayken etrafa bakınıyor mu, söyler
+- `void setLookAtPlayer(boolean lookAtPlayer)`: Yakındaki oyuncuya bakmayı açar ya da kapatır
+- `boolean doesLookAtPlayer()`: NPC yakındaki oyuncuya bakıyor mu, söyler
+- `void setImmovable(boolean immovable)`: NPC'nin itilmesini engeller ya da serbest bırakır
+- `boolean isImmovable()`: NPC itilemez mi, söyler
+- `void setCanSwim(boolean canSwim)`: Yüzme yeteneğini açar ya da kapatır
+- `boolean canSwim()`: NPC yüzebiliyor mu, söyler
+- `void canPickUpLoot(boolean canPickUpLoot)`: Bu sürümde etkisizdir: NPC yalnızca paneldeki eşya toplama seçeneğine bakar
+- `void setNpcSpeed(float speed)`: Yürüme hızını değiştirir
+- `float getNpcSpeed()`: Yürüme hızını döndürür
+- `void setPathDistance(float sightRadius)`: Yol bulma mesafesini değiştirir; "oyuncuya bak" seçeneğinin görüş mesafesini de belirler
+- `float getPathDistance()`: Yol bulma mesafesini döndürür
+
+### Savaş ve dayanıklılık
+
+- `void setDamage(float damage)`: Vuruş hasarını ayarlar
+- `float getDamage()`: Vuruş hasarını döndürür
+- `void setDamageDelay(int damageDelay)`: İki vuruş arasındaki bekleme süresini (tick) ayarlar
+- `int getDamageDelay()`: İki vuruş arasındaki bekleme süresini döndürür
+- `void setAttackRange(float sightDistance)`: Durumdaki `SightDistance` ayarını yazar
+- `float getAttackRange()`: `setAttackRange` ile yazılan değeri döndürür; davranışa etkisi yoktur
+- `void setInvincible(boolean invincible)`: Hasar almazlığı açar ya da kapatır
+- `boolean isInvincible()`: NPC hasar almaz mı, söyler
+- `void setKillable(boolean killable)`: Öldürülebilirliği ayarlar
+- `boolean isKillable()`: NPC öldürülebilir mi, söyler
+- `boolean canGetBurned()` · `void canGetBurned(boolean canGetBurned)`: Parametresiz çağrı yanabilir olup olmadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir
+- `boolean canFallDamage()` · `void canFallDamage(boolean canFallDamage)`: Parametresiz çağrı düşme hasarı alıp almadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir
+- `float setXpValue(int xp)`: Öldürülünce verdiği deneyimi ayarlar ve yeni değeri döndürür
+- `int getXpValue()`: Öldürülünce verdiği deneyimi döndürür
+
+### Binek ve görünüm
+
+- `void setCanBeSteered(boolean enabled)`: Binicinin NPC'yi yönlendirebilmesini açar ya da kapatır
+- `boolean canBeSteered()`: Binici NPC'yi yönlendirebiliyor mu, söyler
+- `void addSteeringOffset(float x, float y, float z)`: Yeni bir oturma noktası ekler
+- `void setSteeringOffset(int index, float x, float y, float z)`: Var olan oturma noktasını değiştirir
+- `List<ScriptVector> getSteeringOffsets()`: Oturma noktalarını `ScriptVector` listesi olarak döndürür
+- `void setJumpPower(float jumpHeight)`: Binekken zıplama gücünü ayarlar
+- `float getJumpPower()`: Zıplama gücünü döndürür
+- `void setShadowSize(float size)`: Gölge boyutunu ayarlar; 0 gölgeyi kaldırır
+- `float getShadowSize()`: Gölge boyutunu döndürür
+
+### Devriye
+
+- `void removePatrolPoint(int index)` · `void removePatrolPoint(int x, int y, int z)`: Devriye noktasını sıra numarasıyla siler (0 ilk)
+- `void clearPatrolPoints()`: Bütün devriye noktalarını siler
+
+## IScriptEntityItem
+
+Yerde duran eşya varlığı: alınma gecikmesi, ömrü ve kime ait olduğu ayarlanır.
+
+- Nasıl alınır: `world.dropItemStack(...)`, `varlik.dropItem(...)` ya da `isItem()` denetiminden sonra varlığın kendisi
+- Üst sınıf: IScriptEntity; oradaki yöntemler burada da çağrılır
+
+### Eşya
+
+- `IScriptItemStack getItem()`: Yerdeki eşya yığınını döndürür
+- `void setItem(IScriptItemStack itemStack)`: Yerdeki eşyayı başka bir yığınla değiştirir
+
+### Alınma ve ömür
+
+- `int getPickupDelay()`: Eşyanın alınabilmesine kalan tick sayısını döndürür
+- `void setPickupDelay(int delay)`: Alınma gecikmesini tick olarak ayarlar
+- `void setDefaultPickupDelay()`: Alınma gecikmesini olağan değerine (10 tick) döndürür
+- `void setInfinitePickupDelay()`: Eşyayı hiç alınamaz yapar
+- `boolean canPickup()`: Eşya şu anda alınabilir mi, söyler
+- `int getAge()`: Eşyanın yaşını tick olarak döndürür
+- `void setAge(int age)`: Eşyanın yaşını ayarlar. 0 vermek kaybolma süresini baştan başlatır
+- `int getLifespan()`: Eşyanın ömrünü tick olarak döndürür; olağan değer 6000'dir (5 dakika)
+- `void setLifespan(int lifespan)`: Eşyanın ömrünü tick olarak ayarlar
+- `void setNoDespawn()`: Eşyanın yaşını -6000 yapar: olağan ömürle yaklaşık 10 dakika durur, sonra yine kaybolur
+
+### Sahiplik
+
+- `String getOwner()`: Eşyayı alabilecek tek oyuncunun adını döndürür; herkes alabiliyorsa `null` gelir
+- `void setOwner(String owner)`: Eşyayı yalnızca verilen addaki oyuncu alabilsin diye işaretler; ömrünün son 10 saniyesinde herkes alabilir
+- `String getThrower()`: Eşyayı atan oyuncunun adını döndürür; `world.dropItemStack` ile oluşturulan eşyada `null` gelir
+- `void setThrower(String thrower)`: Eşyayı atan oyuncu adını değiştirir
+
+## IScriptWorld
+
+Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama, zaman ve hava.
+
+- Nasıl alınır: `c.getWorld()`, `varlik.getWorld()`, `c.getServer().getWorld(0)`
+- Ayrıca bak: [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+### Blok
+
+- `IScriptBlockState getBlock(int x, int y, int z)` · `IScriptBlockState getBlock(ScriptVector pos)`: Verilen noktadaki blok durumunu döndürür
+- `void setBlock(IScriptBlockState state, int x, int y, int z)`: Verilen noktaya blok koyar
+- `void removeBlock(int x, int y, int z)`: Bloğu havaya çevirir
+- `boolean testForBlock(int x, int y, int z, String blockId, int meta)`: Noktadaki blok verilen kimlik ve meta ile aynı mı, söyler
+- `boolean isActive(int x, int y, int z)`: Noktadaki düğme, kol ya da basınç plakası etkin mi, söyler
+
+### Toplu blok işlemleri
+
+- `void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2)` · `void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2, boolean force)  // yeni sürüm`: İki köşe arasını tek blokla doldurur (köşeler dahil)
+- `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2)` · `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2)` · `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2, boolean force)  // yeni sürüm` · `void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2, boolean force)  // yeni sürüm`: İki köşe arasında yalnızca belirli bir bloğu başkasıyla değiştirir
+- `void clone(int x1, int y1, int z1, int x2, int y2, int z2, int xNew, int yNew, int zNew)` · `void clone(int x, int y, int z, int xNew, int yNew, int zNew)`: Bloğu ya da iki köşe arasındaki alanı kopyalar; tile entity verisi de taşınır, hava blokları atlanır
+- `MappetSchematic createSchematic()`: Boş bir blok kopyası nesnesi döndürür
+
+### Tile entity ve sandık
+
+- `boolean hasTileEntity(int x, int y, int z)`: Noktada tile entity (sandık, tabela, model bloğu, Mappet bölge bloğu) var mı, söyler
+- `IScriptTileEntity getTileEntity(int x, int y, int z)`: Noktadaki tile entity'yi döndürür; yoksa `null`
+- `void setTileEntity(int x, int y, int z, IScriptBlockState blockState, INBTCompound tileData)`: Bloğu ve tile entity verisini birlikte koyar
+- `void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData)` · `void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData, boolean force)  // yeni sürüm`: İki köşe arasındaki her noktaya aynı bloğu ve tile entity verisini koyar
+- `boolean hasInventory(int x, int y, int z)`: Noktada sandık, fırın, huni gibi envanterli bir blok var mı, söyler
+- `IScriptInventory getInventory(int x, int y, int z)`: Noktadaki bloğun envanterini döndürür; envanterli blok yoksa `null`
+- `IScriptItemStack getBlockStackWithTile(int x, int y, int z)`: Noktadaki bloğu, içindeki veriyle birlikte eşya yığını olarak döndürür (Ctrl + orta tık gibi)
+
+### Varlık bulma ve doğurma
+
+- `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)` · `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)` · `List<IScriptEntity> getEntities(double x, double y, double z, double radius)`: Alandaki varlıkları liste olarak döndürür
+- `IScriptEntity spawnEntity(String id, double x, double y, double z)` · `IScriptEntity spawnEntity(String id, double x, double y, double z, INBTCompound compound)`: Kimliği verilen varlığı doğurur ve döndürür; alan yüklü değilse ya da kimlik yanlışsa `null`
+- `IScriptNpc spawnNpc(String id, double x, double y, double z)` · `IScriptNpc spawnNpc(String id, String state, double x, double y, double z)` · `IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)`: Mappet NPC'si doğurur ve IScriptNpc olarak döndürür
+- `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)` · `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)`: Verilen noktaya eşya düşürür ve düşen varlığı döndürür; yığın boşsa `null`
+- `IScriptEntity summonFallingBlock(double x, double y, double z, String blockId, int meta)`: Verilen noktada düşen blok varlığı oluşturur ve döndürür
+- `IScriptEntity setFallingBlock(int x, int y, int z)`: Var olan bloğu düşen bloğa çevirir ve varlığı döndürür; nokta boşsa `null`
+
+### Işın izleme
+
+- `IScriptRayTrace rayTrace(double x1, double y1, double z1, double x2, double y2, double z2)`: İki nokta arasında ışın gönderir ve ilk çarpılanı döndürür
+- `IScriptRayTrace rayTraceBlock(double x1, double y1, double z1, double x2, double y2, double z2)`: `rayTrace` gibidir ama varlıkları yok sayar
+
+### Efekt
+
+- `void spawnParticles(EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)` · `void spawnParticles(IScriptPlayer player, EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)`: Parçacık çıkarır
+- `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)` · `void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)`: Dünyada sabit bir noktada geçici morph gösterir
+- `void explode(double x, double y, double z, float distance)` · `void explode(double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)` · `void explode(IScriptEntity exploder, double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)`: Patlama oluşturur
+- `IScriptEntity shootBBGunProjectile(IScriptEntity shooter, double x, double y, double z, double yaw, double pitch, String gunPropsNbtString)`: Verilen noktadan, verilen yöne Blockbuster silah mermisi atar
+
+### Oyun sesleri
+
+- `void playSound(String event, double x, double y, double z)` · `void playSound(String event, double x, double y, double z, float volume, float pitch)`: Oyun sesini verilen noktadan bütün oyunculara çalar; uzaktakiler kısık duyar ya da duymaz
+- `void stopSound(String event)` · `void stopSound(String event, String category)`: Belirli bir oyun sesini bütün oyuncularda keser
+- `void stopAllSounds()`: Bütün oyun seslerini bütün oyuncularda keser
+
+### Zaman, hava ve kurallar
+
+- `long getTime()`: Günün saatini tick olarak döndürür (`/time set` değeri)
+- `void setTime(long time)`: Günün saatini ayarlar: 1000 sabah, 6000 öğle, 13000 gece, 18000 gece yarısı
+- `long getTotalTime()`: Dünyanın toplam yaşını tick olarak döndürür
+- `boolean isRaining()`: Yağmur yağıyor mu, söyler
+- `void setRaining(boolean raining)`: Yağmuru başlatır ya da durdurur
+- `Object getGameRule(String gameRule)`: Oyun kuralının değerini döndürür: `true`/`false`, sayı ya da metin
+- `void setGameRule(String gameRule, Object value)`: Oyun kuralını değiştirir
+- `int getDimensionId()`: Dünyanın boyut numarasını döndürür: 0 normal dünya, -1 Nether, 1 End
+- `World getMinecraftWorld()`: Ham Minecraft dünya nesnesini döndürür
+
+### Yeni sürüm: ses dosyası çalma
+
+- `String playAudio(String audio, double x, double y, double z)` · `String playAudio(String audio, double x, double y, double z, double distance)` · `String playAudio(String audio, double x, double y, double z, double distance, boolean loop)` · `String playAudio(String audio, double x, double y, double z, double distance, boolean loop, float volume, float pitch)` [yeni sürüm]: Ses dosyasını dünyada sabit bir noktadan çalar
+- `boolean stopAudio(String handle)` [yeni sürüm]: `playAudio` ile başlatılan sesi durdurur
+- `void stopAllAudio()` [yeni sürüm]: Mappet üzerinden başlatılmış bütün ses dosyalarını durdurur
+- `boolean setAudioVolume(String handle, float volume)` [yeni sürüm]: Çalan sesin düzeyini hemen değiştirir (0-1)
+- `boolean setAudioPitch(String handle, float pitch)` [yeni sürüm]: Çalan sesin perdesini hemen değiştirir (0.5-2)
+- `boolean fadeAudio(String handle, float volume, int ticks)` [yeni sürüm]: Sesin düzeyini `ticks` tick içinde yumuşakça hedefe götürür
+- `boolean isVoiceChatAvailable()` [yeni sürüm]: Kullanımdan kaldırılmıştır; yeni sürümde her zaman `true` döner
 
 ## IScriptBlockState
 
-interface · mchorse.mappet.api.scripts.user.blocks.
+Blok durumu: blok kimliği ve meta değeri. Dünyaya koymak ya da karşılaştırmak için kullanılır.
 
-Scripted block state.
+- Nasıl alınır: `world.getBlock(x, y, z)`, `mappet.createBlockState("minecraft:stone", 0)`
+- Ayrıca bak: [Blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
 
-- `IBlockState getMinecraftBlockState()` — Get Minecraft block state instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `String getBlockId()` — Get block's ID like minecraft:stone.
-- `int getMeta()` — Get meta value of this state (it will always be between 0 and 15).
-- `boolean isSame(IScriptBlockState state)` — Check whether this block state is same as given block state.
-- `boolean isSameBlock(IScriptBlockState state)` — Check whether given block state has the same block, but not necessarily the same meta value.
-- `boolean isOpaque()` — Check whether given block state is occupying a full block entirely, rather than being see through or not full (1, 1, 1) block space.
-- `boolean hasCollision(IScriptWorld world, int x, int y, int z)` — Check whether given block state has collision boxes. Minecraft's block state code requires a world instance and block coordinates to be passed, because collision box can be different depending on the place in the world.
-- `boolean isAir()` — Check whether given block state is air.
+### Bilgi
+
+- `String getBlockId()`: Blok kimliğini döndürür: `minecraft:stone` gibi
+- `int getMeta()`: Meta değerini döndürür (0-15): yün rengi, taş türü, yön gibi alt bilgiler
+- `boolean isAir()`: Blok hava mı, söyler
+- `boolean isOpaque()`: Blok tam boyutlu ve saydam olmayan bir küp mü, söyler
+- `boolean hasCollision(IScriptWorld world, int x, int y, int z)`: Bloğun çarpışma kutusu var mı, yani içinden geçilemez mi, söyler
+
+### Karşılaştırma
+
+- `boolean isSame(IScriptBlockState state)`: Kimlik ve meta aynı mı, söyler
+- `boolean isSameBlock(IScriptBlockState state)`: Yalnızca blok türünü karşılaştırır; meta farkını yok sayar
+
+### Ham nesne
+
+- `IBlockState getMinecraftBlockState()`: Ham Minecraft blok durumu nesnesini döndürür
 
 ## IScriptTileEntity
 
-interface · mchorse.mappet.api.scripts.user.blocks.
+Verisi olan bloklar: sandık, tabela, komut bloğu, Blockbuster model bloğu, Mappet bölge bloğu.
 
-Tile entity interface.
+- Nasıl alınır: `world.getTileEntity(x, y, z)`
 
-- `TileEntity getMinecraftTileEntity()` — Get Minecraft tile entity instance. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `String getId()` — Get tile entity's ID.
-- `boolean isInvalid()` — Check whether this tile entity is invalid (i.e. was removed from the world or unavailable for some reason).
-- `INBTCompound getData()` — Get (a copy of) this tile entity's NBT data.
-- `void setData(INBTCompound compound)` — Overwrite NBT data of this tile entity. WARNING: use it only if you know what are you doing as this method can corrupt tile entities.
-- `INBTCompound getTileData()` — Get Forge's custom tag compound in which you can story any data you want.
+### Veri
+
+- `String getId()`: Tile entity türünün kimliğini döndürür: `minecraft:chest`, `mappet:region` gibi
+- `INBTCompound getData()`: Tile entity verisinin **kopyasını** döndürür
+- `void setData(INBTCompound compound)`: Tile entity verisinin üstüne yazar
+- `INBTCompound getTileData()`: Forge'un serbest veri bileşiğini döndürür
+- `boolean isInvalid()`: Tile entity artık geçersiz mi (blok kırılmış ya da değiştirilmiş), söyler
+- `TileEntity getMinecraftTileEntity()`: Ham Minecraft tile entity nesnesini döndürür
+
+## IMappetSchematic
+
+Blok kopyası: dünyadan bir alan kopyalar, başka yere yapıştırır, dosyaya kaydeder ya da dosyadan yükler.
+
+- Nasıl alınır: `c.getWorld().createSchematic()`
+- Ayrıca bak: [Blok taşıma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+### Kopyalama ve yapıştırma
+
+- `IMappetSchematic loadFromWorld(int x1, int y1, int z1, int x2, int y2, int z2)`: İki köşe arasındaki blokları dünyadan kopyalar
+- `IMappetSchematic place(int x, int y, int z, boolean replaceBlocks, boolean placeAir)` · `IMappetSchematic place(int x, int y, int z, boolean replaceBlocks)` · `IMappetSchematic place(int x, int y, int z)`: Kopyayı verilen köşeye yapıştırır
+
+### Dosya
+
+- `IMappetSchematic saveToFile(String name)`: Kopyayı verilen adla dosyaya kaydeder
+- `IMappetSchematic loadFromFile(String name)`: Daha önce kaydedilmiş kopyayı adıyla yükler
 
 ## IScriptRayTrace
 
-interface · mchorse.mappet.api.scripts.user.
+Işın izlemenin sonucu: bloğa mı, varlığa mı çarptı, yoksa boşa mı gitti.
 
-This interface represents a ray tracing result.
+- Nasıl alınır: `varlik.rayTrace(mesafe)`, `varlik.rayTraceBlock(mesafe)`, `world.rayTrace(...)`
+- Ayrıca bak: [Hedef bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)
 
-- `RayTraceResult getMinecraftRayTraceResult()` — Get Minecraft ray trace result. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `boolean isMissed()` — Check whether this ray trace result didn't capture anything.
-- `boolean isBlock()` — Check whether this ray trace result hit a block.
-- `boolean isEntity()` — Check whether this ray trace result hit an entity.
-- `IScriptEntity getEntity()` — Get entity that was captured by this ray trace result (it can be null).
-- `ScriptVector getBlock()` — Get block position it hit.
-- `ScriptVector getHitPosition()` — Get precise position where it hit.
+### Ne vuruldu
+
+- `boolean isMissed()`: Işın hiçbir şeye çarpmadı mı, söyler
+- `boolean isBlock()`: Işın bloğa mı çarptı, söyler
+- `boolean isEntity()`: Işın varlığa mı çarptı, söyler
+
+### Sonuç
+
+- `IScriptEntity getEntity()`: Çarpılan varlığı döndürür; varlığa çarpmadıysa `null`
+- `ScriptVector getBlock()`: Çarpılan bloğun koordinatını döndürür (blok durumunu değil)
+- `ScriptVector getHitPosition()`: Işının çarptığı tam noktayı (ondalıklı) döndürür
+- `RayTraceResult getMinecraftRayTraceResult()`: Ham Minecraft ışın sonucunu döndürür
 
 ## ScriptVector
 
-class · mchorse.mappet.api.scripts.user.data.
+Üç boyutlu nokta ya da yön: `x`, `y`, `z` alanları doğrudan okunur ve yazılır.
 
-Script vector (position) represents a position in the space
+- Nasıl alınır: `mappet.vector(x, y, z)`, `varlik.getPosition()`, `varlik.getLook()`, `ray.getHitPosition()`
+- Ayrıca bak: [Yön hesapları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)
 
-- `double x` (alan)
-- `double y` (alan)
-- `double z` (alan)
-- `new ScriptVector(double x, double y, double z)`
-- `new ScriptVector(Vec3d vector)`
-- `new ScriptVector(BlockPos pos)`
-- `String toArrayString()` — Convert this vector to an array string
-- `ScriptVector add(ScriptVector other)`
-- `ScriptVector subtract(ScriptVector other)`
-- `ScriptVector multiply(double scalar)`
-- `double length()`
-- `ScriptVector normalize()`
+### Hesap
+
+- `ScriptVector add(ScriptVector other)`: İki vektörün toplamını **yeni** vektör olarak döndürür; eskiler değişmez
+- `ScriptVector subtract(ScriptVector other)`: Bu vektörden diğerini çıkarır ve yeni vektör döndürür
+- `ScriptVector multiply(double scalar)`: Bütün bileşenleri bir sayıyla çarpar ve yeni vektör döndürür
+- `double length()`: Vektörün uzunluğunu döndürür
+- `ScriptVector normalize()`: Aynı yönde, uzunluğu 1 olan yeni vektör döndürür
+
+### Metin
+
+- `String toArrayString()`: `[x, y, z]` biçiminde metin döndürür
 
 ## ScriptBox
 
-class · mchorse.mappet.api.scripts.user.data.
+Eksenlere paralel kutu: bölge denetimi ve blok arama için. Alanları `minX`, `minY`, `minZ`, `maxX`, `maxY`, `maxZ`.
 
-Script box represents a box in the space
+- Nasıl alınır: `mappet.box(minX, minY, minZ, maxX, maxY, maxZ)`, `varlik.getBoundingBox()`
 
-- `double minX` (alan)
-- `double minY` (alan)
-- `double minZ` (alan)
-- `double maxX` (alan)
-- `double maxY` (alan)
-- `double maxZ` (alan)
-- `new ScriptBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ)`
-- `boolean isColliding(ScriptBox box)`
-- `void offset(double x, double y, double z)` — Offsets the box by given coordinates
-- `boolean contains(double x, double y, double z)` — Checks if given coordinates are inside of this box
-- `boolean contains(ScriptVector vector)` — Checks if given coordinates are inside of this box
-- `boolean contains(Vector3d vector)`
-- `List<ScriptVector> getBlocksPositions(ScriptWorld scriptWorld, ScriptBlockState state)` — Returns a list of positions for blocks in the box that match a given block state in a given world.
+### Denetim
+
+- `boolean contains(double x, double y, double z)` · `boolean contains(ScriptVector vector)` · `boolean contains(Vector3d vector)`: Nokta kutunun içinde mi (kenarlar dahil), söyler
+- `boolean isColliding(ScriptBox box)`: İki kutu kesişiyor mu, söyler
+
+### Değiştirme ve arama
+
+- `void offset(double x, double y, double z)`: Kutuyu verilen kadar kaydırır
+- `List<ScriptVector> getBlocksPositions(ScriptWorld scriptWorld, ScriptBlockState state)`: Kutudaki, verilen blok durumuyla aynı olan bütün blokların konumlarını liste olarak döndürür
+
+## IScriptItemStack
+
+Eşya yığını: tür, adet, meta, ad, açıklama ve NBT. Boş yuva da `null` değil, boş yığındır.
+
+- Nasıl alınır: `mappet.createItem(...)`, `varlik.getMainItem()`, `envanter.getStack(i)`
+- Ayrıca bak: [Eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+### Temel bilgi
+
+- `boolean isEmpty()`: Yığın boş mu, söyler
+- `IScriptItem getItem()`: Eşya türünü döndürür; kimlik için `getItem().getId()`
+- `int getCount()`: Yığındaki adedi döndürür
+- `void setCount(int count)`: Adedi ayarlar; 0 yığını boşaltır
+- `void add(int amount)`: Adedi artırır; eksi sayı azaltır. 0'a inerse yığın boşalır
+- `int getMaxCount()`: Bir yuvaya sığan en büyük adedi döndürür (çoğu eşyada 64, silahta 1)
+- `int getMeta()`: Meta değerini döndürür: alt tür (yün rengi) ya da aletlerde alınan hasar
+- `void setMeta(int meta)`: Meta değerini ayarlar
+- `IScriptItemStack copy()`: Yığının bağımsız kopyasını döndürür
+- `boolean equals(ScriptItemStack other)`: İki yığın aynı mı, söyler: tür, meta ve NBT karşılaştırılır, adet karşılaştırılmaz
+
+### Ad ve açıklama
+
+- `String getDisplayName()`: Görünen adı döndürür; özel ad yoksa eşyanın olağan adı gelir
+- `void setDisplayName(String name)`: Görünen adı değiştirir
+- `void addLore(String lore)`: Eşya açıklamasının sonuna satır ekler
+- `String getLore(int index)`: Verilen sıradaki açıklama satırını döndürür (0 ilk satır)
+- `List<String> getLoreList()`: Bütün açıklama satırlarını liste olarak döndürür
+- `void setLore(int index, String lore)`: Var olan açıklama satırını değiştirir
+- `void clearLore(int index)`: Tek bir açıklama satırını siler
+- `void clearAllLores()`: Bütün açıklama satırlarını siler
+
+### NBT
+
+- `boolean hasData()`: Eşyanın NBT verisi var mı, söyler
+- `INBTCompound getData()`: Eşyanın NBT bileşiğini döndürür
+- `void setData(INBTCompound tag)`: Eşyanın NBT bileşiğini değiştirir
+- `INBTCompound serialize()`: Yığının tamamını (kimlik, adet, meta, NBT) tek bileşik olarak döndürür
+
+### Büyü, onarım ve dayanıklılık
+
+- `void clearAllEnchantments()`: Eşyanın bütün büyülerini siler
+- `boolean isUnbreakable()`: Eşya kırılmaz mı, söyler
+- `void setUnbreakable(boolean unbreakable)`: Eşyayı kırılmaz yapar ya da bu özelliği kaldırır
+- `int getRepairCost()`: Örste onarım için gereken ek seviye maliyetini döndürür
+- `void setRepairCost(int cost)`: Örste onarım için gereken ek seviye maliyetini ayarlar
+
+### Macera kipi izinleri
+
+- `void addCanDestroyBlock(String block)`: Macera kipinde bu eşyayla kırılabilecek blok ekler
+- `List<String> getCanDestroyBlocks()`: Macera kipinde kırılabilen blokların listesini döndürür
+- `void clearCanDestroyBlock(String block)`: Kırılabilir bloklardan birini listeden çıkarır
+- `void clearAllCanDestroyBlocks()`: Kırılabilir blok listesini boşaltır
+- `void addCanPlaceOnBlock(String block)`: Macera kipinde bu eşyanın üstüne konabileceği bir blok ekler
+- `List<String> getCanPlaceOnBlocks()`: Macera kipinde üstüne konabilen blokların listesini döndürür
+- `void clearCanPlaceOnBlock(String block)`: Üstüne konabilir bloklardan birini listeden çıkarır
+- `void clearAllCanPlaceOnBlocks()`: Üstüne konabilir blok listesini boşaltır
+
+### Ham nesne
+
+- `ItemStack getMinecraftItemStack()`: Ham Minecraft `ItemStack` nesnesini döndürür
+
+## IScriptItem
+
+Eşya türü (adet ve veri içermez). Türü öğrenmek ve karşılaştırmak için kullanılır.
+
+- Nasıl alınır: `yigin.getItem()`
+
+### Tür
+
+- `String getId()`: Eşya kimliğini döndürür: `minecraft:stick` gibi
+- `boolean isSame(IScriptItem item)`: İki eşya türü aynı mı, söyler
+- `Item getMinecraftItem()`: Ham Minecraft eşya nesnesini döndürür
+
+## IScriptInventory
+
+Envanter: oyuncunun envanteri, ender sandığı ya da dünyadaki bir sandık.
+
+- Nasıl alınır: `oyuncu.getInventory()`, `oyuncu.getEnderChest()`, `world.getInventory(x, y, z)`
+- Ayrıca bak: [Envanter okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+### Yuvalar
+
+- `int size()`: Yuva sayısını döndürür
+- `IScriptItemStack getStack(int index)`: Yuvadaki eşya yığınını döndürür; yuva boşsa boş yığın gelir (`null` değil)
+- `void setStack(int index, IScriptItemStack stack)`: Yuvadaki yığını değiştirir; `null` ya da boş yığın yuvayı boşaltır
+- `IScriptItemStack removeStack(int index)`: Yuvadaki yığını çıkarır ve döndürür
+- `void clear()`: Bütün yuvaları boşaltır; eşyalar kaybolur
+- `boolean isEmpty()`: Envanter tümüyle boş mu, söyler
+
+### Ad ve ham nesne
+
+- `String getName()`: Envanterin adını döndürür
+- `void setName(String name)`: Adlandırılabilen envanterin (sandık gibi) adını değiştirir; diğerlerinde etkisizdir
+- `boolean hasCustomName()`: Envantere özel ad verilmiş mi, söyler
+- `IInventory getMinecraftInventory()`: Ham Minecraft envanter nesnesini döndürür
+
+## IMappetStates
+
+State'ler: sunucuya, oyuncuya ya da NPC'ye bağlı kalıcı sayı ve metin değerleri. Sunucu yeniden başlasa da korunur.
+
+- Nasıl alınır: `oyuncu.getStates()`, `npc.getStates()`, `c.getServer().getStates()`
+- Ayrıca bak: [Veri saklama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt) · [Kopya kâğıdı: state](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+### Okuma
+
+- `double getNumber(String id)`: Sayı değerini döndürür
+- `String getString(String id)`: Metin değerini döndürür
+- `boolean has(String id)`: Bu kimlikte bir state var mı, söyler. "Değer 0" ile "hiç kaydedilmemiş" ayrımı yalnızca bununla yapılır
+- `boolean isNumber(String id)`: State'in sayı tuttuğunu söyler
+- `boolean isString(String id)`: State'in metin tuttuğunu söyler
+- `Set<String> keys()`: Bütün state kimliklerini Java `Set` olarak döndürür
+
+### Yazma
+
+- `void setNumber(String id, double value)`: Sayı değeri yazar; state yoksa oluşturur
+- `void setString(String id, String value)`: Metin değeri yazar; state yoksa oluşturur
+- `double add(String id, double value)`: Sayıya ekler (eksi değer çıkarır) ve yeni toplamı döndürür
+
+### Silme
+
+- `void reset(String id)`: Tek bir state'i siler
+- `void resetMasked(String id)`: `*` içeren kalıba uyan bütün state'leri siler
+- `void clear()`: **Bütün** state'leri siler; geri alınamaz
+
+### Yeni sürüm: süreli state
+
+- `void setExpiry(String id, double seconds)` [yeni sürüm]: State'e saniye cinsinden ömür verir; süre dolunca state kendiliğinden silinir
+- `double getExpiry(String id)` [yeni sürüm]: State'in kalan süresini saniye olarak döndürür; süresi yoksa ya da dolmuşsa 0
+
+## IScriptStorage
+
+Yalnızca yeni sürümde. Script'in kendi kalıcı deposu: metin, sayı ve `true`/`false` saklar. Sunucu yeniden başlasa da kalır ve başka scriptlerle paylaşılmaz.
+
+- Nasıl alınır: `c.getStorage()`
+- Ayrıca bak: [Yeni sürüm: kalıcı depolama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+### Yazma
+
+- `void set(String key, Object value)`: Değeri kaydeder: metin, sayı ya da `true`/`false`
+- `void remove(String key)`: Anahtarı siler; yoksa bir şey yapmaz
+- `void clear()`: Bu script'in bütün kayıtlarını siler
+
+### Okuma
+
+- `Object get(String key)`: Değeri kendi türünde döndürür; yoksa `null`
+- `String getString(String key)`: Değeri metin olarak döndürür; yoksa boş metin
+- `double getNumber(String key)`: Değeri sayı olarak döndürür; yoksa ya da sayı değilse 0
+- `boolean getBoolean(String key)`: Değeri `true` ya da `false` olarak döndürür; yoksa `false`
+- `boolean has(String key)`: Bu anahtarda kayıt var mı, söyler
+- `List<String> getKeys()`: Bütün anahtarları alfabetik sırayla liste olarak döndürür
+
+## IMappetQuests
+
+Oyuncunun görev listesi: görev verme, bitirme, bırakma ve denetleme.
+
+- Nasıl alınır: `oyuncu.getQuests()` (yalnızca oyuncularda)
+
+### Görevler
+
+- `boolean has(String id)`: Oyuncunun listesinde bu görev var mı, söyler
+- `boolean add(String id)`: Görevi oyuncuya verir
+- `boolean isComplete(String id)`: Görevin şartları tamamlandı mı, söyler
+- `boolean complete(String id)`: Görevi bitirir, ödülünü verir ve listeden çıkarır
+- `boolean decline(String id)`: Görevi ödül vermeden listeden siler
+- `Set<String> getIds()`: Oyuncudaki görevlerin kimliklerini Java `Set` olarak döndürür
 
 ## INBT
 
-interface · mchorse.mappet.api.scripts.user.nbt.
+NBT verisinin ortak yöntemleri. Bileşik (INBTCompound) ve liste (INBTList) bunların hepsini taşır.
 
-Common interface for NBT data types.
+- Nasıl alınır: `mappet.createCompound(...)`, `mappet.createList(...)`
+- Alt sınıflar: INBTCompound, INBTList
 
-- `boolean isCompound()` — Check whether this NBT data is an NBT compound.
-- `boolean isList()` — Check whether this NBT data is an NBT list.
-- `String stringify()` — Convert this NBT structure to string.
-- `boolean isEmpty()` — Check whether this NBT tag is empty.
-- `int size()` — Get the size (amount of elements) in this NBT tag.
-- `INBT copy()` — Create a copy of this NBT tag.
-- `void combine(INBT nbt)` — Add given NBT data's values on top of this one.
-- `boolean isSame(INBT nbt)` — Check whether given NBT tag is same as this one.
+### Ortak yöntemler
+
+- `boolean isCompound()`: Veri bir bileşik (`{...}`) mi, söyler
+- `boolean isList()`: Veri bir liste (`[...]`) mi, söyler
+- `String stringify()`: Veriyi NBT metnine çevirir
+- `boolean isEmpty()`: Hiç öğe yok mu, söyler
+- `int size()`: Öğe sayısını döndürür: bileşikte anahtar, listede öğe sayısı
+- `INBT copy()`: Bağımsız kopya döndürür; kopyadaki değişiklik aslını etkilemez
+- `void combine(INBT nbt)`: Verilen NBT'yi bunun üstüne ekler
+- `boolean isSame(INBT nbt)`: İki NBT verisi aynı mı, söyler
 
 ## INBTCompound
 
-interface extends INBT · mchorse.mappet.api.scripts.user.nbt (INBT yöntemleri de geçerlidir).
+NBT bileşiği: anahtar ve değer çiftleri (`{ad:"Kule",kat:3}`). Eşya, varlık, morph ve tile entity verisi bu yapıdadır.
 
-Interface that represents an NBT compound tag
+- Nasıl alınır: `mappet.createCompound(...)`, `yigin.getData()`, `varlik.getFullData()`, `ctx.getData()`
+- Üst sınıf: INBT; oradaki yöntemler burada da çağrılır
 
-- `NBTTagCompound getNBTTagCompound()` — Get raw NBT tag compound. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `boolean has(String key)` — Check whether this NBT compound has a value by given key.
-- `void remove(String key)` — Remove a value by given key.
-- `Set<String> keys()` — Get all keys.
-- `byte getByte(String key)` — Get byte (8-bit integer) value by given key.
-- `void setByte(String key, byte value)` — Set byte (8-bit integer) value by given key.
-- `short getShort(String key)` — Get short (16-bit integer) value by given key.
-- `void setShort(String key, short value)` — Set short (16-bit integer) value by given key.
-- `int getInt(String key)` — Get integer (32-bit integer) value by given key.
-- `void setInt(String key, int value)` — Set integer (32-bit integer) value by given key.
-- `long getLong(String key)` — Get long (64-bit integer) value by given key.
-- `void setLong(String key, long value)` — Set long (64-bit integer) value by given key.
-- `float getFloat(String key)` — Get float (32-bit floating point number) value by given key.
-- `void setFloat(String key, float value)` — Set float (32-bit floating point number) value by given key.
-- `double getDouble(String key)` — Get double (64-bit floating point number) value by given key.
-- `void setDouble(String key, double value)` — Set double (64-bit floating point number) value by given key.
-- `String getString(String key)` — Get string value by given key.
-- `void setString(String key, String value)` — Set string value by given key.
-- `boolean getBoolean(String key)` — Get boolean (true or false) value by given key.
-- `void setBoolean(String key, boolean value)` — Set boolean (true or false) value by given key.
-- `INBTCompound getCompound(String key)` — Get NBT compound by given key.
-- `void setCompound(String key, INBTCompound value)` — Set NBT compound by given key.
-- `INBTList getList(String key)` — Get NBT list by given key.
-- `void setList(String key, INBTList value)` — Set NBT list by given key.
-- `boolean setNBT(String key, String nbt)` — Set arbitrary NBT.
-- `Object get(String key)` — Get the value of in this compound by given key of the raw type. Following value types are possible (depending on whatever was found in the compound): INBTCompound, INBTList, String, Double, Long, Float, Int, Short, Byte, or null if the value is absent by given key.
-- `boolean equals(INBTCompound compound)` — Check if this compound is equal to given compound (order of keys doesn't matter).
-- `void addCompound(String key)` — Adds a new compound to this compound.
-- `String dumpJSON()` — Dumps to a JSON String. It first replaces the key-value colons with the proper JSON format. Then, it creates a pattern to match the desired numeric literals and boolean values. It checks if the current matched pattern is "0b" or "1b" and replaces them with "false" and "true" respectively. For the other cases, it removes the last character from the matched pattern, effectively removing the type literal.
+### Anahtarlar
+
+- `boolean has(String key)`: Bu anahtar var mı, söyler
+- `Set<String> keys()`: Bütün anahtarları Java `Set` olarak döndürür
+- `Object get(String key)`: Değeri kendi türünde döndürür: sayı, metin, `INBTCompound`, `INBTList` ya da yoksa `null`
+- `void remove(String key)`: Anahtarı ve değerini siler
+
+### Sayı, metin ve doğru/yanlış
+
+- `byte getByte(String key)`: Anahtardaki değeri 8 bit tam sayı (-128..127) olarak döndürür; anahtar yoksa 0
+- `void setByte(String key, byte value)`: Anahtara 8 bit tam sayı (-128..127) yazar; anahtar yoksa ekler, varsa değiştirir
+- `short getShort(String key)`: Anahtardaki değeri 16 bit tam sayı olarak döndürür; anahtar yoksa 0
+- `void setShort(String key, short value)`: Anahtara 16 bit tam sayı yazar; anahtar yoksa ekler, varsa değiştirir
+- `int getInt(String key)`: Anahtardaki değeri tam sayı olarak döndürür; anahtar yoksa 0
+- `void setInt(String key, int value)`: Anahtara tam sayı yazar; anahtar yoksa ekler, varsa değiştirir
+- `long getLong(String key)`: Anahtardaki değeri 64 bit tam sayı olarak döndürür; anahtar yoksa 0
+- `void setLong(String key, long value)`: Anahtara 64 bit tam sayı yazar; anahtar yoksa ekler, varsa değiştirir
+- `float getFloat(String key)`: Anahtardaki değeri ondalık sayı (32 bit) olarak döndürür; anahtar yoksa 0
+- `void setFloat(String key, float value)`: Anahtara ondalık sayı (32 bit) yazar; anahtar yoksa ekler, varsa değiştirir
+- `double getDouble(String key)`: Anahtardaki değeri ondalık sayı (64 bit) olarak döndürür; anahtar yoksa 0
+- `void setDouble(String key, double value)`: Anahtara ondalık sayı (64 bit) yazar; anahtar yoksa ekler, varsa değiştirir
+- `String getString(String key)`: Anahtardaki değeri metin olarak döndürür; anahtar yoksa boş metin
+- `void setString(String key, String value)`: Anahtara metin yazar; anahtar yoksa ekler, varsa değiştirir
+- `boolean getBoolean(String key)`: Anahtardaki değeri doğru/yanlış değer olarak döndürür; anahtar yoksa `false`
+- `void setBoolean(String key, boolean value)`: Anahtara doğru/yanlış değer yazar; anahtar yoksa ekler, varsa değiştirir
+
+### İç içe veri
+
+- `INBTCompound getCompound(String key)`: Anahtardaki iç bileşiği döndürür; yoksa boş bileşik gelir
+- `void setCompound(String key, INBTCompound value)`: Anahtara iç bileşik koyar
+- `void addCompound(String key)`: Anahtara boş bir iç bileşik ekler; aynı anahtarda veri varsa silinir
+- `INBTList getList(String key)`: Anahtardaki listeyi döndürür; yoksa boş liste gelir
+- `void setList(String key, INBTList value)`: Anahtara liste koyar
+- `boolean setNBT(String key, String nbt)`: Anahtara NBT metninden çözülen veriyi koyar
+
+### Karşılaştırma ve dönüştürme
+
+- `boolean equals(INBTCompound compound)`: İki bileşik aynı mı, söyler; anahtar sırası önemsizdir
+- `String dumpJSON()`: Veriyi JSON metnine çevirir; `JSON.parse` ile JavaScript nesnesi elde edilir
+- `NBTTagCompound getNBTTagCompound()`: Ham Minecraft NBT nesnesini döndürür; oyunun kendi yöntemlerine NBT verirken gerekir
 
 ## INBTList
 
-interface extends INBT · mchorse.mappet.api.scripts.user.nbt (INBT yöntemleri de geçerlidir).
+NBT listesi: sırayla numaralanan öğeler (`[1,2,3]`). Bütün öğeler **aynı türde** olmalıdır; ilk eklenen öğe türü belirler.
 
-Interface that represents an NBT list tag
+- Nasıl alınır: `mappet.createList(...)`, `bilesik.getList("anahtar")`
+- Üst sınıf: INBT; oradaki yöntemler burada da çağrılır
 
-- `NBTTagList getNBTTagList()` — Get raw NBT tag list. BEWARE: you need to know the MCP mappings in order to directly call methods on this instance!
-- `boolean has(int index)` — Check whether this list has an element at given index (instead of checking manually for index to be within 0..size-1 range)
-- `void remove(int index)` — Remove an element at given index
-- `byte getByte(int index)` — Get byte (8-bit integer) value at given index
-- `void setByte(int index, byte value)` — Set byte (8-bit integer) value at given index
-- `void addByte(byte value)` — Add byte (8-bit integer) value at the end of the list
-- `short getShort(int index)` — Get short (16-bit integer) value at given index
-- `void setShort(int index, short value)` — Set short (16-bit integer) value at given index
-- `void addShort(short value)` — Add short (16-bit integer) value at the end of the list
-- `int getInt(int index)` — Get integer (32-bit integer) value at given index
-- `void setInt(int index, int value)` — Set integer (32-bit integer) value at given index
-- `void addInt(int value)` — Add integer (32-bit integer) value at the end of the list
-- `long getLong(int index)` — Get long (64-bit integer) value at given index
-- `void setLong(int index, long value)` — Set long (64-bit integer) value at given index
-- `void addLong(long value)` — Add long (64-bit integer) value at the end of the list
-- `float getFloat(int index)` — Get float (32-bit floating point number) value at given index
-- `void setFloat(int index, float value)` — Set float (32-bit floating point number) value at given index
-- `void addFloat(float value)` — Add float (32-bit floating point number) value at the end of the list
-- `double getDouble(int index)` — Get double (64-bit floating point number) value at given index
-- `void setDouble(int index, double value)` — Set double (64-bit floating point number) value at given index
-- `void addDouble(double value)` — Add double (64-bit floating point number) value at the end of the list
-- `String getString(int index)` — Get string value at given index
-- `void setString(int index, String value)` — Set string value at given index
-- `void addString(String value)` — Add string value at the end of the list
-- `boolean getBoolean(int index)` — Get boolean (true or false) value at given index
-- `void setBoolean(int index, boolean value)` — Set boolean (true or false) value at given index
-- `void addBoolean(boolean value)` — Add boolean (true or false) value at the end of the list
-- `INBTCompound getCompound(int index)` — Get NBT compound at given index
-- `void setCompound(int index, INBTCompound value)` — Set NBT compound at given index
-- `void addCompound(INBTCompound value)` — Add NBT compound at the end of the list
-- `INBTList getList(int index)` — Get NBT list at given index
-- `void setList(int index, INBTList value)` — Set NBT list at given index
-- `void addList(INBTList value)` — Add NBT list at the end of the list
-- `Object[] toArray()` — Turns a NBT list into a Java array.
+### Liste
+
+- `boolean has(int index)`: Bu sırada öğe var mı, söyler
+- `void remove(int index)`: Verilen sıradaki öğeyi siler; sonrakiler bir öne kayar
+- `Object[] toArray()`: Listeyi Java dizisine çevirir
+- `NBTTagList getNBTTagList()`: Ham Minecraft NBT listesini döndürür
+
+### Sayı, metin ve doğru/yanlış
+
+- `byte getByte(int index)`: Verilen sıradaki değeri 8 bit tam sayı (-128..127) olarak döndürür
+- `void setByte(int index, byte value)`: Verilen sıradaki öğeyi 8 bit tam sayı (-128..127) ile değiştirir
+- `void addByte(byte value)`: Listenin sonuna 8 bit tam sayı (-128..127) ekler
+- `short getShort(int index)`: Verilen sıradaki değeri 16 bit tam sayı olarak döndürür
+- `void setShort(int index, short value)`: Verilen sıradaki öğeyi 16 bit tam sayı ile değiştirir
+- `void addShort(short value)`: Listenin sonuna 16 bit tam sayı ekler
+- `int getInt(int index)`: Verilen sıradaki değeri tam sayı olarak döndürür
+- `void setInt(int index, int value)`: Verilen sıradaki öğeyi tam sayı ile değiştirir
+- `void addInt(int value)`: Listenin sonuna tam sayı ekler
+- `long getLong(int index)`: Verilen sıradaki değeri 64 bit tam sayı olarak döndürür
+- `void setLong(int index, long value)`: Verilen sıradaki öğeyi 64 bit tam sayı ile değiştirir
+- `void addLong(long value)`: Listenin sonuna 64 bit tam sayı ekler
+- `float getFloat(int index)`: Verilen sıradaki değeri ondalık sayı (32 bit) olarak döndürür
+- `void setFloat(int index, float value)`: Verilen sıradaki öğeyi ondalık sayı (32 bit) ile değiştirir
+- `void addFloat(float value)`: Listenin sonuna ondalık sayı (32 bit) ekler
+- `double getDouble(int index)`: Verilen sıradaki değeri ondalık sayı (64 bit) olarak döndürür
+- `void setDouble(int index, double value)`: Verilen sıradaki öğeyi ondalık sayı (64 bit) ile değiştirir
+- `void addDouble(double value)`: Listenin sonuna ondalık sayı (64 bit) ekler
+- `String getString(int index)`: Verilen sıradaki değeri metin olarak döndürür
+- `void setString(int index, String value)`: Verilen sıradaki öğeyi metin ile değiştirir
+- `void addString(String value)`: Listenin sonuna metin ekler
+- `boolean getBoolean(int index)`: Verilen sıradaki değeri doğru/yanlış değer olarak döndürür
+- `void setBoolean(int index, boolean value)`: Verilen sıradaki öğeyi doğru/yanlış değer ile değiştirir
+- `void addBoolean(boolean value)`: Listenin sonuna doğru/yanlış değer ekler
+
+### İç içe veri
+
+- `INBTCompound getCompound(int index)`: Verilen sıradaki bileşiği döndürür; öğe bileşik değilse boş bileşik gelir
+- `void setCompound(int index, INBTCompound value)`: Verilen sıradaki öğeyi bileşikle değiştirir
+- `void addCompound(INBTCompound value)`: Listenin sonuna bileşik ekler
+- `INBTList getList(int index)`: Verilen sıradaki iç listeyi döndürür
+- `void setList(int index, INBTList value)`: Verilen sıradaki öğeyi listeyle değiştirir
+- `void addList(INBTList value)`: Listenin sonuna iç liste ekler
 
 ## IMappetUIBuilder
 
-interface · mchorse.mappet.api.scripts.user.mappet.
+Arayüz kurucusu: ekran ayarları, bileşenler ve düzen kutuları buradan eklenir.
 
-This is user interface builder interface. You can create GUIs with this thing.
+- Nasıl alınır: `mappet.createUI(c, "handler")`; düzen kutuları (`column`, `row`, `grid`, `layout`) da yeni bir kurucu döndürür
+- Ayrıca bak: [İlk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · [Arayüz kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
 
-- `UIComponent getCurrent()` — Get current UI component on to which it adds children components.
-- `IMappetUIBuilder background()` — Enable default background (subtle gradient of two half transparent dark colors).
-- `IMappetUIBuilder notClosable()` — Disable an ability for players to manually close opened screens built with an API by pressing escape.
-- `IMappetUIBuilder closable(boolean closable)` — Toggle closability of this UI screen.
-- `IMappetUIBuilder paused(boolean paused)` — Toggle pausing of this UI screen.
-- `UIComponent create(String id)` — Create and insert a UI component based on its ID into UI being built by this builder.
-- `UIGraphicsComponent graphics()` — Create and insert a graphics UI component into UI being built by this builder.
-- `UIButtonComponent button(String label)` — Create and insert a button UI component into UI being built by this builder.
-- `UIIconButtonComponent icon(String icon)` — Create and insert an icon button UI component into UI being built by this builder.
-- `UILabelComponent label(String label)` — Create and insert a label UI component into UI being built by this builder.
-- `UITextComponent text(String text)` — Create and insert a text UI component into UI being built by this builder.
-- `UITextboxComponent textbox()` — Create and insert a textbox UI component into UI being built by this builder.
-- `UITextboxComponent textbox(String text)` — Create and insert a textbox UI component into UI, with default value filled, being built by this builder.
-- `UITextboxComponent textbox(String text, int maxLength)` — Create and insert a textbox UI component into UI, with default value filled and maximum length, being built by this builder.
-- `UITextareaComponent textarea()` — Create and insert a textarea UI component into UI being built by this builder.
-- `UITextareaComponent textarea(String text)` — Create and insert a textarea UI component into UI, with default value filled, being built by this builder.
-- `UIToggleComponent toggle(String label)` — Create and insert a toggle UI component into UI being built by this builder.
-- `UIToggleComponent toggle(String label, boolean state)` — Create and insert a toggle UI component into UI, with default toggled state, being built by this builder.
-- `UITrackpadComponent trackpad()` — Create and insert a trackpad UI component into UI being built by this builder.
-- `UITrackpadComponent trackpad(double value)` — Create and insert a trackpad UI component into UI, with default filled value, being built by this builder.
-- `UIStringListComponent stringList(List<String> values)` — Create and insert a string list UI component into UI, with list of possible values in the list, being built by this builder.
-- `UIStringListComponent stringList(List<String> values, int selected)` — Create and insert a string list UI component into UI, with list of possible values in the list and selected index by default, being built by this builder.
-- `UIStackComponent item()` — Create and insert an item stack UI component into UI being built by this builder.
-- `UIStackComponent item(IScriptItemStack stack)` — Create and insert an item stack UI component into UI, with default item stack picked, being built by this builder.
-- `UIMorphComponent morph(AbstractMorph morph)` — Create and insert a morph UI component into UI being built by this builder.
-- `UIMorphComponent morph(AbstractMorph morph, boolean editing)` — Create and insert a morph UI component into UI, with a flag whether the player can pick or edit the morph, being built by this builder.
-- `UIClickComponent click()` — Create and insert a click area UI component into UI being built by this builder.
-- `IMappetUIBuilder layout()` — Create and insert a layout UI component into UI being built by this builder.
-- `IMappetUIBuilder column(int margin)` — Create and insert a column layout UI component into UI being built by this builder.
-- `IMappetUIBuilder column(int margin, int padding)` — Create and insert a column layout UI component into UI being built by this builder.
-- `IMappetUIBuilder row(int margin)` — Create and insert a row layout UI component into UI being built by this builder.
-- `IMappetUIBuilder row(int margin, int padding)` — Create and insert a row layout UI component into UI being built by this builder.
-- `IMappetUIBuilder grid(int margin)` — Create and insert a grid layout UI component into UI being built by this builder.
-- `IMappetUIBuilder grid(int margin, int padding)` — Create and insert a grid layout UI component into UI being built by this builder.
+### Ekran ayarları
+
+- `IMappetUIBuilder background()`: Ekranın arkasına oyunun olağan koyu geçişini koyar
+- `IMappetUIBuilder closable(boolean closable)`: Ekranın Esc ile kapanıp kapanmayacağını seçer (olağan: kapanır)
+- `IMappetUIBuilder notClosable()`: Ekranın Esc ile kapatılmasını engeller; `closable(false)` ile aynıdır
+- `IMappetUIBuilder paused(boolean paused)`: Ekran açıkken oyunun duraklatılıp duraklatılmayacağını seçer (olağan: duraklatmaz)
+- `IMappetUIBuilder transition(String type)` · `IMappetUIBuilder transition(String type, int duration)` [yeni sürüm]: Ekran açılırken oynayacak geçişi seçer: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right` ya da `zoom` (yeni sürüm)
+- `UIComponent getCurrent()`: Bu kurucunun bağlı olduğu bileşeni döndürür
+
+### Yazı ve düğme
+
+- `UILabelComponent label(String label)`: Tek satırlık yazı ekler
+- `UITextComponent text(String text)`: Genişliğe göre satır kaydıran çok satırlı yazı ekler
+- `UIButtonComponent button(String label)`: Yazılı düğme ekler
+- `UIIconButtonComponent icon(String icon)`: Simge düğmesi ekler
+
+### Girdi
+
+- `UITextboxComponent textbox()` · `UITextboxComponent textbox(String text)` · `UITextboxComponent textbox(String text, int maxLength)`: Tek satırlık yazı kutusu ekler
+- `UITextareaComponent textarea()` · `UITextareaComponent textarea(String text)`: Çok satırlı yazı kutusu ekler
+- `UIToggleComponent toggle(String label)` · `UIToggleComponent toggle(String label, boolean state)`: Açma kapama kutusu ekler
+- `UITrackpadComponent trackpad()` · `UITrackpadComponent trackpad(double value)`: Sayı kutusu ekler: fareyle sürükleyerek ya da yazarak değiştirilir
+- `UIStringListComponent stringList(List<String> values)` · `UIStringListComponent stringList(List<String> values, int selected)`: Seçilebilir metin listesi ekler
+- `UIStackComponent item()` · `UIStackComponent item(IScriptItemStack stack)`: Eşya yuvası ekler
+- `UIMorphComponent morph(AbstractMorph morph)` · `UIMorphComponent morph(AbstractMorph morph, boolean editing)`: Morph önizlemesi ekler
+- `UIClickComponent click()`: Görünmez tıklama alanı ekler
+
+### Çizim, ilerleme ve ses
+
+- `UIGraphicsComponent graphics()`: Çizim yüzeyi ekler: dikdörtgen, renk geçişi, resim, yazı ve simge çizilir
+- `UIProgressComponent progress()` · `UIProgressComponent progress(float value)` [yeni sürüm]: İlerleme çubuğu ekler (yeni sürüm)
+- `UISoundComponent sound(String sound)` [yeni sürüm]: Ekran açıkken çalan görünmez ses bileşeni ekler (yeni sürüm)
+- `UIComponent create(String id)`: Bileşeni kimliğiyle oluşturur
+
+### Düzen kutuları
+
+- `IMappetUIBuilder column(int margin)` · `IMappetUIBuilder column(int margin, int padding)`: Dikey dizen kutu ekler ve kutunun kurucusunu döndürür; bileşenleri dönen kurucuya ekle
+- `IMappetUIBuilder row(int margin)` · `IMappetUIBuilder row(int margin, int padding)`: Yatay dizen kutu ekler ve kutunun kurucusunu döndürür
+- `IMappetUIBuilder grid(int margin)` · `IMappetUIBuilder grid(int margin, int padding)`: Izgara dizen kutu ekler
+- `IMappetUIBuilder layout()`: Öğeleri kendi dizmeyen boş kutu ekler
+
+### Yer tutucular
+
+- `IMappetUIBuilder bindProp(String target, String property, String template)` [yeni sürüm]: Bir bileşenin özelliğini başka bileşenlerin değerine bağlar; değer değişince özellik istemcide kendiliğinden güncellenir (yeni sürüm)
 
 ## IMappetUIContext
 
-interface · mchorse.mappet.api.scripts.user.mappet.
+Açık arayüzün bağlamı: hangi bileşen değişti, değeri ne ve ekranda ne güncellenecek.
 
-This interface represents an UI context, which is an object that stores UI data when player has opened custom GUI made with IMappetUIBuilder.
+- Nasıl alınır: `c.getSubject().getUIContext()` (arayüzün handler fonksiyonunda)
+- Ayrıca bak: [Canlı güncelleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · [Bileşen değerlerini okuma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
 
-- `INBTCompound getData()` — Get the NBT compound of the UI data.
-- `boolean isClosed()` — Returns whether the UI was just closed.
-- `String getLast()` — Get the ID of last edited UI component.
-- `String getHotkey()` — Get the ID of the last pressed hot key.
-- `String getContext()` — Get the ID of the last context menu item.
-- `UIComponent get(String id)` — Returns a UI component by given ID or null. You can use this in the handler script of the UI to change certain properties.
-- `void sendToPlayer()` — Sends UI changes to the player.
+### Olay
+
+- `String getLast()`: Son değişen bileşenin `id` değerini döndürür
+- `INBTCompound getData()`: Bileşen değerlerini tutan bileşiği döndürür; anahtarlar bileşen `id` değerleridir
+- `boolean isClosed()`: Ekran az önce kapandı mı, söyler
+- `String getHotkey()`: Son basılan kısayolun `action` değerini döndürür; kısayola basılmadıysa boş metin
+- `String getContext()`: Son seçilen sağ tık menüsü öğesinin `action` değerini döndürür; seçilmediyse boş metin
+
+### Güncelleme
+
+- `UIComponent get(String id)`: Bileşeni `id` ile bulur; yoksa `null`
+- `void sendToPlayer()`: Bileşen değişikliklerini hemen oyuncuya gönderir
+- `void notify(String text)` · `void notify(String text, int color)` · `void notify(String text, int color, int duration)` [yeni sürüm]: Açık ekranın sağ üstünde kısa bildirim gösterir (yeni sürüm)
 
 ## UIComponent
 
-class · mchorse.mappet.api.ui.components.
+Bütün arayüz bileşenlerinin ortak yöntemleri: kimlik, konum, boyut, görünürlük, kısayol ve sağ tık menüsü.
 
-Base UI component.
+- Nasıl alınır: `IMappetUIBuilder` yöntemlerinden (`ui.button(...)`) ya da handler'da `ctx.get("id")`
+- Alt sınıflar: UIParentComponent, UILabelBaseComponent, UIClickComponent, UIGraphicsComponent, UIIconButtonComponent, UIMorphComponent, UIStackComponent, UIStringListComponent, UITrackpadComponent, UISoundComponent
+- Ayrıca bak: [Yerleşim](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
 
-- `UIComponent id(String id)` — Set the ID of the component.
-- `UIComponent tooltip(String tooltip)` — Set a tooltip that will be displayed at the bottom of component's frame.
-- `UIComponent tooltip(String tooltip, int direction)` — Set a tooltip that will be displayed at specified side of component's frame.
-- `UIComponent visible(boolean visible)` — Set component's visibility. Hiding components also disables any user input, i.e. despite button being invisible, it can't be clicked.
-- `UIComponent enabled(boolean enabled)` — Toggle component's user input. When the component is disabled, it can't receive any user input: no inputting text into or focusing textbox and textareas, no clicking on click area, icon button, or button, etc.
-- `UIComponent margin(int margin)` — Set margin to all sides.
-- `UIComponent marginTop(int margin)` — Set top margin. See margin(int) method for more information about restrictions.
-- `UIComponent marginBottom(int margin)` — Set bottom margin. See margin(int) method for more information about restrictions.
-- `UIComponent marginLeft(int margin)` — Set left margin. See margin(int) method for more information about restrictions.
-- `UIComponent marginRight(int margin)` — Set right margin. See margin(int) method for more information about restrictions.
-- `UIComponent keybind(int keyCode, String action, String label)` — Add a keybind with no modifiers. See keybind(int, String, String, boolean, boolean) for proper example.
-- `UIComponent keybind(int keyCode, String action, String label, boolean ctrl)` — Add a keybind with optional Control modifier. See keybind(int, String, String, boolean, boolean) for proper example.
-- `UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift)` — Add a keybind with optional Control and/or Shift modifier(s). See keybind(int, String, String, boolean, boolean) for proper example.
-- `UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift, boolean alt)` — Add a keybind optionally with Control, Shift, and Alt key modifiers (i.e. while holding).
-- `UIComponent context(String icon, String action, String label)` — Add a context menu item.
-- `UIComponent context(String icon, String action, String label, int color)` — Add a context menu item.
-- `UIComponent x(int value)` — Set X in pixels relative to parent component.
-- `UIComponent rx(float value)` — Set X relative in percents to parent component. Passed value should be 0..1, where 0 is fully left, and 1 is
-- `UIComponent rx(float value, int offset)` — Set X relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully left, and 1 is fully right.
-- `UIComponent y(int value)` — Set Y in pixels relative to parent component.
-- `UIComponent ry(float value)` — Set Y relative in percents to parent component. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
-- `UIComponent ry(float value, int offset)` — Set Y relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
-- `UIComponent w(int value)` — Set width in pixels.
-- `UIComponent rw(float value)` — Set width relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
-- `UIComponent rw(float value, int offset)` — Set width relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
-- `UIComponent h(int value)` — Set height in pixels.
-- `UIComponent rh(float value)` — Set height relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
-- `UIComponent rh(float value, int offset)` — Set height relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
-- `UIComponent xy(int x, int y)` — Set X and Y in pixels relative to parent component.
-- `UIComponent rxy(float x, float y)` — Set X and Y in pixels in percentage relative to parent component.
-- `UIComponent wh(int w, int h)` — Set width and height in pixels.
-- `UIComponent rwh(float w, float h)` — Set relative width and height in percentage relative to parent component.
-- `UIComponent anchor(float anchor)` — Set horizontal and vertical alignment anchor.
-- `UIComponent anchor(float anchorX, float anchorY)` — Set horizontal and vertical alignment anchor.
-- `UIComponent anchorX(float anchor)` — Set horizontal alignment anchor.
-- `UIComponent anchorY(float anchor)` — Set vertical alignment anchor.
-- `UIComponent updateDelay(int updateDelay)` — Set update delay in milliseconds (1000 = 1 second).
+### Kimlik ve durum
+
+- `UIComponent id(String id)`: Bileşene kimlik verir
+- `UIComponent visible(boolean visible)`: Bileşeni gösterir ya da gizler
+- `UIComponent enabled(boolean enabled)`: Bileşenin girdi almasını açar ya da kapatır
+- `UIComponent tooltip(String tooltip)` · `UIComponent tooltip(String tooltip, int direction)`: Fareyle üzerine gelince çıkan ipucunu ayarlar
+- `UIComponent updateDelay(int updateDelay)`: Değerin handler'a gönderilmesini verilen milisaniye kadar bekletir
+
+### Konum
+
+- `UIComponent x(int value)`: Sol kenarın üst bileşene göre yerini piksel olarak ayarlar
+- `UIComponent y(int value)`: Üst kenarın üst bileşene göre yerini piksel olarak ayarlar
+- `UIComponent xy(int x, int y)`: X ve Y konumunu üst bileşene göre piksel olarak birlikte ayarlar
+- `UIComponent rx(float value)` · `UIComponent rx(float value, int offset)`: X konumunu üst bileşenin genişliğine oranla ayarlar: 0 sol, 0.5 orta, 1 sağ
+- `UIComponent ry(float value)` · `UIComponent ry(float value, int offset)`: Y konumunu üst bileşenin yüksekliğine oranla ayarlar: 0 üst, 0.5 orta, 1 alt
+- `UIComponent rxy(float x, float y)`: X ve Y konumunu oranla birlikte ayarlar
+
+### Boyut
+
+- `UIComponent w(int value)`: Genişliği piksel olarak ayarlar
+- `UIComponent h(int value)`: Yüksekliği piksel olarak ayarlar
+- `UIComponent wh(int w, int h)`: Genişlik ve yüksekliği piksel olarak birlikte ayarlar
+- `UIComponent rw(float value)` · `UIComponent rw(float value, int offset)`: Genişliği üst bileşenin genişliğine oranla ayarlar (1 tamamı)
+- `UIComponent rh(float value)` · `UIComponent rh(float value, int offset)`: Yüksekliği üst bileşenin yüksekliğine oranla ayarlar (1 tamamı)
+- `UIComponent rwh(float w, float h)`: Genişlik ve yüksekliği üst bileşenin boyutuna oranla birlikte ayarlar
+
+### Hizalama noktası
+
+- `UIComponent anchor(float anchor)` · `UIComponent anchor(float anchorX, float anchorY)`: Bileşenin hangi noktasının verilen konuma oturacağını seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt
+- `UIComponent anchorX(float anchor)`: Hizalama noktasını yalnızca yatayda ayarlar: 0 sol, 0.5 orta, 1 sağ
+- `UIComponent anchorY(float anchor)`: Hizalama noktasını yalnızca dikeyde ayarlar: 0 üst, 0.5 orta, 1 alt
+
+### Boşluk (yalnızca düzen kutularında)
+
+- `UIComponent margin(int margin)`: Dört kenara boşluk verir
+- `UIComponent marginTop(int margin)`: Üste boşluk verir
+- `UIComponent marginBottom(int margin)`: Alta boşluk verir
+- `UIComponent marginLeft(int margin)`: Sola boşluk verir
+- `UIComponent marginRight(int margin)`: Sağa boşluk verir; sonraki öğeyi iter
+
+### Kısayol ve sağ tık menüsü
+
+- `UIComponent keybind(int keyCode, String action, String label)` · `UIComponent keybind(int keyCode, String action, String label, boolean ctrl)` · `UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift)` · `UIComponent keybind(int keyCode, String action, String label, boolean ctrl, boolean shift, boolean alt)`: Ekran açıkken çalışan klavye kısayolu ekler
+- `UIComponent context(String icon, String action, String label)` · `UIComponent context(String icon, String action, String label, int color)`: Bileşene sağ tık menüsü öğesi ekler; birden çok kez çağrılabilir
+
+### Yer tutucu ve animasyon (yeni sürüm)
+
+- `UIComponent bind(String placeholder, String target)` [yeni sürüm]: Yazıdaki `${ad}` yer tutucusunu başka bir bileşenin değerine bağlar
+- `UIComponent animate(String animation)` · `UIComponent animate(String animation, int duration)` · `UIComponent animate(String animation, int duration, int delay, boolean loop)` [yeni sürüm]: Bileşen görünürken oynayan animasyonu seçer: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right`, `zoom`, `pulse`, `typewriter`, `progress`
+- `UIComponent hover(String animation)` [yeni sürüm]: Fare üzerindeyken oynayan animasyonu seçer
+- `UIComponent click(String animation)` [yeni sürüm]: Tıklanınca oynayan animasyonu seçer
 
 ## UIParentComponent
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+İçine başka bileşen alabilen bileşenlerin ortak sınıfı. Kendine ait yöntemi yoktur; `UILayoutComponent` bundan türer.
+
+- Nasıl alınır: `ui.getCurrent()`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Alt sınıflar: UILayoutComponent
 
 ## UILabelBaseComponent
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+Yazısı olan bileşenlerin ortak yöntemleri: düğme, etiket, metin, yazı kutusu, açma kapama kutusu ve ilerleme çubuğu.
 
-- `UILabelBaseComponent color(int color)` — Change text color of this component by providing hex RGB.
-- `UILabelBaseComponent color(int color, boolean shadow)` — Change text color of this component by providing hex RGB. Optionally enable text shadow.
-- `UILabelBaseComponent label(String label)` — Set label for label, toggle and text UI components, or change the input value for textbox and textarea components.
+- Nasıl alınır: `ui.label(...)`, `ui.button(...)`, `ui.textbox(...)`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Alt sınıflar: UIButtonComponent, UILabelComponent, UITextComponent, UITextareaComponent, UITextboxComponent, UIToggleComponent, UIProgressComponent
 
-## Graphic
+### Yazı ve renk
 
-class · mchorse.mappet.client.gui.utils.graphics.
-
-Graphic element.
-
-- `Graphic x(int value)` — Set X in pixels relative to parent component.
-- `Graphic rx(float value)` — Set X relative in percents to parent component. Passed value should be 0..1, where 0 is fully left, and 1 is fully right.
-- `Graphic rx(float value, int offset)` — Set X relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully left, and 1 is fully right.
-- `Graphic y(int value)` — Set Y in pixels relative to parent component.
-- `Graphic ry(float value)` — Set Y relative in percents to parent component. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
-- `Graphic ry(float value, int offset)` — Set Y relative in percents to parent component with offset. Passed value should be 0..1, where 0 is fully top, and 1 is fully bottom.
-- `Graphic w(int value)` — Set width in pixels.
-- `Graphic rw(float value)` — Set width relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
-- `Graphic rw(float value, int offset)` — Set width relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's width, and 1 is 100% of parent's component width.
-- `Graphic h(int value)` — Set height in pixels.
-- `Graphic rh(float value)` — Set height relative in percents to parent component. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
-- `Graphic rh(float value, int offset)` — Set height relative in percents to parent component with offset. Passed value should be 0..1, where 0 is element will be 0% of parent component's height, and 1 is 100% of parent's component height.
-- `Graphic xy(int x, int y)` — Set X and Y in pixels relative to parent component.
-- `Graphic rxy(float x, float y)` — Set X and Y in pixels in percentage relative to parent component.
-- `Graphic wh(int w, int h)` — Set width and height in pixels.
-- `Graphic rwh(float w, float h)` — Set relative width and height in percentage relative to parent component.
-- `Graphic anchor(float anchor)` — Set both X and Y anchor point of this graphic object.
-- `Graphic anchor(float x, float y)` — Set X and Y anchor point of this graphic object individually.
-- `Graphic anchorX(float x)` — Set X anchor point of this graphic object.
-- `Graphic anchorY(float y)` — Set Y anchor point of this graphic object.
-- `Graphic hoverOnly()` — Set this graphic to display only when when mouse is over it.
-
-## UIButtonComponent
-
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
-
-Clickable button component.
-
-- `UIButtonComponent background(int background)` — Change button's background color by providing hex RGB.
-- `UIButtonComponent noBackground()` — Disable button's background.
-
-## UIClickComponent
-
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
-
-Click area component.
-
-## UIGraphicsComponent
-
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
-
-Graphics UI component.
-
-- `UIGraphicsComponent removeAll()`
-- `Graphic rect(int color)` — Draw a solid colored rectangle.
-- `Graphic rect(int x, int y, int w, int h, int color)` — Draw a solid colored rectangle relative to graphics component's frame.
-- `Graphic gradient(int primary, int secondary)` — Draw a vertical gradient rectangle.
-- `Graphic gradient(int primary, int secondary, boolean horizontal)` — Draw a vertical/horizontal gradient rectangle.
-- `Graphic gradient(int x, int y, int w, int h, int primary, int secondary)` — Draw a vertical gradient rectangle relative to graphics component's frame.
-- `Graphic gradient(int x, int y, int w, int h, int primary, int secondary, boolean horizontal)` — Draw a gradient rectangle relative to graphics component's frame.
-- `Graphic image(String image, int textureWidth, int textureHeight)` — Draw an image.
-- `Graphic image(String image, int textureWidth, int textureHeight, int primary)` — Draw an image.
-- `Graphic image(String image, int x, int y, int w, int h)` — Draw an image relative to graphics component's frame.
-- `Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight)` — Draw an image relative to graphics component's frame with known texture size.
-- `Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight, int primary)` — Draw an image relative to graphics component's frame with known texture size and color.
-- `Graphic text(String text, int x, int y, int color)` — Draw a text label relative to graphics component's frame.
-- `Graphic text(String text, int x, int y, int color, float anchorX, float anchorY)` — Draw a text label with an anchor relative to graphics component's frame.
-- `Graphic text(String text, int x, int y, int w, int h, int color, float anchorX, float anchorY)` — Draw a text label with an anchor relative to graphics component's frame.
-- `Graphic icon(String icon, int x, int y, int color)` — Draw a McLib icon relative to graphics component's frame.
-- `Graphic icon(String icon, int x, int y, int color, float anchorX, float anchorY)` — Draw a McLib icon with an anchor relative to graphics component's frame.
-- `Graphic shadow(int primary, int secondary, int offset)` — Draw a drop shadow.
-- `Graphic shadow(int x, int y, int w, int h, int primary, int secondary, int offset)` — Draw a drop shadow.
-
-## UIIconButtonComponent
-
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
-
-Clickable icon button component.
-
-- `UIIconButtonComponent icon(String icon)` — Change icon component's icon.
-
-## UILabelComponent
-
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
-
-Label UI component.
-
-- `UILabelComponent background(int background)` — Change background color of this label component by providing hex ARGB.
-- `UILabelComponent labelAnchor(float anchor)` — Change text's anchor point which determines where text will be rendered relative to component's frame both vertically and horizontally.
-- `UILabelComponent labelAnchor(float anchorX, float anchorY)` — Change text's anchor point which determines where text will be rendered relative to component's frame, with separate vertical and horizontal anchors.
+- `UILabelBaseComponent label(String label)`: Yazıyı değiştirir
+- `UILabelBaseComponent color(int color)` · `UILabelBaseComponent color(int color, boolean shadow)`: Yazı rengini ayarlar (`0xRRGGBB`)
+- `UILabelBaseComponent textShadow(boolean shadow)` [yeni sürüm]: Yazı gölgesini açar ya da kapatır; rengi değiştirmez (yeni sürüm)
+- `UILabelBaseComponent resetColor()` [yeni sürüm]: Daha önce verilen yazı rengini siler (yeni sürüm)
+- `UILabelBaseComponent hasBackground(boolean hasBackground)` [yeni sürüm]: Düğme, yazı kutusu ve ilerleme çubuğunun arka planını gösterir ya da gizler; çubukta boş kısmı gizler (yeni sürüm)
 
 ## UILayoutComponent
 
-class extends UIParentComponent · mchorse.mappet.api.ui.components (UIParentComponent yöntemleri de geçerlidir).
+Düzen kutusunun kendisi: kaydırma ve ızgara ayarları. Öğeleri buna değil, kutunun kurucusuna eklersin.
 
-Layout UI component.
+- Nasıl alınır: `ui.column(4).getCurrent()`, `ui.grid(4).getCurrent()`, `ui.layout().getCurrent()`
+- Üst sınıf: UIParentComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Düzen kutuları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
 
-- `UILayoutComponent scroll()` — Enables scrolling. This option works only with IMappetUIBuilder.column(int) layout component.
-- `UILayoutComponent scrollSize(int scrollSize)` — Set manually scroll size of the layout element. This works only with basic IMappetUIBuilder.layout() component.
-- `UILayoutComponent horizontal()` — Enables horizontal mode. This usable when scroll() is enabled.
-- `UILayoutComponent width(int width)` — Per component width (in pixels) that should be sustained within IMappetUIBuilder.grid(int) layout type. This doesn't work with any other component than grid.
-- `UILayoutComponent items(int items)` — How many components per row that should be placed within IMappetUIBuilder.grid(int) layout type. This option doesn't work with any other component than grid.
+### Kaydırma
 
-## UIMorphComponent
+- `UILayoutComponent scroll()`: Kutuya kaydırma çubuğu ekler
+- `UILayoutComponent scrollSize(int scrollSize)`: Kaydırılabilir alanın boyunu piksel olarak elle ayarlar
+- `UILayoutComponent horizontal()`: Kaydırmayı yatay yapar; `scroll()` ile birlikte kullanılır
+- `UILayoutComponent scrollTo(int offset)` [yeni sürüm]: Kutuyu verilen piksele kaydırır (0 başı) (yeni sürüm)
+- `UILayoutComponent scrollToEnd()` [yeni sürüm]: Kutuyu sona kaydırır (yeni sürüm)
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+### Izgara
 
-Morph UI component.
+- `UILayoutComponent items(int items)`: `grid` kutusunda bir satıra kaç öğe konacağını ayarlar
+- `UILayoutComponent width(int width)`: `grid` kutusunda öğe genişliğini piksel olarak sabitler; satıra sığan kadar öğe konur
 
-- `UIMorphComponent morph(AbstractMorph morph)` — Set display morph.
-- `UIMorphComponent editing()` — Enable an ability for players to pick or edit the morph.
-- `UIMorphComponent editing(boolean editing)` — Toggle an ability for players to pick or edit the morph.
-- `UIMorphComponent position(float x, float y, float z)` — Change camera's orbit position in the morph component. The default camera position (0, 1, 0).
-- `UIMorphComponent rotation(float pitch, float yaw)` — Change camera orbit rotation in the morph component. The default camera rotation (0, 0).
-- `UIMorphComponent distance(float distance)` — Change camera distance from camera orbit position in the morph component. The default camera distance is 2.
-- `UIMorphComponent fov(float fov)` — Change camera Field of View in the morph component. The default FOV is 70.
+## IScriptTextureInfo
 
-## UIStackComponent
+Yalnızca yeni sürümde. Hazır bir dokunun boyutu ve kare bilgisi. Resmi doğru oranda çizmek için kullanılır.
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+- Nasıl alınır: `mappet.getTextureInfo("klasor/resim.png")`; doku hazır değilse `null`
+- Ayrıca bak: [Yeni sürüm: dokular](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
 
-Item stack (slot) UI component.
+### Boyut
 
-- `UIStackComponent stack(IScriptItemStack stack)` — Set item stack component's item from scripts.
-- `UIStackComponent stack(ItemStack stack)` — Set item stack component's item. See the example in stack(IScriptItemStack).
+- `int getWidth()`: Dokunun genişliğini piksel olarak döndürür
+- `int getHeight()`: **Tek karenin** yüksekliğini piksel olarak döndürür
 
-## UIStringListComponent
+### Animasyon
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+- `boolean isAnimated()`: Dokunun birden çok karesi var mı, söyler
+- `int getFrames()`: Kare sayısını döndürür; durağan resimde 1
+- `int getFrameTime()`: Bir karenin ekranda kalma süresini milisaniye olarak döndürür; durağan resimde 0
 
-String list UI component.
+## UIButtonComponent
 
-- `UIStringListComponent values(String... values)` — Replace values within this string list.
-- `UIStringListComponent values(List<String> values)` — Replace values within this string list.
-- `UIStringListComponent setValues(List<String> values)` — Replace values within this string list.
-- `List<String> getValues()` — Returns values of this string list.
-- `UIStringListComponent selected(int selected)` — Set the currently selected element.
-- `UIStringListComponent background()` — Set component's solid color background.
-- `UIStringListComponent background(int background)` — Set component's solid color background.
+Düz renkli, yazılı düğme. Değeri her basışta 1 artan bir sayıdır; ilk basışta 2 gelebilir, bu yüzden basılmayı değerle değil `ctx.getLast()` ile yakala.
+
+- Nasıl alınır: `ui.button("Yazı")`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [İlk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+### Görünüm
+
+- `UIButtonComponent background(int background)`: Düğmenin arka plan rengini değiştirir (`0xRRGGBB`)
+- `UIButtonComponent noBackground()`: Düğmenin arka planını kaldırır; yalnızca yazı görünür ve tıklanmaya devam eder
+
+## UIIconButtonComponent
+
+Simgeli küçük düğme. Değeri her basışta 1 artan bir sayıdır; ilk basışta 2 gelebilir, bu yüzden basılmayı değerle değil `ctx.getLast()` ile yakala.
+
+- Nasıl alınır: `ui.icon("gear")`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+
+### Simge
+
+- `UIIconButtonComponent icon(String icon)`: Simgeyi değiştirir
+
+## UILabelComponent
+
+Tek satırlık yazı. Renk kodu için `§` yerine `[` de yazılabilir.
+
+- Nasıl alınır: `ui.label("Yazı")`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
+
+### Görünüm
+
+- `UILabelComponent background(int background)`: Yazının arkasına renk koyar (`0xAARRGGBB`)
+- `UILabelComponent labelAnchor(float anchor)` · `UILabelComponent labelAnchor(float anchorX, float anchorY)`: Yazının bileşen kutusu içindeki yerini seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt
 
 ## UITextComponent
 
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
+Satır kaydıran çok satırlı yazı. Boyu her yerde yazıya göre kendiliğinden ayarlanır; `h` ya da `wh` ile verilen yükseklik yok sayılır. `rh` ve `rwh` kullanma.
 
-Text UI component.
+- Nasıl alınır: `ui.text("Yazı")`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
 
-- `UITextComponent textAnchor(float anchor)` — Change text's anchor point which determines where text will be rendered relative to component's frame horizontally.
+### Hizalama
 
-## UITextareaComponent
-
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
-
-Text area UI component.
-
-- `UITextareaComponent noBackground()` — Disable textarea's background.
+- `UITextComponent textAnchor(float anchor)`: Satırların yatay yerini seçer: 0 sol, 0.5 orta, 1 sağ
 
 ## UITextboxComponent
 
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
+Tek satırlık yazı kutusu. Değeri kutudaki metindir.
 
-Textbox UI component.
+- Nasıl alınır: `ui.textbox()`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
 
-- `UITextboxComponent maxLength(int maxLength)` — Change component's max length (how many character max can be inputted).
-- `UITextboxComponent noBackground()` — Disable textbox's background.
+### Ayarlar
+
+- `UITextboxComponent maxLength(int maxLength)`: Yazılabilecek en çok karakter sayısını ayarlar
+- `UITextboxComponent noBackground()`: Kutunun arka planını kaldırır; kendi çiziminin üstüne oturtmak için kullanılır
+
+## UITextareaComponent
+
+Çok satırlı yazı kutusu. Değeri kutudaki metindir. Tek satır için UITextboxComponent.
+
+- Nasıl alınır: `ui.textarea("İlk değer")`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
+
+### Görünüm
+
+- `UITextareaComponent noBackground()`: Kutunun arka planını kaldırır; yalnızca yazı görünür
 
 ## UIToggleComponent
 
-class extends UILabelBaseComponent · mchorse.mappet.api.ui.components (UILabelBaseComponent yöntemleri de geçerlidir).
+Açma kapama kutusu. Değeri `true` ya da `false` olur (`getBoolean`).
 
-Toggle UI component.
+- Nasıl alınır: `ui.toggle("Yazı", true)`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
 
-- `UIToggleComponent state(boolean state)` — Change component's toggled state.
+### Durum
+
+- `UIToggleComponent state(boolean state)`: Kutuyu açık ya da kapalı yapar
 
 ## UITrackpadComponent
 
-class extends UIComponent · mchorse.mappet.api.ui.components (UIComponent yöntemleri de geçerlidir).
+Sayı kutusu: sürüklenerek, yazılarak ya da yandaki oklarla değiştirilir. Değeri `integer()` verildiyse `getInt`, verilmediyse `getDouble` ile okunur.
 
-Trackpad UI component.
+- Nasıl alınır: `ui.trackpad(5)`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Bileşenler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
 
-- `UITrackpadComponent value(double value)` — Set the value that of trackpad component.
-- `UITrackpadComponent min(double min)` — Set the minimum that this trackpad component can let the user pick.
-- `UITrackpadComponent max(double max)` — Set the maximum that this trackpad component can let the user pick.
-- `UITrackpadComponent integer()` — Set this trackpad component to accept only whole numbers.
-- `UITrackpadComponent integer(boolean integer)` — Toggle integer option, when passed true then this trackpad component will accept only whole numbers, and when passed false, then both whole and floating point numbers can be accepted by this trackpad.
-- `UITrackpadComponent limit(double min, double max)` — Convenience method that allows to set minimum and maximum, i.e. value range, that this trackpad field can accept.
-- `UITrackpadComponent limit(double min, double max, boolean integer)` — Convenience method that allows to set minimum, maximum, and integer options that this trackpad field can accept.
-- `UITrackpadComponent amplitudes(double normal)` — Changes the amplitudes of this trackpad fields, i.e. how much value changes when moving the cursor horizontally. Weak (Alt amplitude gets set 5 times weaker than input value, and strong (Shift) amplitude gets set 5 times stronger than input value.
-- `UITrackpadComponent amplitudes(double normal, double weak, double strong)` — Changes the amplitudes of this trackpad fields, i.e. how much value changes when moving the cursor horizontally.
-- `UITrackpadComponent increment(double increment)` — Changes the incremental value of this trackpad fields, i.e. how much being added or subtracted when user presses < and > buttons on the sides of the trackpad value.
+### Değer ve sınır
+
+- `UITrackpadComponent value(double value)`: Kutudaki sayıyı değiştirir
+- `UITrackpadComponent min(double min)`: Seçilebilecek en küçük sayıyı ayarlar
+- `UITrackpadComponent max(double max)`: Seçilebilecek en büyük sayıyı ayarlar
+- `UITrackpadComponent limit(double min, double max)` · `UITrackpadComponent limit(double min, double max, boolean integer)`: En küçük ve en büyük sayıyı birlikte ayarlar; `integer` doğruysa yalnızca tam sayı kabul edilir
+- `UITrackpadComponent integer()` · `UITrackpadComponent integer(boolean integer)`: Yalnızca tam sayı kabul edilmesini sağlar; `integer(false)` ondalığa döner
+
+### Değişme hızı
+
+- `UITrackpadComponent increment(double increment)`: Yandaki `<` ve `>` düğmelerinin bir tıklamada ne kadar değiştireceğini ayarlar
+- `UITrackpadComponent amplitudes(double normal)` · `UITrackpadComponent amplitudes(double normal, double weak, double strong)`: Fareyle sürüklerken piksel başına değişimi ayarlar: `normal` olağan, `weak` Alt basılı, `strong` Shift basılıyken
+
+## UIStringListComponent
+
+Tıklanarak seçilen metin listesi. Değeri seçilen yazıdır; `id.index` anahtarında sırası bulunur.
+
+- Nasıl alınır: `ui.stringList(["Bir", "İki"])`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Oyuncu seçici](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+### Öğeler
+
+- `UIStringListComponent values(String... values)` · `UIStringListComponent values(List<String> values)`: Listedeki bütün öğeleri değiştirir
+- `UIStringListComponent setValues(List<String> values)`: Listedeki bütün öğeleri değiştirir; `values(liste)` ile aynı işi yapar
+- `List<String> getValues()`: Listedeki öğeleri döndürür
+- `UIStringListComponent selected(int selected)`: Seçili öğeyi sırasıyla ayarlar (0 ilk öğe)
+
+### Görünüm ve kaydırma
+
+- `UIStringListComponent background()` · `UIStringListComponent background(int background)`: Listenin arkasına renk koyar (`0xAARRGGBB`); renk verilmezse yarı saydam siyah kullanılır
+- `UIStringListComponent scrollTo(int index)` [yeni sürüm]: Listeyi, verilen sıradaki öğe en üstte olacak şekilde kaydırır (yeni sürüm)
+- `UIStringListComponent scrollToEnd()` [yeni sürüm]: Listeyi son öğeye kaydırır (yeni sürüm)
+
+## UIStackComponent
+
+Eşya yuvası. Değeri eşyanın NBT bileşiğidir; `id.slot` anahtarında eşyanın alındığı envanter yuvası bulunur (-1: başka yerden).
+
+- Nasıl alınır: `ui.item()`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Envanter arayüzü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+### Eşya
+
+- `UIStackComponent stack(IScriptItemStack stack)` · `UIStackComponent stack(ItemStack stack)`: Yuvadaki eşyayı değiştirir
+
+## UIMorphComponent
+
+Morph önizlemesi; istenirse oyuncu morph seçebilir. Düzenlenebilirse değeri morph'un NBT bileşiğidir. Çevrilmesini istemiyorsan `enabled(false)` ver.
+
+- Nasıl alınır: `ui.morph(morph)`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Önizleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+### Morph
+
+- `UIMorphComponent morph(AbstractMorph morph)`: Gösterilen morph'u değiştirir
+- `UIMorphComponent editing()` · `UIMorphComponent editing(boolean editing)`: Oyuncunun morph seçmesine ve düzenlemesine izin verir
+
+### Kamera
+
+- `UIMorphComponent position(float x, float y, float z)`: Kameranın çevresinde döndüğü noktayı ayarlar (olağan: 0, 1, 0)
+- `UIMorphComponent rotation(float pitch, float yaw)`: Kameranın açısını derece olarak ayarlar: `pitch` dikey, `yaw` yatay
+- `UIMorphComponent distance(float distance)`: Kameranın uzaklığını ayarlar (olağan: 2)
+- `UIMorphComponent fov(float fov)`: Kameranın görüş açısını ayarlar (olağan: 70)
+
+## UIProgressComponent
+
+Yalnızca yeni sürümde. İlerleme çubuğu: can, mana, yükleme ya da görev ilerlemesi. `label` ile ortasına yazı konur.
+
+- Nasıl alınır: `ui.progress()`, `ui.progress(0.5)`
+- Üst sınıf: UILabelBaseComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: ilerleme çubuğu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+### Değer
+
+- `UIProgressComponent value(float value)`: Doluluğu ayarlar: 0 boş, 1 dolu
+- `UIProgressComponent smooth(boolean smooth)`: Yeni değere kayarak mı (olağan), hemen mi geçileceğini seçer
+
+### Görünüm
+
+- `UIProgressComponent barColor(int color)`: Dolu kısmın rengini ayarlar (`0xRRGGBB` ya da `0xAARRGGBB`)
+- `UIProgressComponent trackColor(int color)`: Boş kısmın rengini ayarlar; olağan değer yarı saydam siyahtır
+- `UIProgressComponent vertical(boolean vertical)`: Çubuğu alttan yukarı doldurur
+
+## UISoundComponent
+
+Yalnızca yeni sürümde. Arayüz sesi: görünmezdir, yalnızca ekran açıkken ve yalnızca o oyuncuda çalar.
+
+- Nasıl alınır: `ui.sound("minecraft:music.menu")`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: arayüz sesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+### Oynatma
+
+- `UISoundComponent play()`: Sesi baştan çalar
+- `UISoundComponent stop()`: Sesi durdurur
+
+### Ayarlar
+
+- `UISoundComponent sound(String sound)`: Çalınacak oyun sesini değiştirir; ses çalıyorsa yenisi başlar
+- `UISoundComponent volume(float volume)`: Ses düzeyini ayarlar: 0 sessiz, 1 tam
+- `UISoundComponent pitch(float pitch)`: Perdeyi ayarlar: 0.5 kalın ve yavaş, 2 ince ve hızlı
+- `UISoundComponent loop(boolean loop)`: Ses bitince baştan başlayıp başlamayacağını seçer
+- `UISoundComponent category(String category)`: Sesi hangi ayar kaydırıcısının yöneteceğini seçer: `master` (olağan), `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`
+
+## UIClickComponent
+
+Görünmez tıklama alanı. Kendine ait yöntemi yoktur; konum ve boyut UIComponent yöntemleriyle verilir.
+
+Değeri 5 sayılık bir listedir: `0` X, `1` Y (alana göre piksel), `2` X oranı, `3` Y oranı (0-1), `4` fare düğmesi (0 sol, 1 sağ, 2 orta).
+
+- Nasıl alınır: `ui.click()`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Tıklama alanı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)
+
+## UIGraphicsComponent
+
+Çizim yüzeyi: dikdörtgen, renk geçişi, gölge, resim, yazı ve simge. Renkler `0xAARRGGBB` biçimindedir; ilk iki hane saydamlıktır (`ff` opak).
+
+Her çizim bir Graphic döndürür. Sonra çizilen öncekinin üstüne gelir.
+
+- Nasıl alınır: `ui.graphics()`
+- Üst sınıf: UIComponent; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Grafik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)
+
+### Şekil
+
+- `Graphic rect(int color)` · `Graphic rect(int x, int y, int w, int h, int color)`: Düz renkli dikdörtgen çizer
+- `Graphic gradient(int primary, int secondary)` · `Graphic gradient(int primary, int secondary, boolean horizontal)` · `Graphic gradient(int x, int y, int w, int h, int primary, int secondary)` · `Graphic gradient(int x, int y, int w, int h, int primary, int secondary, boolean horizontal)`: İki renk arasında geçişli dikdörtgen çizer
+- `Graphic shadow(int primary, int secondary, int offset)` · `Graphic shadow(int x, int y, int w, int h, int primary, int secondary, int offset)`: Kenarları solan gölge çizer
+
+### Resim, yazı ve simge
+
+- `Graphic image(String image, int textureWidth, int textureHeight)` · `Graphic image(String image, int textureWidth, int textureHeight, int primary)` · `Graphic image(String image, int x, int y, int w, int h)` · `Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight)` · `Graphic image(String image, int x, int y, int w, int h, int textureWidth, int textureHeight, int primary)`: Resim çizer
+- `Graphic text(String text, int x, int y, int color)` · `Graphic text(String text, int x, int y, int color, float anchorX, float anchorY)` · `Graphic text(String text, int x, int y, int w, int h, int color, float anchorX, float anchorY)`: Yazı çizer
+- `Graphic icon(String icon, int x, int y, int color)` · `Graphic icon(String icon, int x, int y, int color, float anchorX, float anchorY)`: McLib simgesi çizer
+
+### Temizleme
+
+- `UIGraphicsComponent removeAll()`: Yüzeydeki bütün çizimleri siler
+
+## Graphic
+
+Çizim yüzeyindeki tek bir şekil. Konum ve boyut yöntemleri UIComponent ile aynı mantıkla çalışır.
+
+- Nasıl alınır: `ui.graphics()` üstündeki `rect`, `gradient`, `image`, `text`, `icon`, `shadow` çağrılarından
+- Ayrıca bak: [Grafik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)
+
+### Konum
+
+- `Graphic x(int value)`: Sol kenarın çizim yüzeyine göre yerini piksel olarak ayarlar
+- `Graphic y(int value)`: Üst kenarın çizim yüzeyine göre yerini piksel olarak ayarlar
+- `Graphic xy(int x, int y)`: X ve Y konumunu çizim yüzeyine göre piksel olarak birlikte ayarlar
+- `Graphic rx(float value)` · `Graphic rx(float value, int offset)`: X konumunu çizim yüzeyinin genişliğine oranla ayarlar: 0 sol, 0.5 orta, 1 sağ
+- `Graphic ry(float value)` · `Graphic ry(float value, int offset)`: Y konumunu çizim yüzeyinin yüksekliğine oranla ayarlar: 0 üst, 0.5 orta, 1 alt
+- `Graphic rxy(float x, float y)`: X ve Y konumunu oranla birlikte ayarlar
+
+### Boyut
+
+- `Graphic w(int value)`: Genişliği piksel olarak ayarlar
+- `Graphic h(int value)`: Yüksekliği piksel olarak ayarlar
+- `Graphic wh(int w, int h)`: Genişlik ve yüksekliği piksel olarak birlikte ayarlar
+- `Graphic rw(float value)` · `Graphic rw(float value, int offset)`: Genişliği çizim yüzeyinin genişliğine oranla ayarlar (1 tamamı)
+- `Graphic rh(float value)` · `Graphic rh(float value, int offset)`: Yüksekliği çizim yüzeyinin yüksekliğine oranla ayarlar (1 tamamı)
+- `Graphic rwh(float w, float h)`: Genişlik ve yüksekliği çizim yüzeyinin boyutuna oranla birlikte ayarlar
+
+### Hizalama noktası
+
+- `Graphic anchor(float anchor)` · `Graphic anchor(float x, float y)`: Çizimin hangi noktasının verilen konuma oturacağını seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt
+- `Graphic anchorX(float x)`: Hizalama noktasını yalnızca yatayda ayarlar: 0 sol, 0.5 orta, 1 sağ
+- `Graphic anchorY(float y)`: Hizalama noktasını yalnızca dikeyde ayarlar: 0 üst, 0.5 orta, 1 alt
+
+### Görünürlük
+
+- `Graphic hoverOnly()`: Şekli yalnızca fare üzerindeyken gösterir
+
+## IAthenaUIBuilder
+
+Yalnızca yeni sürümde. Athena UI çizim ekranının kurucusu. Oyuncuda athena-ui 1.6.0 ya da üstü gerekir; ekranda en çok 200 öğe olabilir. Yalnızca adanmış (dedicated) sunucuda çalışır; tek oyunculu dünyada `hasAthenaUI()` hep `false` döner.
+
+- Nasıl alınır: `mappet.createAthenaUI(c, "handler")`
+- Ayrıca bak: [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt) · [Athena UI kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+### Ekran ayarları
+
+- `IAthenaUIBuilder id(String id)`: Ekranın kimliğini ayarlar (yoksa `main`)
+- `IAthenaUIBuilder title(String title)`: Tuvalin üstünde görünen başlığı ayarlar
+- `IAthenaUIBuilder size(int w, int h)`: Tuval boyutunu ayarlar: 120x80 ile 640x480 arası, yoksa 320x240
+- `IAthenaUIBuilder background(boolean background)`: Arkadaki karartmayı ve paneli açar ya da kapatır (olağan: açık)
+- `IAthenaUIBuilder closable(boolean closable)`: Ekranın Esc ile kapanıp kapanmayacağını seçer (olağan: kapanır)
+- `IAthenaUIBuilder glyph(String character, String replacement)`: Oyunun yazı tipinde olmayan bir karakterin yerine ne çizileceğini belirler
+
+### Öğeler
+
+- `IAthenaUIElement rect(int x, int y, int w, int h)`: Dolu dikdörtgen ekler
+- `IAthenaUIElement text(String text, int x, int y)`: Yazı ekler
+- `IAthenaUIElement label(String id, String text, int x, int y)`: Kimlikli yazı ekler; metni sonradan `IAthenaUIContext.text(id, metin)` ile değişir
+- `IAthenaUIElement key(String key, int x, int y)`: Klavye tuşu görünümlü kutu ekler (18x18)
+- `IAthenaUIElement button(String id, String text, int x, int y, int w, int h)`: Düğme ekler
+- `IAthenaUIElement slider(String id, int x, int y, int w, double min, double max, double value)`: Kaydırıcı ekler
+- `IAthenaUIElement link(String id, String text, String code, int x, int y)`: Tıklanabilir yazı ekler
+
+## IAthenaUIElement
+
+Yalnızca yeni sürümde. Athena tuvalindeki tek bir öğe. Görünüm ayarları zincirleme yazılır.
+
+- Nasıl alınır: `ui.rect(...)`, `ui.text(...)`, `ui.button(...)` gibi IAthenaUIBuilder çağrılarından
+- Ayrıca bak: [Athena UI kavramları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt)
+
+### Kimlik ve metin
+
+- `IAthenaUIElement id(String id)`: Öğeye kimlik verir; kimliği olan öğe sonradan güncellenebilir
+- `IAthenaUIElement text(String text)`: Öğenin yazısını ayarlar: kaydırıcının başlığı ya da düğme, etiket ve bağlantının metni
+- `IAthenaUIElement code(String code)`: Bağlantı öğesinin tıklanınca göndereceği kodu ayarlar
+
+### Görünüm
+
+- `IAthenaUIElement color(String color)`: Rengi ayarlar: `"#RRGGBB"`, `"#AARRGGBB"` ya da bir ad: `accent`, `hi`, `text`, `dim`, `green`, `red`, `amber`, `white`, `black`, `panel`
+- `IAthenaUIElement scale(float scale)`: Yazı ölçeğini ayarlar (0.5 ile 4 arası)
+- `IAthenaUIElement align(String align)`: Yazının X noktasına göre hizasını ayarlar: `"left"`, `"center"` ya da `"right"`
+- `IAthenaUIElement wh(int w, int h)`: Genişlik ve yüksekliği ayarlar
+- `IAthenaUIElement primary()`: Düğmeyi vurgu renginde çizer
+
+### Değer
+
+- `IAthenaUIElement value(double value)`: Kaydırıcının değerini ayarlar ya da tuşu yakar (0'dan büyük değer)
+- `IAthenaUIElement step(double step)`: Kaydırıcının adımını ayarlar. 0 ise alt ve üst sınır arasındaki her değer seçilebilir
+
+## IAthenaUIContext
+
+Yalnızca yeni sürümde. Açılmış Athena ekranının bağlamı: son olay ve ekrandaki öğeleri güncelleme.
+
+- Nasıl alınır: `c.getSubject().getAthenaUI()`; hiç ekran açılmadıysa `null`
+- Ayrıca bak: [Athena UI kavramları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt)
+
+### Olay
+
+- `String getLast()`: Son olayı gönderen öğenin kimliğini döndürür; kapanışta boş metindir
+- `String getKind()`: Son olayın türünü döndürür: `button`, `slider`, `link` ya da `close`
+- `double getValue()`: Son olayın kaydırıcı değerini döndürür; başka olaylarda 0
+- `String getId()`: Ekranın kimliğini döndürür
+- `boolean isClosed()`: Ekran kapandı mı (oyuncu ya da script tarafından), söyler
+
+### Güncelleme
+
+- `boolean text(String id, String text)`: Kimliği verilen öğenin yazısını değiştirir
+- `boolean value(String id, double value)`: Kaydırıcının değerini değiştirir ya da tuşu yakar (0'dan büyük) ve söndürür (0)
+- `boolean color(String id, String color)`: Kimliği verilen öğenin rengini değiştirir
+- `void close()`: Ekranı kapatır; `oyuncu.closeAthenaUI()` ile aynı işi yapar
 
 ---
 
@@ -12011,7 +12522,7 @@ Kendini yenileyen menü: [çalışma İ3](https://raw.githubusercontent.com/bark
 
 Sayfa: kopya-kagidi/athena-ui.md
 
-Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: Athena UI çizim ekranı. Ayrı bir API sayfası yoktur; imzalar Mappet kaynağındaki arayüzlerden alındı.
+Athena UI çizim ekranının çağrı tablosu. Kavramlar ve tarifler: Athena UI çizim ekranı. Yöntemlerin ayrıntısı ve örnekleri: IAthenaUIBuilder, IAthenaUIElement, IAthenaUIContext.
 
 #### Açma ve kapatma
 
@@ -12862,7 +13373,7 @@ Asistan bağlantı açamıyorsa `llms-full.txt` dosyasını indirip sohbete yük
 Çalıştırmadan önce iki dakika ayır:
 
 1. `let`, `const`, `=>`, ters tırnak var mı? Varsa hiç yüklenmez (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md)).
-2. Tanımadığın her çağrıyı [API özetinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api.txt) ara. Yoksa uydurmadır.
+2. Tanımadığın her çağrıyı [API özetinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt) ara. Yoksa uydurmadır.
 3. Her fonksiyonun başında oyuncu denetimi var mı (script iskeleti (rehberler/temeller/script-iskeleti.md))?
 4. Döngüsü nasıl duruyor? Bitiş koşulu yoksa çalıştırma.
 5. `executeCommand`, `getAllPlayers`, `fill`, `clear` ve `Java.type` geçen satırları tek tek oku: yanlış olduklarında bedelini herkes öder.

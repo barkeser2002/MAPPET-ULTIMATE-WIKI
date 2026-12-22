@@ -1,0 +1,373 @@
+# Graphic
+
+> Mappet scripting API sınıfı, 16 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/Graphic.txt
+
+Çizim yüzeyindeki tek bir şekil. Konum ve boyut yöntemleri [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt) ile aynı mantıkla çalışır.
+
+- Nasıl alınır: `ui.graphics()` üstündeki `rect`, `gradient`, `image`, `text`, `icon`, `shadow` çağrılarından
+- Ayrıca bak: [Grafik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt)
+
+## Konum
+
+### x
+
+```java
+Graphic x(int value)
+```
+
+Sol kenarın çizim yüzeyine göre yerini piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(20).y(10).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### y
+
+```java
+Graphic y(int value)
+```
+
+Üst kenarın çizim yüzeyine göre yerini piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(10).y(30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### xy
+
+```java
+Graphic xy(int x, int y)
+```
+
+X ve Y konumunu çizim yüzeyine göre piksel olarak birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).xy(20, 30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rx
+
+```java
+Graphic rx(float value)
+Graphic rx(float value, int offset)
+```
+
+X konumunu çizim yüzeyinin genişliğine oranla ayarlar: 0 sol, 0.5 orta, 1 sağ. `offset` piksel olarak eklenir, eksi olabilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).rx(1, -90).y(10).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### ry
+
+```java
+Graphic ry(float value)
+Graphic ry(float value, int offset)
+```
+
+Y konumunu çizim yüzeyinin yüksekliğine oranla ayarlar: 0 üst, 0.5 orta, 1 alt. `offset` piksel olarak eklenir, eksi olabilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(10).ry(1, -30).wh(80, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rxy
+
+```java
+Graphic rxy(float x, float y)
+```
+
+X ve Y konumunu oranla birlikte ayarlar. Tam ortalamak için `rxy(0.5, 0.5).anchor(0.5, 0.5)`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).rxy(0.5, 0.5).wh(80, 20).anchor(0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Boyut
+
+### w
+
+```java
+Graphic w(int value)
+```
+
+Genişliği piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).xy(10, 10).w(120).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### h
+
+```java
+Graphic h(int value)
+```
+
+Yüksekliği piksel olarak ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).xy(10, 10).w(120).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### wh
+
+```java
+Graphic wh(int w, int h)
+```
+
+Genişlik ve yüksekliği piksel olarak birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).xy(10, 10).wh(120, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rw
+
+```java
+Graphic rw(float value)
+Graphic rw(float value, int offset)
+```
+
+Genişliği çizim yüzeyinin genişliğine oranla ayarlar (1 tamamı). `offset` piksel olarak eklenir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(10).y(10).rw(1, -20).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rh
+
+```java
+Graphic rh(float value)
+Graphic rh(float value, int offset)
+```
+
+Yüksekliği çizim yüzeyinin yüksekliğine oranla ayarlar (1 tamamı). `offset` piksel olarak eklenir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(10).y(10).w(80).rh(1, -20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### rwh
+
+```java
+Graphic rwh(float w, float h)
+```
+
+Genişlik ve yüksekliği çizim yüzeyinin boyutuna oranla birlikte ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).rxy(0.25, 0.25).rwh(0.5, 0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Hizalama noktası
+
+### anchor
+
+```java
+Graphic anchor(float anchor)
+Graphic anchor(float x, float y)
+```
+
+Çizimin hangi noktasının verilen konuma oturacağını seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt. Tek sayı yalnızca yatayı değiştirir; iki eksen için iki sayı ver: `anchor(0.5, 0.5)`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).rxy(1, 1).wh(80, 20).anchor(1, 1);
+    c.getSubject().openUI(ui);
+}
+```
+
+### anchorX
+
+```java
+Graphic anchorX(float x)
+```
+
+Hizalama noktasını yalnızca yatayda ayarlar: 0 sol, 0.5 orta, 1 sağ.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).rx(0.5).y(10).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### anchorY
+
+```java
+Graphic anchorY(float y)
+```
+
+Hizalama noktasını yalnızca dikeyde ayarlar: 0 üst, 0.5 orta, 1 alt.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0xffff5555).x(10).ry(1).wh(80, 20).anchorY(1);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Görünürlük
+
+### hoverOnly
+
+```java
+Graphic hoverOnly()
+```
+
+Şekli yalnızca fare üzerindeyken gösterir. Vurgu ve ayrıntı kutusu için kullanılır. `w` ve `h` verilmeyen yazıda alan 0 olduğu için hiç görünmez.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    g.rect(0, 0, 200, 100, 0x88000000);
+    g.rect(0, 0, 200, 100, 0x44ffffff).hoverOnly();
+    c.getSubject().openUI(ui);
+}
+```

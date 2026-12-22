@@ -1,0 +1,198 @@
+# IAthenaUIElement (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 10 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Athena tuvalindeki tek bir öğe. Görünüm ayarları zincirleme yazılır.
+
+- Nasıl alınır: `ui.rect(...)`, `ui.text(...)`, `ui.button(...)` gibi [IAthenaUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIBuilder.txt) çağrılarından
+- Ayrıca bak: [Athena UI kavramları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt)
+
+## Kimlik ve metin
+
+### id
+
+```java
+IAthenaUIElement id(String id)
+```
+
+Öğeye kimlik verir; kimliği olan öğe sonradan güncellenebilir. En çok 32 karakter: İngilizce harf (Türkçe harf olmaz), rakam ve `_ . : -`.
+
+Uymayan kimlik sessizce yok sayılır; bu, `button`, `slider`, `label` ve `link` kimlikleri için de geçerlidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.rect(20, 20, 100, 10).id("cubuk").color("green");
+
+    if (c.getSubject().openAthenaUI(ui)) c.getSubject().getAthenaUI().color("cubuk", "red");
+}
+```
+
+### text
+
+```java
+IAthenaUIElement text(String text)
+```
+
+Öğenin yazısını ayarlar: kaydırıcının başlığı ya da düğme, etiket ve bağlantının metni.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.slider("ses", 60, 60, 200, 0, 100, 50).text("Ses düzeyi");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### code
+
+```java
+IAthenaUIElement code(String code)
+```
+
+Bağlantı öğesinin tıklanınca göndereceği kodu ayarlar. `/` ile başlayan kod oyuncunun komutu olarak çalışır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.link("ev", "Eve dön", "/spawn", 20, 20).code("/home");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+## Görünüm
+
+### color
+
+```java
+IAthenaUIElement color(String color)
+```
+
+Rengi ayarlar: `"#RRGGBB"`, `"#AARRGGBB"` ya da bir ad: `accent`, `hi`, `text`, `dim`, `green`, `red`, `amber`, `white`, `black`, `panel`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.text("Uyarı", 20, 20).color("amber");
+    ui.rect(20, 40, 80, 10).color("#99FF5555");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### scale
+
+```java
+IAthenaUIElement scale(float scale)
+```
+
+Yazı ölçeğini ayarlar (0.5 ile 4 arası). Yazı, etiket ve bağlantıda etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.text("BÖLÜM 1", 160, 60).scale(3).align("center");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### align
+
+```java
+IAthenaUIElement align(String align)
+```
+
+Yazının X noktasına göre hizasını ayarlar: `"left"`, `"center"` ya da `"right"`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.text("Sağa yaslı", 310, 10).align("right");
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### wh
+
+```java
+IAthenaUIElement wh(int w, int h)
+```
+
+Genişlik ve yüksekliği ayarlar. Dikdörtgen, tuş, düğme ve kaydırıcıda etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.key("space", 20, 20).wh(90, 18);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### primary
+
+```java
+IAthenaUIElement primary()
+```
+
+Düğmeyi vurgu renginde çizer. Ekrandaki ana eylem için kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.button("tamam", "Tamam", 110, 80, 100, 18).primary();
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+## Değer
+
+### value
+
+```java
+IAthenaUIElement value(double value)
+```
+
+Kaydırıcının değerini ayarlar ya da tuşu yakar (0'dan büyük değer).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.key("W", 40, 20).value(1);
+    c.getSubject().openAthenaUI(ui);
+}
+```
+
+### step
+
+```java
+IAthenaUIElement step(double step)
+```
+
+Kaydırıcının adımını ayarlar. 0 ise alt ve üst sınır arasındaki her değer seçilebilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createAthenaUI();
+
+    ui.slider("adet", 60, 60, 200, 0, 64, 16).step(8).text("Adet");
+    c.getSubject().openAthenaUI(ui);
+}
+```

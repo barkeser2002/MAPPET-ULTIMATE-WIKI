@@ -1,0 +1,163 @@
+# UISoundComponent (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Arayüz sesi: görünmezdir, yalnızca ekran açıkken ve yalnızca o oyuncuda çalar.
+
+- Nasıl alınır: `ui.sound("minecraft:music.menu")`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: arayüz sesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Oynatma
+
+### play
+
+```java
+UISoundComponent play()
+```
+
+Sesi baştan çalar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.sound("minecraft:ui.button.click").id("tik").stop(); // açılışta çalma
+    ui.button("Bas").id("bas").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "bas") ctx.get("tik").play();
+}
+```
+
+### stop
+
+```java
+UISoundComponent stop()
+```
+
+Sesi durdurur. Ekran kurulurken çağrılırsa ses, `play()` çağrılana kadar başlamaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.sound("minecraft:music.menu").id("muzik").loop(true);
+    ui.button("Sustur").id("sus").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "sus") ctx.get("muzik").stop();
+}
+```
+
+## Ayarlar
+
+### sound
+
+```java
+UISoundComponent sound(String sound)
+```
+
+Çalınacak oyun sesini değiştirir; ses çalıyorsa yenisi başlar. Ad küçük harfli olmalı ve boşluk içermemelidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.sound("minecraft:music.menu").id("muzik");
+    ui.button("Değiştir").id("d").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("muzik").sound("minecraft:music.creative");
+}
+```
+
+### volume
+
+```java
+UISoundComponent volume(float volume)
+```
+
+Ses düzeyini ayarlar: 0 sessiz, 1 tam.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.sound("minecraft:music.menu").id("muzik").volume(0.4);
+    c.getSubject().openUI(ui);
+}
+```
+
+### pitch
+
+```java
+UISoundComponent pitch(float pitch)
+```
+
+Perdeyi ayarlar: 0.5 kalın ve yavaş, 2 ince ve hızlı.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.sound("minecraft:entity.player.levelup").pitch(1.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### loop
+
+```java
+UISoundComponent loop(boolean loop)
+```
+
+Ses bitince baştan başlayıp başlamayacağını seçer.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.sound("minecraft:music.menu").id("muzik").loop(true);
+    c.getSubject().openUI(ui);
+}
+```
+
+### category
+
+```java
+UISoundComponent category(String category)
+```
+
+Sesi hangi ayar kaydırıcısının yöneteceğini seçer: `master` (olağan), `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.sound("minecraft:music.menu").id("muzik").category("music");
+    c.getSubject().openUI(ui);
+}
+```

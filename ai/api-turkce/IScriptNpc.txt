@@ -1,0 +1,653 @@
+# IScriptNpc
+
+> Mappet scripting API sınıfı, 46 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptNpc.txt
+
+Mappet NPC'si: durum, davranış, savaş ayarları, binicilik ve devriye.
+
+- Nasıl alınır: `world.spawnNpc(...)` ya da `isNPC()` denetiminden sonra varlığın kendisi
+- Üst sınıf: [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [NPC yönetimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-npc.txt)
+
+## Kimlik ve durum
+
+### getNpcId
+
+```java
+String getNpcId()
+```
+
+NPC'nin Mappet panelindeki kimliğini döndürür.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC() && String(npc.getNpcId()) === "demirci") c.getSubject().send("Demirciyle konuştun.");
+}
+```
+
+### getNpcState
+
+```java
+String getNpcState()
+```
+
+NPC'nin şu anki durum adını döndürür (panelde tanımlanan durumlardan biri). NPC `/mp npc summon` ya da `/mp npc state` ile yerleştirildiyse boş metin dönebilir.
+
+```javascript
+c.send(c.getSubject().getNpcState());
+```
+
+### setNpcState
+
+```java
+void setNpcState(String stateId)
+```
+
+NPC'yi panelde tanımlı başka bir duruma geçirir; görünüm, hız ve can o duruma göre değişir. Ad bulunamazsa `default` durumu kullanılır.
+
+NPC'nin `getStates()` verileri ve scriptle değiştirilen ayarları silinir, paneldeki değerler gelir.
+
+```javascript
+function main(c)
+{
+    var npc = c.getSubject();
+
+    if (npc.isNPC() && npc.getHp() < npc.getMaxHp() / 2) npc.setNpcState("ofkeli");
+}
+```
+
+### getFaction
+
+```java
+String getFaction()
+```
+
+NPC'nin fraksiyon adını döndürür.
+
+```javascript
+c.send(c.getSubject().getFaction())
+```
+
+### getMappetNpc
+
+```java
+EntityNpc getMappetNpc()
+```
+
+Ham `EntityNpc` nesnesini döndürür. Mappet'in iç sınıfıdır ve sürümler arasında değişebilir.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC()) print(mappet.dump(npc.getMappetNpc()));
+}
+```
+
+## Davranış
+
+### follow
+
+```java
+void follow(String target)
+```
+
+NPC'nin izleyeceği hedefi değiştirir: oyuncu adı ya da `"@r"`; boş metin izlemeyi bıraktırır.
+
+Yalnızca paneldeki durumunda izleme zaten ayarlı NPC'de hemen işler. İzlemeyen bir NPC'de değer kaydedilir ama izleme, NPC yeniden yüklenince başlar. Hemen başlatmak için örnekteki gibi NBT üzerinden ver (kod incelemesine göre; oyunda denenmedi).
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (!npc || !npc.isNPC()) return;
+
+    var nbt = npc.getFullData();
+
+    nbt.getCompound("State").setString("Follow", c.getSubject().getName());
+    npc.setFullData(nbt);
+}
+
+// İzlemesi zaten açık NPC için: npc.follow("OyuncuAdi")
+```
+
+### setWander
+
+```java
+void setWander(boolean wander)
+```
+
+Boştayken rastgele gezinmeyi açar ya da kapatır.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setWander(true);
+```
+
+### doesWander
+
+```java
+boolean doesWander()
+```
+
+NPC boştayken geziniyor mu, söyler.
+
+```javascript
+var doesWander = c.getSubject().doesWander();
+```
+
+### setLookAround
+
+```java
+void setLookAround(boolean lookAround)
+```
+
+Boştayken etrafa bakınmayı açar ya da kapatır.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setLookAround(true);
+```
+
+### doesLookAround
+
+```java
+boolean doesLookAround()
+```
+
+NPC boştayken etrafa bakınıyor mu, söyler.
+
+```javascript
+var doesLookAround = c.getSubject().doesLookAround();
+```
+
+### setLookAtPlayer
+
+```java
+void setLookAtPlayer(boolean lookAtPlayer)
+```
+
+Yakındaki oyuncuya bakmayı açar ya da kapatır. Mesafesi `setPathDistance` ile belirlenir.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setLookAtPlayer(true);
+```
+
+### doesLookAtPlayer
+
+```java
+boolean doesLookAtPlayer()
+```
+
+NPC yakındaki oyuncuya bakıyor mu, söyler.
+
+```javascript
+var doesLookAtPlayer = c.getSubject().doesLookAtPlayer();
+```
+
+### setImmovable
+
+```java
+void setImmovable(boolean immovable)
+```
+
+NPC'nin itilmesini engeller ya da serbest bırakır.
+
+```javascript
+c.getSubject().setImmovable(true);
+```
+
+### isImmovable
+
+```java
+boolean isImmovable()
+```
+
+NPC itilemez mi, söyler.
+
+```javascript
+c.getSubject().isImmovable();
+```
+
+### setCanSwim
+
+```java
+void setCanSwim(boolean canSwim)
+```
+
+Yüzme yeteneğini açar ya da kapatır.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setCanSwim(true);
+```
+
+### canSwim
+
+```java
+boolean canSwim()
+```
+
+NPC yüzebiliyor mu, söyler.
+
+```javascript
+c.getSubject().canSwim();
+```
+
+### canPickUpLoot
+
+```java
+void canPickUpLoot(boolean canPickUpLoot)
+```
+
+Bu sürümde etkisizdir: NPC yalnızca paneldeki eşya toplama seçeneğine bakar. Scriptle değiştirmek için örnekteki gibi `State` bileşiğine yaz. Toplama için `mobGriefing` oyun kuralı da açık olmalıdır.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (!npc || !npc.isNPC()) return;
+
+    var nbt = npc.getFullData();
+
+    nbt.getCompound("State").setBoolean("CanPickUpLoot", true);
+    npc.setFullData(nbt);
+}
+
+// Etkisiz biçim: npc.canPickUpLoot(true)
+```
+
+### setNpcSpeed
+
+```java
+void setNpcSpeed(float speed)
+```
+
+Yürüme hızını değiştirir. Değer panelde görünen hız ayarıdır.
+
+NPC'ye binilip yönlendirilirken hemen işler; NPC'nin kendi yürüyüşünde ise NPC yeniden yüklenince.
+
+```javascript
+c.getSubject().setNpcSpeed(speed);
+```
+
+### getNpcSpeed
+
+```java
+float getNpcSpeed()
+```
+
+Yürüme hızını döndürür.
+
+```javascript
+c.getSubject().getNpcSpeed();
+```
+
+### setPathDistance
+
+```java
+void setPathDistance(float sightRadius)
+```
+
+Yol bulma mesafesini değiştirir; "oyuncuya bak" seçeneğinin görüş mesafesini de belirler.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setPathDistance(10);
+```
+
+### getPathDistance
+
+```java
+float getPathDistance()
+```
+
+Yol bulma mesafesini döndürür.
+
+```javascript
+var distance = c.getSubject().getPathDistance();
+```
+
+## Savaş ve dayanıklılık
+
+### setDamage
+
+```java
+void setDamage(float damage)
+```
+
+Vuruş hasarını ayarlar.
+
+```javascript
+c.getSubject().setDamage(10);
+```
+
+### getDamage
+
+```java
+float getDamage()
+```
+
+Vuruş hasarını döndürür.
+
+```javascript
+var damage = c.getSubject().getDamage();
+```
+
+### setDamageDelay
+
+```java
+void setDamageDelay(int damageDelay)
+```
+
+İki vuruş arasındaki bekleme süresini (tick) ayarlar.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setDamageDelay(5);
+```
+
+### getDamageDelay
+
+```java
+int getDamageDelay()
+```
+
+İki vuruş arasındaki bekleme süresini döndürür.
+
+```javascript
+var delay = c.getSubject().getDamageDelay();
+```
+
+### setAttackRange
+
+```java
+void setAttackRange(float sightDistance)
+```
+
+Durumdaki `SightDistance` ayarını yazar. Bu sürümde hiçbir davranış bu değeri okumaz: ne vuruş menzili ne de hedef görme mesafesi değişir. Hedef arama mesafesi yol bulma mesafesidir (`setPathDistance`).
+
+```javascript
+c.getSubject().setAttackRange(5);
+```
+
+### getAttackRange
+
+```java
+float getAttackRange()
+```
+
+`setAttackRange` ile yazılan değeri döndürür; davranışa etkisi yoktur.
+
+```javascript
+var range = c.getSubject().getAttackRange();
+```
+
+### setInvincible
+
+```java
+void setInvincible(boolean invincible)
+```
+
+Hasar almazlığı açar ya da kapatır. Yaratıcı kipteki oyuncu ve `damage()` yine de hasar verir.
+
+```javascript
+c.getSubject().setInvincible(true);
+```
+
+### isInvincible
+
+```java
+boolean isInvincible()
+```
+
+NPC hasar almaz mı, söyler.
+
+```javascript
+c.getSubject().isInvincible();
+```
+
+### setKillable
+
+```java
+void setKillable(boolean killable)
+```
+
+Öldürülebilirliği ayarlar. `false` iken NPC hasar alıp canı 0'a inebilir ama yalnızca komutla öldürülür.
+
+```javascript
+c.getSubject().setKillable(true);
+```
+
+### isKillable
+
+```java
+boolean isKillable()
+```
+
+NPC öldürülebilir mi, söyler.
+
+```javascript
+var isKillable = c.getSubject().isKillable();
+```
+
+### canGetBurned
+
+```java
+boolean canGetBurned()
+void canGetBurned(boolean canGetBurned)
+```
+
+Parametresiz çağrı yanabilir olup olmadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC()) npc.canGetBurned(false); // yeniden yüklenince ateşten etkilenmez
+}
+```
+
+### canFallDamage
+
+```java
+boolean canFallDamage()
+void canFallDamage(boolean canFallDamage)
+```
+
+Parametresiz çağrı düşme hasarı alıp almadığını söyler; `true` ya da `false` verilince bu ayarı değiştirir.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC()) npc.canFallDamage(false);
+}
+```
+
+### setXpValue
+
+```java
+float setXpValue(int xp)
+```
+
+Öldürülünce verdiği deneyimi ayarlar ve yeni değeri döndürür.
+
+Değer hemen kaydedilir ama çalışan NPC'ye yansımaz; NPC yeniden yüklenince (chunk ya da sunucu) işler. Hemen değiştirmek için panelde ayrı bir durum hazırlayıp `setNpcState` ile geç.
+
+```javascript
+c.getSubject().setXpValue(10);
+```
+
+### getXpValue
+
+```java
+int getXpValue()
+```
+
+Öldürülünce verdiği deneyimi döndürür.
+
+```javascript
+var xp = c.getSubject().getXpValue();
+```
+
+## Binek ve görünüm
+
+### setCanBeSteered
+
+```java
+void setCanBeSteered(boolean enabled)
+```
+
+Binicinin NPC'yi yönlendirebilmesini açar ya da kapatır. Açıkken NPC'ye sağ tıklayan oyuncu kendiliğinden biner.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (!npc || !npc.isNPC()) return;
+
+    npc.setCanBeSteered(true);
+    npc.setJumpPower(0.8);
+    c.getSubject().mount(npc);
+}
+```
+
+### canBeSteered
+
+```java
+boolean canBeSteered()
+```
+
+Binici NPC'yi yönlendirebiliyor mu, söyler.
+
+```javascript
+c.getSubject().canBeSteered();
+```
+
+### addSteeringOffset
+
+```java
+void addSteeringOffset(float x, float y, float z)
+```
+
+Yeni bir oturma noktası ekler. Değerler NPC'ye göre kaymadır; birden çok yolcu için birden çok nokta eklenir. Değerler tam bloğa aşağı yuvarlanır; 0.5 gibi ara değer verilemez.
+
+```javascript
+c.getSubject().addSteeringOffset(x, y, z);
+```
+
+### setSteeringOffset
+
+```java
+void setSteeringOffset(int index, float x, float y, float z)
+```
+
+Var olan oturma noktasını değiştirir. `index` 0'dan başlar. Değerler tam bloğa aşağı yuvarlanır. Olmayan sıra hata verir.
+
+```javascript
+c.getSubject().setSteeringOffset(index, x, y, z);
+```
+
+### getSteeringOffsets
+
+```java
+List<ScriptVector> getSteeringOffsets()
+```
+
+Oturma noktalarını `ScriptVector` listesi olarak döndürür.
+
+### setJumpPower
+
+```java
+void setJumpPower(float jumpHeight)
+```
+
+Binekken zıplama gücünü ayarlar.
+
+```javascript
+c.getSubject().setJumpPower(jumpHeight);
+```
+
+### getJumpPower
+
+```java
+float getJumpPower()
+```
+
+Zıplama gücünü döndürür.
+
+### setShadowSize
+
+```java
+void setShadowSize(float size)
+```
+
+Gölge boyutunu ayarlar; 0 gölgeyi kaldırır.
+
+```javascript
+c.getSubject().setShadowSize(0.8);
+```
+
+### getShadowSize
+
+```java
+float getShadowSize()
+```
+
+Gölge boyutunu döndürür.
+
+```javascript
+var size = c.getSubject().getShadowSize();
+```
+
+## Devriye
+
+### removePatrolPoint
+
+```java
+void removePatrolPoint(int index)
+void removePatrolPoint(int x, int y, int z)
+```
+
+Devriye noktasını sıra numarasıyla siler (0 ilk).
+
+Üç sayılı (konumla) biçim bu sürümde noktayı siler ama ardından hata verip scripti durdurur; sıra numarasını kullan.
+
+```javascript
+function main(c)
+{
+    var npc = c.getObject();
+
+    if (npc && npc.isNPC()) npc.removePatrolPoint(0);
+}
+```
+
+### clearPatrolPoints
+
+```java
+void clearPatrolPoints()
+```
+
+Bütün devriye noktalarını siler.
+
+```javascript
+c.getSubject().clearPatrolPoints();
+```

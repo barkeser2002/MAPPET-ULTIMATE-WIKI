@@ -1,0 +1,556 @@
+# IScriptItemStack
+
+> Mappet scripting API sınıfı, 36 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptItemStack.txt
+
+Eşya yığını: tür, adet, meta, ad, açıklama ve NBT. Boş yuva da `null` değil, boş yığındır.
+
+- Nasıl alınır: `mappet.createItem(...)`, `varlik.getMainItem()`, `envanter.getStack(i)`
+- Ayrıca bak: [Eşya oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt)
+
+## Temel bilgi
+
+### isEmpty
+
+```java
+boolean isEmpty()
+```
+
+Yığın boş mu, söyler. Eşyayla iş yapmadan önce ilk denetim budur.
+
+Boş yığın bütün yuvalarda ortak tek nesnedir; ona `setData`, `setDisplayName` ya da `setRepairCost` ile yazma.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getMainItem().isEmpty()) c.getSubject().send("Elin boş.");
+}
+```
+
+### getItem
+
+```java
+IScriptItem getItem()
+```
+
+Eşya türünü ([IScriptItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItem.txt)) döndürür; kimlik için `getItem().getId()`.
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("Tür: " + c.getSubject().getMainItem().getItem().getId());
+}
+```
+
+### getCount
+
+```java
+int getCount()
+```
+
+Yığındaki adedi döndürür.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getCount() >= 10) c.getSubject().send("Yeterince var.");
+}
+```
+
+### setCount
+
+```java
+void setCount(int count)
+```
+
+Adedi ayarlar; 0 yığını boşaltır. Eldeki eşyayı harcamak için kullanılır. En çok 127 olur.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    esya.setCount(esya.getCount() - 1);
+}
+```
+
+### add
+
+```java
+void add(int amount)
+```
+
+Adedi artırır; eksi sayı azaltır. 0'a inerse yığın boşalır. En çok 127 olur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().add(-1); // bir tane harca
+}
+```
+
+### getMaxCount
+
+```java
+int getMaxCount()
+```
+
+Bir yuvaya sığan en büyük adedi döndürür (çoğu eşyada 64, silahta 1).
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    esya.setCount(esya.getMaxCount());
+}
+```
+
+### getMeta
+
+```java
+int getMeta()
+```
+
+Meta değerini döndürür: alt tür (yün rengi) ya da aletlerde alınan hasar.
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getMainItem().getMeta());
+}
+```
+
+### setMeta
+
+```java
+void setMeta(int meta)
+```
+
+Meta değerini ayarlar. Alette 0 tam onarım demektir.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().setMeta(0);
+}
+```
+
+### copy
+
+```java
+IScriptItemStack copy()
+```
+
+Yığının bağımsız kopyasını döndürür. Aynı nesneyi iki yere koymak ikisini birbirine bağlar; önce kopyala.
+
+```javascript
+function main(c)
+{
+    var kopya = c.getSubject().getMainItem().copy();
+
+    kopya.setCount(1);
+    c.getSubject().giveItem(kopya);
+}
+```
+
+### equals
+
+```java
+boolean equals(ScriptItemStack other)
+```
+
+İki yığın aynı mı, söyler: tür, meta ve NBT karşılaştırılır, adet karşılaştırılmaz.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (s.getMainItem().equals(s.getOffItem())) s.send("İki elindeki eşya aynı.");
+}
+```
+
+## Ad ve açıklama
+
+### getDisplayName
+
+```java
+String getDisplayName()
+```
+
+Görünen adı döndürür; özel ad yoksa eşyanın olağan adı gelir. Renk kodları metnin içindedir. Olağan ad sunucuda İngilizcedir (`Diamond Sword`).
+
+```javascript
+function main(c)
+{
+    var ad = String(c.getSubject().getMainItem().getDisplayName());
+
+    if (ad.indexOf("Asa") >= 0) c.getSubject().send("Büyü hazır.");
+}
+```
+
+### setDisplayName
+
+```java
+void setDisplayName(String name)
+```
+
+Görünen adı değiştirir. Renk için `§` kodu kullan.
+
+```javascript
+function main(c)
+{
+    var asa = mappet.createItem("minecraft:blaze_rod");
+
+    asa.setDisplayName("§6Ateş Asası");
+    asa.addLore("§7Sağ tık: alev topu");
+    c.getSubject().giveItem(asa);
+}
+```
+
+### addLore
+
+```java
+void addLore(String lore)
+```
+
+Eşya açıklamasının sonuna satır ekler. Eşyada hiç NBT yoksa **etkisizdir**; önce ad ver ya da boş veri koy.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.isEmpty()) return;
+    if (!esya.hasData()) esya.setData(mappet.createCompound()); // NBT yoksa satır eklenmez
+
+    esya.addLore("§8Efsanevi eşya");
+}
+```
+
+### getLore
+
+```java
+String getLore(int index)
+```
+
+Verilen sıradaki açıklama satırını döndürür (0 ilk satır). Satır yoksa **hata** oluşur; önce `getLoreList().size()` ile denetle.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getLoreList().size() > 0) c.getSubject().send(esya.getLore(0));
+}
+```
+
+### getLoreList
+
+```java
+List<String> getLoreList()
+```
+
+Bütün açıklama satırlarını liste olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var satirlar = c.getSubject().getMainItem().getLoreList();
+
+    for (var i = 0; i < satirlar.size(); i++) c.getSubject().send(satirlar.get(i));
+}
+```
+
+### setLore
+
+```java
+void setLore(int index, String lore)
+```
+
+Var olan açıklama satırını değiştirir. Satır yoksa hata oluşur; yeni satır için `addLore` kullan.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.isEmpty()) return;
+    if (!esya.hasData()) esya.setData(mappet.createCompound());
+
+    if (esya.getLoreList().size() > 0) esya.setLore(0, "§7Kalan kullanım: 3");
+    else esya.addLore("§7Kalan kullanım: 3");
+}
+```
+
+### clearLore
+
+```java
+void clearLore(int index)
+```
+
+Tek bir açıklama satırını siler. Satır yoksa hata oluşur.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.getLoreList().size() > 0) esya.clearLore(0);
+}
+```
+
+### clearAllLores
+
+```java
+void clearAllLores()
+```
+
+Bütün açıklama satırlarını siler.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().clearAllLores();
+}
+```
+
+## NBT
+
+### hasData
+
+```java
+boolean hasData()
+```
+
+Eşyanın NBT verisi var mı, söyler.
+
+### getData
+
+```java
+INBTCompound getData()
+```
+
+Eşyanın NBT bileşiğini döndürür. Eşyada hiç NBT yoksa boş bir bileşik gelir ve ona yazılanlar eşyaya **işlemez**; değişiklikten sonra `setData` çağır.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (esya.isEmpty()) return;
+
+    var veri = esya.getData();
+
+    veri.setInt("kullanim", veri.getInt("kullanim") + 1);
+    esya.setData(veri);
+    c.getSubject().send("Kullanım: " + veri.getInt("kullanim"));
+}
+```
+
+### setData
+
+```java
+void setData(INBTCompound tag)
+```
+
+Eşyanın NBT bileşiğini değiştirir. Ad, büyü ve açıklama da bu bileşiktedir; baştan yazmak onları siler. Önce `getData` ile al, sonra değiştir.
+
+```javascript
+function main(c)
+{
+    var kilic = mappet.createItem("minecraft:iron_sword");
+
+    kilic.setData(mappet.createCompound('{ench:[{id:16s,lvl:5s}],guc:3}'));
+    c.getSubject().giveItem(kilic);
+}
+```
+
+### serialize
+
+```java
+INBTCompound serialize()
+```
+
+Yığının tamamını (kimlik, adet, meta, NBT) tek bileşik olarak döndürür. `mappet.createItem(bilesik)` ile geri yüklenir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.getStates().setString("yedek_esya", s.getMainItem().serialize().stringify());
+
+    var geri = mappet.createItem(mappet.createCompound(s.getStates().getString("yedek_esya")));
+
+    s.giveItem(geri);
+}
+```
+
+## Büyü, onarım ve dayanıklılık
+
+### clearAllEnchantments
+
+```java
+void clearAllEnchantments()
+```
+
+Eşyanın bütün büyülerini siler. Büyülü kitaptaki büyüleri silmez.
+
+```javascript
+function main(c)
+{
+    c.getSubject().getMainItem().clearAllEnchantments();
+}
+```
+
+### isUnbreakable
+
+```java
+boolean isUnbreakable()
+```
+
+Eşya kırılmaz mı, söyler. Dayanıklılığı olmayan eşyalarda (çubuk, taş, boş el) da `true` döner.
+
+### setUnbreakable
+
+```java
+void setUnbreakable(boolean unbreakable)
+```
+
+Eşyayı kırılmaz yapar ya da bu özelliği kaldırır. Eşyada hiç NBT yoksa etkisizdir; önce ad ya da veri ver.
+
+```javascript
+function main(c)
+{
+    var kazma = mappet.createItem("minecraft:diamond_pickaxe");
+
+    kazma.setDisplayName("§bSonsuz Kazma"); // NBT oluşturur
+    kazma.setUnbreakable(true);
+    c.getSubject().giveItem(kazma);
+}
+```
+
+### getRepairCost
+
+```java
+int getRepairCost()
+```
+
+Örste onarım için gereken ek seviye maliyetini döndürür.
+
+### setRepairCost
+
+```java
+void setRepairCost(int cost)
+```
+
+Örste onarım için gereken ek seviye maliyetini ayarlar. Çok büyük değer onarımı fiilen engeller.
+
+```javascript
+function main(c)
+{
+    var esya = c.getSubject().getMainItem();
+
+    if (!esya.isEmpty()) esya.setRepairCost(1000);
+}
+```
+
+## Macera kipi izinleri
+
+### addCanDestroyBlock
+
+```java
+void addCanDestroyBlock(String block)
+```
+
+Macera kipinde bu eşyayla kırılabilecek blok ekler.
+
+```javascript
+function main(c)
+{
+    var kazma = mappet.createItem("minecraft:iron_pickaxe");
+
+    kazma.addCanDestroyBlock("minecraft:stone");
+    c.getSubject().giveItem(kazma);
+}
+```
+
+### getCanDestroyBlocks
+
+```java
+List<String> getCanDestroyBlocks()
+```
+
+Macera kipinde kırılabilen blokların listesini döndürür.
+
+### clearCanDestroyBlock
+
+```java
+void clearCanDestroyBlock(String block)
+```
+
+Kırılabilir bloklardan birini listeden çıkarır.
+
+### clearAllCanDestroyBlocks
+
+```java
+void clearAllCanDestroyBlocks()
+```
+
+Kırılabilir blok listesini boşaltır.
+
+### addCanPlaceOnBlock
+
+```java
+void addCanPlaceOnBlock(String block)
+```
+
+Macera kipinde bu eşyanın üstüne konabileceği bir blok ekler. Eşyada hiç NBT yoksa **hata** oluşur; önce ad ya da boş veri ver.
+
+```javascript
+function main(c)
+{
+    var mesale = mappet.createItem("minecraft:torch", 16);
+
+    mesale.setData(mappet.createCompound()); // NBT yoksa hata oluşur
+    mesale.addCanPlaceOnBlock("minecraft:stonebrick");
+    c.getSubject().giveItem(mesale);
+}
+```
+
+### getCanPlaceOnBlocks
+
+```java
+List<String> getCanPlaceOnBlocks()
+```
+
+Macera kipinde üstüne konabilen blokların listesini döndürür.
+
+### clearCanPlaceOnBlock
+
+```java
+void clearCanPlaceOnBlock(String block)
+```
+
+Üstüne konabilir bloklardan birini listeden çıkarır.
+
+### clearAllCanPlaceOnBlocks
+
+```java
+void clearAllCanPlaceOnBlocks()
+```
+
+Üstüne konabilir blok listesini boşaltır.
+
+## Ham nesne
+
+### getMinecraftItemStack
+
+```java
+ItemStack getMinecraftItemStack()
+```
+
+Ham Minecraft `ItemStack` nesnesini döndürür. Yöntem adları karışıktır (SRG).

@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Arayüz (UI)" konusunun bütün tarifleri tek dosyada (10 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-`mappet.createUI` ile oyuncunun ekranında menü açma. Çizim katmanları ve tuş atama ayrı konuda: [grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt). API: [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt), [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIContext.txt), [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt).
+`mappet.createUI` ile oyuncunun ekranında menü açma. Çizim katmanları ve tuş atama ayrı konuda: [grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt). API: [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt), [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIContext.txt), [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt).
 
 ## Bu paketteki tarifler
 
@@ -82,7 +82,7 @@ Kaynak scriptler: `deneme.js`, `ban_ac.js`, `States-Polat.js`
 
 Sayfa: rehberler/arayuz/yerlesim.md
 
-Her bileşen aynı konum yöntemlerini taşır ([UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt)):
+Her bileşen aynı konum yöntemlerini taşır ([UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt)):
 
 - `x(n)`, `y(n)`, `w(n)`, `h(n)`, `xy`, `wh`: piksel.
 - `rx(oran, kayma)`, `ry(oran, kayma)`: ekranın oranı artı piksel kayması. `rx(0.5, -60)` ortanın 60 piksel solu.
@@ -258,7 +258,7 @@ function handler(c)
 
 Kapanışta yapılacak tipik işler: geçici state'i silmek, döngüyü durduracak bayrağı kaldırmak, oyunu duraklatmak (`Tetris.js` kapanınca `pause` durumuna geçer). Menü açıkken çalışan döngülerin her turda `ctx.isClosed()` kontrol etmesi de gerekir; `sdaw.js` mana döngüsünü böyle durdurur.
 
-Kurucu üzerindeki ayarlar ([IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt)):
+Kurucu üzerindeki ayarlar ([IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt)):
 
 - `background()`: arkayı karartır.
 - `paused(false)`: tek oyunculuda menü açıkken oyun durmasın. Döngüyle çalışan oyun ve sayaç menülerinde gerekli.
@@ -526,7 +526,7 @@ Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, [`codemanmorph.js`]
 
 Sayfa: rehberler/arayuz/hud.md
 
-Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi panelde hazırlanır (morph listesi); script onu açar, kapatır ve tek bir parçasını değiştirir. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
+Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi panelde hazırlanır (morph listesi); script onu açar, kapatır ve tek bir parçasını değiştirir. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
 
 ```javascript
 var HUD = "yetenek_hud";   // paneldeki HUD sahnesinin adı

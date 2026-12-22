@@ -1,0 +1,84 @@
+# IMappetSchematic
+
+> Mappet scripting API sınıfı, 4 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetSchematic.txt
+
+Blok kopyası: dünyadan bir alan kopyalar, başka yere yapıştırır, dosyaya kaydeder ya da dosyadan yükler.
+
+- Nasıl alınır: `c.getWorld().createSchematic()`
+- Ayrıca bak: [Blok taşıma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+## Kopyalama ve yapıştırma
+
+### loadFromWorld
+
+```java
+IMappetSchematic loadFromWorld(int x1, int y1, int z1, int x2, int y2, int z2)
+```
+
+İki köşe arasındaki blokları dünyadan kopyalar. Aynı nesneyi döndürdüğü için ardından `place` ya da `saveToFile` zincirlenebilir.
+
+```javascript
+function main(c)
+{
+    var kopya = c.getWorld().createSchematic().loadFromWorld(0, 60, 0, 10, 70, 10);
+
+    kopya.place(50, 60, 0);
+}
+```
+
+### place
+
+```java
+IMappetSchematic place(int x, int y, int z, boolean replaceBlocks, boolean placeAir)
+IMappetSchematic place(int x, int y, int z, boolean replaceBlocks)
+IMappetSchematic place(int x, int y, int z)
+```
+
+Kopyayı verilen köşeye yapıştırır.
+
+- `replaceBlocks`: hedefteki dolu blokların üstüne yazılsın mı (yoksa `true`)
+- `placeAir`: kopyadaki hava blokları da konsun mu (yoksa `true`)
+
+Alanda sandık, fırın, tabela, kafa gibi veri tutan blok varsa `place` o blokta hata verir ve yapıştırma yarım kalır; böyle blokları alanın dışında bırak. Alandaki varlıklar da hedefe taşınmaz; yerlerinde kalır ama UUID'leri değişir.
+
+```javascript
+function main(c)
+{
+    // Hava bloklarını atla: hedefteki yapılar silinmesin
+    c.getWorld().createSchematic().loadFromFile("ev").place(100, 64, 100, true, false);
+}
+```
+
+## Dosya
+
+### saveToFile
+
+```java
+IMappetSchematic saveToFile(String name)
+```
+
+Kopyayı verilen adla dosyaya kaydeder. Aynı ad varsa üstüne yazar.
+
+```javascript
+function main(c)
+{
+    c.getWorld().createSchematic().loadFromWorld(0, 60, 0, 10, 70, 10).saveToFile("ev");
+}
+```
+
+### loadFromFile
+
+```java
+IMappetSchematic loadFromFile(String name)
+```
+
+Daha önce kaydedilmiş kopyayı adıyla yükler. Dosya yoksa bu çağrı hata vermez, ama ardından gelen `place` hata verir; emin değilsen `try/catch` ile sar.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getWorld().createSchematic().loadFromFile("ev").place(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z));
+}
+```

@@ -1,0 +1,289 @@
+# IScriptServer
+
+> Mappet scripting API sınıfı, 15 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
+
+Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
+
+- Nasıl alınır: `c.getServer()`
+
+## Oyuncular ve varlıklar
+
+### getAllPlayers
+
+```java
+List<IScriptPlayer> getAllPlayers()
+```
+
+Çevrim içi bütün oyuncuları Java listesi olarak döndürür: `size()` ve `get(i)` ile gezilir.
+
+```javascript
+function main(c)
+{
+    var liste = c.getServer().getAllPlayers();
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        liste.get(i).sendActionBar("§eEtkinlik başlıyor!");
+    }
+}
+```
+
+### getPlayer
+
+```java
+IScriptPlayer getPlayer(String username)
+```
+
+Oyuncuyu adıyla bulur; çevrim içi değilse `null` döner.
+
+```javascript
+function main(c)
+{
+    var p = c.getServer().getPlayer("Notch");
+
+    if (p) p.send("Seni arıyorlar!");
+}
+```
+
+### isOnline
+
+```java
+boolean isOnline(String username)
+```
+
+Bu addaki oyuncu çevrim içi mi, söyler.
+
+```javascript
+function main(c)
+{
+    if (!c.getServer().isOnline("Notch")) c.getSubject().send("Oyuncu çevrim dışı.");
+}
+```
+
+### getEntity
+
+```java
+IScriptEntity getEntity(String uuid)
+```
+
+Varlığı benzersiz kimliğiyle (UUID) bulur. State'te saklanan `getUniqueId()` değerinden varlığa dönmek için kullanılır; varlık yüklü değilse `null` döner.
+
+Metin geçerli bir UUID değilse hata oluşur; boş state değerini önce denetle.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var id = s.getStates().getString("hedef");
+    var hedef = id ? c.getServer().getEntity(id) : null;
+
+    if (hedef) s.send("Hedef: " + hedef.getName());
+}
+```
+
+### getEntities
+
+```java
+List<IScriptEntity> getEntities(String targetSelector)
+```
+
+Komutlardaki hedef seçiciyle (`@a`, `@e[...]`) varlıkları bulur. Seçici hatalıysa hata vermez, boş liste döner.
+
+```javascript
+function main(c)
+{
+    var zombiler = c.getServer().getEntities("@e[type=zombie]");
+
+    for (var i = 0; i < zombiler.size(); i++) zombiler.get(i).setBurning(5);
+}
+```
+
+### entityExists
+
+```java
+boolean entityExists(String uuid)
+```
+
+Verilen UUID'li varlık şu anda var mı, söyler. Döngülerde hedefin yok olduğunu anlamak için kullanılır. Metin geçerli bir UUID değilse `false` dönmez, hata oluşur.
+
+```javascript
+function main(c)
+{
+    var id = c.getSubject().getStates().getString("hedef");
+
+    if (!id || !c.getServer().entityExists(id)) c.getSubject().send("Hedef artık yok.");
+}
+```
+
+## Dünya ve state
+
+### getWorld
+
+```java
+IScriptWorld getWorld(int dimension)
+```
+
+Boyut numarasıyla dünyayı döndürür: 0 normal dünya, -1 Nether, 1 End.
+
+```javascript
+function main(c)
+{
+    var nether = c.getServer().getWorld(-1);
+
+    print("Nether'da saat: " + nether.getTime());
+}
+```
+
+### getStates
+
+```java
+IMappetStates getStates()
+```
+
+Sunucu geneli state'leri ([IMappetStates](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetStates.txt)) döndürür. Bütün oyuncular ve scriptler aynı değerleri görür.
+
+```javascript
+function main(c)
+{
+    var toplam = c.getServer().getStates().add("toplam_ziyaret", 1);
+
+    c.send("Toplam ziyaret: " + toplam);
+}
+```
+
+### getMinecraftServer
+
+```java
+MinecraftServer getMinecraftServer()
+```
+
+Ham Minecraft sunucu nesnesini döndürür. Yöntemleri karışık (SRG) adlarla çağrılır; Mappet API'si yetiyorsa kullanma.
+
+Script güvenlik süzgeci yüzünden `getClass()` gibi yansıma (reflection) çağrıları hata verir.
+
+```javascript
+function main(c)
+{
+    var ham = c.getServer().getMinecraftServer();
+
+    print(ham);
+}
+```
+
+## Script çalıştırma
+
+### executeScript
+
+```java
+void executeScript(String scriptName)
+void executeScript(String scriptName, String function)
+void executeScript(String scriptName, String function, Object... args)
+```
+
+Başka bir scripti hemen çalıştırır. Fonksiyon verilmezse `main` çalışır. Ek argüman verirsen fonksiyona **yalnızca** o argümanlar gider; `c` kendiliğinden eklenmez, gerekiyorsa ilk argüman olarak sen ver.
+
+Argümansız biçimlerde **özne ve dünya yoktur** (`c.getSubject()` ve `c.getWorld()` `null`). Oyuncuyla çalışan script için `oyuncu.executeScript(...)` kullan. Çağrılan scriptteki hata, çağıran scripti de durdurur; script adı yanlışsa hata çıkmaz, hiçbir şey çalışmaz.
+
+```javascript
+// Script "duyuru":  function yaz(c, metin, renk) { c.send(renk + metin); }
+function main(c)
+{
+    c.getServer().executeScript("duyuru", "yaz", c, "Sunucu yeniden başlıyor", "§c");
+}
+```
+
+## Yeni sürüm: tuş tetikleyicileri
+
+### getHotkeys (yeni sürüm)
+
+```java
+List<Integer> getHotkeys()
+```
+
+Sunucu ayarlarında tetikleyici atanmış tuşların kodlarını liste olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var s = c.getServer();
+    var tuslar = s.getHotkeys();
+
+    for (var i = 0; i < tuslar.size(); i++)
+    {
+        print(tuslar.get(i) + ": " + s.getHotkeyScript(tuslar.get(i)));
+    }
+}
+```
+
+### getHotkeyScript (yeni sürüm)
+
+```java
+String getHotkeyScript(int keycode)
+```
+
+Tuşa bağlı scriptin adını döndürür. Tuşta script yoksa sonuç boş ya da `null` olabilir; `String(... || "")` ile sar.
+
+```javascript
+function main(c)
+{
+    var script = String(c.getServer().getHotkeyScript(34) || ""); // 34 = G
+
+    c.getSubject().send(script ? "G tuşu: " + script : "G tuşu boş.");
+}
+```
+
+### getHotkeyFunction (yeni sürüm)
+
+```java
+String getHotkeyFunction(int keycode)
+```
+
+Tuşa bağlı fonksiyonun adını döndürür. Boş sonuca karşı `getHotkeyScript` gibi sar.
+
+```javascript
+function main(c)
+{
+    print(String(c.getServer().getHotkeyFunction(34) || "")); // 34 = G
+}
+```
+
+### setHotkey (yeni sürüm)
+
+```java
+boolean setHotkey(int keycode, String script, String function, boolean toggle)
+```
+
+Tuşa script tetikleyicisi atar; ayar panelini açmadan tuş kurmanın yoludur. Aynı tuştaki eski atamanın yerini alır. Tuş kodu geçersizse ya da script adı boşsa `false` döner.
+
+- `keycode`: LWJGL tuş kodu (örneğin 34 = G)
+- `script`, `function`: çalışacak script ve fonksiyon
+- `toggle`: `true` ise bırakma anında da tetiklenir; basınca `c.getValue("down")` 1, bırakınca 0 olur
+
+Her tick çağırma; bir kez kurmak yeterlidir.
+
+```javascript
+function main(c)
+{
+    if (c.getServer().setHotkey(34, c.getScript(), "gTusu", false)) c.getSubject().send("G tuşu kuruldu.");
+}
+
+function gTusu(c)
+{
+    c.getSubject().send("G'ye bastın.");
+}
+```
+
+### removeHotkey (yeni sürüm)
+
+```java
+boolean removeHotkey(int keycode)
+```
+
+Tuşun tetikleyicisini siler. Tuşta atama yoksa `false` döner.
+
+```javascript
+function main(c)
+{
+    if (c.getServer().removeHotkey(34)) c.getSubject().send("G tuşu boşaltıldı.");
+}
+```

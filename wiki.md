@@ -34,7 +34,7 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 
 | Aradığın | Bak |
 |---|---|
-| Bir yöntemin imzası | [Mappet API sınıfları](#mappet-api-sınıfları); hepsi tek dosyada: [ai/api.txt](ai/api.txt) |
+| Bir yöntemin imzası | [Mappet API sınıfları](#mappet-api-sınıfları); hepsi tek dosyada: [ai/api-turkce.txt](ai/api-turkce.txt) |
 | "Şunu nasıl yaparım" sorusunun kısa cevabı | [Nasıl yaparım](sss/nasil-yaparim.md) |
 | Tetikleyicinin gönderdiği değerler | [Sunucu tetikleyicileri](kopya-kagidi/tetikleyiciler.md), eşyalar için [tetikleyici değerleri](rehberler/esya-tetikleyici/tetikleyici-degerleri.md) |
 | Parçacık, ses, iksir adı | [Efekt adları](kopya-kagidi/efekt-adlari.md) |
@@ -127,85 +127,98 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 
 ### Mappet API sınıfları
 
-43 sınıf, ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri listeler; her yöntemin imzası ve açıklaması kendi sayfasındadır. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api.txt](ai/api.txt)
+51 sınıf, 733 yöntem; ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri işe göre listeler; her yöntemin imzası, Türkçe açıklaması ve kısa örneği kendi sayfasındadır. Örnekler oyunda denenmedi. Yalnız yeni Mappet sürümünde olanlar sayfalarında işaretlidir. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api-turkce.txt](ai/api-turkce.txt)
 
 #### Başlangıç nesneleri
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptEvent](api/IScriptEvent/index.md) | `c`: script fonksiyonuna gelen olay. Özne, dünya, sunucu, tetikleyicinin değerleri, zamanlama, komut | 15 |
-| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 27 |
-| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 10 |
+| [IScriptEvent](api/IScriptEvent/index.md) | `c`: script fonksiyonuna gelen olay. Özne, dünya, sunucu, tetikleyicinin değerleri, zamanlama, komut | 19 |
+| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 37 |
+| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 15 |
 | [IMappetLogger](api/IMappetLogger/index.md) | Mappet günlüğüne hata, uyarı ve bilgi yazma | 4 |
+| [IScriptHttpResponse](api/IScriptHttpResponse/index.md) | `c.httpGet` ve `c.httpPost` isteğinin cevabı: durum kodu, gövde, hata (yeni sürüm) | 6 |
 
 #### Varlıklar ve oyuncu
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptEntity](api/IScriptEntity/index.md) | Bütün varlıklar: konum, bakış, hız, can, hasar, eşya, iksir, morph, kilitleme | 78 |
-| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 49 |
-| [IScriptNpc](api/IScriptNpc/index.md) | Mappet NPC'si: kimlik, davranış ayarları, hız, hasar, takip, devriye | 8 |
+| [IScriptEntity](api/IScriptEntity/index.md) | Bütün varlıklar: konum, bakış, hız, can, hasar, eşya, iksir, morph, kilitleme | 118 |
+| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 60 |
+| [IScriptNpc](api/IScriptNpc/index.md) | Mappet NPC'si: kimlik, davranış ayarları, hız, hasar, takip, devriye | 46 |
 | [IScriptEntityItem](api/IScriptEntityItem/index.md) | Yere düşmüş eşya: yaş, sahip, alınma gecikmesi | 16 |
 
 #### Dünya ve bloklar
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptWorld](api/IScriptWorld/index.md) | Dünya: blok okuma ve koyma, parçacık, ses, varlık arama, patlama, NPC çağırma, morph gösterme | 39 |
+| [IScriptWorld](api/IScriptWorld/index.md) | Dünya: blok okuma ve koyma, parçacık, ses, varlık arama, patlama, NPC çağırma, morph gösterme | 47 |
 | [IScriptBlockState](api/IScriptBlockState/index.md) | Blok ve meta değeri; karşılaştırmak ya da yerleştirmek için | 8 |
 | [IScriptTileEntity](api/IScriptTileEntity/index.md) | Sandık, fırın gibi veri taşıyan bloklar | 6 |
 | [IMappetSchematic](api/IMappetSchematic/index.md) | Bir bölgeyi kopyalama, yapıştırma ve dosyaya kaydetme | 4 |
-| [IScriptRayTrace](api/IScriptRayTrace/index.md) | Bakış ışınının sonucu: çarpılan blok, varlık ve nokta | 6 |
-| [ScriptVector](api/ScriptVector/index.md) | Uzayda bir nokta ya da yön: `x`, `y`, `z` | 2 |
-| [ScriptBox](api/ScriptBox/index.md) | Uzayda bir kutu: en küçük ve en büyük köşe | 5 |
+| [IScriptRayTrace](api/IScriptRayTrace/index.md) | Bakış ışınının sonucu: çarpılan blok, varlık ve nokta | 7 |
+| [ScriptVector](api/ScriptVector/index.md) | Uzayda bir nokta ya da yön: `x`, `y`, `z` | 6 |
+| [ScriptBox](api/ScriptBox/index.md) | Uzayda bir kutu: en küçük ve en büyük köşe | 4 |
 
 #### Eşya ve envanter
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IScriptItemStack](api/IScriptItemStack/index.md) | Eşya yığını: adet, ad, açıklama, büyü, NBT, dayanıklılık | 35 |
+| [IScriptItemStack](api/IScriptItemStack/index.md) | Eşya yığını: adet, ad, açıklama, büyü, NBT, dayanıklılık | 36 |
 | [IScriptItem](api/IScriptItem/index.md) | Eşyanın türü ve kimliği | 3 |
-| [IScriptInventory](api/IScriptInventory/index.md) | Oyuncunun ya da bloğun envanteri: yuva okuma ve yazma | 9 |
+| [IScriptInventory](api/IScriptInventory/index.md) | Oyuncunun ya da bloğun envanteri: yuva okuma ve yazma | 10 |
 
 #### Kayıt ve veri
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IMappetStates](api/IMappetStates/index.md) | Kalıcı kayıt: oyuncunun, NPC'nin ve sunucunun sayı ve yazı değerleri | 12 |
+| [IMappetStates](api/IMappetStates/index.md) | Kalıcı kayıt: oyuncunun, NPC'nin ve sunucunun sayı ve yazı değerleri | 14 |
+| [IScriptStorage](api/IScriptStorage/index.md) | Script'in kendi kalıcı deposu (`c.getStorage()`): metin, sayı, `true`/`false` (yeni sürüm) | 9 |
 | [IMappetQuests](api/IMappetQuests/index.md) | Oyuncunun görevleri: ekleme, tamamlama, bırakma | 6 |
 | [INBT](api/INBT/index.md) | Bütün NBT türlerinin ortak yöntemleri | 8 |
-| [INBTCompound](api/INBTCompound/index.md) | Anahtarlı NBT: menü verisi, eşya ve morph ayarları | 30 |
-| [INBTList](api/INBTList/index.md) | Sıralı NBT listesi | 33 |
+| [INBTCompound](api/INBTCompound/index.md) | Anahtarlı NBT: menü verisi, eşya ve morph ayarları | 29 |
+| [INBTList](api/INBTList/index.md) | Sıralı NBT listesi | 34 |
 
 #### Menü kurma
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [IMappetUIBuilder](api/IMappetUIBuilder/index.md) | Menüyü kuran nesne (`mappet.createUI`): bileşen ve yerleşim ekler | 15 |
-| [IMappetUIContext](api/IMappetUIContext/index.md) | Açık menünün bilgisi: son dokunulan bileşen, girilen değerler, bileşene ulaşma | 6 |
-| [UIComponent](api/UIComponent/index.md) | Bütün bileşenlerin ortak yöntemleri: kimlik, konum, boyut, ipucu, tuş | 18 |
-| [UIParentComponent](api/UIParentComponent/index.md) | İçinde başka bileşen taşıyanların ortak sınıfı | 1 |
-| [UILabelBaseComponent](api/UILabelBaseComponent/index.md) | Yazısı olan bileşenlerin ortak sınıfı: metin ve renk | 1 |
-| [UILayoutComponent](api/UILayoutComponent/index.md) | Bileşenleri sütun, satır ya da ızgaraya dizen kutu; kaydırılabilir | 5 |
+| [IMappetUIBuilder](api/IMappetUIBuilder/index.md) | Menüyü kuran nesne (`mappet.createUI`): bileşen ve yerleşim ekler | 27 |
+| [IMappetUIContext](api/IMappetUIContext/index.md) | Açık menünün bilgisi: son dokunulan bileşen, girilen değerler, bileşene ulaşma | 8 |
+| [UIComponent](api/UIComponent/index.md) | Bütün bileşenlerin ortak yöntemleri: kimlik, konum, boyut, ipucu, tuş | 31 |
+| [UIParentComponent](api/UIParentComponent/index.md) | İçinde başka bileşen taşıyanların ortak sınıfı | 0 |
+| [UILabelBaseComponent](api/UILabelBaseComponent/index.md) | Yazısı olan bileşenlerin ortak sınıfı: metin ve renk | 5 |
+| [UILayoutComponent](api/UILayoutComponent/index.md) | Bileşenleri sütun, satır ya da ızgaraya dizen kutu; kaydırılabilir | 7 |
+| [IScriptTextureInfo](api/IScriptTextureInfo/index.md) | Dokunun boyutu ve kare bilgisi; resmi doğru oranda çizmek için (yeni sürüm) | 5 |
 
 #### Menü bileşenleri
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
-| [UIButtonComponent](api/UIButtonComponent/index.md) | Yazılı düğme | 3 |
+| [UIButtonComponent](api/UIButtonComponent/index.md) | Yazılı düğme | 2 |
 | [UIIconButtonComponent](api/UIIconButtonComponent/index.md) | Simgeli düğme | 1 |
 | [UILabelComponent](api/UILabelComponent/index.md) | Tek satır yazı | 2 |
-| [UITextComponent](api/UITextComponent/index.md) | Çok satırlı yazı | 2 |
-| [UITextboxComponent](api/UITextboxComponent/index.md) | Tek satırlık yazı kutusu | 1 |
-| [UITextareaComponent](api/UITextareaComponent/index.md) | Çok satırlık yazı kutusu | 2 |
+| [UITextComponent](api/UITextComponent/index.md) | Çok satırlı yazı | 1 |
+| [UITextboxComponent](api/UITextboxComponent/index.md) | Tek satırlık yazı kutusu | 2 |
+| [UITextareaComponent](api/UITextareaComponent/index.md) | Çok satırlık yazı kutusu | 1 |
 | [UIToggleComponent](api/UIToggleComponent/index.md) | Açık/kapalı anahtarı | 1 |
-| [UITrackpadComponent](api/UITrackpadComponent/index.md) | Sayı girişi, alt ve üst sınırlı | 5 |
-| [UIStringListComponent](api/UIStringListComponent/index.md) | Yazı listesinden seçim | 1 |
+| [UITrackpadComponent](api/UITrackpadComponent/index.md) | Sayı girişi, alt ve üst sınırlı | 7 |
+| [UIStringListComponent](api/UIStringListComponent/index.md) | Yazı listesinden seçim | 7 |
 | [UIStackComponent](api/UIStackComponent/index.md) | Eşya yuvası | 1 |
-| [UIMorphComponent](api/UIMorphComponent/index.md) | Morph önizleme ve düzenleme | 7 |
-| [UIClickComponent](api/UIClickComponent/index.md) | Tıklama yerini bildiren görünmez alan | 1 |
+| [UIMorphComponent](api/UIMorphComponent/index.md) | Morph önizleme ve düzenleme | 6 |
+| [UIProgressComponent](api/UIProgressComponent/index.md) | İlerleme çubuğu: can, mana, yükleme, görev (yeni sürüm) | 5 |
+| [UISoundComponent](api/UISoundComponent/index.md) | Yalnızca ekran açıkken çalan arayüz sesi (yeni sürüm) | 7 |
+| [UIClickComponent](api/UIClickComponent/index.md) | Tıklama yerini bildiren görünmez alan | 0 |
 | [UIGraphicsComponent](api/UIGraphicsComponent/index.md) | Özel çizim: dikdörtgen, renk geçişi, resim, yazı | 7 |
-| [Graphic](api/Graphic/index.md) | Çizim alanındaki tek bir şeklin konumu ve boyutu | 1 |
+| [Graphic](api/Graphic/index.md) | Çizim alanındaki tek bir şeklin konumu ve boyutu | 16 |
+
+#### Athena UI çizim ekranı (yeni sürüm)
+
+| Sınıf | Ne işe yarar | Yöntem |
+|---|---|---|
+| [IAthenaUIBuilder](api/IAthenaUIBuilder/index.md) | Ekranı kuran nesne (`mappet.createAthenaUI`): boyut, başlık, dikdörtgen, yazı, düğme, kaydırıcı | 13 |
+| [IAthenaUIElement](api/IAthenaUIElement/index.md) | Tuvaldeki tek öğe: kimlik, renk, ölçek, hizalama, değer | 10 |
+| [IAthenaUIContext](api/IAthenaUIContext/index.md) | Açık ekranın bağlamı: son olay ve öğeleri güncelleme | 9 |
 
 ### Kopya kâğıtları
 

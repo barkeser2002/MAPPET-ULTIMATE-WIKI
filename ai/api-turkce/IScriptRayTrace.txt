@@ -1,0 +1,163 @@
+# IScriptRayTrace
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptRayTrace.txt
+
+Işın izlemenin sonucu: bloğa mı, varlığa mı çarptı, yoksa boşa mı gitti.
+
+- Nasıl alınır: `varlik.rayTrace(mesafe)`, `varlik.rayTraceBlock(mesafe)`, `world.rayTrace(...)`
+- Ayrıca bak: [Hedef bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var result = c.getSubject().rayTrace(32);
+
+    if (result.isBlock())
+    {
+        // Ray hit a block, so we'll change the block to diamond block
+        var pos = result.getBlock();
+
+        c.getWorld().setBlock(mappet.createBlockState("minecraft:diamond_block", 0), pos.x, pos.y, pos.z);
+    }
+    else if (result.isEntity())
+    {
+        // Ray hit an entity, so we'll throw it in the air
+        result.getEntity().setMotion(0, 1, 0);
+    }
+    else // if (result.isMissed())
+    {
+        c.send("Good luck next time!");
+    }
+}
+```
+
+## Ne vuruldu
+
+### isMissed
+
+```java
+boolean isMissed()
+```
+
+Işın hiçbir şeye çarpmadı mı, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().rayTrace(32).isMissed()) c.getSubject().send("Hedef yok.");
+}
+```
+
+### isBlock
+
+```java
+boolean isBlock()
+```
+
+Işın bloğa mı çarptı, söyler.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTrace(32);
+
+    if (ray.isBlock()) c.getSubject().send("Blok: " + ray.getBlock().toArrayString());
+}
+```
+
+### isEntity
+
+```java
+boolean isEntity()
+```
+
+Işın varlığa mı çarptı, söyler.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTrace(32);
+
+    if (ray.isEntity()) c.getSubject().send("Hedef: " + ray.getEntity().getName());
+}
+```
+
+## Sonuç
+
+### getEntity
+
+```java
+IScriptEntity getEntity()
+```
+
+Çarpılan varlığı döndürür; varlığa çarpmadıysa `null`.
+
+```javascript
+function main(c)
+{
+    var hedef = c.getSubject().rayTrace(32).getEntity();
+
+    if (hedef && hedef.isLivingBase()) hedef.damageAs(c.getSubject(), 4);
+}
+```
+
+### getBlock
+
+```java
+ScriptVector getBlock()
+```
+
+Çarpılan bloğun koordinatını döndürür (blok durumunu değil). Yalnızca `isBlock()` doğruyken çağır; blok durumu için `world.getBlock(...)` kullan.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(32);
+
+    if (!ray.isBlock()) return;
+
+    var b = ray.getBlock();
+
+    c.getWorld().setBlock(mappet.createBlockState("minecraft:diamond_block"), b.x, b.y, b.z);
+}
+```
+
+### getHitPosition
+
+```java
+ScriptVector getHitPosition()
+```
+
+Işının çarptığı tam noktayı (ondalıklı) döndürür. Efekti yüzeyde göstermek için `getBlock`'tan uygundur.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTrace(32);
+
+    if (ray.isMissed()) return;
+
+    var n = ray.getHitPosition();
+
+    c.getWorld().spawnParticles(mappet.getParticleType("crit"), true, n.x, n.y, n.z, 20, 0.1, 0.1, 0.1, 0.1);
+}
+```
+
+### getMinecraftRayTraceResult
+
+```java
+RayTraceResult getMinecraftRayTraceResult()
+```
+
+Ham Minecraft ışın sonucunu döndürür. Çarpılan yüz (`field_178784_b`) gibi API'de olmayan bilgiler için kullanılır.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(32);
+
+    if (ray.isBlock()) c.getSubject().send("Yüz: " + ray.getMinecraftRayTraceResult().field_178784_b);
+}
+```

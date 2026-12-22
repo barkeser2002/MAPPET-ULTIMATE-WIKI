@@ -310,7 +310,7 @@ function main(c)
 
 #### Kendini sına
 
-1. Envanter doluysa eşya yere düşsün: `giveItem(eşya, true, true)` biçimine bak ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt)).
+1. Envanter doluysa eşya yere düşsün: `giveItem(eşya, true, true)` biçimine bak ([IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt)).
 2. Yedinci günde altın yerine tek bir elmas ver ve seriyi 1'e döndür.
 3. Kalan süreyi göster: "Sonraki ödüle 5 saat 12 dakika". İpucu: yarının başlangıcı `(gun + 1) * 86400000 - SAAT_FARKI * 3600000` milisaniyesindedir.
 4. Ödülü menüden aldır: yedi günü kutular halinde çiz, alınanları yeşil yap. Çizim için [panel çizimi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt).

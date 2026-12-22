@@ -1,0 +1,159 @@
+# IScriptStorage (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 9 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Script'in kendi kalıcı deposu: metin, sayı ve `true`/`false` saklar. Sunucu yeniden başlasa da kalır ve başka scriptlerle paylaşılmaz.
+
+- Nasıl alınır: `c.getStorage()`
+- Ayrıca bak: [Yeni sürüm: kalıcı depolama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Yazma
+
+### set
+
+```java
+void set(String key, Object value)
+```
+
+Değeri kaydeder: metin, sayı ya da `true`/`false`. `null` anahtarı siler; nesne ve dizi hata verir, önce `JSON.stringify` ile metne çevir.
+
+Script başına sınır yaklaşık 1 MB'tır; aşılırsa hata verir ve değer yazılmaz.
+
+```javascript
+function main(c)
+{
+    var depo = c.getStorage();
+
+    depo.set("ayar", JSON.stringify({ hiz: 2, renk: "mavi" }));
+}
+```
+
+### remove
+
+```java
+void remove(String key)
+```
+
+Anahtarı siler; yoksa bir şey yapmaz.
+
+```javascript
+function main(c)
+{
+    c.getStorage().remove("ayar");
+}
+```
+
+### clear
+
+```java
+void clear()
+```
+
+Bu script'in bütün kayıtlarını siler.
+
+```javascript
+function main(c)
+{
+    c.getStorage().clear();
+}
+```
+
+## Okuma
+
+### get
+
+```java
+Object get(String key)
+```
+
+Değeri kendi türünde döndürür; yoksa `null`.
+
+```javascript
+function main(c)
+{
+    if (c.getStorage().get("ilk") === null) c.getStorage().set("ilk", true);
+}
+```
+
+### getString
+
+```java
+String getString(String key)
+```
+
+Değeri metin olarak döndürür; yoksa boş metin. Sayı kaydedildiyse ondalıklı gelir (`5` yerine `"5.0"`).
+
+```javascript
+function main(c)
+{
+    var kayit = String(c.getStorage().getString("ayar"));
+    var ayar = kayit ? JSON.parse(kayit) : { hiz: 1 };
+
+    c.getSubject().send("Hız: " + ayar.hiz);
+}
+```
+
+### getNumber
+
+```java
+double getNumber(String key)
+```
+
+Değeri sayı olarak döndürür; yoksa ya da sayı değilse 0.
+
+```javascript
+function main(c)
+{
+    var depo = c.getStorage();
+
+    depo.set("calisma", depo.getNumber("calisma") + 1);
+    c.getSubject().send("Bu script " + depo.getNumber("calisma") + " kez çalıştı.");
+}
+```
+
+### getBoolean
+
+```java
+boolean getBoolean(String key)
+```
+
+Değeri `true` ya da `false` olarak döndürür; yoksa `false`.
+
+```javascript
+function main(c)
+{
+    if (!c.getStorage().getBoolean("acik")) c.getSubject().send("Etkinlik kapalı.");
+}
+```
+
+### has
+
+```java
+boolean has(String key)
+```
+
+Bu anahtarda kayıt var mı, söyler.
+
+```javascript
+function main(c)
+{
+    if (!c.getStorage().has("kurulum")) c.getStorage().set("kurulum", true);
+}
+```
+
+### getKeys
+
+```java
+List<String> getKeys()
+```
+
+Bütün anahtarları alfabetik sırayla liste olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var adlar = c.getStorage().getKeys();
+
+    for (var i = 0; i < adlar.size(); i++) c.getSubject().send(adlar.get(i));
+}
+```

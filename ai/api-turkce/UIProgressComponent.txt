@@ -1,0 +1,111 @@
+# UIProgressComponent (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 5 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+İlerleme çubuğu: can, mana, yükleme ya da görev ilerlemesi. `label` ile ortasına yazı konur.
+
+- Nasıl alınır: `ui.progress()`, `ui.progress(0.5)`
+- Üst sınıf: [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: ilerleme çubuğu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Değer
+
+### value
+
+```java
+UIProgressComponent value(float value)
+```
+
+Doluluğu ayarlar: 0 boş, 1 dolu. Aralık dışı değer kırpılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.progress(0.5).id("bar").rxy(0.5, 0.5).wh(160, 14).anchor(0.5);
+    ui.button("Doldur").id("doldur").rx(0.5).ry(0.5, 20).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "doldur") ctx.get("bar").value(1).label("%100");
+}
+```
+
+### smooth
+
+```java
+UIProgressComponent smooth(boolean smooth)
+```
+
+Yeni değere kayarak mı (olağan), hemen mi geçileceğini seçer.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.5).id("bar").smooth(false).rxy(0.5, 0.5).wh(160, 14).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Görünüm
+
+### barColor
+
+```java
+UIProgressComponent barColor(int color)
+```
+
+Dolu kısmın rengini ayarlar (`0xRRGGBB` ya da `0xAARRGGBB`). Verilmezse oyuncunun McLib rengi kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.5).id("bar").barColor(0x44cc44).rxy(0.5, 0.5).wh(160, 14).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### trackColor
+
+```java
+UIProgressComponent trackColor(int color)
+```
+
+Boş kısmın rengini ayarlar; olağan değer yarı saydam siyahtır. Boş kısmı tümüyle gizlemek için `hasBackground(false)`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.5).id("bar").trackColor(0x333333).rxy(0.5, 0.5).wh(160, 14).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### vertical
+
+```java
+UIProgressComponent vertical(boolean vertical)
+```
+
+Çubuğu alttan yukarı doldurur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.7).vertical(true).rxy(0.5, 0.5).wh(12, 80).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

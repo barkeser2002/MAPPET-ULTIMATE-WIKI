@@ -16,7 +16,7 @@ Parça 3/4 · [önceki](dosya-yedek-yapay-zeka-2.md) · [sonraki](dosya-yedek-ya
 Çalıştırmadan önce iki dakika ayır:
 
 1. `let`, `const`, `=>`, ters tırnak var mı? Varsa hiç yüklenmez ([ES5 karşılıkları](../kopya-kagidi/es5-karsiliklari.md)).
-2. Tanımadığın her çağrıyı [API özetinde](../ai/api.txt) ara. Yoksa uydurmadır.
+2. Tanımadığın her çağrıyı [API özetinde](../ai/api-turkce.txt) ara. Yoksa uydurmadır.
 3. Her fonksiyonun başında oyuncu denetimi var mı ([script iskeleti](../rehberler/temeller/script-iskeleti.md))?
 4. Döngüsü nasıl duruyor? Bitiş koşulu yoksa çalıştırma.
 5. `executeCommand`, `getAllPlayers`, `fill`, `clear` ve `Java.type` geçen satırları tek tek oku: yanlış olduklarında bedelini herkes öder.

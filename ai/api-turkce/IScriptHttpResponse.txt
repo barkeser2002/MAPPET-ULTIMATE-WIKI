@@ -1,0 +1,115 @@
+# IScriptHttpResponse (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+`c.httpGet` ve `c.httpPost` isteğinin cevabı.
+
+- Nasıl alınır: geri çağırma fonksiyonunun ilk parametresi: `function (response, c) { ... }`
+- Ayrıca bak: [Yeni sürüm: HTTP istekleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Sonuç
+
+### isOk
+
+```java
+boolean isOk()
+```
+
+Sunucu 2xx koduyla cevap verdi mi, söyler. Gövdeyi okumadan önce denetle.
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum", function (response, c)
+    {
+        if (response.isOk()) c.getSubject().send(response.getBody());
+        else c.getSubject().send("Cevap alınamadı.");
+    });
+}
+```
+
+### getStatus
+
+```java
+int getStatus()
+```
+
+HTTP durum kodunu döndürür (200, 404). Cevap hiç alınamadıysa 0. Yönlendirme izlenmez; 301 ve 302 olduğu gibi gelir.
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum", function (response, c)
+    {
+        if (response.getStatus() === 404) c.getSubject().send("Sayfa yok.");
+    });
+}
+```
+
+### getError
+
+```java
+String getError()
+```
+
+Cevap alınamadıysa nedenini döndürür: bağlanamadı, süre doldu, gövde çok büyük. Sunucu cevap verdiyse boş metindir.
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum", function (response, c)
+    {
+        if (!response.isOk()) mappet.getLogger().warning("İstek: " + (response.getError() || response.getStatus()));
+    });
+}
+```
+
+## İçerik
+
+### getBody
+
+```java
+String getBody()
+```
+
+Cevabın gövdesini UTF-8 metin olarak döndürür; yoksa boş metin. JSON cevabı `JSON.parse` ile çözülür.
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum.json", function (response, c)
+    {
+        if (!response.isOk()) return;
+
+        var veri = JSON.parse(String(response.getBody()));
+
+        c.getSubject().send("Çevrimiçi: " + veri.online);
+    });
+}
+```
+
+### getHeader
+
+```java
+String getHeader(String name)
+```
+
+Cevap başlığını döndürür; ad büyük küçük harfe duyarsızdır. Başlık yoksa boş metin gelir.
+
+```javascript
+function main(c)
+{
+    c.httpGet("https://api.example.com/durum", function (response, c)
+    {
+        print(response.getHeader("Content-Type"));
+    });
+}
+```
+
+### getUrl
+
+```java
+String getUrl()
+```
+
+İstenen adresi döndürür.

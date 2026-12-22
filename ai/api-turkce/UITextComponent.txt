@@ -1,0 +1,28 @@
+# UITextComponent
+
+> Mappet scripting API sınıfı, 1 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UITextComponent.txt
+
+Satır kaydıran çok satırlı yazı. Boyu her yerde yazıya göre kendiliğinden ayarlanır; `h` ya da `wh` ile verilen yükseklik yok sayılır. `rh` ve `rwh` kullanma.
+
+- Nasıl alınır: `ui.text("Yazı")`
+- Üst sınıf: [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt); oradaki yöntemler burada da çağrılır
+
+## Hizalama
+
+### textAnchor
+
+```java
+UITextComponent textAnchor(float anchor)
+```
+
+Satırların yatay yerini seçer: 0 sol, 0.5 orta, 1 sağ. Yalnızca ekran açılmadan önce etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.text("Ortalanmış\nuzun yazı").textAnchor(0.5).rxy(0.5, 0.5).wh(160, 60).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```

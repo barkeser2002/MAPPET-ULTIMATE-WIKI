@@ -364,11 +364,11 @@ Adın başı ipucudur: `get` ver, `set` ayarla, `is` ve `has` evet ya da hayır.
 
 | Nesne | Nasıl alınır | Neyi bilir |
 | --- | --- | --- |
-| Olay | `c` | Kim, nerede, hangi değerlerle. [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEvent.txt) |
-| Oyuncu | `c.getSubject()` | Ad, can, eşya, menü, mesaj. [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt) ve [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) |
-| Dünya | `c.getWorld()` | Blok, ses, parçacık, hava, varlıklar. [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt) |
-| Sunucu | `c.getServer()` | Bütün oyuncular, ortak kayıt. [IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt) |
-| Fabrika | `mappet` (hazır durur) | Eşya, blok türü, iksir, menü üretir. [IScriptFactory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt) |
+| Olay | `c` | Kim, nerede, hangi değerlerle. [IScriptEvent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt) |
+| Oyuncu | `c.getSubject()` | Ad, can, eşya, menü, mesaj. [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) ve [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt) |
+| Dünya | `c.getWorld()` | Blok, ses, parçacık, hava, varlıklar. [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt) |
+| Sunucu | `c.getServer()` | Bütün oyuncular, ortak kayıt. [IScriptServer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) |
+| Fabrika | `mappet` (hazır durur) | Eşya, blok türü, iksir, menü üretir. [IScriptFactory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt) |
 
 #### API sayfası nasıl okunur
 
@@ -399,7 +399,7 @@ Yani `boolean isSneaking()` satırını görünce `if (p.isSneaking())` yazabile
 
 #### Kendini sına
 
-1. [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptEntity.txt) listesinden oyuncunun suda olup olmadığını söyleyen yöntemi bul ve sonucunu yazdır.
+1. [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt) listesinden oyuncunun suda olup olmadığını söyleyen yöntemi bul ve sonucunu yazdır.
 2. `void addXp(int points)` imzasına bakarak oyuncuya 10 deneyim puanı ver.
 3. Oyuncuyu bulunduğu yerin 5 blok üstüne taşı: `setPosition` içine `pos.x`, `pos.y + 5`, `pos.z`.
 4. `IScriptItemStack getMainItem()` ne verir? `p.getMainItem().getCount()` ne yazar? Elinde bir yığın taşla dene.

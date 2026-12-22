@@ -1,0 +1,1057 @@
+# IScriptPlayer
+
+> Mappet scripting API sınıfı, 60 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptPlayer.txt
+
+Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
+
+- Nasıl alınır: `c.getPlayer()`, `c.getServer().getPlayer("ad")` ya da `isPlayer()` denetiminden sonra `c.getSubject()`
+- Üst sınıf: [IScriptEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntity.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Kopya kâğıdı: oyuncu ve varlık](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Mesaj ve ekran yazısı
+
+### send
+
+```java
+void send(String message)
+```
+
+Yalnızca bu oyuncunun sohbetine mesaj yazar. Renk için `§` kodları kullanılır. Herkese göndermek için `c.send`.
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("§aKayıt tamam! §7(1/3)");
+}
+```
+
+### sendRaw
+
+```java
+void sendRaw(INBT message)
+```
+
+JSON metin bileşeniyle mesaj gönderir (`/tellraw` gibi): tıklanabilir ve üzerine gelince açıklama gösteren yazılar yapılır. Parametre NBT nesnesidir.
+
+```javascript
+function main(c)
+{
+    var mesaj = mappet.createCompound('{text:"[Eve dön]",color:"green",clickEvent:{action:"run_command",value:"/spawn"},hoverEvent:{action:"show_text",value:"Tıkla"}}');
+
+    c.getSubject().sendRaw(mesaj);
+}
+```
+
+### sendActionBar
+
+```java
+void sendActionBar(String title)
+```
+
+Hızlı erişim çubuğunun üstünde yaklaşık 3 saniye yazı gösterir. Sık yenilenen bilgiler (mana, sayaç) için sohbetten uygundur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().sendActionBar("§bMana: §f80/100");
+}
+```
+
+### sendTitle
+
+```java
+void sendTitle(String title)
+```
+
+Ekranın ortasında büyük yazı gösterir. Süreyi önce `sendTitleDurations` ile ayarla.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.sendTitleDurations(10, 40, 10);
+    p.sendSubtitle("§7Karanlık Orman");
+    p.sendTitle("§2Bölüm 1");
+}
+```
+
+### sendSubtitle
+
+```java
+void sendSubtitle(String title)
+```
+
+Büyük yazının altına küçük yazı koyar. Tek başına görünmez; `sendTitle` da çağrılmalıdır (alt yazı yeterliyse başlığı boş gönder).
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.sendSubtitle("§eKapı açıldı");
+    p.sendTitle("");
+}
+```
+
+### sendTitleDurations
+
+```java
+void sendTitleDurations(int fadeIn, int idle, int fadeOut)
+```
+
+Başlık sürelerini tick olarak ayarlar: belirme, bekleme, kaybolma. Olağan değerler 10, 70, 20'dir.
+
+Ayar oyuncu oyunu kapatana kadar kalır; her başlıktan önce yeniden gönder.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.sendTitleDurations(0, 20, 5); // hızlı uyarı
+    p.sendTitle("§cDİKKAT!");
+}
+```
+
+## Arayüz ve HUD
+
+### openUI
+
+```java
+void openUI(IMappetUIBuilder builder)
+boolean openUI(IMappetUIBuilder builder, boolean defaultData)
+```
+
+`mappet.createUI` ile kurulan arayüzü oyuncuya açar. `defaultData` doğruysa bileşenlerin başlangıç değerleri `ctx.getData()` içine baştan yazılır; aksi hâlde veri, oyuncu bir şeyi değiştirene kadar boştur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textbox("Ali").id("ad").rxy(0.5, 0.4).wh(120, 20).anchor(0.5);
+    ui.button("Kaydet").id("kaydet").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getSubject().openUI(ui, true);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (ctx.getLast() === "kaydet") c.getSubject().send("Ad: " + ctx.getData().getString("ad"));
+}
+```
+
+### closeUI
+
+```java
+void closeUI()
+```
+
+Oyuncunun açık ekranını kapatır: script arayüzü, sandık, envanter, Mappet paneli. Oyunun duraklatma menüsünü kapatmaz.
+
+```javascript
+function handler(c)
+{
+    if (c.getSubject().getUIContext().getLast() === "kapat") c.getSubject().closeUI();
+}
+```
+
+### getUIContext
+
+```java
+IMappetUIContext getUIContext()
+```
+
+Açık script arayüzünün bağlamını ([IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIContext.txt)) döndürür; açık arayüz yoksa `null`. Handler içinde girdileri okumanın yoludur.
+
+```javascript
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (ctx.isClosed()) return;
+    if (ctx.getLast() === "ses") c.getSubject().send("Seçilen: " + ctx.getData().getString("ses"));
+}
+```
+
+### setupHUD
+
+```java
+boolean setupHUD(String id)
+```
+
+Mappet panelinde hazırlanmış HUD sahnesini oyuncunun ekranına koyar. Sahne bulunamazsa `false` döner.
+
+```javascript
+function main(c)
+{
+    if (!c.getSubject().setupHUD("can_cubugu")) print("HUD sahnesi yok: can_cubugu");
+}
+```
+
+### changeHUDMorph
+
+```java
+void changeHUDMorph(String id, int index, AbstractMorph morph)
+void changeHUDMorph(String id, int index, INBTCompound morph)  // yeni sürüm
+```
+
+Açık HUD sahnesindeki tek bir morph'u değiştirir; sahnenin tamamını yeniden göndermez.
+
+- `index`: sahnedeki sıra (0 ilk)
+- `morph`: morph nesnesi; yeni sürümde NBT bileşiği de olur
+
+```javascript
+function main(c)
+{
+    var yazi = mappet.createMorph('{Name:"label",Label:"Skor: 10"}');
+
+    c.getSubject().changeHUDMorph("skor", 0, yazi);
+}
+```
+
+### closeHUD
+
+```java
+void closeHUD(String id)
+```
+
+Tek bir HUD sahnesini kapatır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().closeHUD("can_cubugu");
+}
+```
+
+### closeAllHUD
+
+```java
+void closeAllHUD()
+```
+
+Oyuncunun bütün HUD sahnelerini kapatır. Başka scriptlerin HUD'ları da gider.
+
+```javascript
+function main(c)
+{
+    c.getSubject().closeAllHUD();
+}
+```
+
+### getDisplayedHUDs
+
+```java
+INBTCompound getDisplayedHUDs()
+```
+
+Oyuncuda görünen bütün HUD sahnelerini (genel olanlar dahil) NBT olarak döndürür.
+
+```javascript
+function main(c)
+{
+    var acik = c.getSubject().getDisplayedHUDs();
+
+    if (!acik.has("can_cubugu")) c.getSubject().setupHUD("can_cubugu");
+}
+```
+
+### getGlobalDisplayedHUDs
+
+```java
+INBTCompound getGlobalDisplayedHUDs()
+```
+
+Oyuncuda kayıtlı olan ve başka oyunculara da gösterilen genel HUD sahnelerini NBT olarak döndürür.
+
+```javascript
+var player = c.getSubject();
+var huds = player.getGlobalDisplayedHUDs();
+print(huds);
+```
+
+## Envanter ve eşya
+
+### getInventory
+
+```java
+IScriptInventory getInventory()
+```
+
+Oyuncunun envanterini ([IScriptInventory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptInventory.txt)) döndürür. Yuvalar: 0-8 hızlı erişim, 9-35 çanta, 36-39 zırh (bottan başlığa), 40 yan el.
+
+```javascript
+function main(c)
+{
+    var env = c.getSubject().getInventory();
+    var elmas = 0;
+
+    for (var i = 0; i < env.size(); i++)
+    {
+        var y = env.getStack(i);
+
+        if (!y.isEmpty() && String(y.getItem().getId()) === "minecraft:diamond") elmas += y.getCount();
+    }
+
+    c.getSubject().send("Elmas: " + elmas);
+}
+```
+
+### getEnderChest
+
+```java
+IScriptInventory getEnderChest()
+```
+
+Oyuncunun ender sandığı envanterini döndürür (27 yuva).
+
+```javascript
+function main(c)
+{
+    var sandik = c.getSubject().getEnderChest();
+
+    if (sandik.isEmpty()) c.getSubject().send("Ender sandığın boş.");
+}
+```
+
+### getHotbarIndex
+
+```java
+int getHotbarIndex()
+```
+
+Seçili hızlı erişim yuvasını döndürür (0-8).
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("Seçili yuva: " + (c.getSubject().getHotbarIndex() + 1));
+}
+```
+
+### setHotbarIndex
+
+```java
+void setHotbarIndex(int slot)
+```
+
+Seçili hızlı erişim yuvasını değiştirir. 0-8 dışındaki değer yok sayılır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setHotbarIndex(0);
+}
+```
+
+### getCooldown
+
+```java
+float getCooldown(int inventorySlot)
+float getCooldown(IScriptItemStack item)
+```
+
+Eşyanın kalan beklemesini **oran** olarak döndürür: 1 yeni başladı, 0 hazır. Yuva numarası ya da eşya yığını verilebilir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (p.getCooldown(p.getMainItem()) > 0)
+    {
+        p.sendActionBar("§cHenüz hazır değil");
+        return;
+    }
+
+    p.setCooldown(p.getMainItem(), 100); // 5 saniye
+    p.send("Yetenek kullanıldı!");
+}
+```
+
+### setCooldown
+
+```java
+void setCooldown(int inventorySlot, int ticks)
+void setCooldown(IScriptItemStack item, int ticks)
+```
+
+Eşyaya bekleme koyar; yuvada beyaz perde görünür. Bekleme eşya **türüne** uygulanır: aynı türden bütün eşyalar birlikte bekler.
+
+`ticks`: süre (20 = 1 saniye).
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.setCooldown(p.getHotbarIndex(), 60);
+}
+```
+
+### resetCooldown
+
+```java
+void resetCooldown(int inventorySlot)
+void resetCooldown(IScriptItemStack item)
+```
+
+Eşyanın beklemesini kaldırır.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setCooldown(eşya, 0)` aynı işi görür.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.resetCooldown(p.getMainItem());
+}
+```
+
+## Oyun kipi, hız ve uçuş
+
+### getGameMode
+
+```java
+int getGameMode()
+```
+
+Oyun kipini sayı olarak döndürür: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getGameMode() === 1) c.getSubject().send("Yaratıcı kipte kullanılamaz.");
+}
+```
+
+### setGameMode
+
+```java
+void setGameMode(int gameMode)
+```
+
+Oyun kipini değiştirir: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setGameMode(2);
+}
+```
+
+### isFlying
+
+```java
+boolean isFlying()
+```
+
+Oyuncu şu anda uçuyor mu, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isFlying()) c.getSubject().send("Önce yere in!");
+}
+```
+
+### setFlyingEnabled
+
+```java
+void setFlyingEnabled(boolean enabled)
+```
+
+Hayatta kalma kipinde de çift zıplamayla uçmaya izin verir ya da izni kaldırır. İzin; çıkış, ölüm ve oyun kipi değişiminde silinir.
+
+İzni kaldırmak o anda uçan oyuncuyu indirmez: yere değene kadar uçmayı sürdürür ve uçuşa kapalı sunucuda birkaç saniye sonra atılabilir. Hemen indirmek için `p.setGameMode(p.getGameMode())` çağır, ardından `setFallDistance(0)` ver.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setFlyingEnabled(true);
+}
+```
+
+### getWalkSpeed
+
+```java
+float getWalkSpeed()
+```
+
+Yürüme hızını döndürür; olağan değer 0.1'dir.
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getWalkSpeed());
+}
+```
+
+### setWalkSpeed
+
+```java
+void setWalkSpeed(float speed)
+```
+
+Yürüme hızını değiştirir; olağan değer 0.1'dir. Çok yüksek değerde sunucu oyuncuyu geri çeker.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setModifier("generic.movementSpeed", ...)` kullan.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setWalkSpeed(0.2); // iki kat
+}
+```
+
+### resetWalkSpeed
+
+```java
+void resetWalkSpeed()
+```
+
+Yürüme hızını olağan değerine (0.1) döndürür.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setModifier("generic.movementSpeed", ...)` kullan.
+
+```javascript
+function main(c)
+{
+    c.getSubject().resetWalkSpeed();
+}
+```
+
+### getFlySpeed
+
+```java
+float getFlySpeed()
+```
+
+Uçuş hızını döndürür; olağan değer 0.05'tir.
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getFlySpeed());
+}
+```
+
+### setFlySpeed
+
+```java
+void setFlySpeed(float speed)
+```
+
+Uçuş hızını değiştirir; olağan değer 0.05'tir.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+
+```javascript
+function main(c)
+{
+    c.getSubject().setFlySpeed(0.1);
+}
+```
+
+### resetFlySpeed
+
+```java
+void resetFlySpeed()
+```
+
+Uçuş hızını olağan değerine (0.05) döndürür.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+
+```javascript
+function main(c)
+{
+    c.getSubject().resetFlySpeed();
+}
+```
+
+## XP, açlık ve doğma noktası
+
+### getXpLevel
+
+```java
+int getXpLevel()
+```
+
+Deneyim seviyesini döndürür.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getXpLevel() < 10) c.getSubject().send("10. seviye gerekli.");
+}
+```
+
+### getXpPoints
+
+```java
+int getXpPoints()
+```
+
+Şimdiki seviyenin içindeki deneyim puanını döndürür (toplam puan değil).
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send("Seviye " + p.getXpLevel() + ", puan " + p.getXpPoints());
+}
+```
+
+### addXp
+
+```java
+void addXp(int points)
+```
+
+Deneyim puanı ekler; yeterliyse seviye atlatır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().addXp(50);
+}
+```
+
+### setXp
+
+```java
+void setXp(int level, int points)
+```
+
+Seviyeyi ve o seviyedeki puanı ayarlar.
+
+```javascript
+function main(c)
+{
+    c.getSubject().setXp(30, 0);
+}
+```
+
+### getHunger
+
+```java
+int getHunger()
+```
+
+Açlık değerini döndürür: 20 tok, 0 aç.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getHunger() < 6) c.getSubject().send("Karnın çok aç.");
+}
+```
+
+### setHunger
+
+```java
+void setHunger(int value)
+```
+
+Açlık değerini ayarlar (0-20).
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.setHunger(20);
+}
+```
+
+### getSaturation
+
+```java
+float getSaturation()
+```
+
+Doygunluğu döndürür. Doygunluk bitmeden açlık çubuğu azalmaz.
+
+```javascript
+function main(c)
+{
+    print(c.getSubject().getSaturation());
+}
+```
+
+### setSaturation
+
+```java
+void setSaturation(float value)
+```
+
+Doygunluğu ayarlar. Açlık değerini geçmeyen bir sayı ver.
+
+**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+
+```javascript
+function main(c)
+{
+    c.getSubject().setSaturation(10);
+}
+```
+
+### getSpawnPoint
+
+```java
+ScriptVector getSpawnPoint()
+```
+
+Oyuncunun yeniden doğma noktasını döndürür; kendine ait noktası yoksa dünyanın doğma noktası gelir.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ev = p.getSpawnPoint();
+
+    p.setPosition(ev.x + 0.5, ev.y, ev.z + 0.5);
+}
+```
+
+### setSpawnPoint
+
+```java
+void setSpawnPoint(double x, double y, double z)
+```
+
+Oyuncunun yeniden doğma noktasını ayarlar.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getSubject().setSpawnPoint(pos.x, pos.y, pos.z);
+    c.getSubject().send("Kayıt noktası alındı.");
+}
+```
+
+## Ses
+
+### playSound
+
+```java
+void playSound(String event, double x, double y, double z)
+void playSound(String event, String soundCategory, double x, double y, double z)
+void playSound(String event, String soundCategory, double x, double y, double z, float volume, float pitch)
+void playSound(String event, double x, double y, double z, float volume, float pitch)
+```
+
+Oyun sesini yalnızca bu oyuncuya, verilen noktadan çalar. Uzaktaki noktadan gelen ses kısılır.
+
+- `event`: `"minecraft:block.note.pling"` gibi ses kimliği
+- `soundCategory`: hangi ses ayarına bağlı (`master`, `music`, `player`...)
+- `volume`, `pitch`: ses düzeyi ve perde (1 olağan)
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var pos = p.getPosition();
+
+    p.playSound("minecraft:block.note.pling", pos.x, pos.y, pos.z, 1, 1.5);
+}
+```
+
+### playStaticSound
+
+```java
+void playStaticSound(String event, float volume, float pitch)
+void playStaticSound(String event, String soundCategory, float volume, float pitch)
+```
+
+Oyun sesini konumsuz çalar: oyuncu ışınlansa bile kesilmez ve kısılmaz. Müzik ve arayüz sesi için uygundur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().playStaticSound("minecraft:ui.toast.challenge_complete", 1, 1);
+}
+```
+
+### stopSound
+
+```java
+void stopSound(String event)
+void stopSound(String event, String category)
+```
+
+Bu oyuncuda çalan belirli bir oyun sesini keser. İstenirse yalnızca bir ses kategorisinde aranır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().stopSound("minecraft:music.game");
+}
+```
+
+### stopAllSounds
+
+```java
+void stopAllSounds()
+```
+
+Bu oyuncuda çalan bütün oyun seslerini keser.
+
+```javascript
+function main(c)
+{
+    c.getSubject().stopAllSounds();
+}
+```
+
+## Görev, fraksiyon, sahne ve komut
+
+### getQuests
+
+```java
+IMappetQuests getQuests()
+```
+
+Oyuncunun görev listesini ([IMappetQuests](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetQuests.txt)) döndürür.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getQuests().has("kayip_yuzuk")) c.getSubject().send("Yüzüğü bulmalısın.");
+}
+```
+
+### getFactions
+
+```java
+Set<String> getFactions()
+```
+
+Oyuncunun fraksiyon adlarını Java `Set` olarak döndürür.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().getFactions().contains("muhafizlar")) c.getSubject().send("Kapıdan geçebilirsin.");
+}
+```
+
+### playScene
+
+```java
+void playScene(String sceneName)
+```
+
+Oyuncuya Aperture kamera sahnesi oynatır. Aperture modu yoksa bir şey olmaz.
+
+```javascript
+function main(c)
+{
+    c.getSubject().playScene("giris_sahnesi");
+}
+```
+
+### stopScene
+
+```java
+void stopScene()
+```
+
+Oynayan Aperture kamera sahnesini durdurur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().stopScene();
+}
+```
+
+### executeCommand
+
+```java
+void executeCommand(String command)
+```
+
+Komutu oyuncu yazmış gibi çalıştırır; oyuncunun kendi yetkisi geçerlidir. Yetki gereken komut için `c.executeCommand` kullan.
+
+```javascript
+function main(c)
+{
+    c.getSubject().executeCommand("/help");
+}
+```
+
+### getSkin
+
+```java
+String getSkin()
+```
+
+Oyuncu skin'inin kaynak adresini döndürür (`minecraft:skins/...`). Morph'ta doku olarak kullanılır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ikiz = mappet.createMorph('{Name:"blockbuster.fred",Skin:"' + p.getSkin() + '"}');
+
+    p.displayMorph(ikiz, 100, 2, 0, 0);
+}
+```
+
+### getMinecraftPlayer
+
+```java
+EntityPlayerMP getMinecraftPlayer()
+```
+
+Ham Minecraft oyuncu nesnesini (`EntityPlayerMP`) döndürür. Yöntem adları karışıktır (SRG).
+
+```javascript
+function main(c)
+{
+    var ham = c.getSubject().getMinecraftPlayer();
+
+    // field_71071_by: envanter
+    print(ham.field_71071_by);
+}
+```
+
+## Yeni sürüm: ses dosyası çalma
+
+### playStaticAudio (yeni sürüm)
+
+```java
+String playStaticAudio(String audio)
+String playStaticAudio(String audio, boolean loop)
+String playStaticAudio(String audio, boolean loop, float volume, float pitch)
+```
+
+Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar. Dönen metin `stopAudio` için saklanır; çalınamadıysa `null`.
+
+- `audio`: `https://` adresi, kayıtlı ses kimliği ya da `mappet/sounds` klasöründeki dosya
+- `loop`: tekrarlansın mı; `volume` 0-1, `pitch` 0.5-2
+
+```javascript
+function main(c)
+{
+    var ses = c.getSubject().playStaticAudio("lobi_muzigi", true, 0.5, 1);
+
+    if (ses) c.getSubject().getStates().setString("muzik", ses);
+}
+```
+
+## Yeni sürüm: tuş bypass
+
+### setHotkeyOverride (yeni sürüm)
+
+```java
+void setHotkeyOverride(boolean enabled)
+```
+
+Açıkken, tetikleyici atanmış tuşlar oyuncuda yalnızca tetikleyiciyi çalıştırır; tuşun Minecraft işlevi kapanır. Yetenek modu bitince `false` ile kapatmayı unutma.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.setHotkeyOverride(!p.isHotkeyOverride());
+}
+```
+
+### isHotkeyOverride (yeni sürüm)
+
+```java
+boolean isHotkeyOverride()
+```
+
+Tuş bypass'ının sunucu tarafında açık olup olmadığını söyler. Oyuncu bu özelliği kendi ayarından kapatmış olabilir; bu durum buradan görünmez.
+
+```javascript
+function main(c)
+{
+    if (c.getSubject().isHotkeyOverride()) c.getSubject().sendActionBar("Yetenek modu açık");
+}
+```
+
+## Yeni sürüm: Athena UI
+
+### hasAthenaUI (yeni sürüm)
+
+```java
+boolean hasAthenaUI()
+```
+
+Oyuncunun istemcisinde Athena UI (1.6.0 ve üstü) var mı, söyler. Tuval açmadan önce denetle.
+
+Tek oyunculu dünyada her zaman `false` döner; Athena UI yalnızca adanmış sunucuda çalışır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    p.send(p.hasAthenaUI() ? "Athena UI var." : "Athena UI yok, normal menü açılacak.");
+}
+```
+
+### openAthenaUI (yeni sürüm)
+
+```java
+boolean openAthenaUI(IAthenaUIBuilder builder)
+```
+
+`mappet.createAthenaUI` ile kurulan tuvali açar; açık olan tuvalin yerini alır. Açılamadıysa `false` döner.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ui = mappet.createAthenaUI().title("Bilgi");
+
+    ui.text("Merhaba!", 160, 100).align("center").scale(2);
+
+    if (!p.openAthenaUI(ui)) p.send("Tuval açılamadı.");
+}
+```
+
+### getAthenaUI (yeni sürüm)
+
+```java
+IAthenaUIContext getAthenaUI()
+```
+
+Son açılan Athena tuvalinin bağlamını ([IAthenaUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IAthenaUIContext.txt)) döndürür; hiç açılmadıysa `null`.
+
+```javascript
+function main(c)
+{
+    var ui = c.getSubject().getAthenaUI();
+
+    if (ui && !ui.isClosed()) ui.text("skor", "Skor: 10");
+}
+```
+
+### closeAthenaUI (yeni sürüm)
+
+```java
+void closeAthenaUI()
+```
+
+Oyuncunun Athena tuvalini kapatır.
+
+```javascript
+function main(c)
+{
+    c.getSubject().closeAthenaUI();
+}
+```

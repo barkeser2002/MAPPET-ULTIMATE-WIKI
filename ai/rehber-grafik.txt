@@ -2,7 +2,7 @@
 
 > MAPPET ULTIMATE WIKI içindeki "Grafik katmanları ve tuşlar" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-`ui.graphics()` ile serbest çizim, `keybind` ile klavye, `ui.click()` ile fare. Oyun ve gösterişli panellerin temeli. API: [UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt), [UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIClickComponent.txt).
+`ui.graphics()` ile serbest çizim, `keybind` ile klavye, `ui.click()` ile fare. Oyun ve gösterişli panellerin temeli. API: [UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIGraphicsComponent.txt), [UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIClickComponent.txt).
 
 ## Bu paketteki tarifler
 
@@ -162,7 +162,7 @@ function panelCiz(g, baslik)
 }
 ```
 
-Çizim yöntemleri ([UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIGraphicsComponent.txt)):
+Çizim yöntemleri ([UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIGraphicsComponent.txt)):
 
 - `rect(x, y, w, h, renk)`: dolu dikdörtgen. Çizgi, 1 ya da 2 piksel kalınlığında dikdörtgendir.
 - `gradient(x, y, w, h, renk1, renk2)`: dikey geçiş; sona `true` eklenirse yatay.

@@ -1,0 +1,111 @@
+# IMappetQuests
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetQuests.txt
+
+Oyuncunun görev listesi: görev verme, bitirme, bırakma ve denetleme.
+
+- Nasıl alınır: `oyuncu.getQuests()` (yalnızca oyuncularda)
+
+## Görevler
+
+### has
+
+```java
+boolean has(String id)
+```
+
+Oyuncunun listesinde bu görev var mı, söyler.
+
+```javascript
+if (c.getSubject().getQuests().has("important_quest"))
+{
+    // § is section symbol
+    c.getSubject().send("You can't do this until you finish §6Important quest§r!");
+}
+```
+
+### add
+
+```java
+boolean add(String id)
+```
+
+Görevi oyuncuya verir. Oyuncuda zaten varsa ya da görev tanımlı değilse `false` döner.
+
+```javascript
+function main(c)
+{
+    var gorevler = c.getSubject().getQuests();
+
+    if (gorevler.add("kayip_yuzuk")) c.getSubject().send("Yeni görev alındı!");
+}
+```
+
+### isComplete
+
+```java
+boolean isComplete(String id)
+```
+
+Görevin şartları tamamlandı mı, söyler. Görev listede yoksa `false`.
+
+```javascript
+function main(c)
+{
+    var gorevler = c.getSubject().getQuests();
+
+    if (gorevler.isComplete("kayip_yuzuk")) gorevler.complete("kayip_yuzuk");
+}
+```
+
+### complete
+
+```java
+boolean complete(String id)
+```
+
+Görevi bitirir, ödülünü verir ve listeden çıkarır. Şartların tamamlanıp tamamlanmadığına **bakmaz**; önce `isComplete` ile denetle. Görev listede yoksa `false` döner.
+
+```javascript
+function main(c)
+{
+    var gorevler = c.getSubject().getQuests();
+
+    if (gorevler.isComplete("ilk_gorev")) gorevler.complete("ilk_gorev");
+    else c.getSubject().send("Görev henüz bitmedi.");
+}
+```
+
+### decline
+
+```java
+boolean decline(String id)
+```
+
+Görevi ödül vermeden listeden siler. Görev listede yoksa `false` döner.
+
+```javascript
+if (c.getSubject().getQuests().decline("important_quest"))
+{
+    c.getSubject().send("You failed the objective... you'll need to retake quest  !");
+}
+```
+
+### getIds
+
+```java
+Set<String> getIds()
+```
+
+Oyuncudaki görevlerin kimliklerini Java `Set` olarak döndürür.
+
+Küme canlıdır: gezerken `add`, `complete` ya da `decline` çağırırsan hata oluşur.
+
+```javascript
+function main(c)
+{
+    var it = c.getSubject().getQuests().getIds().iterator();
+
+    while (it.hasNext()) c.getSubject().send("- " + it.next());
+}
+```

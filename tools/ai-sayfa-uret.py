@@ -17,8 +17,10 @@ okuyabileceği dosyalara toplar:
     ai/nashorn.txt      Nashorn script motoru
     ai/ornekler.txt     hazır örnek scriptlerin düzeyli ve mutlak bağlantılı listesi
     ai/teknikler.txt    bütün teknik notları
-    ai/api.txt          bütün API sınıflarının imza özeti
-    ai/api/<Sınıf>.txt  bir sınıfın örnekli tam belgesi
+    ai/api-turkce.txt   bütün API sınıflarının Türkçe imza özeti (api/ sayfalarından)
+    ai/api-turkce/<Sınıf>.txt  bir sınıfın bütün yöntemleri, açıklama ve örnekleriyle
+    ai/api.txt          özgün İngilizce Javadoc'un imza özeti
+    ai/api/<Sınıf>.txt  bir sınıfın özgün Javadoc belgesi
     ai/dizin.txt        scriptlerin ve sayfaların mutlak bağlantılı dizini
     index.html          GitHub Pages için giriş sayfası
     api/index*.md, scripts/index*.md, root-scripts/index*.md
@@ -31,11 +33,12 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
 İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
-yeni-surum/, yenilikler/, nashorn/, ornekler/ ve wiki.md içeriğinden her şeyi
-yeniden kurar; ai/api dosyalarına dokunmaz. Çıktının sonunda wiki.md ve README.md
-içindeki eski kalmış sayıları ve wiki.md'de satırı olmayan scriptleri de söyler.
-İkinci biçim API dosyalarını da Javadoc metin dökümlerinden (her sınıf için bir
-.txt) baştan üretir.
+yeni-surum/, yenilikler/, nashorn/, ornekler/, api/ ve wiki.md içeriğinden her
+şeyi yeniden kurar; yalnız Javadoc dosyalarına (ai/api.txt, ai/api/) dokunmaz.
+Çıktının sonunda wiki.md ve README.md içindeki eski kalmış sayıları, wiki.md'de
+satırı olmayan scriptleri ve API sınıflarını da söyler.
+İkinci biçim Javadoc dosyalarını da metin dökümlerinden (her sınıf için bir .txt)
+baştan üretir.
 
 Giriş sayfasının elle yazılan kısmı tools/ai-giris.txt dosyasındadır.
 """
@@ -217,9 +220,10 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
             return None, '' if p[-1].startswith('index') else parca_koku(yol)
         return (None, 'bu dosyada') if bu == 'ai/teknikler.txt' else (url('ai/teknikler.txt'), '')
     if p[0] == 'api' and len(p) == 2:
-        return (None, '') if kip == 'tam' else (url('ai/api.txt'), '')
-    if p[0] == 'api' and len(p) >= 2 and var_mi('ai/api/%s.txt' % p[1]):
-        return (None, '') if kip == 'tam' else (url('ai/api/%s.txt' % p[1]), '')
+        return (None, '') if kip == 'tam' else (url('ai/api-turkce.txt'), '')
+    if p[0] == 'api' and len(p) == 3 and var_mi('api/%s/index.md' % p[1]):
+        paket = 'ai/api-turkce/%s.txt' % p[1]
+        return (None, '') if kip == 'tam' or bu in (paket, 'ai/api-turkce.txt') else (url(paket), '')
     if p[0] == 'ornekler' and len(p) <= 3 and p[-1].startswith('index'):
         return url('ai/ornekler.txt'), ''
     if p[0] == 'guvenlik' and kip == 'tam':
@@ -737,23 +741,114 @@ def api_uret(javadoc_dizini):
     b = ['# Mappet scripting API özeti', '']
     b.append('> %d sınıf, %d yöntem: her yöntemin imzası ve tek cümlelik açıklaması. İmzalar Java '
              'biçimindedir (`DönüşTipi ad(parametreler)`), açıklamalar özgün Mappet Javadoc metnidir '
-             '(İngilizce). Burada olmayan bir yöntemi var sayma. Giriş sayfası: %s'
-             % (len(sira), toplam, url('llms.txt')))
+             '(İngilizce). Yeni sürümde eklenen sınıf ve yöntemler burada yoktur; onlarla birlikte bütün '
+             'API\'nin Türkçe özeti: %s · Giriş sayfası: %s'
+             % (len(sira), toplam, url('ai/api-turkce.txt'), url('llms.txt')))
     b += ['', oku('tools/ai-api-giris.txt').strip('\n'), '']
     yaz('ai/api.txt', '\n'.join(b + ozet))
     return len(sira), toplam
 
 
+# --------------------------------------------------------------------------
+# Türkçe API başvurusu: api/<Sınıf>/ sayfaları
+# --------------------------------------------------------------------------
+
+YENI_NOTU = re.compile(r'^\*\*Yalnızca yeni sürümde\.\*\*[^\n]*\n*', re.M)
+YONTEM_MADDESI = re.compile(r'^- \[`([^`]+)`\]\(([^)\s]+\.md)\)(?::\s*(.*))?$')
+
+
 def api_siniflari():
-    """ai/api/ içindeki sınıflar, özet dosyasındaki sırayla -> [ad]"""
-    if not var_mi('ai/api.txt'):
-        return []
-    return [a for a in re.findall(r'^## (\w+)$', oku('ai/api.txt'), flags=re.M) if var_mi('ai/api/%s.txt' % a)]
+    """wiki.md'deki sırayla, sonra kalanlar -> [ad]"""
+    adlar = sorted(ad for ad in os.listdir(tam_yol('api')) if var_mi('api/%s/index.md' % ad))
+    sira = [m.group(1) for _, l in wiki_tablolari(API_SATIRI, 4) for m in l if m.group(1) in adlar]
+    return sira + [ad for ad in adlar if ad not in sira]
 
 
-def api_sayilari():
-    m = re.search(r'> (\d+) sınıf, (\d+) yöntem', oku('ai/api.txt')) if var_mi('ai/api.txt') else None
-    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+def api_yontemi(sinif, dosya):
+    """Yöntem sayfası -> {imzalar, yeni, metin, ornek}; metin ve örnek Markdown'dır"""
+    _, g = birlestir('api/%s/%s' % (sinif, dosya))
+    m = re.match(r'^```java\n(.*?)\n```\n*', g, flags=re.S)
+    imzalar = [s.strip() for s in m.group(1).split('\n') if s.strip()] if m else []
+    g = g[m.end():] if m else g
+    yeni = bool(YENI_NOTU.search(g))
+    metin, _, ornek = YENI_NOTU.sub('', g).partition('\n## ')
+    ornek = ornek.partition('\n')[2]
+    metin, ornek = (re.sub(r'^Ayrıca bak:.*$', '', x, flags=re.M).strip() for x in (metin, ornek))
+    return {'imzalar': imzalar, 'yeni': yeni, 'metin': metin, 'ornek': ornek}
+
+
+def api_sinifi(ad):
+    """-> (giriş metni, yeni mi, [(grup, [(yöntem, tek cümle, sayfa bilgisi)])])"""
+    _, g = birlestir('api/%s/index.md' % ad)
+    giris, _, kalan = g.partition('\n## ')
+    yeni = bool(YENI_NOTU.search(giris))
+    giris = '\n'.join(s for s in YENI_NOTU.sub('', giris).split('\n')
+                      if not re.match(r'^(Yöntem grupları:|- Özgün İngilizce|- \[Tam örnek\])', s))
+    gruplar = []
+    for s in ('\n## ' + kalan).split('\n') if kalan else []:
+        if s.startswith('## '):
+            baslik = re.sub(r' \(devam\)$', '', s[3:].strip())
+            if not gruplar or gruplar[-1][0] != baslik:
+                gruplar.append((baslik, []))
+        m = YONTEM_MADDESI.match(s.strip())
+        if m:
+            gruplar[-1][1].append((m.group(1), (m.group(3) or '').rstrip('.'), api_yontemi(ad, m.group(2))))
+    return re.sub(r'\n{3,}', '\n\n', giris).strip(), yeni, gruplar
+
+
+def api_turkce():
+    """ai/api-turkce.txt ve ai/api-turkce/<Sınıf>.txt -> (özet gövdesi, sınıf sayısı, yöntem sayısı)"""
+    ozet = []
+    toplam = 0
+    adlar = api_siniflari()
+    for ad in adlar:
+        giris, yeni, gruplar = api_sinifi(ad)
+        dizin, paket = 'api/' + ad, 'ai/api-turkce/%s.txt' % ad
+        sayi = sum(len(l) for _, l in gruplar)
+        toplam += sayi
+
+        # --- sınıfın tam sayfası
+        b = ['# %s%s' % (ad, ' (yalnızca yeni sürümde)' if yeni else ''), '',
+             '> Mappet scripting API sınıfı, %d yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet '
+             'sürümlerinde yoktur. Bütün sınıfların özeti: %s · giriş sayfası: %s%s'
+             % (sayi, url('ai/api-turkce.txt'), url('llms.txt'),
+                ' · özgün Javadoc: ' + url('ai/api/%s.txt' % ad) if var_mi('ai/api/%s.txt' % ad) else ''),
+             '', baglantilari_cevir(giris, dizin, 'paket', paket)]
+        if var_mi(dizin + '/_giris.md'):
+            kod = re.search(r'^```javascript\n.*?^```$', birlestir(dizin + '/_giris.md')[1], flags=re.S | re.M)
+            if kod:
+                b += ['', '## Tam örnek', '', kod.group(0)]
+        for grup, l in gruplar:
+            b += ['', '## ' + grup]
+            for yontem, _, y in l:
+                b += ['', '### %s%s' % (yontem, ' (yeni sürüm)' if y['yeni'] and not yeni else ''), '']
+                b += ['```java'] + y['imzalar'] + ['```', '', baglantilari_cevir(y['metin'], dizin, 'paket', paket)]
+                if y['ornek']:
+                    b += ['', baglantilari_cevir(y['ornek'], dizin, 'paket', paket)]
+        yaz(paket, '\n'.join(b))
+
+        # --- özet bölümü
+        ozet += ['## ' + ad, '']
+        ozet += [('Yalnızca yeni sürümde. ' if yeni else '') + baglantilari_cevir(giris, dizin, 'paket', 'ai/api-turkce.txt'), '']
+        for grup, l in gruplar:
+            ozet += ['### ' + grup, '']
+            for yontem, cumle, y in l:
+                ozet.append('- %s%s%s' % (' · '.join('`%s`' % i for i in y['imzalar']), ' [yeni sürüm]' if y['yeni'] and not yeni else '',
+                                          ': ' + baglantilari_cevir(cumle, dizin, 'paket', 'ai/api-turkce.txt') if cumle else ''))
+            ozet.append('')
+    klasor = tam_yol('ai/api-turkce')
+    for dosya in os.listdir(klasor):                        # api/ içinden kaldırılmış sınıflar
+        if dosya.endswith('.txt') and dosya[:-4] not in adlar:
+            os.remove(os.path.join(klasor, dosya))
+    govde_metni = '\n'.join([oku('tools/ai-api-giris.txt').strip('\n'), ''] + ozet).strip('\n')
+    yaz('ai/api-turkce.txt', '\n'.join([
+        '# Mappet scripting API özeti', '',
+        '> %d sınıf, %d yöntem: her yöntemin imzası ve tek cümlelik Türkçe açıklaması. İmzalar Java biçimindedir '
+        '(`DönüşTipi ad(parametreler)`). "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet '
+        'sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma. Bir sınıfın ayrıntısı ve örnekleri: %s (<Sınıf> yerine '
+        'sınıfın adı). Giriş sayfası: %s' % (len(adlar), toplam, BASE + '/ai/api-turkce/<Sınıf>.txt', url('llms.txt')),
+        '', govde_metni]))
+    return govde_metni, len(adlar), toplam
 
 
 # --------------------------------------------------------------------------
@@ -911,7 +1006,7 @@ def giris_sayfalari():
     """wiki.md'nin API ve script tablolarından klasör giriş sayfalarını kurar."""
     bloklar = [('', ['Mappet scripting API sınıfları, ne işe yaradıklarına göre. Sınıf sayfası yöntemleri listeler; her yöntemin '
                      'imzası ve açıklaması kendi sayfasındadır.', '',
-                     'Hepsi tek dosyada: [ai/api.txt](../ai/api.txt). En çok kullanılan çağrılar: '
+                     'Hepsi tek dosyada: [ai/api-turkce.txt](../ai/api-turkce.txt). En çok kullanılan çağrılar: '
                      '[kopya kâğıtları](../kopya-kagidi/index.md).'])]
     for grup, satirlar in wiki_tablolari(API_SATIRI, 4):
         bloklar.append((grup, ['- [%s](%s/index.md): %s' % (m.group(1), m.group(1), m.group(3)) for m in satirlar]))
@@ -965,7 +1060,7 @@ def denetim(sayilar):
             ('wiki.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
                          '{api} sınıf', '{script} gerçek script', '{ornek} hazır örnek')),
             ('README.md', ('{konu} konuda {tarif} tarif', '{calisma} çözümlü çalışma', '{kopya} özet sayfa', '{teknik} yeniden',
-                           '{api} sınıf', '{script} gerçek script', '{ornek} hazır örnek'))):
+                           '{api} sınıf', '{yontem} yöntem', '{script} gerçek script', '{ornek} hazır örnek'))):
         metin = oku(sayfa)
         for k in kaliplar:
             if ('{ornek}' not in k or sayilar['ornek']) and k.format(**sayilar) not in metin:
@@ -986,6 +1081,15 @@ def denetim(sayilar):
     kb = re.search(r'Yaklaşık (\d+) KB', oku('README.md'))
     if not kb or abs(int(kb.group(1)) - sayilar['tam_kb']) > sayilar['tam_kb'] * 0.05:
         uyari.append('README.md: llms-full.txt boyutu yaklaşık %d KB' % sayilar['tam_kb'])
+    satirlar = dict((m.group(1), int(m.group(4))) for _, l in wiki_tablolari(API_SATIRI, 4) for m in l)
+    for ad in api_siniflari():
+        n = sum(len(l) for _, l in api_sinifi(ad)[2])
+        if satirlar.get(ad) != n:
+            uyari.append('wiki.md: api/%s satırı yok ya da sayısı %d değil' % (ad, n))
+        listeli = set(posixpath.basename(m.group(2)) for m in BAGLANTI.finditer(birlestir('api/%s/index.md' % ad)[1])
+                      if '/' not in m.group(2))
+        uyari += ['api/%s/index.md: %s listede yok' % (ad, d) for d in sorted(os.listdir(tam_yol('api/' + ad)))
+                  if d.endswith('.md') and not d.startswith('index') and posixpath.basename(parca_koku('api/%s/%s' % (ad, d))) not in listeli]
     for grup, l in script_gruplari():
         if '(#%s) | %d |' % (capa(grup), len(l)) not in oku('wiki.md'):
             uyari.append('wiki.md: "%s" grubunun sayısı %d değil' % (grup, len(l)))
@@ -1022,10 +1126,10 @@ def dizin_uret():
     if ornek_kategorileri():
         b.append('- Hazır örnek scriptler: %s' % url('ai/ornekler.txt'))
     b.append('- Teknikler ve kalıplar: %s' % url('ai/teknikler.txt'))
-    b.append('- API özeti: %s' % url('ai/api.txt'))
+    b.append('- API özeti: %s' % url('ai/api-turkce.txt'))
     b += ['', '## API sınıfları (örnekli tam belge)', '']
     for ad in api_siniflari():
-        b.append('- %s: %s' % (ad, url('ai/api/%s.txt' % ad)))
+        b.append('- %s: %s' % (ad, url('ai/api-turkce/%s.txt' % ad)))
     gruplar = script_gruplari()
     toplam = sum(len(l) for _, l in gruplar)
     b += ['', '## Gerçek scriptler (%d)' % toplam, '',
@@ -1141,9 +1245,7 @@ def main():
 
     if a.javadoc:
         api_uret(a.javadoc)
-    api_sinif, api_yontem = api_sayilari()
-    if not api_sinif:
-        sys.exit('ai/api.txt yok. İlk kurulum için --javadoc ile çalıştırın.')
+    api_metni, api_sinif, api_yontem = api_turkce()
 
     # --- konu paketleri
     konu_listesi = konular()
@@ -1207,7 +1309,7 @@ def main():
         'KOPYA_SAYISI': kopya_sayisi, 'SSS_SAYISI': sss_sayisi, 'YENI_SAYISI': yeni_sayisi,
         'YENILIKLER': '\n'.join(yenilik_maddeleri),
         'ORNEK_SAYISI': ornek_sayisi, 'ORNEK_BOLUMLERI': '; '.join(b for _, b, _, _ in kategoriler),
-        'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api/%s.txt' % ad)) for ad in api_siniflari()),
+        'API_SINIFLARI': '\n'.join('- [%s](%s)' % (ad, url('ai/api-turkce/%s.txt' % ad)) for ad in api_siniflari()),
     }
     bas = sablon_doldur(sablon_bolumu('BAS'), degerler)
     kurallar = sablon_doldur(sablon_bolumu('KURALLAR'), degerler)
@@ -1221,8 +1323,9 @@ def main():
         b += [tarif_metni(kisa, dosya, 'tam', 3) for _, dosya, _ in tarifler]
     b += ['---', '# Bölüm 2: Teknikler ve kalıplar']
     b += [teknik_metni(dosya, 'tam', 2) for _, dosya, _ in teknik_listesi()]
-    api = re.sub(r'\. Örnekli tam belge: \S+$', '.', oku('ai/api.txt'), flags=re.M)
-    b += ['---', '# Bölüm 3: ' + api.split('\n', 1)[0][2:], api.split('\n', 1)[1].strip('\n')]
+    b += ['---', '# Bölüm 3: Mappet scripting API özeti',
+          '%d sınıf, %d yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan '
+          'sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.' % (api_sinif, api_yontem), api_metni]
     b += ['---', '# Bölüm 4: Güvenlik süzgeci (çalışmayan Java sınıfları)', guvenlik_metni()]
     if kopya_sayisi:
         b += ['---', '# Bölüm 5: Kopya kâğıtları', kopya_bolumu('tam', 2)[0]]
@@ -1242,17 +1345,18 @@ def main():
     yaz('index.html', sayfa)
 
     for yol, boyut in yazilanlar:
-        if not yol.startswith('ai/api/'):
+        if not yol.startswith(('ai/api/', 'ai/api-turkce/')):
             print('%8.1f KB  %s' % (boyut / 1024.0, yol))
-    api_boyut = [b for y, b in yazilanlar if y.startswith('ai/api/')]
-    if api_boyut:
-        print('%8.1f KB  ai/api/*.txt (%d dosya)' % (sum(api_boyut) / 1024.0, len(api_boyut)))
+    for dizin in ('ai/api/', 'ai/api-turkce/'):
+        boyutlar = [b for y, b in yazilanlar if y.startswith(dizin)]
+        if boyutlar:
+            print('%8.1f KB  %s*.txt (%d dosya)' % (sum(boyutlar) / 1024.0, dizin, len(boyutlar)))
     print('%d konu, %d tarif, %d çalışma sayfası, %d kopya kâğıdı, %d SSS konusu, %d yeni sürüm sayfası, %d teknik, '
           '%d API sınıfı, %d yöntem, %d script, %d örnek'
           % (len(konu_listesi), tarif_sayisi, calisma_sayisi, kopya_sayisi, sss_sayisi, yeni_sayisi, teknik_sayisi, api_sinif,
              api_yontem, script_sayisi, ornek_sayisi))
     denetim({'konu': len(konu_listesi), 'tarif': tarif_sayisi, 'calisma': calisma_sayisi, 'kopya': kopya_sayisi,
-             'teknik': teknik_sayisi, 'api': api_sinif, 'script': script_sayisi, 'ornek': ornek_sayisi,
+             'teknik': teknik_sayisi, 'api': api_sinif, 'yontem': api_yontem, 'script': script_sayisi, 'ornek': ornek_sayisi,
              'tam_kb': degerler['TAM_KB']})
 
 

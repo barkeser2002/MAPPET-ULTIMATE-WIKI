@@ -1,0 +1,149 @@
+# INBT
+
+> Mappet scripting API sınıfı, 8 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/INBT.txt
+
+NBT verisinin ortak yöntemleri. Bileşik ([INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt)) ve liste ([INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTList.txt)) bunların hepsini taşır.
+
+- Nasıl alınır: `mappet.createCompound(...)`, `mappet.createList(...)`
+- Alt sınıflar: [INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt), [INBTList](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTList.txt)
+
+## Ortak yöntemler
+
+### isCompound
+
+```java
+boolean isCompound()
+```
+
+Veri bir bileşik (`{...}`) mi, söyler.
+
+```javascript
+function main(c)
+{
+    var veri = mappet.createCompound("{a:1}");
+
+    print(veri.isCompound()); // true
+}
+```
+
+### isList
+
+```java
+boolean isList()
+```
+
+Veri bir liste (`[...]`) mi, söyler.
+
+```javascript
+function main(c)
+{
+    print(mappet.createList("[1,2]").isList()); // true
+}
+```
+
+### stringify
+
+```java
+String stringify()
+```
+
+Veriyi NBT metnine çevirir. State'te saklamak ve sonra `mappet.createCompound` ile geri okumak için kullanılır.
+
+```javascript
+function main(c)
+{
+    var nbt = mappet.createCompound();
+
+    nbt.setInt("puan", 5);
+    c.getSubject().getStates().setString("kayit", nbt.stringify()); // {puan:5}
+}
+```
+
+### isEmpty
+
+```java
+boolean isEmpty()
+```
+
+Hiç öğe yok mu, söyler. Geçersiz metinden oluşturulan veri de boştur.
+
+```javascript
+function main(c)
+{
+    if (mappet.createCompound("bozuk metin").isEmpty()) print("NBT okunamadı.");
+}
+```
+
+### size
+
+```java
+int size()
+```
+
+Öğe sayısını döndürür: bileşikte anahtar, listede öğe sayısı.
+
+```javascript
+function main(c)
+{
+    var liste = mappet.createList("[5,6,7]");
+
+    for (var i = 0; i < liste.size(); i++) print(liste.getInt(i));
+}
+```
+
+### copy
+
+```java
+INBT copy()
+```
+
+Bağımsız kopya döndürür; kopyadaki değişiklik aslını etkilemez.
+
+```javascript
+function main(c)
+{
+    var asil = mappet.createCompound("{can:20}");
+    var kopya = asil.copy();
+
+    kopya.setInt("can", 5);
+    print(asil.getInt("can")); // 20
+}
+```
+
+### combine
+
+```java
+void combine(INBT nbt)
+```
+
+Verilen NBT'yi bunun üstüne ekler. Bileşikte aynı anahtarlar yenisiyle değişir, iç bileşikler ise aynı kuralla birleşir.
+
+Listede öğeler sona eklenir; türler aynı olmalıdır, bu yüzden yeni oluşturulmuş **boş listeye** `combine` bir şey eklemez.
+
+```javascript
+function main(c)
+{
+    var ayar = mappet.createCompound("{hiz:1,renk:2}");
+
+    ayar.combine(mappet.createCompound("{hiz:5}"));
+    print(ayar.stringify()); // hiz 5, renk 2
+}
+```
+
+### isSame
+
+```java
+boolean isSame(INBT nbt)
+```
+
+İki NBT verisi aynı mı, söyler.
+
+```javascript
+function main(c)
+{
+    var a = mappet.createCompound("{x:1,y:2}");
+    var b = mappet.createCompound("{y:2,x:1}");
+
+    print(a.isSame(b)); // true: sıra önemsiz
+}
+```

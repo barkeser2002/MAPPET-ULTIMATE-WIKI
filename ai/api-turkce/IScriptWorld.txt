@@ -1,0 +1,924 @@
+# IScriptWorld
+
+> Mappet scripting API sınıfı, 47 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptWorld.txt
+
+Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama, zaman ve hava.
+
+- Nasıl alınır: `c.getWorld()`, `varlik.getWorld()`, `c.getServer().getWorld(0)`
+- Ayrıca bak: [Bloklar ve dünya](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+## Blok
+
+### getBlock
+
+```java
+IScriptBlockState getBlock(int x, int y, int z)
+IScriptBlockState getBlock(ScriptVector pos)
+```
+
+Verilen noktadaki blok durumunu ([IScriptBlockState](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptBlockState.txt)) döndürür. Koordinatlar tam sayı olmalıdır; konumdan geliyorsa `Math.floor` ile sar.
+
+Alan yüklü değilse Javadoc `null`, güncel sürüm hava (`isAir()`) döndürür; ikisine de hazır ol. `getBlock(vektör)` eksi koordinatlarda sıfıra doğru yuvarladığı için yanlış bloğu verebilir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var alt = c.getWorld().getBlock(Math.floor(pos.x), Math.floor(pos.y) - 1, Math.floor(pos.z));
+
+    if (alt && !alt.isAir()) c.getSubject().send("Bastığın blok: " + alt.getBlockId());
+}
+```
+
+### setBlock
+
+```java
+void setBlock(IScriptBlockState state, int x, int y, int z)
+```
+
+Verilen noktaya blok koyar. Sıra dikkat: önce blok durumu, sonra koordinat. Alan yüklü değilse bir şey olmaz.
+
+```javascript
+function main(c)
+{
+    var tas = mappet.createBlockState("minecraft:stone", 0);
+
+    c.getWorld().setBlock(tas, 100, 64, 200);
+}
+```
+
+### removeBlock
+
+```java
+void removeBlock(int x, int y, int z)
+```
+
+Bloğu havaya çevirir. Bloğun kendisi eşya olarak düşmez, kırılma sesi çıkmaz.
+
+Sandık gibi envanterli bloğun **içindekiler yere düşer**; istemiyorsan önce `world.getInventory(x, y, z).clear()` çağır.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(8);
+
+    if (ray.isBlock())
+    {
+        var b = ray.getBlock();
+        c.getWorld().removeBlock(b.x, b.y, b.z);
+    }
+}
+```
+
+### testForBlock
+
+```java
+boolean testForBlock(int x, int y, int z, String blockId, int meta)
+```
+
+Noktadaki blok verilen kimlik ve meta ile aynı mı, söyler. Blok kimliği geçerli olmalıdır.
+
+Yalnızca tek özellikli bloklarda (yün, taş, tahta) güvenilirdir; yön ya da eksen taşıyan bloklarda (kütük, sandık, merdiven) meta yanlış eşleşir. Onlarda `world.getBlock(x, y, z).isSame(mappet.createBlockState(kimlik, meta))` kullan.
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().testForBlock(100, 64, 200, "minecraft:gold_block", 0)) c.getSubject().send("Altın yerinde.");
+}
+```
+
+### isActive
+
+```java
+boolean isActive(int x, int y, int z)
+```
+
+Noktadaki düğme, kol ya da basınç plakası etkin mi, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().isActive(100, 64, 200)) c.getSubject().send("Kol çekili.");
+}
+```
+
+## Toplu blok işlemleri
+
+### fill
+
+```java
+void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2)
+void fill(IScriptBlockState state, int x1, int y1, int z1, int x2, int y2, int z2, boolean force)  // yeni sürüm
+```
+
+İki köşe arasını tek blokla doldurur (köşeler dahil).
+
+Yeni sürümde `scripts.max_fill_volume` değerini (1.000.000 blok) aşan doldurma varsayılan olarak yine çalışır, yalnızca günlüğe uyarı yazılır; `max_fill_volume_enforce` açıksa hata verir. `force` `true` ise bu denetim atlanır.
+
+```javascript
+function main(c)
+{
+    var cam = mappet.createBlockState("minecraft:glass", 0);
+
+    c.getWorld().fill(cam, 0, 60, 0, 10, 60, 10);
+}
+```
+
+### replaceBlocks
+
+```java
+void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2)
+void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2)
+void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, Vector3d pos1, Vector3d pos2, boolean force)  // yeni sürüm
+void replaceBlocks(IScriptBlockState blockToBeReplaced, IScriptBlockState newBlock, INBTCompound tileData, Vector3d pos1, Vector3d pos2, boolean force)  // yeni sürüm
+```
+
+İki köşe arasında yalnızca belirli bir bloğu başkasıyla değiştirir.
+
+- `blockToBeReplaced`, `newBlock`: eski ve yeni blok durumu
+- `tileData`: yeni bloğun tile entity verisi (isteğe bağlı)
+- `pos1`, `pos2`: `mappet.vector3(...)` ile köşeler
+- `force`: hacim sınırını atla (yeni sürüm)
+
+```javascript
+function main(c)
+{
+    var tas = mappet.createBlockState("minecraft:stone", 0);
+    var cim = mappet.createBlockState("minecraft:grass", 0);
+
+    c.getWorld().replaceBlocks(tas, cim, mappet.vector3(0, 60, 0), mappet.vector3(20, 70, 20));
+}
+```
+
+### clone
+
+```java
+void clone(int x1, int y1, int z1, int x2, int y2, int z2, int xNew, int yNew, int zNew)
+void clone(int x, int y, int z, int xNew, int yNew, int zNew)
+```
+
+Bloğu ya da iki köşe arasındaki alanı kopyalar; tile entity verisi de taşınır, hava blokları atlanır.
+
+Alan kopyalarken `xNew`, `yNew`, `zNew` köşe değil, kopyanın **ortası** olur.
+
+```javascript
+function main(c)
+{
+    // Sandığı içindekilerle birlikte kopyala
+    c.getWorld().clone(100, 64, 200, 105, 64, 200);
+}
+```
+
+### createSchematic
+
+```java
+MappetSchematic createSchematic()
+```
+
+Boş bir blok kopyası nesnesi ([IMappetSchematic](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetSchematic.txt)) döndürür. Alanı kopyalayıp dosyaya kaydetmek ya da başka yere yapıştırmak için kullanılır.
+
+```javascript
+function main(c)
+{
+    c.getWorld().createSchematic().loadFromWorld(0, 60, 0, 10, 70, 10).saveToFile("ev");
+}
+```
+
+## Tile entity ve sandık
+
+### hasTileEntity
+
+```java
+boolean hasTileEntity(int x, int y, int z)
+```
+
+Noktada tile entity (sandık, tabela, model bloğu, Mappet bölge bloğu) var mı, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().hasTileEntity(100, 64, 200)) c.getSubject().send("Burada verisi olan bir blok var.");
+}
+```
+
+### getTileEntity
+
+```java
+IScriptTileEntity getTileEntity(int x, int y, int z)
+```
+
+Noktadaki tile entity'yi ([IScriptTileEntity](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptTileEntity.txt)) döndürür; yoksa `null`.
+
+```javascript
+function main(c)
+{
+    var te = c.getWorld().getTileEntity(100, 64, 200);
+
+    if (te) c.getSubject().send(te.getId() + ": " + te.getData().stringify());
+}
+```
+
+### setTileEntity
+
+```java
+void setTileEntity(int x, int y, int z, IScriptBlockState blockState, INBTCompound tileData)
+```
+
+Bloğu ve tile entity verisini birlikte koyar. Blok türü tile entity taşımıyorsa hata oluşur.
+
+```javascript
+function main(c)
+{
+    var tabela = mappet.createBlockState("minecraft:standing_sign", 0);
+    var veri = mappet.createCompound('{id:"minecraft:sign",Text1:"{\\"text\\":\\"Hoş geldin\\"}"}');
+
+    c.getWorld().setTileEntity(100, 64, 200, tabela, veri);
+}
+```
+
+### fillTileEntities
+
+```java
+void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData)
+void fillTileEntities(int x1, int y1, int z1, int x2, int y2, int z2, IScriptBlockState blockState, INBTCompound tileData, boolean force)  // yeni sürüm
+```
+
+İki köşe arasındaki her noktaya aynı bloğu ve tile entity verisini koyar. `force` hacim sınırını atlar (yeni sürüm).
+
+```javascript
+function main(c)
+{
+    var model = mappet.createBlockState("blockbuster:model", 0);
+    var veri = mappet.createCompound('{id:"minecraft:blockbuster_model_tile_entity",Morph:{Name:"blockbuster.fred"}}');
+
+    c.getWorld().fillTileEntities(0, 60, 0, 4, 60, 0, model, veri);
+}
+```
+
+### hasInventory
+
+```java
+boolean hasInventory(int x, int y, int z)
+```
+
+Noktada sandık, fırın, huni gibi envanterli bir blok var mı, söyler.
+
+```javascript
+var world = c.getWorld();
+
+if (world.hasInventory(214, 4, 512))
+{
+    var inventory = world.getInventory(214, 4, 512);
+
+    inventory.setStack(0, mappet.createItem("minecraft:diamond_hoe"));
+    c.send("There is a surprise for you in chest at (214, 4, 512) :)");
+}
+else
+{
+    c.send("There is no chest at (214, 4, 512)...");
+}
+```
+
+### getInventory
+
+```java
+IScriptInventory getInventory(int x, int y, int z)
+```
+
+Noktadaki bloğun envanterini ([IScriptInventory](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptInventory.txt)) döndürür; envanterli blok yoksa `null`. Çift sandığın her yarısı ayrı envanterdir.
+
+```javascript
+function main(c)
+{
+    var sandik = c.getWorld().getInventory(100, 64, 200);
+
+    if (sandik) sandik.setStack(0, mappet.createItem("minecraft:diamond", 3));
+}
+```
+
+### getBlockStackWithTile
+
+```java
+IScriptItemStack getBlockStackWithTile(int x, int y, int z)
+```
+
+Noktadaki bloğu, içindeki veriyle birlikte eşya yığını olarak döndürür (Ctrl + orta tık gibi). Dolu sandığı eşyaya çevirmek için kullanılır.
+
+```javascript
+function main(c)
+{
+    var esya = c.getWorld().getBlockStackWithTile(100, 64, 200);
+
+    if (!esya.isEmpty()) c.getSubject().giveItem(esya);
+}
+```
+
+## Varlık bulma ve doğurma
+
+### getEntities
+
+```java
+List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)
+List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)
+List<IScriptEntity> getEntities(double x, double y, double z, double radius)
+```
+
+Alandaki varlıkları liste olarak döndürür.
+
+- İki köşeyle (kutu): kenarlar 100 bloğu aşarsa liste **boş** gelir; `ignoreVolumeLimit` doğruysa sınır kalkar. Chunk'ın son sırasında (x ya da z'nin 16'ya bölümünden kalan 15) duran varlıkları atlayabilir; kesin sonuç için merkez ve yarıçaplı biçimi kullan
+- Merkez ve yarıçapla (küre): yarıçap 50'yi aşarsa liste **boş** gelir
+
+Liste, çağıran oyuncuyu da içerir; `isSame` ile ele.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+    var liste = c.getWorld().getEntities(pos.x, pos.y, pos.z, 10);
+
+    for (var i = 0; i < liste.size(); i++)
+    {
+        var e = liste.get(i);
+
+        if (e.isPlayer() && !e.isSame(s)) s.send("Yakında: " + e.getName());
+    }
+}
+```
+
+### spawnEntity
+
+```java
+IScriptEntity spawnEntity(String id, double x, double y, double z)
+IScriptEntity spawnEntity(String id, double x, double y, double z, INBTCompound compound)
+```
+
+Kimliği verilen varlığı doğurur ve döndürür; alan yüklü değilse ya da kimlik yanlışsa `null`. `compound` ile ek NBT verilebilir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var nbt = mappet.createCompound('{CustomName:"Muhafız",IsBaby:0b}');
+    var zombi = c.getWorld().spawnEntity("minecraft:zombie", pos.x + 2, pos.y, pos.z, nbt);
+
+    if (zombi) zombi.setHp(10);
+}
+```
+
+### spawnNpc
+
+```java
+IScriptNpc spawnNpc(String id, double x, double y, double z)
+IScriptNpc spawnNpc(String id, String state, double x, double y, double z)
+IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)
+```
+
+Mappet NPC'si doğurur ve [IScriptNpc](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt) olarak döndürür. NPC ya da durum bulunamazsa `null` gelir.
+
+- `id`: paneldeki NPC kimliği; `state`: durum adı (yoksa `default`)
+- `yaw`, `pitch`, `headYaw`: bakış yönü
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var npc = c.getWorld().spawnNpc("muhafiz", "default", pos.x, pos.y, pos.z);
+
+    if (npc) npc.follow(c.getSubject().getName());
+    else c.getSubject().send("NPC bulunamadı: muhafiz");
+}
+```
+
+### dropItemStack
+
+```java
+IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)
+IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)
+```
+
+Verilen noktaya eşya düşürür ve düşen varlığı ([IScriptEntityItem](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEntityItem.txt)) döndürür; yığın boşsa `null`. `mx`, `my`, `mz` başlangıç hızıdır.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    // Yukarı fırlayan ödül
+    c.getWorld().dropItemStack(mappet.createItem("minecraft:emerald", 5), pos.x, pos.y + 1, pos.z, 0, 0.5, 0);
+}
+```
+
+### summonFallingBlock
+
+```java
+IScriptEntity summonFallingBlock(double x, double y, double z, String blockId, int meta)
+```
+
+Verilen noktada düşen blok varlığı oluşturur ve döndürür. Dünyadaki bloklara dokunmaz.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getWorld().summonFallingBlock(pos.x, pos.y + 20, pos.z, "minecraft:anvil", 0);
+}
+```
+
+### setFallingBlock
+
+```java
+IScriptEntity setFallingBlock(int x, int y, int z)
+```
+
+Var olan bloğu düşen bloğa çevirir ve varlığı döndürür; nokta boşsa `null`. Yer sarsıntısı efektinde blokları havaya fırlatmak için kullanılır.
+
+```javascript
+function main(c)
+{
+    var blok = c.getWorld().setFallingBlock(100, 64, 200);
+
+    if (blok) blok.setMotion(0, 0.6, 0);
+}
+```
+
+## Işın izleme
+
+### rayTrace
+
+```java
+IScriptRayTrace rayTrace(double x1, double y1, double z1, double x2, double y2, double z2)
+```
+
+İki nokta arasında ışın gönderir ve ilk çarpılanı ([IScriptRayTrace](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptRayTrace.txt)) döndürür. Varlıkları da yakalar. Oyuncunun baktığı yer için `varlik.rayTrace(mesafe)` daha kısadır.
+
+Başlangıç noktası bir varlığın içindeyse (örneğin oyuncunun gözü) o varlığın kendisi döner. İki nokta aynı bloğun içindeyse sonuç okunurken hata oluşur.
+
+```javascript
+function main(c)
+{
+    var ray = c.getWorld().rayTrace(0, 70, 0, 30, 70, 0);
+
+    if (ray.isEntity()) ray.getEntity().setBurning(5);
+}
+```
+
+### rayTraceBlock
+
+```java
+IScriptRayTrace rayTraceBlock(double x1, double y1, double z1, double x2, double y2, double z2)
+```
+
+`rayTrace` gibidir ama varlıkları yok sayar. İki nokta arasında engel var mı diye bakmak için uygundur.
+
+Uzun ot, meşale ve tabela gibi içinden geçilen bloklar da çarpma sayılır. İki nokta aynı bloğun içindeyse sonuç okunurken hata oluşur.
+
+```javascript
+function main(c)
+{
+    var a = c.getSubject().getPosition();
+    var b = c.getServer().getPlayer("Notch");
+
+    if (!b || b.isSame(c.getSubject())) return;
+
+    var hedef = b.getPosition();
+    var ray = c.getWorld().rayTraceBlock(a.x, a.y + 1.6, a.z, hedef.x, hedef.y + 1.6, hedef.z);
+
+    c.getSubject().send(ray.isBlock() ? "Arada engel var." : "Görüş açık.");
+}
+```
+
+## Efekt
+
+### spawnParticles
+
+```java
+void spawnParticles(EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)
+void spawnParticles(IScriptPlayer player, EnumParticleTypes type, boolean longDistance, double x, double y, double z, int n, double dx, double dy, double dz, double speed, int... args)
+```
+
+Parçacık çıkarır. İlk parametre oyuncu ise yalnızca o görür.
+
+- `type`: `mappet.getParticleType("flame")`
+- `longDistance`: uzaktan da görünsün mü
+- `x`, `y`, `z`: merkez; `n`: sayı; `dx`, `dy`, `dz`: dağılma; `speed`: hız
+- `args`: bazı türlerin ek sayıları (`iconcrack`, `blockcrack`)
+
+`n` 0 iken `dx`, `dy`, `dz` yön olur; renkli `reddust` böyle yapılır.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var alev = mappet.getParticleType("flame");
+
+    for (var i = 0; i < 24; i++)
+    {
+        var a = i / 24 * Math.PI * 2;
+
+        c.getWorld().spawnParticles(alev, true, pos.x + Math.cos(a) * 2, pos.y + 0.1, pos.z + Math.sin(a) * 2, 1, 0, 0, 0, 0);
+    }
+}
+```
+
+### displayMorph
+
+```java
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, int range)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range)
+void displayMorph(AbstractMorph morph, int expiration, double x, double y, double z, float yaw, float pitch, int range, IScriptPlayer player)
+```
+
+Dünyada sabit bir noktada geçici morph gösterir. Varlığa bağlı olmasını istersen `varlik.displayMorph` kullan.
+
+- `expiration`: ekranda kalma süresi (tick)
+- `yaw`, `pitch`: dönüş
+- `range`: kaç blok içindeki oyunculara gönderilsin (yoksa 64, en çok 256)
+- `player`: yalnızca bu oyuncu görsün; `null` ise herkes
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+    var morph = mappet.createMorph('{Name:"block",Block:"minecraft:beacon"}');
+
+    c.getWorld().displayMorph(morph, 100, pos.x, pos.y + 3, pos.z);
+}
+```
+
+### explode
+
+```java
+void explode(double x, double y, double z, float distance)
+void explode(double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)
+void explode(IScriptEntity exploder, double x, double y, double z, float distance, boolean blazeGround, boolean destroyTerrain)
+```
+
+Patlama oluşturur.
+
+- `exploder`: patlamadan hasar almayacak varlık (isteğe bağlı)
+- `distance`: güç; TNT 4'tür
+- `blazeGround`: ateş bıraksın mı; `destroyTerrain`: blokları kırsın mı
+
+Dört parametreli biçim blokları **kırar**. Yalnızca hasar istiyorsan son parametreyi `false` ver.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+
+    c.getWorld().explode(s, pos.x, pos.y, pos.z, 4, false, false);
+}
+```
+
+### shootBBGunProjectile
+
+```java
+IScriptEntity shootBBGunProjectile(IScriptEntity shooter, double x, double y, double z, double yaw, double pitch, String gunPropsNbtString)
+```
+
+Verilen noktadan, verilen yöne Blockbuster silah mermisi atar. Blockbuster modu ister; mod yoksa ya da atan canlı değilse `null` döner.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var pos = s.getPosition();
+    var silah = '{Gun:{Damage:4.0f,Gravity:0.0f,Projectile:{Name:"block",Block:"minecraft:stone"}}}';
+
+    c.getWorld().shootBBGunProjectile(s, pos.x, pos.y + s.getEyeHeight(), pos.z, s.getYaw(), s.getPitch(), silah);
+}
+```
+
+## Oyun sesleri
+
+### playSound
+
+```java
+void playSound(String event, double x, double y, double z)
+void playSound(String event, double x, double y, double z, float volume, float pitch)
+```
+
+Oyun sesini verilen noktadan bütün oyunculara çalar; uzaktakiler kısık duyar ya da duymaz. `volume` 1'in üstünde duyulma mesafesini artırır, `pitch` 0.5-2 arası perdedir.
+
+```javascript
+function main(c)
+{
+    var pos = c.getSubject().getPosition();
+
+    c.getWorld().playSound("minecraft:entity.lightning.thunder", pos.x, pos.y, pos.z, 2, 0.8);
+}
+```
+
+### stopSound
+
+```java
+void stopSound(String event)
+void stopSound(String event, String category)
+```
+
+Belirli bir oyun sesini bütün oyuncularda keser. İstenirse yalnızca bir ses kategorisinde aranır.
+
+```javascript
+function main(c)
+{
+    c.getWorld().stopSound("minecraft:music.game", "music");
+}
+```
+
+### stopAllSounds
+
+```java
+void stopAllSounds()
+```
+
+Bütün oyun seslerini bütün oyuncularda keser. `playAudio` ile çalınanları kesmez.
+
+```javascript
+function main(c)
+{
+    c.getWorld().stopAllSounds();
+}
+```
+
+## Zaman, hava ve kurallar
+
+### getTime
+
+```java
+long getTime()
+```
+
+Günün saatini tick olarak döndürür (`/time set` değeri). Bir gün 24000 tick'tir; günün kaçıncı anı olduğunu bulmak için mod al.
+
+```javascript
+function main(c)
+{
+    var saat = c.getWorld().getTime() % 24000;
+
+    c.getSubject().send(saat > 13000 && saat < 23000 ? "Gece" : "Gündüz");
+}
+```
+
+### setTime
+
+```java
+void setTime(long time)
+```
+
+Günün saatini ayarlar: 1000 sabah, 6000 öğle, 13000 gece, 18000 gece yarısı.
+
+Nether, End gibi diğer boyutların dünyasında etkisizdir; `c.getServer().getWorld(0)` üzerinden çağır.
+
+```javascript
+function main(c)
+{
+    c.getWorld().setTime(1000);
+}
+```
+
+### getTotalTime
+
+```java
+long getTotalTime()
+```
+
+Dünyanın toplam yaşını tick olarak döndürür. `setTime` bunu değiştirmez; bekleme süresi hesaplamak için `getTime`'dan güvenlidir.
+
+```javascript
+function main(c)
+{
+    var st = c.getSubject().getStates();
+    var simdi = c.getWorld().getTotalTime();
+
+    if (simdi < st.getNumber("sonraki")) return;
+
+    st.setNumber("sonraki", simdi + 100); // 5 saniye
+    c.getSubject().send("Yetenek kullanıldı!");
+}
+```
+
+### isRaining
+
+```java
+boolean isRaining()
+```
+
+Yağmur yağıyor mu, söyler.
+
+```javascript
+var world = c.getWorld();
+var pos = c.getSubject().getPosition();
+
+// If it's raining in the world, then drop a diamond
+// If not, then drop a dirt block
+if (world.isRaining())
+{
+    world.dropItemStack(mappet.createItem("minecraft:diamond"), pos.x, pos.y + 3, pos.z);
+}
+else
+{
+    world.dropItemStack(mappet.createItem("minecraft:dirt"), pos.x, pos.y + 3, pos.z);
+}
+```
+
+### setRaining
+
+```java
+void setRaining(boolean raining)
+```
+
+Yağmuru başlatır ya da durdurur.
+
+Nether, End gibi diğer boyutların dünyasında etkisizdir; `c.getServer().getWorld(0)` üzerinden çağır.
+
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+
+    w.setRaining(!w.isRaining());
+}
+```
+
+### getGameRule
+
+```java
+Object getGameRule(String gameRule)
+```
+
+Oyun kuralının değerini döndürür: `true`/`false`, sayı ya da metin. Kural yoksa hata oluşur.
+
+```javascript
+function main(c)
+{
+    c.getSubject().send("Envanter korunur: " + c.getWorld().getGameRule("keepInventory"));
+}
+```
+
+### setGameRule
+
+```java
+void setGameRule(String gameRule, Object value)
+```
+
+Oyun kuralını değiştirir. Değer `true`/`false`, tam sayı ya da metin olmalıdır.
+
+```javascript
+function main(c)
+{
+    c.getWorld().setGameRule("doDaylightCycle", false);
+}
+```
+
+### getDimensionId
+
+```java
+int getDimensionId()
+```
+
+Dünyanın boyut numarasını döndürür: 0 normal dünya, -1 Nether, 1 End.
+
+```javascript
+function main(c)
+{
+    print(c.getWorld().getDimensionId());
+}
+```
+
+### getMinecraftWorld
+
+```java
+World getMinecraftWorld()
+```
+
+Ham Minecraft dünya nesnesini döndürür. Yöntem adları karışıktır (SRG).
+
+```javascript
+function main(c)
+{
+    var seaLevel = c.getWorld().getMinecraftWorld().field_181546_a //Sea level
+
+    c.send(seaLevel)
+}
+```
+
+## Yeni sürüm: ses dosyası çalma
+
+### playAudio (yeni sürüm)
+
+```java
+String playAudio(String audio, double x, double y, double z)
+String playAudio(String audio, double x, double y, double z, double distance)
+String playAudio(String audio, double x, double y, double z, double distance, boolean loop)
+String playAudio(String audio, double x, double y, double z, double distance, boolean loop, float volume, float pitch)
+```
+
+Ses dosyasını dünyada sabit bir noktadan çalar. Dönen metin (tutamak) sesi sonradan yönetmek için saklanır; çalınamadıysa `null`.
+
+- `audio`: `https://` adresi, kayıtlı ses kimliği ya da `mappet/sounds` klasöründeki dosya
+- `distance`: duyulma mesafesi (yoksa 48); `loop`: tekrarlansın mı
+- `volume` 0-1, `pitch` 0.5-2
+
+```javascript
+function main(c)
+{
+    var ses = c.getWorld().playAudio("selale", 100, 64, 200, 32, true, 0.5, 1);
+
+    if (ses) c.getServer().getStates().setString("selale_ses", ses);
+}
+```
+
+### stopAudio (yeni sürüm)
+
+```java
+boolean stopAudio(String handle)
+```
+
+`playAudio` ile başlatılan sesi durdurur. Tutamak biliniyorsa `true` döner.
+
+```javascript
+function main(c)
+{
+    c.getWorld().stopAudio(c.getServer().getStates().getString("selale_ses"));
+}
+```
+
+### stopAllAudio (yeni sürüm)
+
+```java
+void stopAllAudio()
+```
+
+Mappet üzerinden başlatılmış bütün ses dosyalarını durdurur. Oyunun kendi seslerini kesmez.
+
+```javascript
+function main(c)
+{
+    c.getWorld().stopAllAudio();
+}
+```
+
+### setAudioVolume (yeni sürüm)
+
+```java
+boolean setAudioVolume(String handle, float volume)
+```
+
+Çalan sesin düzeyini hemen değiştirir (0-1). Tutamak biliniyorsa `true` döner.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().setAudioVolume(ses, 0.2);
+}
+```
+
+### setAudioPitch (yeni sürüm)
+
+```java
+boolean setAudioPitch(String handle, float pitch)
+```
+
+Çalan sesin perdesini hemen değiştirir (0.5-2). Tutamak biliniyorsa `true` döner.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().setAudioPitch(ses, 0.7); // yavaş ve kalın
+}
+```
+
+### fadeAudio (yeni sürüm)
+
+```java
+boolean fadeAudio(String handle, float volume, int ticks)
+```
+
+Sesin düzeyini `ticks` tick içinde yumuşakça hedefe götürür. Hedef 0 ise ses sonunda durur.
+
+```javascript
+function main(c)
+{
+    var ses = c.getServer().getStates().getString("selale_ses");
+
+    c.getWorld().fadeAudio(ses, 0, 60); // 3 saniyede kıs ve durdur
+}
+```
+
+### isVoiceChatAvailable (yeni sürüm)
+
+```java
+boolean isVoiceChatAvailable()
+```
+
+Kullanımdan kaldırılmıştır; yeni sürümde her zaman `true` döner. Eski scriptler bozulmasın diye durur.
+~

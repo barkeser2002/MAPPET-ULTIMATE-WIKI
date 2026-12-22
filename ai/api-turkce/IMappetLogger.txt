@@ -1,0 +1,77 @@
+# IMappetLogger
+
+> Mappet scripting API sınıfı, 4 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetLogger.txt
+
+Mappet günlüğü. Mesajlar Mappet panelindeki günlük ekranında düzeyine göre görünür; oyuncuya gitmez.
+
+- Nasıl alınır: `mappet.getLogger()`
+- Ayrıca bak: [Yeni sürüm: loglar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt)
+
+## Düzeyler
+
+### error
+
+```java
+void error(String message)
+```
+
+Hata düzeyinde kayıt yazar. `catch` bloğunda nedeni kaydetmek için uygundur.
+
+```javascript
+function main(c)
+{
+    try
+    {
+        JSON.parse(c.getSubject().getStates().getString("ayar"));
+    }
+    catch (e)
+    {
+        mappet.getLogger().error("Ayar okunamadı: " + e);
+    }
+}
+```
+
+### warning
+
+```java
+void warning(String message)
+```
+
+Uyarı düzeyinde kayıt yazar: script çalışıyor ama beklenmeyen bir durum var.
+
+```javascript
+function main(c)
+{
+    if (!c.getSubject()) mappet.getLogger().warning("Script öznesiz çağrıldı.");
+}
+```
+
+### info
+
+```java
+void info(String message)
+```
+
+Bilgi düzeyinde kayıt yazar.
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().info(c.getSubject().getName() + " kasayı açtı.");
+}
+```
+
+### debug
+
+```java
+void debug(String message)
+```
+
+Hata ayıklama düzeyinde kayıt yazar. Geliştirme sırasında ara değerleri görmek içindir.
+
+```javascript
+function main(c)
+{
+    mappet.getLogger().debug("Değerler: " + c.getValues());
+}
+```

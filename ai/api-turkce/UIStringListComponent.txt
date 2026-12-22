@@ -1,0 +1,217 @@
+# UIStringListComponent
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIStringListComponent.txt
+
+Tıklanarak seçilen metin listesi. Değeri seçilen yazıdır; `id.index` anahtarında sırası bulunur.
+
+- Nasıl alınır: `ui.stringList(["Bir", "İki"])`
+- Üst sınıf: [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Oyuncu seçici](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var ui = mappet.createUI(c, "handler").background();
+    var strings = ui.stringList(["Apple", "Orange", "Pineapple", "Avocado"]).id("strings").tooltip("Pick a fruit...");
+    var label = ui.label("...").id("fruit").visible(false);
+
+    strings.background(0x88000000).rxy(0.5, 0.5).wh(100, 240).anchor(0.5);
+    label.rx(0.5).ry(0.5, -160).anchor(0.5, 0.5);
+    label.background(0x88000000).labelAnchor(0.5, 0.5);
+    s.openUI(ui);
+}
+
+function handler(c)
+{
+    var uiContext = c.getSubject().getUIContext();
+    var data = uiContext.getData();
+
+    if (uiContext.getLast() === "strings")
+    {
+        uiContext.get("fruit").label(data.getString("strings")).visible(true);
+    }
+}
+```
+
+## Öğeler
+
+### values
+
+```java
+UIStringListComponent values(String... values)
+UIStringListComponent values(List<String> values)
+```
+
+Listedeki bütün öğeleri değiştirir. Ayrı ayrı metin ya da liste verilebilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").background().xy(20, 20).wh(100, 80);
+    ui.button("Yenile").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("liste").values(["Karpuz", "Kavun"]);
+}
+```
+
+### setValues
+
+```java
+UIStringListComponent setValues(List<String> values)
+```
+
+Listedeki bütün öğeleri değiştirir; `values(liste)` ile aynı işi yapar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").background().xy(20, 20).wh(100, 80);
+    ui.button("Yenile").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("liste").setValues(["Karpuz", "Kavun"]);
+}
+```
+
+### getValues
+
+```java
+List<String> getValues()
+```
+
+Listedeki öğeleri döndürür.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").background().xy(20, 20).wh(100, 80);
+    ui.button("Say").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") c.getSubject().send("Öğe sayısı: " + ctx.get("liste").getValues().size());
+}
+```
+
+### selected
+
+```java
+UIStringListComponent selected(int selected)
+```
+
+Seçili öğeyi sırasıyla ayarlar (0 ilk öğe).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").background().selected(1).xy(20, 20).wh(100, 80);
+    ui.button("İlkini seç").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("liste").selected(0);
+}
+```
+
+## Görünüm ve kaydırma
+
+### background
+
+```java
+UIStringListComponent background()
+UIStringListComponent background(int background)
+```
+
+Listenin arkasına renk koyar (`0xAARRGGBB`); renk verilmezse yarı saydam siyah kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.stringList(["Elma", "Armut"]).background(0xcc202030).xy(20, 20).wh(100, 60);
+    c.getSubject().openUI(ui);
+}
+```
+
+### scrollTo (yeni sürüm)
+
+```java
+UIStringListComponent scrollTo(int index)
+```
+
+Listeyi, verilen sıradaki öğe en üstte olacak şekilde kaydırır. Öğeyi seçmez; seçmek için `selected` kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").xy(20, 20).wh(100, 32);
+    ui.button("Başa dön").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("liste").scrollTo(0);
+}
+```
+
+### scrollToEnd (yeni sürüm)
+
+```java
+UIStringListComponent scrollToEnd()
+```
+
+Listeyi son öğeye kaydırır. `values` ile sona öğe ekledikten sonra kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Elma", "Armut", "Kiraz"]).id("liste").xy(20, 20).wh(100, 32);
+    ui.button("Sona git").id("d").xy(20, 110).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "d") ctx.get("liste").scrollToEnd();
+}
+```

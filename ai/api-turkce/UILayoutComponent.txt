@@ -1,0 +1,182 @@
+# UILayoutComponent
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILayoutComponent.txt
+
+Düzen kutusunun kendisi: kaydırma ve ızgara ayarları. Öğeleri buna değil, kutunun kurucusuna eklersin.
+
+- Nasıl alınır: `ui.column(4).getCurrent()`, `ui.grid(4).getCurrent()`, `ui.layout().getCurrent()`
+- Üst sınıf: [UIParentComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIParentComponent.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Düzen kutuları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt)
+
+## Kaydırma
+
+### scroll
+
+```java
+UILayoutComponent scroll()
+```
+
+Kutuya kaydırma çubuğu ekler. `column` içinde içerik boyu kendiliğinden hesaplanır; `layout` için `scrollSize` da ver.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(4, 8);
+
+    kutu.getCurrent().scroll().rxy(0.5, 0.5).wh(160, 100).anchor(0.5);
+
+    for (var i = 1; i <= 20; i++) kutu.label("Satır " + i).h(12);
+    c.getSubject().openUI(ui);
+}
+```
+
+### scrollSize
+
+```java
+UILayoutComponent scrollSize(int scrollSize)
+```
+
+Kaydırılabilir alanın boyunu piksel olarak elle ayarlar. Yalnızca `layout()` kutusunda gerekir; `horizontal()` açıksa genişliktir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.layout();
+
+    kutu.getCurrent().scroll().scrollSize(400).rxy(0.5, 0.5).wh(160, 100).anchor(0.5);
+    kutu.label("En altta").xy(10, 380).wh(140, 12);
+    c.getSubject().openUI(ui);
+}
+```
+
+### horizontal
+
+```java
+UILayoutComponent horizontal()
+```
+
+Kaydırmayı yatay yapar; `scroll()` ile birlikte kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.layout();
+
+    kutu.getCurrent().scroll().horizontal().scrollSize(500).rxy(0.5, 0.5).wh(200, 40).anchor(0.5);
+
+    for (var i = 0; i < 6; i++) kutu.button("Sekme " + (i + 1)).id("s" + i).xy(i * 82, 5).wh(78, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### scrollTo (yeni sürüm)
+
+```java
+UILayoutComponent scrollTo(int offset)
+```
+
+Kutuyu verilen piksele kaydırır (0 başı). `scroll()` açık olmalıdır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    var kutu = ui.column(4, 8);
+
+    kutu.getCurrent().id("kutu").scroll().rxy(0.5, 0.5).wh(160, 100).anchor(0.5);
+
+    for (var i = 1; i <= 20; i++) kutu.label("Satır " + i).h(12);
+    ui.button("Başa dön").id("bas").rx(0.5).ry(0.5, 60).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "bas") ctx.get("kutu").scrollTo(0);
+}
+```
+
+### scrollToEnd (yeni sürüm)
+
+```java
+UILayoutComponent scrollToEnd()
+```
+
+Kutuyu sona kaydırır. Sohbet ve günlük gibi büyüyen listelerde yeni satırı göstermek için kullanılır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    var kutu = ui.column(4, 8);
+
+    kutu.getCurrent().id("kutu").scroll().rxy(0.5, 0.5).wh(160, 100).anchor(0.5);
+
+    for (var i = 1; i <= 20; i++) kutu.label("Satır " + i).h(12);
+    ui.button("Sona git").id("son").rx(0.5).ry(0.5, 60).wh(80, 20).anchorX(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "son") ctx.get("kutu").scrollToEnd();
+}
+```
+
+## Izgara
+
+### items
+
+```java
+UILayoutComponent items(int items)
+```
+
+`grid` kutusunda bir satıra kaç öğe konacağını ayarlar.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var izgara = ui.grid(4);
+
+    izgara.getCurrent().items(4).rxy(0.5, 0.5).w(180).anchor(0.5);
+
+    for (var i = 1; i <= 8; i++) izgara.button(String(i)).id("t" + i).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### width
+
+```java
+UILayoutComponent width(int width)
+```
+
+`grid` kutusunda öğe genişliğini piksel olarak sabitler; satıra sığan kadar öğe konur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var izgara = ui.grid(4);
+
+    izgara.getCurrent().width(50).rxy(0.5, 0.5).w(180).anchor(0.5);
+
+    for (var i = 1; i <= 8; i++) izgara.button(String(i)).id("t" + i).h(20);
+    c.getSubject().openUI(ui);
+}
+```

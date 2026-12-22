@@ -1,0 +1,156 @@
+# IScriptBlockState
+
+> Mappet scripting API sınıfı, 8 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptBlockState.txt
+
+Blok durumu: blok kimliği ve meta değeri. Dünyaya koymak ya da karşılaştırmak için kullanılır.
+
+- Nasıl alınır: `world.getBlock(x, y, z)`, `mappet.createBlockState("minecraft:stone", 0)`
+- Ayrıca bak: [Blok okuma ve koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt)
+
+## Tam örnek
+
+```javascript
+var andesite = mappet.createBlockState("minecraft:stone", 5);
+
+function main(c)
+{
+    if (c.getWorld().getBlock(214, 3, 511).isSame(andesite))
+    {
+        c.getSubject().send("Block at (214, 3, 511) is indeed andesite!");
+    }
+}
+```
+
+## Bilgi
+
+### getBlockId
+
+```java
+String getBlockId()
+```
+
+Blok kimliğini döndürür: `minecraft:stone` gibi. Karşılaştırmadan önce `String(...)` ile sar.
+
+```javascript
+function main(c)
+{
+    var ray = c.getSubject().rayTraceBlock(8);
+
+    if (!ray.isBlock()) return;
+
+    var b = ray.getBlock();
+    var kimlik = String(c.getWorld().getBlock(b.x, b.y, b.z).getBlockId());
+
+    if (kimlik === "minecraft:bedrock") c.getSubject().send("Bunu kıramazsın.");
+}
+```
+
+### getMeta
+
+```java
+int getMeta()
+```
+
+Meta değerini döndürür (0-15): yün rengi, taş türü, yön gibi alt bilgiler.
+
+```javascript
+function main(c)
+{
+    var blok = c.getWorld().getBlock(100, 64, 200);
+
+    c.getSubject().send(blok.getBlockId() + ":" + blok.getMeta());
+}
+```
+
+### isAir
+
+```java
+boolean isAir()
+```
+
+Blok hava mı, söyler.
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().getBlock(100, 65, 200).isAir()) c.getSubject().send("Üstü boş.");
+}
+```
+
+### isOpaque
+
+```java
+boolean isOpaque()
+```
+
+Blok tam boyutlu ve saydam olmayan bir küp mü, söyler. Cam, basamak ve çit `false` verir.
+
+```javascript
+function main(c)
+{
+    if (c.getWorld().getBlock(100, 64, 200).isOpaque()) c.getSubject().send("Dolu blok.");
+}
+```
+
+### hasCollision
+
+```java
+boolean hasCollision(IScriptWorld world, int x, int y, int z)
+```
+
+Bloğun çarpışma kutusu var mı, yani içinden geçilemez mi, söyler. Uzun ot ve meşale `false` verir. Kutu konuma göre değişebildiği için dünya ve koordinat ister.
+
+```javascript
+function main(c)
+{
+    var w = c.getWorld();
+
+    if (!w.getBlock(100, 65, 200).hasCollision(w, 100, 65, 200)) c.getSubject().setPosition(100.5, 65, 200.5);
+}
+```
+
+## Karşılaştırma
+
+### isSame
+
+```java
+boolean isSame(IScriptBlockState state)
+```
+
+Kimlik ve meta aynı mı, söyler.
+
+```javascript
+function main(c)
+{
+    var kirmizi = mappet.createBlockState("minecraft:wool", 14);
+
+    if (c.getWorld().getBlock(100, 64, 200).isSame(kirmizi)) c.getSubject().send("Kırmızı yün!");
+}
+```
+
+### isSameBlock
+
+```java
+boolean isSameBlock(IScriptBlockState state)
+```
+
+Yalnızca blok türünü karşılaştırır; meta farkını yok sayar.
+
+```javascript
+function main(c)
+{
+    var yun = mappet.createBlockState("minecraft:wool");
+
+    if (c.getWorld().getBlock(100, 64, 200).isSameBlock(yun)) c.getSubject().send("Bir yün, rengi önemsiz.");
+}
+```
+
+## Ham nesne
+
+### getMinecraftBlockState
+
+```java
+IBlockState getMinecraftBlockState()
+```
+
+Ham Minecraft blok durumu nesnesini döndürür. Yöntem adları karışıktır (SRG).

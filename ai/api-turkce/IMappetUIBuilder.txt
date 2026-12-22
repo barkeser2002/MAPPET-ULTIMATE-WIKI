@@ -1,0 +1,633 @@
+# IMappetUIBuilder
+
+> Mappet scripting API sınıfı, 27 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IMappetUIBuilder.txt
+
+Arayüz kurucusu: ekran ayarları, bileşenler ve düzen kutuları buradan eklenir.
+
+- Nasıl alınır: `mappet.createUI(c, "handler")`; düzen kutuları (`column`, `row`, `grid`, `layout`) da yeni bir kurucu döndürür
+- Ayrıca bak: [İlk menü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) · [Arayüz kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Ekran ayarları
+
+### background
+
+```java
+IMappetUIBuilder background()
+```
+
+Ekranın arkasına oyunun olağan koyu geçişini koyar. Çağrılmazsa arkada dünya olduğu gibi görünür.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Merhaba").rxy(0.5, 0.5).wh(100, 20).anchor(0.5).labelAnchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### closable
+
+```java
+IMappetUIBuilder closable(boolean closable)
+```
+
+Ekranın Esc ile kapanıp kapanmayacağını seçer (olağan: kapanır). Kapatılamaz ekranda mutlaka bir çıkış yolu bırak.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.closable(false);
+    ui.button("Kapat").id("kapat").rxy(0.5, 0.5).wh(80, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "kapat") c.getSubject().closeUI();
+}
+```
+
+### notClosable
+
+```java
+IMappetUIBuilder notClosable()
+```
+
+Ekranın Esc ile kapatılmasını engeller; `closable(false)` ile aynıdır.
+
+Oyuncunun takılıp kalmaması için ekranı `closeUI()` ile kapatan bir düğme koy.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.notClosable();
+    ui.button("Kabul ediyorum").id("kabul").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "kabul") c.getSubject().closeUI();
+}
+```
+
+### paused
+
+```java
+IMappetUIBuilder paused(boolean paused)
+```
+
+Ekran açıkken oyunun duraklatılıp duraklatılmayacağını seçer (olağan: duraklatmaz). Yalnızca tek oyunculu dünyada etkilidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.paused(true);
+    ui.label("Oyun duraklatıldı").xy(10, 10).wh(160, 20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### transition (yeni sürüm)
+
+```java
+IMappetUIBuilder transition(String type)
+IMappetUIBuilder transition(String type, int duration)
+```
+
+Ekran açılırken oynayacak geçişi seçer: `fade`, `slide_up`, `slide_down`, `slide_left`, `slide_right` ya da `zoom`. `duration` milisaniyedir. `fade` seçeneği şu an görünür bir fark yaratmaz (kod incelemesi).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.transition("slide_up", 300);
+    ui.label("Kayan açılış").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### getCurrent
+
+```java
+UIComponent getCurrent()
+```
+
+Bu kurucunun bağlı olduğu bileşeni döndürür. Düzen kutularında kutunun kendisidir; konumu, boyutu ve `scroll()` onun üstünde ayarlanır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(4, 10);
+
+    kutu.getCurrent().rxy(0.5, 0.5).w(160).anchor(0.5);
+    kutu.button("Bir").id("bir").h(20);
+    kutu.button("İki").id("iki").h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yazı ve düğme
+
+### label
+
+```java
+UILabelComponent label(String label)
+```
+
+Tek satırlık yazı ekler ([UILabelComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelComponent.txt)). Renk kodu için `§` ya da `[` kullanılır. Köşeli parantezin kendisi için JavaScript metninde `\\[` yaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("[6Dükkân").rx(0.5).y(20).wh(120, 20).anchorX(0.5).labelAnchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### text
+
+```java
+UITextComponent text(String text)
+```
+
+Genişliğe göre satır kaydıran çok satırlı yazı ekler ([UITextComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextComponent.txt)). Yeni satır için `\n`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.text("Uzun açıklama burada.\n\nİkinci paragraf.").xy(20, 20).wh(200, 80);
+    c.getSubject().openUI(ui);
+}
+```
+
+### button
+
+```java
+UIButtonComponent button(String label)
+```
+
+Yazılı düğme ekler ([UIButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIButtonComponent.txt)). Basılmayı yakalamak için `id` ver.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.button("Başla").id("basla").rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "basla") c.getSubject().send("Başladı!");
+}
+```
+
+### icon
+
+```java
+UIIconButtonComponent icon(String icon)
+```
+
+Simge düğmesi ekler ([UIIconButtonComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIIconButtonComponent.txt)). Simge adı McLib simgelerinden biridir: `gear`, `close`, `more`, `remove`.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.icon("gear").id("ayar").xy(10, 10).wh(20, 20).tooltip("Ayarlar");
+    c.getSubject().openUI(ui);
+}
+```
+
+## Girdi
+
+### textbox
+
+```java
+UITextboxComponent textbox()
+UITextboxComponent textbox(String text)
+UITextboxComponent textbox(String text, int maxLength)
+```
+
+Tek satırlık yazı kutusu ekler ([UITextboxComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextboxComponent.txt)). `text` ilk değer, `maxLength` en çok karakter sayısıdır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textbox("", 16).id("ad").rxy(0.5, 0.5).wh(140, 20).anchor(0.5).tooltip("Adın");
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "ad") c.getSubject().getStates().setString("ad", ctx.getData().getString("ad"));
+}
+```
+
+### textarea
+
+```java
+UITextareaComponent textarea()
+UITextareaComponent textarea(String text)
+```
+
+Çok satırlı yazı kutusu ekler ([UITextareaComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITextareaComponent.txt)). `text` ilk değerdir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.textarea("Hikâyen...").id("hikaye").updateDelay(500).rxy(0.5, 0.5).wh(240, 120).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "hikaye") c.getSubject().getStates().setString("hikaye", ctx.getData().getString("hikaye"));
+}
+```
+
+### toggle
+
+```java
+UIToggleComponent toggle(String label)
+UIToggleComponent toggle(String label, boolean state)
+```
+
+Açma kapama kutusu ekler ([UIToggleComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIToggleComponent.txt)). `state` ilk durumdur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.toggle("Müzik", true).id("muzik").xy(20, 20).wh(100, 14);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "muzik") c.getSubject().send("Müzik: " + (ctx.getData().getBoolean("muzik") ? "açık" : "kapalı"));
+}
+```
+
+### trackpad
+
+```java
+UITrackpadComponent trackpad()
+UITrackpadComponent trackpad(double value)
+```
+
+Sayı kutusu ekler ([UITrackpadComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UITrackpadComponent.txt)): fareyle sürükleyerek ya da yazarak değiştirilir. `value` ilk değerdir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.trackpad(5).id("hiz").limit(1, 10).xy(20, 20).wh(100, 20);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "hiz") c.getSubject().send("Hız: " + ctx.getData().getDouble("hiz"));
+}
+```
+
+### stringList
+
+```java
+UIStringListComponent stringList(List<String> values)
+UIStringListComponent stringList(List<String> values, int selected)
+```
+
+Seçilebilir metin listesi ekler ([UIStringListComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStringListComponent.txt)). JavaScript dizisi verilebilir; `selected` ilk seçili sıradır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.stringList(["Ateş", "Su", "Toprak"], 0).id("element").background().xy(20, 20).wh(100, 80);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "element") c.getSubject().send("Seçim: " + ctx.getData().getString("element"));
+}
+```
+
+### item
+
+```java
+UIStackComponent item()
+UIStackComponent item(IScriptItemStack stack)
+```
+
+Eşya yuvası ekler ([UIStackComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIStackComponent.txt)). `stack` ilk eşyadır.
+
+Oyuncu envanterinden ya da arama listesinden istediği eşyayı seçebilir; değer yalnızca kopyadır, eşya envanterden düşmez. Yalnızca göstermek için `enabled(false)` ver.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.item(mappet.createItem("minecraft:diamond")).id("yuva").rxy(0.5, 0.5).wh(24, 24).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### morph
+
+```java
+UIMorphComponent morph(AbstractMorph morph)
+UIMorphComponent morph(AbstractMorph morph, boolean editing)
+```
+
+Morph önizlemesi ekler ([UIMorphComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIMorphComponent.txt)). `editing` doğruysa oyuncu morph seçebilir ve düzenleyebilir.
+
+`blockbuster.` ile başlayan morph'lar Blockbuster ister. Morph bulunamazsa (`null`) ve bileşene `id` verildiyse ekran açılmaz.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var steve = mappet.createMorph('{Name:"blockbuster.fred"}');
+
+    ui.morph(steve).rxy(0.5, 0.5).wh(120, 160).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### click
+
+```java
+UIClickComponent click()
+```
+
+Görünmez tıklama alanı ekler ([UIClickComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIClickComponent.txt)). Tıklanan noktanın koordinatını verir. Tam ekran alanı düğmelerden önce ekle; sonra eklenirse düğmelerin tıklamasını alır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI(c, "handler").background();
+
+    ui.click().id("alan").xy(0, 0).rwh(1, 1);
+    c.getSubject().openUI(ui);
+}
+
+function handler(c)
+{
+    var ctx = c.getSubject().getUIContext();
+
+    if (String(ctx.getLast()) === "alan")
+    {
+        var nokta = ctx.getData().getList("alan");
+        c.getSubject().send("Tıklandı: " + Math.floor(nokta.getFloat(0)) + ", " + Math.floor(nokta.getFloat(1)));
+    }
+}
+```
+
+## Çizim, ilerleme ve ses
+
+### graphics
+
+```java
+UIGraphicsComponent graphics()
+```
+
+Çizim yüzeyi ekler ([UIGraphicsComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIGraphicsComponent.txt)): dikdörtgen, renk geçişi, resim, yazı ve simge çizilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var g = ui.graphics();
+
+    g.rxy(0.5, 0.5).wh(120, 60).anchor(0.5);
+    g.rect(0, 0, 120, 60, 0xaa000000);
+    g.text("Merhaba", 60, 26, 0xffffffff, 0.5, 0);
+    c.getSubject().openUI(ui);
+}
+```
+
+### progress (yeni sürüm)
+
+```java
+UIProgressComponent progress()
+UIProgressComponent progress(float value)
+```
+
+İlerleme çubuğu ekler ([UIProgressComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIProgressComponent.txt)). `value` 0 (boş) ile 1 (dolu) arasıdır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.progress(0.6).id("can").rxy(0.5, 0.5).wh(160, 14).anchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### sound (yeni sürüm)
+
+```java
+UISoundComponent sound(String sound)
+```
+
+Ekran açıkken çalan görünmez ses bileşeni ekler ([UISoundComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UISoundComponent.txt)). Ekran kapanınca ses durur.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.sound("minecraft:music.menu").id("muzik").volume(0.5).loop(true).category("music");
+    c.getSubject().openUI(ui);
+}
+```
+
+### create
+
+```java
+UIComponent create(String id)
+```
+
+Bileşeni kimliğiyle oluşturur. Başka modların eklediği bileşenler için gerekir; Mappet bileşenlerinde kendi yöntemlerini (`button`, `label`) kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var label = ui.create("label").label("Welcome, [l" + c.getSubject().getName() + "[r!");
+
+    label.rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    label.color(0x00ee22).background(0x88000000).labelAnchor(0.5);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Düzen kutuları
+
+### column
+
+```java
+IMappetUIBuilder column(int margin)
+IMappetUIBuilder column(int margin, int padding)
+```
+
+Dikey dizen kutu ekler ve kutunun kurucusunu döndürür; bileşenleri dönen kurucuya ekle. `margin` öğe arası boşluk, `padding` iç kenardır. Her öğeye `h` ver; verilmezse boyu 0 olur (`text` hariç).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var kutu = ui.column(4, 8);
+
+    kutu.getCurrent().scroll().rxy(0.5, 0.5).wh(180, 120).anchor(0.5);
+
+    for (var i = 1; i <= 10; i++) kutu.button("Seçenek " + i).id("sec" + i).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### row
+
+```java
+IMappetUIBuilder row(int margin)
+IMappetUIBuilder row(int margin, int padding)
+```
+
+Yatay dizen kutu ekler ve kutunun kurucusunu döndürür. Genişlik verilmeyen öğeler boş alanı eşit paylaşır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var satir = ui.row(5);
+
+    satir.getCurrent().rxy(0.5, 0.5).wh(200, 20).anchor(0.5);
+    satir.button("Evet").id("evet");
+    satir.button("Hayır").id("hayir");
+    c.getSubject().openUI(ui);
+}
+```
+
+### grid
+
+```java
+IMappetUIBuilder grid(int margin)
+IMappetUIBuilder grid(int margin, int padding)
+```
+
+Izgara dizen kutu ekler. Bir satırdaki öğe sayısı `getCurrent().items(n)`, sabit öğe genişliği `getCurrent().width(n)` ile seçilir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var izgara = ui.grid(4);
+
+    izgara.getCurrent().items(3).rxy(0.5, 0.5).w(160).anchor(0.5);
+
+    for (var i = 0; i < 9; i++) izgara.button(String(i + 1)).id("tus" + i).h(20);
+    c.getSubject().openUI(ui);
+}
+```
+
+### layout
+
+```java
+IMappetUIBuilder layout()
+```
+
+Öğeleri kendi dizmeyen boş kutu ekler. İçindekiler kutuya göre konumlanır; kutuyu taşıyınca hepsi taşınır, gizleyince hepsi gizlenir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    var pencere = ui.layout();
+
+    pencere.getCurrent().id("pencere").rxy(0.5, 0.5).wh(200, 100).anchor(0.5);
+    pencere.graphics().rwh(1, 1).rect(0xcc000000).rwh(1, 1);
+    pencere.label("Başlık").xy(10, 8).wh(180, 12);
+    c.getSubject().openUI(ui);
+}
+```
+
+## Yer tutucular
+
+### bindProp (yeni sürüm)
+
+```java
+IMappetUIBuilder bindProp(String target, String property, String template)
+```
+
+Bir bileşenin özelliğini başka bileşenlerin değerine bağlar; değer değişince özellik istemcide kendiliğinden güncellenir.
+
+- `target`: değişecek bileşenin `id` değeri
+- `property`: özellik adı: `label`, `tooltip`, `visible`, `enabled`
+- `template`: içinde `${id}` geçen metin
+
+Değer yalnızca o bileşen değiştiği anda bilinir: başka bir girdi değişince ya da handler bir bileşeni güncelleyince `${id}` boş sayılır. Birden çok girdi varsa handler'da `ctx.get(id).visible(...)` kullan.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.toggle("Ayrıntıyı göster").id("ayrinti").xy(20, 20).wh(140, 14);
+    ui.label("Ayrıntı burada").id("yazi").xy(20, 40).wh(140, 20);
+    ui.bindProp("yazi", "visible", "${ayrinti}");
+    c.getSubject().openUI(ui);
+}
+```

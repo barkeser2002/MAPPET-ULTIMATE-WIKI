@@ -1,0 +1,62 @@
+# UILabelComponent
+
+> Mappet scripting API sınıfı, 2 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UILabelComponent.txt
+
+Tek satırlık yazı. Renk kodu için `§` yerine `[` de yazılabilir.
+
+- Nasıl alınır: `ui.label("Yazı")`
+- Üst sınıf: [UILabelBaseComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UILabelBaseComponent.txt); oradaki yöntemler burada da çağrılır
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var label = ui.label("Welcome, [l" + c.getSubject().getName() + "[r!");
+
+    label.rxy(0.5, 0.5).wh(100, 20).anchor(0.5);
+    label.color(0x00ee22).background(0x88000000).labelAnchor(0.5);
+
+    c.getSubject().openUI(ui);
+}
+```
+
+## Görünüm
+
+### background
+
+```java
+UILabelComponent background(int background)
+```
+
+Yazının arkasına renk koyar (`0xAARRGGBB`).
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Bölge: Kale").background(0x88000000).rx(0.5).y(10).wh(120, 16).anchorX(0.5).labelAnchor(0.5);
+    c.getSubject().openUI(ui);
+}
+```
+
+### labelAnchor
+
+```java
+UILabelComponent labelAnchor(float anchor)
+UILabelComponent labelAnchor(float anchorX, float anchorY)
+```
+
+Yazının bileşen kutusu içindeki yerini seçer: 0 sol/üst, 0.5 orta, 1 sağ/alt. Tek sayı iki eksene birden uygulanır.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+
+    ui.label("Sağa yaslı").labelAnchor(1, 0.5).background(0x88000000).xy(20, 20).wh(160, 20);
+    c.getSubject().openUI(ui);
+}
+```
