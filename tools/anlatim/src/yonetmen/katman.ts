@@ -79,6 +79,7 @@ export class Katman {
         this.x = x0 + (p[0] - x0) * k; this.y = y0 + (p[1] - y0) * k + e; this.koy();
       });
     } finally { this.gidiyor = false; }
+    this.gorunur(h); // yolda düzen değiştiyse
   }
   bas() { this.f.classList.remove('basti'); void this.f.offsetWidth; this.f.classList.add('basti'); }
 

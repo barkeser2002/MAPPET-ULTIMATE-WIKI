@@ -1,11 +1,12 @@
 // Ders dosyasındaki "dene" listesini gerçek sayfada dener: her yanlış kod beklenen cevabı alıyor mu? DERS=<slug> node dene/cevap.cjs [mas|tel]
 const {resolve} = require('path'), {pathToFileURL} = require('url'); const SLUG = process.env.DERS ?? 'panel-ve-ilk-calistirma';
 const {chromium, devices} = require('playwright'); const [,, kip = 'mas'] = process.argv;
-// Panel işleri: ['bas', yol] ['yaz', yol, metin] ['sec', yol, değer] ['kod', [satırlar]] ['sohbet', metin] ['ipucu'], taşıma adımında ['tasi', parça no, kutu no] (1'den başlar), kod adımında ['calistir']; aynı adlı düğmenin ikincisi 'tetik/blok#2'
+// Panel işleri: ['bas', yol] ['yaz', yol, metin] ['sec', yol, değer] ['kod', [satırlar]] ['sohbet', metin] ['ipucu'], ['cozum'] (sayfanın hazır çözümü; oyunda oynanması gereken adım böyle geçilir), taşıma adımında ['tasi', parça no, kutu no] (1'den başlar), kod adımında ['calistir']; aynı adlı düğmenin ikincisi 'tetik/blok#2'
 const panelIsi = async (p, is, a) => {
   const [, yol, n] = /^(.*?)(?:#(\d+))?$/.exec(String(a[0] ?? '')) ?? [], e = yol && !['kod', 'sohbet', 'tasi'].includes(is) ? p.locator(`${is === 'sec' ? 'select' : ''}[data-p="${yol}"]`).filter({visible: true}).nth((n ?? 1) - 1) : null;
   if (is === 'tasi') { const S = p.locator('.adim:not([hidden])'); await S.locator(`.tasi-parca[data-no="${a[0] - 1}"]`).click(); await S.locator('.tasi-kutu').nth(a[1] - 1).locator('> button').first().click(); }
   else if (is === 'bas') await e.click(); else if (is === 'yaz') await e.fill(a[1]); else if (is === 'sec') await e.selectOption(a[1]);
+  else if (is === 'cozum') await p.evaluate(() => document.querySelector('.adim:not([hidden]) .cozum-koy').click());
   else if (is === 'calistir') await p.click('.tz-calis'); else if (is === 'kod') await p.locator('.ed textarea').filter({visible: true}).last().fill(a[0].join('\n'));
   else if (is === 'sohbet') { await p.fill('.tz-sohbet input', a[0]); await p.keyboard.press('Enter'); }
   else if (is === 'ipucu') await p.click('.yn-cubuk [data-e="ipucu"]'); else throw new Error('bilinmeyen panel işi ' + is);

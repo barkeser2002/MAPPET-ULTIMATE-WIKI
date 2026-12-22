@@ -272,8 +272,8 @@ export default ders({
       ],
       durum: [
         HATA('s4-hata'),
-        {kod: '"tik":\\[\\{[^\\]]*"ad":""', ad: 's4-secilmedi'}, {kod: '"(etkilesim|hasarAldi|oldu|baslatma|hedef)":\\[\\{', yok: '"tik":\\[\\{', ad: 's4-baska'}, {neden: 'kez aradı', ad: 's4-siklik'}, {neden: 'kurdun hedefi var', ad: 's4-tur'},
-        {kod: '===? *\\\\"zombie', ad: 's4-kimlik'}, {kod: 'setTarget\\(\\s*(yakin\\s*\\)|i\\s*\\)|kurt)', ad: 's4-hedef'}, {kod: '"tik":\\[\\{', yok: 'setTarget\\(', neden: 'Zombi hâlâ', ad: 's4-bos', iyi: true}, {kod: 'setTarget\\(', yok: '"tik":\\[\\{', ad: 's4-bagla', iyi: true},
+        {kod: '"tik":\\[\\{[^\\]]*"ad":""', ad: 's4-secilmedi'}, {kod: '"(etkilesim|hasarAldi|oldu|baslatma|hedef)":\\[\\{', yok: '"tik":\\[\\{', ad: 's4-baska'}, {kod: 'setTarget\\(', yok: '"tik":\\[\\{', ad: 's4-bagla', iyi: true}, {neden: 'kez aradı', ad: 's4-siklik'}, {neden: 'kurdun hedefi var', ad: 's4-tur'},
+        {kod: '===? *\\\\"zombie', ad: 's4-kimlik'}, {kod: 'setTarget\\(\\s*(yakin\\s*\\)|i\\s*\\)|kurt)', ad: 's4-hedef'}, {kod: '"tik":\\[\\{', yok: 'setTarget\\(', neden: 'Zombi hâlâ', ad: 's4-bos', iyi: true},
       ],
     },
     5: {soru: ['s5-dogru', 's5-degisken', 's5-sunucu'], ipucu: ['s5-ipucu']},

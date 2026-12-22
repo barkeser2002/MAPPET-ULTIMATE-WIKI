@@ -89,7 +89,8 @@ if __name__=='__main__':
       if os.path.exists(yol+'.json') and not yeni and json.load(open(yol+'.json'))['puan']>=TABAN: continue
       if M is None: M=yukle(4)
       iyi=None; ek=int(time.time())%1000 if yeni or os.path.exists(yol+'.json') else 0
-      for d in range(DENEME):
+      for d in range(DENEME*2):
+        if d>=DENEME and iyi[0]>=TABAN: break # yalnız anlaşılmayan cümle üç kez daha denenir
         tohum=int(oz,16)%10000+d+ek; torch.manual_seed(tohum); np.random.seed(tohum); t=time.time()
         x=M.generate(text=metin,prompt_wav_path=ONC,prompt_text=RT,reference_wav_path=REF,cfg_value=2.0,inference_timesteps=10,max_len=int(len(metin)*1.15)+25)
         x=kirp(np.asarray(x,np.float32)); k=dinle(x); p=puan(metin,k); hiz=len(metin)/(len(x)/SES)
