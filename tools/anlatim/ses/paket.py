@@ -71,6 +71,11 @@ if yer:
 def sade_(s): s=dict(s); s.pop('bas'); s['sure']=round(s['sure']/FPS,3); return s
 akis=[sade_(s) for s in S if not s['ad'].startswith('t:')]; tepki={s['ad'][2:]:{k:v for k,v in sade_(s).items() if k!='ad'} for s in S if s['ad'].startswith('t:')}
 veri={'bicim':2,'slug':a.slug,'fps':FPS,**({} if a.taslak else {'oz':hashlib.sha1(open(f'{G}/{a.slug}.json','rb').read()).hexdigest()[:12]}),**({} if a.slug=='ortak' else {'no':D['no'],'seviye':D['seviye'],'baslik':D['baslik'],'sure':round(sum(s['sure'] for s in akis),1),'akis':akis,'gorevler':D['gorevler']}),'tepki':tepki}
+# Gösterinin hazır dünyası ("dunya": "meydan"): bloklar derse bir kez konur
+adlar=sorted({s['ortam']['dunya'] for s in S if isinstance(s.get('ortam'),dict) and s['ortam'].get('dunya')})
+if adlar:
+    sys.path.insert(0,os.path.normpath(A+'/../site/bootcamp')); import dunyalar
+    veri['dunyalar']={n:dunyalar.DUNYA[n]() for n in adlar}
 json.dump(veri,open(f'{OUT}/{a.slug}.json','w'),ensure_ascii=False,separators=(',',':'))
 if not a.taslak and any('ses' not in s for s in S): print('EKSİK SES',[s['ad'] for s in S if 'ses' not in s]); sys.exit(3)
 print(a.slug,len(akis),'sahne',veri.get('sure','-'),'sn;',len(tepki),'cevap;',sum('ses' in s for s in S),'ses dosyası')
