@@ -6,7 +6,7 @@ Parça 1/4 · [sonraki](index-2.md)
 
 Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekmez. Üç seviyelidir; **kolay** (12 ders) ve **orta** (20 ders) açık, zor seviye hazırlanıyor.
 
-**Başla:** [kursun sayfası](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/)
+**Başla:** [kursun sayfası](https://mappet.bariskeser.com/bootcamp/)
 
 ## Nasıl işliyor
 
@@ -16,7 +16,7 @@ Hiç kod yazmamış olanlar için kurs. Tarayıcıda çalışır, kurulum gerekm
 - Takılırsan ipuçları, en sonda çözüm vardır.
 - Kaldığın yer ve yazdığın kodlar tarayıcında saklanır, hiçbir yere gönderilmez.
 - Sesli anlatımı hazır olan derslerde anlatım ilk adımdadır ve sayfada canlı oynar. Ders anlatımsız da eksiksizdir.
-- [Serbest alan](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/serbest.html): görev yok, istediğini yaz ve dene.
+- [Serbest alan](https://mappet.bariskeser.com/bootcamp/serbest.html): görev yok, istediğini yaz ve dene.
 
 ## Taklit oyun gerçek değildir
 

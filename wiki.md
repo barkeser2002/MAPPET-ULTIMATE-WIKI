@@ -61,7 +61,7 @@ Anlatım ve alıştırma: önce rehberi oku, sonra çalışmayı çöz, takılı
 
 ### Bootcamp
 
-Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum gerekmez. Dizin: [bootcamp/index.md](bootcamp/index.md) · kursun kendisi: [Mappet Bootcamp](https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/bootcamp/)
+Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum gerekmez. Dizin: [bootcamp/index.md](bootcamp/index.md) · kursun kendisi: [Mappet Bootcamp](https://mappet.bariskeser.com/bootcamp/)
 
 Kolay seviye, ilk scriptini çalıştırmaktan kendi şans kutunu yapmaya kadar 12 derstir. Kodu sayfadaki editöre yazar, taklit bir oyunda çalıştırırsın; görev kendiliğinden denetlenir. Açık olan bütün dersler: [ders listesi](bootcamp/index-2.md).
 
