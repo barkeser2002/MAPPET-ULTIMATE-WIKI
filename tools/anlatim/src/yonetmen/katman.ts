@@ -46,6 +46,12 @@ export class Katman {
     } catch { r = null; }
     return r && (r.width || r.height) ? r : null;
   }
+  /** Panelin kaydırılan bir yerinde kalan parçayı ekrana getirir */
+  gorunur(h: Hedef) {
+    if (typeof h !== 'string' || !h.startsWith('panel:')) return;
+    const ad = h.slice(6), e = /#\d+$/.test(ad) ? kacinci(this.s.kok, ad) : [...this.s.kok.querySelectorAll<HTMLElement>(`.mp-kaplama [data-p="${ad}"]`), ...this.s.kok.querySelectorAll<HTMLElement>(`[data-p="${ad}"]`)].find((x) => x.offsetParent);
+    e?.scrollIntoView({block: 'nearest'});
+  }
   /** Farenin ucunun duracağı nokta: düğmenin ortası, metnin altı */
   private nokta(h: Hedef): [number, number] | null {
     const r = this.yer(h); if (!r) return null;
@@ -61,6 +67,7 @@ export class Katman {
   private koy() { this.f.style.transform = `translate(${this.x}px, ${this.y}px)`; }
   gizle(v = true) { if (this.f.classList.contains('var') === !v) return; this.f.classList.toggle('var', !v); if (v) this.hedef = null; }
   async git(h: Hedef, sn: number, b: Bilet) {
+    this.gorunur(h);
     if (!this.yer(h)) return;
     if (!this.f.classList.contains('var')) { const p = this.nokta(h)!; this.x = p[0] + 130; this.y = p[1] + 110; this.koy(); this.gizle(false); }
     const x0 = this.x, y0 = this.y; this.gidiyor = true; this.hedef = h;
@@ -87,8 +94,8 @@ export class Katman {
       k.style.cssText = `left:${r.x - 4}px;top:${r.y - 1}px;width:${r.width + 8}px;height:${r.height + 2}px`;
       const ed = this.s.yer('editor'), g = y.offsetWidth, m = /^(\d+):/.exec(String(h)), satir = m ? this.s.ed.yer(+m[1]) : null, sag = (satir ? satir.right : r.right) + 26;
       // Satırın sonunda yer varsa oraya, yoksa altına
-      const yanda = !ed || sag + g < ed.right - 10;
-      y.style.cssText = yanda ? `left:${sag}px;top:${r.y + r.height / 2 - 17}px` : `left:${Math.max(8, Math.min(innerWidth - g - 8, r.x))}px;top:${r.bottom + 6}px`;
+      const yanda = sag + g < (ed && r.right <= ed.right + 8 ? ed.right - 10 : innerWidth - 8), alt = r.bottom + 6 + y.offsetHeight < innerHeight ? r.bottom + 6 : Math.max(8, r.y + 10);
+      y.style.cssText = yanda ? `left:${sag}px;top:${r.y + r.height / 2 - 17}px` : `left:${Math.max(8, Math.min(innerWidth - g - 8, r.x))}px;top:${alt}px`;
       const u = Math.max(r.right, satir?.right ?? 0) + 6; e.style.setProperty('--cx', `${u}px`); e.style.setProperty('--cy', `${r.y + r.height / 2}px`); e.style.setProperty('--cw', yanda ? `${Math.max(0, sag - u)}px` : '0px');
     });
   }

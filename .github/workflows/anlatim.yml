@@ -28,8 +28,9 @@ on:
 permissions:
   contents: read
 
+# Aynı listeyi iki çalışma birden kaydetmesin. Adıyla istenen ders (takılan bir dersin düzeltilmişi) kuyruğa girmez.
 concurrency:
-  group: anlatim
+  group: anlatim${{ inputs.dersler && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -45,7 +46,10 @@ jobs:
     outputs:
       dersler: ${{ steps.bul.outputs.dersler }}
     steps:
+      # Kuyrukta bekleyen çalışma, bu sırada yayınlanan dersi baştan kaydetmesin: main'in son haline bakar
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'push' && 'main' || '' }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -106,6 +110,8 @@ jobs:
       PYTHON: python
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'push' && 'main' || '' }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
