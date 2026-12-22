@@ -12,7 +12,7 @@ Eksik alan kolaydı: koy geç. Ama bazen **biçim** değişir. Parayı `altin: 5
 Çözüm: her kayda bir sürüm numarası koy. Okurken numaraya bak, eskiyse taşı.
 
 ## Tek adımlık taşıma
-ortam: {"defterGoster": true, "defter": {"profil": "{\"altin\":50}"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"altin\":50}"}}
 bravo: 50 altın yeni evine taşındı, hiçbir şey kaybolmadı.
 
 Sürüm numarası olmayan kayıt en eskisidir: `kayit.surum || 1`. Burada `||` güvenlidir, çünkü 0 numaralı sürüm yoktur.
@@ -74,6 +74,7 @@ function main(c)
 dene("Eski kayıt taşınıyor", function (d) { d.calistir(); d.olsun(d.gordu("altin: 50, elmas: 0"), "\"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(k.surum === 2, "Kayıtta surum " + k.surum + ", 2 olmalı."); d.olsun(k.altin === undefined, "Eski altin alanı hâlâ duruyor. İki yerde iki ayrı para olmasın."); }, { defter: { profil: "{\"altin\":50}" } });
 dene("İkinci çalıştırma para basmıyor", function (d) { d.calistir(); d.calistir(); d.calistir(); d.olsun(d.gordu("altin: 50"), "Üç kez çalıştırınca \"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(k.para.altin === 50, "Üç kez çalıştırınca altın " + k.para.altin + " oldu."); }, { defter: { profil: "{\"altin\":50}" } });
 dene("Yeni kayda dokunmuyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 9, elmas: 4 } }); d.olsun(k.para.altin === 9 && k.para.elmas === 4, "Sürümü 2 olan kaydın parası değişti."); });
+dene("Altın eski kayıttan geliyor", function (d) { d.calistir(); d.olsun(d.gordu("altin: 7, elmas: 0"), "Eski kayıtta 7 altın vardı, \"" + d.sonMesaj() + "\" yazdı. Sayıyı elle yazma, kayit.altin kutusundan al."); }, { defter: { profil: "{\"altin\":7}" } });
 ```
 
 ## Neden zincir?
@@ -86,7 +87,7 @@ Bir yıl sonra 5. sürümdesin. Oyuncu ilk haftadan beri girmemiş, kaydı 1. s�
 ```
 
 ## Zinciri kur
-ortam: {"defterGoster": true, "defter": {"profil": "{\"altin\":50,\"ev\":\"5 64 5\"}"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"altin\":50,\"ev\":\"5 64 5\"}"}}
 bravo: Kaç sürüm geride olursa olsun, sırayla geçip bugüne geliyor.
 
 `ADIMLAR[1]` 1. sürümü 2'ye, `ADIMLAR[2]` 2'yi 3'e taşır. Döngü "bugünkü sürüme gelene kadar" döner. Üçüncü sürümde ev yazısı `"5 64 5"` bir liste oldu: `evler: [[5, 64, 5]]`.

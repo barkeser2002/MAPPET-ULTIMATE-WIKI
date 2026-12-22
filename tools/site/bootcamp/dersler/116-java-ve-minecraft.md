@@ -296,7 +296,7 @@ function main(c)
 ```
 
 ## Üç vuruş, bir hasar
-ortam: {"gercekHasar": true, "konum": [0.5, 0.5], "yaw": 0, "varliklar": [["zombie", 0.5, 3.5, {"can": 20}]]}
+ortam: {"taze": "kod", "gercekHasar": true, "konum": [0.5, 0.5], "yaw": 0, "varliklar": [["zombie", 0.5, 3.5, {"can": 20}]]}
 bravo: Üç vuruşun üçü de sayıldı. Karışık adı doğru yazdın, sessiz hatayı da gördün.
 
 Üçlü kesik yeteneği: zombi aynı anda üç kez 4 hasar yemeli. **Çalıştır**'a bas: can 20'den yalnız 16'ya iniyor.

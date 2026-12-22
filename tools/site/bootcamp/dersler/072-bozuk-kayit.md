@@ -12,7 +12,7 @@ hedef: Bozuk bir kaydı fark eden, yedeğe dönen ve hiçbir veriyi sessizce sil
 En doğal çözüm en tehlikelisidir: "Okuyamadıysam boş kayıtla başla." Bir saniye sonra o boş kayıt eskisinin **üstüne** yazılır ve altı aylık emek gider.
 
 ## Kenara koy, sonra başla
-ortam: {"defterGoster": true, "defter": {"profil": "{\"seviye\":42,\"altin\":900"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"seviye\":42,\"altin\":900"}}
 bravo: Oyuncu oynayabiliyor, eski yazı da güvende.
 
 Defterdeki yazının sonunda `}` eksik. Bir insan bakınca 42. seviyeyi görür. Yani veri aslında duruyor, onu silme.
@@ -98,9 +98,10 @@ function main(c)
 ```
 
 ```denetim
-dene("Ham yazı saklandı", function (d) { var ham = "{\"seviye\":42,\"altin\":900"; d.calistir(); d.olsun(d.oyuncu.getStates().getString("profil_bozuk") === ham, "profil_bozuk sayfasında eski yazı yok: 42. seviye sonsuza kadar silindi."); d.olsun(d.kayit("error").length === 1, "Günlükte error kaydı yok; bunu kimse bilmeyecek."); }, { defter: { profil: "{\"seviye\":42,\"altin\":900" } });
+dene("Ham yazı saklandı", function (d) { var ham = "{\"seviye\":42,\"altin\":900"; d.calistir(); d.olsun(d.oyuncu.getStates().getString("profil_bozuk") === ham, "profil_bozuk sayfasında eski yazı yok: 42. seviye sonsuza kadar silindi."); d.olsun(d.kayit("error").length > 0, "Günlükte error kaydı yok; bunu kimse bilmeyecek."); }, { defter: { profil: "{\"seviye\":42,\"altin\":900" } });
 dene("Oyuncu yine de oynuyor", function (d) { d.calistir(); d.olsun(d.gordu("seviye 1, altin 10"), "\"" + d.sonMesaj() + "\" yazdı."); }, { defter: { profil: "{\"seviye\":42" } });
 dene("Sağlam kayda dokunulmuyor", function (d) { d.calistir(); d.olsun(d.gordu("seviye 5, altin 30") && !d.oyuncu.getStates().has("profil_bozuk") && !d.kayit().length, "Sağlam kayıtta \"" + d.sonMesaj() + "\" yazdı ya da gereksiz yedek alındı."); }, { defter: { profil: "{\"seviye\":5,\"altin\":20}" } });
+dene("Günlükte tek satır", function (d) { d.calistir(); var n = d.kayit("error").length; d.olsun(n === 1, "Bir bozuk kayıt için günlüğe " + n + " error satırı düştü. Bir tane yeter."); }, { defter: { profil: "{\"seviye\":42" } });
 ```
 
 ## Bozuk ama okunuyor
@@ -113,7 +114,7 @@ dene("Sağlam kayda dokunulmuyor", function (d) { d.calistir(); d.olsun(d.gordu(
 ```
 
 ## Son sağlam kopya
-ortam: {"defterGoster": true, "defter": {"profil": "{\"seviye\":42", "profil_onceki": "{\"seviye\":41,\"altin\":850}"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"seviye\":42", "profil_onceki": "{\"seviye\":41,\"altin\":850}"}}
 bravo: Oyuncu altı ay yerine on dakika kaybetti.
 
 Daha iyisi mümkün: her başarılı yazmadan önce **eskisini** ikinci sayfada tut. Asıl kayıt bozulursa bir önceki sağlam kopyaya dönersin.
@@ -216,7 +217,7 @@ Yazarken eskiyi al, `if (cozumle(eski)) s.setString("profil_onceki", eski);`, so
 ```denetim
 dene("Bozulunca yedekten dönüyor", function (d) { d.calistir(); d.olsun(d.gordu("seviye 41, altin 860"), "\"" + d.sonMesaj() + "\" yazdı. Yedekte seviye 41, altın 850 vardı."); }, { defter: { profil: "{\"seviye\":42", profil_onceki: "{\"seviye\":41,\"altin\":850}" } });
 dene("Bozuk yazı yedeği ezmiyor", function (d) { d.calistir(); var y = d.oyuncu.getStates().getString("profil_onceki"); d.olsun(/41/.test(y), "Yedek sayfasında artık \"" + y + "\" yazıyor."); }, { defter: { profil: "{\"seviye\":42", profil_onceki: "{\"seviye\":41,\"altin\":850}" } });
-dene("Her yazmada bir önceki saklanıyor", function (d) { d.calistir(); d.calistir(); var s = d.oyuncu.getStates(); d.olsun(JSON.parse(s.getString("profil")).altin === 40 && JSON.parse(s.getString("profil_onceki") || "{}").altin === 30, "20 altınla başlayıp iki kez çalışınca profil 40, profil_onceki 30 olmalı."); }, { defter: { profil: "{\"seviye\":5,\"altin\":20}" } });
+dene("Her yazmada bir önceki saklanıyor", function (d) { d.calistir(); d.calistir(); var s = d.oyuncu.getStates(); function altin(ad) { try { return JSON.parse(s.getString(ad)).altin; } catch (e) { return null; } } d.olsun(altin("profil") === 40 && altin("profil_onceki") === 30, "20 altınla başlayıp iki kez çalışınca profil 40, profil_onceki 30 olmalı."); }, { defter: { profil: "{\"seviye\":5,\"altin\":20}" } });
 dene("Hiç kaydı olmayan", function (d) { d.calistir(); d.olsun(d.gordu("seviye 1, altin 10"), "\"" + d.sonMesaj() + "\" yazdı."); }, { defter: {} });
 ```
 

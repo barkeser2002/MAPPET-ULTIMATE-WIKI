@@ -861,7 +861,7 @@ Muhafız nöbette sürekli nefes alacak: hareket bitince başa sarar. Döngülü
 ```
 
 ## Nöbette nefes
-ortam: {"tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "muhafiz", "x": 0.5, "z": 3.2, "ad": "§eMuhafız", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/muhafiz.png\"}"}]}
+ortam: {"taze": "kod", "tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "muhafiz", "x": 0.5, "z": 3.2, "ad": "§eMuhafız", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/muhafiz.png\"}"}]}
 bravo: Küçük açılar, uzun süreler. Muhafız duruyor ama artık heykel değil.
 
 Nefes iki karedir: göğüs yükselir, göğüs iner. Açılar küçük olmalı: 3, 5 derece. Büyük açı nefes değil jimnastik olur.
