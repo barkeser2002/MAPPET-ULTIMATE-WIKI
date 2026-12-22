@@ -92,7 +92,7 @@ jobs:
     name: ${{ matrix.ders }}
     needs: plan
     if: needs.plan.outputs.dersler != '' && needs.plan.outputs.dersler != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04      # cila eklentileri (LSP 1.2.16) bu sürümün depolarından gelir
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -100,9 +100,9 @@ jobs:
         ders: ${{ fromJSON(needs.plan.outputs.dersler) }}
     env:
       DERS: ${{ matrix.ders }}
-      HF_HOME: ${{ github.workspace }}/../hf
+      HF_HOME: /home/runner/anlatim/hf
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
-      ANLATIM_SES: ${{ github.workspace }}/../ses
+      ANLATIM_SES: /home/runner/anlatim/ses
       PYTHON: python
     steps:
       - uses: actions/checkout@v7
@@ -118,6 +118,7 @@ jobs:
         run: |
           npm ci
           pip install --quiet -r ses/kilitli-paketler.txt -r ../site/requirements.txt
+          grep -rqs noble-backports /etc/apt/sources.list /etc/apt/sources.list.d || echo 'deb http://archive.ubuntu.com/ubuntu noble-backports main universe' | sudo tee /etc/apt/sources.list.d/backports.list
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
           sudo apt-get install -y -qq -t noble-backports lsp-plugins-vst3 > /dev/null
@@ -125,13 +126,13 @@ jobs:
       - name: Ses modeli
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}/../hf
+          path: /home/runner/anlatim/hf
           key: hf-voxcpm2-7936080b-turbo-0a363e9
       # Üretilen cümleler: metni değişmeyen cümle yeniden üretilmez, yarım kalan iş kaldığı yerden sürer
       - name: Hazır cümleler
         uses: actions/cache/restore@v6
         with:
-          path: ${{ github.workspace }}/../ses
+          path: /home/runner/anlatim/ses
           key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-
 
@@ -151,7 +152,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v6
         with:
-          path: ${{ github.workspace }}/../ses
+          path: /home/runner/anlatim/ses
           key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Cilala ve paketle
