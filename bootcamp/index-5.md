@@ -19,8 +19,15 @@ Orta seviye, devamı.
 41. [Diyalog: seçenekli konuşma](https://mappet.bariskeser.com/bootcamp/diyalog-kur.html)
 42. [NPC'ye scriptle emir ver](https://mappet.bariskeser.com/bootcamp/npc-script.html)
 
+## Görev, fraksiyon, üretim
+
+43. [Görev paneli: hedef ve ödül](https://mappet.bariskeser.com/bootcamp/gorev-paneli.html)
+44. [Görev zinciri ve teslim](https://mappet.bariskeser.com/bootcamp/gorev-zinciri.html)
+45. [Fraksiyon: dost, düşman, itibar](https://mappet.bariskeser.com/bootcamp/fraksiyonlar.html)
+46. [Üretim masası: kendi tariflerin](https://mappet.bariskeser.com/bootcamp/uretim-masasi.html)
+
 ## Seviye projesi: günlük görev ve yaşayan köy
 
-43. [Günlük görev 1: tasarla](https://mappet.bariskeser.com/bootcamp/gorev-tasarimi.html)
-44. [Günlük görev 2: ilerlemeyi say](https://mappet.bariskeser.com/bootcamp/gorev-ilerlemesi.html)
-45. [Günlük görev 3: ödül ve yenilenme](https://mappet.bariskeser.com/bootcamp/gorev-odulu.html)
+47. [Günlük görev 1: tasarla](https://mappet.bariskeser.com/bootcamp/gorev-tasarimi.html)
+48. [Günlük görev 2: ilerlemeyi say](https://mappet.bariskeser.com/bootcamp/gorev-ilerlemesi.html)
+49. [Günlük görev 3: ödül ve yenilenme](https://mappet.bariskeser.com/bootcamp/gorev-odulu.html)

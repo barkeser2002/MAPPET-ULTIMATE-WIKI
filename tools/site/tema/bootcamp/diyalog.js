@@ -62,7 +62,7 @@
     g = p._.konusma = {
       no: o.sayac++, id: c.id, metin: this.doldur(t.metin, c.b), kapanir: c.d.kapanir, morph: t.morph || '',
       yanitlar: c.yanitlar.map(function (y) { return { metin: self.doldur(y.metin, c.b), renk: y.renk }; }),
-      masa: c.masa && this.masaGoster ? this.masaGoster(p, c.masa.masa) : null, gorevler: (c.gorev || c.zincir) && this.gorevSun ? this.gorevSun(p, c) : null
+      masa: c.masa && this.masaAc ? this.masaAc(p, c.masa.masa, c.b) : null, gorevler: (c.gorev || c.zincir) && this.gorevSun ? this.gorevSun(p, c) : null
     };
     if (c.tepki && t.okundu) p._.defter.add('dialogue.' + c.id + (t.isaret ? ':' + t.isaret : ''), 1);
     if (c.tepki && t.ses) o.yay({ t: 'ses', kim: p._.uuid, ad: t.ses.replace(/^minecraft:/, ''), perde: 1 });
@@ -74,7 +74,7 @@
   P.yanitSec = function (p, i) {
     var c = p._.konusan, d, g;
     if (!c) return false;
-    g = i >= 0 && i < c.yanitlar.length ? c.yanitlar[i] : c.zincir || c.gorev || c.masa;
+    g = i >= 0 && i < c.yanitlar.length ? c.yanitlar[i] : i < 0 ? c.zincir || c.gorev || c.masa : null;
     if (!g) return false;
     d = c.d; c.tepki = null; c.yanitlar = []; c.masa = c.gorev = c.zincir = null; c.sayi = c.derin = 0;
     this.o.yay({ t: 'yapildi', ad: 'yanit:' + c.id + ':' + g.no });
@@ -99,7 +99,7 @@
     if (!(this.k.dialogues || {})[t.ad]) { this.not('Tetikleyici "' + t.ad + '" diyaloğunu aradı, bulamadı.'); return; }
     this.diyalogAc(p, t.ad, this.baglam(b.ozne, b.nesne, b.deger));
   };
-  Sistem.IS.konusma = function (i) { return i.kapat ? this.konusmaKapat(this.o.ben) : this.yanitSec(this.o.ben, i.yanit); };
+  Sistem.IS.konusma = function (i) { return i.kapat ? this.o.ben._.konusan ? this.konusmaKapat(this.o.ben) : this.masaKapat && this.masaKapat(this.o.ben) : this.yanitSec(this.o.ben, i.yanit); };
   Sistem.KOMUT.dialogue = {
     open: {
       en: 2, kullanim: '<hedef> <diyalog>', yap: function (a, kim, yanlis) {

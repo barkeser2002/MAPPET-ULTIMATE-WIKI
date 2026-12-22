@@ -448,6 +448,10 @@
       renkli: renkli, is: function (i, ad) { self.is(i, ad); },
       degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
     });
+    this.gunluk = new window.BootGunluk(sec('.oyun', kutu), {
+      renkli: renkli, is: function (i, ad) { self.is(i, ad); },
+      degisti: function (acik) { sec('.oyun', kutu).classList.toggle('konusuyor', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
+    });
     sec('.tz-calis', kutu).addEventListener('click', function () { self.calistir(); });
     sec('.tz-bas', kutu).addEventListener('click', function () { self.ed.y.focus(); self.ed.y.select(); self.ed.yaz(self.adim.baslangic); self.ed.kaydir.scrollTop = 0; });
     sec('.tz-kopya', kutu).addEventListener('click', function (o) {
@@ -466,7 +470,7 @@
     renk.addEventListener('click', function () { palet.hidden = !palet.hidden; renk.setAttribute('aria-expanded', !palet.hidden); });
     document.addEventListener('keydown', function (o) {
       if (!self.panelli || kutu.inert || kutu.hidden || o.ctrlKey || o.metaKey || o.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(o.target.tagName)) return;
-      var d = { '=': 'panelAc', F6: 'f6', End: 'esyaAc' }[o.key], e = d && sec('.tz-kontrol [data-p="' + d + '"]', kutu);
+      var d = { '=': 'panelAc', F6: 'f6', End: 'esyaAc', j: 'gunluk', J: 'gunluk' }[o.key], e = d && sec('.tz-kontrol [data-p="' + d + '"]', kutu);
       if (e) { o.preventDefault(); e.click(); }
     });
     this.isciKur();
@@ -499,6 +503,7 @@
     kur: function (adim, kod) {
       this.adim = adim; this.panelli = !!adim.kurulum;
       this.kutu.classList.toggle('panelli', this.panelli);
+      if (!this.gunluk.k.hidden) this.gunluk.kapat();
       if (this.panelli) { this.bildir(); this.oyun.temizle(); this.panelKur(kod); this.dugmeler(); return; }
       if (this.mp) this.mp.kur({}, []);
       this.ed.ayarla(kod === undefined ? adim.baslangic : kod);
@@ -553,6 +558,12 @@
         else if (/^komut:/.test(ad)) this.is({ tur: 'komut', yazi: ad.slice(6) });
       }, this);
       if (!y.some(function (ad) { return /^durum:/.test(ad); })) this.mp.ac(this.adim.ac);
+    },
+    /** Konuşma, komutla açılan üretim masası, görev takipçisi ve günlük. */
+    ekranlar: function (ben) {
+      var m = ben.masa;
+      this.konus.guncelle(ben.konusma || (m ? { no: 'm' + m.no, id: m.id, metin: m.baslik || 'Üretim masası', yanitlar: [], kapanir: true, masa: m, tekMasa: true } : null));
+      this.gunluk.guncelle(ben);
     },
     /** NPC'nin halini oyunda bir script ya da komut değiştirdi: kaydı da değişir. */
     npcHali: function (e) {
@@ -666,6 +677,14 @@
             self.is(null, 'cagir:' + kim, true); self.mp.temiz = self.mp.yazi();
           }, true);
         }
+        else if (ad === 'gunluk') d('Günlük (J)', 'gunluk', function () { if (self.mp.acik) self.mp.kapat(); if (!self.gunluk.k.hidden) self.gunluk.kapat(); else self.is({ tur: 'gunluk' }); });
+        else if (ad === 'canavar') d('Canavar çağır', 'canavar', function () { if (self.mp.acik) self.mp.kapat(); self.is({ tur: 'canavar' }); });
+        else if (ad === 'vur') d('Yakındaki canavara vur', 'vur', function () {
+          if (self.mp.acik) self.mp.kapat();
+          var b = self.oyun.d.ben, v = self.oyun.d.varliklar.filter(function (x) { return /^(zombie|skeleton|husk|spider)$/.test(x.tur); }).map(function (x) { return [Math.hypot(x.x - b.x, x.z - b.z), x]; }).sort(function (x, y) { return x[0] - y[0]; })[0];
+          if (self.oyun.sahne.salla) self.oyun.sahne.salla();
+          if (!v || v[0] > 4) self.oyun.satir(v ? '(En yakın canavar ' + Math.round(v[0]) + ' blok uzakta; gelmesini bekle ya da yaklaş)' : '(Yakında canavar yok)', 'sistem'); else self.yolla({ t: 'vur', uuid: v[1].uuid }, true);
+        }, true);
         else if (ad === 'hava') d('Havaya sağ tıkla', 'hava', function () { if (!self.dunyaTikla(2, null)) self.oyun.satir('(Elindekiyle havaya tıklamak bir şey yapmaz)', 'sistem'); }, true);
         else if (ad === 'sol') d('Bloğa sol tıkla', 'blokSol', function () { self.blokTikla(0, 'sol'); });
         else if (ad === 'esya') d('Elindekine sağ tıkla', 'esyaSag', function () { if (self.oyun.sahne.salla) self.oyun.sahne.salla(); self.is({ tur: 'esya', nerede: 'hava' }, 'esya:sag'); }, true);
@@ -789,9 +808,9 @@
     olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t }, true); },
 
     gelen: function (m) {
-      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'npchal') this.npcHali(e); if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
+      if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'npchal') this.npcHali(e); if (e.t === 'gunluk') { this.gunluk.ac(); this.yapildi('gunluk'); } if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
       else if (m.t === 'tamamlandi') { if (this.adaylar) this.adaylar(m.liste); }
-      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.konus.guncelle(m.d.ben.konusma); }
+      else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.panel.guncelle(m.d.arayuz); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.ekranlar(m.d.ben); }
       else if (m.t === 'bosaldi') { if (this.bekleyen) { var b = this.bekleyen; this.bekleyen = null; this.sonuc(b); } }
       else if (m.t === 'ilerledi') { clearTimeout(this.bekci); this.oyun.satir('(1 dakika geçti)', 'sistem'); }
       else if (m.t === 'oldu') { clearTimeout(this.bekci); if (m.hata) this.hataGoster(m.hata); }

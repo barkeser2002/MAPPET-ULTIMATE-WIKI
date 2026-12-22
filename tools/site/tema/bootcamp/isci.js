@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'gorev.js' + SURUM, 'taraf.js' + SURUM, 'uretim.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 

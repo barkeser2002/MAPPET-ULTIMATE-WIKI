@@ -144,7 +144,7 @@
       if (yazi === '@s') l = kim ? [kim] : [];
       else if (yazi === '@p' || yazi === '@r') l = o.oyuncular.slice(0, 1);
       else if (yazi === '@a') l = o.oyuncular;
-      else l = [o.sunucu.getPlayer(yazi)].filter(Boolean);
+      else l = o.oyuncular.filter(function (p) { return p._.uuid === yazi || p._.ad.toLowerCase() === String(yazi).toLowerCase(); }).slice(0, 1);
       return l.length === 1 ? { ozne: l[0], defter: l[0]._.defter } : null;
     },
 
@@ -167,7 +167,7 @@
 
   /** Tetikleyici türleri. Her biri this = Sistem ile çağrılır. */
   Sistem.TETIK = {
-    command: function (t, b) { if (t.komut) this.komut(t.komut, b.ozne, true); },
+    command: function (t, b) { if (t.komut) this.komut(this.doldur ? this.doldur(t.komut, b) : t.komut, b.ozne, true); },
     sound: function (t, b) {
       if (!t.ses) return;
       var v = t.hedef && t.hedef !== 'global' ? this.varlik('player', b) : null;
@@ -184,7 +184,7 @@
       if (this.calistir(t.ad, (t.fonksiyon || '').trim(), b).yok) this.not('Tetikleyici "' + t.ad + '" scriptini aradı, bulamadı. Gerçek Mappet bunu oyunda söylemez.');
     },
     item: function (t, b) {
-      var p = this.varlik(t.hedef || 'subject', b), e = t.esya && T.esya(t.esya.id, t.esya.n || 1);
+      var p = this.varlik(t.hedef || 'subject', b), e = t.esya && (Sistem.esya ? Sistem.esya(t.esya) : T.esya(t.esya.id, t.esya.n || 1));
       if (!e || e.isEmpty() || !p || !p.isPlayer()) { b.iptal = true; return; }
       if (t.mod === 'ver') { p.giveItem(e); return; }
       var y = p._.env._.y, var_ = 0, kalan = e._.n;
