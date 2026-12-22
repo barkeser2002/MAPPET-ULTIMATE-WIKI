@@ -128,7 +128,7 @@ Basınca olacaklar hazır: saati deftere yazıyor.
 ```
 
 ```gorev
-`yukle` fonksiyonunun sonuna bırakma işini yaz: geçen süreyi saniye olarak bul (en çok 2), oyuncuyu baktığı yöne o hızla fırlat. Sonra Q tuşunu **Aç/kapat modu** açık olarak `yukle` fonksiyonuna bağla.
+`yukle` fonksiyonunun sonuna bırakma işini yaz: geçen süreyi saniye olarak bul (en çok 2), oyuncuyu baktığı yöne o hızla, yukarı da 0.25 artı sürenin beşte biri kadar fırlat. Sonra Q tuşunu **Aç/kapat modu** açık olarak `yukle` fonksiyonuna bağla.
 ```
 
 ```adimlar
@@ -167,6 +167,12 @@ function firla(d, tick) { var z = d.ben.z; d.tus("Q", tick); d.bekle(30); return
 dene("Bırakınca fırlıyorsun", function (d) { d.olsun(d.kisayol("Q"), "Q tuşuna atanmış bir şey yok."); var n = firla(d, 20); d.olsun(n > 1.5, "Q bir saniye tutuldu ve bırakıldı ama " + n.toFixed(1) + " blok ilerledin."); });
 dene("Uzun tutan uzağa gidiyor", function (d) { var a = firla(d, 6), b = firla(d, 30); d.olsun(b > a + 1.5, "Kısa basışta " + a.toFixed(1) + ", uzun basışta " + b.toFixed(1) + " blok gittin. Süre hıza yansımalı."); });
 dene("Basarken kımıldamıyorsun", function (d) { var z = d.ben.z; d.tusBas("Q"); d.bekle(15); d.olsun(Math.abs(d.ben.z - z) < 0.3, "Tuşu daha bırakmadan fırladın. Basınca (down 1) yalnız saat yazılmalı."); });
+dene("Güç iki saniyede doluyor", function (d) {
+  function at(n) { d.ben.x = 0.5; d.ben.z = 0.5; d.ben.vx = d.ben.vz = 0; d.bekle(5); return firla(d, n); }
+  var a = at(6), b = at(40), e = at(60);
+  d.olsun(b > a + 3 && b < 60, "Tuşa azıcık basınca " + a.toFixed(1) + ", iki saniye basınca " + b.toFixed(1) + " blok gittin. Date.now() saniyeyi değil binde birini sayar, farkı 1000'e böl.");
+  d.olsun(Math.abs(e - b) < 1, "İki saniye tutan " + b.toFixed(1) + ", üç saniye tutan " + e.toFixed(1) + " blok gitti. Güç iki saniyede dolmalı: Math.min(2, ...)");
+});
 ```
 
 ## Q eşya atmasın
@@ -446,7 +452,7 @@ Tehlikesi şu: dolu bir tuşa yazarsan eskisini **sormadan ezer**. `getHotkeyScr
 Tuşa saniyede on kez de basılabilir. Bu yüzden her yetenek önce `hazir` diye soruyor. Onu da sen yazacaksın.
 
 ```gorev
-`kur(c)`: tablodaki her tuşu bu scripte (`c.getScript()`) bağlasın, başka scriptin tuşuna dokunmadan `... tuşu dolu` yazsın. `hazir(p, ad, saniye)`: son kullanımdan bu yana süre dolduysa saati yazıp `true`, dolmadıysa kalanı gösterip `false` versin. Sonra kalkanı boş bir tuşa taşı.
+`kur(c)`: tablodaki her tuşu bu scripte (`c.getScript()`) bağlasın, başka scriptin tuşuna dokunmadan `... tuşu dolu` yazsın. `hazir(p, ad, saniye)`: son kullanımdan bu yana süre dolduysa saati yazıp `true`, dolmadıysa kalanı gösterip `false` versin. Sonra kalkanı boş bir tuşa taşı (K tuşunun numarası 37).
 ```
 
 ```baslangic

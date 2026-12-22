@@ -55,15 +55,17 @@
   var KUTUSUZ = /^(double_plant|deadbush|vine|sapling|reeds|web|wheat|carrots|potatoes|nether_wart|brown_mushroom|red_mushroom|lever|stone_button|wooden_button|rail|golden_rail|detector_rail|tripwire|standing_sign|wall_sign)$/;
   var eskiKutu = Blok.hasCollision;
   Blok.hasCollision = function () {
+    var kutu = eskiKutu.apply(this, arguments);
     if (KUTUSUZ.test(this._.id)) return false;
-    if (arguments.length && /^(carpet|iron_door|wooden_door)$/.test(this._.id)) return true;
-    return eskiKutu.call(this);
+    return !!arguments.length && /^(carpet|iron_door|wooden_door)$/.test(this._.id) || kutu;
   };
 
   // ---- Sunucu tetikleyicileri ----
 
   var SINIR = 4;      // EventHandler.MAX_TRIGGER_DEPTH
   /** Sunucu ayarlarındaki tetikleyiciyi çalıştırır: { iptal }. Kodlu adımda ortamdaki "olaylar", panelde settings. */
+  /** Oyuncunun başlatmadığı fonksiyondaki hata: iş yapan düğmenin cevabına (isci.js) ve oyundaki sohbete yazılır. */
+  O.olayBozuldu = function (h) { if (h) { this.olayHatasi = h; this.yay({ t: 'hata', hata: h, gunluk: true }); } };
   O.sunucuOlayi = function (ad, ozne, nesne, deger) {
     var f = (this.olaylar_ || {})[ad], b = { iptal: false }, s;
     if (!f && !(this.sistem && ((this.sistem.k.settings || {})[ad] || []).length)) return b;
@@ -76,7 +78,7 @@
     }
     this.derinlik = (this.derinlik || 0) + 1;
     try {
-      if (f) { s = this.tetikle(f, ozne || null, deger, nesne || null); if (s.hata) this.olayHatasi = s.hata; b.iptal = s.iptal; }
+      if (f) { s = this.tetikle(f, ozne || null, deger, nesne || null); this.olayBozuldu(s.hata); b.iptal = s.iptal; }
       else b = this.sistem.genel(ad, ozne || null, nesne || null, deger);
     } finally { this.derinlik--; }
     return b;
@@ -204,10 +206,10 @@
   O.yerindeYukle = function (kod) { this.kod_ = kod; return eskiYukle.call(this, kod, this.scriptAd); };
   /** "taze": true, Çalıştır'a her basışta; "kod", yalnız kod değişince dünya baştan kurulur. Oyuncu durduğu yerde, elle seçilen ayar (seviye...) olduğu gibi kalır. Yarım kalan hal sonraki denemeyi bozmasın. */
   function taze(o) {
-    var b = o.ben._, surum = o.blokSurum, eski = {};
+    var b = o.ben._, surum = o.blokSurum, yol = o.rota || null, eski = {};
     ['x', 'y', 'z', 'yaw', 'pitch', 'secili', 'egil', 'can', 'kip'].forEach(function (k) { eski[k] = b[k]; });
     ['depolar', 'disarida', 'cekim'].forEach(function (k) { delete o[k]; });      // ilk kullanımda kurulanlar
-    T.Ortam.call(o, o.ayar_); o.blokSurum = surum + 1; o.rota = null;
+    T.Ortam.call(o, o.ayar_); o.blokSurum = surum + 1; o.rota = yol;      // yarım yürüyüş sürer
     if (eski.can <= 0) eski.can = b.enCok;
     Object.assign(o.ben._, eski, o.ayar_.elle);
   }
@@ -245,7 +247,7 @@
   };
   O.soyle = function (p, yazi) {
     var self = this, f = (this.olaylar_ || {}).player_chat, s = this.sistem ? this.sistem.genel('player_chat', p, null, { message: yazi }) : this.tetikle(f || 'main', p, { message: yazi });
-    if (s.hata) this.olayHatasi = s.hata;
+    this.olayBozuldu(s.hata);
     if (!s.iptal) this.oyuncular.forEach(function (q) { self.yay({ t: 'sohbet', kim: q._.uuid, ad: q._.ad, yazi: '<' + p._.ad + '> ' + yazi, herkese: true, oyuncudan: true }); });
     return s;
   };
@@ -303,7 +305,7 @@
       this.sistem.tetik(t.tetik, b, 'hotkeys/' + kod);
     } else (t.tetik || []).forEach(function (x) {
       if (x.ad && x.ad !== this.scriptAd) return;      // olmayan script: Mappet de sessiz kalır
-      s = this.tetikle(x.fonksiyon || 'main', p, deger); if (s.hata) this.olayHatasi = s.hata;
+      s = this.tetikle(x.fonksiyon || 'main', p, deger); this.olayBozuldu(s.hata);
     }, this);
   };
   if (Sistem.IS) Sistem.IS.tus = function (i) { this.o.tusGeldi(this.o.ben, i.kod, i.basili); };
@@ -349,7 +351,7 @@
       if (v) { o.yay({ t: 'kol', kim: o.ben._.uuid }); o.elleVur(v, o.ben); } else o.yay({ t: 'sistem', yazi: 'Vurulacak kimse kalmadı' });
     } else if (i.is === 'vur') { v = o.hepsi().filter(function (x) { return x._.uuid === i.uuid; })[0]; if (v && v !== o.ben) o.elleVur(v, o.ben); }
     else if (!p) o.yay({ t: 'sistem', yazi: i.kim + ' oyunda değil' });
-    else if (i.is === 'fonk') { v = o.tetikle(i.fonksiyon, p); if (v.hata) o.olayHatasi = v.hata; }
+    else if (i.is === 'fonk') { v = o.tetikle(i.fonksiyon, p); o.olayBozuldu(v.hata); }
     else if (i.is === 'soyle') o.soyle(p, i.yazi);
     else if (i.is === 'tus') o.tusGeldi(p, i.tus, i.basili);
   };

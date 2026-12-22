@@ -109,7 +109,7 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 
 ## Ortam
 
-Oyunun altındaki düğmeler ekrandaki kodu çalıştırır: öğrenci Çalıştır'a basmadan kodu değiştirmişse önce yeni kod yüklenir (`isci.js`, `yeniKod`). Tuşlar ve `savas-ekran.js` düğmeleri de böyledir. Yalnız `sonra`, `geri` ve `git` eski işi sürdürür; `cik`, `gir`, `kapat`, `soyle` ve tuşlar yeni kodu yükler ama `taze` dünyayı baştan kurmaz.
+Oyunun altındaki düğmeler ekrandaki kodu çalıştırır: öğrenci Çalıştır'a basmadan kodu değiştirmişse önce yeni kod yüklenir (`isci.js`, `yeniKod`). Tuşlar ve `savas-ekran.js` düğmeleri de böyledir. Yalnız `sonra`, `geri` ve `git` eski işi sürdürür; `cik`, `gir`, `kapat`, `soyle` ve tuşlar yeni kodu yükler ama `taze` dünyayı baştan kurmaz. Sunucu tetikleyicisi, tuş ya da düğme fonksiyonu hata verirse hata iki yerde çıkar: editörün altında ve oyunun sohbetinde "(sunucu günlüğü) satır N: ..." diye.
 
 `can, enCok, aclik, seviye, egil, kos, suda, yaw, pitch, elde, esyalar, oyuncular, varliklar, bloklar, defter, zaman, yagmur` dünyayı kurar.
 
@@ -141,7 +141,7 @@ Görünüş, ses, HUD ve kamera (kural `gorunum.js`, `ses.js`, `poz.js`; ekran `
 
 Hasar, tuşlar ve birden çok oyuncu (kural `savas.js`, tuş kodları `tuslar.js`; ekran `savas-ekran.js`; tuş düzenleyicisi `mpanel-tus.js`). Bütün alanlar ve düğmeler `savas.js` ile `savas-ekran.js` dosyalarının başında yazılıdır:
 
-- Ortam: `gercekHasar` (iki hasar olayı, on ticklik dokunulmazlık, zırh hesabı), `zirh`, `hasarSayisi` (vuruşun üstünde sayı), `olaylar` (kod adımında sunucu tetikleyicisi, `{"entity_attacked": "saldiri"}`), `tuslar` (`[{"tus": "R", "fonksiyon": "atil", "birak": true}]`; boş dizi tuşları açar), `taze` (her Çalıştır'da dünya baştan kurulur; `"taze": "kod"` yalnız kod değişince: ilk deneme defterde iz bırakıyorsa bunu yaz), `yandan` (`"gorus": 1` ile yandan bakış). Oyuncuda `yuruyen`, `dongu`, `defterde`; yerde duran eşya `["item", x, z, {"esyasi": "bone"}]`.
+- Ortam: `gercekHasar` (iki hasar olayı, on ticklik dokunulmazlık, zırh hesabı), `zirh`, `hasarSayisi` (vuruşun üstünde sayı), `olaylar` (kod adımında sunucu tetikleyicisi, `{"entity_attacked": "saldiri"}`), `tuslar` (`[{"tus": "R", "fonksiyon": "atil", "birak": true}]`; boş dizi tuşları açar), `taze` (her Çalıştır'da dünya baştan kurulur, oyuncu yerinde kalır, süren `git` yürüyüşü kesilmez; `"taze": "kod"` yalnız kod değişince: ilk deneme defterde iz bırakıyorsa bunu yaz), `yandan` (`"gorus": 1` ile yandan bakış). Oyuncuda `yuruyen`, `dongu`, `defterde`; yerde duran eşya `["item", x, z, {"esyasi": "bone"}]`.
 - `kontrol` burada dizidir, son öğe düğme yazısıdır: `["tus", "R", "Atıl"]`, `["saldir", "zombie", 4, "Zombi vursun"]`, `["kapat", 5, "Kapat aç"]`. `data-p` değeri yazısız halidir: `tus/R`, `saldir/zombie/4`.
 - Panel kurulumu: `"hotkeys": [{"tur": "tus", "tus": 19, "birak": false, "tetik": [...], "kosul": {...}}]`. İşler: `tus:R`, `tus:R:birak`.
 - Denetimde: `d.saldir(kime, n, vuran, tur)`, `d.hasarlar(v)`, `d.tus(t, sure, kim)`, `d.tusBas(t)`, `d.tusBirak(t)`, `d.kisayol(t)` (`{ ad, fonksiyon, birak, kosul }` ya da `null`), `d.kisi(ad)`, `d.gotur(ad, x, z)`, `d.soyle(kim, yazi)`, `d.cikis(ad)`, `d.giris(ad)`, `d.yenidenBaslat(sn)`, `d.puanYazi(ad, satir)`, `d.iz(ad)`.

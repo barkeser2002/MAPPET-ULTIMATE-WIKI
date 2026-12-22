@@ -379,7 +379,7 @@ dene("Kılıcın kendi hasarı duruyor", function (d) { d.calistir(); var z = d.
 ```
 
 ## Neden kayboldu?
-Kılıç 5 hasar verdi. Aynı anda 3 ek hasar verdin. Zombinin canından toplam 5 gitti. Ek hasara ne oldu?
+Kılıç 5 hasar verdi. Aynı anda 3 ek hasar verdin. Zombinin canından toplam 5 gitti (zırhı azıcığını emdiği için ekranda 4,9 yazar). Ek hasara ne oldu?
 
 ```secenek
 - [ ] Zombinin zırhı 3 hasarı bütünüyle emdi. :: Zırh hasarı azaltır, sıfırlamaz. Aynı 3 hasar yarım saniye sonra verilince işliyor.
@@ -398,7 +398,7 @@ bravo: Bir vuruş, bir ek hasar. Kendi verdiğin hasarı artık tanıyorsun ve o
 Çare bir **kilit**: "Bu hasarı ben veriyorum" işareti. Hasarı vermeden kaldır, verir vermez indir. `damageAs` olayı hemen, aynı anda çalıştırır. Bu yüzden scriptin tepesinde bir kutu yeter.
 
 ```gorev
-Tepedeki `kilit` kutusunu kullan: ek hasar verilirken `true` olsun, bitince `false`. `hasar` kilit kapalıyken hiçbir şey yapmasın. Bir vuruş yalnız bir ek hasar doğursun.
+Tepedeki `kilit` kutusunu kullan: ek hasar verilirken `true` olsun, bitince `false`. `kilit` `true` iken `hasar` hiçbir şey yapmasın. Bir vuruş yalnız bir ek hasar doğursun.
 ```
 
 ```baslangic
@@ -562,7 +562,7 @@ dene("Sonraki vuruşta da çalışıyor", function (d) { d.calistir(); var z = d
 ortam: {"dunya": "meydan", "gercekHasar": true, "hasarSayisi": true, "taze": true, "elde": "stone_sword", "olaylar": {"entity_attacked": "saldiri"}, "kontrol": [["vurAd", "Nöbetçi", "Yüzü dönük olana vur"], ["vurAd", "Dalgın", "Sırtı dönük olana vur"]], "varliklar": [["zombie", -0.6, 3.2, {"can": 40, "yaw": 180, "ad": "Nöbetçi", "etiket": "Nöbetçi"}], ["zombie", 1.6, 3.2, {"can": 40, "yaw": 0.1, "ad": "Dalgın", "etiket": "Dalgın"}]]}
 bravo: Sırtını dönen iki katını yedi. Sayıyı değiştiremediğin yerde vuruşu kendi vuruşunla değiştirdin.
 
-Mappet olayda gelen hasar sayısını **değiştirmene** izin vermez. Yalnızca iptal edebilirsin. İki kat hasar için yol şudur: gelen vuruşu iptal et, yerine iki katını **sen** ver.
+Mappet olayda gelen hasar sayısını **değiştirmene** izin vermez. Yalnızca iptal edebilirsin. İki kat hasar için yol şudur: gelen vuruşu iptal et, yerine iki katını **sen** ver. Zombinin zırhı azıcığını emer: ekranda 5 yerine 4,9, 10 yerine 9,8 görürsün.
 
 Senin verdiğin hasar aynı olayı yeniden çalıştırır, yine kilit gerekir. Kilitsiz bırakırsan hasar katlanarak büyür: 5, 10, 20, 40... Mappet iç içe dördüncü tetikten sonrasını keser ama o zamana kadar hedef çoktan ölmüştür.
 

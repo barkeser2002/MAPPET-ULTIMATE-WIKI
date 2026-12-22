@@ -274,8 +274,9 @@
     getMeta: function () { return this._.meta; },
     isAir: function () { return this._.id === 'air'; },
     isSame: function (o) { return !!o && o._.id === this._.id && o._.meta === this._.meta; },
-    hasCollision: function () {
+    hasCollision: function (dunya) {
       var id = this._.id;
+      if (arguments.length && (!dunya || dunya.__sinif !== 'IScriptWorld')) hataAt('Can not invoke method hasCollision with the passed arguments; they do not match any of its method signatures.', 'hasCollision önce dünyayı ister: hasCollision(w, x, y, z). İlk sıraya başka bir şey verdin.');
       if (id === 'mappet:trigger') return !!this._.meta;
       if (id === 'iron_door' || id === 'wooden_door') return !(this._.meta & 4);      // 4: kapı açık
       return !/^(air|tallgrass|torch|fire|yellow_flower|red_flower|redstone_wire|carpet|water|lava|mappet:region|mappet:condition_model)$/.test(id);
