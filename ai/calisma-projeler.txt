@@ -634,7 +634,7 @@ function tur(c, ad, bilinen)
 
     var uyeler = e.uyeler;
 
-    c.scheduleScript(ARALIK, function (ev) { tur(ev, ad, uyeler); });
+    c.scheduleScript(ARALIK - 1, function (ev) { tur(ev, ad, uyeler); });             // içeriden bir tick eklenir
 }
 ```
 
@@ -1210,11 +1210,11 @@ function dongu(c, k)
     }
 
     p.sendActionBar("§f" + sureYaz(gecen) + " §7- hedef " + k.sira + "/" + (NOKTA.length - 1));
-    c.scheduleScript(2, function (e) { dongu(e, k); });
+    c.scheduleScript(1, function (e) { dongu(e, k); });
 }
 ```
 
-Döngü 2 tick'te bir döner: koşan oyuncu 2 tick'te yarım bloktan biraz fazla yol alır, 1,6 blokluk yarıçapı atlayamaz. Her tick'e indirmek gereksiz, 10 tick'e çıkarmak yetersiz olurdu.
+Döngü 2 tick'te bir döner (içeriden 1 + 1): koşan oyuncu 2 tick'te yarım bloktan biraz fazla yol alır, 1,6 blokluk yarıçapı atlayamaz. Her tick'e indirmek gereksiz, 10 tick'e çıkarmak yetersiz olurdu.
 
 Düşünce süre durmaz. Bu bir oyun kararıdır; ceza süresi eklemek istersen `k.bas` değerini geriye al.
 

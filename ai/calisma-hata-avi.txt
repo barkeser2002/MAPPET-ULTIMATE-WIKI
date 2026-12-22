@@ -10,7 +10,7 @@ Yeni başladıysan şu sırayla git: H14, H15, H21, H16, H20, H22, H25.
 
 ## Bu paketteki sayfalar
 
-- H1. Hiç çalışmayan script: Nashorn'un tanımadığı yeni JavaScript yazımı: let, const, ok fonksiyonu, şablon dizgisi
+- H1. Hiç çalışmayan script: Nashorn'un okuyamadığı yeni JavaScript yazımı: ok fonksiyonu, şablon dizgisi, eski sürümde let ve const
 - H2. Komut bloğundan çalışınca çöken script: Özne yokken ya da oyuncu değilken çağrılan oyuncu yöntemleri
 - H3. Sunucuyu donduran bekleme: while ile süre beklemek neden bütün sunucuyu durdurur
 - H4. Kaybolan değer: setValue ile scheduleScript sırası; zamanlanan çağrı değerlerin kopyasını alır
@@ -72,7 +72,7 @@ Kodun mantığında hata yok. Tarayıcıda ya da Node'da sorunsuz çalışır. S
 
 #### Neden
 
-Mappet scriptleri Nashorn ile çalıştırır ve Nashorn 2009 tarihli ES5 sürümünü konuşur. Bu dosyada dört yeni yazım var: `const`, `let`, ters tırnaklı şablon dizgisi ve ok fonksiyonu (`=>`). Sözdizimi hatası olan dosya hiç yüklenmez; bu yüzden tek satırı bile çalışmaz ve hata çalışma anında değil yükleme anında, sunucu kaydına düşer.
+Mappet scriptleri Java 8'in Nashorn motoruyla çalıştırır; dili 2009 tarihli ES5'tir. Ters tırnaklı şablon dizgisini ve ok fonksiyonunu (`=>`) okuyamaz. `const` ile `let` Mappet'in yeni sürümünde çalışır, eskisinde onlar da hatadır. Sözdizimi hatası olan dosya hiç yüklenmez: tek satırı bile çalışmaz ve hata yükleme anında sunucu kaydına düşer.
 
 #### Düzeltilmiş
 
@@ -96,6 +96,7 @@ function main(c)
 #### Ders
 
 - Karşılıklar: `let` ve `const` yerine `var`, ok fonksiyonu yerine `function`, şablon dizgisi yerine `+` ile birleştirme.
+- `let` ve `const` Mappet'in yeni sürümünde çalışsa da bu wiki `var` kullanır: aynı script her sürümde açılır.
 - Yazım dışında eksik yardımcılar da var: `includes`, `startsWith`, `find`, `Object.assign` yoktur. Karşılıkları [Nashorn kuralları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) tarifinde ve [ES5 karşılıkları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) kopya kâğıdında.
 - "Hiçbir şey olmuyor" belirtisinde ilk bakılacak yer sunucu kaydıdır; ikinci adım scriptin başına tek satırlık bir `send` koyup oraya varılıp varılmadığına bakmaktır, bkz. [hata yakalama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
@@ -227,13 +228,14 @@ function say(c, ad, kalan)
     if (kalan === 0) { p.sendTitle("§aBAŞLA!"); return; }
 
     p.sendTitle("§e" + kalan);
-    c.scheduleScript(20, function (e) { say(e, ad, kalan - 1); });
+    c.scheduleScript(19, function (e) { say(e, ad, kalan - 1); });
 }
 ```
 
 #### Ders
 
 - Mappet'te "bekle" yoktur; "şu kadar tick sonra şunu çalıştır" vardır. Beklemek isteyen kod, kalan işini bir fonksiyona koyar ve onu zamanlar.
+- Kendini zamanlayan fonksiyonda `20` değil `19` yazılır, çünkü içeriden verilen süreye bir tick eklenir ([döngüde bir eksik yaz](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)).
 - Script en çok birkaç milisaniye sürmelidir. Uzun iş (binlerce blok, büyük tarama) tick'lere bölünür, bkz. [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
 - Aynı hatanın gizli hali: çıkış koşulu hiç gerçekleşmeyen `while`. Sunucu donar ve yeniden başlatmak gerekir. Döngülere üst sınır koy.
 - Adım adım çözüm: [B5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
@@ -357,7 +359,7 @@ Hale ilk açılışta düzgün. Oyuncu eşyaya hızlıca birkaç kez tıklayınc
 
 #### İpucu
 
-Kapatmak döngüyü hemen durdurmaz; döngü bayrağa ancak bir sonraki turunda (en çok 10 tick sonra) bakar. O 10 tick içinde yeniden açılırsa ne olur?
+Kapatmak döngüyü hemen durdurmaz; döngü bayrağa ancak bir sonraki turunda (yarım saniye kadar sonra) bakar. O arada yeniden açılırsa ne olur?
 
 #### Neden
 
@@ -1352,7 +1354,7 @@ Saniyede bir başlık çıkıyor, ama dördünde de `undefined` yazıyor.
 
 Zamanlanan fonksiyon `i`'nin **değerini** değil, `i` **değişkeninin kendisini** taşır. Döngü bir anda biter ve `i` 4 olarak kalır. Bir saniye sonra çalışan fonksiyon o değişkene bakar ve `yazilar[4]` ister; öyle bir eleman yoktur.
 
-`var` ile tanımlanan değişken fonksiyon başına bir tanedir; döngünün her turu için ayrı bir `i` oluşmaz. Bunu çözen `let`, Nashorn'da çalışmaz.
+`var` ile tanımlanan değişken fonksiyon başına bir tanedir; döngünün her turu için ayrı bir `i` oluşmaz. Yeni JavaScript'te bunu `let` çözer, ama Mappet'in eski sürümü `let` okuyamaz, yeni sürümünde de bu davranış denenmedi. Aşağıdaki yol her sürümde çalışır.
 
 #### Düzeltilmiş
 

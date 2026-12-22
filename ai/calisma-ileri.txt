@@ -388,7 +388,7 @@ function dongu(c, ad, jeton)
         ctx.sendToPlayer();
     }
 
-    c.scheduleScript(ARALIK, function (e) { dongu(e, ad, jeton); });
+    c.scheduleScript(ARALIK - 1, function (e) { dongu(e, ad, jeton); });      // içeriden bir tick eklenir
 }
 ```
 
@@ -498,7 +498,7 @@ function tur(c)
 
     if (kalan.length === 0) { mappet.set(NABIZ, 0); return; }
 
-    c.scheduleScript(ARALIK, function (e) { tur(e); });
+    c.scheduleScript(ARALIK - 1, function (e) { tur(e); });
 }
 
 function bolgeIsle(w, b)
@@ -530,6 +530,7 @@ function bolgeIsle(w, b)
 - `donguyuSagla` her kurulumda çağrılır ve çoğu zaman hiçbir şey yapmaz. Nabız iki turdan eskiyse döngü ölmüştür ve yenisi kurulur; tazeyse dokunulmaz. Sonuç: en çok bir döngü, en az bir döngü.
 
 - Her bölge kendi `try` bloğunda. Bir bölgede hata çıkarsa kaydı düşülür, diğerleri ve yeniden zamanlama etkilenmez. `try` döngünün tamamını sarsaydı tek hata bütün bölgeleri o tur için atlatırdı.
+- `ARALIK - 1`: döngü kendini içeriden zamanlar ve Mappet bu süreye bir tick ekler, bkz. [döngüde bir eksik yaz](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
 - Liste boşalınca nabız 0 yazılır ve yeniden zamanlanmaz. Boşta dönen döngü yoktur.
 - Süresi dolan bölge için ayrı bir temizlik yok: `kalan` listesine alınmaması yeter.
 
@@ -631,7 +632,7 @@ function omur(c, ad, kimlik)
 
     if (hedef && (hedef.getHp() <= 0 || hedef.isSame(p))) npc.setTarget(null);
 
-    c.scheduleScript(ARALIK, function (e) { omur(e, ad, kimlik); });
+    c.scheduleScript(ARALIK - 1, function (e) { omur(e, ad, kimlik); });      // içeriden bir tick eklenir
 }
 
 // entity_damaged tetikleyicisine bağlanır
@@ -869,7 +870,7 @@ function adim(c, is)
 
     if (is.tur++ % 20 === 0) haber(c, is, "§7%" + Math.floor(is.n * 100 / is.toplam));
 
-    c.scheduleScript(0, function (e) { adim(e, is); });   // döngüde 0 = sonraki tick
+    c.scheduleScript(0, function (e) { adim(e, is); });      // içeriden 0 + 1: her tick
 }
 ```
 
@@ -1136,7 +1137,7 @@ function saat(c)
 
     if (t.asama === "bekle" && t.oyuncular.length === 0) { t.saat = 0; return; }
 
-    c.scheduleScript(20, function (e) { saat(e); });
+    c.scheduleScript(19, function (e) { saat(e); });      // içeriden 19 + 1 = 20 tick
 }
 ```
 

@@ -184,13 +184,13 @@ Kopyalanacak küçük fonksiyonlar: hazır fonksiyonlar (bu dosyada). Bozuk sat�
 
 Sayfa: kopya-kagidi/es5-karsiliklari.md
 
-Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu daha yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+Mappet scriptleri Java 8'in Nashorn motorunda ES5 ile çalışır. İnternetteki örneklerin ve yapay zekâ çıktılarının çoğu yeni yazımla gelir; script o satırda yüklenmez. Belirtisi: [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 
 #### Sözdizimi
 
 | Çalışmaz | Karşılığı |
 | --- | --- |
-| `let x = 1; const y = 2;` | `var x = 1; var y = 2;` |
+| `let x = 1; const y = 2;` (eski sürüm) | `var x = 1; var y = 2;` |
 | `(a) => a * 2` | `function (a) { return a * 2; }` |
 | `` `Merhaba ${ad}` `` | `"Merhaba " + ad` |
 | `function f(a = 5)` | `function f(a) { if (a === undefined) a = 5; }` |
@@ -240,6 +240,8 @@ Mappet scriptleri Java 8'in Nashorn motorunda çalışır ve dil ES5'tir. İnter
 #### Var olanlar
 
 Şunlar ES5'te vardır ve çalışır: `JSON.parse`, `JSON.stringify`, `Date.now`, `Object.keys`, `Array.isArray`, `forEach`, `map`, `filter`, `reduce`, `some`, `every`, `indexOf`, `sort`, `slice`, `splice`, `trim`, `bind`, `try/catch`.
+
+`let` ve `const` Mappet'in yeni sürümünde çalışır, eskisinde sözdizimi hatasıdır. Bu wiki her sürümde açılsın diye `var` kullanır.
 
 `console.log` yoktur. Sunucu günlüğüne `mappet.getLogger().info("...")`, kendine `p.send("...")` ile yaz.
 
@@ -1294,7 +1296,7 @@ Sunucu yavaşlarsa tick uzar: 20 tick gerçekte bir saniyeden uzun sürebilir.
 | `c.scheduleScript("script", "adim", 20)` | Başka scriptin fonksiyonu. |
 | `c.scheduleScript(20)` | Şu an çalışan fonksiyon, yeniden. |
 
-Zamanlanmış bir fonksiyonun içinden yazılan n, n + 1 tick bekler: döngüde her tick için `0`, saniyede bir için `19` yaz ([nedeni](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)).
+Zamanlanmış bir fonksiyonun **içinden** verilen süreye bir tick eklenir: `20` yazan döngü 21 tick'te bir döner. Tablosu: döngüde bir eksik yaz (bu dosyada).
 
 `c.setValue` çağrısı `scheduleScript` çağrısından önce yapılır; sonra yazılan değer zamanlanan çağrıya ulaşmaz ([hata avı H4](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
 
@@ -1319,11 +1321,24 @@ function dongu(c)
 
     // ... her turda yapılacak iş
 
-    c.scheduleScript("dongu", 9);     // içeriden 9 = 10 tick'te bir
+    c.scheduleScript("dongu", 9);                              // içeriden 9 + 1 = 10 tick
 }
 ```
 
 Bekleyen `while` yazılmaz, sunucuyu dondurur ([hata avı H3](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)). Aynı döngünün iki kez başlaması: [hata avı H5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
+
+#### Döngüde bir eksik yaz
+
+`scheduleScript(n)` tetikleyiciden çağrılınca iş n tick sonra, zamanlanmış bir fonksiyonun içinden çağrılınca n + 1 tick sonra çalışır.
+
+| İstenen aralık | İçeriden yazılan |
+| --- | --- |
+| Her tick | `0` |
+| 2 tick | `1` |
+| Yarım saniye | `9` |
+| 1 saniye | `19` |
+
+Kaynak koddan okundu, oyunda ölçülmedi. Nedeni ve ölçme scripti: [döngü süresi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/guc-efekt/dongu-suresi.md).
 
 #### Bekleme süresi
 
