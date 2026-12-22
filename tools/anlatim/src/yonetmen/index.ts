@@ -430,10 +430,12 @@ class Yonetmen {
       } else if (o.t === 'sonuc' && panelMi && !(o as any).gecti && !(o as any).iptal) {
         // Panelde her tıklama denetlenir: yalnızca söylenecek yeni bir şey varsa konuş
         const r = {...(o as unknown as Sonuc)}; r.kod = kurulumOzu(y.panel?.kurulum()); if (gecti) continue;
-        const gecen = r.denetim.filter((d) => d.gecti).length, neden = r.denetim.find((d) => !d.gecti)?.neden, h = r.hata ?? this.scriptHata?.hata ?? nedenHatasi(neden);
-        if (h) panelHatasi(h, this.scriptHata?.ad);
+        const gecen = r.denetim.filter((d) => d.gecti).length, neden = r.denetim.find((d) => !d.gecti)?.neden, oz = durumBul(r, g.durum),
+          // Denetimin oyunda çalıştırdığı scriptin hatasına dersin kendi cevabı varsa o söylenir
+          adli = /^"([^"]*)" scriptinde /.exec(neden ?? '')?.[1], h = r.hata ?? this.scriptHata?.hata ?? (adli && oz ? null : nedenHatasi(neden));
+        if (h) panelHatasi(h, this.scriptHata?.ad ?? adli);
         else {
-          sonHata = ''; const oz = durumBul(r, g.durum); if (gecen > sonGecen && sonGecen >= 0) this.ses.efekt('dogru', 0.5);
+          sonHata = ''; if (gecen > sonGecen && sonGecen >= 0) this.ses.efekt('dogru', 0.5);
           if (oz && oz.ad !== sonDurum) { sonDurum = oz.ad; if (!oz.iyi) this.ses.efekt('yanlis', 0.4); cubuk.notYaz(oz.yazi ?? neden); void konus(oz.ad, oz.yer); } else if (gecen !== sonGecen) cubuk.notYaz(gecen ? neden : undefined);
           if (!oz) sonDurum = '';
         }
