@@ -188,7 +188,7 @@ Tuzak: REPL deneme odası değildir. Yazdığın satır **canlı sunucuda** çal
 ```
 
 ```gorev
-Üç şeyi REPL ile öğren: kaç oyuncu çevrimiçi, sunucu defterindeki `kapi_acik` kaç, senin `altin` kaç? Hiçbir değeri değiştirme.
+Üç şeyi REPL ile öğren: kaç oyuncu çevrimiçi (`getAllPlayers()` listesinin `size()` değeri), sunucu defterindeki `kapi_acik` kaç, senin `altin` kaç? Hiçbir değeri değiştirme.
 ```
 
 ```adimlar

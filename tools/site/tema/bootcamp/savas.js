@@ -204,6 +204,7 @@
   function taze(o) {
     var b = o.ben._, surum = o.blokSurum, eski = {};
     ['x', 'y', 'z', 'yaw', 'pitch', 'secili', 'egil', 'can', 'kip'].forEach(function (k) { eski[k] = b[k]; });
+    ['depolar', 'disarida', 'cekim'].forEach(function (k) { delete o[k]; });      // ilk kullanımda kurulanlar
     T.Ortam.call(o, o.ayar_); o.blokSurum = surum + 1; o.rota = null;
     if (eski.can <= 0) eski.can = b.enCok;
     Object.assign(o.ben._, eski, o.ayar_.elle);

@@ -12,7 +12,7 @@ Eksik alan kolaydı: koy geç. Ama bazen **biçim** değişir. Parayı `altin: 5
 Çözüm: her kayda bir sürüm numarası koy. Okurken numaraya bak, eskiyse taşı.
 
 ## Tek adımlık taşıma
-ortam: {"defterGoster": true, "defter": {"profil": "{\"altin\":50}"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"altin\":50}"}}
 bravo: 50 altın yeni evine taşındı, hiçbir şey kaybolmadı.
 
 Sürüm numarası olmayan kayıt en eskisidir: `kayit.surum || 1`. Burada `||` güvenlidir, çünkü 0 numaralı sürüm yoktur.
@@ -73,7 +73,8 @@ function main(c)
 ```denetim
 dene("Eski kayıt taşınıyor", function (d) { d.calistir(); d.olsun(d.gordu("altin: 50, elmas: 0"), "\"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(k.surum === 2, "Kayıtta surum " + k.surum + ", 2 olmalı."); d.olsun(k.altin === undefined, "Eski altin alanı hâlâ duruyor. İki yerde iki ayrı para olmasın."); }, { defter: { profil: "{\"altin\":50}" } });
 dene("İkinci çalıştırma para basmıyor", function (d) { d.calistir(); d.calistir(); d.calistir(); d.olsun(d.gordu("altin: 50"), "Üç kez çalıştırınca \"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(k.para.altin === 50, "Üç kez çalıştırınca altın " + k.para.altin + " oldu."); }, { defter: { profil: "{\"altin\":50}" } });
-dene("Yeni kayda dokunmuyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 9, elmas: 4 } }); d.olsun(k.para.altin === 9 && k.para.elmas === 4, "Sürümü 2 olan kaydın parası değişti."); });
+dene("Yeni kayda dokunmuyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 9, elmas: 4 } }) || { para: {}, evler: [] }; d.olsun(k.para.altin === 9 && k.para.elmas === 4, "Sürümü 2 olan kaydın parası değişti."); });
+dene("Altın eski kayıttan geliyor", function (d) { d.calistir(); d.olsun(d.gordu("altin: 7, elmas: 0"), "Eski kayıtta 7 altın vardı, \"" + d.sonMesaj() + "\" yazdı. Sayıyı elle yazma, kayit.altin kutusundan al."); }, { defter: { profil: "{\"altin\":7}" } });
 ```
 
 ## Neden zincir?
@@ -86,7 +87,7 @@ Bir yıl sonra 5. sürümdesin. Oyuncu ilk haftadan beri girmemiş, kaydı 1. s�
 ```
 
 ## Zinciri kur
-ortam: {"defterGoster": true, "defter": {"profil": "{\"altin\":50,\"ev\":\"5 64 5\"}"}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"profil": "{\"altin\":50,\"ev\":\"5 64 5\"}"}}
 bravo: Kaç sürüm geride olursa olsun, sırayla geçip bugüne geliyor.
 
 `ADIMLAR[1]` 1. sürümü 2'ye, `ADIMLAR[2]` 2'yi 3'e taşır. Döngü "bugünkü sürüme gelene kadar" döner. Üçüncü sürümde ev yazısı `"5 64 5"` bir liste oldu: `evler: [[5, 64, 5]]`.
@@ -186,9 +187,9 @@ Döngü: `while (kayit.surum < SURUM) { ADIMLAR[kayit.surum](kayit); kayit.surum
 
 ```denetim
 dene("Birinci sürümden", function (d) { d.calistir(); d.olsun(d.gordu("surum 3, altin 50, ev sayisi 1"), "\"" + d.sonMesaj() + "\" yazdı."); var k = JSON.parse(d.oyuncu.getStates().getString("profil")); d.olsun(JSON.stringify(k.evler) === "[[5,64,5]]", "evler alanı " + JSON.stringify(k.evler) + " oldu; [[5,64,5]] olmalı. Sayılar tırnaksız olsun."); }, { defter: { profil: "{\"altin\":50,\"ev\":\"5 64 5\"}" } });
-dene("İkinci sürümden", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 } }); d.olsun(k.surum === 3 && k.para.altin === 8 && k.para.elmas === 1, "2. sürümdeki kaydın parası bozuldu: birinci adım yeniden çalışmış olabilir."); d.olsun(k.evler && k.evler.length === 0, "Evi olmayan kayıtta evler boş dizi olmalı."); });
-dene("Bugünkü kayıt olduğu gibi", function (d) { var k = d.fonk("tasi", { surum: 3, para: { altin: 1, elmas: 1 }, evler: [[1, 2, 3], [4, 5, 6]] }); d.olsun(k.evler.length === 2 && k.surum === 3, "3. sürümdeki kayıt değişti."); });
-dene("Eski ev alanı siliniyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 }, ev: "5 64 5" }); d.olsun(k.ev === undefined, "ev alanı hâlâ kayıtta duruyor. Listeye taşıdıktan sonra delete k.ev ile sil."); });
+dene("İkinci sürümden", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 } }) || { para: {}, evler: [] }; d.olsun(k.surum === 3 && k.para.altin === 8 && k.para.elmas === 1, "2. sürümdeki kaydın parası bozuldu: birinci adım yeniden çalışmış olabilir."); d.olsun(k.evler && k.evler.length === 0, "Evi olmayan kayıtta evler boş dizi olmalı."); });
+dene("Bugünkü kayıt olduğu gibi", function (d) { var k = d.fonk("tasi", { surum: 3, para: { altin: 1, elmas: 1 }, evler: [[1, 2, 3], [4, 5, 6]] }) || { para: {}, evler: [] }; d.olsun(k.evler.length === 2 && k.surum === 3, "3. sürümdeki kayıt değişti."); });
+dene("Eski ev alanı siliniyor", function (d) { var k = d.fonk("tasi", { surum: 2, para: { altin: 8, elmas: 1 }, ev: "5 64 5" }) || { para: {}, evler: [] }; d.olsun(k.ev === undefined, "ev alanı hâlâ kayıtta duruyor. Listeye taşıdıktan sonra delete k.ev ile sil."); });
 ```
 
 ## Son

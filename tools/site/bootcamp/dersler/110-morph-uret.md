@@ -117,7 +117,7 @@ function main(c)
 ```
 
 ## Bir alanı değiştir, geri giydir
-ortam: {"tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
+ortam: {"taze": "kod", "tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
 bravo: Skin'e hiç dokunmadın, o yüzden aynı köylü. Yalnız künyedeki tek alan değişti.
 
 Fotoğrafı düzenlemek NPC'yi değiştirmez. Üç adım gerekir:
@@ -431,7 +431,7 @@ function main(c)
 ```
 
 ## Öfkelenen köylü
-ortam: {"tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
+ortam: {"taze": "kod", "tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
 bravo: Köylü beş saniye öfkelendi, sonra eski hali harfi harfine geri geldi. Üst üste tıklamak da bozmadı.
 
 Şimdi hepsi bir arada: tıklanan köylü büyür, kızarır, homurdanır. Beş saniye sonra eski haline döner.

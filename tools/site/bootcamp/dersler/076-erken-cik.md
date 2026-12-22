@@ -88,6 +88,7 @@ Eşya sorusu önce gelince mana bloğunun içindeki `if` gereksizleşir.
 dene("Sopayla tıklayana arama yok", function (d) { d.calistir(); d.olsun(d.cagri("getEntities") === 0, "Elinde sopa olan için de çevre tarandı."); d.olsun(d.cagri("getNumber") === 0, "Elinde sopa olanın manasına bakmaya gerek yok; önce eşyayı sor."); }, { elde: "stick", defter: { mana: 100 } });
 dene("Manası yetmeyene arama yok", function (d) { d.calistir(); d.olsun(d.cagri("getEntities") === 0, "Manası olmayan için çevre tarandı."); d.olsun(d.gordu("manan yetmiyor"), "\"Manan yetmiyor.\" yazmalı."); }, { elde: "iron_axe", defter: { mana: 5 } });
 dene("Balta çalışıyor", function (d) { d.calistir(); d.olsun(d.gordu("yer sarsildi") && d.oyuncu.getStates().getNumber("mana") === 80, "Balta ve 100 mana ile güç çalışmalı, mana 80 kalmalı."); d.olsun(d.ortam.varliklar[0].getHp() === 14, "Zombinin canı " + d.ortam.varliklar[0].getHp() + ", 14 olmalı."); }, { elde: "iron_axe", defter: { mana: 100 }, varliklar: [["zombie", 3, 3]] });
+dene("Tam 20 mana yetiyor", function (d) { d.calistir(); d.olsun(d.gordu("yer sarsildi") && d.oyuncu.getStates().getNumber("mana") === 0, "20 manası olan oyuncuda güç çalışmadı. Bedel 20, 20 mana yeter: mana < 20 ise dur."); }, { elde: "iron_axe", defter: { mana: 20 } });
 ```
 
 ## Bulunca dur

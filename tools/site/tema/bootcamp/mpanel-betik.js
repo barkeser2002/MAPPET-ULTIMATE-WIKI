@@ -190,7 +190,7 @@
     function ciz() {
       var g = window.Sunucu.logSuz(hepsi, s);
       say.textContent = g.length + ' / ' + hepsi.length + ' satır';
-      l.replaceChildren.apply(l, g.map(function (x) { var p = yap('p', x.duzey); p.append(yap('span', '', '[' + x.saat + ']'), yap('b', '', x.duzey), yap('span', 'yazi', x.yazi)); return p; }));
+      l.replaceChildren.apply(l, g.map(function (x, i) { var p = yap('p', x.duzey); p.dataset.p = 'log/satir/' + i; p.append(yap('span', '', '[' + x.saat + ']'), yap('b', '', x.duzey), yap('span', 'yazi', x.yazi)); return p; }));
       l.scrollTop = l.scrollHeight;
     }
     sol.append(yap('span', '', 'Seviyeler'));

@@ -79,15 +79,17 @@ Aşağıdaki nesne `JSON.stringify` ile yazıya çevrilip geri çevriliyor. Hang
 ```
 
 ## Oku, değiştir, yaz
-ortam: {"tetik": "sohbet", "mesaj": "!ev kaydet kamp", "defterGoster": true}
+ortam: {"taze": "kod", "tetik": "sohbet", "mesaj": "!ev kaydet kamp", "defterGoster": true}
 bravo: Tek sayfada sınırsız ev. Sınır koymak da artık tek satır.
 
 JSON sayfasıyla çalışmanın üç adımı vardır ve hepsi aynı anda yapılır: **oku**, **değiştir**, **yaz**. İlk iki adımı yapıp yazmayı unutmak en sık yapılan hatadır; değişiklik yalnız kutuda kalır.
 
 Hazır `evleriOku` fonksiyonuna bak: sayfa yoksa boş nesne `{}` verir. `JSON.parse("")` hata fırlatır, o yüzden önce soruyor.
 
+`pos` bir oyun nesnesidir, `JSON.stringify` onu yazmaz. `evler[ad] = pos` dersen deftere boş ev gider. Sayıları tek tek al: `x: pos.x` gibi.
+
 ```gorev
-`!ev kaydet <ad>` oyuncunun yerini `evler[ad] = { x, y, z }` olarak saklasın ve `Ev kaydedildi: <ad>` yazsın. `!ev <ad>` oraya ışınlasın; ev yoksa `Böyle bir evin yok.` yazsın.
+`!ev kaydet <ad>` oyuncunun yerini `evler[ad]` içinde `{ x: …, y: …, z: … }` nesnesi olarak saklasın (sayılar `pos` içinde) ve `Ev kaydedildi: <ad>` yazsın. `!ev <ad>` oraya ışınlasın; ev yoksa `Böyle bir evin yok.` yazsın.
 ```
 
 ```baslangic
@@ -180,9 +182,10 @@ Işınlarken: `var ev = evler[parca[1]];` Yoksa mesaj ve `return;`, varsa `p.set
 ```
 
 ```denetim
-dene("Kaydedip dönüyor", function (d) { d.oyuncu.setPosition(5, 64, 5); d.yaz("!ev kaydet kamp"); d.oyuncu.setPosition(-3, 64, 0); d.yaz("!ev kamp"); var k = d.oyuncu.getPosition(); d.olsun(k.x === 5 && k.z === 5, "Kamp 5, 5 noktasındaydı, oyuncu " + k.x + ", " + k.z + " noktasında."); });
+dene("Kaydedip dönüyor", function (d, kod) { d.oyuncu.setPosition(5, 64, 5); d.yaz("!ev kaydet kamp"); d.oyuncu.setPosition(-3, 64, 0); d.yaz("!ev kamp"); var k = d.oyuncu.getPosition(); if (k.x !== 5 && /\]\s*=\s*(pos|p\.getPosition\(\))\s*;/.test(kod.temiz)) d.olsun(false, "Deftere boş ev yazıldı. pos bir oyun nesnesi, JSON.stringify onu yazmaz. Sayıları tek tek koy: { x: pos.x, y: pos.y, z: pos.z }"); d.olsun(k.x === 5 && k.z === 5, "Kamp 5, 5 noktasındaydı, oyuncu " + k.x + ", " + k.z + " noktasında."); });
 dene("İkinci ev birinciyi silmiyor", function (d) { d.yaz("!ev kaydet kamp"); d.oyuncu.setPosition(4, 64, 4); d.yaz("!ev kaydet maden"); var e = JSON.parse(d.oyuncu.getStates().getString("evler") || "{}"); d.olsun(e.kamp && e.maden, "İki ev kaydedildi, defterde şunlar var: " + (Object.keys(e).join(", ") || "hiçbiri")); });
 dene("Olmayan ev", function (d) { d.yaz("!ev ada"); d.olsun(d.gordu("boyle bir evin yok"), "\"!ev ada\" yazınca \"" + d.sonMesaj() + "\" yazdı."); });
+dene("Kaydettiğini söylüyor", function (d) { d.yaz("!ev kaydet kamp"); d.olsun(d.gordu("ev kaydedildi: kamp"), "\"!ev kaydet kamp\" yazınca \"Ev kaydedildi: kamp\" görünmeliydi. Ekranda: " + (d.sonMesaj() || "hiçbir şey")); });
 ```
 
 ## Son

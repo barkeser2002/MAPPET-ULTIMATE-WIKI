@@ -541,7 +541,7 @@ k.scripts["odul"] = "function main(c)\n{\n    var p = c.getSubject(),\n        x
 
 ## Zor hali: süreler birikiyor
 bravo: Üç iksir yarım saat etti, dördüncüsü çantada kaldı, süresiz güç de korundu.
-ortam: {"esyalar": [{"id": "potion", "n": 5, "ad": "§bÇift Deneyim İksiri"}], "defterGoster": true, "kontrol": ["ileri:540"]}
+ortam: {"taze": "kod", "esyalar": [{"id": "potion", "n": 5, "ad": "§bÇift Deneyim İksiri"}], "defterGoster": true, "kontrol": ["ileri:540"]}
 
 Oyuncular iki iksiri peş peşe içmek istiyor. Kalan süre yanmasın, **üstüne eklensin**. Yeni süre, kalan ile 600'ün toplamıdır.
 
