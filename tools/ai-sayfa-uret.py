@@ -157,7 +157,7 @@ def parca_koku(yol):
 
 OZET_PAKETLERI = {'kopya-kagidi': 'ai/kopya-kagidi.txt', 'sss': 'ai/sss.txt', 'sozluk': 'ai/sss.txt',
                   'yeni-surum': 'ai/yeni-surum.txt'}
-BAGLANTI = re.compile(r'\[([^\]\n]+)\]\(([^)\s]+)\)')
+BAGLANTI = re.compile(r'\[([^\[\]\n]+)\]\(([^)\s]+)\)')
 KOD_PARCASI = re.compile(r'`[^`\n]*`')
 
 

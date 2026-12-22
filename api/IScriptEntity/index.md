@@ -40,7 +40,7 @@ IScriptEntityItem, IScriptNpc, IScriptPlayer
 - [`isItem`](isItem.md)
 - [`isLivingBase`](isLivingBase.md)
 - [`isNPC`](isNPC.md)
-- [`isNpc`](isNpc.md)
+- [`isNpc`](isNPC.md)
 - [`isOnGround`](isOnGround.md)
 - [`isPlayer`](isPlayer.md)
 - [`isPositionLocked`](isPositionLocked.md)
