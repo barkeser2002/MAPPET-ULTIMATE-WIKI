@@ -13,7 +13,7 @@ Defter ortak panodur. **Script deposu** ise scriptin kendi çekmecesidir: yalnı
 
 ## Çekmeceyi aç
 bravo: Sayaç 42. Sunucu kapanıp açılsa da oradan devam eder.
-ortam: {"scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"oyun_sayisi": 41}}}
+ortam: {"taze": "kod", "scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"oyun_sayisi": 41}}}
 
 `c.getStorage()` bu scriptin deposunu verir. Kullanımı deftere benzer, ama daha kısa: koymak için hep **`set`**, sayı almak için **`getNumber`**.
 
@@ -117,7 +117,7 @@ function main(c)
 
 ## Yoksa ne gelir?
 bravo: İlk yarışçının rekoru da yazıldı, çünkü önce rekor var mı diye sordun.
-ortam: {"ad": "Oyuncu", "scriptAd": "oyun", "defterGoster": true, "depolar": {}, "defter": {"sure": 48}}
+ortam: {"taze": "kod", "ad": "Oyuncu", "scriptAd": "oyun", "defterGoster": true, "depolar": {}, "defter": {"sure": 48}}
 
 Depoda olmayan bir adı okursan hata çıkmaz. Ne geldiği, nasıl sorduğuna bağlıdır:
 
@@ -227,7 +227,7 @@ function main(c)
 
 ## Liste koymak istersen
 bravo: Liste yazıya döndü, depoya sığdı, okurken yine liste oldu.
-ortam: {"ad": "Oyuncu", "scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"son_uc": "[\"Ece\",\"Can\",\"Naz\"]"}}}
+ortam: {"taze": "kod", "ad": "Oyuncu", "scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"son_uc": "[\"Ece\",\"Can\",\"Naz\"]"}}}
 
 Depo üç tür değer tutar: **yazı, sayı, doğru/yanlış**. Dizi ya da nesne koyarsan Mappet durur ve ne yapacağını söyler:
 
@@ -405,13 +405,13 @@ yap("blok:sag");
 ```
 
 ```ipucu
-**Satır içi** açıkken seçtiğin script çalışmaz, kutunun içindeki kod çalışır.
+**Satır içi** açık kalırsa kutunun içindeki kod da çalışır ve aynı hatayı verir. Önce onu kapat.
 ```
 
 ```denetim
 dene("Düğme sayıyor", function (d) { d.blokaTikla("sag"); d.olsun(d.gordu(/1 kez/), "Düğmeye basınca \"Düğmeye 1 kez basıldı.\" yazmalıydı. Ekranda: " + (d.sonMesaj() || "hiçbir şey")); });
 dene("Sayı sayac scriptinin deposunda", function (d) { d.blokaTikla("sag"); d.blokaTikla("sag"); d.olsun(d.depo("sayac").basildi === 2, "İki basıştan sonra sayac deposunda basildi 2 olmalıydı, şu an " + (d.depo("sayac").basildi === undefined ? "yok" : d.depo("sayac").basildi) + "."); });
-dene("Düzelttikten sonra bastın", function (d) { d.olsun(d.yapti(/^blok:sag/), "Hayatta kalma modunda bloğa bir kez sağ tıkla."); });
+dene("Düzelttikten sonra bastın", function (d) { var y = d.k.yapilan || []; d.olsun(y.map(function (x) { return /^blok:sag/.test(x); }).lastIndexOf(true) > y.lastIndexOf("kaydet"), "Hayatta kalma modunda bloğa bir kez sağ tıkla."); });
 ```
 
 ```baska
@@ -509,7 +509,7 @@ k.scripts["oyun"] = "function depoAl(c)\n{\n    var depo = c.getStorage(),\n    
 
 ## Zor hali: sürüm ve geciken iş
 bravo: Eski çekmece yeni düzene geçti, iki saniye sonra çalışan iş de deposunu biliyor.
-ortam: {"scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"rekor": 120, "rekor_sahibi": "Naz"}}, "defter": {"puan": 90}}
+ortam: {"taze": "kod", "scriptAd": "oyun", "defterGoster": true, "depolar": {"oyun": {"rekor": 120, "rekor_sahibi": "Naz"}}, "defter": {"puan": 90}}
 
 Oyun büyüdü: tek rekor değil **ilk üç** tutulacak. Eski depoda `rekor` ve `rekor_sahibi` var, yenisinde `rekorlar` adında bir JSON listesi olacak. Veri sürümü dersindeki fikir burada da geçerli: depoya **`surum`** koy.
 

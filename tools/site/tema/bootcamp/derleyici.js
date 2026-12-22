@@ -324,6 +324,7 @@
   /** Listeden yazılana en çok benzeyen ad; yeterince benzemiyorsa null. */
   function benzer(ad, liste) {
     var iyi = null, enAz = 99;
+    ad = String(ad);      // kutu[3](…): anahtar sayı da olabilir
     if (ad.length < 3) return null;
     liste.forEach(function (x) {
       var u = x.toLowerCase() === ad.toLowerCase() ? 0.5 : uzaklik(ad.toLowerCase(), x.toLowerCase());
@@ -370,6 +371,7 @@
     function yontemYok(o, ad, satir, kaynak) {
       if (typeof o.__aciklama === 'function') at('calisma', satir, o + ' has no such function "' + ad + '"', o.__aciklama(ad));      // java.js: Java sınıfı ya da ham nesne
       var s = sinifi(o), mesaj = kaynak + '.' + ad + ' is not a function';
+      if (/^\d+$/.test(ad)) at('calisma', satir, kaynak + '[' + ad + '] is not a function', '"' + kaynak + '" içinde ' + ad + ' numaralı bir fonksiyon yok. Numarayı ve döngünün nerede durduğunu denetle.');
       if (s && api[s]) {
         var hepsi = Object.keys(api[s]).filter(function (x) { return x !== '__ust'; });
         for (var u = api[s].__ust; u && api[u]; u = api[u].__ust) hepsi = hepsi.concat(Object.keys(api[u]));
@@ -428,7 +430,7 @@
     var arac = {
       c: function (o, ad, satir, kaynak, arg) {
         simdi.satir = satir;
-        if (o === null) at('calisma', satir, 'null has no such function "' + ad + '"', '"' + kaynak + '" boş (null): Mappet aradığın şeyi bulamadı. Kullanmadan önce if (!' + (/^[\w$]+$/.test(kaynak) ? kaynak : 'p') + ') return; ile denetle.');
+        if (o === null) at('calisma', satir, 'null has no such function "' + ad + '"', '"' + kaynak + '" boş (null): Mappet aradığın şeyi bulamadı. Onu kullanan satırı şarta bağla: if (' + (/^[\w$]+$/.test(kaynak) ? kaynak : 'kutu') + ') { … }');
         if (o === undefined) at('calisma', satir, 'Cannot read property "' + ad + '" from undefined', '"' + kaynak + '" tanımsız (undefined): bu kutuya hiç değer konmamış ya da öyle bir eleman yok.');
         var f = o[ad];
         if (typeof f !== 'function') yontemYok(o, ad, satir, kaynak);

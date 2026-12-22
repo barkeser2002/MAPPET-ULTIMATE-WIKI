@@ -122,6 +122,7 @@ Fonksiyon her durumda `return liste;` ile bitsin.
 ```denetim
 dene("Beş istek, tek hesap", function (d) { for (var i = 0; i < 5; i++) d.yaz("!top"); d.olsun(d.cagri("getAllPlayers") === 1, "Art arda beş !top için liste " + d.cagri("getAllPlayers") + " kez hesaplandı."); d.olsun(d.gordu("oyuncu 12"), "Sıralamada oyuncu 12 puanla görünmüyor: " + d.sonMesaj()); }, { defter: { puan: 12 } });
 dene("Beş saniye sonra yenileniyor", function (d) { d.yaz("!top"); d.oyuncu.getStates().setNumber("puan", 99); d.bekle(110); d.temizle(); d.yaz("!top"); d.olsun(d.gordu("99"), "Puan 99 oldu, 5,5 saniye sonra hâlâ eski sıralama geliyor."); d.olsun(d.cagri("getAllPlayers") === 2, "İki hesap beklenirken " + d.cagri("getAllPlayers") + " hesap yapıldı."); }, { defter: { puan: 12 } });
+dene("Beş saniye dolmadan eskisi geliyor", function (d) { d.yaz("!top"); d.bekle(90); d.yaz("!top"); d.olsun(d.cagri("getAllPlayers") === 1, "4,5 saniye sonra liste yeniden hesaplandı. Beklenen süre 5000 ms."); }, { defter: { puan: 12 } });
 ```
 
 ## Bayat bilgi nerede yakar?
@@ -134,7 +135,7 @@ Beş saniye eski olabilecek bir bilgi hangi işte **kabul edilemez**?
 ```
 
 ## Değişince at
-ortam: {"defter": {"seviye": 3}, "defterGoster": true}
+ortam: {"taze": "kod", "defter": {"seviye": 3}, "defterGoster": true}
 bravo: Hem hızlı hem hiç bayat değil. Tek kapı olmasa bu mümkün olmazdı.
 
 İkinci kural süre değil **olaydır**: "Bilgi değiştiği an önbelleği boşalt." Bunun için bilginin tek kapıdan değişmesi gerekir; o kapıya bir satır eklersin.

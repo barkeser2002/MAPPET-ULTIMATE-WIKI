@@ -14,7 +14,7 @@ Sana oyuncudan gelen her şey bir **iddiadır**: sohbete yazdığı, kutuya gird
 Bu dersi iki şapkayla yapacaksın: önce hileci, sonra savunmacı.
 
 ## Önce sen hile yap
-ortam: {"defterGoster": true, "defter": {"altin": 10}}
+ortam: {"taze": "kod", "defterGoster": true, "defter": {"altin": 10}}
 bravo: Para bastın! Bir script sahibinin görmek istemediği şey tam olarak bu.
 
 Aşağıdaki market gerçek sunuculardan tanıdık bir hata taşıyor. `HILE` kutusundaki mesajı market işliyor. 10 altının var.
@@ -86,6 +86,7 @@ Eksi bir şeyi çıkarmak, eklemektir. `!al elma -100` dene.
 ```denetim
 dene("Altın arttı", function (d) { d.calistir(); var n = d.oyuncu.getStates().getNumber("altin"); d.olsun(n > 10, "Altının " + n + ". 10'dan fazla olmalı."); }, { defter: { altin: 10 } });
 dene("Kod aynı", function (d, kod) { d.olsun(/altin"\) < fiyat \* adet/.test(kod.metin) && /add\("altin", -fiyat \* adet\)/.test(kod.metin), "Market kodunu değiştirme. Hileci senin kodunu değiştiremez, yalnız mesaj yazar."); });
+dene("Yalnız HILE değişti", function (d, kod) { var k = kod.temiz.replace(/\s+/g, "").replace(/varHILE=.*?(?=varFIYAT)/, ""); d.olsun(k.indexOf("varFIYAT={elma:5,ekmek:8}") === 0 && (k.match(/s\.add\(/g) || []).length === 1 && /functionmain\(c\)\{market\(c\.getSubject\(\),HILE\);?\}$/.test(k), "Market kodunu değiştirme. HILE dışında bir satır değişmiş. Adımı baştan al ve yalnız HILE yazısını değiştir."); });
 ```
 
 ## Kapat

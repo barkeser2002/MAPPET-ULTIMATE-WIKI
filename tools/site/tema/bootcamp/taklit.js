@@ -88,11 +88,15 @@
   /** Java'nın int beklediği yere verilen kesirli sayı: kesri atılır, yuvarlanmaz (-0.5 sıfır olur). */
   function tam(x, ad) { return Math.trunc(sayi(x, ad)) + 0; }
 
+  /** Nashorn'un JSON.stringify'ı Java nesnelerini (konum, oyuncu, eşya) yazmaz: alan sessizce düşer, dizide null olur. */
+  function javaJson() { return undefined; }
+
   /** Yöntemleri sınıf adıyla işaretler; derleyici imzaları bu ada göre denetler. */
   function sinif(ad, yontemler, ust) {
     var temel = Object.create(ust || Object.prototype);
     for (var k in yontemler) temel[k] = yontemler[k];
     Object.defineProperty(temel, '__sinif', { value: ad });
+    Object.defineProperty(temel, 'toJSON', { value: javaJson });
     return temel;
   }
 
@@ -103,6 +107,7 @@
   }
 
   function Konum(x, y, z) { this.x = x; this.y = y; this.z = z; }
+  Object.defineProperty(Konum.prototype, 'toJSON', { value: javaJson });
   Konum.prototype.toString = function () { return '(' + this.x + ', ' + this.y + ', ' + this.z + ')'; };
 
   // ---- State defteri ----

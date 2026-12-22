@@ -501,6 +501,7 @@
 
     /** Yeni adım: kod, dünya ve düğmeler. */
     kur: function (adim, kod) {
+      this.bekleyen = null;      // önceki adımın ya da gösterinin geç gelen sonucu bu adımı geçirmesin
       this.adim = adim; this.panelli = !!adim.kurulum;
       this.kutu.classList.toggle('panelli', this.panelli);
       ekler('kur', this, adim);
@@ -527,7 +528,7 @@
       this.kurulum = k;
       this.mp = this.mp || new window.BootMPanel(kutu, {
         Editor: Editor,
-        kaydet: function () { self.is(null, null, true); },
+        kaydet: function () { var y = self.kurulum.yapilan; if (y.length && y[y.length - 1] !== 'kaydet') y.push('kaydet'); self.is(null, null, true); },
         calistir: function (ad) { self.is({ tur: 'calistir', ad: ad }, 'calistir:' + ad); },
         is: function (i, ad) { self.is(i, ad); }, oyun: function () { return self.oyun.d; },
         degisti: function (acik) { kutu.classList.toggle('ui-acik', acik); self.kutu.classList.toggle('mp-acik', acik); if (acik && self.oyun.sahne.birak) self.oyun.sahne.birak(); }
@@ -793,11 +794,14 @@
       function sesYaz() { s.textContent = kayit.ses ? 'Ses açık' : 'Ses kapalı'; s.setAttribute('aria-pressed', !!kayit.ses); }
       sesYaz();
       s.dataset.p = 'ses';
-      k.append(s, dugme('', 'Dünyayı sıfırla', function () { self.oyun.temizle(); self.yolla({ t: 'sifirla' }); if (!self.panelli) self.dugmeler(); }));
+      var bas = dugme('', 'Dünyayı sıfırla', function () { self.oyun.temizle(); self.yolla({ t: 'sifirla' }); if (!self.panelli) self.dugmeler(); });
+      bas.dataset.p = 'sifirla';
+      k.append(s, bas);
     },
 
     /** Canlı ders gösterirken editör ve oyun öğrenciye kapalıdır. */
     gosteri: function (ac) {
+      this.bekleyen = null;
       this.kutu.inert = ac; this.ed.y.readOnly = ac; this.ed.oneriKapat();
       if (!ac) this.ed.yazImleci(null);
       if (ac && this.oyun.sahne.birak) this.oyun.sahne.birak();
@@ -931,6 +935,7 @@
     function git(i, odak, gosteri) {
       i = Math.max(0, Math.min(adimlar.length - 1, i));
       if (i === simdiki && !canli) return;
+      if (tz && tz.bekleyen && !gosteri) { tz.bekleyen = null; kazan(simdiki); }      // doğru çözdü, "Oyunu izle" bitmeden başka adıma geçti
       simdiki = i;
       if (seritBaslat) seritBaslat.hidden = i === 0;
       adimlar.forEach(function (a, j) { a.hidden = j !== i; });

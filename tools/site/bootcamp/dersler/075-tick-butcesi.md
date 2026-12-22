@@ -93,7 +93,7 @@ dene("Radar hâlâ doğru", function (d) { d.calistir(); d.bekle(30); d.olsun(d.
 
 ## Bir kez sor, çok kez kullan
 ortam: {"varliklar": [["zombie", 3, 3], ["zombie", -2, 4], ["cow", 4, -2], ["cow", 2, 5]], "oyuncular": ["Ece", "Can"]}
-bravo: Altı aramadan bire. Sonuç aynı, iş altıda bir.
+bravo: Onlarca aramadan bire. Sonuç aynı, sunucunun işi çok daha az.
 
 Bir döngünün içindeki pahalı çağrı, döngü kaç dönerse o kadar yapılır. Aşağıdaki kod her tür için aynı aramayı baştan yapıyor.
 
@@ -169,6 +169,7 @@ function main(c)
 ```denetim
 dene("Sayılar doğru", function (d) { d.calistir(); d.olsun(d.gordu("zombie: 2") && d.gordu("cow: 2") && d.gordu("pig: 0"), "Sohbette şunlar yazdı: " + d.sohbet().join(" | ")); }, { varliklar: [["zombie", 3, 3], ["zombie", -2, 4], ["cow", 4, -2], ["cow", 2, 5]] });
 dene("Tek arama", function (d) { d.calistir(); d.olsun(d.cagri("getEntities") === 1, "getEntities " + d.cagri("getEntities") + " kez çağrıldı."); }, { varliklar: [["zombie", 3, 3], ["zombie", -2, 4], ["cow", 4, -2], ["cow", 2, 5]] });
+dene("Listenin başı da sayılıyor", function (d, kod) { d.ortam.yukle(kod.metin.replace("minecraft:pig", "")); d.calistir(); d.olsun(/^: 1$/.test(d.sonMesaj()), "Listenin ilk elemanı atlandı. Orada bir zombi de olabilir: sayaç 0'dan başlasın, var i = 0"); }, { varliklar: [["zombie", 3, 3]], oyuncular: [] });
 ```
 
 ## Son

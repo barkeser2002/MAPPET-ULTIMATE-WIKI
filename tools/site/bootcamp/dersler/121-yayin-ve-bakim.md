@@ -539,7 +539,7 @@ yap("sunucu:canli:konsol:mp state clear ~");
 
 ## Eski oyuncuyla dene
 bravo: Kaan sepetini kaybetmedi ve bir daha hata almayacak: kaydı ilk alışverişte yeni biçime geçti.
-ortam: {"defter": {"sepet": "ekmek:3,elma:2"}, "defterGoster": true}
+ortam: {"taze": "kod", "defter": {"sepet": "ekmek:3,elma:2"}, "defterGoster": true}
 
 Neden üç kişi hatayı görmedi? Üçü de yeni oyuncuydu. Kaan geçen yıldan beri burada; onun defterinde sepet **eski biçimde** duruyor:
 
