@@ -27,7 +27,7 @@
     'vine fence_gate brick_stairs stone_brick_stairs mycelium waterlily nether_brick nether_brick_fence nether_brick_stairs ' +
     'enchanting_table cauldron end_portal_frame end_stone dragon_egg redstone_lamp lit_redstone_lamp wooden_slab sandstone_stairs ' +
     'emerald_ore ender_chest tripwire_hook emerald_block spruce_stairs birch_stairs jungle_stairs command_block beacon cobblestone_wall ' +
-    'flower_pot wooden_button skull anvil trapped_chest light_weighted_pressure_plate heavy_weighted_pressure_plate daylight_detector ' +
+    'cake brewing_stand flower_pot wooden_button skull anvil trapped_chest light_weighted_pressure_plate heavy_weighted_pressure_plate daylight_detector ' +
     'redstone_block quartz_ore hopper quartz_block quartz_stairs activator_rail dropper stained_hardened_clay stained_glass_pane ' +
     'leaves2 log2 acacia_stairs dark_oak_stairs slime barrier iron_trapdoor prismarine sea_lantern hay_block carpet hardened_clay ' +
     'coal_block packed_ice double_plant red_sandstone red_sandstone_stairs stone_slab2 end_rod chorus_plant chorus_flower purpur_block ' +

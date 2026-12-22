@@ -200,6 +200,8 @@
     this.kod_ = kod;
     return eskiYukle.call(this, kod, ad);
   };
+  /** Script dünya dönerken kaydedilir: defterler, zamanlanmış işler ve çıkmış oyuncular olduğu gibi kalır. */
+  O.yerindeYukle = function (kod) { this.kod_ = kod; return eskiYukle.call(this, kod, this.scriptAd); };
   /** "taze": true, Çalıştır'a her basışta; "kod", yalnız kod değişince dünya baştan kurulur. Oyuncu durduğu yerde, elle seçilen ayar (seviye...) olduğu gibi kalır. Yarım kalan hal sonraki denemeyi bozmasın. */
   function taze(o) {
     var b = o.ben._, surum = o.blokSurum, eski = {};
@@ -323,6 +325,13 @@
     d.varliklar.forEach(function (v) { if (ad[v.uuid]) v.isim = ad[v.uuid]; });
     if (o.tusVar) d.savas = { tuslar: liste(o).map(function (t) { return { tus: t.tus, birak: t.birak, ne: ((t.tetik || [])[0] || {}).fonksiyon || '' }; }), bypass: !!o.ben._.tusBypass };
   });
+  /** "defterGoster": "herkes": öteki oyuncuların defteri de ekranda görünür, çıkmış olanınki de. */
+  T.ANLIK.push(function (o, d) {
+    if ((o.ayar_ || {}).defterGoster !== 'herkes') return;
+    d.defterler = {};
+    o.oyuncular.forEach(function (p) { if (p !== o.ben) d.defterler[p._.ad] = Object.assign({}, p._.defter._.d); });
+    for (var k in o.disarida || {}) d.defterler[o.disarida[k].ad + ' (çıktı)'] = Object.assign({}, o.disarida[k].defter._.d);
+  });
   T.EK.savas = function (o, i) {
     var p = i.kim ? o.sunucu.getPlayer(i.kim) : o.ben, v;
     if (i.is === 'cik') o.cikart(i.kim);
@@ -340,9 +349,9 @@
       if (v) { o.yay({ t: 'kol', kim: o.ben._.uuid }); o.elleVur(v, o.ben); } else o.yay({ t: 'sistem', yazi: 'Vurulacak kimse kalmadı' });
     } else if (i.is === 'vur') { v = o.hepsi().filter(function (x) { return x._.uuid === i.uuid; })[0]; if (v && v !== o.ben) o.elleVur(v, o.ben); }
     else if (!p) o.yay({ t: 'sistem', yazi: i.kim + ' oyunda değil' });
-    else if (i.is === 'fonk') o.tetikle(i.fonksiyon, p);
+    else if (i.is === 'fonk') { v = o.tetikle(i.fonksiyon, p); if (v.hata) o.olayHatasi = v.hata; }
     else if (i.is === 'soyle') o.soyle(p, i.yazi);
-    else if (i.is === 'tus') o.tusGeldi(p, i.kod, i.basili);
+    else if (i.is === 'tus') o.tusGeldi(p, i.tus, i.basili);
   };
   function uzak(a, b) { return Math.hypot(a._.x - b._.x, a._.z - b._.z); }
 

@@ -12,7 +12,7 @@ Spor salonunda tek bir antrenman programı asılıdır. Yüz kişi aynı program
 Kodda da böyledir. Makine (fonksiyonlar ve tablolar) bir tanedir. Hal ise kişiye aittir ve onun defterinde durur.
 
 ## Herkesin tek kutusu
-ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": true, "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["git", -5.5, 8.5, "1. noktaya yürü"], ["git", 5.5, 12.5, "2. nokta"], ["git", 0.5, 17.5, "Bitiş"]]}
+ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": "herkes", "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["git", -5.5, 8.5, "1. noktaya yürü"], ["git", 5.5, 12.5, "2. nokta"], ["git", 0.5, 17.5, "Bitiş"]]}
 bravo: Ece kendi yolunda, sen kendi yolunda. Aynı fonksiyon ikinize de bakıyor ama iki ayrı deftere yazıyor.
 
 Dört renkli plaka var: başlangıç, iki kontrol noktası, bitiş. `adim` oyuncunun sıradaki noktaya vardığını anlar ve onu bir sonrakine geçirir.
@@ -315,10 +315,11 @@ var IKI = { oyuncular: [{ ad: "Ece", x: 2.5, z: 1.5 }] };
 dene("Ece'nin geçişi seni ilerletmiyor", function (d) { d.calistir(); d.gotur("Ece", -5.5, 8.5); d.temizle(); d.isinla(-5.5, 8.5); d.olsun(d.gordu("1. nokta"), "Ece 1. noktadan geçti, ardından sen geçtin ama sana \"1. nokta tamam\" gelmedi. Aşama hâlâ ortak."); }, IKI);
 dene("İkisinin aşaması ayrı duruyor", function (d) { d.calistir(); d.gotur("Ece", -5.5, 8.5); d.gotur("Ece", 5.5, 12.5); var e = d.kisi("Ece")._.defter.getNumber("parkur"); d.olsun(e === 3, "Ece iki noktadan geçti, defterindeki parkur 3 olmalı, şu an " + e + "."); d.olsun(d.puan("parkur") === 1, "Sen başlangıçtasın, defterindeki parkur 1 olmalı, şu an " + d.puan("parkur") + "."); }, IKI);
 dene("Sıra atlanmıyor", function (d) { d.calistir(); d.isinla(5.5, 12.5); d.olsun(!d.gordu("2. nokta"), "1. noktaya uğramadan 2. nokta sayıldı."); }, IKI);
+dene("Aşama birer birer artıyor", function (d) { d.calistir(); d.isinla(-5.5, 8.5); d.olsun(d.puan("parkur") === 2, "1. noktayı geçtin, defterindeki parkur 2 olmalı, şu an " + d.puan("parkur") + ". add üstüne ekler: ya add(\"parkur\", 1) ya da setNumber(\"parkur\", asama + 1) yaz."); }, IKI);
 ```
 
 ## Kendi kontrol noktan
-ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": true, "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["git", -5.5, 8.5, "1. noktaya yürü"], ["git", 3.5, 5.5, "Yoldan çık"], ["fonk", "geri", "Noktama dön"], ["kisi", "Ece", "geri", "Ece dönsün"]]}
+ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": "herkes", "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["git", -5.5, 8.5, "1. noktaya yürü"], ["git", 3.5, 5.5, "Yoldan çık"], ["fonk", "geri", "Noktama dön"], ["kisi", "Ece", "geri", "Ece dönsün"]]}
 bravo: Tek fonksiyon, herkese kendi noktası. Yirmi oyuncu da bassa kimse başkasının yerine gitmez.
 
 Parkurda düşen oyuncu en son geçtiği noktaya dönmeli. Bunun için yeni bir kayıt gerekmez: `parkur` sıradaki noktayı tutuyor, **bir eksiği** son geçilendir.
@@ -1705,10 +1706,11 @@ dene("Herkesin aşaması kendine", function (d) { d.calistir(); d.gotur("Ece", -
 dene("Süre kişiye özel", function (d) { d.calistir(); d.bekle(60); d.calistir("yeniden"); d.bekle(26); var a = duz(d.aksiyon().pop() || ""), b = duz(d.aksiyon(d.kisi("Ece")).pop() || ""); d.olsun(/1[.,]\d/.test(a), "Bir saniye önce yeniden başladın, ekranında 1 saniye civarı yazmalı. Yazan: \"" + a + "\""); d.olsun(/4[.,]\d/.test(b), "Ece 4 saniyedir koşuyor, ekranında 4 yazmalı. Yazan: \"" + b + "\""); }, DORT);
 dene("Bitiren çıkıyor, ötekiler sürüyor", function (d) { d.calistir(); tur(d, "Ece"); d.olsun(d.gordu("ece bitirdi"), "Ece üç noktayı da geçti ama \"Ece bitirdi\" yazmadı."); d.temizle(); d.gotur("Ada", -5.5, 8.5); d.olsun(d.gordu("1. nokta tamam", d.kisi("Ada")), "Ece bitirdikten sonra Ada'nın noktaları sayılmıyor."); }, DORT);
 dene("Herkes bitince döngü duruyor", function (d) { d.calistir(); tur(d, "Ece"); tur(d, "Mert"); tur(d, "Ada"); tur(d); d.bekle(6); d.olsun(!d.ortam.kuyruk.length, "Parkurda kimse kalmadı ama döngü hâlâ dönüyor."); }, DORT);
+dene("Yeniden başlayan döngüyü çoğaltmıyor", function (d) { d.calistir(); for (var i = 0; i < 3; i++) { d.calistir("yeniden"); d.bekle(3); } d.bekle(10); var n = d.ortam.kuyruk.length; d.olsun(n === 1, "Üç kez yeniden başlayınca sırada " + n + " döngü bekliyor, 1 olmalı. don, numarası parkur_dongu ile aynı değilse hemen çıkmalı."); }, DORT);
 ```
 
 ## Yarıda çıkan
-ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": true, "olaylar": {"player_logout": "cikti", "player_login": "girdi"}, "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["cik", "Ece", "Ece çıksın"], ["gir", "Ece", "Ece dönsün"], ["kapat", 60, "Sunucu çöksün"]]}
+ortam: {"dunya": "parkur", "gorus": 1, "taze": true, "defterGoster": "herkes", "olaylar": {"player_logout": "cikti", "player_login": "girdi"}, "oyuncular": [{"ad": "Ece", "x": 2.5, "z": 1.5, "yuruyen": [[1.7, 3.5], [-5, 9.6, 20], [6, 11.4, 20], [1.6, 17.1], [4.5, 19]]}], "kontrol": [["cik", "Ece", "Ece çıksın"], ["gir", "Ece", "Ece dönsün"], ["kapat", 60, "Sunucu çöksün"]]}
 bravo: Çıkan temizlendi, çökmede temizlenemeyen de girerken temizlendi. Kimse dünden kalan bir yarışa uyanmıyor.
 
 **Çalıştır**, **Ece çıksın**, **Ece dönsün**. Ece parkura girmedi ama hâlâ yarışta: hali defterinde kaldı ve süre o yokken de işledi. Ertesi gün dönseydi parkuru 86 bin saniyede bitirirdi.

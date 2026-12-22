@@ -721,7 +721,13 @@
   .canli .mp-kod .mp-arama { flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; } .canli .mp-kod .mp-arama > * { flex: none; } .canli .mp-kod .mp-arama.mp-arama > input:not([type="checkbox"]) { flex: none; width: 108px; } .canli .mp-kod .mp-arama ~ .mp-satirdurum { display: none; } .canli .mp-kod .mp-aramadurum { white-space: nowrap; }
   .canli .mp-form.mp-kod { position: relative; gap: 0; } .canli .mp-kod .mp-satirdurum { position: absolute; right: 4px; bottom: 3px; z-index: 2; padding: 1px 7px; border-radius: 4px; pointer-events: none; }
   .canli .mp-acik:has(.mp-kod) .tz-defter { max-height: 33px; white-space: nowrap; overflow: auto hidden; scrollbar-width: none; }
-  .canli .tezgah:not(.mp-acik) .tz-sohbet { flex-basis: 150px; min-width: 0; }
+  /* Oyunun düğmeleri tek satır, yana kayar: ikinci satır yerini oyundan alıyordu */
+  .canli .tezgah:not(.mp-acik) .tz-kontrol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .canli .tezgah:not(.mp-acik) .tz-kontrol > * { flex: none; } .canli .tezgah:not(.mp-acik) .tz-kontrol > i { display: none; } .canli .tezgah:not(.mp-acik) .tz-npc { display: contents; }
+  .canli .tezgah:not(.mp-acik) .tz-kontrol > .tz-sohbet { flex: 0 0 206px; min-width: 0; } .canli .tezgah:not(.mp-acik) .tz-kontrol > .tz-sohbet:only-of-type:nth-last-child(-n+4) { flex: 1 0 206px; }
+  /* Alçak oyun şeridinde yazılar kişilerin üstünü örtmesin; öğrenci kod yazmıyorken yer oyunun */
+  .boot-ders.canli[data-duzen="esit"]:not(.gosteri, .kodsuz, .yn-yaziyor) { --oy: 5.6fr; --metin: 2.5fr; --ed: 3.8fr; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri, .kodsuz, .yn-yaziyor):has(.tz-defter:not([hidden])) { --oy: 6.4fr; --metin: 2.6fr; --ed: 3.2fr; }
+  .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor) .oy-sohbet { width: 70%; max-height: 42%; font-size: 15px; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor):has(.oy-aksiyon:not(:empty)) .oy-sohbet { bottom: 32px; }
+  .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .uc-b .oy-gir { left: auto; right: 6px; top: 6px; padding: 3px 9px 4px; font-size: 16px; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor) .oy-aksiyon { font-size: 17px; }
   /* Defter yazı gibi akar: iki satırda bütün kayıtlar */
   .canli .tz-defter { max-height: 54px; padding: 5px 12px; font-size: 13px; line-height: 21px; } .canli .tz-defter :is(p, dl, dt, dd) { display: inline; margin: 0; } .canli .tz-defter :is(p, dd) { margin-right: 10px; } .canli .tz-defter dt { margin-right: 6px; } .canli .tz-defter :is(dt, dd) { display: inline-block; }
   .canli .tezgah:not(.mp-acik) .tz-defter:has(dl ~ dl ~ dl) { max-height: 76px; }      /* iki defter ve depo birlikte */

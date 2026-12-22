@@ -439,7 +439,7 @@ Top zombiye değiyor ve `damage(8)` canını yakıyor. Zombiyi indirmek için ik
 Vuruş bir de **hissedilmeli**: ses, parçacık ve itme. Sesi ve parçacığı `patla` veriyor. İtmeyi sen ekle: topun gittiği yöne ve biraz yukarı.
 
 ```gorev
-`isabet` hasarı `damageAs` ile atanın adına versin. Sonra varlığı topun yönünde (`m.yon.x` ve `m.yon.z`, 0.3 ile çarpılmış) ve 0.15 yukarı itsin.
+`isabet` 8 hasarı `damageAs` ile atanın adına versin. Sonra varlığı topun yönünde (`m.yon.x` ve `m.yon.z`, 0.3 ile çarpılmış) ve 0.15 yukarı itsin.
 ```
 
 ```baslangic
@@ -891,7 +891,7 @@ function patla(c, m)
 
 ```denetim
 var HEDEF = { gercekHasar: true, varliklar: [["zombie", 0.5, 10.5, { can: 12 }]], olaylar: { entity_death: "oldu" } };
-dene("Hasar atanın hanesine yazılıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.ortam.varliklar.length === 1 && d.ortam.varliklar[0]._.can < 12, "İlk top zombinin canını yakmalı ama öldürmemeli."); d.calistir(); d.bekle(30); d.olsun(d.gordu("indirdi"), "İki top zombiyi indirdi ama sohbette \"" + (d.sonMesaj() || "hiçbir şey") + "\" yazdı. Hasarı atanın adına ver."); d.olsun(d.gordu("oyuncu bir zombie"), "Ölüm atanın adına yazılmadı: \"" + d.sonMesaj() + "\""); }, HEDEF);
+dene("Hasar atanın hanesine yazılıyor", function (d) { var z = d.ortam.varliklar[0]._, tepe = z.y; d.calistir(); for (var i = 0; i < 30; i++) { d.bekle(1); tepe = Math.max(tepe, z.y); } d.olsun(tepe < 66.3, "Top zombiyi " + (tepe - 64).toFixed(1) + " blok havaya fırlattı. Yukarı itme 0.15 olmalı."); d.olsun(12 - z.can < 0.5 || 12 - z.can > 6.5, "İlk top yalnız " + (12 - z.can).toFixed(1) + " can götürdü. damageAs(atan, 8) ile 8 hasar ver."); d.olsun(d.ortam.varliklar.length === 1 && d.ortam.varliklar[0]._.can < 12, "İlk top zombinin canını yakmalı ama öldürmemeli."); d.calistir(); d.bekle(30); d.olsun(d.gordu("indirdi"), "İki top zombiyi indirdi ama sohbette \"" + (d.sonMesaj() || "hiçbir şey") + "\" yazdı. Hasarı atanın adına ver."); d.olsun(d.gordu("oyuncu bir zombie"), "Ölüm atanın adına yazılmadı: \"" + d.sonMesaj() + "\""); }, HEDEF);
 dene("Zombi topun yönünde savruluyor", function (d) { var z = d.ortam.varliklar[0]._; d.calistir(); d.bekle(35); d.olsun(z.z - 10.5 > 4.6, "Zombi " + (z.z - 10.5).toFixed(1) + " blok geri gitti. damageAs biraz savurur, addMotion eklenince 5 bloktan fazla gitmeli."); }, HEDEF);
 dene("Çapraz atınca çapraz savruluyor", function (d) { var z = d.ortam.varliklar[0]._; z.x = 7.5; z.z = 7.5; d.ben.yaw = -45; d.calistir(); d.bekle(35); var x = z.x - 7.5, y = z.z - 7.5; d.olsun(x > 3 && x < 6 && Math.abs(x - y) < 0.7, "Çapraz atılan top zombiyi x yönünde " + x.toFixed(1) + ", z yönünde " + y.toFixed(1) + " blok itti; ikisi de 4 civarı olmalı. addMotion(m.yon.x * 0.3, 0.15, m.yon.z * 0.3)"); }, HEDEF);
 ```
@@ -1267,7 +1267,7 @@ Dostu ayıklarken iki tuzak var:
 - Takımı olmayan iki oyuncunun satırı da boştur, `"" === ""` doğru çıkar ve ikisi "dost" sayılır. Boş takım dostluk değildir.
 
 ```gorev
-Üç parçayı da yaz. `hedefMi(v, atan)`: canlıysa, atan değilse ve atanın takımından değilse `true`. `carpti`: 1.5 blok içindeki ilk hedefi ya da `null` versin. `isabet`: patlat, atanın adına 6 hasar ver, topun yönünde it.
+Üç parçayı da yaz. `hedefMi(v, atan)`: canlıysa, atan değilse ve atanın takımından değilse `true`. `carpti`: 1.5 blok içindeki ilk hedefi ya da `null` versin. `isabet`: patlat, atanın adına 6 hasar ver, `addMotion` ile topun yönünde (0.3 ile çarpılmış) ve 0.15 yukarı it.
 ```
 
 ```baslangic
@@ -1698,10 +1698,12 @@ Sıra önemli: önce `isPlayer()`, sonra `getStates()`. Tersini yazarsan zombide
 ```denetim
 function ORT(ece, sen) { return { gercekHasar: true, defter: sen ? { takim: sen } : {}, varliklar: [["zombie", 0.5, 10.5]], oyuncular: [{ ad: "Ece", x: 0.9, z: 5.5, defterde: ece ? { takim: ece } : {} }] }; }
 function can(d) { return d.kisi("Ece")._.can; }
-dene("Dostu geçip zombiye değiyor", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) === 20, "Ece aynı takımda ama top ona değdi, canı " + can(d).toFixed(0) + " kaldı."); var z = d.ortam.varliklar[0]._; d.olsun(z.can < 15, "Zombi hasar almadı, canı " + z.can.toFixed(0) + "."); d.olsun(z.z > 12.5, "Zombi hasar aldı ama savrulmadı."); }, ORT("mavi", "mavi"));
+dene("Dostu geçip zombiye değiyor", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) === 20, "Ece aynı takımda ama top ona değdi, canı " + can(d).toFixed(0) + " kaldı."); var z = d.ortam.varliklar[0]._; d.olsun(z.can > 19.5 || z.can < 15, "Zombinin canı yalnız " + (20 - z.can).toFixed(1) + " azaldı. damageAs(atan, 6) ile 6 hasar ver."); d.olsun(z.can < 15, "Zombi hasar almadı, canı " + z.can.toFixed(0) + "."); d.olsun(z.z < 11.3 || z.z > 12.5, "Zombi yalnız " + (z.z - 10.5).toFixed(1) + " blok kaydı. damage canı yakar ama savurmaz; damageAs(atan, 6) hem atanın adına yazar hem savurur."); d.olsun(z.z > 12.5, "Zombi hasar aldı ama savrulmadı."); }, ORT("mavi", "mavi"));
 dene("Rakip takım hedeftir", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) < 20, "Ece kırmızı takımda, sen mavi. Top ona değmeliydi."); }, ORT("kirmizi", "mavi"));
-dene("Takımı olmayanlar dost sayılmıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) < 20, "İkinizin de takımı yok ama top Ece'yi dost sayıp geçti. Boş takımı ayrıca ele."); }, ORT("", ""));
+dene("Takımı olmayanlar dost sayılmıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.ben.can === 20, "İkinizin de takımı yok ve top daha çıkarken sana değdi, canın " + d.ben.can.toFixed(0) + " kaldı. hedefMi içinde v.isSame(atan) sor."); d.olsun(can(d) < 20, "İkinizin de takımı yok ama top Ece'yi dost sayıp geçti. Boş takımı ayrıca ele."); }, ORT("", ""));
 dene("Eşyayı geçiyor, değdiğinde patlayıp itiyor", function (d) { d.ben.yaw = -45; d.calistir(); d.bekle(35); var v = d.ortam.varliklar[1]._, x = v.x - 7.5, z = v.z - 7.5; d.olsun(v.can < 15, "Zombi hasar almadı. Yerdeki eşya hedef değildir: v.isLivingBase() sor."); d.olsun(d.iz("lava").length === 1, "Top değdiği yerde bir kez patlamalıydı, " + d.iz("lava").length + " patlama oldu."); d.olsun(x > 3 && x < 6 && Math.abs(x - z) < 0.7, "Çapraz atılan top zombiyi x yönünde " + x.toFixed(1) + ", z yönünde " + z.toFixed(1) + " blok itti; ikisi de 4 civarı olmalı. addMotion(m.yon.x * 0.3, 0.15, m.yon.z * 0.3)"); }, { gercekHasar: true, varliklar: [["item", 4, 4, { esyasi: "bone" }], ["zombie", 7.5, 7.5]], oyuncular: [] });
+dene("Dostla zombi yan yanayken zombiyi buluyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.ortam.varliklar[0]._.can < 15, "Dostun zombinin yanındayken top ikisini de geçti. carpti, yakındaki ilk varlık hedef değilse ötekilere de bakmalı: return null döngüden sonra gelir."); d.olsun(can(d) === 20, "Dostun zombinin yanındaydı ve top ona değdi, canı " + can(d).toFixed(0) + " kaldı."); }, { gercekHasar: true, defter: { takim: "mavi" }, varliklar: [["zombie", 0.5, 10.5]], oyuncular: [{ ad: "Ece", x: 0.9, z: 10.5, defterde: { takim: "mavi" } }] });
+dene("Menzil ve itme görevdeki kadar", function (d) { var l = d.ortam.varliklar, u = l[0]._, y = l[1]._, tepe = y.y; d.calistir(); for (var i = 0; i < 30; i++) { d.bekle(1); tepe = Math.max(tepe, y.y); } d.olsun(u.can === 20, "Yolun 1.7 blok yanındaki zombi vuruldu. getEntities yarıçapı 1.5 olmalı."); d.olsun(y.can < 20, "Top 1.2 blok yanından geçtiği zombiye değmedi. getEntities yarıçapı 1.5 olmalı."); d.olsun(tepe < 66.3, "Top zombiyi " + (tepe - 64).toFixed(1) + " blok havaya fırlattı. Yukarı itme 0.15 olmalı."); }, { gercekHasar: true, varliklar: [["zombie", 2.2, 5.5], ["zombie", -0.7, 9.5]], oyuncular: [] });
 ```
 
 ## Zor hali: kafadan vuruş
@@ -1713,7 +1715,7 @@ Topun değdiği andaki yüksekliği belli: `m.y`. Varlığın gözü de belli: k
 Sabit bir sayı yazma. Zombinin gözü 1,74 blokta, örümceğinki 0,65 blokta. `getEyeHeight()` her varlık için doğrusunu verir.
 
 ```gorev
-Kafaya değen top 12, gövdeye değen 6 hasar versin. Kafa vuruşunda atanın ekranına (action bar) `KAFADAN!` yazsın.
+Kafaya değen top 12, gövdeye değen 6 hasar versin. Göz hizasının 0.25 altından yukarısı kafa sayılsın. Kafa vuruşunda atanın ekranına (action bar) `KAFADAN!` yazsın.
 ```
 
 ```baslangic

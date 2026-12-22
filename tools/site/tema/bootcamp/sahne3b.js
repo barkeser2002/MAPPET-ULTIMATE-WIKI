@@ -123,7 +123,8 @@
     },
     bakYone: function (x, y, z, hemen) {
       var b = this.d.ben, dx = x - b.x, dz = z - b.z, yon = Math.atan2(-dx, dz) * 180 / Math.PI, egim = sinir(-Math.atan2(y - b.y - 1.62, Math.hypot(dx, dz)) * 180 / Math.PI, -40, 38), f = aciFark(yon, this.yon);
-      if (hemen) { this.yon += f; this.bildir(true); return; }
+      // Arkadan görüşte tam ona dönülmez: kişi oyuncunun arkasında kalırdı.
+      if (hemen) { this.yon += this.uzak === 1 ? f - sinir(f, -40, 40) : f; this.bildir(true); return; }
       var kenar = Math.min(18, 14 * this.w / this.h);
       if (Math.abs(f) < kenar && Math.abs(egim - this.egim) < 26) return;
       this.donus = { y0: this.yon, e0: this.egim, y1: this.yon + f, e1: Math.abs(egim - this.egim) < 26 ? this.egim : egim, t: performance.now(), sure: this.az ? 1 : 420, haber: true };

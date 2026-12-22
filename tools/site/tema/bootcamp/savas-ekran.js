@@ -71,9 +71,14 @@
   // ---- Tuşlar ----
 
   function savas(tz) { return tz.oyun.d && tz.oyun.d.savas; }
+  /** Oyuna bir iş yollar. Scripti çalıştırabilecek işlerle editördeki kod da gider: değişmişse önce o yüklenir (isci.js, yeniKod). */
+  function isYolla(tz, is, o) {
+    var kodlu = !tz.panelli && !/^(sonra|geri)$/.test(is);
+    tz.yolla(Object.assign({ t: 'ek', ad: 'savas', is: is, kod: kodlu ? tz.ed.deger() : null }, o), kodlu);
+  }
   function tus(tz, kod, basili) {
     var i = { tur: 'tus', kod: kod, basili: basili ? 1 : 0 };
-    if (tz.panelli) tz.is(i, 'tus:' + Tuslar.ad(kod) + (basili ? '' : ':birak')); else tz.yolla({ t: 'ek', ad: 'savas', is: 'tus', kod: kod, basili: i.basili });
+    if (tz.panelli) tz.is(i, 'tus:' + Tuslar.ad(kod) + (basili ? '' : ':birak')); else isYolla(tz, 'tus', { tus: kod, basili: i.basili });
   }
   /** Klavye: yalnız oyun ekranı odaktayken, yani sohbet ve panel kapalıyken. */
   function klavye(tz) {
@@ -111,12 +116,12 @@
   function dugme(tz, ad, k) {
     if (!Array.isArray(ad)) return;
     var a = tz.arac, n = ad[0], son = ad[ad.length - 1], d;
-    function yolla(is, o) { return function () { if (tz.mp && tz.mp.acik) tz.mp.kapat(); tz.yolla(Object.assign({ t: 'ek', ad: 'savas', is: is }, o)); }; }
+    function yolla(is, o) { return function () { if (tz.mp && tz.mp.acik) tz.mp.kapat(); isYolla(tz, is, o); }; }
     if (n === 'tus') { k.appendChild(tusDugmesi(tz, ad[1], ad[2])); return true; }
     if (n === 'tusDurum') { tz.tusDurum = a.yap('span', 'sv-durum'); tz.tusDurum.setAttribute('role', 'status'); k.appendChild(tz.tusDurum); durumYaz(tz); return true; }
     var f = {
       fonk: function () { return function () { tz.olay({ tur: 'fonk', fonksiyon: ad[1] }); }; }, kisi: function () { return yolla('fonk', { kim: ad[1], fonksiyon: ad[2] }); }, soyle: function () { return yolla('soyle', { kim: ad[1], yazi: ad[2] }); },
-      acit: function () { return yolla('acit', { tur: ad[1], n: ad[2] }); }, vurAd: function () { return function () { if (tz.oyun.sahne.salla) tz.oyun.sahne.salla(); tz.yolla({ t: 'ek', ad: 'savas', is: 'vurAd', hedef: ad[1] }); }; },
+      acit: function () { return yolla('acit', { tur: ad[1], n: ad[2] }); }, vurAd: function () { return function () { if (tz.oyun.sahne.salla) tz.oyun.sahne.salla(); isYolla(tz, 'vurAd', { hedef: ad[1] }); }; },
       saldir: function () { return yolla('saldir', { tur: ad[1], n: ad[2] }); }, cik: function () { return yolla('cik', { kim: ad[1] }); }, gir: function () { return yolla('gir', { kim: ad[1] }); }, kapat: function () { return yolla('kapat', { sn: ad[1] }); },
       el: function () { return function () { tz.isci.postMessage({ t: 'ayar', ad: 'secili', deger: ad[1] }); }; },
       bak: function () { return function () { var s = tz.oyun.sahne; s.donus = null; s.yon = ad[1]; s.egim = ad[2]; s.bildir(true); s.uyan(); }; },
@@ -136,7 +141,7 @@
 
   (window.BootEk = window.BootEk || []).push({
     kur: function (tz, adim) { sayiAcik = !!(adim.ortam || {}).hasarSayisi; yanAcik = !!(adim.ortam || {}).yandan; tz.tusDurum = null; if (!tz.savasKlavye) { tz.savasKlavye = true; klavye(tz); } },
-    anlik: function (tz) { if (yanAcik && tz.oyun.sahne.o) yandan(tz.oyun.sahne); durumYaz(tz); },
+    anlik: function (tz) { if (yanAcik && S3 && tz.oyun.sahne instanceof window.BootSahne3b && tz.oyun.sahne.o) yandan(tz.oyun.sahne); durumYaz(tz); },
     olay: function (tz, e) {
       // setHotkey sunucu ayarlarını değiştirir: panelde de görünsün.
       if (e.t === 'tuslar' && tz.panelli) { var temiz = tz.mp && !tz.mp.degismis(); tz.kurulum.hotkeys = e.liste; if (temiz) tz.mp.temiz = tz.mp.yazi(); }
@@ -144,7 +149,7 @@
     // Gerçek hasar açıkken vuruş savas.js'in sırasından geçer: iptal edilen vuruş savurmaz da.
     tikla: function (tz, b, n) {
       if (b !== 0 || !n || !n.varlik || !((tz.adim || {}).ortam || {}).gercekHasar) return;
-      tz.yolla({ t: 'ek', ad: 'savas', is: 'vur', uuid: n.varlik }); return true;
+      isYolla(tz, 'vur', { uuid: n.varlik }); return true;
     },
     dugme: dugme
   });

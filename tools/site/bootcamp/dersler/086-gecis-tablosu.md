@@ -1393,7 +1393,7 @@ vuruldu: [{ kosul: canAz, hal: "kaciyor" }, { hal: "kovaliyor" }]
 Liste yukarıdan aşağı okunur, koşulu tutan ilk satır kazanır. Koşulu olmayan satır "yoksa şu" demektir, en sona yazılır.
 
 ```gorev
-`olayGeldi(hal, olay, g)` iki hücre türünü de anlasın: yazıysa onu versin, listeyse koşulu tutan (ya da koşulu olmayan) ilk satırın `hal` değerini versin.
+`olayGeldi(hal, olay, g)` iki hücre türünü de anlasın: yazıysa onu versin, listeyse koşulu tutan (ya da koşulu olmayan) ilk satırın `hal` değerini versin. Günlükte `beklenmiyor` görürsen hata sanma: tabloda o hücre yoktur, hal aynı kalır.
 ```
 
 ```baslangic
