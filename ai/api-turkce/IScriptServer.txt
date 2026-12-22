@@ -1,6 +1,6 @@
 # IScriptServer
 
-> Mappet scripting API sınıfı, 15 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
+> Mappet scripting API sınıfı, 18 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
 
 Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
 
@@ -121,16 +121,22 @@ function main(c)
 
 ```java
 IScriptWorld getWorld(int dimension)
+IScriptWorld getWorld(String dimensionId)  // yeni sürüm
 ```
 
-Boyut numarasıyla dünyayı döndürür: 0 normal dünya, -1 Nether, 1 End.
+Dünyayı boyut numarasıyla ya da Mappet boyutunun kimliğiyle döndürür.
+
+- `dimension`: 0 normal dünya, -1 Nether, 1 End
+- `dimensionId`: panelde oluşturulan Mappet boyutunun kimliği. Boyut yüklü değilse yüklenir; yoksa, kapalıysa ya da yüklenemezse `null` döner.
 
 ```javascript
 function main(c)
 {
     var nether = c.getServer().getWorld(-1);
+    var ruya = c.getServer().getWorld("ruya"); // yeni sürüm
 
     print("Nether'da saat: " + nether.getTime());
+    if (ruya) print("Rüya boyutunda saat: " + ruya.getTime());
 }
 ```
 
@@ -189,6 +195,57 @@ Argümansız biçimlerde **özne ve dünya yoktur** (`c.getSubject()` ve `c.getW
 function main(c)
 {
     c.getServer().executeScript("duyuru", "yaz", c, "Sunucu yeniden başlıyor", "§c");
+}
+```
+
+## Yeni sürüm: Mappet boyutları
+
+### hasMappetDimension (yeni sürüm)
+
+```java
+boolean hasMappetDimension(String dimensionId)
+```
+
+Bu kimlikte bir Mappet boyutu tanımlı mı, söyler. Boyutun açık ya da yüklü olduğunu göstermez.
+
+```javascript
+function main(c)
+{
+    if (!c.getServer().hasMappetDimension("ruya")) c.getSubject().send("Rüya boyutu tanımlı değil.");
+}
+```
+
+### getMappetDimensionIds (yeni sürüm)
+
+```java
+List<String> getMappetDimensionIds()
+```
+
+Tanımlı bütün Mappet boyutlarının kimliklerini alfabetik sırayla listeler. Kapalı boyutlar da listede yer alır.
+
+```javascript
+function main(c)
+{
+    var ids = c.getServer().getMappetDimensionIds();
+
+    for (var i = 0; i < ids.size(); i++) c.getSubject().send("- " + ids.get(i));
+}
+```
+
+### initializeDimension (yeni sürüm)
+
+```java
+boolean initializeDimension(String dimensionId)
+```
+
+Mappet boyutunu oyuncu göndermeden önce yükler; hazırsa `true` döner. Boyut tanımlı değilse, kapalıysa ya da numarası 0, -1 veya 1 ise `false` döner.
+
+`getWorld("kimlik")` ve `teleportToDimension` boyutu zaten yükler, ayrıca çağırman gerekmez.
+
+```javascript
+function main(c)
+{
+    if (!c.getServer().initializeDimension("ruya")) c.getSubject().send("Boyut yüklenemedi.");
 }
 ```
 

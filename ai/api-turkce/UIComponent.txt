@@ -1,6 +1,6 @@
 # UIComponent
 
-> Mappet scripting API sınıfı, 31 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
+> Mappet scripting API sınıfı, 32 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/UIComponent.txt
 
 Bütün arayüz bileşenlerinin ortak yöntemleri: kimlik, konum, boyut, görünürlük, kısayol ve sağ tık menüsü.
 
@@ -621,6 +621,28 @@ function main(c)
 
     ui.textbox("Steve").id("ad").xy(20, 20).wh(120, 20);
     ui.label("Merhaba ${oyuncu}!").id("selam").xy(20, 50).wh(160, 20).bind("oyuncu", "ad");
+    c.getSubject().openUI(ui);
+}
+```
+
+### clearBindings (yeni sürüm)
+
+```java
+UIComponent clearBindings()
+```
+
+Bu bileşene `bind` ile eklenmiş bütün yer tutucu bağlarını siler. `ui.bind(...)` ile ekranın tamamına verilen bağlara dokunmaz.
+
+Bağ kalmayınca `${ad}`, kimliği `ad` olan bileşenin değerini gösterir. Tek bir bağı silmek için `bind("ad", "")` yeterlidir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI().background();
+    var selam = ui.label("Merhaba ${ad}!").id("selam").xy(20, 50).wh(160, 20).bind("ad", "eski");
+
+    ui.textbox("Steve").id("yeni").xy(20, 20).wh(120, 20);
+    selam.clearBindings().bind("ad", "yeni");
     c.getSubject().openUI(ui);
 }
 ```

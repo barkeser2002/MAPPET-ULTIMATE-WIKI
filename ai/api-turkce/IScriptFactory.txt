@@ -1,6 +1,6 @@
 # IScriptFactory
 
-> Mappet scripting API sınıfı, 37 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt
+> Mappet scripting API sınıfı, 38 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptFactory.txt
 
 Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, arayüz ve vektör üretir; scriptler arası geçici veri tutar.
 
@@ -267,6 +267,26 @@ function main(c)
 function handler(c)
 {
     if (c.getValue("id") == "tamam") c.getSubject().closeAthenaUI();
+}
+```
+
+### getUI (yeni sürüm)
+
+```java
+IMappetUIBuilder getUI(String id)
+```
+
+Mappet panelindeki UI editöründe kaydedilmiş arayüzü yükler; bu kimlikte arayüz yoksa `null` döner. Her çağrı yeni bir kopya verir, kopyada yapılan değişiklik kayıtlı arayüzü bozmaz.
+
+Girdiler scriptindeki bir fonksiyona değil, editörde o arayüze yazılmış tetikleyicilere ve kodlara gider.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.getUI("menu");
+
+    if (ui) c.getSubject().openUI(ui, true);
+    else c.getSubject().send("Arayüz bulunamadı.");
 }
 ```
 

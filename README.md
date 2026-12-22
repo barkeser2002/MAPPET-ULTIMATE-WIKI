@@ -29,7 +29,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 
 | Bölüm | İçerik |
 |---|---|
-| [Mappet API](api/index.md) | 51 sınıf, 733 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
+| [Mappet API](api/index.md) | 51 sınıf, 750 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
 | [Kopya kâğıtları](kopya-kagidi/index.md) | 22 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
 | [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
 | [Güvenlik](guvenlik/index.md) | Scripte açık ve kapalı Java sınıfları, kod taraması, komut ve dosya sınırları, etkilenen scriptler |
