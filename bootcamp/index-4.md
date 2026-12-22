@@ -4,7 +4,7 @@
 
 Parça 4/7 · [önceki](index-3.md) · [sonraki](index-5.md)
 
-Orta seviye, 20 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
+Orta seviye, 23 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
 
 ## Veriyi düzenle
 

@@ -95,15 +95,18 @@
   MPanel.prototype = {
     /** Yeni adım. bolumler: düzenlenebilen bölümler; ötekiler yalnız ne işe yaradığını söyler. */
     kur: function (kurulum, bolumler) {
+      if ((bolumler || []).indexOf('settings') >= 0) kurulum.settings = kurulum.settings || {};
       this.v = kurulum; this.izin = bolumler || []; this.bolum = this.izin[0] || 'settings'; this.secili = {}; this.hatalar = {}; this.bildirim = null;
       var l = Object.keys(kurulum.scripts || {}); this.sonScript = null;
       if (l.length === 1) this.secili.scripts = l[0];
       this.kaplama = null; this.acik = null; this.k.hidden = true; this.k.replaceChildren(); this.s.degisti(false);
-      this.temiz = JSON.stringify(this.v);
+      this.temiz = this.yazi();
     },
     /** yol: 'scripts', 'scripts/merhaba', 'blocks/0', 'items/0'. Boşsa son açık bölüm. */
     ac: function (yol) {
       var p = String(yol || this.bolum).split('/');
+      var bl = p[0] === 'blocks' && this.v.blocks[p[1]], bolumu = bl && MPanel.BLOK_BOLUMU[bl.id];
+      if (bolumu) { p = [bolumu, p[1]]; }          // bölge ve koşullu model kendi panel bölümünde açılır
       if (p[0] === 'blocks' || p[0] === 'items') this.acik = p;
       else { this.acik = ['panel']; this.bolum = p[0]; if (p[1]) this.secili[p[0]] = p[1]; }
       this.kaplama = null; this.k.hidden = false; this.s.degisti(true); this.ciz();
@@ -116,10 +119,12 @@
 
     // ---- Kaydetme ----
 
-    degismis: function () { return JSON.stringify(this.v) !== this.temiz; },
+    /** Yapılan işlerin izi (yapilan) düzenleme sayılmaz. */
+    yazi: function () { return JSON.stringify(Object.assign({}, this.v, { yapilan: null })); },
+    degismis: function () { return this.yazi() !== this.temiz; },
     kaydet: function (elle) {
       var d = this.degismis();
-      if (d) { this.temiz = JSON.stringify(this.v); this.s.kaydet(this.v, this.bolum + (this.secili[this.bolum] ? '/' + this.secili[this.bolum] : '')); }
+      if (d) { this.temiz = this.yazi(); this.s.kaydet(this.v, this.bolum + (this.secili[this.bolum] ? '/' + this.secili[this.bolum] : '')); }
       if (elle) this.bildir(d ? 'Kaydedildi' : 'Kaydedilecek değişiklik yok');
       this.durumYaz();
     },
@@ -169,6 +174,7 @@
         nav.appendChild(d);
       });
       var g = yap('div', 'mp-govde'), u = this.ust(b[1]), ic = yap('div', 'mp-ic');
+      this.k.classList.remove('seffaf');
       if (izinli && this.bolum !== 'settings') {
         u.u.append(dugme('mp-kaydet', 'Kaydet', 'kaydet', function () { self.kaydet(true); }));
         if (this.bolum === 'scripts') { var c = dugme('mp-calistir', 'Çalıştır', 'calistir', function () { self.calistir(); }); c.disabled = !this.secili.scripts; u.u.append(c); }
@@ -179,7 +185,8 @@
       this.k.replaceChildren(nav, g);
       var su = sec('[aria-current="true"]', nav); if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = su.offsetLeft - nav.clientWidth / 2 + su.offsetWidth / 2;
       if (!izinli) { ic.className = 'mp-ic mp-tanit'; ic.append(yap('p', '', b[3])); return; }
-      if (this.bolum === 'settings') this.ayarlarCiz(ic); else this.kayitlarCiz(ic);
+      this.k.classList.toggle('seffaf', this.bolum === 'regions');
+      if (MPanel.BOLUM_CIZ[this.bolum]) MPanel.BOLUM_CIZ[this.bolum].call(this, ic); else if (this.bolum === 'settings') this.ayarlarCiz(ic); else this.kayitlarCiz(ic);
     },
 
     listeCiz: function (ic, adlar, etiket, sec) {
@@ -189,15 +196,25 @@
         d.setAttribute('aria-pressed', self.secili[self.bolum] === ad); l.appendChild(d);
       });
       ic.appendChild(l);
+      var s = l.querySelector('[aria-pressed="true"]');
+      if (s && l.scrollHeight > l.clientHeight) l.scrollTop += s.getBoundingClientRect().top - l.getBoundingClientRect().top - (l.clientHeight - s.offsetHeight) / 2;
       return l;
+    },
+    /** Saydam bölümde (bölgeler) dünyanın göründüğü boşluğun ortası, -1 ile 1 arası. */
+    bosYer: function () {
+      var f = this.k.classList.contains('seffaf') && !this.k.querySelector('.mp-kaplama') && this.k.querySelector('.mp-ic > .mp-form');
+      if (!f) return null;
+      var k = this.k.getBoundingClientRect(), r = f.getBoundingClientRect(), dar = r.width > k.width * 0.7;
+      return dar ? [0, 1 - (r.top - k.top) / k.height] : [(r.right - k.left) / k.width, 0];
     },
     odak: function (p) { var e = this.k.querySelector('[data-p="' + p + '"]'); if (e) e.focus({ preventScroll: true }); },
 
     /** Sunucu ayarları: solda olaylar, sağda seçilenin tetikleyicileri. */
     ayarlarCiz: function (ic) {
       var self = this, ad = this.secili.settings = this.secili.settings || 'player_login', a = this.v.settings = this.v.settings || {};
-      this.listeCiz(ic, Object.keys(GENEL), function (x) { return GENEL[x][0] + ((a[x] || []).length ? ' (' + a[x].length + ')' : ''); }, function (x) { self.secili.settings = x; self.ciz(); self.odak('kayit/' + x); });
+      this.listeCiz(ic, ['durumlar'].concat(Object.keys(GENEL)), function (x) { return x === 'durumlar' ? 'Durumlar' : GENEL[x][0] + ((a[x] || []).length ? ' (' + a[x].length + ')' : ''); }, function (x) { self.secili.settings = x; self.ciz(); self.odak('kayit/' + x); });
       var f = yap('div', 'mp-form'); ic.appendChild(f);
+      if (ad === 'durumlar') { this.durumCiz(f); return; }
       f.append(yap('h3', '', GENEL[ad][0]), yap('p', '', GENEL[ad][1]));
       this.tetikAlani(f, 'Tetikleyiciler', a, ad, GENEL[ad][0]);
     },
@@ -238,10 +255,12 @@
     ekranCiz: function (tur, no) {
       var g = yap('div', 'mp-govde'), ic = yap('div', 'mp-ic mp-tek'), f = yap('div', 'mp-form'), u, v;
       if (tur === 'blocks') {
-        v = this.v.blocks[no]; u = this.ust('Tetikleyici bloğu');
+        v = this.v.blocks[no]; u = this.ust(MPanel.EKRAN[v.id] ? MPanel.EKRAN[v.id][0] : 'Tetikleyici bloğu');
+        if (MPanel.EKRAN[v.id]) this.formCiz(f, MPanel.EKRAN[v.id][1], v); else {
         this.tetikAlani(f, 'Sol tıklamada olayı tetikle', v, 'sol', 'Sol tık');
         this.tetikAlani(f, 'Sağ tıklamada olayı tetikle', v, 'sag', 'Sağ tık');
         this.formCiz(f, [['carpisir', 'Çarpışabilir', 'evet']], v);
+        }
       } else {
         v = this.v.items[no]; u = this.ust('Scriptli eşya yapılandırması');
         this.formCiz(f, [['ad', 'Görünen ad', 'yazi'], ['lore', 'Açıklama', 'satirlar']], v);
@@ -261,8 +280,9 @@
 
     // ---- Üste açılan düzenleyici: solda bloklar, sağda seçilen bloğun alanları ----
 
-    kaplamaAc: function (k) { this.kaplama = k; k.secili = k.liste.length ? 0 : -1; this.kaplamaCiz(); },
-    kaplamaKapat: function () { var d = this.kaplama.donus; this.kaplama = null; this.ciz(); this.odak(d); },
+    /** Üst üste açılabilir: tetikleyicinin içindeki koşul gibi. Kapanınca altındaki geri gelir. */
+    kaplamaAc: function (k) { k.ust = this.kaplama; this.kaplama = k; k.secili = k.liste.length ? 0 : -1; this.kaplamaCiz(); },
+    kaplamaKapat: function () { var k = this.kaplama; this.kaplama = k.ust || null; if (k.ust) this.kaplamaCiz(); else this.ciz(); this.odak(k.donus); },
     kaplamaCiz: function (menu) {
       var self = this, k = this.kaplama, tablo = MPanel.BLOK[k.tur], e = this.k.querySelector('.mp-kaplama');
       if (e) e.remove();
@@ -270,7 +290,7 @@
       var u = yap('header', 'mp-ust'), ic = yap('div', 'mp-ic'), l = yap('div', 'mp-liste'), alt = yap('div', 'mp-ekle'), f = yap('div', 'mp-form');
       u.append(yap('strong', '', tablo.baslik + ': ' + k.baslik), dugme('mp-x', 'Tamam', 'bitti', function () { self.kaplamaKapat(); }));
       k.liste.forEach(function (b, i) {
-        var d = dugme('', tablo.ozet(b), 'blok/' + i, function () { k.secili = i; self.kaplamaCiz(); }); d.setAttribute('aria-pressed', i === k.secili); l.appendChild(d);
+        var d = dugme('', tablo.ozet(b, i), 'blok/' + i, function () { k.secili = i; self.kaplamaCiz(); }); d.setAttribute('aria-pressed', i === k.secili); l.appendChild(d);
       });
       if (!k.liste.length) l.append(yap('p', 'mp-bos', 'Henüz blok yok.'));
       alt.append(dugme('mp-arti', '+ Ekle', 'blok+', function () { self.kaplamaCiz(true); }));
@@ -288,7 +308,7 @@
       } else if (k.secili >= 0) {
         var b = k.liste[k.secili];
         f.append(yap('h3', '', tablo.turler[b.tur][0]));
-        this.formCiz(f, tablo.turler[b.tur][2].concat(tablo.ortak), b, null, function () { var d = l.children[k.secili]; if (d) d.textContent = tablo.ozet(b); });
+        this.formCiz(f, tablo.turler[b.tur][2].concat(tablo.ortak), b, null, function () { var d = l.children[k.secili]; if (d) d.textContent = tablo.ozet(b, k.secili); });
       } else f.append(yap('p', 'mp-bos', '+ ile bir blok ekle.'));
       ic.append(l, alt, f); e.append(u, ic); Array.prototype.forEach.call(this.k.children, function (x) { x.inert = true; }); this.k.appendChild(e);
     },
@@ -361,6 +381,8 @@
     }
   };
 
+  MPanel.EKRAN = {}; MPanel.BLOK_BOLUMU = {}; MPanel.BOLUM_CIZ = {};
+  MPanel.arac = { yap: yap, dugme: dugme, girdi: girdi, secmeli: secmeli, sayi: sayi, HEDEF: HEDEF, ESYALAR: ESYALAR };
   MPanel.TETIK = TETIK; MPanel.FORM = FORM; MPanel.BOLUM = BOLUM;
   window.BootMPanel = MPanel;
 })();

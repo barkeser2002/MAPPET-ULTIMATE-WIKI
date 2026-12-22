@@ -20,6 +20,8 @@
     yarimbut: '............|......kkk...|.....kbbbk..|....kbnbbbk.|....kbbbhhk.|....kbbhhhk.|....kbhhhk..|...kkkhhk...|..khkkkk....|.khhhk......|.khhk.......|..kk........',
     bosbut: '............|......kkk...|.....khhhk..|....khhhhhk.|....khhhhhk.|....khhhhhk.|....khhhhk..|...kkkhhk...|..khkkkk....|.khhhk......|.khhk.......|..kk........',
     stick: '..........kk|.........kbk|........kbBk|.......kbBk.|......kbBk..|.....kbBk...|....kbBk....|...kbBk.....|..kbBk......|.kbBk.......|kbBk........|kkk.........',
+    name_tag: '............|......kkkk..|.....kNNNNk.|....kNNNkNNk|...kNNNkkkNk|..kNbbNNkNNk|.kNNbNbNNNk.|.kNNNbNNNk..|..kNNNNNk...|...kNNNk....|....kkk.....|............',
+    torch: '............|.....kk.....|....kYYk....|....kywk....|....koyk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kkkk....',
     tripwire_hook: '............|...kkkkkk...|...kllllk...|...klkklk...|...klkklk...|...kgggdk...|....kbBk....|....kbBk....|....kbBkkk..|....kbbbBk..|....kbBkkk..|....kkkk....',
     apple: '......kk....|.....kEEk...|.....kbk....|..kkkbkkkk..|.krrrrrrrrk.|krrprrrrrrRk|krpprrrrrrRk|krprrrrrrrRk|krrrrrrrrRRk|.krrrrrrRRk.|..kRRRRRRk..|...kkkkkk...',
     bread: '............|............|........kkk.|......kknnBk|.....knnNbBk|...kknNnbBk.|..knnNnbBBk.|.knNnnbBBk..|knNnnbBBk...|knnbbBBk....|kBBBBkk.....|.kkkk.......',
@@ -79,7 +81,7 @@
 
   var ADLAR = {
     apple: 'Elma', bread: 'Ekmek', cookie: 'Kurabiye', cake: 'Kek', diamond: 'Elmas', emerald: 'Zümrüt', iron_ingot: 'Demir külçe',
-    gold_ingot: 'Altın külçe', gold_nugget: 'Altın parçası', iron_nugget: 'Demir parçası', coal: 'Kömür', stick: 'Çubuk', golden_apple: 'Altın elma',
+    gold_ingot: 'Altın külçe', gold_nugget: 'Altın parçası', iron_nugget: 'Demir parçası', coal: 'Kömür', stick: 'Çubuk', torch: 'Meşale', paper: 'Kâğıt', bone: 'Kemik', shield: 'Kalkan', map: 'Harita', name_tag: 'İsim etiketi', golden_apple: 'Altın elma',
     iron_sword: 'Demir kılıç', diamond_sword: 'Elmas kılıç', golden_sword: 'Altın kılıç', stone_sword: 'Taş kılıç', wooden_sword: 'Tahta kılıç',
     iron_pickaxe: 'Demir kazma', diamond_pickaxe: 'Elmas kazma', book: 'Kitap', writable_book: 'Kitap ve tüy', compass: 'Pusula', clock: 'Saat',
     arrow: 'Ok', ender_pearl: 'Ender incisi', cooked_beef: 'Biftek', beef: 'Çiğ et', chest: 'Sandık', redstone_torch: 'Kızıltaş meşalesi',
