@@ -38,6 +38,10 @@ export default {
     'simdisen': {c: ['Şimdi aynısını sen yap. Kendi kodun bıraktığın gibi duruyor.']},
     'atladi': {c: ['Tamam, bu adımı geçiyoruz. İstediğin zaman geri dönebilirsin.']},
     'devam': {c: ['Tekrar hoş geldin. Kaldığımız yerden devam edelim.']},
+    // Taşıma soruları
+    'tasi-yanlis': {c: ['Onun yeri orası değil. Bir daha düşün, hangi işe yarıyordu?']},
+    'tasi-yanlis-2': {c: ['Bu kutuya uymadı. Ötekilere de bir bak.']},
+    'tasi-ipucu': {c: ['İşaretlediğim parçayı seç, sonra doğru bulduğun kutuya dokun.']},
     'yanlis': {c: ['Bu değil ama sorun yok. Bir daha düşün, sonra başka birini dene.']},
   },
 };

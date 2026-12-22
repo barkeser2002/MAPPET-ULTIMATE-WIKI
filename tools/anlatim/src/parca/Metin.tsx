@@ -1,6 +1,7 @@
 import React, {useContext} from 'react';
 import {useCurrentFrame} from 'remotion';
 import {KOD, PIKSEL, R, RENK_KODU, renk, YAZI} from '../tema';
+import {baslikBol} from '../zamanlama';
 import {arada, gir, OrtamBaglam, useSahne, yay} from '../zaman';
 import {Kup, SatirYazi} from './Editor';
 
@@ -9,7 +10,7 @@ export const DersBasligi: React.FC<{x?: number; y?: number; seviye: string; no: 
   const f = useCurrentFrame();
   const g = arada(f, an, son, 18, 10), k = yay(f, an, 12);
   if (g <= 0) return null;
-  const satirlar = baslik.length > 16 ? baslik.replace(/^(.{8,24}?)\s/, '$1\n').split('\n') : [baslik];
+  const satirlar = baslikBol(baslik);
   return (
     <div style={{position: 'absolute', left: x, top: y, opacity: g}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 22, height: 70, fontFamily: PIKSEL, fontSize: 52, color: R.yazi}}>

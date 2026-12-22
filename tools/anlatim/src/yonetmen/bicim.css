@@ -2,6 +2,20 @@
 .canli.gosteri { --metin: 0fr !important; }
 .canli.gosteri .adim { padding-block: 0; overflow: hidden; }
 .canli.gosteri :is(.oy-gir, .oy-gorus, .oy-buyut) { visibility: hidden; }
+/* Panel, taşıma ve liste adımları: kod editörü yok, oyun (panel) bütün yeri alır */
+.canli:is(.kodsuz, .yn-panel).gosteri { --metin: 1fr !important; --ed: 0fr; --sol: 0fr; --sag: 1fr; }
+.canli.yn-panel.gosteri :is(.tz-ed, .tz-cubuk) { visibility: hidden; height: 0; min-height: 0; padding: 0; }
+.canli:is(.kodsuz, .yn-panel).gosteri .adim { visibility: hidden; padding: 0; }
+.canli.kodsuz:not(.gosteri)[data-duzen="esit"] { --sol: 4fr; --sag: 9fr; }
+.canli:not(.metin-acik, .gosteri) .adim:not(#giris, .son-adim):has(.gorev) > .tasi { display: block !important; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:not(#giris, .son-adim):has(.gorev) > .kod { display: block !important; }
+/* Görev yukarıda, kopyalanacak kod altında */
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:not([hidden], #giris, .son-adim):has(> .gorev):has(> .kod) { display: flex; flex-direction: column; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim:has(> .gorev) > * { flex: none; }
+.canli.kodsuz:not(.metin-acik, .gosteri) .adim > .gorev { order: -1; } .canli.kodsuz:not(.metin-acik, .gosteri) .adim > h2 { order: -2; }
+.canli:not(.metin-acik) .tasi-havuz { margin: 10px 0; }
+.canli:not(.metin-acik) .tasi-kutular { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.canli:not(.metin-acik) .tasi-kutu { min-height: 88px; }
 .canli .ed :is(pre, textarea) { font-size: var(--yn-punto); }
 .canli .ed { --yn-punto: 16px; }
 .canli.gosteri .ed { --yn-punto: 18px; }
@@ -85,6 +99,9 @@
   /* Sıra öğrencideyken: yazarken editör, çalıştırınca oyun büyür. Hata ve ipucu alttaki çubukta. */
   .canli:not(.gosteri)[data-duzen="esit"] { --oy: 4.6fr; --metin: 2.5fr; --ed: 4.6fr; }
   .canli.yn-yaziyor:not(.gosteri)[data-duzen="esit"] { --oy: 0fr; --metin: 1.6fr; --ed: 5fr; }
+  .canli.kodsuz:not(.gosteri)[data-duzen="esit"], .canli.kodsuz.yn-yaziyor:not(.gosteri)[data-duzen="esit"] { --oy: 5fr; --metin: 3fr; --ed: 0fr; }
+  .canli.kodsuz:has(.mp-acik):not(.gosteri)[data-duzen="esit"] { --oy: 8fr; --metin: 1.7fr; }
+  .canli:is(.kodsuz, .yn-panel).gosteri { --metin: 0fr !important; --sag: 1fr; --oy: 1fr; }
   .canli .tz-durum, .canli :is(.oy-gorus, .oy-buyut) { display: none; }
   /* Küçük oyun ekranında yer sohbetin */
   .canli:not(.gosteri)[data-duzen="esit"] .oyun:not(.oynuyor) :is(.oy-can, .oy-xp, .oy-cubuk) { display: none; }
