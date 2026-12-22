@@ -20,6 +20,10 @@ on:
       dersler:
         description: 'Ders adları (boşlukla ayır). Boşsa hazir.json içinde değişmiş olanlar.'
         default: ''
+      prova:
+        description: 'Prova: yayındaki 1. dersin sesiyle kaydeder ve dener, hiçbir şey yayınlamaz.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,7 +61,9 @@ jobs:
         id: kilit
         env:
           SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+          PROVA: ${{ inputs.prova }}
         run: |
+          if [ "$PROVA" = true ]; then echo 'tamam=evet' >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$SES_ANAHTARI" ]; then
             echo '::warning title=Ses şifresi yok::Settings > Secrets and variables > Actions altına SES_ANAHTARI eklenince dersler seslendirilir.'
             exit 0
@@ -126,14 +132,15 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ github.workspace }}/../ses
-          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ses-${{ matrix.ders }}-
+          key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-
 
       - name: Seslendir
         env:
-          SES_ANAHTARI: ${{ secrets.SES_ANAHTARI }}
+          SES_ANAHTARI: ${{ !inputs.prova && secrets.SES_ANAHTARI || '' }}
+          PROVA: ${{ inputs.prova }}
         run: |
-          python ses/kilit.py ac "$RUNNER_TEMP/ornek"
+          if [ "$PROVA" = true ]; then python ses/prova.py "$RUNNER_TEMP/ornek"; else python ses/kilit.py ac "$RUNNER_TEMP/ornek"; fi
           node yap.mjs --metin --yalniz-ders "$DERS"
           env -u SES_ANAHTARI ANLATIM_REF="$RUNNER_TEMP/ornek" python ses/seslendir.py "$DERS" | tee "$RUNNER_TEMP/gunluk.txt"
           { echo "## $DERS"; echo '```'; grep '^DÜŞÜK PUAN' "$RUNNER_TEMP/gunluk.txt" || echo 'Bütün cümleler anlaşılır çıktı.'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -145,7 +152,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ${{ github.workspace }}/../ses
-          key: ses-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ inputs.prova && 'prova' || 'ses' }}-${{ matrix.ders }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Cilala ve paketle
         run: node yap.mjs "$DERS"
@@ -168,14 +175,14 @@ jobs:
           cp -r "../../bootcamp/anlatim/$DERS" "../../bootcamp/anlatim/$DERS.json" "$RUNNER_TEMP/paket/"
       - uses: actions/upload-artifact@v7
         with:
-          name: ders-${{ matrix.ders }}
+          name: ${{ inputs.prova && 'prova' || 'ders' }}-${{ matrix.ders }}
           path: ${{ runner.temp }}/paket
           retention-days: 14
 
   yayinla:
     name: Hazır dersleri yayınla
     needs: seslendir
-    if: ${{ !cancelled() && needs.seslendir.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.seslendir.result != 'skipped' && !inputs.prova && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
