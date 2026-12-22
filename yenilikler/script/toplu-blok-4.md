@@ -20,11 +20,3 @@ Hata ve log metni (örnek biçim):
 
 - `fillTileEntities` ve `replaceBlocks` için "covers" kısmındaki ad sırasıyla `fillTileEntities` ve `replaceBlocks` olur.
 - Betik konumu (dosya:satır) yalnızca bulunabilirse eklenir.
-
-## Sınırlar ve dikkat edilecekler
-
-- **Uyarı sıklığı:** Uyarı en fazla 10 saniyede bir loglanır. Bu sınır **tüm sunucu genelinde tek bir zaman damgasıdır** (`static lastVolumeWarning`), script başına değildir. Aynı 10 saniye içinde başka büyük bir çağrı sessiz kalır.
-- **Enforce açıkken:** Büyük çağrı script hatası verir. Hata, script'in normal hata akışına girer ve `scripts.disable_after_errors` açıksa oradaki sayıya eklenir.
-- **force bilinçli kullanılmalı:** `true` yalnızca alan gerçekten o kadar büyükse verilmeli. Bir döngü içinde `true` ile büyük kutu doldurmak sunucu tick'ini uzatır.
-- **Yarıçaplı replaceBlocks:** Interface'te yoktur; sınıfta kendi hacim hesabı (`minX..maxX` kutusu) vardır.
-- **Chunk yüklü değilse:** `replaceBlocks` yüklü olmayan chunk'lardaki blokları atlar. Hacim kontrolü yine tüm kutu için yapılır.

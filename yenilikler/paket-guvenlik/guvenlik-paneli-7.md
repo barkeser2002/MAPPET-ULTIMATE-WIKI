@@ -7,9 +7,10 @@ Parça 7/9 · [önceki](guvenlik-paneli-6.md) · [sonraki](guvenlik-paneli-8.md)
 | Sabit | id | Türkçe etiket | Not |
 |---|---|---|---|
 | `TEXTURES` | `textures` | Dokular | **YENİ** (Aralık): `ADDED_LATER` kümesinde |
+| `MODELS` | `models` | Modeller | **YENİ** (Aralık): panelde kutusu yok, "Tüm yetkiler" ya da `content` ile gelir |
 
-- `TEXTURES` sonda eklendi ve `ADDED_LATER` kümesine girdi. Daha önce "tüm yetkiler" ile kaydedilmiş kullanıcılar, dosya okunduğunda bu izni otomatik alır (`lacksOnlyAddedLater`).
-- `content` presetinde `textures` vardır.
+- `TEXTURES` ve `MODELS` sona eklendi ve `ADDED_LATER` kümesine girdi. Daha önce "tüm yetkiler" ile kaydedilmiş kullanıcılar, dosya okunduğunda ikisini de alır (`lacksOnlyAddedLater`).
+- `content` presetinde `textures` ve `models` vardır.
 - Yönetici (`admin`) izni, `SECURITY_ACCESS`, `SECURITY_MANAGE_USERS` ve `SECURITY_VIEW_AUDIT` izinlerini de kapsar (`MappetSecurity.isAdminPermission`).
 
 ## Oturum onayı köprüsü (SessionTrust, AthenaGuard ile)

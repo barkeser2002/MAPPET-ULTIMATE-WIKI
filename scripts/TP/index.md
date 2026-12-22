@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [TP.js](../../raw/SUNUCU-SKR%C4%B0PTLER/TP.js)
 
-var HISTORY_KEY  = "athena.tp.history"; var LASTPOS_KEY  = "athena.tp.lastpos"; var MAX_HISTORY  = 5; function main(c) { var p  = c.getSubject(); var ui = mappet.createUI(c, "tpHandler").background(); var root = ui.getCurrent(); root.rxy(0.
+Işınlanma menüsü. Yazılan çevrimiçi oyuncunun yanına götürür, son 5 hedefi düğme olarak gösterir, bir düğmeyle önceki konuma döndürür.
+
+**Çalıştırma:** `/mp script exec @p TP`; eşya tetikleyicisine de bağlanabilir. Düğmeleri `tpHandler` işler.
+
+**Ayarlar:**
+
+- `MAX_HISTORY` = 5: geçmiş sayısı
+
+**Dikkat:**
+
+- Yetki denetimi yok; menüyü açabilen herkes ışınlanır.
+- Beşinci geçmiş düğmesi KAPAT düğmesiyle üst üste gelir.
+- Önceki konumda boyut saklanmaz. Ses adları eski (`note.bass` gibi); 1.12.2'de duyulmaz.
 
 Mappet API: `createUI`
 

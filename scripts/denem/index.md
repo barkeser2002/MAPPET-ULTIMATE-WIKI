@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [denem.js](../../raw/SUNUCU-SKR%C4%B0PTLER/denem.js)
 
-Mappet 1.12.2 - Gelişmiş Büyülü Çember Alan Büyüsü (Dönen Daire AoE - Zararsız Krater) Dosya Yolu: c:/Users/jasb/Desktop/mappet-arsiv/alan_script.js Kurulum: minecraft/saves/<DÜNYA_ADI>/mappet/scripts/ Klasörüne yerleştirin. --- GENEL ALAN 
+[alan.js](../alan/index.md) büyüsünün deneme sürümü: hasar 30'a inmiş, hedefe 8 saniye Wither III verilmek istenmiş, hedef üstündeki patlama parçacıkları kaldırılmış. Çember aynı: 25 blok, 2,5 saniye. Blok bozmaz.
+
+**Çalıştırma:** Merkez olacak oyuncu üzerinde: `/mp script exec @p denem`.
+
+**Ayarlar:**
+
+- `DAMAGE_AMOUNT` = 30: hasar
+- `WITHER_DURATION` = 160: Wither süresi (tick)
+- `WITHER_AMPLIFIER` = 2: Wither seviyesi
+
+**Dikkat:**
+
+- `addStatusEffect` Mappet'te yok. İlk hedef hasar aldıktan sonra script hatayla durur: Wither verilmez, öteki hedefler hasar almaz, patlama görünmez. Doğru yöntem `applyPotion`.
+- Döngü kendini `1` ile zamanladığı için her adım 2 tick sürer; süreler kodda yazanın iki katı çıkar. Yazan hız için [döngüdeki `1` değerini `0` yap](../../ornekler/guc-efekt/dongu-suresi.md).
 
 Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `spawnEntity`, `getEntities`
 

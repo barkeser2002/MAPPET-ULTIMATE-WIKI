@@ -2,9 +2,18 @@
 
 [← Master](../../wiki.md) · Ham kod: [DeicideLook.js](../../raw/SUNUCU-SKR%C4%B0PTLER/DeicideLook.js)
 
-function calculateLookRotation(from, to) { var dx = to.x - from.x; var dy = to.y - from.y; var dz = to.z - from.z; var flat = Math.sqrt(dx * dx + dz * dz); return { yaw: Math.atan2(-dx, dz) * 180 / Math.PI, pitch: -Math.atan2(dy, flat) * 18
+Bakılan oyuncuyu sana çevirir, bakışını ve konumunu birlikte kilitler (menzil 32 blok). Hedef ne yürüyebilir ne başını çevirebilir.
 
-Mappet API: 
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p DeicideLook`. Kilidi [DeicideUnLook](../DeicideUnLook/index.md) açar.
+
+**Ayarlar:**
+
+- `rayTrace(32)`: menzil (blok)
+
+**Dikkat:**
+
+- Süre yok; açma scripti çalışana kadar kilit sürer.
+- Yön bir kez hesaplanır, hedef seni izlemez.
 
 ## Parçalar
 - [calculateLookRotation()](calculateLookRotation.md)

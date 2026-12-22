@@ -13,8 +13,8 @@ Parça 4/6 · [önceki](yeni-gorunum-3.md) · [sonraki](yeni-gorunum-5.md)
 ## Soldaki liste
 
 - Genişlik 180 px (`GuiMappetDashboardPanel.LIST_WIDTH`), arka plan `LookColors.LIST`, sağında 1 px çizgi.
-- Üstte içerik listesi (klasörlü, arama destekli). Altta, listenin sağına hizalı 4 düğme: ekle, çoğalt, yeniden adlandır, sil. Klasör menüsü de vardır (klasör ekle / yeniden adlandır / sil).
-- Liste üst çubuğun altından başlar; üst çubuk tüm genişliği kaplar.
+- Üstte içerik listesi (klasörlü, arama destekli). Altta, listenin sağına hizalı 4 düğme: ekle, çoğalt, yeniden adlandır, sil. Klasör ekleme ve klasörün adını değiştirme, ekle ve yeniden adlandır düğmelerinin sağ tık menüsündedir.
+- Liste sütunu ekranın üstünden altına kadar uzanır, en üstünde panelin adı yazar. Üst çubuk listenin sağından başlar; liste gizlenince tüm genişliği kaplar.
 
 ## Kısayollar
 

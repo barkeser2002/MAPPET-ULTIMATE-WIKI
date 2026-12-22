@@ -2,9 +2,17 @@
 
 [← Master](../../wiki.md) · Ham kod: [farawayekran.js](../../raw/SUNUCU-SKR%C4%B0PTLER/farawayekran.js)
 
-function main(c) { var player = c.getSubject(); var target = player.rayTrace(40); if (target == null) return; if (target.entity == null) return; c.executeCommand("/mp event trigger " + target.entity.getName() + " farawayekran"); }
+Bakılan varlığın adıyla `farawayekran` olayını tetikler (menzil 40 blok). Ekrandaki etki olayın içindedir, bu dosyada yoktur.
 
-Mappet API: 
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p farawayekran`.
+
+**Ayarlar:**
+
+- `rayTrace(40)`: menzil (blok)
+
+**Dikkat:**
+
+- Hedefin oyuncu olduğu denetlenmez; mob ya da NPC'ye bakılırsa komut geçerli bir oyuncu bulamaz.
 
 ## Parçalar
 - [main()](main.md)

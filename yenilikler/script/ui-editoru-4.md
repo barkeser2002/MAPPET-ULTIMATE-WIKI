@@ -2,24 +2,15 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 4/7 · [önceki](ui-editoru-3.md) · [sonraki](ui-editoru-5.md)
+Parça 4/8 · [önceki](ui-editoru-3.md) · [sonraki](ui-editoru-5.md)
+
+## Dışa aktarma (UIScriptExporter)
+
+- Giriş: `UIScriptExporter.export(UIScreen screen)` → `String`. Public constructor `UIScriptExporter(UIScreen)` da var; asıl iş `generate()` içinde.
+- Üretilen script biçimi: `function main(c) { ... }` ve ondan sonra ayrı bir `function uiHandler(c) { ... }`.
+- Başlık yorumu şunları içerir: kullanım notu (`component.bind("name", "component_id")` ve `${name}`) ve varsa kütüphane listesi (`// Libraries: ...`).
+- `main` içinde sırayla: `mappet.createUI(c, "uiHandler")`, sonra ekran ayarları (`ui.background()`, `ui.closable(false)`, `ui.paused(true)`, `ui.transition(...)`), yer tutucular (`ui.bind(...)`), tepkisel kurallar (`ui.bindProp(...)`), bileşen ağacı, ve en sonda `c.getSubject().openUI(ui)`. Her ayar yalnız değeri varsayılandan farklıysa yazılır.
+- `uiHandler(c)` içinde: `var uiContext = c.getSubject().getUIContext();`, kapanış kontrolü (`uiContext.isClosed()`, varsa `onClose` kodu ve tetikleyici yorumu), sonra `var last = uiContext.getLast();` ve bileşen başına `if (last === "id") { ... }` / `else if` zinciri. Yalnız kimliği olan ve işleyicisi ya da tetikleyicisi olan bileşenler için blok yazılır.
+- Hiç işleyici yoksa `// Add handlers here.` yorumu yazılır.
 
 - Bileşen tipi adı `CommonProxy.getUiComponents().getType(component)` ile alınır; düzen kapsayıcıları için `column(margin, padding)`, `row(...)`, `grid(...)`, `layout()` çağrısı üretilir.
-
-## İçe aktarma (UIScriptImporter)
-
-- Giriş: `UIScriptImporter.importScript(String source)` → `UIScriptImporter.ImportResult`.
-- `ImportResult` alanları: `screen` (`UIScreen`), `warnings` (`List<String>`, insan okunur cümle), `notes` (`List<UIImportNote>`, çevrilebilir anahtar).
-- `mappet.createUI()` çağrısı yoksa `MissingUIException` (`IllegalArgumentException` alt sınıfı) fırlatılır. Mesaj: `mappet.createUI() bulunamadi.`
-- Akış: fonksiyonlar çıkarılır (`extractFunctions`), UI fonksiyonu bulunur ve ayrıştırılır (`parseUIFunction`), sonra handler fonksiyonu `last === "id"` dallarına bölünmeye çalışılır (`parseHandlerFunction`).
-- Dışa aktarılan biçimi geri okur. Biçim dışı ifadeler atlanır ve her atlama bir `unsupported` notu üretir.
-- Yalnız tanınan `last === "..."` dallarını handler'a bağlar. Karmaşık dallar bölünemezse `handler_not_split` notu çıkar.
-
-### UIImportNote (çeviri anahtarları)
-
-| Sabit | Anahtar | Anlamı | Argümanlar |
-|---|---|---|---|
-| `HANDLER_MISSING` | `handler_missing` | mappet.createUI()'de adı geçen handler fonksiyonu scriptte yok | fonksiyon adı |
-| `HANDLER_NOT_SPLIT` | `handler_not_split` | handler fonksiyonu bileşen handler'larına ayrılamadı | yok |
-| `HANDLER_GLOBAL` | `handler_global` | handler kısayol tuşu ya da sağ tık menüsü kullanıyor; kimliği olan her bileşene bağlandı | yok |
-| `UNSUPPORTED` | `unsupported` | bir ifade atlandı | yer, ifade |

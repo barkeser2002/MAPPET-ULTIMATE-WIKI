@@ -2,9 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [tft.js](../../raw/SUNUCU-SKR%C4%B0PTLER/tft.js)
 
-function main(_0x2dd733) { var _0x342c3a = _0x4243, _0x272686 = _0x2dd733('getSubject')()(_0x342c3a(0x1a8))(), _0x4e8747 = mappet(_0x342c3a(0x1ae))(_0x272686), _0x47e5df = _0x4e8747(_0x342c3a(0x1ad))(_0x342c3a(0x1aa))(1)('split')(' ')(0); _
+[Hologram](../Hologram/index.md) ile aynı kodun satırlara bölünmüş hâli: morph'un skiniyle, oyuncunun durduğu yerde 15 saniye (300 tick) kalan bir görüntü bırakır.
 
-Mappet API: 
+**Çalıştırma:** Morph giyiliyken çalıştır: `/mp script exec @p tft`.
+
+**Ayarlar:**
+
+- `/mp morph add world 300`: görüntünün süresi (tick)
+
+**Dikkat:**
+
+- Değişken adları okunmaz hâlde (karıştırılmış kod); yalnız durağan okumayla çözüldü.
+- Skin adının sonuna fazladan `:` ekliyor; skin bu yüzden bulunamayabilir.
+- Morph yoksa ya da morph'un skin alanı yoksa hata verir.
 
 ## Parçalar
 - [main()](main.md)

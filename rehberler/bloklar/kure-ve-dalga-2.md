@@ -4,6 +4,8 @@
 
 Parça 2/2 · [önceki](kure-ve-dalga.md)
 
+`BLOK` en üstte bir kez üretilir (`mappet.createBlockState(...)`); döngü içinde her blok için yeniden üretme.
+
 İlerleme durumu (merkez, sıradaki katman, açık bayrağı) state'te durduğu için dalga durdurulabilir ve kaldığı yerden sürer. Kapatma işlevi yalnızca bayrağı 0 yapar.
 
 Merkezden dışa yayılan halka için katman yerine yarıçapı ilerlet: her adımda `r` ile `r + 1` arasındaki blokları işle.

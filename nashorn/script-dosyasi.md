@@ -10,7 +10,7 @@ Script dosyası, `.js` uzantılı bir kod dosyasıdır ve tetikleyicilerden, kom
 
 1. Dashboard'da **Scriptler** panelini aç ve sol listeden bir script seç, ya da yeni script ekle (uzantı verilmezse `.js` eklenir).
 2. Kodu editöre yaz. Yeni script `function main(c) { ... }` iskeletiyle açılır.
-3. Sağ alttaki **Script ayarları** kartında (eski görünümde listenin altında) iki anahtarı ayarla:
+3. Script listesinin altındaki **Script ayarları** kartında iki anahtarı ayarla (eski görünümde kart çerçevesi yoktur, anahtarlar yine listenin altındadır):
    - **Benzersiz** (`unique`)
    - **Genel kütüphane** (`globalLibrary`)
 4. Kütüphane listesini açmak için araç çubuğundaki **Kütüphaneleri yönet...** (`Icons.MORE`) düğmesine bas. Ekranda başlığı "Script kütüphaneleri" olan bir liste açılır. Sağ tık menüsünden **Kütüphane ekle...** ile başka bir script seçilir ya da **Bu kütüphaneyi kaldır** ile çıkarılır.

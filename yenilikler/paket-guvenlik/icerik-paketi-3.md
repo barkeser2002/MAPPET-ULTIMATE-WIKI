@@ -20,7 +20,7 @@ Parça 3/4 · [önceki](icerik-paketi-2.md) · [sonraki](icerik-paketi-4.md)
   - `/mp security approve <script>`: tek script (id, örn. `a/b`)
   - `/mp security approve all`: diskteki TÜM script'leri onaylar. Import edilmemiş script'ler de onaylanır. Dikkat.
 - Import sonunda konsola her onaysız script için `/mp security approve <id>` ipucu yazılır.
-- Kip ayarı: `config/mappet_security.json > Hardening > ScriptIntegrity` (`off` | `log` | `enforce`). `/mp security set` ile anında değişir (kod yorumu).
+- Kip ayarı: `config/mappet_security.json > Hardening > ScriptIntegrity` (`off` | `log` | `enforce`). `/mp security set ScriptIntegrity <kip>` ile hemen değişir, yeniden başlatma gerekmez.
 
 ## ContentPack biçimi (özet)
 

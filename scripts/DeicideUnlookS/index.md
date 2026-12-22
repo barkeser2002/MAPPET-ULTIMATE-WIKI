@@ -2,9 +2,9 @@
 
 [← Master](../../wiki.md) · Ham kod: [DeicideUnlookS.js](../../raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnlookS.js)
 
-function main(c) { var s = c.getSubject(); s.unlockPosition() s.unlockRotation() }
+Çalıştırılan oyuncunun konum ve bakış kilidini açar. [DeicideLookS](../DeicideLookS/index.md) scriptinin karşılığıdır; nişan gerekmez.
 
-Mappet API: 
+**Çalıştırma:** Serbest kalacak oyuncuyu hedef ver: `/mp script exec <oyuncu> DeicideUnlookS`.
 
 ## Parçalar
 - [main()](main.md)

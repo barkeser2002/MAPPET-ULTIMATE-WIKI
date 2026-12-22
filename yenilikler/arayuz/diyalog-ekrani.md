@@ -17,8 +17,8 @@ Oyuncu tarafı:
 
 Harita yapımcısı tarafı:
 - Yanıtların sayısı ve sırası diyalog düzenleyicisindeki yanıt sırasıdır. İlk dokuz yanıtın başında `1.` ... `9.` yazar.
-- Diyalog "Kapatılabilir" değilse oyuncu yalnızca bir yanıt seçerek çıkabilir.
+- Diyalog "Kapatılabilir" değilse oyuncu yalnızca bir yanıt seçerek ilerleyebilir. Gösterecek yanıt kalmadığında Esc her durumda ekranı kapatır.
 
 ## Yeni görünüm ile eski görünüm
 
-Ekran, açılış anında `GuiMappetDashboard.isNewLookEnabled()` değerine bakar (`new_look`, varsayılan açık). Yazı efekti ve tuşlar yalnızca yeni görünümde çalışır. Eski görünümde metin bir anda gösterilir, yanıtlar tıklanabilir düz metin olarak çıkar ve en fazla dokuz yanıta numara etiketi konur (`ReplyKeys.prefix`) ama tuşlar yine de çalışır.
+Ekran, açılış anında `GuiMappetDashboard.isNewLookEnabled()` değerine bakar (`new_look`, varsayılan açık). Yazı efekti ve metni tamamlama tuşları yalnızca yeni görünümde vardır. Eski görünümde metin bir anda gösterilir, yanıtlar tıklanabilir düz metin olarak çıkar. İlk dokuz yanıtın numarası (`ReplyKeys.prefix`) ve `1`-`9` tuşları iki görünümde de çalışır.

@@ -2,20 +2,17 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 5/7 · [önceki](repl-belgeler-4.md) · [sonraki](repl-belgeler-6.md)
+Parça 5/9 · [önceki](repl-belgeler-4.md) · [sonraki](repl-belgeler-6.md)
 
-## Arayüz nasıl çalışır
+## Belge verisi nereden gelir
 
-- **REPL**: `GuiRepl` iki parçalıdır. Alt kısımda `GuiTextEditor` (yükseklik 100 px, alta yapışık). Üstte `GuiScrollElement` günlüğü. Her satır `GuiReplText` ile; girdi gönderilince sunucuya `PacketRepl` gider, sonuç `ClientHandlerRepl` ile günlüğe eklenir.
-  - Yeni görünümde (`newLook`): zebra şeritleri `LookColors.HOVER`, girdi üstünde `LookColors.BORDER` çizgisi, metin `LookColors.TEXT_SOFT`.
-  - Eski görünümde: `ColorUtils.HALF_BLACK` şeritleri.
-- **Kütüphane**: `GuiLibrariesOverlayPanel`, `GuiStringOverlayPanel` üzerine kurulur. Yeni görünümde liste `GuiLookStringSearchList` ile değiştirilir; satırlar düz çizilir, yalnızca seçili satır vurgulanır. Kart `LookDraw.card` ile çizilir.
-- **Belge**: `GuiDocumentationOverlayPanel`. Yeni görünümde solda kolon (`LookDraw.column`), sağda kart (`LookDraw.card`) çizilir; x konumu 240 yerine 248 olur. Liste satırları `GuiDocEntryList.drawListElement` ile çizilir.
-- **Kaydetme**: REPL'de kaydetme yoktur; girdi yalnızca bir sunucu isteği olarak gider. Kütüphane listesi kapanınca kaydedilir. Script'in kendisi editörün normal kaydıyla kaydedilir.
+1. **Paketteki `docs.json`** (`assets/mappet/docs.json`): `DocMerger` onu `/assets/mappet/docs.json` kaynağından okur. Temel veri budur.
+2. **Eklentiler** (addon): `DocMerger.addAddonsDocs` bu sürümde boştur; başka bir modun kendi belgesini eklemesi için bırakılmıştır.
+3. **Yerel klasör**: `config/mappet/documentation/` altındaki JSON dosyaları birleştirilir (`DocMerger.getMergedDocs`). `translation` adlı alt klasördeki bir dosya yalnızca adı oyunun dil koduyla birebir aynıysa eklenir (ör. `tr_tr`, uzantısız).
+4. Birleştirme `DocMerger.mergeDocs(mainDocs, doc)` ile yapılır. Sonra belge paneli ağacı kurar (`parseDocs`).
 
-## Aralık'ta ne değişti
+Ağaç: `Scripting API` (`user` paketi), `UI API` (`ui.components`, `Graphic`) ve `extra...` paketleri. `docs_new_structure` açıksa `scripting` altında Entities / NBT / Items / Blocks alt listeleri oluşur.
 
-| Dosya | Değişiklik |
-|---|---|
-| `GuiRepl.java` | Yeni görünüm desteği eklendi. `GuiRepl(Minecraft, boolean newLook)` kurucusu. `GuiReplText` yeni görünüm için renk alır ve bağlam menüsü metni `IKey.str("Copy text")` yerine `mappet.gui.scripts.repl.context.copy_text` anahtarından gelir. |
-| `ReplOutput.java` | Yeni dosya (`api/scripts/`). Eskiden REPL motoru tüm script yöneticisini alıyordu; artık yalnızca `replPrint` ve `take` ile çıktı kanalı verilir. Kod yorumu bunu güvenlik değişikliği olarak anlatır. |
+`docs.json` üretimi: `build.gradle` içindeki `scriptingJavadocsJson` görevi, JsonDoclet (`run/jsonDoclet.jar`) dosyası `run/` klasöründe varsa çalışır; yoksa depodaki `docs.json` kullanılır. Bu, dosyayı elle düzenlemenin de mümkün olduğu anlamına gelir.
+
+Otomatik tamamlama aynı veriyi kullanır: `DocCompletionIndex.get()` `DocMerger.getMergedDocs()` çıktısından bir `CompletionIndex` kurar. Metotlar `@mchorse.mappet.api.ui.utils.DiscardMethod` ile işaretliyse dizine girmez. Okunamazsa dizin boş kalır ve editör hiçbir şey önermez.

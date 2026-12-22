@@ -10,11 +10,12 @@ Tuvale resim dosyası çizmek için `image` kullanılır:
 var POSTER_URL = "https://ornek.com/poster.png";
 
 g.image(POSTER_URL, 4, 4, 120, 150);                  // x, y, genişlik, yükseklik
-g.image(POSTER_URL, 4, 4, 96, 96, 288, 288);          // + dokunun gerçek boyutu
+g.image(POSTER_URL, 4, 4, 96, 96, 288, 288);          // + resmin tamamının kaplayacağı boyut
 ```
 
 - İlk argüman resmin adresidir: internetteki bir PNG ya da oyun içi kaynak yolu (`"minecraft:textures/items/diamond.png"` gibi).
-- Altı sayılı biçimde son iki sayı dokunun piksel boyutudur. Resim kare değilse ya da küçültülerek çizilecekse doğru ölçek için ver (`athenaarena2.js` 288x288 görseli küçük kareye sığdırır).
+- Dört sayılı biçim resmi kutuya sığdırır; çoğu zaman gereken budur.
+- Altı sayılı biçimde son iki sayı resmin tamamının kaplayacağı boyuttur. Kutudan büyükse resmin yalnız sol üst parçası görünür (yukarıda 96/288, yani üçte biri), küçükse resim yinelenir. Resmin bir parçasını göstermek için kullanılır.
 - Resim oyuncunun bilgisayarında indirilip çizilir. Adres kapanırsa menüde boş alan kalır; kalıcı görseller için kaynak paketi yolu daha güvenlidir.
 
 Mağaza kartı örneği (`athenastore.js`): ürün seçilince ayrı bir katman temizlenir ve yeni görsel çizilir.
@@ -39,5 +40,3 @@ g.icon("gear", 70, 20, 0xffffd600, 0.5, 0.5);   // ortadan hizalı
 ```
 
 İkon adları Mappet ve McLib ikon setinden gelir; `ui.icon("close")` butonundaki adlarla aynıdır.
-
-Rulet ve kasa açma menülerinde (`ceo_rulet_tek.js`, `ceo_poster.js`) kartlar her tick kaydırılarak yeniden çizilir. Resim her seferinde yeniden indirilmez; aynı adres istemcide önbellekte kalır. Yine de kayan kartlarda çizim sayısını düşük tut: kart başına bir zemin, bir resim, bir yazı.

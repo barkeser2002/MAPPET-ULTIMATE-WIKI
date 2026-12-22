@@ -42,7 +42,7 @@ function tick(c)
 
     // ... oyunu bir adım ilerlet
 
-    c.scheduleScript("tick", LOOP);
+    c.scheduleScript("tick", LOOP - 1);     // içeriden n yazınca n + 1 tick bekler
 }
 ```
 

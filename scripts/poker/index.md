@@ -2,7 +2,15 @@
 
 [← Master](../../wiki.md) · Ham kod: [poker.js](../../raw/SUNUCU-SKR%C4%B0PTLER/poker.js)
 
---- POKER MULTI-TABLE LOBBY SYSTEM --- Lobi verilerini sunucu durumundan çeker (Multi-table yapısı için) function getLobbyData(c) { var states = c.getServer().getStates(); if (!states.has("poker_lobby")) { Varsayılan boş lobi yapısı return 
+Çok masalı poker lobisi. Masa 6 kişiliktir, giren 1000 $ sanal parayla başlar. Kurucu eli başlatır, ikişer kart dağıtılır, sırası gelen bahis koyar ya da çekilir, yerdeki 5 kartı kurucu açar. El başlamışsa sonradan gelen yalnız izler.
+
+**Çalıştırma:** `/mp script exec @p poker`. Menü olayları `poker_handler`'a gelir. Ekran 2 saniyede bir yenilenir.
+
+**Dikkat:**
+
+- Kazananı bulan kod yok. `Oyunu Sıfırla` ortadaki parayı siler, kimseye vermez; bahis eşitleme zorunluluğu da yoktur.
+- Masalar sunucu state'inde (`poker_lobby`) durur. Menüyü ESC ile kapatan masadan düşer, dönünce 1000 $ ile başlar.
+- Yenilemede bahis kutusu 50'ye döner. El sürerken biri ayrılırsa sıra düzeltilmez ve masa ekranı hata verebilir.
 
 Mappet API: `createUI`
 

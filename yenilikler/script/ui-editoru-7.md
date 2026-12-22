@@ -2,22 +2,42 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 7/7 · [önceki](ui-editoru-6.md)
+Parça 7/8 · [önceki](ui-editoru-6.md) · [sonraki](ui-editoru-8.md)
 
-## Sınırlar ve dikkat edilecekler
+## Geri alma geçmişi
 
-- Kopyala/yapıştır yalnız pano üzerinden çalışır. Dosya kaydetme ya da yükleme yok.
-- İçe aktarma **mevcut ekranın** `ui`, `handlers`, `triggers`, `libraries`, `onClose` ve `onCloseTrigger` alanlarını değiştirir; ekran kimliği (`id`) korunur. Önce geçmişe alınır, geri alınabilir.
-- İçe aktarılan scriptte dışa aktarılmamış ifadeler atlanır. Uyarı raporunda ilk 4 satır gösterilir, kalanı sayı olarak.
-- Önizleme gerçek oyun davranışı değildir; tetikleyiciler ve JS işleyicileri çalışmaz. Gerçek test için **Oyunda aç** kullanılır.
-- Ctrl+S kaydetme dashboard tarafından yakalanır; metin alanına yazarken de çalışır (`keyTyped`).
-- Yapıştırma sonrası rapor oyuncunun sohbetine `[Arayüz Editörü] ...` satırlarıyla yazılır (`reportImport`). Panel içinde ayrıca bir özet etiketi (`import.summary`) ve uyarı kutusu var.
-- Yeni ekran (`data == null`) için tüm araç çubuğu düğmeleri gizli ya da devre dışıdır.
+- Her değişiklik `finishMutation()` ile geçmişe yazılır. Önceki durum ile sonraki durum aynı değilse eklenir.
+- En fazla 100 kayıt tutulur (`MAX_HISTORY = 100`); fazlası en eskiden atılır.
+- Yeni değişiklik yapılınca yinele geçmişi temizlenir.
+- Geçmiş durumu: ekran verisi (NBT kopyası), seçili yol, seçili yer tutucu ve tepkisel kural, denetçi sekmesi.
+- Ekran değişince geçmiş temizlenir (`fill()`).
+- Bileşen düzenlemeleri için Geri al/Yinele klavye kısayolu yoktur, yalnız araç çubuğu düğmeleri vardır.
 
-## Arayüz nasıl çalışır (özet akış)
+## Script API
 
-1. Ekran seçilir → `fill(data, allowed)` → bileşen listesi ve denetçi yeniden kurulur.
-2. Bir düzenleme → `applyMutation` veya `finishMutation` → geçmişe yazılır → gerekirse önizleme `refreshPreview()` ile yeniden çizilir.
-3. Kaydetme → `saveChanges()` → `preSave()` (kod alanındaki metni veri modeline yazar) → NBT sunucuya gider. Aynı içerik ikinci kez gönderilmez (`tracker.shouldSend`).
-4. Kopyala → `UIScriptExporter.export(this.data)`.
-5. Yapıştır → `UIScriptImporter.importScript(clipboard)` → `applyImportedScreen` → geçmişe yaz → `captureImportResult` → rapor.
+Dışa aktarılan scriptte kullanılan çağrılar (`UIScriptExporter` içinde üretilir):
+
+### `mappet.createUI(c, "uiHandler")` — global `mappet`
+
+Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman aynı scriptteki işleyici fonksiyonun adı. Dönüş: arayüz kurucusu (`IMappetUIBuilder`). İşleyici başka scriptteyse `mappet.createUI("script", "fonksiyon")` biçimi kullanılır.
+
+```js
+function main(c) {
+    var ui = mappet.createUI(c, "uiHandler");
+    ui.background();
+    ui.closable(false);
+    ui.paused(true);
+    // bileşenler ...
+    c.getSubject().openUI(ui);
+}
+```
+
+### `c.getSubject().getUIContext()` — `IScriptPlayer` (subject)
+
+İşleyici içinde açık arayüzün bağlamını verir. Yoksa `null` döner; dışa aktarılan kod bu durumda `return` eder.
+
+### `uiContext.getLast()` / `uiContext.isClosed()` — `IMappetUIContext`
+
+`getLast()`: son tıklanan/tetiklenen bileşen kimliği. `isClosed()`: ekran kapandı mı. Dışa aktarılan `uiHandler` bu iki çağrıyla dallanır.
+
+Not: `uiContext` tipi `GuiUIPanel` içinde JS tamamlama için `IMappetUIContext` olarak tanımlı; `c` için `IScriptEvent`.

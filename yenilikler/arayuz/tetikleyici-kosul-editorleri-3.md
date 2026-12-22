@@ -11,6 +11,6 @@ Parça 3/9 · [önceki](tetikleyici-kosul-editorleri-2.md) · [sonraki](tetikley
 3. Panel sınıfını `client/gui/triggers/panels/` altında yaz (`GuiAbstractTriggerBlockPanel<T>`'den türet). Yapıcı imzası: `(Minecraft mc, GuiTriggerOverlayPanel overlay, T block)`. Alanları `addMain`, `addSection`, `addCard` ile ekle (yeni görünümde kart, eski görünümde etiket).
 4. `GuiTriggerOverlayPanel.PANELS` haritasına `Sınıf.class → Panel.class` ekle. Panel, `getConstructors()[0]` ile yansıma kullanılarak oluşturulur; bu yüzden yapıcı imzası aynen olmalıdır, aksi halde panel açılmaz (hata `printStackTrace` ile yalnız loglanır).
 5. Lang anahtarları ekle: `mappet.gui.trigger_types.<tip>` (adı) ve gerekirse `mappet.gui.triggers.*`. `en_US.lang` ve `tr_TR.lang` ikisine de yaz.
-6. Renk için `Colors` sınıfındaki bir sabiti kullan; liste satırının sol şeridi bu renkle çizilir.
+6. Renk için `Colors` sınıfındaki bir sabiti kullan; yeni görünümde liste satırının sağındaki küçük kare, eski görünümde sol şerit bu renkle çizilir.
 
 Eski NBT biçimleri (`Sound`, `Trigger`, `Command`, `Dialogue`, `Script`) `Trigger.deserializeNBT` içinde ayrı alanlardan okunur; yeni blok eklerken bu eski anahtarlara dokunma.

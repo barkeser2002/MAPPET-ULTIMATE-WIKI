@@ -2,9 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [Hipnoz.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Hipnoz.js)
 
-function calculateLookRotation(from, to) { var dx = to.x - from.x; var dy = to.y - from.y; var dz = to.z - from.z; var flat = Math.sqrt(dx * dx + dz * dz); return { yaw: Math.atan2(-dx, dz) * 180 / Math.PI, pitch: -Math.atan2(dy, flat) * 18
+Oyuncunun bir blok önünde, ona bakan bir insan figürü belirir. Oyuncunun bakışı figüre çevrilip kilitlenir; 10 tick (yarım saniye) sonra figür kaybolur, kilit açılır.
 
-Mappet API: 
+**Çalıştırma:** Etkilenecek oyuncuyu hedef ver: `/mp script exec <oyuncu> Hipnoz`.
+
+**Ayarlar:**
+
+- `skin`: figürün skin adresi
+- `mp morph add world 10`: figürün süresi (tick)
+- `scheduleScript(10, ...)`: kilidin süresi (tick)
+
+**Dikkat:**
+
+- Skin dış bir adresten yüklenir; adres kapanırsa figür skinsiz kalabilir.
 
 ## Parçalar
 - [calculateLookRotation()](calculateLookRotation.md)

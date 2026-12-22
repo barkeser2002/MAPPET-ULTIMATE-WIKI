@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/4 · [önceki](mp-script-komutlari.md) · [sonraki](mp-script-komutlari-3.md)
+Parça 2/5 · [önceki](mp-script-komutlari.md) · [sonraki](mp-script-komutlari-3.md)
 
 | Komut | Sözdizimi | Ne yapar |
 |---|---|---|

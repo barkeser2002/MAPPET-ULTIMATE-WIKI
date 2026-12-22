@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/6 · [önceki](ses-hazirlama.md) · [sonraki](ses-hazirlama-3.md)
+Parça 2/7 · [önceki](ses-hazirlama.md) · [sonraki](ses-hazirlama-3.md)
 
 ```js
 function main(c)

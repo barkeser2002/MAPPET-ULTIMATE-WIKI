@@ -23,5 +23,6 @@ Oyuncu bir boyuttan diğerine geçtiğinde, işleme sırası şöyledir (`EventH
 4. **`player_dimension_change` tetikleyicisi çalışır** (yalnızca tetikleyici boş değilse).
 5. Hedef boyut kara listede mi diye bakılır; kara listedeyse oyuncuya mesaj gösterilir ve geri ışınlanır.
 6. Hedef boyuta ilk kez girilmişse `firstEnterTrigger` çalışır.
+7. Hedef boyutun `enterTrigger` tetikleyicisi her girişte çalışır (varsa).
 
 Sonuç: tetikleyici, oyuncu yeni boyutta olduğu anda (4. adım) çalışır. Kara liste adımından önce olduğu için, kara listedeki bir oyuncu için de tetiklenir.

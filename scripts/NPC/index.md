@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [NPC.js](../../raw/SUNUCU-SKR%C4%B0PTLER/NPC.js)
 
-NANO ORDU SİSTEMİ  (npc.js) "NANO" adlı Mappet NPC askerleri spawn eder ve yönetir. Doğal Mappet Yapay Zekası (AI) kullanılarak yazılmıştır. var COMMANDERS     = ("Ezoic", "Player2", "Player3"); var SOLDIER_NAME   = "NANO"; var SOLDIER_COUN
+Mappet NPC'lerinden kurulan bir birliği sohbetten yönetir. Askerler takip eder, saldırır, sıraya girer, bir oyuncuya gidip diyalog açar ya da komutanın çevresinde 3 blokluk çember kurup [kalkanı](../kalkan/index.md) çalıştırır.
+
+**Çalıştırma:** `main`'i sohbet tetikleyicisine bağla. Listedeki komutanlar `ai` (çağır), `takip`, `bekle`, `dur`, `gel`, `koru`, `saldır`, `getir <oyuncu>`, `iyileş`, `git` (sil) yazar.
+
+**Ayarlar:**
+
+- `COMMANDERS`: komutan listesi
+- `SOLDIER_NAME` = `NANO`: komut alan NPC'lerin adı
+- `SOLDIER_COUNT` = 3: çağırma turu
+
+**Dikkat:**
+
+- Her turda bir `NANO`, bir `NANOS` çağrılır: mesaj 3 asker der, 6 NPC gelir.
+- `NANO`, `NANOS` NPC'leri ve `nano` diyaloğu hazır olmalı. `menu` arşivde olmayan `eclipse.js`'i çağırır.
 
 Mappet API: `get`, `set`, `getEntity`, `playSound`, `getBlock`
 

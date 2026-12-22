@@ -2,7 +2,7 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 5/7 · [önceki](ayarlar-loglar-bolgeler-4.md) · [sonraki](ayarlar-loglar-bolgeler-6.md)
+Parça 5/8 · [önceki](ayarlar-loglar-bolgeler-4.md) · [sonraki](ayarlar-loglar-bolgeler-6.md)
 
 | Yol | Tür | Varsayılan | Taraf | Ne yapar |
 |---|---|---|---|---|

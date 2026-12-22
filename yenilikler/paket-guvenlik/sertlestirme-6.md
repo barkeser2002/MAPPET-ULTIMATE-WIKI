@@ -7,7 +7,7 @@ Parça 6/7 · [önceki](sertlestirme-5.md) · [sonraki](sertlestirme-7.md)
 | Preset | İzinler |
 |---|---|
 | `admin` | `all_access`, `admin` |
-| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `dimensions`, `blocks`, `item_scripts` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `dimensions`, `blocks`, `item_scripts` |
 | `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
 
 Örnek `Presets` bölümü:

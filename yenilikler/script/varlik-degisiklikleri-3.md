@@ -23,7 +23,7 @@ function main(c) {
 
 ### `getMinecraftEntity()`, `getMinecraftPlayer()`, `getMappetNpc()` — davranış değişmedi, ölçüm eklendi
 
-- Dönüş değeri aynıdır. Her çağrıda `ScriptRawAccess.note(...)` çalışır. Script hapisteyken çağrıldığında sayaç artar. Yeni bir script ve metot çifti için konsola `[Mappet-Raw]` yazılır. Engellenmez.
+- Dönüş değeri aynıdır. Her çağrıda `ScriptRawAccess.note(...)` çalışır. Çağrıyı bir script yaptığında sayaç artar. Yeni bir script ve metot çifti için konsola `[Mappet-Raw]` yazılır. Engellenmez.
 - Konsol tablosu: `/mp security rawusage`.
 
 ### `moveTo(...)` ve `getSkin()` — düzeltme

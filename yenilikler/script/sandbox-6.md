@@ -2,34 +2,32 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 6/9 · [önceki](sandbox-5.md) · [sonraki](sandbox-7.md)
+Parça 6/10 · [önceki](sandbox-5.md) · [sonraki](sandbox-7.md)
+
+- **Her zaman yasak (red listesi, izin listesini ezer):** `java.util.Formatter`, `java.io.FileOutputStream`, `java.io.FileWriter`, `java.io.PrintWriter`, `java.io.PrintStream`, `java.io.RandomAccessFile`, `java.io.ObjectOutputStream`, `java.io.ObjectInputStream`.
+- `ScriptUtils`, `Mappet`, `Forge` sunucu nesnesi ve `log4j` yasaktır.
+
+Pratik sonuç: Mappet'in kendi `c`, `mappet` ve `s` nesneleri etkilenmez. Yani normal bir script `Java.type` kullanmadan da çalışır. `Java.type` kullanan script'ler yalnızca yukarıdaki listeye girebilir.
+
+## Ham Minecraft nesneleri ve ölçüm (`ScriptRawAccess`, `/mp security rawusage`)
+
+Mappet API'sinde bazı nesneler Minecraft'ın kendi nesnesini döndürür. Bunları çağırmak Mappet'in sağladığı güvenli yüzeyin dışına çıkmaktır. Bu çağrılar **engellenmez**, yalnızca sayılır.
+
+| Metot (sınıf) | Döndürdüğü tip |
+|---|---|
+| `getMinecraftServer()` (`ScriptServer`) | `MinecraftServer` |
+| `getMinecraftWorld()` (`ScriptWorld`) | `World` |
+| `getMinecraftPlayer()` (`ScriptPlayer`) | `EntityPlayerMP` |
+| `getMinecraftEntity()` (`ScriptEntity`) | `Entity` |
+| `getMappetNpc()` (`ScriptNpc`) | `EntityNpc` |
+| `getMinecraftTileEntity()` (`ScriptTileEntity`) | `TileEntity` |
+| `getMinecraftBlockState()` (`ScriptBlockState`) | `IBlockState` |
+| `getMinecraftInventory()` (`ScriptInventory`) | `IInventory` |
+| `getMinecraftItem()` (`ScriptItem`) | `Item` |
+| `getMinecraftItemStack()` (`ScriptItemStack`) | `ItemStack` |
+| `getMinecraftRayTraceResult()` (`ScriptRayTrace`) | `RayTraceResult` |
+
+Ölçüm kuralları:
 
 - Sayım yalnızca hapis kurulu ve açıkken yapılır (`MappetSecurityJail.isJailed()`).
 - Her metot için en fazla saniyede dört kez yığın okunur (`SAMPLE_NANOS = 250_000_000`).
-- Bir `script dosyası:satır` ve metot çifti ilk görüldüğünde konsola `[Mappet-Raw] <metot> script'ten cagrildi: <dosya:satır> (ham Minecraft nesnesi; olcum, engellenmedi)` yazılır.
-- En fazla 4096 çift tutulur.
-- Tablo sunucu açık kaldıkça birikir. Sunucu kapanınca ya da `reset` ile silinir.
-
-Komut (yalnızca sunucu konsolu; oyuncu kullanamaz):
-
-| Komut | Ne yapar |
-|---|---|
-| `/mp security rawusage` | Tabloyu gösterir: `metot: çağrı sayısı \| script'ler` |
-| `/mp security rawusage reset` | Tabloyu temizler |
-
-Konsol çıktısı biçimi: `metot: script sırasındaki çağrı | scriptler`. Tablo boşsa: "Sunucu açıldığından (ya da son sıfırlamadan) beri hiçbir script ham Minecraft nesnesi kullanmadı."
-
-## Dosya hapishanesi: script hangi klasöre yazabilir?
-
-Hapis yalnızca script kodunun (Nashorn sınıfları) başlattığı işlemleri kontrol eder. Sunucunun kendisi, Forge ve diğer modlar etkilenmez.
-
-| Klasör | Okuma | Yazma/silme | Karar |
-|---|---|---|---|
-| Dünya Mappet klasörü (`<dünya>/mappet`, kodda `mappetWorldFolder`) | Evet | Evet | `ALLOW` |
-| `<dünya>/audio` (ses deposu) | Evet | Hayır | `READ_ONLY` (hapis reddeder) |
-| `texture_store` (sunucu doku deposu) | Evet | Hayır | `READ_ONLY` |
-| `<dünya>/scripts` (script dosyaları) | Evet | Hayır (varsayılan log) | `SCRIPTS`, kural `JailPermissions` |
-| Sistem geçici klasörü (`java.io.tmpdir`) | Evet | Hayır (varsayılan log) | `TEMP`, kural `ScriptTemp` |
-| Diğer her yer | Hayır | Hayır | `OUTSIDE` |
-
-Ek kurallar:

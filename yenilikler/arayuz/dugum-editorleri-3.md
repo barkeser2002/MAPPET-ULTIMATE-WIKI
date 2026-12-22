@@ -2,7 +2,13 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 3/5 · [önceki](dugum-editorleri-2.md) · [sonraki](dugum-editorleri-4.md)
+Parça 3/6 · [önceki](dugum-editorleri-2.md) · [sonraki](dugum-editorleri-4.md)
+
+### Olay editörü (`GuiEventPanel`)
+
+- Yeni görünüm: grafik tüm alanı kaplar. Düğüm paneli sağ kenara yaslanır, genişliği `GuiNodePanel.COLUMN_WIDTH` = 250 piksel, üst kenardan başlar, sol kenarında ince çizgi vardır.
+- Eski görünüm: düğüm paneli 240 piksel genişliğinde, 16 piksel boşlukla sağa yaslanır.
+- Grafik `newLook(this.newLook)` ile yeni görünüme geçirilir.
 
 ### Fonksiyon editörü (`GuiFunctionPanel`)
 
@@ -16,11 +22,7 @@ Parça 3/5 · [önceki](dugum-editorleri-2.md) · [sonraki](dugum-editorleri-4.m
 ### Düzen ve sıralama (grafik ızgarası)
 
 - `GraphGrid` (yalnızca düz matematik) grafik ızgara çizgilerinin yerini hesaplar.
-- Çizgi aralığı `BASE_STEP` = 32 grafik birimidir. Yakınlaştırıldıkça iki çizgi ekranda en az `MIN_PIXELS` = 12 piksel olacak şekilde aralık ikiye katlanır (en fazla 64 kez).
+- Çizgi aralığı `BASE_STEP` = 32 grafik birimidir. Uzaklaştırıldıkça, iki çizgi arası ekranda 12 pikselin (`MIN_PIXELS`) altına inmesin diye aralık ikiye katlanır (en fazla 64 kez).
 - Her 4. çizgi (`MAJOR_EVERY` = 4) daha koyu çizilir.
 - Bir eksende en fazla `MAX_LINES` = 400 çizgi çizilir.
 - Izgara yalnızca yeni görünümde farklı renkle çizilir (`GuiNodeGraph`, `newLook` dalı).
-
-### Kaydetme
-
-Kaydetme ve kayıt durumu üst çubukta, dashboard'un yeni görünüm çubuğunda yapılır (`GuiMappetDashboard` yorumu: "bar with the path and Save on top"). Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.

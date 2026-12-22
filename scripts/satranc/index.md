@@ -2,7 +2,15 @@
 
 [← Master](../../wiki.md) · Ham kod: [satranc.js](../../raw/SUNUCU-SKR%C4%B0PTLER/satranc.js)
 
-==== SABİTLER ==== var CELL = 36; var CW = 8 * CELL + 20; var CH = 8 * CELL + 20; var TOP_H = 28; var GAP = 4; var BG       = 0xff111118; var PANEL    = 0xff1e1e28; var LINE     = 0xff3a3a4a; var TEXT     = 0xfff0f0f8; var TEXT_DIM = 0xff90
+Tek kişilik satranç. Oyuncu beyazdır, siyahı script oynar: kendi hamlesine ve rakibin yanıtına bakıp taş değeri ile merkeze göre seçer. Seçilen taşın gidebileceği kareler maviyle gösterilir, son sıraya varan piyon vezir olur.
+
+**Çalıştırma:** `/mp script exec @p satranc`. Tıklamalar `handler`'a gelir. ESC kapatmaz, çarpı kapatır.
+
+**Dikkat:**
+
+- Rok yok. Geçerken alma eksik: script yapınca alınan piyon tahtada kalır, oyuncu ise scriptin piyonunu böyle alamaz.
+- Oyuncu mat edince kazandı yazısı çıkmaz, sıra yine oyuncuda görünür.
+- Oyun oyuncunun state'inde durur, ama her açılış yeni oyun kurar. Hamle tek çağrıda hesaplanır, sunucu o sürede bekler.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 

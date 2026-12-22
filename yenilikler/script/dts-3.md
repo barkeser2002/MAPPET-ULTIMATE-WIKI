@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](dts-2.md) · [sonraki](dts-4.md)
+Parça 3/5 · [önceki](dts-2.md) · [sonraki](dts-4.md)
 
 | Java | TypeScript |
 |---|---|
@@ -31,6 +31,7 @@ Generic kısım (`<...>`) atılır: ham tip alınır. Dizi (`X[]`) için eleman 
 ```js
 /// <reference path="mappet.d.ts" />
 
+/** @param {IScriptEvent} c */
 function main(c) {
     var player = c.getPlayer();   // IScriptPlayer ya da null olabilir
     var world = c.getWorld();     // IScriptWorld
@@ -38,8 +39,4 @@ function main(c) {
 }
 ```
 
-Not: Script'lerin `c` değişkeni doğrudan `IScriptEvent` olarak tanımlanmaz. Editörün tipleri görebilmesi için dosya JavaScript olarak kontrol edilmelidir (bkz. "VS Code'da kullanım").
-
-## VS Code'da kullanım
-
-Repoda bir `jsconfig.json` ya da `tsconfig.json` örneği yoktur. Aşağıdakiler öneridir ve kodda doğrulanmamıştır.
+Not: Tanım dosyası `c`nin türünü kendiliğinden bildirmez. Editörün `c.` yazınca metotları önermesi için fonksiyonun üstüne `/** @param {IScriptEvent} c */` satırını ekle. `mappet` ve `require` için bir şey eklemek gerekmez.

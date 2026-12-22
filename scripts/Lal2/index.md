@@ -2,7 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [Lal2.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Lal2.js)
 
-Kapla - Mappet 1.12.2 / Nashorn Chat trigger: message event -> this script -> main Komut: Kapla Kapla <block_id> (meta) Kapla reset Ornek: Kapla minecraft:stone Kapla stone 1 Kapla biomesoplenty:mud
+[Grim2](../Grim2/index.md) ile aynı blok dalgası. Farkı komut adı (`Kapla`), yetkili oyuncu ve kayıt anahtarları; ayrıca komutun başına `!` konabilir. Seçilen bloğu yaklaşık 20 saniyede 40 blok yarıçapa yayar; 3 dakikadan biraz fazla bekler, 20 saniyede geri alır.
+
+**Çalıştırma:** Sohbet tetikleyicisine bağla: `Kapla` menü, `Kapla stone 1` yayar, `Kapla geri` erken toplar, `Kapla reset` durdurur. Elle: `/mp script exec @p Lal2`.
+
+**Ayarlar:**
+
+- `OWNER`: kullanabilen tek oyuncu
+- `RADIUS` = 40: yarıçap (blok)
+- `HOLD_TICKS` = 3600: bekleme (tick)
+
+**Dikkat:**
+
+- `reset` blokları geri koymaz, `geri` kullan.
+- Kayıt bellektedir: sunucu kapanırsa bloklar öyle kalır.
+- Döngü kendini `1` ile zamanladığı için her adım 2 tick sürer; süreler kodda yazanın iki katı çıkar. Yazan hız için [döngüdeki `1` değerini `0` yap](../../ornekler/guc-efekt/dongu-suresi.md).
 
 Mappet API: `set`, `get`, `createUI`, `createBlockState`, `getBlock`, `hasTileEntity`, `getTileEntity`, `playSound`, `setBlock`, `setTileEntity`, `createCompound`, `getParticleType`, `spawnParticles`
 

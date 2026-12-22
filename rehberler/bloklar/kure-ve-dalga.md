@@ -24,7 +24,7 @@ function kure(cx, cy, cz, r, islev)
 
 Yarıçap 10'da bu yaklaşık 4 bin, 50'de yarım milyon blok demektir. Büyük yarıçap tek tick'te işlenemez.
 
-Çözüm işi katmanlara bölmektir. `AbyssalGlitchDalga.js` 50 blok yarıçaplı küreyi yukarıdan aşağı, her tick bir yatay katman olarak dönüştürür. Bir katman, o yükseklikteki dairedir:
+Çözüm işi katmanlara bölmektir. `AbyssalGlitchDalga.js` 50 blok yarıçaplı küreyi yukarıdan aşağı, her adımda bir yatay katman olarak dönüştürür. Bir katman, o yükseklikteki dairedir:
 
 ```javascript
 var YARICAP = 50;
@@ -56,8 +56,6 @@ function katmanIsle(c)
     }
 
     st.setNumber("dalga_katman", katman - 1);
-    c.scheduleScript("katmanIsle", 1);
+    c.scheduleScript("katmanIsle", 1);     // içeriden 1 = 2 tick'te bir katman
 }
 ```
-
-`BLOK` en üstte bir kez üretilir (`mappet.createBlockState(...)`); döngü içinde her blok için yeniden üretme.

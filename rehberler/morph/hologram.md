@@ -31,7 +31,7 @@ function hologramDongusu(c, ad, morph)
 
     c.getWorld().displayMorph(morph, KARE + 2, pos.x, pos.y, pos.z, rot.z, rot.x, MENZIL, null);
 
-    c.scheduleScript(KARE, function (ctx)
+    c.scheduleScript(KARE - 1, function (ctx)     // içeriden n yazınca n + 1 tick bekler
     {
         hologramDongusu(ctx, ad, morph);
     });

@@ -8,7 +8,7 @@ Global (sunucu geneli) bir tetikleyicidir. Bir oyuncu komut çalıştırdığın
 
 ## Ne zaman tetiklenir
 
-- Forge `CommandEvent` olayına bağlıdır (`EventHandler.onPlayerCommand`). Olay, komut çalıştırılmadan önce gelir.
+- Forge `CommandEvent` olayına bağlıdır (`EventHandler.onPlayerCommand`). Olay, komut çalıştırılmadan önce gelir. Olay yalnız sunucuda gerçekten var olan ve oyuncunun kullanma yetkisi bulunan komutlarda gelir; var olmayan bir komut adı bu tetikleyiciyi çalıştırmaz, yani tetikleyici tek başına yeni komut eklemez.
 - Yalnızca komutu oyuncu çalıştırdığında tetiklenir: gönderen `EntityPlayerMP` olmalıdır. Konsol ve komut bloğu gönderenleri tetiklemez.
 - Tetikleyicinin hiç script/bloğu yoksa olay erken döner, hiçbir şey yapılmaz.
 - Komut adı gizli listedeyse (aşağıdaki tablo) tetikleyici hiç çalışmaz.
@@ -16,8 +16,8 @@ Global (sunucu geneli) bir tetikleyicidir. Bir oyuncu komut çalıştırdığın
 
 ## Nasıl kullanılır
 
-1. Sunucu ayarlarını aç: dashboard'da **Server settings** (`mappet.gui.panels.settings`) sekmesi. Bu sekme yalnızca `SETTINGS` yetkisi olan kullanıcıya görünür.
-2. **Global triggers** (`mappet.gui.settings.title`) bölümünde listeden **Oyuncu: komut çalıştırdı** (`player_command`) kaydını seç.
+1. Sunucu ayarlarını aç: Mappet panelinde **Sunucu ayarları** (`mappet.gui.panels.settings`) sekmesi. Bu sekme yalnızca `SETTINGS` yetkisi olan kullanıcıya görünür.
+2. **Genel tetikleyiciler** (`mappet.gui.settings.title`) bölümünde listeden **Oyuncu: komut çalıştırdı** (`player_command`) kaydını seç.
 3. Sağdaki düzenleyicide bu tetikleyiciye bir script veya blok ekle.
 4. Script içinde `c.getValue("command")` ve `c.getValue("arguments")` ile komutu oku; gerekirse `c.cancel()` ile komutu durdur.
 

@@ -20,7 +20,7 @@ Bu tetikleyicinin ayrı bir ayar anahtarı veya komutu yoktur. Yönetim, sunucu 
 
 | Konum | Anahtar / metin | Açıklama |
 |---|---|---|
-| Sunucu ayarları sekmesi | `mappet.gui.panels.settings` = "Server settings" | Yetki: `SETTINGS` |
+| Sunucu ayarları sekmesi | `mappet.gui.panels.settings` = "Sunucu ayarları" | Yetki: `SETTINGS` |
 | Global tetikleyici listesi | `mappet.gui.settings.triggers.player_command` = "Oyuncu: komut çalıştırdı" | Kayıt anahtarı `player_command` |
 | Açıklama | `mappet.gui.settings.triggers.descriptions.player_command` | Iptal edilebilirlik, gizli komutlar |
 | Değişkenler | `mappet.gui.settings.triggers.variables.player_command` | `command`, `arguments` |

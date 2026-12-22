@@ -2,7 +2,17 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 2/7 · [önceki](repl-belgeler.md) · [sonraki](repl-belgeler-3.md)
+Parça 2/9 · [önceki](repl-belgeler.md) · [sonraki](repl-belgeler-3.md)
+
+### REPL kullanımı
+
+- Yazı alanına JS yaz, **Enter** ile çalıştır. **Shift+Enter** yeni satır ekler.
+- Girdi boşsa hiçbir şey gönderilmez.
+- **Ctrl+Yukarı / Ctrl+Aşağı**: gönderilmiş komutlar arasında gezinir (istemci tarafı geçmiş listesi, oturum boyunca).
+- `clear()` yazıp Enter: günlük ve girdi temizlenir. Bu, sunucuya gitmeden istemcide yapılır.
+- Günlükteki bir satıra sağ tık: "Metni kopyala".
+- Kod `print` ile bir şey yazdırdıysa günlüğe yalnız o metinler düşer. Hiçbir şey yazdırmadıysa son ifadenin değeri yazılır; değer yoksa gri `undefined` görünür. Hata durumunda mesaj kırmızı yazılır.
+- Yazı alanının bağlam menüsü, script editörünün menüsüyle aynıdır (`GuiScriptPanel.createScriptContextMenu`).
 
 ### Kütüphane penceresi
 
@@ -13,27 +23,4 @@ Parça 2/7 · [önceki](repl-belgeler.md) · [sonraki](repl-belgeler-3.md)
     - Ana script kendisi listelenmez.
     - Zaten ekli olanlar listelenmez.
   - "Bu kütüphaneyi kaldır" (`...libraries.context.remove`): yalnızca bir kütüphane seçiliyse görünür.
-- Liste sıralıdır. Hiç kütüphane yoksa "sağ tıkla" ipucu çizilir.
-
-### Belge penceresi
-
-- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası.
-- Liste girdileri: paket, sınıf ve metot. Bir sınıfa çift tıklayınca içine girilir; üstteki satır bir üst seviyeye döndürür (`DocDelegate`).
-- Sağ üst simge: Javadocs düğmesi (`mappet.gui.scripts.documentation.javadocs`), dış bağlantıyı açar (`mappet.gui.scripts.documentation.javadocs_url`).
-- Veri, açılışta `DocMerger.getMergedDocs()` ile birleşir (aşağıda).
-
-## Script API
-
-Bu bölüm: REPL'de hazır değişkenler ve belge verisinin kaynağı.
-
-### REPL'deki genel değişkenler — REPL ortamı
-
-Ortam her oyuncu için bir kez kurulur (`ScriptManager.executeRepl`):
-
-| Ad | Tür | Açıklama |
-|---|---|---|
-| `c` | `IScriptEvent` | Oyuncuyu konu alan olay (`prepareContext(key)`). |
-| `s` | `IScriptPlayer` | `c.getSubject()` ile aynı. |
-| `mappet` | `IScriptFactory` | Yeni `ScriptFactory()`. |
-
-`print` çağrısı hem sohbete hem REPL çıktısına yazılır. REPL'e `ScriptManager` verilmez; yalnızca `ReplOutput` (yazdırma kanalı) görünür (`api/scripts/ReplOutput.java`).
+- Liste sıralıdır. Listede en fazla bir kütüphane varken "Buraya sağ tıklayın..." ipucu çizilir.

@@ -2,7 +2,7 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 4/7 · [önceki](ayarlar-loglar-bolgeler-3.md) · [sonraki](ayarlar-loglar-bolgeler-5.md)
+Parça 4/8 · [önceki](ayarlar-loglar-bolgeler-3.md) · [sonraki](ayarlar-loglar-bolgeler-5.md)
 
 - `offset` `-1` ise yukarı, `1` ise aşağı; öğe komşusuyla yer değiştirir (`Collections.swap`).
 - Dönüş: öğe taşındıysa `true`.
@@ -17,7 +17,7 @@ Sunucu `latest.log` satırlarını `LogChunker.chunk(lines, 16000)` ile paketler
 - Kayıt: `[` ile başlayan satır ve onu izleyen `[` ile başlamayan devam satırları (stack trace gibi). Kayıtlar bölünmez; bir paketin sınırını aşacak kayıt yeni pakete geçer.
 - Her satır paket içinde `\r` ile biter (istemci `\r` ile böler).
 - Tek başına paket sınırından büyük kayıt, sınıra kadar kısaltılır ve sonuna `" ..."` eklenir. Hiçbir satır atılmaz.
-- Eski davranış (a51d2bb): paket dolunca sığmayan satır gönderilmeden atılıyordu; 16 KB'tan uzun tek satır paketi bozuyordu.
+- Eski davranış: paket dolunca sığmayan satır gönderilmeden atılıyordu; 16 KB'tan uzun tek satır paketi bozuyordu.
 
 ## Script API
 

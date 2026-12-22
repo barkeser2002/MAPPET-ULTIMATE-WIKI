@@ -2,19 +2,22 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 5/8 · [önceki](blok-ekranlari-4.md) · [sonraki](blok-ekranlari-6.md)
+Parça 5/9 · [önceki](blok-ekranlari-4.md) · [sonraki](blok-ekranlari-6.md)
 
-## Boyut paneli (`GuiDimensionPanel`)
+## Koşul modeli bloğu
 
-Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRunPanel<MappetDimension>`). Boyutu düzenler, kaydeder ve komutla çalıştırır.
+- Blok her `frequency` tick'te bir, dünyadaki her oyuncu için model listesini değerlendirir (`TileConditionModel.updateServer`).
+- Birden fazla koşul doğruysa listede en son doğru olanın morph'u seçilir (döngü her doğru morph'ta değiştirir).
+- Sonuç, oyuncuya `PacketEditConditionModel` ile gönderilir. Morph değişmediyse atlanır, ama her 60 tick'te bir yeniden gönderilir (`tick % 60`).
+- İstemcide blok yalnızca `updateMorph()` çalıştırır.
+- Oyuncu çıkınca ya da başka dünyaya geçince `forget(UUID)` ile kaydı silinir.
 
-| Düğme | Gönderilen komut (kod) |
-|---|---|
-| Çalıştır (`run`) | Önce kaydeder, sonra `/mp dimension tp <oyuncu> <boyut id>` |
-| Başlat (`initializeDimension`) | Önce kaydeder, sonra `/mp dimension init <boyut id>` |
-| Overworld'e git | `/mp dimension overworld` |
-| Son konuma dön | `/mp dimension back` |
+## Özel işlevsellik bloğu
 
-- Yeni boyut id'si `findNextDimensionId()` ile verilir: 7'den başlar, kayıtlı boyutları ve `-1`, `0`, `1` değerlerini atlar.
-- Ön ayar (preset) işlemleri de panelde: klonla, dışa aktar, içe aktar, uygula (`cloneSettings`, `exportPreset`, `importPreset`, `applyPreset`).
-- `ShownChildren<T>` (saf Java, McLib'e bağlı değil): bir kolonun gösterilen çocuklarını tutar. `update(Predicate)` yalnızca gösterilen çocuklar değiştiyse yeni listeyi döndürür, değişmediyse `null`. Panel bunu `showIn` / `relayoutForm` / `refill` ile kullanır: McLib kolonu gizli çocukların yerini boş bırakır, bu yüzden yalnızca görünenler kolona konur.
+- Tek blokta üç şeyi birleştirir: bölge + tetikleyici (kutu dahil) + yayıcı; ayrıca bir koşul modeli bloğu gömülüdür.
+- Sunucu tarafı tek bir `/mp profile` satırı kullanır (`TICK` türü, `profileName()` = "functionality block"). Gömülü koşul modeli kendi satırını ayrıca saymaz (`updateServer()` çağrılır).
+
+## Özel eşya/blok ekranı (`GuiCustomBlockScreen`)
+
+- Açılış: elde özel blok eşyası varken "Open item editor" tuşu (`KeyboardHandler`, varsayılan END, kategori Mappet). Sunucu tarafında `SecurityUtils.canUse(... BLOCKS)` ile izin kontrol edilir (`ServerHandlerCustomBlockInfo`).
+- Sekmeler (Tab tuşu ile geçiş, `mappet.gui.custom_block.cycle_custom_block_tabs`):

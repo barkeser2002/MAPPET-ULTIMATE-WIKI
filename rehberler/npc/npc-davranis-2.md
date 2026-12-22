@@ -5,6 +5,23 @@
 Parça 2/3 · [önceki](npc-davranis.md) · [sonraki](npc-davranis-3.md)
 
 ```javascript
+npc.clearEntityPatrols();
+npc.addEntityPatrol(100, 64, 200, 1.0, true, "");
+npc.addEntityPatrol(110, 64, 200, 1.0, true, "");
+npc.addEntityPatrol(110, 64, 210, 1.0, true, "");
+```
+
+Değerler: konum, hız, noktalar bitince başa dönsün mü, noktaya varınca çalışacak komut (boş bırakılabilir).
+
+Durum değiştirme: şablonda birden çok durum tanımlıysa (sakin, öfkeli) script aralarında geçiş yapar. Durum, NPC'nin bütün ayar takımıdır: morph, hız, hasar, hizip.
+
+```javascript
+npc.setNpcState("ofkeli");
+```
+
+Belirli bir noktaya yürütme: API'de doğrudan "şuraya yürü" yoktur. [`npcherobrinewhitegoku.js`](../../root-scripts/npcherobrinewhitegoku/index.md) oyunun yol bulucusuna erişir:
+
+```javascript
 function yolBulucu(npc)
 {
     var e = npc.getMappetNpc();
@@ -31,24 +48,3 @@ function dur(npc)
 ```
 
 İki ad birden denenmesinin nedeni: sunucuda yöntemler karışık adlarıyla (`func_...`) bulunur, geliştirme ortamında okunur adlarıyla. Ayrıntı [Java sınıfları](../java/java-type.md) sayfasında. Yol bulucuya gerek kalmadan kısa mesafe taşıma için `npc.moveTo("quad_out", 30, x, y, z, true)` da kullanılabilir.
-
-Düşman seçimi: kime saldırılacağına script karar veriyorsa bir süzgeç yaz. `npcherobrinewhitegoku.js` şunları düşman sayar: düşman mob listesindeki varlıklar, ayarda adı geçen NPC şablonları ve hedefi bir oyuncu ya da birlikten biri olan her canlı. Oyuncular ve kendi birliği hiçbir zaman düşman değildir.
-
-```javascript
-function dusmanMi(e, birlikKimlikleri)
-{
-    if (!e || e.isPlayer() || !e.isLivingBase() || e.getHp() <= 0) return false;
-
-    var hedef = e.getTarget();
-
-    if (!hedef) return false;
-    if (hedef.isPlayer()) return true;
-
-    return birlikKimlikleri.indexOf(String(hedef.getUniqueId())) >= 0;
-}
-```
-
-Dikkat edilecekler:
-
-- `setTarget` yalnızca hedefi verir; NPC'nin saldırabilmesi için şablonunda hasarı ve saldırı ayarları olmalı.
-- `follow` ad ya da seçici alır, varlık nesnesi almaz.

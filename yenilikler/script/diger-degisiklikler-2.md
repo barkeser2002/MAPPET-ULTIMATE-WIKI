@@ -7,7 +7,7 @@ Parça 2/5 · [önceki](diger-degisiklikler.md) · [sonraki](diger-degisiklikler
 ### `scheduleScript(String script, String function, int delay)` — `IScriptEvent`
 
 - Başka bir script'in fonksiyonunu zamanlar. Dönüş: `int` (handle).
-- Zamanlanmış iş, zamanlayan script'in ve oyuncunun (varsa) adına kuyruğa girer. Sınır, zamanlayan script başına bekleyen iş sayısıdır.
+- Zamanlanmış iş, zamanlayan script'in ve oyuncunun (varsa) adına kuyruğa girer. Sınır, zamanlayan script ile oyuncu çifti başına bekleyen iş sayısıdır (oyuncu yoksa sunucu için sayılır).
 - Sınır aşılırsa `IllegalStateException` fırlar: `Script "<ad>" already has N scheduled functions waiting (scripts.max_scheduled)`.
 
 ```js

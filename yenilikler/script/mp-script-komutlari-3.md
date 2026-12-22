@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/4 · [önceki](mp-script-komutlari-2.md) · [sonraki](mp-script-komutlari-4.md)
+Parça 3/5 · [önceki](mp-script-komutlari-2.md) · [sonraki](mp-script-komutlari-4.md)
 
 ## Hata sayacı ve otomatik durdurma
 

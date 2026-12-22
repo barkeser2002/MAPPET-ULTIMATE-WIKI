@@ -2,37 +2,35 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 7/9 · [önceki](sandbox-6.md) · [sonraki](sandbox-8.md)
+Parça 7/10 · [önceki](sandbox-6.md) · [sonraki](sandbox-8.md)
+
+- Bir `script dosyası:satır` ve metot çifti ilk görüldüğünde konsola `[Mappet-Raw] <metot> script'ten cagrildi: <dosya:satır> (ham Minecraft nesnesi; olcum, engellenmedi)` yazılır.
+- En fazla 4096 çift tutulur.
+- Tablo sunucu açık kaldıkça birikir. Sunucu kapanınca ya da `reset` ile silinir.
+
+Komut (yalnızca sunucu konsolu; oyuncu kullanamaz):
+
+| Komut | Ne yapar |
+|---|---|
+| `/mp security rawusage` | Tabloyu gösterir: `metot: çağrı sayısı \| script'ler` |
+| `/mp security rawusage reset` | Tabloyu temizler |
+
+Konsol çıktısı biçimi: `metot: script sırasındaki çağrı | scriptler`. Tablo boşsa: "Sunucu açıldığından (ya da son sıfırlamadan) beri hiçbir script ham Minecraft nesnesi kullanmadı."
+
+## Dosya hapishanesi: script hangi klasöre yazabilir?
+
+Hapis yalnızca script kodunun (Nashorn sınıfları) başlattığı işlemleri kontrol eder. Sunucunun kendisi, Forge ve diğer modlar etkilenmez.
+
+| Klasör | Okuma | Yazma/silme | Karar |
+|---|---|---|---|
+| Dünya Mappet klasörü (`<dünya>/mappet`, kodda `mappetWorldFolder`) | Evet | Evet | `ALLOW` |
+| `<dünya>/audio` (ses deposu) | Evet | Hayır | `READ_ONLY` (hapis reddeder) |
+| `texture_store` (sunucu doku deposu) | Evet | Hayır | `READ_ONLY` |
+| `<dünya>/scripts` (script dosyaları) | Evet | Hayır (varsayılan log) | `SCRIPTS`, kural `JailPermissions` |
+| Sistem geçici klasörü (`java.io.tmpdir`) | Evet | Hayır (varsayılan log) | `TEMP`, kural `ScriptTemp` |
+| Diğer her yer | Hayır | Hayır | `OUTSIDE` |
+
+Ek kurallar:
 
 - Yollar gerçek (canonical) hâlleriyle karşılaştırılır. `..` ve sembolik bağlantılar izinli kökten çıkamaz.
 - Script bağlantı (symlink, hard link) oluşturamaz (`BAGLANTI`).
-- `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json` dosyalarına reddedilen yazım, script bitince diskten geri yüklenir (`ScriptSinkGuard.restoreLists`).
-- Script'in kendi thread'leri de hapse tabidir. Mappet'in kendi iş parçacıkları tabi değildir.
-
-## Komut koruması (`MappetCommandGuard`)
-
-Script'in çalıştırdığı komutlar (`executeCommand`, veri bağlamı, NPC AI, event komutları) bu kapıdan geçer. Yasaklı kök adlar:
-
-- `op`, `deop`
-- `whitelist`, `ban`, `ban-ip`, `banip`, `pardon`, `pardon-ip`, `pardonip`
-- `stop`, `save-off`, `saveoff`, `reload`, `restart`
-
-Kurallar:
-
-- Yalnızca komutun **kök adı** kontrol edilir. `say`, `tellraw`, `title` gibi metin komutlarının içeriği taranmaz.
-- `execute` sarmalayıcıdır. `/execute @p ~ ~ ~ op X` yakalanır. İç içe `execute` derinliği en fazla 8'dir; aşılırsa komut reddedilir.
-- Başındaki `/`, `minecraft:` ad alanı ve büyük/küçük harf normalize edilir.
-- `tp`, `give`, `effect`, `title`, `playsound`, `summon` gibi RP komutları serbesttir.
-
-Örnek (yasaklanan komut):
-
-```js
-function main(c) {
-    // Engellenir: 'op' yasak. CommandGuard enforce ise komut çalışmaz,
-    // konsola [Mappet-CommandGuard] ENGELLENDI satırı düşer.
-    c.getPlayer().executeCommand("op Ali");
-
-    // Serbest: RP komutu
-    c.getPlayer().executeCommand("effect @p minecraft:speed 10 1");
-}
-```

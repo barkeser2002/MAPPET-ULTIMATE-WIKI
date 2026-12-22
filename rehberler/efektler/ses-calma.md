@@ -11,7 +11,7 @@ Parça 1/2 · [sonraki](ses-calma-2.md)
 world.playSound("minecraft:entity.lightning.thunder", x, y, z, 1.0, 1.0);
 
 // 2. Tek oyuncuya, bir konumdan geliyormuş gibi
-p.playSound("minecraft:entity.enderman.teleport", x, y, z, 0.7, 0.6);
+p.playSound("minecraft:entity.endermen.teleport", x, y, z, 0.7, 0.6);
 
 // 3. Tek oyuncuya, konumsuz (arayüz sesi gibi, yürüse de aynı duyulur)
 p.playStaticSound("minecraft:block.note.pling", 0.6, 1.6);

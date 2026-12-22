@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [spectator-auto20s.js](../../raw/SUNUCU-SKR%C4%B0PTLER/spectator-auto20s.js)
 
-KAYBOL — Spectator timer (Mappet 1.12.2) Sag tik        : Ayar menusunu ac (sure sec + basla) Egilerek sag tik: Kaydet edilmis sure ile direk tetikle KURULUM: • Bu dosyayi "spectator_timer" adiyla kaydet • Custom Item -> "On Right Click" ->
+Oyuncuyu seçilen süre boyunca (5-120 saniye, başta 20) seyirci kipine alır. Duman, ses ve ekran yazısı çıkar, kalan süre eşya çubuğunun üstünde sayılır, süre bitince oyuncu hayatta kalma kipine geçer. [spectator_timer.js](../../root-scripts/spectator_timer/index.md) ile birebir aynı dosya.
+
+**Çalıştırma:** Özel eşyanın sağ tıkına `main`'i bağla. Sağ tık hemen başlatır, eğilerek sağ tık süre menüsünü açar.
+
+**Ayarlar:**
+
+- `MIN_DUR`, `MAX_DUR` = 5, 120: süre sınırı (sn)
+- `DEFAULT_DUR` = 20: başlangıç süresi (sn)
+
+**Dikkat:**
+
+- Dosyanın başındaki açıklama iki tıkı ters yazar.
+- Eski kipe dönmez: yaratıcı kipteki oyuncu da hayatta kalmaya geçer.
+- Süre dolmadan oyundan çıkan oyuncu seyirci kipinde kalabilir.
 
 Mappet API: `getParticleType`, `spawnParticles`, `createUI`
 

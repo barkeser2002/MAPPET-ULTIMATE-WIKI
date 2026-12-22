@@ -7,17 +7,11 @@ Parça 2/2 · [önceki](patlama-ve-yildirim.md)
 ```javascript
 function yildirim(c, x, y, z)
 {
-    var r = 0;
-
-    try { r = c.executeCommand("summon lightning_bolt " + x.toFixed(2) + " " + y.toFixed(2) + " " + z.toFixed(2)); }
-    catch (e) { r = 0; }
-
-    if (!(r >= 1))
-    {
-        try { c.getWorld().spawnEntity("lightning_bolt", x, y, z); } catch (e2) {}
-    }
+    c.executeCommand("summon lightning_bolt " + x.toFixed(2) + " " + y.toFixed(2) + " " + z.toFixed(2));
 }
 ```
+
+`world.spawnEntity("lightning_bolt", ...)` yıldırım üretmez: Minecraft 1.12.2'de yıldırım kayıtlı bir varlık türü değildir, onu yalnız `summon` komutu tanır.
 
 Gerçek yıldırım ateş çıkarır ve hasar verir. Yalnızca görüntü istiyorsan çakma sesini (`minecraft:entity.lightning.thunder`) ve beyaz parçacık sütununu kullan.
 

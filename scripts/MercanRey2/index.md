@@ -2,7 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [MercanRey2.js](../../raw/SUNUCU-SKR%C4%B0PTLER/MercanRey2.js)
 
-var RANGE = 32; var OBSERVE_TICKS = 40; var INTERVAL = 5; var STATE_KEY = "rey_ladron_informacion_state"; var KNOWLEDGE_KEY = "rey_knowledge_v2"; var OLD_KNOWLEDGE_KEY = "rey_knowledge_v1"; var LORE = ( { id: "great_master", aliases: ("grea
+"Ladron de Informacion": hedefi yaklaşık 2,5 saniye izler; eşya, birlik, hız, can ve yakınındaki oyuncu ve NPC'lerden sınıf, alışkanlık, zayıflık ve bağ profili çıkarır. Her okuma bilgiyi 50 artırır (sınır 100).
+
+**Çalıştırma:** Hedefe bakıp `/mp script exec @p MercanRey2`; `stop` keser. Profili [MercanRey4](../MercanRey4/index.md) ve [MercanRey6](../MercanRey6/index.md) kullanır.
+
+**Ayarlar:**
+
+- `RANGE` = 32: bakış menzili (blok)
+- `OBSERVE_TICKS` = 40: izleme süresi (tick)
+- `LORE`, `ITEM_RULES`: sınıf ve eşya notları
+
+**Dikkat:**
+
+- Profiller bellekte durur, sunucu kapanınca silinir.
+- Kelimeler parça olarak aranır: `pc` araması `npc` içinde de tutar.
+- Aynı anda tek gözlem yürür; yenisi eskisini durdurur.
 
 Mappet API: `get`, `getTotalTime`, `set`
 
@@ -35,9 +49,5 @@ Mappet API: `get`, `getTotalTime`, `set`
 - [createEmptyState()](createEmptyState.md)
 - [sampleState()](sampleState.md)
 - [getKnowledgeDb()](getKnowledgeDb.md)
-- [saveProfile()](saveProfile.md)
-- [joinOrNone()](joinOrNone.md)
-- [sendProfile()](sendProfile.md)
-- [observe()](observe.md)
-- [main()](main.md)
-- [stop()](stop.md)
+
+[sonraki → index-2](index-2.md)

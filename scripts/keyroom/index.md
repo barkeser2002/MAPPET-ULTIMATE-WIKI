@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [keyroom.js](../../raw/SUNUCU-SKR%C4%B0PTLER/keyroom.js)
 
-function panelCiz(uiContext, girilen, mesaj, mesajRenk) { var g = uiContext.get("panel"); g.removeAll(); g.rect(0, 0, 200, 310, 0xff111118); g.rect(0, 0, 200, 40, 0xff1e1e28); g.rect(0, 39, 200, 1, 0xff3a3a4a); g.text("KONSEY KAPISI", 100, 
+Tuş takımlı şifre menüsü (KONSEY KAPISI). Doğru şifrede oyuncuda `keyroom`, üç yanlış denemede `keyroomalarm` olayını tetikler ve kapanır. Girilen rakamlar yıldızla gösterilir, en çok 8 hane yazılır.
+
+**Çalıştırma:** `/mp script exec @p keyroom`; genelde kapı bloğunun tetikleyicisine bağlanır.
+
+**Ayarlar:**
+
+- `handler` içindeki `girilen === ...`: şifre
+- `yanlis >= 3`: deneme hakkı
+
+**Dikkat:**
+
+- Şifre kodda açık yazılı; kullanmadan önce değiştir.
+- Deneme sayacı menü her açılışta sıfırlanır; kapatıp açan alarmı hiç tetiklemez.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `closeUI`, `getName`
 

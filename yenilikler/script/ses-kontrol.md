@@ -15,9 +15,9 @@ Script ile başlatılan bir Mappet sesinin (`playAudio`) seviyesini, perdesini v
    ```
 
 2. Tutamakla kontrol et: `setAudioVolume`, `setAudioPitch`, `fadeAudio`. Atlatma, duraklatma ve konum okuma: [Sesi atlatma ve duraklatma](ses-konum.md).
-3. Durdurmak için `stopAudio(handle)` ya da tüm Mappet seslerini için `stopAllAudio()`.
+3. Tek sesi durdurmak için `stopAudio(handle)`, bütün Mappet seslerini durdurmak için `stopAllAudio()` kullan.
 4. Tutamak bilinmiyorsa (ses bitmiş, durdurulmuş ya da hiç başlamamış ve silinmiş) metotlar `false` döner, hata atmaz.
-5. Gecikmeli işlem için `c.scheduleScript(ticks, function (c) { ... })` içinde aynı tutamağı kullan (örnek `stopAudio` doc'unda var).
+5. Gecikmeli işlem için `c.scheduleScript(ticks, function (c) { ... })` içinde aynı tutamağı kullan.
 
 ## Script API
 

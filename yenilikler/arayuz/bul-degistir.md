@@ -4,7 +4,7 @@
 
 Parça 1/6 · [sonraki](bul-degistir-2.md)
 
-Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme. Script yazan harita yapımcısı kullanır. Bulma çubuğu editörün sağ üst köşesinde açılır ve yalnızca editör odaktayken Ctrl+F / Ctrl+G tuşlarına cevap verir.
+Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme. Script yazan harita yapımcısı kullanır. Bulma çubuğu editörün sağ üst köşesinde açılır ve Ctrl+F / Ctrl+G ile açılır; ekranda başka bir metin kutusu odaktaysa bu tuşlar çubuğu açmaz.
 
 ## Nasıl kullanılır
 
@@ -18,7 +18,7 @@ Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme.
 | `Shift + F3` | Önceki eşleşme (yalnızca arama modu açıkken). |
 | `Enter` (değiştir kutusu) | Seçili eşleşmeyi değiştirir ve bir sonrakine geçer. |
 | `Enter` (satır kutusu) | Yazılan satıra gider ve çubuğu kapatır. |
-| `Esc` | Çubuğu kapatır, klavye tekrar metne döner. |
+| `Esc` (çubuğun kutularından biri odaktayken) | Çubuğu kapatır, klavye tekrar metne döner. |
 
 Adımlar:
 

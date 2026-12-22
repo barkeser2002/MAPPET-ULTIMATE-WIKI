@@ -5,9 +5,9 @@
 Parça 3/10 · [önceki](_analiz-2.md) · [sonraki](_analiz-4.md)
 
 ## Senaryo
-E = başlatan, T = hedef. 20 tick = 1 saniye.
+E = başlatan, T = hedef. Sayılar adımdır (`S.t`); bir adım 2 tick, yani 10 adım 1 saniye sürer.
 
-| Tick | Olan |
+| Adım | Olan |
 |---|---|
 | 0–40 | Gerilim: `guard` pozu, başlık "⚔ DÖVÜŞ ⚔" |
 | 47–51 | T yumruk atar, E kolunu yakalar (`grab`) |
@@ -23,7 +23,7 @@ E = başlatan, T = hedef. 20 tick = 1 saniye.
 | 343 | K.O. yumruğu; T 363'te yere düşer, `blindness` ve `slowness` alır |
 | 384–440 | Zafer pozu, havai fişek, "… KAZANDI" başlığı |
 | 441 | E serbest kalır |
-| 440 + faint | T uyanır (varsayılan 640); 44 tick sonra döngü biter |
+| 440 + faint | T uyanır (varsayılan 640); 44 adım sonra döngü biter |
 
 ## Sayılar
 45 poz, 20 modülatör, E için 50 ve T için 52 anahtar kare, 43 tek seferlik olay, 26 pencere, 18 parçacık türü (`reddust` dahil), 36 farklı ses.

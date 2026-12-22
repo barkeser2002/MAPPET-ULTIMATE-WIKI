@@ -4,6 +4,13 @@
 
 Parça 2/2 · [önceki](dongu-kurma.md)
 
+Her döngüde bulunması gerekenler:
+
+- Bitiş koşulu: süre doldu, oyuncu yok, bayrak kapandı. Koşul fonksiyonun en başında dursun.
+- Geçersiz subject kontrolü: oyuncu çıkınca döngü kendiliğinden bitsin.
+- Aralık: her tick gerekmiyorsa 2-4 tick'te bir çalış. `hologram2.js` ve `portalyeni.js` görüntüyü `FRAME_TICKS` aralığıyla yeniler ve görüntü süresini aralıktan 2 tick uzun verir; arada boşluk kalmaz.
+- Hata olursa durma: gövdeyi `try` içine al, `catch` içinde yeniden zamanlamadan çık.
+
 Adım listesiyle kısa animasyon da aynı kalıptır. `tepme.js` geri tepmeyi bir dizi açı farkıyla oynatır:
 
 ```javascript
@@ -17,7 +24,7 @@ function adim(c, p, i)
 
     p.setRotations(Math.max(-90, Math.min(90, rot.x + ADIMLAR[i])), rot.y, rot.z);
 
-    c.scheduleScript(1, function (ctx) { adim(ctx, p, i + 1); });
+    c.scheduleScript(0, function (ctx) { adim(ctx, p, i + 1); });
 }
 ```
 

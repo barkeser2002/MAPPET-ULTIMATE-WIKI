@@ -2,9 +2,18 @@
 
 [← Master](../../wiki.md) · Ham kod: [BakBana.js](../../raw/SUNUCU-SKR%C4%B0PTLER/BakBana.js)
 
-function main(c) { var source = c.getSubject(); var result = source.rayTrace(64); if (!result // !result.isEntity()) return; var target = result.getEntity(); if (!target // !target.isPlayer()) return; if (target.isSame(source)) return; var 
+Bakılan oyuncunun başını sana çevirir ve bakışını kilitler (menzil 64 blok). Hedef yürüyebilir ama başka yöne bakamaz.
 
-Mappet API: 
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p BakBana`.
+
+**Ayarlar:**
+
+- `rayTrace(64)`: menzil (blok)
+
+**Dikkat:**
+
+- Kilidi kendisi açmaz. Açmak için [DeicideUnLook](../DeicideUnLook/index.md) ya da [DeicideUnlookS](../DeicideUnlookS/index.md) gerekir.
+- Yön bir kez hesaplanır; sen yer değiştirirsen hedef eski yöne bakmayı sürdürür.
 
 ## Parçalar
 - [main()](main.md)

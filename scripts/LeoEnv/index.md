@@ -2,7 +2,14 @@
 
 [← Master](../../wiki.md) · Ham kod: [LeoEnv.js](../../raw/SUNUCU-SKR%C4%B0PTLER/LeoEnv.js)
 
-function envanterCiz(uiContext, states, oyuncu) { var g = uiContext.get("panel"); g.removeAll(); g.rect(0, 0, 320, 280, 0xff1e1e28); g.rect(0, 0, 320, 30, 0xff262633); g.rect(0, 29, 320, 1, 0xff3a3a4a); g.text("Item Kopyalama", 160, 9, 0xff
+Kendi envanterindeki bir eşyayı çoğaltan menü. 36 gözden birini seçip Kopyala'ya basınca aynı eşya, aynı sayı ve veriyle ilk boş göze konur.
+
+**Çalıştırma:** `/mp script exec @p LeoEnv`. Bir eşyaya tıkla, sonra Kopyala'ya bas.
+
+**Dikkat:**
+
+- Yetki denetimi ve sınır yok; menüyü açabilen herkes istediği eşyayı çoğaltır.
+- Boş göz yoksa `Envanter dolu!` yazar. Zırh ve ikinci el gösterilmez.
 
 Mappet API: `createUI`, `getUIContext`, `createItemNBT`
 

@@ -26,7 +26,7 @@ Yok. Bu konu panel ve izinlerdir; script metodu yoktur.
 | `Hardening > SessionTrust` | `mappet_security.json` | off/log/enforce | `log` | `off`, `log`, `enforce` | sunucu (dosya ya da `/mp security set SessionTrust`) |
 | `Hardening > PacketRateLimit` | `mappet_security.json` | off/log/enforce | `log` | aynı | sunucu |
 | `Hardening > ClientLink` | `mappet_security.json` | on/off | `on` | `on`, `off` | sunucu |
-| `Hardening > ClientRecheck` | `mappet_security.json` | saniye | `MappetSecurity.clientRecheck` (`LinkSettings.DEFAULT_RECHECK`) | 0 kapatır, 60–3600 | sunucu |
+| `Hardening > ClientRecheck` | `mappet_security.json` | saniye | `300` | 0 kapatır, 60–3600 | sunucu |
 | `Hardening > TrustUuids` | `mappet_security.json` | auto/true/false | `auto` | `auto`, `true`, `false` | sunucu |
 | `Hardening > ScriptSandbox` | `mappet_security.json` | off/log/enforce | `enforce` | aynı | sunucu |
 | `Hardening > CommandGuard` | `mappet_security.json` | off/log/enforce | `enforce` | aynı | sunucu |

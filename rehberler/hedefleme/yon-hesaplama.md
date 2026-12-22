@@ -46,8 +46,8 @@ var ileriX = -Math.sin(yaw), ileriZ = Math.cos(yaw);
 // hedefin 1.5 blok arkası
 var arkaX = hp.x - ileriX * 1.5, arkaZ = hp.z - ileriZ * 1.5;
 
-// sağ ve sol (yaw'a dik)
-var sagX = Math.cos(yaw), sagZ = Math.sin(yaw);
+// sağ (yaw'a dik); sol için ikisinin de işaretini çevir
+var sagX = -Math.cos(yaw), sagZ = -Math.sin(yaw);
 ```
 
 `arkayatp.js` arkaya ışınlanmayı, `denemeke.js` yana kaçmayı bu vektörlerle yapar.

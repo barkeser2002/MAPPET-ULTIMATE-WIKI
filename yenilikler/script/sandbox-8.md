@@ -2,30 +2,39 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 8/9 · [önceki](sandbox-7.md) · [sonraki](sandbox-9.md)
+Parça 8/10 · [önceki](sandbox-7.md) · [sonraki](sandbox-9.md)
+
+- `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json` dosyalarına reddedilen yazım, script bitince diskten geri yüklenir (`ScriptSinkGuard.restoreLists`).
+- Script'in kendi thread'leri de hapse tabidir. Mappet'in kendi iş parçacıkları tabi değildir.
+
+## Komut koruması (`MappetCommandGuard`)
+
+Script'in çalıştırdığı komutlar (`executeCommand`, veri bağlamı, NPC AI, event komutları) bu kapıdan geçer. Yasaklı kök adlar:
+
+- `op`, `deop`
+- `whitelist`, `ban`, `ban-ip`, `banip`, `pardon`, `pardon-ip`, `pardonip`
+- `stop`, `save-off`, `saveoff`, `reload`, `restart`
+
+Kurallar:
+
+- Yalnızca komutun **kök adı** kontrol edilir. `say`, `tellraw`, `title` gibi metin komutlarının içeriği taranmaz.
+- `execute` sarmalayıcıdır. `/execute @p ~ ~ ~ op X` yakalanır. İç içe `execute` derinliği en fazla 8'dir; aşılırsa komut reddedilir.
+- Başındaki `/`, `minecraft:` ad alanı ve büyük/küçük harf normalize edilir.
+- `tp`, `give`, `effect`, `title`, `playsound`, `summon` gibi RP komutları serbesttir.
+
+Örnek (yasaklanan komut):
+
+```js
+function main(c) {
+    // Engellenir: 'op' yasak. CommandGuard enforce ise komut çalışmaz,
+    // konsola [Mappet-CommandGuard] ENGELLENDI satırı düşer.
+    c.getPlayer().executeCommand("op Ali");
+
+    // Serbest: RP komutu
+    c.getPlayer().executeCommand("effect @p minecraft:speed 10 1");
+}
+```
 
 ## Ayarlar ve komutlar
 
 Ayar dosyası: `config/mappet_security.json > Hardening`. Konsoldan değiştirme: `/mp security set <anahtar> [değer]` (değer verilmezse geçerli değer ve kabul edilen değerler gösterilir). Yalnızca sunucu konsolu.
-
-| Anahtar (Hardening) | Değerler | Varsayılan | Ne kontrol eder | Not |
-|---|---|---|---|---|
-| `ScriptSandbox` | off, log, enforce | enforce | Dosya hapishanesi (okuma/yazma/süreç/çıkış) | `off` hapisi tamamen kapatır. Değişiklik yeniden başlatmada geçerli |
-| `CommandGuard` | off, log, enforce | enforce | Komut koruması | Hemen geçerli |
-| `JailPermissions` | off, log, enforce | log | Güvenlik yöneticisi izinleri, soket dinleme, `scripts` klasörüne yazma | |
-| `ScriptNetwork` | off, log, enforce | log | Script'ten ağ bağlantısı ve ad çözümü | |
-| `ScriptTemp` | off, log, enforce | log | Sistem geçici klasörüne yazma ve silme | |
-| `ScriptIntegrity` | off, log, enforce | log | Panel dışından değişen script'ler | Bu bölümün konusu değil |
-
-Eski anahtarlar (mclib ayarı, yalnızca ilk geçişte okunur): `security.script_sandbox`, `security.script_sandbox_log_only`, `security.script_command_guard`, `security.script_command_guard_log_only`. Sonrasında yok sayılır.
-
-Komutlar:
-
-| Komut | Açıklama |
-|---|---|
-| `/mp security set ScriptSandbox <off\|log\|enforce>` | Hapis kipi (yeniden başlatma gerekir) |
-| `/mp security set CommandGuard <off\|log\|enforce>` | Komut koruması kipi |
-| `/mp security set JailPermissions <...>` | Ek izinler ve `scripts` klasörü kuralı |
-| `/mp security set ScriptNetwork <...>` | Script ağı |
-| `/mp security set ScriptTemp <...>` | Geçici klasör |
-| `/mp security rawusage [reset]` | Ham nesne kullanım tablosu (yalnız konsol) |

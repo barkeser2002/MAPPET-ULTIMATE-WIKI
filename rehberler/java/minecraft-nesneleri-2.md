@@ -24,7 +24,7 @@ var NBTTagCompound = Java.type("net.minecraft.nbt.NBTTagCompound");
 var etiket = new NBTTagCompound();
 ```
 
-Yalnızca [izin listesindeki](../../yenilikler/script/sandbox-4.md) birkaç oyun sınıfı açılır. `BlockPos` ya da `TextComponentString` gibi sınıflar kapalıdır ve `Java.type` hata verir. API'nin döndürdüğü nesneleri kullanmak ise serbesttir.
+Yalnızca [izin listesindeki](../../yenilikler/script/sandbox-5.md) birkaç oyun sınıfı açılır. `BlockPos` ya da `TextComponentString` gibi sınıflar kapalıdır ve `Java.type` hata verir. API'nin döndürdüğü nesneleri kullanmak ise serbesttir.
 
 Ne zaman gerekir, ne zaman gerekmez:
 

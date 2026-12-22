@@ -8,13 +8,14 @@ Güvenlik paneli, Mappet kontrol panelinin (dashboard) içindeki "Güvenlik" bö
 
 ## Nasıl kullanılır
 
-- Panele erişim: kullanıcının `dashboard` izni olmalı (owner her zaman girer). Kara listedeki kullanıcı panele giremez.
-- Güvenlik sekmesine ancak `security_access` izni olan (ya da `admin`) kullanıcı erişir. Kullanıcı listesi ve yetki değiştirme için `security_manage_users` (ya da `admin`) gerekir.
+- Önce **Güvenlik modu** açılmalıdır (Genel bakış sekmesi). Bu anahtar varsayılan olarak **kapalıdır**. Kapalıyken ya da sahip atanmamışken izinler uygulanmaz ve her op panele girebilir.
+- Güvenlik modu açıkken panele girmek için kullanıcının `dashboard` izni olmalı (owner her zaman girer). Kara listedeki kullanıcı panele giremez.
+- Güvenlik panelini panele giren herkes açabilir, ama `security_access` izni (ya da `admin`) olmayan kullanıcıya yalnızca Genel bakış, Sağlık ve Kılavuz sekmeleri açılır. Kullanıcı eklemek ve yetki değiştirmek için `admin` izni gerekir (ya da owner olmak).
 - Sekmeler (`mappet.gui.security.*`):
 
 | Sekme | Anahtar | İçerik |
 |---|---|---|
-| Genel bakış | `overview` | Durum, erişim, sahip ve sahip UUID'si, anahtar, yapılandırma dosyası, denetim dosyaları |
+| Genel bakış | `overview` | Durum, erişim, etkinlik özeti, **Güvenlik modu** anahtarı, sahip ve sahip UUID'si, yetkilendirme modeli, yapılandırma dosyası, denetim dosyaları |
 | Kullanıcılar | `users` | Sol: kullanıcı listesi. Sağ: ayrıntılar (oturum, client, son işlem, notlar, verilen yetkiler) |
 | Yetkiler | `permissions` | Sol: kullanıcı listesi. Sağ: yetki kutuları ve hazır ayarlar |
 | Denetim | `audit` | Filtre, arama, dışa aktarma, sayfalama |

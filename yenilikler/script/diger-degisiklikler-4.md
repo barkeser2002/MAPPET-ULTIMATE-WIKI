@@ -12,7 +12,7 @@ Parça 4/5 · [önceki](diger-degisiklikler-3.md) · [sonraki](diger-degisiklikl
 ### `IScriptItemStack.setCount(int)` — `ScriptItemStack` (değişti)
 
 - Sayı artık `0..127` aralığına kırpılır (`Math.max(0, Math.min(count, 127))`). Sebep: stack boyutu diskte byte olarak saklanır; 127 üstü değerler yüklemede bozulurdu.
-- Aynı kırpma `setCount`'un kullandığı artırma yolunda da uygulanır (`Math.min(newCount, 127)`).
+- `add(int)` de sayıyı en çok 127'ye çıkarır. Sonuç 0 ya da altına inerse eşya biter.
 - Örnek: `stack.setCount(200)` → stack boyutu 127 olur.
 
 ### `IScriptItemStack` lore metotları — `ScriptItemStack` (değişti)

@@ -2,15 +2,15 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 4/9 · [önceki](sandbox-3.md) · [sonraki](sandbox-5.md)
+Parça 4/10 · [önceki](sandbox-3.md) · [sonraki](sandbox-5.md)
 
-## Sınıf filtresi: erişilebilen Java sınıfları (`MappetClassFilter`)
-
-Varsayılan red. İzin verilen sınıflar, yalnızca Mappet API'sinin dönüş tipleri ve birkaç paket/veri sınıfıdır.
-
-- **Temel tipler:** `java.lang.String`, `Object`, `Math`, `Integer`, `Long`, `Double`, `Float`, `Boolean`, `Character`, `Byte`, `Short`, `Number`, `StringBuilder`, `CharSequence`, `Comparable`, `Iterable`.
-- **İstisnalar:** `Exception`, `RuntimeException`, `Error`, `Throwable`, `IllegalArgumentException`, `IllegalStateException`, `ClassCastException`, `ClassNotFoundException`, `NullPointerException`, `IndexOutOfBoundsException`, `NumberFormatException`, `UnsupportedOperationException`, `ArithmeticException`.
-- **Önek izinleri:** `java.util.function.*`, `java.util.stream.*`, `java.math.*`, `net.minecraft.network.play.server.*`, `net.minecraftforge.fml.common.network.*`.
-- **`java.util.*`:** genel olarak izinli, ama `java.util.zip.`, `jar.`, `prefs.`, `logging.`, `concurrent.`, `ServiceLoader`, `ResourceBundle` ve `PropertyResourceBundle`/`ListResourceBundle` yasak.
-- **Açıkça izinli tekil sınıflar (örnek):** `java.io.File`, `java.net.URL`, `java.util.Scanner`, `java.lang.Thread`, `java.lang.Runnable`, `java.io.OutputStreamWriter`, `net.minecraft.nbt.NBTTagCompound`, `net.minecraft.potion.PotionEffect`, `mchorse.mappet.entities.EntityNpc`, `mchorse.mappet.api.npcs.Npc`, `mchorse.mappet.api.npcs.NpcState`, `mchorse.mappet.api.scripts.code.entities.ScriptNpc`.
-- **Her zaman yasak (red listesi, izin listesini ezer):** `java.util.Formatter`, `java.io.FileOutputStream`, `java.io.FileWriter`, `java.io.PrintWriter`, `java.io.PrintStream`, `java.io.RandomAccessFile`, `java.io.ObjectOutputStream`, `java.io.ObjectInputStream`.
+| Belirti / log satırı | Neden | Ne yapmalı |
+|---|---|---|
+| `[Mappet-Jail] SCRIPT KLASORU YAZMA ...` (`JailPermissions`) | `<dünya>/scripts` klasörüne yazma. Varsayılan kip `log`: yazılır ama loglanır. `enforce` iken engellenir | Script'in başka script dosyası yazmasına gerek yoksa bu işlemi kaldırın |
+| `[Mappet-Jail] GECICI KLASOR YAZMA ...` (`ScriptTemp`) | Sistem geçici klasörüne yazma. Varsayılan `log` | Geçici dosya yerine değişkende ya da depoda tutun |
+| `[Mappet-Jail] AG reddedildi` / `DISA CIKIS reddedildi` | Ağ isteği. `ScriptNetwork` varsayılanı `log`. Dış çıkış bekçisi ise özel ağ, loopback ve link-local adreslere izin vermez | HTTP isteğini genel bir adrese yapın |
+| `[Mappet-Jail] SUREC/TERMINAL reddedildi`, `JVM KAPATMA`, `NATIVE KUTUPHANE` | Her zaman engellenir (`enforce` ya da `log`'dan bağımsız olarak sandbox açıksa) | Bu işlemler script için yasaktır |
+| `[Mappet-CommandGuard] ENGELLENDI: '<kök>' komutu ...` | Komutun kök adı yasaklı (aşağıdaki liste) | `op`, `ban`, `stop` gibi komutları script'ten kaldırın |
+| `[Mappet-CommandGuard] (LOG-ONLY) ...` | `CommandGuard` kipi `log`; komut çalışır | Yalnızca bilgi |
+| `ReferenceError` (ör. `load` tanımsız) | `ScriptSanitizer` bu globali motordan kaldırdı | `load`, `loadWithNewGlobal`, `exit`, `quit`, `readLine`, `readFully`, `$EXEC`, `$ENV`, `$ARG`, `$OUT`, `$ERR`, `engine`, `context` kullanmayın |
+| Ham nesne script'i çalışıyor ama `/mp security rawusage` boş | Hapis kapalı (`ScriptSandbox: off`) ya da sayım yalnızca hapis açıkken yapılır | Kipi kontrol edin; ya da `rawusage reset` sonrası tekrar deneyin |

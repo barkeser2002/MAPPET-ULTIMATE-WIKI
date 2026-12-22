@@ -2,7 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [ezoic_viltrumite.js](../../raw/SUNUCU-SKR%C4%B0PTLER/ezoic_viltrumite.js)
 
-EZOIC VILTRUMITE — Invincible Güç Sistemi (Mappet 1.12.2) 6 yetenek, tek script, ayrı entry function'lar: 1) antiknockback  — Toggle: knockback yeme, sabit dur 2) punch          — Sağ tık: bakış yönünde yumruk, entity uçar + krater 3) thund
+Yedi yakın dövüş gücü: yumruk (6 blok, 25 hasar), alkış dalgası (10 blok, 18), kafa atma (ileri atılma, çarptığına 35), yere vurma (10 blok, 20), 12 blok içindeki en çok 6 hedefe ışınlanıp vurma (15), 15 saniyelik öfke iksirleri, savrulmama. Kırılan bloklar 3 saniyede döner.
+
+**Çalıştırma:** Her güç ayrı fonksiyondur: `punch`, `thunderclap`, `headbutt`, `seismicstomp`, `speedblitz`, `rage`, `antiknockback`. Örnek: `/mp script exec @p ezoic_viltrumite rage`. `main` yumruk atar.
+
+**Ayarlar:**
+
+- `EZOIC_NAME`: güçleri kullanabilen tek oyuncu
+- `RESTORE_TICKS` = 60: blokların dönüş süresi
+
+**Dikkat:**
+
+- Bekleme süresi işlemez: `onCooldown` hep `false` döner, `CD` tablosu etkisizdir.
+- Kafa atma ve yere vurma, [ezoic_fly](../ezoic_fly/index.md) ile aynı `ezoicfly3` olayını tetikler.
 
 Mappet API: `getParticleType`, `spawnParticles`, `createCompound`, `createBlockState`, `playSound`, `getPotion`
 
@@ -31,5 +43,5 @@ Mappet API: `getParticleType`, `spawnParticles`, `createCompound`, `createBlockS
 - [doThunderclap()](doThunderclap.md) (3 parça)
 - [doHeadbutt()](doHeadbutt.md) (5 parça)
 - [doRage()](doRage.md) (2 parça)
-- [doStomp()](doStomp.md) (3 parça)
-- [doSpeedBlitz()](doSpeedBlitz.md) (2 parça)
+
+[sonraki → index-2](index-2.md)

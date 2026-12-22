@@ -2,7 +2,16 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/5 · [önceki](require.md) · [sonraki](require-3.md)
+Parça 2/6 · [önceki](require.md) · [sonraki](require-3.md)
+
+Kurallar:
+
+| Konu | Davranış (koddan) |
+|---|---|
+| Modül başına bir kez çalışır | Aynı script başlatılırken `require` önbelleğe alınır, ikinci çağrı aynı `exports` nesnesini döner. |
+| Önbellek kapsamı | Her script başlatılmasında yeni JS motoru kurulur ve modüller o motorda yeniden çalışır. Modül değeri scriptler arasında paylaşılmaz. |
+| Dışa aktarma | Modül fabrikası `function (module, exports, require)` biçiminde sarılır. `exports` yalnız başlangıç nesnesidir; `exports = ...` ataması dışa aktarmaz, `module.exports = ...` dışa aktarır. |
+| Çalışma zamanı | `require` yalnız önceden toplanmış modülleri çalıştırır; dosya okumaz. Adı değişkenle üretirsen (`require(ad)`) "not found" hatası alırsın. |
 
 | Konu | Davranış (koddan) |
 |---|---|
@@ -23,13 +32,3 @@ Bu bölümde yeni bir `c.` ya da `mappet.` metodu yoktur. `require` JavaScript'i
 var sabit = require('lib/sabitler');
 var yardim = require('./lib/yardim.js');
 ```
-
-## Yükleme ve toplama
-
-Script başlatılırken (`Script.start`, `processModules`):
-
-1. Global kütüphaneler ve scriptin kendi kütüphaneleri birleştirilip kod başına eklenir (eski "kütüphane" özelliği, aşağıya bak).
-2. `scripts.allow_require` açıksa, birleşik kodda ve modüllerde bulunan tüm `require('...')` metin sabitleri `ScriptModules.collect` ile toplanır. Toplama sırası: bulunma sırası, tekrarsız, kendi scripti hariç.
-3. Her modül, kütüphane gibi `ScriptIntegrityGate.check(ad, true)` ile denetlenir (bütünlük listesi, imza taraması).
-4. Her modül `__mappet_define("ad", function (module, exports, require) { ... });` biçiminde sarılıp kodun önüne eklenir.
-5. Önce `PRELUDE` (`require` tanımı) çalışır, sonra scriptin kodu, en sonda `CLEANUP` ile `__mappet_define` silinir. Kayıt yalnız başlatma sırasında mümkündür.

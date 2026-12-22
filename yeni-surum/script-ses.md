@@ -4,7 +4,7 @@
 
 Parça 1/2 · [sonraki](script-ses-2.md)
 
-Ses çalmak için script API'si şu hale geldi. Dosya adı yerine kimliği yazabilirsin; `upload:` ön ekini de kullanabilirsin (`"upload:kapi_sesi"` her zaman Yüklemeler'deki sestir). `https://` ile başlayan bir mp3, ogg ya da wav adresi de olur.
+Ses çalmak için script API'si şu hale geldi. Dosya adı yerine kimliği yazabilirsin; `upload:` ön ekini de kullanabilirsin (`"upload:kapi_sesi"` her zaman Yüklemeler'deki sestir). `http://` ya da `https://` ile başlayan bir mp3, ogg ya da wav adresi de olur.
 
 ```javascript
 function main(c)

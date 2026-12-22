@@ -2,11 +2,17 @@
 
 [← Master](../../wiki.md) · Ham kod: [Saydam.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Saydam.js)
 
-function main(c) { var p = c.getSubject(); var mc = p.getMinecraftPlayer(); var cap = mc.field_71075_bZ; allowFlying */ cap.field_75100_b = true; flying */ cap.field_75101_c = true;
+Oyuncunun yeteneklerini doğrudan yazar: uçuş, hasar almama ve yaratıcı kip yeteneği açılır, istemciye yetenek paketi gönderilir. Adına karşın görünmezlik vermez.
+
+**Çalıştırma:** `/mp script exec @p Saydam`. Sonunda sohbete `packet gonderildi` yazar.
+
+**Dikkat:**
+
+- Bloktan geçme bayrağı da yazılır ama oyun onu her tick seyirci kipine göre yeniden belirler; kalıcı olması beklenmez.
+- Kapatan bir script yok.
+- Oyunun iç alan adlarını (`field_...`) kullanır; yalnız 1.12.2 için geçerlidir.
 
 Java.type: `net.minecraft.network.play.server.SPacketPlayerAbilities`
-
-Mappet API: 
 
 ## Parçalar
 - [main()](main.md)

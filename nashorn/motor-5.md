@@ -18,4 +18,4 @@ Parça 5/5 · [önceki](motor-4.md)
 
 - Satır içi kod her tetiklemede yeni motorla çalışır; değişken tutmaz. Kalıcı veri için adlı bir script kullanın.
 - `c.getStorage()` yalnız kayıtlı (adlı) scriptlerde çalışır. Satır içi kodda ve REPL'de `IllegalStateException` fırlatır.
-- Java sınıfı ihtiyacı olan bir script, izin listesine eklenmesini sunucu sahibinden istemelidir; scriptin içinden izin alınamaz.
+- İzin listesi Mappet'in kodundadır (`MappetClassFilter`); onu değiştiren bir ayar ya da komut yoktur. Listede olmayan bir sınıf için yeni bir Mappet derlemesi gerekir, bu yüzden önce aynı işi yapan bir Mappet API yöntemi ara.

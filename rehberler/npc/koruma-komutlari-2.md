@@ -14,6 +14,7 @@ Bayrak [geçici bellekte](../veri-saklama/gecici-bellek.md) durur; sunucu yenide
 
 Dikkat edilecekler:
 
+- `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. [NPC davranışı](npc-davranis.md).
 - Kaynak script komut olmayan mesajları da iptal ediyor; yukarıdaki sürüm önce komutu tanır, sonra iptal eder, bkz. [sohbet komutu](../sohbet-ve-komut/sohbet-komutu.md).
 - Komutu yalnızca korunan oyuncu verebilmeli. Başa bir ad ya da yetki kontrolü ekle, bkz. [yetki kontrolü](../temeller/yetki-kontrolu.md).
 - Bayrak sunucu genelidir: bir oyuncunun "bırak" demesi herkesin korumasını durdurur. Kişiye özel olması için anahtara oyuncunun adını ekle (`"koruma_aktif." + ad`).

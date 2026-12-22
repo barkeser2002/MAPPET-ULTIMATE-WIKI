@@ -2,7 +2,7 @@
 
 [← Yeni sürüm rehberi](index.md) · [← Master](../wiki.md)
 
-Tariflere kategori verilebilir. Üretim masasında üstte sekmeler görünür: Tümü, kendi kategorilerin ve Diğer. Kategori boş bırakılan tarifler Diğer altında kalır. Üretim paketinin formatı değişmedi; eski tarifler olduğu gibi çalışır (kategori, kayıtta yalnızca doluysa `Category` anahtarıyla yazılır).
+Tariflere kategori verilebilir. En az bir tarifin kategorisi varsa üretim masasında üstte sekmeler görünür: Tümü, kendi kategorilerin ve Diğer. Kategori boş bırakılan tarifler Diğer altında kalır; böyle tarif yoksa Diğer sekmesi de çıkmaz. Hiçbir tarifte kategori yoksa sekme görünmez. Üretim paketinin formatı değişmedi; eski tarifler olduğu gibi çalışır (kategori, kayıtta yalnızca doluysa `Category` anahtarıyla yazılır).
 
 ```text
 [Tümü] [Silah] [Blok] [Yiyecek] [Diğer]

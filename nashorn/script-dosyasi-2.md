@@ -8,7 +8,7 @@ Parça 2/6 · [önceki](script-dosyasi.md) · [sonraki](script-dosyasi-3.md)
 
 | Alan | Tür | Varsayılan | NBT anahtarı | Anlamı |
 |---|---|---|---|---|
-| `code` | String | `""` (yeni scriptte iskelet) | `Code` (UTF-8 bayt dizisi) | Kaynak kod. Dosyada tutulur, NBT'ye yalnız kaydedilirken yazılır. |
+| `code` | String | `""` (yeni scriptte iskelet) | `Code` (UTF-8 bayt dizisi) | Kaynak kod. `.js` dosyasında tutulur; script'in `.json` ayar dosyasına yazılmaz. `Code` anahtarı panel ile sunucu arasında taşırken kullanılır. |
 | `unique` | boolean | `true` | `Unique` | Script bellekte tutulup her çalıştırmada aynı motorla devam eder. `false` ise her çağrıda dosya yeniden okunur ve yeni bir motor kurulur. |
 | `globalLibrary` | boolean | `false` | `GlobalLibrary` | Script her şeyden önce yüklenen "genel kütüphane" olur ve diğer bütün scriptlerin başına eklenir. |
 | `libraries` | liste (String) | boş liste | `Libraries` (String listesi) | Bu scriptin başına eklenecek script id'leri, verilen sırayla. |

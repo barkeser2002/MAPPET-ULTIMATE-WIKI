@@ -2,9 +2,21 @@
 
 [← Master](../../wiki.md) · Ham kod: [bariskeser_skills.js](../../raw/bariskeser_skills.js)
 
-BARIŞ KESER — 20 YETENEK KASTERİ  (Mappet 1.12.2) Gojo tarzı tıklanabilir menü, ama tamamen Barış Keser temalı. KULLANIM: • EĞİL + SAĞ TIK  -> "BARIŞ KESER" menüsü açılır (20 buton + avatar önizleme) • Menüde bir yeteneğe TIKLA -> o yetenek
+[Hector_Tudors](../../scripts/Hector_Tudors/index.md) setinin yeni sürümü: 100 yetenek, hasar ve bekleme süreleri aynı. Eklenenler: renkli toz ve şok halkası, büyük yeteneklerde çevredekilerin gökyüzünü ve sisini değiştirme, dondurmada bakışı da kilitleme, `stop` fonksiyonu.
 
-Java.type: `net.minecraftforge.fml.common.network.NetworkRegistry`, `net.minecraftforge.fml.relauncher.Side`, `net.minecraftforge.fml.common.network.FMLOutboundHandler`, `net.minecraftforge.fml.common.network.FM
+**Çalıştırma:** Eşyanın sağ tıkına `main` bağlanır: eğilip sağ tık menü, düz sağ tık seçili yetenek. Durdurmak için: `/mp script exec @p bariskeser_skills stop`.
+
+**Ayarlar:**
+
+- `SKILLS`: yetenek tablosu; `cd` bekleme süresi (ms)
+
+**Dikkat:**
+
+- Yetki denetimi yok; yakındaki oyuncular da hedef olur.
+- `stop` kalkanı, dönen halkaları ve aç/kapat yetenekleri keser; mermi ve alan sürer. Oyuncunun bütün iksirlerini de siler.
+- Gökyüzü ve sis `skychanger_net` kanalını ister; kanal yoksa atlanır.
+
+Java.type: `net.minecraftforge.fml.common.network.NetworkRegistry`, `net.minecraftforge.fml.relauncher.Side`, `net.minecraftforge.fml.common.network.FMLOutboundHandler`, `net.minecraftforge.fml.common.network.FMLOutboundHandler$OutboundTarget`, `net.minecraftforge.fml.common.network.internal.FMLProxyPacket`, `net.minecraft.network.PacketBuffer`, `io.netty.buffer.Unpooled`, `java.nio.charset.StandardCharsets`, `java.lang.String`
 
 Mappet API: `createUI`, `createMorph`, `getParticleType`, `getPotion`, `playSound`, `createBlockState`
 
@@ -24,25 +36,5 @@ Mappet API: `createUI`, `createMorph`, `getParticleType`, `getPotion`, `playSoun
 - [head()](head.md)
 - [showHead()](showHead.md)
 - [avatar()](avatar.md)
-- [showAvatar()](showAvatar.md)
-- [yawTo()](yawTo.md)
-- [dist3()](dist3.md)
-- [lookBasis()](lookBasis.md)
-- [aimPoint()](aimPoint.md)
-- [enemies()](enemies.md)
-- [hurt()](hurt.md)
-- [boom()](boom.md)
-- [cast_headcannon()](cast_headcannon.md)
-- [cast_apocalypse()](cast_apocalypse.md) (3 parça)
-- [cast_lightning()](cast_lightning.md)
-- [cast_detonation()](cast_detonation.md)
-- [cast_meteor()](cast_meteor.md)
-- [cast_blackhole()](cast_blackhole.md) (2 parça)
-- [cast_repulse()](cast_repulse.md)
-- [cast_tornado()](cast_tornado.md)
-- [cast_freeze()](cast_freeze.md) (2 parça)
-- [cast_slam()](cast_slam.md)
-- [toggle_infinity()](toggle_infinity.md)
-- [cast_heal()](cast_heal.md)
 
 [sonraki → index-2](index-2.md)

@@ -2,8 +2,6 @@
 
 [← index](index.md) · [← Master](../../wiki.md)
 
-- [glowOf()](glowOf.md)
-- [dust()](dust.md)
 - [ringDust()](ringDust.md)
 - [applyPotionF()](applyPotionF.md)
 - [nearbyPlayers()](nearbyPlayers.md)

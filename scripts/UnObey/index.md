@@ -2,9 +2,13 @@
 
 [← Master](../../wiki.md) · Ham kod: [UnObey.js](../../raw/SUNUCU-SKR%C4%B0PTLER/UnObey.js)
 
-function main(c) { var s = c.getSubject(); s.unlockPosition(); s.unlockRotation(); s.getStates().setString("obey_pitch", "0"); c.executeCommand("mp event trigger " + s.getName() + " obeys"); }
+[Obey](../Obey/index.md) ile kilitlenen oyuncunun konum ve bakış kilidini açar, `obey_pitch` state'ini sıfırlar ve oyuncuda `obeys` olayını tetikler.
 
-Mappet API: 
+**Çalıştırma:** Serbest kalacak oyuncuyu hedef ver: `/mp script exec <oyuncu> UnObey`.
+
+**Dikkat:**
+
+- Baş eğme sürerken çalıştırılırsa bekleyen adım başı sıfırdan yeniden eğmeye başlar ve bakışı tekrar kilitler.
 
 ## Parçalar
 - [main()](main.md)

@@ -4,6 +4,14 @@
 
 Parça 3/4 · [önceki](hud-sahneleri-2.md) · [sonraki](hud-sahneleri-4.md)
 
+## Ayarlar ve komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `/mp hud setup <target> <id>` | `<target>` oyuncusuna `<id>` sahnesini ekler. Sahne zaten açıksa baştan başlar. |
+| `/mp hud close <target> [id]` | `<target>` oyuncusunda `<id>` sahnesini kapatır. `[id]` verilmezse oyuncunun tüm HUD sahneleri kaldırılır. |
+| `/mp hud morph <target> <id> <index> <nbt>` | Açık sahnenin `<index>` konumundaki morph'unu NBT ile yapılan morph ile değiştirir. |
+
 | Ayar | Yol | Tür | Varsayılan | Taraf |
 |---|---|---|---|---|
 | Yeni görünüm | `gui.new_look` (McLib ayar ekranında "Yeni görünüm") | açık/kapalı | açık | yalnız istemci |
@@ -24,7 +32,3 @@ Yeni görünüm kapatılırsa panel eski düzende açılır. Değişiklik panel 
 - Morph seçili değilse morph kartında "Seçili morph yok..." (`mappet.gui.huds.no_morph`) yazısı görünür.
 - Dönüşüm kartı dünyanın altında ortada durur (190 x 70).
 - Yalnız kartların arka planı çizilir; dünya arka planı yoktur.
-
-**Eski görünüm.** Alanlar dünyanın üstünde durur: sol altta 130 piksel genişliğinde sütun (sahne ve morph alanları), ortada altta dönüşüm paneli, sol üstte morph düğmesi.
-
-**Morph listesi (üstte açılan panel).** Başlığı "HUD morph'ları" (`mappet.gui.huds.overlay.title`). Yeni görünümde başlık çubuğu 28 piksel yüksekliktedir. Sağ tık menüsünde şu metinler vardır: "HUD morph ekle", "Bu HUD morph'unu kopyala", "Kopyalanan HUD morph'unu yapıştır", "Bu HUD morph'unu kaldır".

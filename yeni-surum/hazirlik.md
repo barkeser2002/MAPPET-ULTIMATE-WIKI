@@ -19,6 +19,6 @@ Ses ve doku ayarları sunucu tarafındadır:
 
 - Ses bölümü: `audio.max_uploads_mb` (yüklenen sesler için disk, 1024) ve `audio.max_downloads_mb` (adreslerden indirilen sesler, 2048).
 - Doku bölümü: `textures.max_file_mb` (8), `textures.max_side` (4096), `textures.max_megapixels` (8).
-- Bir doku oyuncu girer girmez insin diye Dokular panelinde **Önceden yükle** işaretlenir; dokunun ayar dosyasına `"preload": true` yazılır.
+- Bir doku oyuncu girer girmez insin diye Dokular panelinde **Önceden yükle** işaretlenir ve **Ayarları kaydet**'e basılır; dokunun ayar dosyasına `"preload": true` yazılır.
 
 Bu sınırlar sunucu açılırken okunur; değiştirdiysen sunucuyu yeniden başlat.

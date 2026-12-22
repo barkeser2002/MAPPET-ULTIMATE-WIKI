@@ -28,6 +28,8 @@ function hizAyarla(p, carpan)
 }
 ```
 
+**Adanmış sunucuda:** `setWalkSpeed`, `setFlySpeed` ve sıfırlamaları Minecraft 1.12.2'nin yalnız istemcide bulunan yöntemlerini çağırır. Kod incelemesine göre tek oyunculu ve LAN dünyada çalışır, adanmış sunucuda hata verir (oyunda denenmedi). Orada yürüme hızı için [`setModifier`](../../api/IScriptEntity/setModifier.md) kullan: `p.setModifier("generic.movementSpeed", 0.05)`; geri almak için `0` ver.
+
 `resetWalkSpeed()` ve `resetFlySpeed()` varsayılana döndürür. `isFlying()` oyuncunun şu an uçup uçmadığını söyler.
 
 Düşme hasarını engelleme: düşme mesafesi sayacını sıfırla. Tek seferlik yetmez, oyuncu havadayken her tick ya da birkaç tick'te bir yinelenmelidir.
@@ -43,29 +45,3 @@ function dusmeKorumasi(c)
     c.scheduleScript("dusmeKorumasi", 2);
 }
 ```
-
-Oyun modu sayıyla verilir: 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici. Geçici olarak izleyici yapıp eski moda dönme (`HologramByPolat.js`):
-
-```javascript
-function izleyiciYap(p)
-{
-    var st = p.getStates();
-
-    st.setNumber("eski_mod", p.getGameMode());
-    p.setGameMode(3);
-}
-
-function eskiModaDon(p)
-{
-    var st = p.getStates();
-
-    if (!st.has("eski_mod")) return;
-
-    p.setGameMode(st.getNumber("eski_mod"));
-    st.reset("eski_mod");
-}
-```
-
-Eski modu state'te tutmanın nedeni: script yeniden yüklenirse ya da oyuncu çıkıp girerse bellekteki değişken kaybolur, oyuncu izleyici modunda kalır. Girişte `eski_mod` varsa geri döndür.
-
-Dikkat edilecekler:

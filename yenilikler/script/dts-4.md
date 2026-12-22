@@ -2,10 +2,14 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 4/4 · [önceki](dts-3.md)
+Parça 4/5 · [önceki](dts-3.md) · [sonraki](dts-5.md)
 
-- Yöntem 1 (önerilen): script dosyasının başına `/// <reference path="mappet.d.ts" />` ekle. Lang dosyası bu satırın kullanılmasını ve `.d.ts` dosyasının script'in yanında olmasını söyler.
-- Yöntem 2 (öneri): script klasörüne bir `jsconfig.json` koy. Böylece her `.js` dosyasında tanımlar ayrıca eklenmeden yüklenir:
+## VS Code'da kullanım
+
+Mappet hazır bir `jsconfig.json` vermez; aşağıdakiler VS Code için öneridir.
+
+- Yöntem 1 (önerilen): script dosyasının başına `/// <reference path="mappet.d.ts" />` ekle. Komutun başarı mesajı da bu satırı ve `.d.ts` dosyasının script'in yanında durmasını söyler.
+- Yöntem 2 (öneri): script'leri düzenlediğin çalışma klasörüne bir `jsconfig.json` koy. Sunucudaki `mappet/scripts` klasörüne koyma: orada her `.json` dosyası bir script sayılır ve listede boş bir `jsconfig` script'i görünür. Çalışma klasöründeki `jsconfig.json` sayesinde her `.js` dosyasında tanımlar ayrıca eklenmeden yüklenir:
 
 ```json
 {
@@ -20,15 +24,6 @@ Parça 4/4 · [önceki](dts-3.md)
 
 | Komut | Sözdizimi | Argüman | Açıklama |
 |---|---|---|---|
-| `/mp script dts` | `{l}{6}/{r}mp {8}script dts` | yok (0) | `config/mappet/mappet.d.ts` dosyasını yazar |
+| `/mp script dts` | `/mp script dts` | yok | `config/mappet/mappet.d.ts` dosyasını yazar |
 
 Komut `CommandScript` içinde kayıtlıdır. Üst komut `CommandMappet` yetki seviyesini `2` döndürür. Ayar anahtarı yoktur.
-
-## Sınırlar ve dikkat edilecekler
-
-- **Tanımlar build anındaki `docs.json` ile sınırlıdır.** Yeni bir API metodu eklendiğinde `docs.json` yeniden üretilmeli ve mod yeniden derlenmelidir. Belgede olmayan metot tamamlanmaz.
-- **Elle düzenleme kaybolur.** Dosya her çalıştırmada üzerine yazılır. Başlık yorumu da bunu söyler.
-- **Tip güvenliği sınırlıdır.** Minecraft sınıfları ve `Object`, `any` olur; `java.util.List` gibi koleksiyonlar `any[]` döner. Editör sadece belgelenmiş tipleri denetler.
-- **Çalışma zamanı denetimi yoktur.** `.d.ts` yalnızca editör yardımıdır; script'i çalıştırmaz ve hata yakalamaz.
-- **Dosya script klasöründe değildir.** Bkz. "Dosya yeri ve adı".
-- **Komut sunucuda çalışır.** `config` klasörü, komutu çalıştıran tarafın (sunucu ya da istemci) klasörüne yazılır. Sunucu sahibinin dosyayı kendi bilgisayarına taşıması gerekir.

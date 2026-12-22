@@ -41,7 +41,7 @@ function dongu(c, p, jeton)
 
     // ... her tick yapılacak iş
 
-    c.scheduleScript(1, function (ctx) { dongu(ctx, p, jeton); });
+    c.scheduleScript(0, function (ctx) { dongu(ctx, p, jeton); });   // 0 = sonraki tick
 }
 ```
 

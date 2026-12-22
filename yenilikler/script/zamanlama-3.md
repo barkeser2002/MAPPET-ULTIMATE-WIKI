@@ -2,7 +2,19 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/5 · [önceki](zamanlama-2.md) · [sonraki](zamanlama-4.md)
+Parça 3/6 · [önceki](zamanlama-2.md) · [sonraki](zamanlama-4.md)
+
+### `scheduleScript(int delay, ScriptObjectMirror function)` — `IScriptEvent`
+
+Bir JavaScript fonksiyonunu (script adı değil) `delay` tick sonra çağırır; fonksiyon tek argüman olarak bir bağlam (`IScriptEvent`) alır. `function` boş ya da fonksiyon değilse `IllegalStateException` fırlatır. Dönüş: iptal tutamacı; kuyruk doluysa `0`.
+
+```js
+function main(c) {
+    c.scheduleScript(60, function (context) {
+        context.send("Üç saniye sonra çağrıldı!");
+    });
+}
+```
 
 ### `scheduleScript(int delay, Consumer<IScriptEvent> consumer)` — `IScriptEvent`
 
@@ -30,6 +42,3 @@ function main(c) {
 | `scripts.max_scheduled` | Script başına zamanlanmış fonksiyon | tam sayı | 1024 | 0 – 1000000 | sunucu |
 | `scripts.cancel_scheduled_on_logout` | Çıkışta iptal et | evet/hayır | hayır (false) | — | sunucu |
 | `events.max_queued_executions` | (olay kuyruğu, genel sınır) | tam sayı | 10000 | 100 – 1000000 | sunucu |
-
-- `scripts.max_scheduled`: 0 sınırsızdır. Bir script aynı oyuncu için bu sayıdan fazla bekleyen iş zamanlarsa hata alır. Ayar, `scripts` kategorisinde `max_scheduled` anahtarıdır (`Mappet.java`, `scriptsMaxScheduled`).
-- `scripts.cancel_scheduled_on_logout`: açıksa oyuncu çıkınca, o oyuncu için çalışacak bekleyen işler silinir. Oyuncusuz (sunucu) işler silinmez. (`Mappet.java`, `scriptsCancelScheduledOnLogout`; uygulama `EventHandler.java`, çıkış olayında `removeByOwner`.)

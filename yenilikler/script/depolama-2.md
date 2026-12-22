@@ -2,7 +2,16 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/4 · [önceki](depolama.md) · [sonraki](depolama-3.md)
+Parça 2/5 · [önceki](depolama.md) · [sonraki](depolama-3.md)
+
+### `getNumber(String key)` — `IScriptStorage`
+
+- Dönüş: `double`. Anahtar yoksa veya değer sayı değilse `0`.
+- Metin olarak saklanmış `"5"` değeri `0` döner.
+
+### `getBoolean(String key)` — `IScriptStorage`
+
+- Dönüş: `boolean`. Anahtar yoksa veya değer `true` değilse `false`.
 
 ### `set(String key, Object value)` — `IScriptStorage`
 
@@ -42,18 +51,4 @@ function main(c)
 
     c.send("Bu script " + runs + " kez çalıştı.");
 }
-```
-
-Nesne saklamak için `JSON.stringify` / `JSON.parse` kullanın:
-
-```js
-var list = [];
-
-if (storage.has("list"))
-{
-    list = JSON.parse(storage.getString("list"));
-}
-
-list.push("abc");
-storage.set("list", JSON.stringify(list));
 ```

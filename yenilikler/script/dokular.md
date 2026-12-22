@@ -4,7 +4,7 @@
 
 Parça 1/7 · [sonraki](dokular-2.md)
 
-Sunucunun doku kütüphanesi, dünyanın `mappet/textures` klasöründeki resimleri ve script'lerin `loadTexture` ile indirttiği resimleri tutar. Harita yapımcısı, script'lerle bir resmi UI'da, morph'ta ya da HUD'da kullanmak için bu API'yi kullanır. Sunucu sahibi indirme ve dönüştürme sınırlarını `Mappet.java` içindeki `textures` ayarlarıyla belirler.
+Sunucunun doku kütüphanesi, dünyanın `mappet/textures` klasöründeki resimleri ve script'lerin `loadTexture` ile indirttiği resimleri tutar. Harita yapımcısı, script'lerle bir resmi UI'da, morph'ta ya da HUD'da kullanmak için bu API'yi kullanır. Sunucu sahibi indirme ve dönüştürme sınırlarını McLib ayar ekranının `textures` (Dokular) bölümünden belirler.
 
 ## Nasıl kullanılır
 

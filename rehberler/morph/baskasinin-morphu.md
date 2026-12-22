@@ -43,7 +43,7 @@ function kontrol(c)
 
     if (genel.getString(anahtar) !== metin) genel.setString(anahtar, metin);
 
-    c.scheduleScript("kontrol", 4);
+    c.scheduleScript("kontrol", 3);     // içeriden 3 = 4 tick'te bir
 }
 ```
 
@@ -66,5 +66,3 @@ function don(c, p, hedefAd)
 ```
 
 Seçici menünün kurulumu için bkz. [oyuncu seçici](../arayuz/oyuncu-secici.md) ve [önizleme](../arayuz/onizleme.md).
-
-Kopyayı NPC'ye verme, yani yerinde bir illüzyon bırakma (`lokiiluzyon.js`):

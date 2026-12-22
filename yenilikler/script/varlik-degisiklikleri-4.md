@@ -26,4 +26,4 @@ Parça 4/5 · [önceki](varlik-degisiklikleri-3.md) · [sonraki](varlik-degisikl
 
 ## Ayarlar ve komutlar
 
-Komut filtresi ayarı. Kod `Mappet.java` ve `SecurityHardening.java` içinde okunur.
+Komut filtresi ve NPC paket birleştirme ayarları:

@@ -2,7 +2,20 @@
 
 [← Master](../../wiki.md) · Ham kod: [divide.js](../../raw/SUNUCU-SKR%C4%B0PTLER/divide.js)
 
-divide.js — Mappet 1.12.2 "Vali" komutu: baktığın oyuncuya, SADECE onun göreceği mavi bir sohbet mesajı yollar. Kurulum: minecraft/saves/<DÜNYA_ADI>/mappet/scripts/divide.js Kullanım (iki yol): 1) Doğrudan komut:  /mp script exec @s divide.
+Bakılan ya da adı yazılan oyuncuya, yalnız onun göreceği “gücün yarıya indi” anlamında mavi bir mesaj gönderir. Can ya da güç gerçekten değişmez.
+
+**Çalıştırma:** `/mp script exec @p divide` ya da Mappet sohbet tetikleyicisi: `!divide` veya `!divide <oyuncu>`.
+
+**Ayarlar:**
+
+- `CHAT_KOMUT`: sohbet sözcüğü
+- `MENZIL` = 64: menzil
+- `YETKILILER`: izinli adlar; boşsa herkes
+- `MSG_HEDEF`: gönderilen metin
+
+**Dikkat:**
+
+- Yedek arama `koniIleBul` sonuç vermez: `getEntities` 50 bloktan büyük yarıçapta boş liste döndürür. `MENZIL` 50 ya da altı olursa işler.
 
 Mappet API: `getEntities`
 

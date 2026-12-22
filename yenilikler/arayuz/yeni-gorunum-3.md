@@ -11,9 +11,9 @@ Parça 3/6 · [önceki](yeni-gorunum-2.md) · [sonraki](yeni-gorunum-4.md)
 - Yol: panelin adı, sonra içeriğin id'sindeki klasörler, en sonda içerik adı. Örnek: `Görevler / esnaf / kılıç` (ayraç ` / `).
 - `Breadcrumb.parts()` id'yi `/` ile böler ve boş parçaları atar.
 - Sığmazsa sırayla kısaltılır (`Breadcrumb.fit()`):
-  1. Panel adından sonraki klasörler `...` ile gizlenir.
-  2. Sadece panel adı ve içerik adı kalır (başta `...`).
-  3. İçerik adının sonu (`...`) ile kısaltılır.
+  1. Panel adından sonraki klasörler soldan başlayarak tek tek gizlenir, yerlerine `...` yazılır: `Görevler / ... / kılıç`.
+  2. Panel adı da gizlenir: `... / kılıç`.
+  3. Yalnızca içerik adı kalır ve sonu `...` ile kesilir.
 - Yol, içerik seçili değilken yalnızca panel adından oluşur ve soluk renkte çizilir.
 - Durum yazısı, yol için en az 60 px yer kalırsa gösterilir.
 

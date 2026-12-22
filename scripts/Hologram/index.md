@@ -2,9 +2,19 @@
 
 [← Master](../../wiki.md) · Ham kod: [Hologram.js](../../raw/SUNUCU-SKR%C4%B0PTLER/Hologram.js)
 
-function main(_0x2dd733){var _0x342c3a=_0x4243,_0x272686=_0x2dd733('getSubject')()(_0x342c3a(0x1a8))(),_0x4e8747=mappet(_0x342c3a(0x1ae))(_0x272686),_0x47e5df=_0x4e8747(_0x342c3a(0x1ad))(_0x342c3a(0x1aa))(0x1)('split')('\x20')(0x0);_0x47e5d
+Oyuncunun üstündeki morph'un skinini okuyup aynı skinle, olduğu yerde 15 saniye (300 tick) duran bir `blockbuster.fred` görüntüsü bırakır.
 
-Mappet API: 
+**Çalıştırma:** Morph giyiliyken çalıştır: `/mp script exec @p Hologram`.
+
+**Ayarlar:**
+
+- `morph add world 300`: görüntünün süresi (tick)
+
+**Dikkat:**
+
+- Kod bilerek okunmaz hâle getirilmiş; açıklama yalnız metin tablosu çözülerek yazıldı. Okunur satırlı hâli: [tft](../tft/index.md).
+- Skin adının sonuna fazladan `:` ekliyor; skin bu yüzden bulunamayabilir.
+- Morph yoksa ya da morph'un skin alanı yoksa hata verir.
 
 ## Parçalar
 - [üst seviye (değişkenler/sabitler)](_ust-seviye.md)

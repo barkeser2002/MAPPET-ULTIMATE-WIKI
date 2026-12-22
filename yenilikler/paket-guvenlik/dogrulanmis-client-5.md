@@ -23,4 +23,4 @@ Parça 5/7 · [önceki](dogrulanmis-client-4.md) · [sonraki](dogrulanmis-client
 | `identity.key` | client | `~/.mappet/` (kullanıcının ev klasörü) | Cihaz anahtarı (EC P-256; ECDH yoksa RSA-2048). Yalnızca "yeni cihaz" bildirimi için. Okunamazsa cihazsız devam eder. |
 | `known_servers.json` | client | `config/mappet/` | İstemcinin tanıdığı sunucular. |
 
-Anahtar dosyaları metin biçimindedir (`algorithm:`, `private:`, `public:`, Base64). Sunucu kimliği ve cihaz anahtarı yedeklenebilir; silinirse yeni kimlik oluşur ve tüm istemciler "sunucu değişti" uyarısı görür.
+Anahtar dosyaları metin biçimindedir (`algorithm:`, `private:`, `public:`, Base64). Sunucu kimliği ve cihaz anahtarı yedeklenebilir. `server_identity.key` silinirse sunucu yeni bir kimlik üretir ve daha önce bağlanmış bütün istemciler "sunucu değişti" uyarısı görür. Oyuncunun `identity.key` dosyası silinirse yalnızca sunucuda "yeni cihaz" bildirimi çıkar.

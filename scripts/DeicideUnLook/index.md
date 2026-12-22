@@ -2,9 +2,13 @@
 
 [← Master](../../wiki.md) · Ham kod: [DeicideUnLook.js](../../raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnLook.js)
 
-function main(c) { var source = c.getSubject(); if (!source) { return; } var result = source.rayTrace(32); if (!result // !result.isEntity())
+Bakılan oyuncunun hem bakış hem konum kilidini açar (menzil 32 blok). [DeicideLook](../DeicideLook/index.md), [NullObey](../NullObey/index.md) ve [BakBana](../BakBana/index.md) kilitlerinde işe yarar.
 
-Mappet API: 
+**Çalıştırma:** Kilitli oyuncuya nişan alıp çalıştır: `/mp script exec @p DeicideUnLook`.
+
+**Ayarlar:**
+
+- `rayTrace(32)`: menzil (blok)
 
 ## Parçalar
 - [main()](main.md)

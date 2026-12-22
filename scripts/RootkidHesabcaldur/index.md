@@ -2,9 +2,14 @@
 
 [← Master](../../wiki.md) · Ham kod: [RootkidHesabcaldur.js](../../raw/SUNUCU-SKR%C4%B0PTLER/RootkidHesabcaldur.js)
 
-flex function main(c){var a=c.getSubject();if(!a.isPlayer()){return;}if(a.getName()!=="mappetazerbaijan"){a.send("Bu scripti sadece mappetazerbaijan calistirabilir!");return;}var b=c.getServer().getEntities("@a");for(var i=0;i<b.size();i++)
+[RootKidHesabcal](../RootKidHesabcal/index.md) ile başlayan izlemeyi bitirir: `stalking` işaretli bütün oyuncuları hayatta kalma kipine alır, morph'larını kaldırır ve işareti siler.
 
-Mappet API: 
+**Çalıştırma:** `/mp script exec @p RootkidHesabcaldur`. Yalnız kodda adı yazılı oyuncu çalıştırabilir.
+
+**Dikkat:**
+
+- Önceki oyun kipi saklanmaz; herkes 0 (hayatta kalma) kipine döner.
+- Yalnız çevrimiçi oyuncuları işler.
 
 ## Parçalar
 - [üst seviye (değişkenler/sabitler)](_ust-seviye.md)

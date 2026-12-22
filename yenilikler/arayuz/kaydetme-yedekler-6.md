@@ -4,6 +4,10 @@
 
 Parça 6/8 · [önceki](kaydetme-yedekler-5.md) · [sonraki](kaydetme-yedekler-7.md)
 
+- Kaynak: `Mappet.java` içinde `builder.category("backups").getInt("keep", 7, 0, 365)`; `backupsKeep` alanında tutulur.
+- Zip'ler `<dünya>/mappet-backups/` klasöründedir (`DimensionManager.getCurrentSaveRootDirectory()` altında).
+- Komut yoktur.
+
 ## Kurtarma (bozuk dosya)
 
 Bir içerik dosyası boş olduğunda, ayrıştırılamadığında ya da `null` çıktığında `RecoveringReader` şu sırayla davranır:
@@ -12,8 +16,3 @@ Bir içerik dosyası boş olduğunda, ayrıştırılamadığında ya da `null` �
 2. Değilse bozuk dosya `<ad>.corrupt-yyyyMMdd-HHmmss` adına taşınır (aynı ad varsa `-2`, `-3` ... eklenir, 100'e kadar).
 3. `<ad>.bak` ayrıştırılabiliyorsa okunur ve taşınmış dosyanın yerine yazılır (`restored`).
 4. `.bak` da yoksa ya da bozuksa sonuç `NONE`'dır; içerik boş nesne olarak yüklenmez (`BaseManager.load` `null` döner).
-
-- Dosya hiç yoksa ya da okunamıyorsa (izin, disk hatası) hiçbir şey taşınmaz; sonuç `NONE`.
-- Kurtarma kullanıldığında sunucu konsoluna ve dünya loguna bir satır yazılır ve açık olan operatörlere mesaj gider (`mappet.info.data.recovered`: "içerik dosyası bozuktu. Mappet onu kenara aldı, varsa yedeğini kullandı; ayrıntı sunucu logunda.").
-- Aynı satır 10 dakikada bir kez bildirilir (`RecoveryNotices.REPEAT_AFTER_MILLIS`). Yeni dünya açılınca bildirim geçmişi sıfırlanır (`RecoveryNotices.forget`).
-- Kullanılan yerler: `BaseManager.getCached` → `NBTToJsonLike.readRecovering` (içerik dosyaları), `ScriptManager` (script kodu; boş dosyada `.bak` kullanılır).

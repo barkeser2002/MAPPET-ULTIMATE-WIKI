@@ -2,9 +2,9 @@
 
 [← Master](../../wiki.md) · Ham kod: [DeicideUnFreeze.js](../../raw/SUNUCU-SKR%C4%B0PTLER/DeicideUnFreeze.js)
 
-function main(c) { var s = c.getSubject(); s.unlockPosition() }
+[DeicideFreeze](../DeicideFreeze/index.md) ile konumu kilitlenen oyuncuyu serbest bırakır. Bakış kilidine dokunmaz.
 
-Mappet API: 
+**Çalıştırma:** Serbest kalacak oyuncuyu hedef ver: `/mp script exec <oyuncu> DeicideUnFreeze`.
 
 ## Parçalar
 - [main()](main.md)

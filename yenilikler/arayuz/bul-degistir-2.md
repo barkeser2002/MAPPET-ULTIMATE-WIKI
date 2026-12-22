@@ -6,7 +6,7 @@ Parça 2/6 · [önceki](bul-degistir.md) · [sonraki](bul-degistir-3.md)
 
 ## Arayüz nasıl çalışır
 
-Çubuk editörün sağ üst köşesine, `x = editör genişliği - 252`, `y = 6`, `240 x 66` boyutunda yerleşir. Editörün çocuğu olarak eklenir ve editörün üstünde durur (`GuiScriptPanel.java:310`: `this.editor.add(this.code, this.search)`).
+Çubuk editörün sağ üst köşesine, `x = editör genişliği - 252`, `y = 6`, `240 x 66` boyutunda yerleşir. Metin kutusuyla aynı kaba, ondan sonra eklenir; bu yüzden metnin üstünde çizilir (`GuiScriptPanel`: `this.editor.add(this.code, this.search)`).
 
 **Arama modu** (66 px yükseklik):
 

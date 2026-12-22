@@ -2,9 +2,17 @@
 
 [← Master](../../wiki.md) · Ham kod: [FarawayKick.js](../../raw/SUNUCU-SKR%C4%B0PTLER/FarawayKick.js)
 
-function main(c) { var source = c.getSubject(); if (!source) { return; } var result = source.rayTrace(32); if (!result // !result.isEntity())
+Bakılan oyuncuyu `/kick` komutuyla sunucudan atar (menzil 32 blok).
 
-Mappet API: 
+**Çalıştırma:** Bir oyuncuya nişan alıp çalıştır: `/mp script exec @p FarawayKick`.
+
+**Ayarlar:**
+
+- `rayTrace(32)`: menzil (blok)
+
+**Dikkat:**
+
+- Yetki denetimi ve onay sorusu yok; scripti tetikleyebilen herkes oyuncu atabilir.
 
 ## Parçalar
 - [main()](main.md)

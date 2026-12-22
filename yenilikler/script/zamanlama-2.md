@@ -2,7 +2,23 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 2/5 · [önceki](zamanlama.md) · [sonraki](zamanlama-3.md)
+Parça 2/6 · [önceki](zamanlama.md) · [sonraki](zamanlama-3.md)
+
+```js
+function main(c) {
+    var states = c.getServer().getStates();
+    var counter = states.getNumber("counter");
+
+    if (counter < 10) {
+        c.send(counter + " Mississippi...");
+        states.add("counter", 1);
+        c.scheduleScript(20);
+    } else {
+        states.reset("counter");
+        c.send("Here I go!");
+    }
+}
+```
 
 ### `scheduleScript(String function, int delay)` — `IScriptEvent`
 
@@ -34,17 +50,5 @@ function main(c) {
 // Script "b"
 function main(c) {
     c.send("Bir saniye önce a dedi ki: " + c.getValue("message"));
-}
-```
-
-### `scheduleScript(int delay, ScriptObjectMirror function)` — `IScriptEvent`
-
-Bir JavaScript fonksiyonunu (script adı değil) `delay` tick sonra çağırır; fonksiyon tek argüman olarak bir bağlam (`IScriptEvent`) alır. `function` boş ya da fonksiyon değilse `IllegalStateException` fırlatır. Dönüş: iptal tutamacı; kuyruk doluysa `0`.
-
-```js
-function main(c) {
-    c.scheduleScript(60, function (context) {
-        context.send("Üç saniye sonra çağrıldı!");
-    });
 }
 ```

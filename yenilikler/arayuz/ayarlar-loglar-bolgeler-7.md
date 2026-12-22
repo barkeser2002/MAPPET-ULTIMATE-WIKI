@@ -2,7 +2,15 @@
 
 [← Arayüz ve paneller](index.md) · [← Master](../../wiki.md)
 
-Parça 7/7 · [önceki](ayarlar-loglar-bolgeler-6.md)
+Parça 7/8 · [önceki](ayarlar-loglar-bolgeler-6.md) · [sonraki](ayarlar-loglar-bolgeler-8.md)
+
+### Bölgeler ve koşul modelleri: yeni görünüm
+
+- Üst çubuk: yol (`Bölgeler / (x, y, z)` veya `Koşul modelleri / (N) (x, y, z)`) ve kenar çubuğu simgesi.
+- Sol: liste sütunu (200 px), sağ tık yok. Liste boşsa "Bölge bloğu bulunamadı" veya "Koşul modeli bloğu bulunamadı" yazar.
+- Ortada: düzenleyici (bölge) veya blok ayarları + model listesi (koşul modeli).
+- Koşul modeli: model kartı ortada; altta dönüşüm alanları (250x70).
+- Boş durum yazıları: bir blok seçilmemişse "Düzenlemeye başlamak için listeden … seç" (`mappet.gui.region.info.select`, `mappet.gui.conditionModel.info.select`); koşul modeli seçili değilse "Model listesinden bir model seç ya da yenisini ekle" (`mappet.gui.conditionModel.info.no_model`).
 
 ### Ne zaman kaydeder
 
@@ -18,12 +26,3 @@ Parça 7/7 · [önceki](ayarlar-loglar-bolgeler-6.md)
 | Tuş | Panel | İşlev |
 |---|---|---|
 | `N` | Bölgeler, Koşul modelleri | Kenar çubuğunu aç/kapat (`mappet.gui.panels.keys.toggle_sidebar`) |
-
-## Sınırlar ve dikkat edilecekler
-
-- Loglar "yenile" yalnızca son alınan satırdan sonrasını ister. Dosya dışarıdan silinir veya yeniden başlatılırsa ekrandaki eski satırlar kalır; "Yenile" bunları temizlemez.
-- Log satırları birikir (`logLines` panelde silinmez). Çok uzun oturumda liste büyür.
-- Koşul modelinde sıra önemlidir: blok listeyi baştan sona gezer ve koşulu tutan **son** satırın morph'unu gösterir (`TileConditionModel`). Genel koşulu üste, özel koşulu alta koyun. Hiçbiri tutmazsa morph gösterilmez.
-- Sunucu ayarlarında forge tetikleyicileri tehlikelidir (dünyayı bozabilir); yalnızca bilerek açın.
-- Yeni görünüm ile eski görünüm arasında geçiş için dashboard kapatılıp açılmalı; panel değişimi anında değil.
-- Yeni görünümde panel düzeni sabit piksellerle (200 px, 120 px, 24 px, 34 px) çizilir; çok dar pencerede liste ve editör sıkışabilir.

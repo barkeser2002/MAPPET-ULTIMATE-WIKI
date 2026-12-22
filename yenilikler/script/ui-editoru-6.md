@@ -2,42 +2,17 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 6/7 · [önceki](ui-editoru-5.md) · [sonraki](ui-editoru-7.md)
+Parça 6/8 · [önceki](ui-editoru-5.md) · [sonraki](ui-editoru-7.md)
 
-## Geri alma geçmişi
+`UIImportNote.hints(transition, placeholders, rules, notes)` rapor ipuçlarını döndürür. Sıra: önce kurtarılanlar (`recovered_transition`, `recovered_placeholders`, `recovered_rules`), sonra ya `clean` (hiç not yoksa) ya da uyarı türüne göre: `unsupported`, `dynamic_handler`, `context`, `missing_handler`.
 
-- Her değişiklik `finishMutation()` ile geçmişe yazılır. Önceki durum ile sonraki durum aynı değilse eklenir.
-- En fazla 100 kayıt tutulur (`MAX_HISTORY = 100`); fazlası en eskiden atılır.
-- Yeni değişiklik yapılınca yinele geçmişi temizlenir.
-- Geçmiş durumu: ekran verisi (NBT kopyası), seçili yol, seçili yer tutucu ve tepkisel kural, denetçi sekmesi.
-- Ekran değişince geçmiş temizlenir (`fill()`).
-- Klavyede Geri al/Yinele kısayolu yok: `GuiUIPanel` içinde Ctrl+Z / Ctrl+Y tuşu kaydı bulunmadı, yalnız araç çubuğu düğmeleri var.
+## Denetçi ve düzen (inspector)
 
-## Script API
+Düzen iki görünümde kurulur (`newLook` = `GuiMappetDashboard.isNewLookEnabled()`):
 
-Dışa aktarılan scriptte kullanılan çağrılar (`UIScriptExporter` içinde üretilir):
+- Yeni görünüm: denetçi sağ sütundur (`x 0.64`, genişlik `0.36`). Üstte bileşen araç çubuğu, ardından bileşen listesi, seçim etiketi, sekme düğmeleri (Özellikler / Davranış) ve kaydırmalı özellik alanı gelir. Bölümler kart (`GuiLookCard`) olarak gösterilir.
+- Eski görünüm: aynı bölümler sabit koordinatlarla yerleşir; sekme yerine `inspectorMode` döner düğmesi (Özellikler / Davranış) kullanılır.
 
-### `mappet.createUI(c, "uiHandler")` — global `mappet`
+Bölümler (başlık anahtarları): ayarlar (`ui_settings`), yer tutucular (`placeholders`), tepkisel özellik kuralları (`reactive_property_rules`), bileşen kimliği ve ipuçları, kısayollar (`keybinds_key_action_label_ctrl`), bağlam öğeleri (`context_items_icon_action_label`), animasyonlar (giriş, üzerine gelme, tıklama), bileşen özel alanları (etiket, metin girişi, ilerleme çubuğu, ses, morph, öğe, düzen).
 
-Ekranı oluşturur. İlk argüman olay (`c`), ikinci argüman aynı scriptteki işleyici fonksiyonun adı. Dönüş: arayüz kurucusu (`IMappetUIBuilder`). İşleyici başka scriptteyse `mappet.createUI("script", "fonksiyon")` biçimi kullanılır.
-
-```js
-function main(c) {
-    var ui = mappet.createUI(c, "uiHandler");
-    ui.background();
-    ui.closable(false);
-    ui.paused(true);
-    // bileşenler ...
-    c.getSubject().openUI(ui);
-}
-```
-
-### `c.getSubject().getUIContext()` — `IScriptPlayer` (subject)
-
-İşleyici içinde açık arayüzün bağlamını verir. Yoksa `null` döner; dışa aktarılan kod bu durumda `return` eder.
-
-### `uiContext.getLast()` / `uiContext.isClosed()` — `IMappetUIContext`
-
-`getLast()`: son tıklanan/tetiklenen bileşen kimliği. `isClosed()`: ekran kapandı mı. Dışa aktarılan `uiHandler` bu iki çağrıyla dallanır.
-
-Not: `uiContext` tipi `GuiUIPanel` içinde JS tamamlama için `IMappetUIContext` olarak tanımlı; `c` için `IScriptEvent`.
+Kısayol satırı biçimi (`parseKeybinds`): `tuş | eylem | etiket | ctrl | shift | alt`. En az 3 parça ve ilk parça tamsayı olmalı; ctrl/shift/alt isteğe bağlıdır. Satır sayısı serbest.

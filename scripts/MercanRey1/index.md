@@ -2,7 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [MercanRey1.js](../../raw/SUNUCU-SKR%C4%B0PTLER/MercanRey1.js)
 
-var RANGE = 44; var DURATION = 80; var INTERVAL = 5; var STATE_KEY = "rey_perspectiva_probabilidad_state"; var LAST_KEY_PREFIX = "rey_perspectiva_probabilidad_last_"; var ARCHETYPES = ( { id: "divior_harkos", aliases: ("divior", "harkos", "
+"Perspectiva de Probabilidad": yaklaşık 5 saniye boyunca 44 blok çevredeki bütün canlıları okur. Ad, taşınan eşya, birlik, can ve harekete bakıp sınıf, olası hamle ve risk yüzdesi yazar. Çalıştıran hız ve gece görüşü alır.
+
+**Çalıştırma:** `/mp script exec @p MercanRey1`; özet eylem çubuğunda, en riskli 6 canlının dökümü sonda sohbette. `stop` keser.
+
+**Ayarlar:**
+
+- `RANGE` = 44: menzil (blok)
+- `DURATION` = 80: süre (tick)
+- `INTERVAL` = 5: okuma aralığı (tick)
+- `ARCHETYPES`: sınıf adları, etiketler, hazır cümleler
+
+**Dikkat:**
+
+- Yüzdeler ölçüm değil, koddaki sabit puanların toplamıdır.
+- Kelimeler metnin içinde parça olarak aranır; ilgisiz bir ad ya da eşya da eşleşebilir.
+- Kayıt tektir: ikinci kişi başlatınca ilk okuma durur.
 
 Mappet API: `getPotion`, `set`, `get`
 

@@ -4,6 +4,8 @@
 
 Parça 2/2 · [önceki](baskasinin-morphu.md)
 
+Kopyayı NPC'ye verme, yani yerinde bir illüzyon bırakma (`lokiiluzyon.js`):
+
 ```javascript
 function main(c)
 {

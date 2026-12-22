@@ -14,7 +14,7 @@ Parça 2/4 · [önceki](http.md) · [sonraki](http-3.md)
 
 ### Callback imzası
 
-`callback(IScriptHttpResponse response, IScriptEvent c)`. İkinci parametre, isteği yapan script'in bağlamının kopyasıdır (`c.send(...)` gibi çağrılar bu bağlamla çalışır).
+`callback(IScriptHttpResponse response, IScriptEvent c)`. İkinci parametre, isteği yapan script'in bağlamının kopyasıdır (`c.send(...)` gibi çağrılar bu bağlamla çalışır). Bu `c` script adı taşımaz: `c.getScript()` boş döner ve `c.getStorage()` hata verir. Depolama gerekiyorsa istekten önce `var storage = c.getStorage();` ile al ve callback içinde o değişkeni kullan.
 
 ### `IScriptHttpResponse` — callback'in `response` parametresi
 

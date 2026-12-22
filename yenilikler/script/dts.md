@@ -2,7 +2,7 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 1/4 · [sonraki](dts-2.md)
+Parça 1/5 · [sonraki](dts-2.md)
 
 `/mp script dts` komutu, Mappet script API'sinin TypeScript tanımlarını (`mappet.d.ts`) üretir. VS Code gibi editörler bu dosya sayesinde script'lerde metot önerir ve tür hatalarını gösterir. Kullanan: script yazan harita yapımcısı ve sunucu sahibi.
 
@@ -31,7 +31,7 @@ Parça 1/4 · [sonraki](dts-2.md)
 | Başarı mesajı | `mappet.success.scripts.dts`: dosyanın mutlak yolunu gösterir |
 | Hata mesajı | `mappet.error.script.dts_failed`: "Could not write mappet.d.ts: %s" (ör. `docs.json` jar içinde bulunamazsa) |
 
-Dosya script klasörüne (dünya içindeki `mappet/scripts`) yazılmaz. Orada `.json` olmayan her dosya script sayılır (`ScriptManager`, `isData`), bu yüzden `.d.ts` oraya konursa script olarak yüklenmeye çalışılır.
+Dosya script klasörüne (dünya içindeki `mappet/scripts`) yazılmaz. Orada `.json` olmayan her dosya bütünlük listesinde script sayılır; `.d.ts` oraya konursa sunucu açılışında ve `/mp security integrity` çıktısında onaysız (NEW) script olarak görünür. Script'leri bilgisayarındaki ayrı bir klasörde düzenleyip tanım dosyasını oraya koy.
 
 ## İçerik nasıl üretiliyor
 

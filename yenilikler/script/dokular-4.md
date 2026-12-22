@@ -23,10 +23,9 @@ function main(c) {
 }
 ```
 
-Animasyon bilgisi bir `.json` yan dosyasından gelir: `doom/fire.png.json` içinde `{"frames": 16, "frameTime": 50}` (`TextureSidecar`). `frameTime` 10 ile 60000 ms arasına sıkıştırılır. `preload: true` ise yükleme sırasını öne alır.
+GIF dosyası kendi kareleri ve süresiyle gelir. Kareleri alt alta dizili PNG ya da JPEG için kare sayısı bir `.json` yan dosyasına yazılır: `doom/fire.png` için `doom/fire.png.json` içinde `{"frames": 16, "frameTime": 50}` (`TextureSidecar`). `frameTime` yazılmazsa 50 ms kullanılır; değer 10 ile 60000 ms arasına sıkıştırılır ve GIF'te GIF'in kendi süresinin yerine geçer. `"preload": true` olan dokuyu oyuncular girince önce indirir.
 
 ## Adres nasıl kullanılır (UI, morph, HUD)
 
 - Script'in verdiği `mp.tex:...` adresi bir Minecraft `ResourceLocation` olarak kullanılır: alan adı `mp.tex`, yol id'dir (`ClientTextures.location`).
 - İstemci tarafında `ClientTextures` bu alan adını karşılar. Dosya sunucudan oyuncuya aktarılır, istemci önbelleğinde tutulur ve kullanıldığında (`MappetTexture.request`) yüklenir.
-- Morph ve diğer McLib yerleri web adreslerini (`http(s)://...`) ayrıca `UrlTextureHook` ile yakalar. Bu adresler sunucuya `loadForPlayer` üzerinden bildirilir ve sunucu kütüphaneye alır. Oyuncu bağlantı başına en çok `UrlAsks.MAX_URLS` adres bildirebilir.

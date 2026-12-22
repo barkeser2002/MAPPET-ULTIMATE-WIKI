@@ -2,7 +2,22 @@
 
 [← Master](../../wiki.md) · Ham kod: [npc.js](../../raw/npc.js)
 
-HECTOR BODYGUARD SYSTEM  (npc.js) "HectorBodyGuard" armor-stand muhafızlarını spawn eder ve hedef oyuncuyu (Hector_Tudors) takip ettirir. Armor stand'lerin AI'si yoktur (path bulamazlar), bu yüzden takip senin örneğindeki gibi addMotion ile
+Zırh askılarından muhafız çağırır. Muhafızlar kodda yazılı tek bir oyuncuyu izler, çevresinde gezinir ya da adı verilen oyuncuya 2,5 bloktan vurur. `Patla!` yaklaşık 10 saniye sayıp onları patlatır, 3 blok yarıçapta silinen bloklar 30 saniye sonra geri gelir.
+
+**Çalıştırma:** `main`'i sohbet tetikleyicisine bağla: `Asker!` (1), `Ordu!` (5), `Takip!`, `Dur!`, `Dağıl!`, `saldır !<oyuncu>`, `Patla!`, `Sil!`, `Yardım!`.
+
+**Ayarlar:**
+
+- `TARGET_NAME`: izlenen oyuncu
+- `FOLLOW_SPEED` = 0.18: hız
+- `ATTACK_DMG` = 1: vuruş hasarı
+
+**Dikkat:**
+
+- Yetki denetimi yok, sohbete yazan herkes kullanır.
+- Silinen bloklar bellekte tutulur; sunucu 30 saniye dolmadan kapanırsa geri gelmez.
+- Askının kafa görünümü Blockbuster modunu ister.
+- Geri sayım döngüsü kendini `1` ile zamanladığı için kodda yazan 5 saniyenin iki katı sürer ([neden](../../ornekler/guc-efekt/dongu-suresi.md)).
 
 Mappet API: `set`, `get`, `getParticleType`, `createBlockState`, `explode`, `getBlock`, `hasTileEntity`, `getTileEntity`, `setBlock`, `createCompound`
 

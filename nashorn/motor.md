@@ -32,4 +32,4 @@ function kapiAc(c)
 
 - Fonksiyon adı verilmezse `main` çalışır (`Script.execute`: boş ad `main` yapılır).
 - Fonksiyona verilen tek parametre `c` (`ScriptEvent`) nesnesidir. Kendi argümanları yoktur; veri `c` üzerinden gelir.
-- Scriptin içinde yazılan top-level kod (fonksiyon dışı) her çalıştırmada, motor ilk kez kurulurken bir kez işlenir.
+- Fonksiyonların dışındaki kod, motor kurulurken bir kez çalışır: **Benzersiz** scriptte ilk başlatmada, ötekilerde her çağrıda.

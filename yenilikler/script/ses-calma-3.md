@@ -2,7 +2,27 @@
 
 [← Script yenilikleri](index.md) · [← Master](../../wiki.md)
 
-Parça 3/5 · [önceki](ses-calma-2.md) · [sonraki](ses-calma-4.md)
+Parça 3/6 · [önceki](ses-calma-2.md) · [sonraki](ses-calma-4.md)
+
+### `playAudio(String audio, double x, double y, double z, double distance, boolean loop)` — `IScriptWorld`
+
+`loop = true` ise ses `stopAudio` çağrılana kadar tekrarlanır. Sonradan menzile giren oyuncular duyar, menzilden çıkanlar duymaz.
+
+```js
+var handle = c.getWorld().playAudio("ambient", 100, 64, 200, 32, true);
+```
+
+### `playAudio(String audio, double x, double y, double z, double distance, boolean loop, float volume, float pitch)` — `IScriptWorld`
+
+Ses seviyesi (0 ile 1 arası) ve perde (0.5 ile 2 arası) ile çalar.
+
+```js
+var handle = c.getWorld().playAudio("hum", 100, 64, 200, 16, true, 0.4, 0.8);
+```
+
+### `playAudio(String audio)` / `playAudio(String audio, double distance)` / `playAudio(String audio, double distance, boolean loop)` / `playAudio(String audio, double distance, boolean loop, float volume, float pitch)` — `IScriptEntity`
+
+Varlığa bağlı çalar; ses varlığı takip eder. Tek parametreli sürüm mesafe 48 kullanır. Döngülü ses varlık yok olunca durur. Dönüş: tutamak veya `null`.
 
 ```js
 var npc = c.getSubject();
@@ -19,39 +39,3 @@ var player = c.getSubject();
 var handle = player.playStaticAudio("welcome");
 var music = c.getSubject().playStaticAudio("lobby_music", true, 0.5, 1);
 ```
-
-### `stopAudio(String handle)` — `IScriptWorld` ve `IScriptEntity` (`IScriptPlayer`, `IScriptEntity`'den türer)
-
-Tutamağı tanıyorsa durdurur. Dönüş: tutamak bilinen bir çalmaysa `true`.
-
-```js
-c.scheduleScript(60, function (c) { c.getWorld().stopAudio(handle); });
-```
-
-### `stopAllAudio()` — `IScriptWorld`
-
-Mappet üzerinden başlatılan tüm sesleri durdurur.
-
-```js
-c.getWorld().stopAllAudio();
-```
-
-### `setAudioVolume(String handle, float volume)` — `IScriptWorld`
-
-Çalan sesin seviyesini hemen değiştirir (devam eden fade iptal edilir). Dönüş: tanınan tutamak ise `true`.
-
-```js
-c.getWorld().setAudioVolume(handle, 0.3);
-```
-
-### `setAudioPitch(String handle, float pitch)` — `IScriptWorld`
-
-Çalan sesin perdesini hemen değiştirir. Dönüş: tanınan tutamak ise `true`.
-
-```js
-c.getWorld().setAudioPitch(handle, 1.25);
-```
-
-### `fadeAudio(String handle, float volume, int ticks)` — `IScriptWorld`
-
-Sesi `ticks` tik (20 tik = 1 saniye) içinde `volume` değerine geçirir. Hedef 0 ise fade sonunda ses durur. En uzun fade 1 saat (`AudioPlays.MAX_FADE_TICKS`), daha uzunu kırpılır. Dönüş: tanınan tutamak ise `true`.
