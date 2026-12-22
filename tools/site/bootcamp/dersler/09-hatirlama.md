@@ -1,7 +1,8 @@
 # Hatırlama: state defteri
 slug: hatirlama
+seviye: kolay
 bolum: Oyuna bağla
-sure: 20
+sure: 4
 simge: writable_book
 ozet: Script bitince kutular silinir. Puanı, görevi, alınan ödülü state defterine yaz.
 hedef: Oyuncu çıkıp girse de unutulmayan puan tutacak ve bir kerelik ödül vereceksin.

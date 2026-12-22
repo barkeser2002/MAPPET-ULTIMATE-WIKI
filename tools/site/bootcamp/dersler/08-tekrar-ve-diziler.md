@@ -1,7 +1,8 @@
 # Tekrar: for döngüsü ve diziler
 slug: tekrar-ve-diziler
+seviye: kolay
 bolum: Kodun dili
-sure: 25
+sure: 4
 simge: hopper
 ozet: Bir satırı yüz kez yazmadan yüz kez çalıştır. Listelerden sırayla ve rastgele seç.
 hedef: Bir işi istediğin sayıda tekrarlatacak, bir listeyi baştan sona gezecek ve listeden rastgele ödül vereceksin.

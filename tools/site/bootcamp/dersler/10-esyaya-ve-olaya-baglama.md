@@ -1,7 +1,8 @@
 # Eşyaya ve olaya bağla
 slug: esyaya-ve-olaya-baglama
+seviye: kolay
 bolum: Oyuna bağla
-sure: 30
+sure: 4
 simge: lever
 ozet: Sağ tıkla zıplatan çubuk, girişte karşılama, sohbete yazılan komut, saldıranı bildiren uyarı.
 hedef: Scriptlerin artık kendiliğinden çalışacak: eşyaya tıklanınca, biri girince, sohbete yazılınca, vurulunca.

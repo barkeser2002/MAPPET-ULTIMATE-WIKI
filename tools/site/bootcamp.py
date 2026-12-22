@@ -25,14 +25,35 @@ GIRIS = 'bootcamp/index.html'
 SERBEST = 'bootcamp/serbest.html'
 OZEL = ('baslangic', 'cozum', 'ipucu', 'denetim', 'secenek', 'gorev', 'yanlis', 'baska')
 
-# Kurs girişindeki küçük editörde duran script
-DENEME = '''function main(c)
-{
-    var p = c.getSubject();
-
-    p.sendTitle("§aBunu sen yaptın");
-    p.setMotion(0, 0.7, 0);
-}'''
+# Kursun planı: (kimlik, ad, özet, zemin dokusu, [(konu, özet, parça sayısı)]). Ders dosyasındaki "seviye:" kimliği,
+# "bolum:" konunun adını taşır. Dersi henüz yazılmamış parçalar haritada "hazırlanıyor" görünür.
+SEVIYELER = [
+    ('kolay', 'Kolay', 'Hiç kod yazmamış olana. Sonunda kendi şans kutunu yazmış olursun.', 'dirt', [
+        ('İlk scriptin', 'Çalıştır, değiştir, boz ve düzelt.', 3),
+        ('Kodun dili', 'Bütün scriptlerin kurulduğu beş parça.', 5),
+        ('Oyuna bağla', 'Hatırlayan, tetiklenen ve zamanı bekleyen scriptler.', 3),
+        ('Kendi sistemin', 'Hepsini birleştiren ilk projen.', 1)]),
+    ('orta', 'Orta', 'Kendi sistemlerini kur: komut, envanter, özel eşya, varlıklar ve günlük görev.', 'stone', [
+        ('Veriyi düzenle', 'Ayar tablosu, ada göre bulma, süzme ve sıralama.', 3),
+        ('Sohbet komutları', 'Yazılanı parçala, yanlış girdiyi yakala.', 2),
+        ('Eşya ve envanter', 'Say, eksilt, ver; kendi özel eşyanı yap.', 3),
+        ('Dünya ve bloklar', 'Alan doldur, gizli kapı aç, eskisini geri koy.', 2),
+        ('Yön ve varlıklar', 'Bakılan yöne atıl, yakındakileri bul, it ve çek.', 3),
+        ('Tekrarlayan işler', 'Kendini kuran döngü ve üst üste binmeyen iş.', 2),
+        ('His ve geri bildirim', 'Parçacık, ses ve başlıkla oyuncuya hissettir.', 2),
+        ('Proje: günlük görev', 'Üç parçada çalışan bir görev sistemi.', 3)]),
+    ('zor', 'Zor', 'Profesyonel düzey: sağlam, hızlı ve güvenli kod.', 'nether_brick', [
+        ('Temiz kod', 'Okunan, parçalanabilen, yeniden kullanılan kod.', 4),
+        ('Hata yönetimi', 'Bozulduğunda bile oyuncuyu yarı yolda bırakmayan kod.', 4),
+        ('Hata ayıklama yöntemi', 'Tahminle değil, yöntemle bul.', 4),
+        ('Kalıcı veri', 'Eski kaydı bozmadan değişen veri.', 4),
+        ('Performans', 'Sunucuyu dondurmadan çok iş yap.', 4),
+        ('Güvenlik', 'Hile yapan oyuncuyu hesaba kat.', 4),
+        ('Durum makinesi', 'Karışan bayrakların yerine düzenli geçişler.', 4),
+        ('Yetenek sistemi', 'Mermi, isabet, menzil ve tek tabloda yetenekler.', 4),
+        ('Arayüz', 'Düğmeli, formlu, canlı paneller.', 4),
+        ('Bitirme projesi', 'Baştan sona bir pazar sistemi.', 4)]),
+]
 
 # API özetinde (ai/api.txt) alt sınıfı belirtilmiş olanlar
 UST_SINIF = {'IScriptPlayer': 'IScriptEntity', 'IScriptNpc': 'IScriptEntity', 'IScriptEntityItem': 'IScriptEntity',
@@ -113,9 +134,11 @@ def ders_oku(yol):
     if not satirlar[0].startswith('# '):
         raise DersHatasi(ad + ': ilk satır "# Başlık" olmalı')
     alan, kalan = _alanlar(satirlar[1:])
-    for gerekli in ('slug', 'bolum', 'hedef', 'ozet', 'sure', 'simge'):
+    for gerekli in ('slug', 'seviye', 'bolum', 'hedef', 'ozet', 'sure', 'simge'):
         if gerekli not in alan:
             raise DersHatasi('%s: "%s:" satırı eksik' % (ad, gerekli))
+    if alan['bolum'] not in [k[0] for s in SEVIYELER if s[0] == alan['seviye'] for k in s[4]]:
+        raise DersHatasi('%s: "%s" seviyesinde "%s" konusu yok (bootcamp.py, SEVIYELER)' % (ad, alan['seviye'], alan['bolum']))
     ders = {'baslik': satirlar[0][2:].strip(), 'dosya': ad, 'giris': '\n'.join(kalan).strip('\n'), 'adimlar': [], 'son': ''}
     ders.update(alan)
     for baslik, govde in zip(parcalar[::2], parcalar[1::2]):
@@ -189,7 +212,7 @@ def sayfalar():
     dersler = dersleri_oku()
     if not dersler:
         return []
-    return [('Bootcamp', GIRIS, '')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler] + [('Serbest alan', SERBEST, '')]
+    return [('Bootcamp', GIRIS, 'Hiç kod bilmeyenler için, tarayıcıda oynanan Mappet kursu')] + [(d['baslik'], d['cikti'], d['hedef']) for d in dersler] + [('Serbest alan', SERBEST, '')]
 
 
 def uret(u):
@@ -200,7 +223,7 @@ def uret(u):
     u.yaz('tema/bootcamp/api.js', 'self.MAPPET_API = %s;\n' % json.dumps(api_tablosu(), separators=(',', ':')))
     _giris(u, dersler)
     for i, ders in enumerate(dersler):
-        _ders(u, ders, dersler[i + 1] if i + 1 < len(dersler) else None)
+        _ders(u, dersler, ders, dersler[i + 1] if i + 1 < len(dersler) else None)
     _serbest(u)
 
 
@@ -219,11 +242,11 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
-    ek += ''.join('<script src="%stema/bootcamp/%s.js?%s" defer></script>' % (kok, ad, s) for ad in ('simgeler', 'sahne', 'arayuz'))
+    ek += ''.join('<script src="%stema/bootcamp/%s.js?%s" defer></script>' % (kok, ad, s) for ad in betikler)
     u.yaz(cikti, u.cerceve(cikti, baslik, aciklama, govde, sinif='kurs', menu=False, ek_bas=ek))
 
 
@@ -247,47 +270,77 @@ def _yuva(simge):
     return '<span class="yuva"><img data-simge="%s" alt="" width="36" height="36"></span>' % simge
 
 
+def _seviye(u, no, seviye, dersler):
+    """Haritada bir seviye: konular ve ders yuvaları."""
+    kimlik, ad, ozet, doku, konular = seviye
+    benim = [d for d in dersler if d['seviye'] == kimlik]
+    govde = ''
+    for konu, konu_ozeti, plan in konular:
+        if not benim:
+            govde += '<section class="konu"><h3>%s</h3><p>%s %d ders.</p></section>' % (u.kacir(konu), u.kacir(konu_ozeti), plan)
+            continue
+        yuvalar = ''
+        parca = [d for d in benim if d['bolum'] == konu]
+        for d in parca:
+            yuvalar += '<li data-ders="%s" data-adim="%d">%s<h4><a href="%s">%d. %s</a></h4><p>%s</p><span class="ders-durum">%d dakika</span></li>' % (
+                d['slug'], len(d['adimlar']) + 1, _yuva(d['simge']), u.goreli(GIRIS, d['cikti']), d['no'], u.kacir(d['baslik']),
+                u.kacir(d['ozet']), int(d['sure']))
+        if len(parca) < plan:
+            yuvalar += '<li class="yakinda"><span class="yuva"><b aria-hidden="true">?</b></span><h4>%s</h4></li>' % (
+                'Hazırlanıyor' if plan - len(parca) == 1 else '%d parça hazırlanıyor' % (plan - len(parca)))
+        govde += '<section class="konu"><div><h3>%s</h3><p>%s</p></div><ol class="parkur">%s</ol></section>' % (u.kacir(konu), u.kacir(konu_ozeti), yuvalar)
+    toplam = sum(k[2] for k in konular)
+    durum = '%d ders, %d dakika anlatım' % (len(benim), sum(int(d['sure']) for d in benim)) if len(benim) == toplam else (
+        '%d dersin %d tanesi açık' % (toplam, len(benim)) if benim else '%d ders, hazırlanıyor' % toplam)
+    return '<section class="seviye%s" id="%s" data-doku="%s"><div class="sv-ic"><header><h2><span>Seviye %d</span>%s</h2><p>%s</p><p class="sv-durum">%s</p></header><div class="konular">%s</div></div></section>' % (
+        '' if benim else ' bos', kimlik, doku, no, ad, u.kacir(ozet), durum, govde)
+
+
 def _giris(u, dersler):
     cikti = GIRIS
-    bolumler, sira = {}, []
-    for d in dersler:
-        if d['bolum'] not in bolumler:
-            bolumler[d['bolum']] = []
-            sira.append(d['bolum'])
-        bolumler[d['bolum']].append(d)
-    aciklama = {'İlk scriptin': 'Çalıştır, değiştir, boz ve düzelt.', 'Kodun dili': 'Bütün scriptlerin kurulduğu beş parça.',
-                'Oyuna bağla': 'Hatırlayan, tetiklenen ve zamanı bekleyen scriptler.', 'Kendi sistemin': 'Hepsini birleştiren ilk projen.'}
-    govde = ''
-    for no, b in enumerate(sira, 1):
-        satir = ''.join('<li data-ders="%s" data-adim="%d">%s<div><h3><a href="%s">%d. %s</a></h3><p>%s</p></div><span class="ders-durum">%d dakika</span></li>' % (
-            d['slug'], len(d['adimlar']) + 1, _yuva(d['simge']), u.goreli(cikti, d['cikti']), d['no'], u.kacir(d['baslik']),
-            u.kacir(d['ozet']), int(d['sure'])) for d in bolumler[b])
-        govde += '<section class="bolum"><h2>%s</h2><p>%s</p><ol class="dersler">%s</ol></section>' % (u.kacir(b), u.kacir(aciklama.get(b, '')), satir)
-    toplam = sum(int(d['sure']) for d in dersler)
-    _cerceve(u, cikti, 'Mappet Bootcamp', 'Hiç kod yazmamış olanlar için, tarayıcıda kod yazarak ilerlenen %d derslik Türkçe Mappet kursu.' % len(dersler), f'''<main id="icerik" class="boot-giris">
-<div class="kurs-ust"><div><div class="giris-yazi">
-<h1>Sıfırdan Mappet scripti yaz</h1>
-<p>{len(dersler)} ders, hiç kod bilmeyenler için. Kodu sayfaya yazarsın, taklit oyunda sonucunu hemen görürsün. Yanıldığında neyin eksik olduğunu Türkçe söyler. Kurulum gerekmez.</p>
-<a class="ana-dugme devam" href="{u.goreli(cikti, dersler[0]['cikti'])}">İlk derse başla</a><a class="yan-bag" href="serbest.html">Serbest alanda dene</a>
+    plan = sum(k[2] for s in SEVIYELER for k in s[4])
+    harita = ''.join(_seviye(u, no, s, dersler) for no, s in enumerate(SEVIYELER, 1))
+    _cerceve(u, cikti, 'Mappet Bootcamp', 'Hiç kod yazmamış olanlar için, tarayıcıda oyun gibi oynanan Türkçe Mappet kursu. Üç seviye, %d ders.' % plan, f'''<main id="icerik" class="boot-giris">
+<section class="acilis">
+<div class="acilis-dunya" aria-hidden="true"></div>
+<div class="acilis-ic">
+<h1>Mappet <span>Bootcamp</span></h1>
+<p class="kivilcim" aria-hidden="true">Kurulum yok!</p>
+<p class="acilis-soz">Hiç kod bilmeden başla, adım adım kendi sunucu sistemini yaz.</p>
+<nav class="menu" aria-label="Kurs menüsü">
+<a class="tas ana basla-tusu" href="{u.goreli(cikti, dersler[0]['cikti'])}">Mappet öğrenmeye başla</a>
+<a class="tas" href="#harita">Bölüm seç</a>
+<a class="tas" href="serbest.html">Serbest alan</a>
+<button class="tas ayar-ac" type="button" hidden>Ayarlar</button>
+</nav>
+<form class="pencere ad-pencere" hidden>
+<label for="yeni-ad">Karakterinin adı ne olsun?</label>
+<input id="yeni-ad" type="text" maxlength="16" placeholder="Oyuncu" autocomplete="off" spellcheck="false">
+<p>Kodun bu karakteri oynatacak. Ad yalnızca bu tarayıcıda durur.</p>
+<button class="tas ana" type="submit">Dünyaya gir</button><button class="tas geri" type="button">Geri</button>
+</form>
+<div class="pencere ayar-pencere" hidden>
+<label for="oyuncu-adi">Karakterinin adı</label>
+<input id="oyuncu-adi" type="text" maxlength="16" placeholder="Oyuncu" autocomplete="off" spellcheck="false">
+<button class="tas ses" type="button">Ses: açık</button><button class="tas sifirla" type="button">İlerlemeyi sıfırla</button><button class="tas ana geri" type="button">Tamam</button>
 </div>
-<div class="tezgah giris-tezgah" aria-label="Hemen dene: kod ve taklit oyun"></div>
-<div class="xp-kutu"><div class="xp" role="presentation"><i></i><b>0</b></div><p class="xp-yazi">Toplam yaklaşık {round(toplam / 60)} saat</p></div>
-</div></div>
-<div class="kurs-govde">
-{govde}
-<div class="kurs-not">
-<section><h2>Oyundaki adın</h2><div class="ad-kutu"><input id="oyuncu-adi" type="text" maxlength="16" placeholder="Oyuncu" autocomplete="off" spellcheck="false" aria-label="Oyundaki adın"></div>
-<p>Taklit oyunda karakterin bu adı taşır. İlerlemen ve yazdığın kodlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.</p>
-<button class="sifirla" type="button" hidden>İlerlememi sıfırla</button></section>
+</div>
+<div class="xp-kutu"><div class="xp" role="presentation"><i></i><b>0</b></div><p class="xp-yazi">{len(dersler)} ders açık</p></div>
+</section>
+<div class="harita" id="harita">
+{harita}
+</div>
+<div class="kurs-govde kurs-not">
 <section><h2>Taklit oyun ne kadar gerçek</h2>
-<p>Sayfadaki oyun gerçek Minecraft ya da Mappet değildir. Derslerde geçen emirleri Mappet'in kaynak koduna bakarak taklit eder: sohbet, can, eşya, state, zamanlama. Görüntü ve sesler temsilidir. Kod yazım kuralları gerçeğiyle aynıdır, yani burada çalışan ders kodunu oyundaki Mappet paneline yapıştırabilirsin.</p></section>
+<p>Buradaki oyun gerçek Minecraft ya da Mappet değildir. Derslerde geçen emirleri Mappet'in kaynak koduna bakarak taklit eder: sohbet, can, eşya, state, zamanlama. Görüntü ve sesler temsilidir. Kod yazım kuralları gerçeğiyle aynıdır, yani burada çalışan ders kodunu oyundaki Mappet paneline yapıştırabilirsin.</p></section>
+<section><h2>İlerlemen nerede duruyor</h2>
+<p>Yalnızca bu tarayıcıda. Adın, bitirdiğin adımlar ve yazdığın kodlar hiçbir yere gönderilmez. Tarayıcı verilerini silersen ya da başka cihaza geçersen kurs baştan başlar.</p></section>
 </div>
-</div>
-{_veri({'deneme': {'ad': 'Hemen dene', 'baslangic': DENEME, 'ortam': {}}})}
-</main>''')
+<dialog class="kilit-kutusu" aria-labelledby="kilit-baslik"><h2 id="kilit-baslik">Bu ders kilitli</h2><p></p><div><a class="tas ana" href="#harita">Sıradaki derse git</a><a class="tas yine" href="#harita">Yine de aç</a><button class="tas kapat" type="button">Kapat</button></div></dialog>
+</main>''', betikler=('simgeler', 'sahne', 'dunya', 'arayuz'))
 
 
-def _ders(u, ders, sonraki):
+def _ders(u, dersler, ders, sonraki):
     cikti = ders['cikti']
     serit_adim = []
     veri = [{'tur': 'giris', 'ad': 'Giriş'}]
@@ -315,8 +368,8 @@ def _ders(u, ders, sonraki):
         serit_adim.append('<li><a href="#adim-%d" title="%s"><span>%d</span></a></li>' % (no, u.kacir(a['ad']), no))
     ileri = '<a class="ana-dugme" href="%s">Sonraki ders: %s</a>' % (u.goreli(cikti, sonraki['cikti']), u.kacir(sonraki['baslik'])) if sonraki else (
         '<a class="ana-dugme" href="%s">Başlangıç çalışmalarına geç</a>' % u.baglanti_coz('calismalar/baslangic/index.md', _sayfa(u, cikti), []))
-    parcalar.append('<section class="adim son-adim" id="son"><p>%s</p><h2 class="bitti-baslik" tabindex="-1">Dersin sonu</h2><p class="eksikler" hidden></p>%s<div class="son-baglar">%s<a href="%s">Bütün dersler</a>%s</div></section>' % (
-        _yuva(ders['simge']), _md(u, ders['son'], cikti), ileri, u.goreli(cikti, GIRIS),
+    parcalar.append('<section class="adim son-adim" id="son"><p>%s</p><h2 class="bitti-baslik" tabindex="-1">Dersin sonu</h2><p class="eksikler" hidden></p>%s<div class="son-baglar">%s<a href="%s#%s">Haritaya dön</a>%s</div></section>' % (
+        _yuva(ders['simge']), _md(u, ders['son'], cikti), ileri, u.goreli(cikti, GIRIS), ders['seviye'],
         '<a href="%s">Bu dersin yazılı hali</a>' % u.baglanti_coz('calismalar/ilk-adimlar/%s.md' % ders['slug'], _sayfa(u, cikti), [])
         if 'calismalar/ilk-adimlar/%s.md' % ders['slug'] in u.Site.harita else ''))
     serit = '<nav class="serit" aria-label="Ders"><a href="%s">Bootcamp</a><strong>%d. %s</strong><ol class="serit-adim"><li><a href="#giris" title="Giriş"><span class="im-giris"></span></a></li>%s<li><a href="#son" title="Dersin sonu"><span class="im-son"></span></a></li></ol></nav>' % (
@@ -326,8 +379,15 @@ def _ders(u, ders, sonraki):
 <noscript><p class="adim">Kod yazıp çalıştırmak için tarayıcında JavaScript açık olmalı. Dersin metni aşağıda.</p></noscript>
 {''.join(parcalar)}
 <aside class="tezgah" aria-label="Kod ve taklit oyun" data-pagefind-ignore hidden></aside>
-{_veri({'slug': ders['slug'], 'adimlar': veri})}
+{_veri({'slug': ders['slug'], 'baslik': ders['baslik'], 'simge': ders['simge'], 'seviye': _seviye_ozeti(ders['seviye'], dersler), 'adimlar': veri})}
 </main>''')
+
+
+def _seviye_ozeti(kimlik, dersler):
+    """Ders sayfasının "seviye bitti" diyebilmesi için: ad, bütün dersleri yayında mı, dersler ve adım sayıları."""
+    ad, plan = [(s[1], sum(k[2] for k in s[4])) for s in SEVIYELER if s[0] == kimlik][0]
+    benim = {d['slug']: len(d['adimlar']) + 1 for d in dersler if d['seviye'] == kimlik}
+    return {'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
 
 
 def _sayfa(u, cikti):

@@ -1,7 +1,8 @@
 # İlk projen: şans kutusu
 slug: sans-kutusu
+seviye: kolay
 bolum: Kendi sistemin
-sure: 40
+sure: 4
 simge: ender_chest
 ozet: Rastgele ödül, sayaç, bekleme süresi, gecikmeli açılış. Öğrendiğin her şey tek scriptte.
 hedef: Sunucuna gerçekten koyabileceğin bir şans kutusu yazacaksın, hem de parça parça.

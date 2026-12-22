@@ -91,6 +91,17 @@
     } catch (e) { /* ses yoksa sessiz devam */ }
   }
 
+  /** Oyundaki gibi sağ üstten kayan başarım kutusu. */
+  function basarim(ust, yazi, simge) {
+    var b = yap('div', 'basarim'), y = yap('div');
+    var r = yap('img'); r.src = S.simge(simge); r.alt = '';
+    y.append(yap('strong', '', ust), yap('span', '', yazi));
+    b.append(r, y);
+    b.setAttribute('role', 'status');
+    document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 6000);
+  }
+
   // ---- Kod renklendirme: sitedeki sınıflarla aynı ----
 
   var KELIME = /^(break|case|catch|continue|default|delete|do|else|finally|for|if|in|instanceof|new|return|switch|throw|try|typeof|void|while|with)$/;
@@ -619,12 +630,23 @@
         duraklama = true;
         git(n, true);
       });
-      sec('.anlatim-yer', anlatimKutu).addEventListener('anlatim:bitti', function () { bitir(slug, 0); isaretle(); });
+      sec('.anlatim-yer', anlatimKutu).addEventListener('anlatim:bitti', function () { kazan(0); });
+    }
+    /** Adımı bitmiş sayar; dersin ya da seviyenin son adımıysa başarım gösterir. */
+    function kazan(i) {
+      var n = veri.adimlar.length, vardi = sayi(slug) >= n;
+      bitir(slug, i);
+      isaretle();
+      if (vardi || sayi(slug) < n) return;
+      basarim('Ders tamamlandı!', veri.baslik, veri.simge);
+      var l = veri.seviye.dersler;
+      if (veri.seviye.tam && Object.keys(l).every(function (d) { return sayi(d) >= l[d]; })) {
+        setTimeout(function () { basarim('Seviye bitti!', veri.seviye.ad + ' seviyenin bütün dersleri tamam', 'nether_star'); cal('ui.toast.challenge_complete', 1); }, 1200);
+      }
     }
     function basari() {
       var ilk = !bitti(slug, simdiki);
-      bitir(slug, simdiki);
-      isaretle();
+      kazan(simdiki);
       if (ilk) cal('entity.player.levelup', 1);
       tz.bildir('tamam', veri.adimlar[simdiki].bravo || 'Oldu!', '', null, ileriDugmesi());
     }
@@ -641,7 +663,7 @@
       sec('.bitti-baslik', adimlar[adimlar.length - 1]).textContent = eksik.length ? 'Dersin sonu' : 'Ders tamam';
     }
 
-    hepsi('.ileri', kutu).forEach(function (d) { d.addEventListener('click', function () { if (veri.adimlar[simdiki] && veri.adimlar[simdiki].tur === 'giris') bitir(slug, simdiki); sonraki(); }); });
+    hepsi('.ileri', kutu).forEach(function (d) { d.addEventListener('click', function () { if (veri.adimlar[simdiki] && veri.adimlar[simdiki].tur === 'giris') kazan(simdiki); sonraki(); }); });
     hepsi('.cozum-koy', kutu).forEach(function (d) { d.addEventListener('click', function () { tz.ed.y.focus(); tz.ed.y.select(); tz.ed.yaz(veri.adimlar[simdiki].cozum); }); });
     hepsi('.soru', kutu).forEach(function (f) {
       var i = adimlar.indexOf(f.closest('.adim')), v = veri.adimlar[i];
@@ -655,7 +677,7 @@
           if (s.dogru) {
             hepsi('button', f).forEach(function (x) { x.disabled = true; });
             if (!bitti(slug, i)) cal('entity.experience_orb.pickup', 1);
-            bitir(slug, i); isaretle();
+            kazan(i);
             g.appendChild(ileriDugmesi());
           }
         });
@@ -677,49 +699,118 @@
     }
   }
 
-  // ---- Kurs girişi ----
+  // ---- Kurs girişi: açılış ekranı ve seviye haritası ----
+
+  var KIVILCIM = ['Kurulum yok!', 'Noktalı virgülü unutma!', 'Hata mesajı dostundur!', 'Önce çalıştır, sonra sor!', 'Creeper\'sız öğrenme!', 'Kopyala, boz, düzelt!', '20 tick bir saniye!', 'Sıfırdan başlar!'];
+  /** Minecraft adında yalnız İngilizce harf, rakam ve alt çizgi olur: "Çırak Ali" yerine "Cirak_Ali". */
+  function temizAd(y) { return y.replace(/ı/g, 'i').normalize('NFD').replace(/ /g, '_').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16); }
 
   function giris(kutu) {
-    var toplam = 0, biten = 0, siradaki = null, bitenDers = 0, satirlar = hepsi('.dersler li[data-ders]', kutu);
-    satirlar.forEach(function (li) {
-      var n = Number(li.dataset.adim), b = Math.min(n, sayi(li.dataset.ders));
-      toplam += n; biten += b;
-      li.classList.toggle('tamam', b === n);
-      li.classList.toggle('yarim', b > 0 && b < n);
-      if (b === n) bitenDers++;
-      sec('.ders-durum', li).textContent = b === n ? 'Tamam' : b ? b + ' / ' + n + ' adım' : n + ' adım';
-      if (b < n && !siradaki) siradaki = li;
+    var dunya = window.BootDunya ? new window.BootDunya(sec('.acilis-dunya', kutu), kayit.ad) : null;
+    var basla = sec('.basla-tusu', kutu), menu = sec('.menu', kutu), adP = sec('.ad-pencere', kutu), ayarP = sec('.ayar-pencere', kutu), kilit = sec('.kilit-kutusu', kutu);
+    var biten = haritayiCiz(kutu);
+
+    sec('.kivilcim', kutu).textContent = KIVILCIM[Math.floor(Math.random() * KIVILCIM.length)];
+    if (biten.siradaki) {
+      var a = sec('a', biten.siradaki);
+      if (biten.adim) {
+        basla.textContent = 'Devam et';
+        basla.appendChild(yap('small', '', a.textContent));
+      }
+      basla.href = kayit.son && kayit.son.split('#')[0] === biten.siradaki.dataset.ders ? a.href + '#' + kayit.son.split('#')[1] : a.href;
+    } else { basla.textContent = 'Dersleri tekrarla'; basla.href = '#harita'; }
+
+    // Menü oyundaki gibi yukarı ve aşağı okla da gezilir.
+    menu.addEventListener('keydown', function (o) {
+      if (o.key !== 'ArrowDown' && o.key !== 'ArrowUp') return;
+      var l = hepsi('.tas:not([hidden])', menu), i = l.indexOf(document.activeElement);
+      o.preventDefault();
+      l[(i + (o.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus();
     });
-    sec('.xp i', kutu).style.width = biten / toplam * 100 + '%';
-    sec('.xp b', kutu).textContent = bitenDers;
-    sec('.xp-yazi', kutu).textContent = !biten ? toplam + ' adım seni bekliyor' : biten === toplam ? 'Bütün dersleri bitirdin' : biten + ' / ' + toplam + ' adım bitti';
-    var d = sec('.devam', kutu);
-    if (biten && siradaki) {
-      d.textContent = 'Kaldığın yerden devam et';
-      d.href = kayit.son && kayit.son.split('#')[0] === siradaki.dataset.ders ? sec('a', siradaki).href + '#' + kayit.son.split('#')[1] : sec('a', siradaki).href;
-      if (siradaki) siradaki.classList.add('siradaki');
-    } else if (biten === toplam) d.textContent = 'Derslere yeniden bak';
-    var deneme = sec('.giris-tezgah', kutu);
-    if (matchMedia('(min-width: 961px)').matches) {
-      var tz = window.bootTezgah = new Tezgah(deneme, {
-        degisti: function () { }, calisti: function () { }, denetlendi: function () { },
-        gecti: function () {
-          var a = yap('a', 'ana', 'Derse geç');
-          a.href = d.href;
-          tz.bildir('tamam', 'Bir script çalıştırdın.', '', null, a);
-        }
+    kutu.addEventListener('click', function (o) { if (o.target.closest('.tas')) cal('ui.button.click'); });
+
+    function goster(p, odak) { [menu, adP, ayarP].forEach(function (e) { e.hidden = e !== p; }); if (odak) odak.focus(); }
+    hepsi('.geri', kutu).forEach(function (g) { g.addEventListener('click', function () { goster(menu, basla); }); });
+
+    // İlk kez başlayan önce karakterine ad verir.
+    var yeni = sec('#yeni-ad', kutu), adim = sec('#oyuncu-adi', kutu);
+    basla.addEventListener('click', function (o) {
+      if (biten.adim || kayit.son || o.ctrlKey || o.metaKey || o.shiftKey) return;
+      o.preventDefault();
+      yeni.value = kayit.ad;
+      goster(adP, yeni);
+    });
+    [yeni, adim].forEach(function (g) {
+      g.addEventListener('input', function () {
+        var y = temizAd(g.value);
+        if (g.value !== y) g.value = y;
+        sakla('ad', function (k) { k.ad = y; });
+        if (dunya) dunya.adlandir(y);
       });
-      tz.kur(JSON.parse(sec('#boot-veri').textContent).deneme);
-    }
-    var ad = sec('#oyuncu-adi', kutu);
-    ad.value = kayit.ad;
-    ad.addEventListener('input', function () { var y = ad.value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 16); if (ad.value !== y) ad.value = y; sakla('ad', function (k) { k.ad = y; }); });
-    var sil = sec('.sifirla', kutu);
-    sil.hidden = !biten;
+    });
+    adP.addEventListener('submit', function (o) {
+      o.preventDefault();
+      if (dunya) dunya.kutla();
+      cal('entity.player.levelup', 1);
+      setTimeout(function () { location.href = basla.href; }, dunya && !dunya.sahne.az ? 650 : 0);
+    });
+
+    // Ayarlar
+    var ses = sec('.ses', kutu), sil = sec('.sifirla', kutu), ac = sec('.ayar-ac', kutu);
+    ac.hidden = false;
+    ac.addEventListener('click', function () { adim.value = kayit.ad; sil.disabled = !biten.adim; goster(ayarP, adim); });
+    function sesYaz() { ses.textContent = 'Ses: ' + (kayit.ses ? 'açık' : 'kapalı'); }
+    ses.addEventListener('click', function () { var y = kayit.ses ? 0 : 1; sakla('ses', function (k) { k.ses = y; }); sesYaz(); });
+    sesYaz();
     sil.addEventListener('click', function () {
       if (sil.dataset.emin) { degisen = {}; sakla('sil', function (k) { k.adim = {}; k.taslak = {}; k.son = ''; }); location.reload(); return; }
-      sil.dataset.emin = 1; sil.textContent = 'Emin misin? Yazdığın kodlar da silinir';
+      sil.dataset.emin = 1; sil.textContent = 'Emin misin? Kodların da silinir';
     });
+
+    // Kilitli ders: sırayı önerir ama kapıyı kapatmaz.
+    sec('.harita', kutu).addEventListener('click', function (o) {
+      var bag = o.target.closest('.kilitli a');
+      if (!bag || !kilit.showModal || o.ctrlKey || o.metaKey || o.shiftKey) return;
+      o.preventDefault();
+      var s = sec('a', biten.siradaki);
+      sec('p', kilit).textContent = 'Dersler birbirinin üstüne kurulu. Sıradaki dersin: ' + s.textContent + '. Konuyu zaten biliyorsan bunu yine de açabilirsin.';
+      sec('.ana', kilit).href = basla.href;
+      sec('.yine', kilit).href = bag.href;
+      kilit.showModal();
+    });
+    sec('.kapat', kilit).addEventListener('click', function () { kilit.close(); });
+    kilit.addEventListener('click', function (o) { if (o.target === kilit) kilit.close(); });
+  }
+
+  /** Yuvaların durumunu kayda göre boyar. { adim: biten adım, siradaki: ilk bitmemiş ders } döner. */
+  function haritayiCiz(kutu) {
+    var toplam = 0, biten = 0, bitenDers = 0, siradaki = null, onceki = true, dersler = hepsi('.parkur li[data-ders]', kutu);
+    dersler.forEach(function (li) {
+      var n = Number(li.dataset.adim), b = Math.min(n, sayi(li.dataset.ders)), tamam = b === n;
+      toplam += n; biten += b;
+      if (tamam) bitenDers++;
+      else if (!siradaki) { siradaki = li; li.classList.add('siradaki'); }
+      li.classList.toggle('tamam', tamam);
+      li.classList.toggle('kilitli', !tamam && !b && !onceki);
+      sec('.ders-durum', li).textContent = tamam ? 'Tamam' : b ? b + ' / ' + n + ' adım' : !onceki ? 'Kilitli' : n + ' adım';
+      onceki = tamam;
+    });
+    hepsi('.seviye', kutu).forEach(function (s) {
+      s.style.setProperty('--doku', 'url(' + S.zemin(s.dataset.doku) + ')');
+      var l = hepsi('li[data-ders]', s), t = l.filter(function (li) { return li.classList.contains('tamam'); }).length;
+      if (!t) return;
+      s.classList.toggle('bitti', t === l.length && !sec('.yakinda', s));
+      sec('.sv-durum', s).textContent = t + ' / ' + l.length + ' ders bitti';
+    });
+    if (siradaki) {
+      var ben = yap('img', 'ben');
+      ben.src = S.simge('kafa'); ben.alt = 'Buradasın';
+      sec('.yuva', siradaki).appendChild(ben);
+    }
+    sec('.xp i', kutu).style.width = biten / toplam * 100 + '%';
+    sec('.xp b', kutu).textContent = bitenDers;
+    sec('.xp-yazi', kutu).textContent = !biten ? dersler.length + ' ders, ' + toplam + ' adım seni bekliyor' : siradaki ? biten + ' / ' + toplam + ' adım bitti' : 'Açık olan bütün dersleri bitirdin';
+    return { adim: biten, siradaki: siradaki };
   }
 
   // ---- Serbest alan ----

@@ -9,7 +9,10 @@
     heart: '#ef3b3b', reddust: '#e0200f', portal: '#a55be0', enchantmenttable: '#c9b6ff', happyVillager: '#58cc5c', angryVillager: '#8a3a2a', note: '#67d8ef', crit: '#ffe9ad',
     magicCrit: '#6ff0f0', spell: '#e9ebff', witchMagic: '#c03be0', endRod: '#fff6e0', dragonbreath: '#d060e0', totem: '#ffe763', splash: '#7aa8ff', snowballpoof: '#ffffff', slime: '#7ec96c', sweepAttack: '#ffffff', fireworksSpark: '#ffffff' };
 
-  function Sahne(tuval) {
+  /** ayar (isteğe bağlı): sabit {x,y,z} kamerayı oraya çiviler; duzen(g, y) ekrana göre {olcek, x, y} verir
+      (x, y: kameranın baktığı noktanın ekrandaki oranı). */
+  function Sahne(tuval, ayar) {
+    this.ayar = ayar || {};
     this.t = tuval;
     this.c = tuval.getContext('2d');
     this.d = null;
@@ -34,7 +37,8 @@
       this.w = k.width; this.h = k.height;
       this.o = o;
       this.t.width = Math.round(k.width * o); this.t.height = Math.round(k.height * o);
-      this.olcek = Math.max(0.72, Math.min(1.25, k.width / 600));
+      var z = this.ayar.duzen ? this.ayar.duzen(k.width, k.height) : { olcek: Math.max(0.72, Math.min(1.25, k.width / 600)), x: 0.5, y: 0.56 };
+      this.olcek = z.olcek; this.mx = z.x; this.my = z.y;
       this.G = 20 * this.olcek; this.U = 10 * this.olcek; this.B = 23 * this.olcek;
       this.kupler = {};
       this.liste = null;
@@ -89,7 +93,7 @@
     },
 
     izdusum: function (x, y, z) {
-      return [(x - z - (this.kam.x - this.kam.z)) * this.G + this.w / 2, (x + z - (this.kam.x + this.kam.z)) * this.U - (y - this.kam.y) * this.B + this.h * 0.56];
+      return [(x - z - (this.kam.x - this.kam.z)) * this.G + this.w * this.mx, (x + z - (this.kam.x + this.kam.z)) * this.U - (y - this.kam.y) * this.B + this.h * this.my];
     },
     blok: function (x, y, z) {
       var b = this.harita[x + ',' + y + ',' + z];
@@ -101,7 +105,7 @@
       var kx = Math.floor(this.kam.x), kz = Math.floor(this.kam.z), self = this, l = [];
       this.harita = {};
       this.d.bloklar.forEach(function (b) { self.harita[b[1] + ',' + b[2] + ',' + b[3]] = b[0]; });
-      var yan = Math.ceil(this.w / 2 / this.G) + 2, on = Math.ceil(this.h / this.U / 1.6) + 6;
+      var yan = Math.ceil(this.w * Math.max(this.mx, 1 - this.mx) / this.G) + 2, on = Math.ceil(this.h / this.U / 1.6) + 6;
       function ekle(x, y, z) {
         var id = self.blok(x, y, z);
         if (id === 'air') return;
@@ -116,6 +120,7 @@
       this.d.bloklar.forEach(function (b) { if (b[2] > 63) ekle(b[1], b[2], b[3]); });
       l.sort(function (p, q) { return p.k - q.k; });
       this.liste = l;
+      this.zemin = null;
       this.listeYeri = kx + ',' + kz;
     },
     kup: function (b) {
@@ -123,6 +128,18 @@
       tur = tur > 7 ? tur % 4 : tur;
       var k = b.id + tur;
       return this.kupler[k] || (this.kupler[k] = S.kup(b.id, this.G, this.U, this.B, this.o, tur));
+    },
+
+    temizle: function () {
+      this.c.setTransform(this.o, 0, 0, this.o, 0, 0);
+      this.c.imageSmoothingEnabled = false;
+      this.c.fillStyle = '#5f9a3b';
+      this.c.fillRect(0, 0, this.w, this.h);
+    },
+    bas: function (b) {
+      var p = this.izdusum(b.x, b.y + 1, b.z);
+      if (p[0] < -this.G * 2 || p[0] > this.w + this.G * 2 || p[1] > this.h + 4 || p[1] < -this.B * 3) return;
+      this.c.drawImage(this.kup(b), p[0] - this.G, p[1], this.G * 2 + 0.6, this.U * 2 + this.B + 0.6);
     },
 
     ciz: function () {
@@ -137,7 +154,7 @@
         });
         if (y.kizar) { y.kizar--; surer = true; }
       });
-      var odak = this.yer[d.ben.uuid] || { x: 0.5, y: 64, z: 0.5 };
+      var odak = this.ayar.sabit || this.yer[d.ben.uuid] || { x: 0.5, y: 64, z: 0.5 };
       var hy = Math.max(64, odak.y) > 67 ? odak.y - 3 : 64;
       if (!this.kam || Math.hypot(this.kam.x - odak.x, this.kam.z - odak.z) > 12) this.kam = { x: odak.x, y: hy, z: odak.z };
       ['x', 'z'].forEach(function (e) { var f = odak[e] - self.kam[e]; if (Math.abs(f) > 0.01) { self.kam[e] += f * 0.12; surer = true; } });
@@ -145,21 +162,32 @@
       if (Math.abs(fy) > 0.01) { this.kam.y += fy * 0.15; surer = true; }
       if (!this.liste || this.listeYeri !== Math.floor(this.kam.x) + ',' + Math.floor(this.kam.z)) this.listele();
 
-      c.setTransform(this.o, 0, 0, this.o, 0, 0);
-      c.imageSmoothingEnabled = false;
-      c.fillStyle = '#5f9a3b';
-      c.fillRect(0, 0, this.w, this.h);
+      // Kamera sabitse zemin bir kez çizilip saklanır; üstündeki hiçbir şeyi örtemez.
+      var liste = this.liste;
+      if (this.ayar.sabit) {
+        if (!this.zemin) {
+          this.zemin = document.createElement('canvas');
+          this.zemin.width = this.t.width; this.zemin.height = this.t.height;
+          this.c = this.zemin.getContext('2d');
+          this.temizle();
+          this.liste.forEach(function (b) { if (b.y < 64) self.bas(b); });
+          this.c = c;
+          this.ustu = this.liste.filter(function (b) { return b.y > 63; });
+        }
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(this.zemin, 0, 0);
+        c.setTransform(this.o, 0, 0, this.o, 0, 0);
+        c.imageSmoothingEnabled = false;
+        liste = this.ustu;
+      } else this.temizle();
       if (this.sarsinti > 0) { this.sarsinti--; surer = true; c.translate((Math.random() - 0.5) * this.sarsinti, (Math.random() - 0.5) * this.sarsinti); }
 
       var v = this.varliklar().map(function (v) { var y = self.yer[v.uuid]; return { v: v, y: y, k: Math.floor(y.x) + Math.floor(y.z) + Math.floor(y.y) + 0.5 }; })
         .sort(function (a, b) { return a.k - b.k; });
       var sira = 0;
-      for (i = 0; i < this.liste.length; i++) {
-        var b = this.liste[i];
-        while (sira < v.length && v[sira].k < b.k) this.varlik(v[sira++]);
-        var p = this.izdusum(b.x, b.y + 1, b.z);
-        if (p[0] < -this.G * 2 || p[0] > this.w + this.G * 2 || p[1] > this.h + 4 || p[1] < -this.B * 3) continue;
-        c.drawImage(this.kup(b), p[0] - this.G, p[1], this.G * 2 + 0.6, this.U * 2 + this.B + 0.6);
+      for (i = 0; i < liste.length; i++) {
+        while (sira < v.length && v[sira].k < liste[i].k) this.varlik(v[sira++]);
+        this.bas(liste[i]);
       }
       while (sira < v.length) this.varlik(v[sira++]);
 

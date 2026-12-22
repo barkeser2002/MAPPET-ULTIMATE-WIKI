@@ -1,7 +1,8 @@
 # Değişkenler: kutulara değer koy
 slug: degiskenler
+seviye: kolay
 bolum: Kodun dili
-sure: 20
+sure: 4
 simge: chest
 ozet: Oyuncunun adını, altınını, canını kutularda tut; yazıyla birleştir, hesap yap.
 hedef: Bilgiyi kutularda saklayacak, yazıyla sayıyı doğru birleştirecek ve oyuncunun canını yüzde olarak yazdıracaksın.
