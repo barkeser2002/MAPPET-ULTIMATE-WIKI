@@ -27,7 +27,7 @@ const GEZI = {
   blocks: [BOLGE('Kuyu', 'kose_kuyu', 0, 3), BOLGE('Batı', 'kose_bati', -5, 6), BOLGE('Doğu', 'kose_dogu', 5, 6)],
 };
 // ---- Dünyalar ----
-const M = {dunya: 'meydan', kip: 0, konum: [0.5, 0.5]}, ZL = [['zombie', -3.5, 13.5], ['zombie', 0.5, 14.5], ['zombie', 4.5, 13.5]], IL = [['skeleton', -6.5, 9.5], ['skeleton', 7.5, 9.5], ['skeleton', 3.5, 17.5]];
+const M = {dunya: 'meydan', kip: 0, konum: [0.5, 0.5]}, ZL = [['zombie', -3.5, 13.5], ['zombie', 0.5, 14.5], ['zombie', 4.5, 13.5]], IL = [['skeleton', -6.5, 9.5], ['skeleton', 7.5, 9.5], ['skeleton', 3.5, 15]];
 const KON = ['vur', 'canavar', 'gunluk', 'sohbet'], O1 = {...M, kontrol: KON, varliklar: ZL, canavar: 'hafif'}, O2 = {...O1, varliklar: [...ZL, ...IL]}, O3 = {...O2, defterGoster: true}, O4 = {...M, kontrol: ['npcVur', 'gunluk', 'sohbet']};
 const O7 = {...M, kontrol: ['yuru', 'gunluk', 'sohbet'], defterGoster: true, yerler: [['Kuyuya yürü', 0.5, 9.8], ['Batıdaki eve yürü', -10.5, 12.5], ['Doğudaki eve yürü', 11.5, 12.5]]};
 // Gösterilerdeki canavarların canı az: her biri bir vuruşta düşer
@@ -44,7 +44,7 @@ const PAZAR = {quests: {pazari_bul: {baslik: '§ePazarı Bul', oyku: 'Köyün pa
 const OP = {...OG, yerler: [['Pazara yürü', 4.5, 5.2]]};
 // ---- Kısa yollar ----
 const KOY2 = KOY3.slice(1), KIM = (tur, x, z, o) => ({tur, x, z, yon: 180, ...o});
-const KAPAT = ['bas', 'kapat'], AC = ['bas', 'panelAc'], KABUL = ['bas', 'calistir'], BIT = ['bas', 'bitti'], IPUCU = ['ipucu'], yaz = (y, m) => ['yaz', y, m], sec = (y, m) => ['sec', y, m], H = (n, a) => `hedef/${n}/alan/${a}`;
+const KAPAT = ['bas', 'kapat'], AC = ['bas', 'panelAc'], KABUL = ['bas', 'calistir'], BIT = ['bas', 'bitti'], IPUCU = ['ipucu'], COZUM = ['cozum'], yaz = (y, m) => ['yaz', y, m], sec = (y, m) => ['sec', y, m], H = (n, a) => `hedef/${n}/alan/${a}`;
 /** Paneldeki bir düğmeyi ya da kutuyu gösterir */
 const GO = (z, yol) => [[z, 'fare', 'panel:' + yol], [z, 'isaret', 'panel:' + yol]], PA = (z) => [[z, 'fare', 'panel:panelAc']];
 /** Aradığı kutu aşağıda, kaydırmadan görünmez: fare panelde durur */
@@ -264,42 +264,42 @@ export default ders({
       dogru: ['s1-dogru'], goster: 's1-goster', baska: false,
       kilavuz: [
         {ad: 'k-panel', bitti: [{acik: true}, {kod: '"tur":"oldur"[^}]*"n":[1-9]'}]}, {ad: 'k1-ekle', bitti: [{panel: 'ad'}, {kod: '"koruyucu":'}]}, {ad: 'k1-ad', bitti: {kod: '"koruyucu":'}}, {ad: 'k-kayit', bitti: [{panel: 'alan/baslik'}, {acik: false}]}, {ad: 'k1-baslik', bitti: {kod: '"baslik":"[^"]'}},
-        {ad: 'k1-hedef', bitti: {kod: '"tur":"oldur"'}}, {ad: 'k1-varlik', bitti: {kod: '"varlik":"minecraft:zombie"'}}, {ad: 'k1-sayi', bitti: {kod: '"n":3'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: SONRA},
+        {ad: 'k1-hedef', bitti: {kod: '"tur":"oldur"'}}, {ad: 'k1-varlik', bitti: {kod: '"varlik":"minecraft:zombie"'}}, {ad: 'k1-sayi', bitti: {kod: '"n":3'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k-oyna', bitti: SONRA},
       ],
       durum: [
         {neden: 'adında bir görev yok', kod: '"quests":\\{"', ad: 's1-ad'}, {neden: 'adında bir görev yok', ad: 's1-yok'}, {neden: 'başlığı boş', ad: 's1-baslik', iyi: true}, {neden: 'hedefi eklenmemiş', kod: '"tur":"(topla|durum)"', ad: 's1-tur'}, {neden: 'hedefi eklenmemiş', ad: 's1-hedef'},
-        {neden: '^(?![\\s\\S]*Görevi ver)[\\s\\S]*(varlık zombi değil|varlık seçilmemiş|sayısı 0|İki zombide|hâlâ tamam değil)', ad: 's1-eski'}, {neden: 'varlık seçilmemiş', ad: 's1-secim'}, {neden: 'varlık zombi değil', ad: 's1-varlik'}, {neden: 'sayısı 0 kalmış', ad: 's1-sifir'}, {neden: 'İki zombide bitti', ad: 's1-az'}, {neden: 'hâlâ tamam değil', ad: 's1-cok'}, {neden: 'Görevi ver', ad: 's1-ver', iyi: true},
+        {neden: '^(?![\\s\\S]*Görevi ver)[\\s\\S]*(varlık zombi değil|varlık seçilmemiş|sayısı 0|İki zombide|hâlâ tamam değil)', ad: 's1-eski'}, {neden: 'varlık seçilmemiş', ad: 's1-secim'}, {neden: 'varlık zombi değil', ad: 's1-varlik'}, {neden: 'sayısı 0 kalmış', ad: 's1-sifir'}, {neden: 'İki zombide bitti', ad: 's1-az'}, {neden: 'hâlâ tamam değil', ad: 's1-cok'}, {neden: 'Görevi ver', ad: 's1-ver', iyi: true}, {neden: '^Görev sende', ad: 's1-oyna', iyi: true},
       ],
     },
     2: {
       dogru: ['s2-dogru'], goster: 's2-goster', baska: false,
       kilavuz: [
         {ad: 'k-panel', bitti: [{acik: true}, {kod: '"tur":"topla".*"oduller":\\[\\{.*'}]}, {ad: 'k-kayit', bitti: [{panel: 'alan/baslik'}, {acik: false}]}, {ad: 'k2-kemik', bitti: {kod: '"tur":"topla"'}}, {ad: 'k2-esya', bitti: {kod: '"esya":\\{"id":"bone"'}}, {ad: 'k2-sayi', bitti: {kod: '"id":"bone","n":5'}},
-        {ad: 'k2-odul', bitti: {kod: '"oduller":\\[\\{'}}, {ad: 'k2-kilic', bitti: {kod: '"oduller":\\[\\{"id":"iron_sword"'}}, {ad: 'k2-aninda', bitti: {kod: '"aninda":true'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: SONRA},
+        {ad: 'k2-odul', bitti: {kod: '"oduller":\\[\\{'}}, {ad: 'k2-kilic', bitti: {kod: '"oduller":\\[\\{"id":"iron_sword"'}}, {ad: 'k2-aninda', bitti: {kod: '"aninda":true'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k-oyna', bitti: SONRA},
       ],
       durum: [
         {neden: 'Zombi hedefi gitmiş', ad: 's2-zombi'}, {neden: 'Toplama hedefi yok', ad: 's2-yok'}, {neden: 'eşya kemik olmalı', ad: 's2-esya'}, {neden: 'kemik sayısı 5', ad: 's2-sayi'}, {neden: 'Anında kapalı', ad: 's2-aninda', iyi: true}, {neden: 'hâlâ sürüyor', ad: 's2-suruyor'},
-        {neden: 'kılıç gelmedi', kod: '"oduller":\\[\\{', ad: 's2-baska'}, {neden: 'kılıç gelmedi', ad: 's2-odul'}, {neden: 'Görevi al', ad: 's2-al', iyi: true},
+        {neden: 'kılıç gelmedi', kod: '"oduller":\\[\\{', ad: 's2-baska'}, {neden: 'kılıç gelmedi', ad: 's2-odul'}, {neden: 'Görevi al', ad: 's2-al', iyi: true}, {neden: '^Görev sende', ad: 's2-oyna', iyi: true},
       ],
     },
     3: {
       dogru: ['s3-dogru'], goster: 's3-goster', baska: false,
       kilavuz: [
         {ad: 'k-panel', bitti: [{acik: true}, {kod: '"mesaj":"[^"]*\\$\\{count\\}.*"tur":"state"'}]}, {ad: 'k3-bitti', bitti: [{panel: 'blok+'}, {kod: '"bitti":\\[\\{'}]}, {ad: 'k3-durum', bitti: {kod: '"bitti":\\[[^\\]]*"tur":"state"'}}, {ad: 'k3-mod', bitti: {kod: '"mod":"ekle"'}}, {ad: 'k3-anahtar', bitti: {kod: '"anahtar":"itibar"'}},
-        {ad: 'k3-deger', bitti: {kod: '"deger":"?10'}}, {ad: 'k3-hedef', bitti: {kod: '"tur":"state"[^}]*"hedef":"subject"'}}, {ad: 'k3-ses', bitti: {kod: '"tur":"sound"'}}, {ad: 'k3-sec', bitti: {kod: '"ses":"[^"]'}}, {ad: 'k3-mesaj', bitti: {kod: '"tur":"oldur"[^\\]]*"mesaj":"[^"]*\\$\\{count\\}[^"]*\\$\\{total\\}'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: SONRA},
+        {ad: 'k3-deger', bitti: {kod: '"deger":"?10'}}, {ad: 'k3-hedef', bitti: {kod: '"tur":"state"[^}]*"hedef":"subject"'}}, {ad: 'k3-ses', bitti: {kod: '"tur":"sound"'}}, {ad: 'k3-sec', bitti: {kod: '"ses":"[^"]'}}, {ad: 'k3-mesaj', bitti: {kod: '"tur":"oldur"[^\\]]*"mesaj":"[^"]*\\$\\{count\\}[^"]*\\$\\{total\\}'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k-oyna', bitti: SONRA},
       ],
       durum: [
         {neden: 'Görev bitmedi', ad: 's3-bitmedi'}, {neden: 'sunucunun defterine', ad: 's3-genel'}, {neden: 'itibar durumu|Ses olayı yok', kod: '"(kabul|red)":\\[\\{', ad: 's3-olay'}, {neden: 'itibar durumu', kod: '"tur":"state"[^}]*"anahtar":"(?!itibar")', ad: 's3-anahtar'},
         {neden: 'itibar durumu', kod: '"bitti":\\[[^\\]]*"tur":"state"', ad: 's3-deger'}, {neden: 'itibar durumu', ad: 's3-durum'}, {neden: 'Ses olayı yok', kod: '"tur":"sound"', ad: 's3-sessiz'}, {neden: 'Ses olayı yok', ad: 's3-ses', iyi: true},
-        {neden: 'mesajı boş', kod: '"tur":"topla"[^\\]]*"mesaj":"[^"]', ad: 's3-satir'}, {neden: 'mesajı boş', ad: 's3-mesaj', iyi: true}, {neden: 'Süslü parantez', ad: 's3-suslu'}, {neden: 'Görevi ver', ad: 's3-ver', iyi: true},
+        {neden: 'mesajı boş', kod: '"tur":"topla"[^\\]]*"mesaj":"[^"]', ad: 's3-satir'}, {neden: 'mesajı boş', ad: 's3-mesaj', iyi: true}, {neden: 'Süslü parantez', ad: 's3-suslu'}, {neden: 'Görevi ver', ad: 's3-ver', iyi: true}, {neden: 'işlemini Ekle yap', ad: 's3-ekle'}, {neden: '^Görev sende', ad: 's3-oyna', iyi: true},
       ],
     },
     4: {
       dogru: ['s4-dogru'], goster: 's4-goster', baska: false,
-      kilavuz: [{ad: 'k-panel', bitti: [{acik: true}, {kod: '"nbt":"[^,]*haydut'}]}, {ad: 'k-kayit', bitti: [{panel: 'alan/baslik'}, {acik: false}]}, {ad: 'k4-nbt', bitti: {kod: '"nbt":"\\{State: *\\{Id: *\\\\"haydut\\\\" *\\} *\\}"'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: SONRA}],
+      kilavuz: [{ad: 'k-panel', bitti: [{acik: true}, {kod: '"nbt":"[^,]*haydut'}]}, {ad: 'k-kayit', bitti: [{panel: 'alan/baslik'}, {acik: false}]}, {ad: 'k4-nbt', bitti: {kod: '"nbt":"\\{State: *\\{Id: *\\\\"haydut\\\\" *\\} *\\}"'}}, {ad: 'k-kabul', bitti: YAPTI}, {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k4-oyna', bitti: SONRA}],
       durum: [
         {neden: 'Haydut öldü', kod: '"varlik":"(?!mappet)', ad: 's4-varlik'}, {neden: 'Haydut öldü', kod: '"nbt":"[^,]*koylu', ad: 's4-koylu'}, {neden: 'Haydut öldü', kod: '"nbt":"\\{ *Id', ad: 's4-tek'}, {neden: 'Haydut öldü', ad: 's4-harf'},
-        {neden: 'Köylü ölünce', kod: '"nbt":""', ad: 's4-bos'}, {neden: 'Köylü ölünce', kod: '"nbt":"[^,]*haydut', ad: 's4-yazim'}, {neden: 'Köylü ölünce', ad: 's4-genel'}, {neden: 'Görevi ver', ad: 's4-ver', iyi: true},
+        {neden: 'Köylü ölünce', kod: '"nbt":""', ad: 's4-bos'}, {neden: 'Köylü ölünce', kod: '"nbt":"[^,]*haydut', ad: 's4-yazim'}, {neden: 'Köylü ölünce', ad: 's4-genel'}, {neden: 'Görevi ver', ad: 's4-ver', iyi: true}, {neden: '^Görev sende', ad: 's4-oyna', iyi: true},
       ],
     },
     5: {dogru: ['s5-dogru'], ipucu: ['s5-ipucu'], tasi: {0: 's5-oldur', 1: 's5-kilic', 2: 's5-altin', 3: 's5-at', 4: 's5-vazgec'}},
@@ -314,7 +314,7 @@ export default ders({
       durum: [
         {neden: 'adında bir görev yok', kod: '"quests":\\{"', ad: 's7-ad'}, {neden: 'adında bir görev yok', ad: 's7-yok'}, {neden: 'İki yerden sonra|Tek yere', kod: '"id":"kose_[^}]*"deger":"?0', ad: 's7-sifir'}, {neden: 'İki yerden sonra|Tek yere', ad: 's7-eksik'},
         {neden: 'görev bitmedi', kod: '"hedefler":\\[\\]', ad: 's7-hedefsiz', iyi: true}, {neden: 'görev bitmedi', kod: '"kosul":\\{"kip":"kosul","bloklar":\\[\\]', ad: 's7-bos'}, {neden: 'görev bitmedi', kod: '"id":"kose_[^}]*"hedef":"global"', ad: 's7-genel'},
-        {neden: 'görev bitmedi', kod: '"id":"kose_[^}]*"kiyas":"(==|<|<=)"', ad: 's7-kiyas'}, {neden: 'Anında kutusu kapalı', ad: 's7-aninda'}, {neden: 'görev bitmedi', ad: 's7-anahtar'}, {neden: 'pusula gelmedi', ad: 's7-pusula'}, {neden: 'mesajı boş', ad: 's7-mesaj', iyi: true},
+        {neden: 'görev bitmedi', kod: '"id":"kose_[^}]*"kiyas":"(==|<|<=)"', ad: 's7-kiyas'}, {neden: 'Anında kutusu kapalı', ad: 's7-aninda'}, {neden: 'görev bitmedi', ad: 's7-anahtar'}, {neden: 'pusula gelmedi', ad: 's7-pusula'}, {neden: 'mesajı boş', ad: 's7-mesaj', iyi: true}, {neden: 'Kuyuya uğramadan', ad: 's7-kuyu'}, {neden: 'başlığı boş', ad: 's7-baslik', iyi: true},
       ],
     },
     8: {dogru: ['s8-dogru']},
@@ -322,11 +322,14 @@ export default ders({
   tepki: {
     // ---- Ortak yönlendirmeler ----
     'k-panel': {c: ['İlk iş paneli açmak. Oyunun altındaki düğmeye bas.'], i: GO('@0:oyunun', 'panelAc')},
+    'k-oyna': {c: ['Görev sende, gerisi oyunda. Yakında canavar yoksa canavar çağır düğmesine bas.'], i: GO('@0:canavar', 'canavar')},
+    'k4-oyna': {c: ['Görev sende. Hayduda düşene kadar vur, köylüye dokunma.'], i: GO('@0:hayduda', 'vur/haydut')},
     'k-kapat': {c: ['Hepsi yerinde. Paneli kapat, kendisi kaydolur.'], i: GO('@0:kapat', 'kapat')},
     'k-kayit': {c: ['Soldaki listeden görevin adına bas, ayarları açılsın.'], i: [['@0:soldaki', 'fare', 'editor']]},
     'k-kabul': {c: ['Görev hazır ama henüz kimsede değil. Paneldeki görevi kabul et düğmesine bas.'], i: GO('@0:kabul', 'calistir')},
     // ---- 1. Üç zombi ----
-    's1-dogru': {c: ['İlk görevin hazır ve artık senin!', ['Şimdi paneli kapat, zombilere üçer kez vur ve sağ üstü izle.', null, 6]], i: [['@0', 'kutla', 'oyun'], ['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's1-oyna': {c: ['Görev hazır, artık senin.', 'Şimdi paneli kapat, zombilere üçer kez vur ve sağ üstü izle.'], i: [['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's1-dogru': {c: ['Bir zombi düştü, takipçi hemen saydı!', ['İlk görevin çalışıyor. İstersen ötekileri de devir.', null, 3]], i: [['@0', 'kutla', 'oyun'], ['@0', 'fare', 'oyun']]},
     'k1-ekle': {c: ['Görev listesi boş. Ekle düğmesine bas.'], i: GO('@0:ekle', '+')},
     'k1-ad': {c: ['Kutuya koruyucu yaz, hepsi küçük harfle. Sonra tamam de.'], i: GO('@0:kutuya', 'ad')},
     'k1-baslik': {c: ['Başlık kutusunu doldur. Oyuncu takipçide bu yazıyı görecek.'], i: GO('@0:başlık', 'alan/baslik')},
@@ -352,7 +355,8 @@ export default ders({
       ['@1:öldürme', 'panelbas', 'hedef+/oldur'], ['@1:varlık', 'panelsec', H(0, 'varlik'), 'minecraft:zombie'], ['@1:sayı', 'panelyaz', H(0, 'n'), '3', 1], ['@2:kabul', 'panelbas', 'calistir'], ['@2:kapatıyorum', 'panelkapat'], ['@2:kapatıyorum', 'kamera', ARKA, 1], ['@2:takipçi', 'panelbas', 'vur'], ['@2:saymaya', 'panelbas', 'vur'], ['@2!', 'panelbas', 'vur'],
     ]},
     // ---- 2. Kemik ve kılıç ----
-    's2-dogru': {c: ['Görev artık ödülünü kendisi veriyor!', 'Kapat, zombileri ve iskeletleri yen, kemiklerin üstünden geç.', ['Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.', null, 6]], i: [['@0', 'kutla', 'oyun'], ['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's2-oyna': {c: ['Görev artık ödülünü kendisi verecek.', 'Kapat, zombileri ve iskeletleri yen, kemiklerin üstünden geç.', 'Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.'], i: [['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's2-dogru': {c: ['Zombiler bitti, kemikler tamam, kılıç senin!', 'Ödülü görev kendisi verdi.'], i: [['@0', 'kutla', 'oyun'], ['@0', 'fare', 'oyun']]},
     'k2-kemik': {c: ['Zombi hedefi dursun. Aşağı kaydır, altına bir de toplama hedefi ekle.'], i: AS('@0:aşağı')},
     'k2-esya': {c: ['Toplama hedefi geldi. Aşağı kaydır ve eşya kutusundan kemiği seç.'], i: AS('@0:aşağı')},
     'k2-sayi': {c: ['Kemiğin yanındaki sayı bir duruyor, beş yap.'], i: AS('@0:sayı')},
@@ -375,7 +379,8 @@ export default ders({
       ['@2:kabul', 'panelbas', 'calistir'], ['@2:kapatıyorum', 'panelkapat'], ['@2:kapatıyorum', 'kamera', ARKA, 1], ['@2:iki', 'fare', 'oyun'],
     ]},
     // ---- 3. Bitişi kutla ----
-    's3-dogru': {c: ['Eşya, puan ve ses, hepsi aynı anda gelecek!', 'Kapat, görevi bitir ve defterindeki itibarı izle.', ['Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.', null, 6]], i: [['@0', 'kutla', 'oyun'], ['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's3-oyna': {c: ['Eşya, puan ve ses, hepsi aynı anda gelecek.', 'Kapat, görevi bitir ve defterindeki itibarı izle.', 'Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.'], i: [['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's3-dogru': {c: ['Kılıç geldi, ses çaldı, itibarın da on arttı!'], i: [['@0', 'kutla', 'oyun'], ['@0', 'fare', 'oyun']]},
     'k3-bitti': {c: ['En aşağı kaydır, tetikleyiciler bölümünde Tamamlandığında satırına bas.'], i: AS('@0:aşağı')},
     'k3-durum': {c: ['Ekle düğmesine bas ve türlerden durumu seç.'], i: GO('@0:ekle', 'blok+')},
     'k3-mod': {c: ['Puan artacak, o yüzden işlem kutusunda ekle seçili olsun.'], i: GO('@0:işlem', 'alan/mod')},
@@ -396,6 +401,7 @@ export default ders({
     's3-satir': {c: ['Metni kemik satırına yazmışsın. Zombi hedefinin mesaj kutusu da dolmalı.'], i: PA('@0:zombi')},
     's3-mesaj': {c: ['Bitiş harika oldu! Geriye zombi hedefinin mesaj kutusunu doldurmak kaldı.'], i: PA('@0:zombi')},
     's3-suslu': {c: ['Oyuncu kaç tane kaldığını göremiyor. İki kalıbı da dolar işareti ve süslü parantezle yaz.'], i: PA('@0:iki')},
+    's3-ekle': {c: ['Eski itibar silindi. Durum bloğunun işlemini ekle yap ki yeni puan üstüne binsin.'], i: PA('@0:durum')},
     's3-ver': {c: ['Görev tam istediğin gibi! Paneli aç, kabul et düğmesine bas ve takipçiye bak.'], i: PA('@0:paneli')},
     's3-goster': {gosteri: true, kurulum: G3, panel: 'quests/koruyucu', ortam: {...OS, kontrol: KON, defterGoster: true}, c: [
       ['Bitişe üç şey koyuyorum. Ekrana bir başlık.', null, 0.2], ['Bir ses, hedefi özne.', null, 0.2], ['Bir de itibar. Ekle, on ve yine özne.', null, 0.2], ['Zombi ve kemik satırlarına kendi metnimi yazıyorum.', null, 0.2], ['Kabul edip kapatıyorum. Satırlar artık benim!', null, 0.6],
@@ -405,7 +411,8 @@ export default ders({
       ['@3', 'panelbas', 'bitti'], ['@3:zombi', 'panelyaz', H(0, 'mesaj'), MZ], ['@3:kemik', 'panelyaz', H(1, 'mesaj'), MK], ['@4:kabul', 'panelbas', 'calistir'], ['@4:kapatıyorum', 'panelkapat'], ['@4:kapatıyorum', 'kamera', ARKA, 1], ['@4:satırlar', 'fare', 'oyun'],
     ]},
     // ---- 4. Yalnız haydut ----
-    's4-dogru': {c: ['Görev artık yalnız haydudu tanıyor!', 'Kapat, köylüye dokunma, hayduda iki kez vur.', ['Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.', null, 6]], i: [['@0', 'kutla', 'oyun'], ['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's4-oyna': {c: ['Görev artık yalnız haydudu tanıyor.', 'Kapat, köylüye dokunma, hayduda düşene kadar vur.', 'Takipçide eski hali duruyorsa günlükten bırak, yeniden kabul et.'], i: [['@1:kapat', 'fare', 'panel:kapat'], ['@1:kapat', 'isaret', 'panel:kapat']]},
+    's4-dogru': {c: ['Haydut yakalandı, köylü de güvende!', 'Görev doğru kişiyi saydı.'], i: [['@0', 'kutla', 'oyun'], ['@0', 'fare', 'oyun']]},
     'k4-nbt': {c: [N('Aşağı kaydır, Eşleşen NBT kutusunu bul. Dış zarf, iç zarf, tırnak içinde haydut.')], i: AS('@0:aşağı')},
     's4-varlik': {c: [N('Hedefin varlığı değişmiş. Haydut da bir NPC, varlık kutusunda Mappet NPC seçili olmalı.')], i: PA('@0:varlık')},
     's4-koylu': {c: ['Görev şimdi köylünün peşinde! Tırnağın içine haydudun kimliğini yaz.'], i: PA('@0:tırnağın')},
@@ -434,6 +441,8 @@ export default ders({
     's6-silinir': {c: ['Silinmez, oyuncu oynamayı sürdürür. Elindeki kâğıtta ne yazdığını düşün.']},
     's6-ipucu': {c: ['Görevi alan oyuncu panoya bakmaz, cebindeki kâğıda bakar.']},
     // ---- 7. Köyü tanı ----
+    's7-kuyu': {c: [['Kuyuya hiç uğramadan bitti. kose_kuyu için de bir durum hedefi ekle.', 'Kuyuya hiç uğramadan bitti. Köse kuyu için de bir durum hedefi ekle.']], i: PA('@0:hedefi')},
+    's7-baslik': {c: ['Görevin başlığı boş kalmış. Takipçinin ilk satırında o yazacak, bir ad ver.'], i: PA('@0:başlığı')},
     's7-dogru': {c: ['Üç köşe, bir pusula. Tek canavar bile yok!', ['Şimdi paneldeki düğmeyle görevi kabul et, kapat ve köyü dolaş.', null, 6]], i: [['@0', 'kutla', 'oyun'], ['@1:paneldeki', 'fare', 'panel:panelAc']]},
     'k7-ekle': {c: ['Görev listesi boş. Ekle düğmesine bas.'], i: GO('@0:ekle', '+')},
     'k7-ad': {c: [['Kutuya koyu_tani yaz, arada alt çizgi var. Sonra tamam de.', 'Kutuya koyu tani yaz, arada alt çizgi var. Sonra tamam de.']], i: GO('@0:kutuya', 'ad')},
@@ -476,23 +485,23 @@ export default ders({
       ['k1-ekle', [IPUCU]], ['s1-yok', [KAPAT, ['sohbet', 'selam']]], ['k1-ad', [AC, ['bas', '+'], IPUCU]], ['k1-baslik', [yaz('ad', 'koruyucu'), ['bas', 'tamam'], IPUCU]], ['k1-hedef', [yaz('alan/baslik', 'Köyün Koruyucusu'), IPUCU]], ['s1-hedef', [KAPAT]], ['k1-varlik', [AC, ['bas', 'hedef+/oldur'], IPUCU]], ['s1-secim', [yaz(H(0, 'n'), '3'), KAPAT]],
       ['k1-sayi', [AC, sec(H(0, 'varlik'), 'minecraft:zombie'), yaz(H(0, 'n'), '0'), IPUCU]], ['s1-sifir', [KAPAT]], ['s1-varlik', [AC, sec(H(0, 'varlik'), 'minecraft:skeleton'), yaz(H(0, 'n'), '3'), KAPAT]], ['s1-cok', [AC, sec(H(0, 'varlik'), 'minecraft:zombie'), yaz(H(0, 'n'), '5'), KAPAT]], ['s1-az', [AC, yaz(H(0, 'n'), '1'), KAPAT]],
       ['s1-baslik', [AC, yaz(H(0, 'n'), '3'), yaz('alan/baslik', ''), KAPAT]], ['k-kabul', [AC, yaz('alan/baslik', 'Köyün Koruyucusu'), IPUCU]], ['s1-ver', [KAPAT]], ['s1-tur', [AC, ['bas', 'hedef/0/sil'], ['bas', 'hedef+/topla'], KAPAT]], ['k-panel', [['bas', 'bastan'], KAPAT, IPUCU]], ['s1-ad', [AC, ...KAYIT('Koruyucu'), KAPAT]],
-      ['s1-eski', [AC, ...KAYIT('koruyucu'), yaz('alan/baslik', 'Bekçi'), ['bas', 'hedef+/oldur'], sec(H(0, 'varlik'), 'minecraft:zombie'), KABUL]], ['k-kapat', [yaz(H(0, 'n'), '3'), IPUCU]], ['s1-dogru', [KAPAT]],
+      ['s1-eski', [AC, ...KAYIT('koruyucu'), yaz('alan/baslik', 'Bekçi'), ['bas', 'hedef+/oldur'], sec(H(0, 'varlik'), 'minecraft:zombie'), KABUL]], ['k-kapat', [yaz(H(0, 'n'), '3'), IPUCU]], ['s1-oyna', [KAPAT]], ['k-oyna', [IPUCU]], ['s1-dogru', [COZUM]],
     ],
     2: [
       ['k2-kemik', [IPUCU]], ['k2-esya', [['bas', 'hedef+/topla'], IPUCU]], ['s2-esya', [KAPAT]], ['k2-sayi', [AC, sec(H(1, 'esya/id'), 'bone'), IPUCU]], ['s2-sayi', [KAPAT]], ['k2-odul', [AC, yaz(H(1, 'esya/n'), '5'), IPUCU]], ['s2-aninda', [KAPAT]], ['s2-odul', [AC, ['bas', 'alan/aninda'], KAPAT]], ['k2-kilic', [AC, ['bas', 'oduller+'], IPUCU]],
       ['s2-baska', [sec('oduller/0/id', 'diamond_sword'), KAPAT]], ['k2-aninda', [AC, sec('oduller/0/id', 'iron_sword'), ['bas', 'alan/aninda'], IPUCU]], ['k-kabul', [['bas', 'alan/aninda'], IPUCU]], ['s2-al', [KAPAT]], ['s2-suruyor', [AC, yaz(H(0, 'n'), '10'), KAPAT]], ['s2-zombi', [AC, ['bas', 'hedef/0/sil'], KAPAT]],
-      ['s2-yok', [['bas', 'bastan'], ['bas', 'alan/aninda'], KAPAT]], ['s2-dogru', [AC, ['bas', 'hedef+/topla'], sec(H(1, 'esya/id'), 'bone'), yaz(H(1, 'esya/n'), '5'), ['bas', 'oduller+'], sec('oduller/0/id', 'iron_sword'), KABUL]],
+      ['s2-yok', [['bas', 'bastan'], ['bas', 'alan/aninda'], KAPAT]], ['s2-oyna', [AC, ['bas', 'hedef+/topla'], sec(H(1, 'esya/id'), 'bone'), yaz(H(1, 'esya/n'), '5'), ['bas', 'oduller+'], sec('oduller/0/id', 'iron_sword'), KABUL]], ['s2-dogru', [COZUM]],
     ],
     3: [
       ['k3-bitti', [IPUCU]], ['k3-durum', [['bas', 'alan/bitti'], IPUCU]], ['k3-mod', [['bas', 'blok+'], ['bas', 'tur/state'], IPUCU]], ['k3-anahtar', [sec('alan/mod', 'ekle'), IPUCU]], ['k3-deger', [yaz('alan/anahtar', 'itibar'), IPUCU]], ['k3-hedef', [yaz('alan/deger', '10'), IPUCU]], ['s3-genel', [BIT, KAPAT]],
       ['k3-ses', [AC, ['bas', 'alan/bitti'], ['bas', 'blok/0'], sec('alan/hedef', 'subject'), IPUCU]], ['s3-ses', [BIT, KAPAT]], ['k3-sec', [AC, ['bas', 'alan/bitti'], ['bas', 'blok+'], ['bas', 'tur/sound'], IPUCU]], ['s3-sessiz', [BIT, KAPAT]], ['k3-mesaj', [AC, ['bas', 'alan/bitti'], ['bas', 'blok/1'], sec('alan/ses', 'block.note.bell'), sec('alan/hedef', 'subject'), IPUCU]],
       ['s3-mesaj', [BIT, KAPAT]], ['s3-satir', [AC, yaz(H(1, 'mesaj'), 'Kemik: ${count}/${total}'), KAPAT]], ['s3-suslu', [AC, yaz(H(0, 'mesaj'), 'Zombi: $count/$total'), KAPAT]], ['k-kabul', [AC, yaz(H(0, 'mesaj'), 'Zombi: ${count}/${total}'), IPUCU]], ['s3-ver', [KAPAT]], ['s3-bitmedi', [AC, ['bas', 'alan/aninda'], KAPAT]],
       ['s3-deger', [AC, ['bas', 'alan/aninda'], ['bas', 'alan/bitti'], ['bas', 'blok/0'], yaz('alan/deger', '1'), BIT, KAPAT]], ['s3-anahtar', [AC, ['bas', 'alan/bitti'], ['bas', 'blok/0'], yaz('alan/deger', '10'), yaz('alan/anahtar', 'puan'), BIT, KAPAT]], ['s3-durum', [AC, ['bas', 'alan/bitti'], ['bas', 'blok/0'], ['bas', 'kaldir'], BIT, KAPAT]],
-      ['s3-olay', [AC, ['bas', 'alan/kabul'], ['bas', 'blok+'], ['bas', 'tur/state'], BIT, KAPAT]], ['s3-dogru', [AC, ['bas', 'alan/kabul'], ['bas', 'blok/0'], ['bas', 'kaldir'], BIT, ['bas', 'alan/bitti'], ['bas', 'blok+'], ['bas', 'tur/state'], sec('alan/mod', 'ekle'), yaz('alan/anahtar', 'itibar'), yaz('alan/deger', '10'), sec('alan/hedef', 'subject'), BIT, KABUL]],
+      ['s3-olay', [AC, ['bas', 'alan/kabul'], ['bas', 'blok+'], ['bas', 'tur/state'], BIT, KAPAT]], ['s3-ekle', [AC, ['bas', 'alan/kabul'], ['bas', 'blok/0'], ['bas', 'kaldir'], BIT, ['bas', 'alan/bitti'], ['bas', 'blok+'], ['bas', 'tur/state'], sec('alan/mod', 'ayarla'), yaz('alan/anahtar', 'itibar'), yaz('alan/deger', '10'), sec('alan/hedef', 'subject'), BIT, KABUL]], ['s3-oyna', [['bas', 'alan/bitti'], ['bas', 'blok/1'], sec('alan/mod', 'ekle'), BIT, KAPAT]], ['s3-dogru', [COZUM]],
     ],
     4: [
       ['k4-nbt', [IPUCU]], ['s4-harf', [yaz(H(0, 'nbt'), '{State:{Id:"Haydut"}}'), KAPAT]], ['s4-tek', [AC, yaz(H(0, 'nbt'), '{Id:"haydut"}'), KAPAT]], ['s4-koylu', [AC, yaz(H(0, 'nbt'), '{State:{Id:"koylu"}}'), KAPAT]], ['s4-yazim', [AC, yaz(H(0, 'nbt'), '{State:{Id:"haydut"}'), KAPAT]], ['s4-genel', [AC, yaz(H(0, 'nbt'), '{State:{}}'), KAPAT]], ['s4-bos', [AC, yaz(H(0, 'nbt'), ''), KAPAT]],
-      ['k-kabul', [AC, yaz(H(0, 'nbt'), NBT), IPUCU]], ['s4-ver', [KAPAT]], ['s4-varlik', [AC, sec(H(0, 'varlik'), 'minecraft:zombie'), KAPAT]], ['s4-dogru', [AC, sec(H(0, 'varlik'), 'mappet:npc'), KABUL]],
+      ['k-kabul', [AC, yaz(H(0, 'nbt'), NBT), IPUCU]], ['s4-ver', [KAPAT]], ['s4-varlik', [AC, sec(H(0, 'varlik'), 'minecraft:zombie'), KAPAT]], ['s4-oyna', [AC, sec(H(0, 'varlik'), 'mappet:npc'), KABUL]], ['k4-oyna', [KAPAT, IPUCU]], ['s4-dogru', [COZUM]],
     ],
     6: [['s6-ipucu', [IPUCU]], ['s6-hemen', 1], ['s6-silinir', 2], ['s6-dogru', 0]],
     7: [
@@ -501,7 +510,7 @@ export default ders({
       ['k7-mesaj', [AC, ['bas', H(0, 'kosul')], ['bas', 'blok/0'], sec('alan/hedef', 'subject'), IPUCU]], ['k7-iki', [BIT, yaz(H(0, 'mesaj'), 'Kuyuya uğra'), IPUCU]], ['s7-eksik', [KAPAT]], ['k7-uc', [AC, ...KOSE(1, 'kose_bati', 'Batıya uğra'), IPUCU]], ['s7-anahtar', [...KOSE(2, 'dogu_evi', 'Doğuya uğra'), KAPAT]],
       ['s7-aninda', [AC, ['bas', H(2, 'kosul')], ['bas', 'blok/0'], yaz('alan/id', 'kose_dogu'), BIT, ['bas', 'alan/aninda'], KAPAT]], ['s7-pusula', [AC, ['bas', 'alan/aninda'], sec('oduller/0/id', 'bread'), KAPAT]], ['s7-kiyas', [AC, sec('oduller/0/id', 'compass'), ['bas', H(0, 'kosul')], ['bas', 'blok/0'], sec('alan/kiyas', '=='), yaz('alan/deger', '0'), BIT, KAPAT]],
       ['s7-sifir', [AC, ['bas', H(0, 'kosul')], ['bas', 'blok/0'], sec('alan/kiyas', '>='), BIT, ['bas', H(1, 'kosul')], ['bas', 'blok/0'], yaz('alan/deger', '0'), BIT, ['bas', H(2, 'kosul')], ['bas', 'blok/0'], yaz('alan/deger', '0'), BIT, KAPAT]],
-      ['s7-ad', [['bas', 'bastan'], ...KAYIT('koyu_tanı'), KAPAT]], ['s7-mesaj', [AC, ...KAYIT('koyu_tani'), ['bas', 'alan/aninda'], ['bas', 'oduller+'], sec('oduller/0/id', 'compass'), ...KOSE(0, 'kose_kuyu', 'Kuyuya uğra'), ...KOSE(1, 'kose_bati', 'Batıya uğra'), ...KOSE(2, 'kose_dogu', ''), KAPAT]], ['k7-son', [AC, yaz('alan/baslik', 'Köyü Tanı'), yaz(H(2, 'mesaj'), 'Doğuya uğra'), IPUCU]], ['s7-dogru', [KAPAT]],
+      ['s7-ad', [['bas', 'bastan'], ...KAYIT('koyu_tanı'), KAPAT]], ['s7-mesaj', [AC, ...KAYIT('koyu_tani'), ['bas', 'alan/aninda'], ['bas', 'oduller+'], sec('oduller/0/id', 'compass'), ...KOSE(0, 'kose_kuyu', 'Kuyuya uğra'), ...KOSE(1, 'kose_bati', 'Batıya uğra'), ...KOSE(2, 'kose_dogu', ''), KAPAT]], ['k7-son', [AC, yaz('alan/baslik', 'Köyü Tanı'), yaz(H(2, 'mesaj'), 'Doğuya uğra'), IPUCU]], ['s7-baslik', [yaz('alan/baslik', ''), KAPAT]], ['s7-dogru', [AC, yaz('alan/baslik', 'Köyü Tanı'), KAPAT]],
     ],
   },
 });
