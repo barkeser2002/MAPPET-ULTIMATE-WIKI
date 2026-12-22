@@ -13,6 +13,8 @@ const SEC = (h: string) => {
   return {renk: `.tz-palet:not([hidden]) [aria-label^="§${m[2]}"]`, parca: `.adim:not([hidden]) .tasi-parca[data-no="${m[2]}"]`, kutu: `.adim:not([hidden]) .tasi-kutu:nth-of-type(${+m[2] + 1}) > button`, madde: `.adim:not([hidden]) .yapilacak li:nth-of-type(${+m[2] + 1})`}[m[1] as 'renk'];
 };
 
+/** Aynı adlı düğmelerin kaçıncısı: 'tetik/blok#2' ekrandaki ikinci blok düğmesidir */
+export const kacinci = (kok: HTMLElement, yol: string) => { const [, ad, n] = /^(.*)#(\d+)$/.exec(yol)!; return [...kok.querySelectorAll<HTMLElement>(`[data-p="${ad}"]`)].filter((e) => e.offsetParent)[+n - 1]; };
 /** Mappet panelinin içindeki script editörü açıksa o */
 export const panelEditoru = (y: Yuzey): any => { const p = y.panel?.editor?.(); return p?.y?.offsetParent ? p : null; };
 
@@ -37,7 +39,7 @@ export class Katman {
       else {
         const m = /^(\d+):([\s\S]*)$/.exec(h);
         if (m) { const metin = m[2]; r = metin ? this.s.ed.yer(+m[1], metin) : this.s.ed.yer(+m[1]); r ??= this.s.ed.yer(+m[1]); if (!r) { const o = this.s.ed.yer(+m[1] - 1); r = o && new DOMRect(o.x, o.y + o.height, 40, o.height); } const k = this.s.yer('editor'); if (r && k && r.right > k.right - 8) r = new DOMRect(r.x, r.y, Math.max(20, k.right - 8 - r.x), r.height); }
-        else if (h.startsWith('panel:')) r = this.s.yer({panel: h.slice(6)} as any);
+        else if (h.startsWith('panel:')) r = /#\d+$/.test(h) ? kacinci(this.s.kok, h.slice(6))?.getBoundingClientRect() ?? null : this.s.yer({panel: h.slice(6)} as any);
         else if (h === 'editor') { const p = panelEditoru(this.s); r = p ? (p.kutu as HTMLElement).getBoundingClientRect() : this.s.yer(h); }
         else { const q = SEC(h); r = q ? this.s.kok.querySelector(q)?.getBoundingClientRect() ?? null : this.el(h)?.getBoundingClientRect() ?? this.s.yer(AD[h] ?? h); }
       }

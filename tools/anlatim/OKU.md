@@ -20,7 +20,9 @@ Oynatıcı kutusu yok. `yonetmen.js` ders sayfasının kendisini yönetir: ses, 
 ## GitHub'da seslendirme
 `.github/workflows/anlatim.yml` dersleri kendisi seslendirir ve yayınlar. `ders/hazir.json` listesindeki bir dersin metni değişince ya da listeye yeni ders girince (main'e gidince): her ders ayrı makinede seslendirilir (bir ders yaklaşık 1,5 ile 3 saat), gerçek sayfada bilgisayar ve telefon boyutunda baştan sona denenir, sonra listedeki sırayla `bootcamp/anlatim/` altına yazılır ve site yenilenir. Sırada bir ders eksik kalırsa sonrakiler onu bekler; başarısız işler yeniden çalıştırılabilir, üretilmiş cümleler saklanır.
 
-Ses örneği depoda yalnızca kilitli durur: `ses/ornek.kilit`. Kilidi `SES_ANAHTARI` sırrı açar (`ses/kilit.py`). Örnek ilk kez ya da yeni parolayla kilitlenecekse iş akışı açık anahtarı hata olarak yazar: `python ses/kilit.py kilitle <açık anahtar> <örnek klasörü>`.
+Ses örneği depoda yalnızca kilitli durur: `ses/ornek.kilit`. Kilidi `SES_ANAHTARI` sırrı açar (`ses/kilit.py`). Örnek ilk kez ya da yeni parolayla kilitlenecekse iş akışı açık anahtarı uyarı olarak yazar: `python ses/kilit.py kilitle <açık anahtar> <örnek klasörü>`.
+
+İş akışı elle de başlatılır (`dersler`, `prova`). `prova` yayındaki 1. dersin sesiyle kaydeder, bütün adımları dener, hiçbir şey yayınlamaz.
 
 ## Kendi makinende
 Ses örneği ve ham sesler depoda durmaz: `ANLATIM_REF` örneğin, `ANLATIM_SES` üretilen parçaların klasörüdür. Cila için LSP, Zam ve Dragonfly VST3 eklentileri `/usr/lib/vst3` altında kurulu olmalı.
@@ -67,7 +69,7 @@ Ses örneği ve ham sesler depoda durmaz: `ANLATIM_REF` örneğin, `ANLATIM_SES`
 | `panelbas` `panelyaz` `panelsec` | yol, (metin / değer): panelde basar, yazar, seçer |
 | `panelkapat` | paneli kapatır |
 
-Yerler: `'5:p.send'` (5. satırdaki metin), `editor calistir basaal oyun sohbet sohbetKutusu hotbar defter sonuc hata tetik gorev denetim metin goster renk simge-ac simge-kapat simge-tirnak simge-virgul` (editörün üstündeki düğmeler), taşıma ve listede `parca-0 kutu-0 madde-0`, panelde `panel:<yol>`. Panel yolları sayfadaki `data-p` değerleridir (`tools/site/bootcamp/OKU.md` ve `mpanel*.js`): `panelAc f6 kapat kaydet calistir + ad tamam adlandir sil bolum/scripts kayit/<ad> blok+ durum+ bitti blokSag blokSol giris gunluk cagir/<npc> ayar/can ayar/egil ayar/gece tetik/<tür> gun ilerlet`... (oyunun altındakiler panel kapalıyken ve kod adımında da geçerlidir). Panel açıkken editör işleri paneldeki script editörüne gider.
+Yerler: `'5:p.send'` (5. satırdaki metin), `editor calistir basaal oyun sohbet sohbetKutusu hotbar defter sonuc hata tetik gorev denetim metin goster renk simge-ac simge-kapat simge-tirnak simge-virgul` (editörün üstündeki düğmeler), taşıma ve listede `parca-0 kutu-0 madde-0`, panelde `panel:<yol>`. Panel yolları sayfadaki `data-p` değerleridir (`tools/site/bootcamp/OKU.md` ve `mpanel*.js`): `panelAc f6 kapat kaydet calistir + ad tamam adlandir sil bolum/scripts kayit/<ad> blok+ durum+ bitti blokSag blokSol giris gunluk cagir/<npc> ayar/can ayar/egil ayar/gece tetik/<tür> gun ilerlet`... (oyunun altındakiler panel kapalıyken ve kod adımında da geçerlidir; aynı adlı düğmelerin ikincisi `panel:tetik/blok#2`). Panel açıkken editör işleri paneldeki script editörüne gider.
 
 ### Tahta parçaları (`perde.gorsel`, 1920x1080)
 Hepsinde `an`/`goster`/`gir` görünme, `son`/`gizle` kaybolma zamanı.
@@ -87,7 +89,7 @@ Hepsinde `an`/`goster`/`gir` görünme, `son`/`gizle` kaybolma zamanı.
 
 Hata kodları: `bos bostirnak degismedi disarida egik eksik fazla harf hata hicsohbet mainyok nokta parantez sonsuz suslu taninmadi tirnak yorumda`. Bunların genel cevabı `ortak.mjs` içinde hazır. Aynı hata ikinci kez olursa ipucu, üçüncüde "ben göstereyim" önerilir.
 
-`dene: {adım: [[beklenen cevap, kod satırları | şık no | panel işleri], ...]}`: gerçek sayfada denenecek yanlışlar. Panel işleri `[['bas', yol], ['yaz', yol, metin], ['sec', yol, değer], ['kod', satırlar], ['sohbet', metin], ['ipucu']]`. Aynı adımda sıra ile, aynı sayfada denenir; doğru cevap en sonda. Aynı cevap bir adımda bir kez denenir (ikincisi ipucuna döner).
+`dene: {adım: [[beklenen cevap, kod satırları | şık no | panel işleri], ...]}`: gerçek sayfada denenecek yanlışlar. Panel işleri `[['bas', yol], ['yaz', yol, metin], ['sec', yol, değer], ['kod', satırlar], ['calistir'], ['sohbet', metin], ['ipucu']]`; kod adımında da kullanılır (önce `kod`, sonra bir düğme). Aynı adımda sıra ile, aynı sayfada denenir; doğru cevap en sonda. Aynı cevap bir adımda bir kez denenir (ikincisi ipucuna döner).
 
 ## Metin kuralları
 - Sıcak, sakin, kısa. Öğrenci hiç kod bilmiyor: yeni sözcük ilk geçtiğinde günlük hayattan karşılığıyla anlatılır. Yazıda duran metni okumak yok; söylenen, ekranda olanı gösterir.
