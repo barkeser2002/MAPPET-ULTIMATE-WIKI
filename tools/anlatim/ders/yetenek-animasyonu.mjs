@@ -102,7 +102,7 @@ const DENE = {
   ],
   5: [['s5-hesap', 1], ['s5-kisa', 2], ['s5-ipucu', IPU], ['s5-dogru', 0]],
   6: [
-    ['s6-bos', B6], ['s6-virgul', K6('3 -5, 4 -3, 1')], ['s6-tekyan', K6('4, -4, 4, -4')], ['s6-artieksi', K6('3, 4, 2, 5')], ['s6-buyuk', K6('10, -20, 15, -5')], ['s6-az', K6('0.4, -0.6, 0.4, -0.2')], ['s6-toplam', K6('3, -5, 4, -3, 2')], ['s6-geri', GERI('3, -2, 2, -1, 0')], ['s6-ipucu', IPU], ['s6-ipucu2', IPU],
+    ['s6-bos', B6], ['s6-virgul', K6('3 -5, 4 -3, 1')], ['s6-tekyan', K6('4, -4, 4, -4')], ['s6-artieksi', K6('3, 4, 2, 5')], ['s6-buyuk', K6('10, -20, 15, -5')], ['s6-az', K6('0.4, -0.6, 0.4, -0.2')], ['s6-toplam', K6('3, -5, 4, -3, 2')], ['s6-geri', GERI('3, -2, 2, -1, 0')], ['s6-kac', K6('3, -5, 2')], ['s6-ipucu', IPU], ['s6-ipucu2', IPU],
     ['s6-dogru', K6('2, -4, 4, -4, 3, -1')],
   ],
   7: [
@@ -332,6 +332,7 @@ export default ders(oku({
       dogru: ['s6-dogru'], ipucu: ['s6-ipucu', 's6-ipucu2'], goster: 's6-goster', tani: {degismedi: 's6-bos'},
       durum: [
         {hata: null, kod: 'SARSINTI = \\[[^\\]]*\\d +-', ad: 's6-virgul', yer: '~var SARSINTI', yazi: 'Her sapmanın arasında virgül: 3, -5, 4'}, {kod: 'SARSINTI = \\[4, 4, 4, 4, 4\\]', ad: 's6-bos', yer: '~var SARSINTI'}, {neden: '^Bakış hep aynı', kod: 'SARSINTI = \\[[^\\]-]*\\]', ad: 's6-artieksi', yer: '~var SARSINTI'}, {neden: '^Bakış hep aynı', ad: 's6-tekyan', yer: '~var SARSINTI', iyi: true}, {neden: 'mide', ad: 's6-buyuk', yer: '~var SARSINTI'}, {neden: '^Bakış en çok', ad: 's6-az', yer: '~var SARSINTI'}, {neden: '^Sarsıntı bitti', ad: 's6-toplam', yer: '~var SARSINTI', iyi: true}, {neden: '^Oyuncu sarsıntı', ad: 's6-geri', yer: '~getRotations'},
+        {neden: '^Bakış yalnız', ad: 's6-kac', yer: '~var SARSINTI', iyi: true},
       ],
     },
     7: {
@@ -439,6 +440,7 @@ export default ders(oku({
     's6-az': {c: ['Sarsıntı o kadar küçük ki, kimse fark etmez. Üç, dört derecelik sapmalar dene.'], i: YER('@0:üç')},
     's6-toplam': {c: ['Sarsıntı güzel, ama bakış biraz kaydı. Sayıları topla, sonuncusunu sıfır edecek gibi değiştir.'], i: YER('@0:sonuncusunu')},
     's6-geri': {c: ['Oyuncu o arada başını çevirdi, sen geri çektin. Bakışı baştan saklama, her adımda yeniden oku.'], i: YER('@0:bakışı')},
+    's6-kac': {c: ['Bakış iki yana da gitti! Ama az sallandı. En az dört sapma yaz, toplamı yine sıfır olsun.'], i: YER('@0:dört')},
     's6-ipucu': {c: ['Üçle başla, sonra eksi beş, sonra dört. Bakış bir aşağı, bir yukarı gider.'], i: [['@0:üçle', 'fare', '1:4']]},
     's6-ipucu2': {c: ['Üç, eksi beş, dört, eksi üç. Toplamı eksi bir. Son sapma ne olsun ki sıfır etsin?'], i: [['@0:son', 'fare', '1:4]']]},
     's6-goster': {gosteri: true, kod: B6, ortam: O6, duzen: 'esit', c: [

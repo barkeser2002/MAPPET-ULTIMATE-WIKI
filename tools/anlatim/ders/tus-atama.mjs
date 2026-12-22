@@ -267,6 +267,7 @@ export default ders(oku({
       durum: [
         {kod: 'return;\\\\n    \\}\\\\n(?:\\\\n| |//[^\\\\]*)*\\}[\\s\\S]*"hotkeys":\\[\\]', ad: 's3-bos'}, {kod: 'return;\\\\n    \\}\\\\n(?:\\\\n| |//[^\\\\]*)*\\}', ad: 's3-kodbos', iyi: true}, {neden: '^Q tuşuna', kod: '"hotkeys":\\[\\]', ad: 's3-tussuz', iyi: true}, {neden: '^Q tuşuna', ad: 's3-tus'}, {kod: '"tetik":\\[\\]|"fonksiyon":"(?!yukle")', ad: 's3-tetik', iyi: true},
         {neden: '^Q bir saniye', kod: '"birak":false', ad: 's3-birak'}, {neden: '^Q bir saniye', kod: 'getNumber\\(\\\\"yukle_bas\\\\"\\) *- *Date', ad: 's3-ters'}, {neden: '^Kısa basışta', ad: 's3-sabit', iyi: true}, {neden: '^Tuşu daha', ad: 's3-erken'}, {neden: '^Q bir saniye', yok: '(?:setMotion|addMotion)\\(', ad: 's3-itmedi', iyi: true}, {neden: '^Q bir saniye', ad: 's3-zayif'},
+        {neden: '^Tuşa azıcık', ad: 's3-bin'}, {neden: '^İki saniye tutan', ad: 's3-sinir', iyi: true},
       ],
     },
     4: {
@@ -357,6 +358,8 @@ export default ders(oku({
     's3-erken': {c: ['Tuşa basar basmaz fırladın. Fırlatmayı koşulun içinden çıkar, en alta yaz.'], i: [GOR('@0:fırlatmayı')]},
     's3-itmedi': {c: ['Süreyi buldun, ama oyuncu kımıldamıyor. Baktığı yönü al, süreyle çarpıp hareket olarak ver.'], i: [GOR('@0:baktığı')]},
     's3-zayif': {c: ['Bıraktın, ama yerinden zor kımıldadın. Hareketin iki yönü de süreyle çarpılsın, başka sayıyla küçültme.'], i: [GOR('@0:hareketin')]},
+    's3-bin': {c: ['Tuşa azıcık dokunsan bile uzağa uçuyorsun. Süre milisaniye çıkıyor, saniyeye çevirmek için bine böl.'], i: [GOR('@0:bine')]},
+    's3-sinir': {c: ['Çok güzel! Ama ne kadar beklersen o kadar uçuyorsun. Süre ikiyi geçmesin, küçük olanı seç.'], i: [GOR('@0:ikiyi')]},
     's3-ipucu': {c: ['Fitildeki satırı hatırla. Şimdiki saat eksi yazdığın saat, bölü bin. En çok iki olsun diye küçüğünü seç.'], i: [GOR('@0:şimdiki')]},
     's3-ipucu2': {c: ['Fırlatma, birinci adımdaki satırla aynı. Bu kez sabit sayı yerine süreyle çarp.'], i: [GOR('@0:süreyle')]},
     'k3-sure': {c: ['Kodda işaretli yere geç. Şimdiki saatten yazdığın saati çıkar, bine böl, süre kutusuna koy.'], i: [['@0:işaretli', 'fare', '13:// buraya'], ['@0:işaretli', 'isaret', '13:// buraya']]},
@@ -452,7 +455,7 @@ export default ders(oku({
     3: [
       ['k3-sure', IPU], ['s3-bos', [['bas', 'kapat'], ['bas', 'tus/Q']]], ['k3-firlat', [['bas', 'panelAc'], ['kod', G3(SN()[0].replace(/,$/, ';'))], ['ipucu']]], ['k3-ayar', [['kod', G3(...SN('1', FIRLA).concat('// ' + SN()[0]))], ['ipucu']]], ['s3-tussuz', [['bas', 'kapat']]], ['k-liste', [['bas', 'panelAc'], ['bas', 'bolum/settings'], ['ipucu']]], ['k-ekle', [['bas', 'kisayol'], ['ipucu']]], ['k3-tus', [['bas', 'blok+'], ['ipucu']]], ['s3-tus', KPT],
       ['k3-mod', [...AC, ['sec', 'alan/tus/liste', '16'], ['ipucu']]], ['k-tetik', [['bas', 'alan/birak'], ['ipucu']]], ['s3-tetik', KPT], ['k-script', [...AC, ['bas', 'alan/tetik'], ['bas', 'blok+'], ['bas', 'tur/script'], ['ipucu']]], ['k3-fonk', [['sec', 'alan/ad', 'guc'], ['ipucu']]], ['s3-birak', [['yaz', 'alan/fonksiyon', 'yukle'], ['bas', 'bitti'], ['bas', 'alan/birak'], ...KPT]], ['s3-sabit', [...AC, ['bas', 'alan/birak'], ...KPT]],
-      ['s3-ters', GK(G3(...SN('Math.min(2, (d.getNumber("yukle_bas") - Date.now()) / 1000)')))], ['s3-erken', GK(G3C.map((x) => (/d\.setNumber\("yukle_bas"/.test(x) ? x + ' p.setMotion(p.getLook().x, 0.3, p.getLook().z);' : x)))], ['s3-itmedi', GK(G3(SN()[0].replace(/,$/, ';'), '', 'p.sendActionBar("§a" + sure.toFixed(1) + " saniyelik güç");'))], ['s3-zayif', GK(G3(...SN(undefined, FIRLA.replace('yon.z * sure', 'yon.z * sure * 0.1'))))], ['s3-kodbos', GK(G3B)],
+      ['s3-ters', GK(G3(...SN('Math.min(2, (d.getNumber("yukle_bas") - Date.now()) / 1000)')))], ['s3-erken', GK(G3C.map((x) => (/d\.setNumber\("yukle_bas"/.test(x) ? x + ' p.setMotion(p.getLook().x, 0.3, p.getLook().z);' : x)))], ['s3-itmedi', GK(G3(SN()[0].replace(/,$/, ';'), '', 'p.sendActionBar("§a" + sure.toFixed(1) + " saniyelik güç");'))], ['s3-zayif', GK(G3(...SN(undefined, FIRLA.replace('yon.z * sure', 'yon.z * sure * 0.1'))))], ['s3-bin', GK(G3(...SN('Math.min(2, Date.now() - d.getNumber("yukle_bas"))')))], ['s3-sinir', GK(G3(...SN('(Date.now() - d.getNumber("yukle_bas")) / 1000')))], ['s3-kodbos', GK(G3B)],
       ['k-kapat', [['bas', 'panelAc'], ['kod', G3C], ['ipucu']]],
       ['s3-dogru', [['bas', 'kapat']]],
     ],

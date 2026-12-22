@@ -272,6 +272,7 @@ export default ders(oku({
         {neden: '^Şifa çalışınca', kod: ICI('kullan', 'kalan *= *\\(?Date'), ad: 's2-gecen', yer: '~kalan ='}, {neden: '^Şifa çalışınca', kod: 'kalan *<=? *0', ad: 's2-ters', yer: '~kalan <'}, {neden: '^Şifa çalışınca', kod: '"enerji"\\) *>=? *y\\.', ad: 's2-ters', yer: '~> y.enerji'}, {neden: '^Şifa çalışınca', kod: '! *d\\.has', ad: 's2-ters', yer: '~!d.has'}, {neden: '^Şifa çalışınca', yok: 'y\\.is\\(', ad: 's2-is', yer: '~d.add("enerji"', iyi: true},
         {kod: ICI('kullan', 'setNumber\\("enerji", *-'), ad: 's2-yazdi', yer: '~setNumber("enerji"'}, {neden: '^Şifa 30', kod: 'add\\("enerji", *y\\.enerji', ad: 's2-arti', yer: '~d.add("enerji"'}, {kod: 'bekleme *- *Date\\.now', ad: 's2-parantez', yer: '~Date.now()', yazi: 'Çıkarma parantezin içinde: (Date.now() - ...) / 1000'}, {neden: '^Şifaya yarım', kod: 'kalan', yok: '/ *1000', ad: 's2-bin', yer: '~Date.now()'}, {neden: '^Şifaya yarım', kod: 'kalan *[>]', ad: 's2-saatyok', yer: '~y.is(', iyi: true}, {neden: '^Şifa 30', ad: 's2-odeme', yer: '~y.is(', iyi: true},
         {neden: '^Şifaya yarım', ad: 's2-bekle', yer: '~y.is(', iyi: true}, {neden: '^5 saniye', ad: 's2-sure', yer: '~kalan ='}, {neden: '^Enerjisi yetmeyen', ad: 's2-saat', yer: '~d.setNumber("son_'}, {neden: '^Enerji 10', ad: 's2-enerji', yer: '~d.setNumber("son_', iyi: true}, {neden: '^Oyuncu sersem', ad: 's2-sersem', yer: '~kalan > 0', iyi: true},
+        {neden: '^Şifadan hemen', ad: 's2-ortak', yer: '~"son_'},
       ],
     },
     3: {
@@ -298,6 +299,7 @@ export default ders(oku({
         {neden: '^[RKH] hazır', kod: ICI('gosterge', 'y\\.kod|TABLO\\[ad\\]\\.kod'), ad: 's5-harf', yer: '~y.kod'}, {neden: '^[RKH] hazır', kod: ICI('gosterge', '\\+ *ad\\b'), ad: 's5-harf', yer: '~+ ad'}, {kod: ICI('gosterge', '\\? *"§a" *: *"§c"'), yok: ICI('gosterge', 'enerji *>=? *y'), ad: 's5-ters', yer: '~"§a" : "§c"'}, {neden: '^[RKH] hazır', kod: ICI('gosterge', '"§a +"'), ad: 's5-yapisik', yer: '~§a '}, {neden: '^[RKH] hazır', kod: ICI('gosterge', 'kalan *<=? *0\\) *\\{?\\s*yazi *\\+= *"§7'), ad: 's5-ters', yer: '~kalan <'}, {neden: '^[RKH] hazır', yok: ICI('gosterge', 'sendActionBar'), ad: 's5-gonder', yer: '~function gosterge', iyi: true}, {neden: '^[RKH] hazır', ad: 's5-yesil', yer: '~yazi +='},
         {neden: '^K\'ye', yok: ICI('gosterge', '\\+[^\\n]*kalan'), ad: 's5-gri', yer: '~yazi +=', iyi: true}, {neden: '^K\'ye', kod: ICI('gosterge', '§8'), ad: 's5-yedi', yer: '~§8'}, {neden: '^K\'ye', kod: ICI('gosterge', 'Math\\.(?:floor|round)'), ad: 's5-yukari', yer: '~Math.'}, {neden: '^K\'ye', yok: ICI('gosterge', 'Math\\.'), ad: 's5-kusur', yer: '~+ kalan', iyi: true}, {neden: '^K\'ye', kod: ICI('gosterge', 'tus *\\+ *Math\\.ceil'), ad: 's5-bosluk', yer: '~Math.ceil', iyi: true}, {neden: '^K\'ye', ad: 's5-bicim', yer: '~kalan > 0'},
         {neden: '^Enerji 26', ad: 's5-kirmizi', yer: '~"§a"', iyi: true}, {neden: '^Atılma 20', ad: 's5-ters', yer: '~enerji'}, {neden: '^Tabloya', ad: 's5-elle', yer: '~function gosterge', iyi: true},
+        {neden: '^K bekliyor', ad: 's5-ikikez', yer: '~yazi += "§7', iyi: true},
       ],
     },
     6: {soru: ['s6-dort', 's6-dogru', 's6-hic'], ipucu: ['s6-ipucu']},
@@ -315,6 +317,7 @@ export default ders(oku({
       durum: [
         {kod: '\\? *v\\[0\\] *: *v', ad: 's8-bos', yer: '~v[0]'}, {hata: null, kod: ICI('deger', 'p\\.getNumber'), ad: 's8-defter', yer: '~p.getNumber', yazi: 'Seviye defterde: p.getStates().getNumber(...)'}, {kod: ICI('deger', '\\]\\.alan'), ad: 's8-alan', yer: '~].alan', yazi: 'Kutudaki adla ararken köşeli parantez: TABLO[ad][alan]'}, {kod: ICI('deger', 'if *\\( *Array\\.isArray\\(v\\) *\\) *\\{?\\s*return v;'), ad: 's8-liste', yer: '~Array.isArray'}, {kod: ICI('deger', 'Math\\.max'), ad: 's8-max', yer: '~Math.max'}, {kod: ICI('deger', '"seviye_" *\\+ *alan|"seviye_ad"|getNumber\\("seviye"\\)'), ad: 's8-ad', yer: '~"seviye'}, {kod: ICI('deger', 'v\\.length *- *1 *\\)|v\\[ *seviye *\\]|\\(seviye, *v\\.length\\) *\\]'), ad: 's8-kayma', yer: '~return v['}, {kod: YOKI('deger', '\\|\\| *1|\\? *[^:]*: *1|< *1'), neden: '^Defterde|satırda hata', ad: 's8-yok', yer: '~"seviye_"', iyi: true},
         {neden: '^Defterde', ad: 's8-ilk', yer: '~return v['}, {neden: '^2\\. seviyede', ad: 's8-iki', yer: '~return v['}, {neden: '^9\\. seviyede|satırda hata', ad: 's8-tasma', yer: '~return v[', iyi: true}, {neden: '^3\\. seviyede', ad: 's8-ad', yer: '~"seviye'},
+        {neden: '^Atılmanın', ad: 's8-tek', yer: '~return v[', iyi: true},
       ],
     },
     9: {dogru: ['s9-dogru']},
@@ -352,6 +355,7 @@ export default ders(oku({
     's2-saat': {c: ['Enerjisi yetmeyen oyuncu, boşuna da bekledi. Saati yazan satırı üç sorunun da altına indir.'], i: YER('@0:saati')},
     's2-enerji': {c: ['Bekleme tamam! Ama enerjisi yetmeyen de girdi. Defterdeki enerjiyi, yeteneğin istediğiyle karşılaştır.'], i: YER('@0:defterdeki')},
     's2-sersem': {c: ['İki soru tamam! Sersem oyuncu hâlâ giriyor. Defterinde sersem adlı satır varsa, yaz ve çık.'], i: YER('@0:defterinde')},
+    's2-ortak': {c: ['Şifayı kullandın, kalkan da beklemeye girdi. Hepsi aynı saate bakıyor. Satırın sonuna yeteneğin adını ekle.'], i: [DEFT('@0:saate'), ...YER('@0:satırın')]},
     's2-ipucu': {c: ['Kalan süreyle başla. Beklemeden, son kullanıştan beri geçen saniyeyi çıkar. Saatin adı son, alt çizgi, yeteneğin adı.'], i: [['@0:beklemeden', 'fare', '2:bekleme']]},
     's2-ipucu2': {c: ['Üç soru, üç satır. Her biri aynı kalıpta. Hayırsa, ekrana yazdırırken return ile çık. Altına saat, enerji, iş.'], i: YER('@0')},
     's2-goster': {gosteri: true, kod: B2, ortam: O2, duzen: 'esit', c: [
@@ -423,6 +427,7 @@ export default ders(oku({
     's5-bicim': {c: ['Bekleyen tuşun yazılışı tutmuyor. Sırası şöyle olsun. Gri kodu, tuş, bir boşluk, saniye.'], i: YER('@0:sırası')},
     's5-kirmizi': {c: ['Gri de yeşil de tamam! Enerjisi yetmeyen tuş kırmızı olsun. Enerjiyi, yeteneğin istediğiyle karşılaştır.'], i: YER('@0:enerjiyi')},
     's5-elle': {c: ['Üçü de doğru, güzel! Ama tabloya bir dördüncü ekledim, görünmedi. Adları elle yazma, tabloyu gez.'], i: YER('@0:adları')},
+    's5-ikikez': {c: ['Bekleyen tuş iki kez yazıldı, bir gri, bir renkli. Bekliyorsa yalnız gri olsun, öteki satır yoksa diye başlasın.'], i: YER('@0:öteki')},
     's5-ipucu': {c: ['Tuş dersindeki döngünün aynısı. Her turda kalan süreyi al. Sıfırdan büyükse gri kodu, tuş, bir boşluk, yuvarlanmış saniye.'], i: YER('@0:her')},
     's5-ipucu2': {c: ['Beklemiyorsa enerjiye bak. Yetmiyorsa kırmızı, yetiyorsa yeşil. Hepsini artı eşittirle yazının ucuna ekle.'], i: YER('@0:hepsini')},
     's5-goster': {gosteri: true, kod: B5, ortam: O5, duzen: 'esit', c: [
@@ -476,6 +481,7 @@ export default ders(oku({
     's8-ilk': {c: ['Birinci seviye yanlış sayıyı aldı. Birinci seviye, listenin sıfırıncı sırasıdır. Seviyeden bir çıkar.'], i: YER('@0:seviyeden')},
     's8-iki': {c: ['Birinci seviye doğru, ikincisi değil. Listenin ortasını da seviyeye göre seç.'], i: YER('@0:listenin')},
     's8-tasma': {c: ['İlk seviyeler tamam! Ama dokuzuncu seviyede liste bitti. Seviye ile listenin uzunluğundan küçük olanı al.'], i: YER('@0:küçük')},
+    's8-tek': {c: ['Şifa tamam, ama atılma bozuldu. Onun enerjisi liste değil, tek bir sayı. Liste değilse olduğu gibi geri ver.'], i: YER('@0:liste')},
     's8-ipucu': {c: ['Defterdeki satırın adı seviye, alt çizgi, yeteneğin adı. Boşsa bir say. Değer liste değilse aynen ver.'], i: [DEFT('@0'), ['@0:değer', 'fare', '8:v = TABLO']]},
     's8-ipucu2': {c: ['Kahveciyi hatırla. Seviye ile uzunluktan küçük olanı seç, bir çıkar, o sıradakini ver.'], i: YER('@0:küçük')},
     's8-goster': {gosteri: true, kod: B8, ortam: O8, duzen: 'esit', c: [
@@ -489,7 +495,7 @@ export default ders(oku({
       ['s2-bos', B2], ['s2-kime', G2([S1.replace('p.', 'c.')])], ['s2-isust', K2(Y, D + ',', KALAN, '', IS, '', S1, S2, S3, '', SAAT, ODE)], ['s2-once', K2(Y, D + ',', KALAN, '', ODE, S1, S2, S3, '', SAAT, IS)], ['s2-cikis', K2(Y, D + ',', KALAN, '', ...[S1, S2, S3].map((x) => x.replace('return ', '')), '', SAAT, ODE, IS)], ['s2-ters', G2([S1, S2.replace('>', '<'), S3])], ['s2-is', K2(...GISE.slice(0, -1))], ['s2-arti', G2(undefined, [SAAT, ODE.replace('-', '')])],
       ['s2-gecen', K2(Y, D + ',', '    kalan = Date.now() - d.getNumber("son_" + ad);', '', S1, S2, S3, '', SAAT, ODE, IS)], ['s2-yazdi', G2(undefined, [SAAT, 'd.setNumber("enerji", -y.enerji);'])],
       ['s2-parantez', K2(Y, D + ',', '    kalan = y.bekleme - Date.now() - d.getNumber("son_" + ad) / 1000;', '', S1, S2, S3, '', SAAT, ODE, IS)], ['s2-bin', K2(Y, D + ',', KALAN.replace(' / 1000', ''), '', S1, S2, S3, '', SAAT, ODE, IS)], ['s2-saatyok', G2(undefined, [ODE])], ['s2-odeme', G2(undefined, [SAAT])], ['s2-bekle', K2(Y, D + ';', '', S1, S3, '', SAAT, ODE, IS)], ['s2-sure', K2(Y, D + ',', KALAN.replace('y.bekleme', '10'), '', S1, S2, S3, '', SAAT, ODE, IS)],
-      ['s2-saat', K2(Y, D + ',', KALAN, '', S1, S2, SAAT, '', S3, '', ODE, IS)], ['s2-enerji', G2([S1, S2])], ['s2-sersem', G2([S2, S3])], ['s2-ipucu', IPU], ['s2-ipucu2', IPU],
+      ['s2-saat', K2(Y, D + ',', KALAN, '', S1, S2, SAAT, '', S3, '', ODE, IS)], ['s2-enerji', G2([S1, S2])], ['s2-sersem', G2([S2, S3])], ['s2-ortak', K2(...GISE.join('\n').replaceAll('"son_" + ad', '"son_ad"').split('\n'))], ['s2-ipucu', IPU], ['s2-ipucu2', IPU],
       ['s2-dogru', K2(Y, D + ',', '    gecen = (Date.now() - d.getNumber("son_" + ad)) / 1000;', '', ...BL('if (d.has("sersem"))', 'p.sendActionBar("§cSersemsin");', 'return;'), '', S2.replace('kalan > 0', 'gecen < y.bekleme').replace('Math.ceil(kalan)', 'Math.ceil(y.bekleme - gecen)'), S3, '', SAAT, ODE, IS)],
     ],
     3: [
@@ -506,7 +512,7 @@ export default ders(oku({
     5: [
       ['s5-bos', B5], ['s5-kim', G5(GY, GK.replace('p, ', ''), '', GRI, RENK)], ['s5-nokta', G5(GY.replace('[ad]', '.ad'), GK, '', GRI, RENK)], ['s5-ayri', K5(F('gosterge(p)', 'var enerji = p.getStates().getNumber("enerji");', '', ...BL(DON, GY, GK, '', 'if (kalan > 0) p.sendActionBar("§7" + y.tus + " " + Math.ceil(kalan));', 'else p.sendActionBar((enerji < y.enerji ? "§c" : "§a") + y.tus + " §bEnerji " + enerji);')))], ['s5-siliyor', G5(GY, GK, '', GRI.replace('+=', '='), RENK.replace('+=', '='))], ['s5-harf', G5(GY, GK, '', GRI.replace('y.tus', 'ad'), RENK.replace('y.tus', 'ad'))],
       ['s5-ters', G5(GY, GK, '', GRI, RENK.replace('"§c" : "§a"', '"§a" : "§c"'))], ['s5-yapisik', G5(GY, GK, '', GRI, RENK.replace('"§c" : "§a"', '"§c " : "§a "'))], ['s5-gri', G5('var y = TABLO[ad];', '', RENK.replace('else ', ''))], ['s5-yedi', G5(GY, GK, '', GRI.replace('§7', '§8'), RENK)], ['s5-yukari', G5(GY, GK, '', GRI.replace('ceil', 'floor'), RENK)], ['s5-kusur', G5(GY, GK, '', GRI.replace('Math.ceil(kalan)', 'kalan'), RENK)], ['s5-bosluk', G5(GY, GK, '', GRI.replace('y.tus + " " + ', 'y.tus + '), RENK)], ['s5-bicim', G5(GY, GK, '', GRI.replace('"§7" + y.tus', 'y.tus + "§7"'), RENK)],
-      ['s5-gonder', K5(GOS(GY, GK, '', GRI, RENK).filter((x) => x !== '    ' + YOLLA))], ['s5-kirmizi', G5(GY, GK, '', GRI, 'else yazi += "§a" + y.tus + "  ";')], ['s5-elle', K5(GOS5E)], ['s5-yesil', G5(GY, GK, '', GRI, RENK.replace('"§a"', '"§2"'))], ['s5-ipucu', IPU], ['s5-ipucu2', IPU],
+      ['s5-gonder', K5(GOS(GY, GK, '', GRI, RENK).filter((x) => x !== '    ' + YOLLA))], ['s5-kirmizi', G5(GY, GK, '', GRI, 'else yazi += "§a" + y.tus + "  ";')], ['s5-elle', K5(GOS5E)], ['s5-yesil', G5(GY, GK, '', GRI, RENK.replace('"§a"', '"§2"'))], ['s5-ikikez', G5(GY, GK, '', GRI, RENK.replace('else ', ''))], ['s5-ipucu', IPU], ['s5-ipucu2', IPU],
       ['s5-dogru', G5('var kalan = kalanSure(p, ad),', '    renk = enerji < TABLO[ad].enerji ? "§c" : "§a";', '', 'if (kalan > 0) renk = "§7";', '', 'yazi += renk + TABLO[ad].tus + (kalan > 0 ? " " + Math.ceil(kalan) : "") + " ";')],
     ],
     6: [['s6-dort', 0], ['s6-hic', 2], ['s6-ipucu', IPU], ['s6-dogru', 1]],
@@ -518,7 +524,7 @@ export default ders(oku({
       ['s7-dogru', K7([TH8, TI], SF, [...ARA, ...BL(GEZ, 'var v = yakin.get(i),', '    n = v.getPosition();', '', 'if (v.isSame(p)) continue;', '', 'v.setMotion(n.x > k.x ? 0.8 : -0.8, 0.4, n.z > k.z ? 0.8 : -0.8);')])],
     ],
     8: [
-      ['s8-bos', B8], ['s8-defter', K8(V1[0], V1[1].replace('getStates().', ''), '', AYNEN, '', SIRA)], ['s8-max', K8(...V1, AYNEN, '', SIRA.replace('min', 'max'))], ['s8-ad', K8(V1[0], V1[1].replace('+ ad', '+ alan'), '', AYNEN, '', SIRA)], ['s8-kayma', K8(...V1, AYNEN, '', 'return v[Math.min(seviye, v.length - 1)];')], ['s8-yok', K8(V1[0], V1[1].replace(' || 1', ''), '', AYNEN, '', SIRA)], ['s8-ilk', K8(...V1, AYNEN, '', 'return v[Math.min(seviye, 2)];')], ['s8-iki', K8(...V1, AYNEN, '', 'return v[seviye > 2 ? 2 : 0];')], ['s8-alan', K8(V1[0].replace('[alan]', '.alan'), V1[1], '', AYNEN, '', SIRA)], ['s8-liste', K8(...V1, AYNEN.replace('!', ''), '', SIRA)], ['s8-tasma', K8(...V1, AYNEN, '', 'return v[seviye - 1];')], ['s8-ipucu', IPU], ['s8-ipucu2', IPU],
+      ['s8-bos', B8], ['s8-defter', K8(V1[0], V1[1].replace('getStates().', ''), '', AYNEN, '', SIRA)], ['s8-max', K8(...V1, AYNEN, '', SIRA.replace('min', 'max'))], ['s8-ad', K8(V1[0], V1[1].replace('+ ad', '+ alan'), '', AYNEN, '', SIRA)], ['s8-kayma', K8(...V1, AYNEN, '', 'return v[Math.min(seviye, v.length - 1)];')], ['s8-yok', K8(V1[0], V1[1].replace(' || 1', ''), '', AYNEN, '', SIRA)], ['s8-ilk', K8(...V1, AYNEN, '', 'return v[Math.min(seviye, 2)];')], ['s8-iki', K8(...V1, AYNEN, '', 'return v[seviye > 2 ? 2 : 0];')], ['s8-alan', K8(V1[0].replace('[alan]', '.alan'), V1[1], '', AYNEN, '', SIRA)], ['s8-liste', K8(...V1, AYNEN.replace('!', ''), '', SIRA)], ['s8-tasma', K8(...V1, AYNEN, '', 'return v[seviye - 1];')], ['s8-tek', K8(...V1, SIRA)], ['s8-ipucu', IPU], ['s8-ipucu2', IPU],
       ['s8-dogru', K8(...V1, 'if (Array.isArray(v)) v = seviye > v.length ? v[v.length - 1] : v[seviye - 1];', '', 'return v;')],
     ],
   },
