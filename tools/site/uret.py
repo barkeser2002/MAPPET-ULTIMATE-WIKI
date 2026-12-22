@@ -1345,6 +1345,7 @@ def main():
     ayr.add_argument('--cikti', default=os.path.join(KOK, '_site'), help='çıktı klasörü (varsayılan: _site)')
     ayr.add_argument('--adres', default=SITE, help='sitenin yayın adresi')
     ayr.add_argument('--aramasiz', action='store_true', help='tam metin arama dizinini kurma (daha hızlı)')
+    ayr.add_argument('--taslak-dersler', action='store_true', help='bootcamp\'te anlatımı olmayan dersleri de aç (deneme için, yayında kullanma)')
     ayr.add_argument('--sun', action='store_true', help='üretimden sonra yerelde sun')
     ayr.add_argument('--port', type=int, default=8000)
     secenek = ayr.parse_args()
@@ -1353,6 +1354,7 @@ def main():
     Site.cikti = os.path.abspath(secenek.cikti)
     Site.adres = secenek.adres.rstrip('/') + '/'
     Site.surum = '%x' % int(basla)
+    bootcamp.TASLAK = secenek.taslak_dersler
     aylar = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
     bugun = datetime.date.today()
     Site.tarih = '%d %s %d' % (bugun.day, aylar[bugun.month - 1], bugun.year)

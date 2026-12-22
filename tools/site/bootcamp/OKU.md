@@ -6,7 +6,8 @@ Sitedeki kurs (`bootcamp/`) bu klasörden üretilir. Bir ders = `dersler/NNN-slu
 python tools/site/bootcamp.py --json     dersleri JSON olarak yazar, biçim hatasını söyler
 python tools/site/bootcamp.py --dizin    wiki'deki ders listesini (bootcamp/index-N.md) yeniler
 node tools/site/bootcamp/sina.js [slug]  her görevi çalıştırır (--ayrinti: kalanların mesajları)
-python tools/site/uret.py --sun          siteyi üretip yerelde açar
+python tools/site/uret.py --sun          siteyi üretip yerelde açar (yayındaki gibi: yalnız anlatımı olan dersler açık)
+python tools/site/uret.py --sun --taslak-dersler   bütün dersleri açar; yeni dersi denemek ve anlatımını hazırlamak için
 python tools/site/mufredat.py cikti.md   müfredatı tek dosyada toplar, kapsamını denetler
 ```
 
@@ -125,9 +126,18 @@ Oyun ekranı birinci şahıstır: `sahne3b.js` bakmayı, yürümeyi ve vurmayı 
 
 `arayuz.js` ilerlemeyi `localStorage` içinde `mappet-bootcamp` adıyla saklar (`adim: { slug: { no: 1 } }`) ve `document` üzerinde haber verir: `bootcamp:ilerledi` (`{ ders, no, dersBitti, seviyeBitti }`), `bootcamp:sifirlandi`. Kaydı dışarıdan değiştiren `bootcamp:kayit-degisti` gönderir; sayfa yeniden okur.
 
+## Hangi ders yayında
+
+Bir ders, `bootcamp/anlatim/<slug>.json` ve `yonetmen.js` depoda varsa açıktır. Yoksa haritada **Yakında** görünür, adresinde ders içeriği olmayan kısa bir sayfa durur, aramaya ve site haritasına girmez. Ayrı bir liste ya da ayar yoktur: anlatım dosyası `main`'e girince site bir sonraki üretimde dersi açar. Bu yüzden:
+
+- `<slug>.json` ancak sesi, animasyonu ve denemesi bitmiş dersle birlikte eklenir ve müfredat sırasıyla gider.
+- Kapalı ders varken seviye bitmiş sayılmaz, seviye rolü istenmez. Öğrencinin kaydı silinmez; ders açılınca kaldığı yerden sürer.
+- Son açık dersin sonunda "Sıradaki ders yakında" yazar.
+- Yerelde hepsini açmak için `uret.py --taslak-dersler`; yayında kullanılmaz.
+
 ## Sesli anlatım
 
-Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. `bootcamp/anlatim/yonetmen.js` ve `bootcamp/anlatim/<slug>.json` yayındaysa dersin başında **Derse başla** düğmesi çıkar; yoksa ders okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
+Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. Dersin başındaki **Derse başla** düğmesi anlatımı başlatır; isteyen okuyarak ilerler. Adım numaraları ders dosyasındaki `##` sırasıdır; sırayı değiştirirsen anlatımı da güncelle.
 
 - `yonetmen.js`: ses, zaman, altyazı, sanal fare ve öğrenciye verilen cevaplar. `ac(yuzey, { taban, ders, surum })` dışa verir, `{ basla(kisim), duraklat(), kapat() }` döner.
 - `tema/bootcamp/yuzey.js`: yönetmenin dokunduğu tek yer. Gerçek editörü, oyunu ve denetimi açar.

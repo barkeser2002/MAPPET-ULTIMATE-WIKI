@@ -1,45 +1,51 @@
-﻿# Bootcamp dersleri: orta
+﻿# Bootcamp dersleri: zor
 
 [← Master](../wiki.md)
 
-Parça 4/7 · [önceki](index-3.md) · [sonraki](index-5.md)
+Parça 4/4 · [önceki](index-3.md)
 
-Orta seviye, 31 ders. Kendi köyünü kur: komut, özel eşya, bölge, NPC, diyalog, görev.
+Zor seviye, 24 ders. Profesyonel düzey: sağlam, hızlı ve güvenli kod; yetenekler, arayüzler, gerçek sunucu.
 
-## Veriyi düzenle
+Dersler sesli anlatımları hazır oldukça sırayla açılır; açık olanlar [haritada](https://mappet.bariskeser.com/bootcamp/).
 
-19. [Ayarları koddan ayır](https://mappet.bariskeser.com/bootcamp/ayar-tablosu.html)
-20. [Ada göre bul](https://mappet.bariskeser.com/bootcamp/ada-gore-bul.html)
-21. [Süz ve sırala](https://mappet.bariskeser.com/bootcamp/suz-ve-sirala.html)
+## Temiz kod
 
-## Sohbet komutları
+50. Ad ve tek iş
+51. İşi argüman olarak ver
+52. Kapanış: hatırlayan fonksiyon
+53. Modül kalıbı
 
-22. [Komutu parçala](https://mappet.bariskeser.com/bootcamp/komutu-parcala.html)
-23. [Girdiyi denetle](https://mappet.bariskeser.com/bootcamp/girdiyi-denetle.html)
+## Hata yönetimi
 
-## Eşya ve envanter
+54. Yakala ve sürdür
+55. Fonksiyonun sözleşmesi
+56. Güvenli sarmalayıcı
+57. Yarım kalan iş
 
-24. [Envanteri oku](https://mappet.bariskeser.com/bootcamp/envanteri-oku.html)
-25. [Al ve ver: takas](https://mappet.bariskeser.com/bootcamp/al-ve-ver.html)
-26. [Kendi özel eşyan](https://mappet.bariskeser.com/bootcamp/ozel-esya.html)
+## Hata ayıklama yöntemi
 
-## Dünya ve bloklar
+58. Hatayı tekrar üret
+59. Tahmin et, ölç
+60. İkiye böl
+61. Sınır durumları
 
-27. [Blok oku ve yaz](https://mappet.bariskeser.com/bootcamp/blok-oku-ve-yaz.html)
-28. [Gizli kapı: değiştir ve geri koy](https://mappet.bariskeser.com/bootcamp/gizli-kapi.html)
+## Kalıcı veri
 
-## Yön ve varlıklar
+62. JSON ile sakla
+63. Eksik alan ve varsayılan
+64. Veri sürümü
+65. Bozuk kayıt
 
-29. [Bakılan yöne atıl](https://mappet.bariskeser.com/bootcamp/bakilan-yon.html)
-30. [Yakındakileri bul](https://mappet.bariskeser.com/bootcamp/yakindakileri-bul.html)
-31. [İtme ve çekme](https://mappet.bariskeser.com/bootcamp/itme-ve-cekme.html)
+## Performans
 
-## Tekrarlayan işler
+66. Tick bütçesi
+67. Erken çık
+68. Önbellek
+69. İşi ticklere yay
 
-32. [Kendini kuran döngü](https://mappet.bariskeser.com/bootcamp/kendini-kuran-dongu.html)
-33. [Üst üste binmeyi önle](https://mappet.bariskeser.com/bootcamp/ust-uste-binme.html)
+## Güvenlik
 
-## His ve geri bildirim
-
-34. [Parçacıkla çiz](https://mappet.bariskeser.com/bootcamp/parcacikla-ciz.html)
-35. [Ses ve an](https://mappet.bariskeser.com/bootcamp/ses-ve-an.html)
+70. Oyuncudan gelene güvenme
+71. Yetki denetimi
+72. Komut enjeksiyonu
+73. Çift ödeme
