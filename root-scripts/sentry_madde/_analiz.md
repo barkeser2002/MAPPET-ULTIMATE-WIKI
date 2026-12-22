@@ -10,7 +10,7 @@ Bakış yönünde çeyrek blokluk adımlarla ilk dolu blok bulunur; kimliği ve 
 
 ## Dikkat
 - Tabaka taşı (bedrock) alınamaz.
-- Sandık gibi blokların içindekiler taşınmaz, kaybolur.
+- Sandık gibi blokların içindekiler taşınmaz; blok boş olarak geri konur.
 
 ## İlgili rehberler
 - [State temelleri](../../rehberler/veri-saklama/state-temelleri.md)

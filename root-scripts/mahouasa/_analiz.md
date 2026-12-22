@@ -3,7 +3,7 @@
 [← mahouasa.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Bakış yönünde yarım blokluk adımlarla ilerlenir ve ilk katı bloğun üstü hedef nokta sayılır. Blok bulunmazsa menzilin sonu kullanılır.
+Bakış yönünde yarım blokluk adımlarla ilerlenir ve hava olmayan ilk bloğun üstü hedef nokta sayılır; ot ve su da blok sayılır. Blok bulunmazsa menzilin sonu (30 blok) kullanılır.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

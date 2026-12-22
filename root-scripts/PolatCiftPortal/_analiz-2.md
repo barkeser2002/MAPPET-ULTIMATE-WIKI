@@ -5,8 +5,8 @@
 Parça 2/2 · [önceki](_analiz.md)
 
 ## Dikkat
-- `PARTIKUL = false` parçacık ve sesleri kapatır.
-- Portal resmi `IMG_URL` adresinden yüklenir.
+- `PARTIKUL = false` bütün parçacıkları ve seslerin çoğunu kapatır; yakalanma sarmalındaki seslerin de susması için `SES = false` yapın.
+- Portal resmi `IMG_URL` adresinden yüklenir; hedef oyuncunun `portal_resim` state değerinde geçerli bir adres varsa onun yerine o kullanılır (`KULLANICI_RESMI = false` bunu kapatır).
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

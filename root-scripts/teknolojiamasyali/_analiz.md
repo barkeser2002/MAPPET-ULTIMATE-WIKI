@@ -17,7 +17,6 @@ Kapı, lamba, piston, dağıtıcı gibi bloklar ve golem benzeri varlıklar tara
 - `empLocks` (`[]`): EMP ile kapatılan robotlar
 
 ## Dikkat
-- Panelde `tech_dominance` adıyla kayıtlı olmalıdır.
 - Cihazlar, yanlarına geçici kırmızıtaş bloğu konarak çalıştırılır; kapatılınca kaldırılır.
 
 ## İlgili rehberler

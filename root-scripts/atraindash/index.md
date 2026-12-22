@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [atraindash.js](../../raw/atraindash.js)
 
-3 saniye bekleme süreli hızlı atılma; geçilen yerdeki canlıları fırlatır ve ekrana yazı gösterir.
+3 saniye bekleme süreli, bakılan yöne hızlı atılma; çevredekileri fırlatan ve ekrana yazı yazan kısım ise geçersiz bir çağrı yüzünden çalışmaz.
 
 Mappet API: `getStates`, `getEntities`
 

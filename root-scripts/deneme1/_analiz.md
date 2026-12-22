@@ -3,7 +3,7 @@
 [← deneme1.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Hedef, bakış yönü ile varlık konumu arasındaki açı ölçülerek bulunur. Komutlar `execute` ile hedefin konumundan çalıştırılır.
+Hedef, bakış yönü ile oyuncuların konumu arasındaki açı ölçülerek bulunur (en fazla 15 derece). Olay komutu doğrudan, warp komutu ise `execute` ile hedefin konumundan çalıştırılır.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

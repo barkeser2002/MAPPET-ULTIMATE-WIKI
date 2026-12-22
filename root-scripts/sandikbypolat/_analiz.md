@@ -18,7 +18,7 @@
 - `AYAR.mesafe` (`30`): mesaj/ses yarıçapı (blok)
 
 ## Dikkat
-- Komutla konum verilebilir: `mp script exec @p sandik {x:200,y:70,z:-50}`.
+- Komutla konum verilebilir: `/mp script exec @p sandikbypolat main {x:200,y:70,z:-50}` (script adından sonra fonksiyon adı da yazılır).
 - Örnek içerikteki `pearlstudios:baron_block` bir moda aittir; kendi eşyalarınızla değiştirin.
 
 ## İlgili rehberler

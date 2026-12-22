@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [ezo2.js](../../raw/ezo2.js)
 
-Yukarıdan inişe eşlik eden yoğun yeşil parçacık gösterisi: halkalar, sütunlar ve yere değince kıvılcımlar.
+Yukarıdan inişe eşlik eden yoğun yeşil parçacık halkaları ve sütunları; yere değince 3,5 blok içindeki canlılara 60 hasar verip iter.
 
 Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `getBlock`, `setBlock`, `createBlockState`, `getTileEntity`, `getEntities`, `get`, `getStates`
 

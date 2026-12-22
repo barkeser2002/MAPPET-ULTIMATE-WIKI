@@ -3,7 +3,7 @@
 [← zamantasi.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Varlıkların konumu ve canı kaydedilir, geri sarınca eski değerler uygulanır. Kaydedilen bölgenin blokları da onarılabilir. Döngü gücü hedefi sürekli başlangıç noktasına döndürür.
+Varlıkların konumu ve canı kaydedilir, geri sarınca eski değerler uygulanır. Kaydedilen bölgenin blokları da onarılabilir. Döngü gücü hedefi ayarlanan aralıkla (3-12 saniye) başlangıç noktasına ve o andaki canına döndürür; en çok 10 tekrardan sonra biter.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
@@ -28,7 +28,7 @@ Dosyada açıklamalı 17 ayar var; ilk 14 tanesi:
 - `loops` (`[]`): Dormammu döngüleri
 
 ## Dikkat
-- Panelde `time_stone` adıyla kayıtlı olmalıdır.
+- Dosya başlığı script adı olarak `time_stone` önerir; kod bu adı kullanmaz, başka adla da çalışır.
 - Panel açıkken kamera sabittir; nişan gerektiren güçler paneli açtığınız andaki bakışı kullanır.
 
 ## İlgili rehberler

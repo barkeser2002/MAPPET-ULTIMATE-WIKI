@@ -16,7 +16,7 @@ Bölgedeki oyuncuların morph'ları saklanır, körlük benzeri etkiler ve ürk�
 - `SES_ACIK` (`true`): güç açılınca korkunç ses çalsın mı
 
 ## Dikkat
-- Güç açıkken sunucu yeniden başlarsa morph'ların geri dönüp dönmediğini denetleyin.
+- Güç kapatıldığı sırada çevrimdışı olan hedeflerin morph'u ve körlüğü kendiliğinden geri alınmaz.
 
 ## İlgili rehberler
 - [Süreli etki ve geri alma](../../rehberler/zamanlama/sureli-etki.md)

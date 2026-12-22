@@ -21,7 +21,6 @@ Ayağın altında blok varsa çalışır. 6 blok yarıçapta yarıklar açılır
 
 ## Dikkat
 - Dosyada `main` iki kez tanımlıdır: baştaki boş şablon etkisizdir, JavaScript sonuncusunu kullanır.
-- `gua-toprakbukme` adıyla kayıtlı olmalıdır.
 - Baştaki açıklama eski değerleri anlatır; geçerli olanlar ayarlardaki değerlerdir.
 
 ## İlgili rehberler

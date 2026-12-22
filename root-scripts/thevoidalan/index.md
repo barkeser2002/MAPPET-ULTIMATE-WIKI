@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [thevoidalan.js](../../raw/thevoidalan.js)
 
-Bölgeyi karanlığa gömüp içindeki herkesi Void görünümüne çevirir; tekrar kullanınca hepsi eski haline döner.
+20 blok içindeki diğer oyuncuları karanlığa gömüp Void görünümüne çevirir; tekrar kullanınca çevrimiçi olanlar eski haline döner.
 
 Mappet API: `getLogger`, `getStates`, `toNBT`, `createMorph`
 

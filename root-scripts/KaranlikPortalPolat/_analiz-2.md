@@ -8,8 +8,8 @@ Parça 2/2 · [önceki](_analiz.md)
 
 ## Dikkat
 - Butonlardaki `/warp` adları örnektir; kendi warp adlarınızla değiştirin.
-- Buton ekleme ve düzenleme yalnızca `SAHIP_ADI` ve yetki verdiği kişilere açıktır.
-- Portal resmi `IMG_URL` adresinden yüklenir.
+- Herkes menüdeki "Düzenle" ile yalnız kendisinin gördüğü en fazla 6 kişisel buton ekleyebilir; herkese görünen genel butonları ise yalnızca `SAHIP_ADI` ve yetki verdiği kişiler ekleyip silebilir.
+- Varsayılan portal resmi `IMG_URL` adresinden yüklenir; her oyuncu "Resmi Düzenle" ekranından kendi portal resmini ayarlayabilir.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

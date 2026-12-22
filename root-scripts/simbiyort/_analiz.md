@@ -27,9 +27,6 @@ Dosyada açıklamalı 15 ayar var; ilk 14 tanesi:
 - `C_HOT` (`[0.80, 0.02, 0.10]`): kızıl (kontrol / öfke)
 - `C_EYE` (`[0.90, 0.65, 1.00]`): gözler
 
-## Dikkat
-- Panelde `symbiote` adıyla kayıtlı olmalıdır.
-
 ## İlgili rehberler
 - [Hız, uçuş ve oyun modu](../../rehberler/hareket/hiz-ve-ucus.md)
 - [İksir etkileri](../../rehberler/efektler/iksir-etkileri.md)

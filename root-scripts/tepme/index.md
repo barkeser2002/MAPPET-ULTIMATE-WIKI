@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [tepme.js](../../raw/tepme.js)
 
-Silah ateşlendiğinde bakışı birkaç tick içinde yukarı kaldırıp geri indiren tepme efekti.
+Silah ateşlendiğinde bakışı 2 tick'te 6 derece yukarı kaldırıp sonraki 3 tick'te 2 derece geri indiren tepme efekti.
 
 Mappet API: `playSound`
 

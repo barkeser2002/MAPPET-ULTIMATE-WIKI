@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [PhantomDesync.js](../../raw/PhantomDesync.js)
 
-Kullanıcıyı dört kez görünmez ve dokunulmaz hale getirip yer değiştirtir, sonunda çevreye şok dalgası yayar.
+Kullanıcıyı yaklaşık 4 saniye görünmez ve dokunulmaz yapar, her saniye yakındakilere hasar verir ve sonunda 10 blokluk bir şok dalgası yayar.
 
 Mappet API: `spawnParticles`, `getParticleType`, `playSound`, `getBlock`, `removeBlock`, `setBlock`, `createBlockState`, `getEntities`, `get`, `getStates`
 

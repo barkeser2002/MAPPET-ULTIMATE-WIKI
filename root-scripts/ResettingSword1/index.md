@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [ResettingSword1.js](../../raw/ResettingSword1.js)
 
-Kaydedilmiş morph geçmişini geriye sarar: oyuncular önceki morph'larına adım adım ya da tek tek döner.
+Kaydedilmiş morph geçmişini geriye sarar: scripti çalıştıran oyuncu her kullanımda bir önceki morph'una döner.
 
 Mappet API: `toNBT`, `createMorph`, `getLogger`, `getStates`
 

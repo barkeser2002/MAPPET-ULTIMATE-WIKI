@@ -27,7 +27,6 @@ Kukla modunda hedef kullananla birlikte yürür ve onun baktığı yere bakar. G
 - `AYAR.yaratici` (`false`): creative/spectator oyuncular etkilenebilsin mi
 
 ## Dikkat
-- Panelde `zihin_tasi` adıyla kayıtlı olmalıdır.
 - Önerilen bağlama: sağ tık kullan, sol tık sonraki güç, SHIFT ve sağ tık bırak.
 
 ## İlgili rehberler

@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [sdaw.js](../../raw/sdaw.js)
 
-Mana harcayan yetenek menüsü iskeleti: listedeki her yetenek ayrı bir scripti çağırır, mana zamanla dolar.
+Mana harcayan yetenek menüsü iskeleti: listedeki her yetenek ayrı bir scripti çağırır, mana yalnızca menü açıkken dolar.
 
 Java.type: `java.util.Timer`, `java.util.TimerTask`
 Mappet API: `createUI`, `openUI`, `getUIContext`, `get`, `executeScript`, `closeUI`, `set`

@@ -3,7 +3,7 @@
 [← viltrumpat.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Bakış yönü 60 bloğa kadar taranır. Patlama sesi 30 blok içindekilere çalar; bloklar katman katman geri konur.
+Bakış yönü 60 bloğa kadar taranır. Patlama sesi yaklaşık 29 blok uzaktan duyulur; bloklar katman katman geri konur.
 
 ## Giriş noktaları
 - [main()](main.md): patlamayı yapar.

@@ -3,7 +3,7 @@
 [← ResettingSword1.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Geçmiş `[1, 2, 3, 4]` ise oyuncu sırayla 4, 3, 2 ve 1. morph'una döner ve kullanılan kayıtlar silinir. `GERI_MODU` "otomatik" ise tek kullanımda başa kadar sarar, "tek" ise her kullanımda bir adım gider.
+Yalnızca scripti çalıştıran oyuncuyu etkiler. Geçmiş `[1, 2, 3, 4]` ise 4 şu anki morph'tur; oyuncu sırayla 3, 2 ve 1. morph'una döner ve kullanılan kayıtlar silinir. `GERI_MODU` "tek" ise (dosyadaki değer) her kullanımda bir adım gider, "otomatik" ise tek kullanımda yarım saniye arayla başa kadar sarar.
 
 ## Giriş noktaları
 - [main()](main.md): geri sarmayı başlatır.

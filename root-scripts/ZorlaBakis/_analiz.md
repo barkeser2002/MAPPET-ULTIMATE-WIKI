@@ -3,7 +3,7 @@
 [← ZorlaBakis.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Döngü iki oyuncunun konumundan gereken yaw ve pitch değerini hesaplar ve hedefin bakışını sürekli oraya çevirir.
+Döngü iki oyuncunun konumundan gereken yaw ve pitch değerini hesaplar ve scriptin çalıştırıldığı oyuncunun bakışını sürekli `HEDEF` oyuncusuna çevirir.
 
 ## Giriş noktaları
 - [main()](main.md): kilidi açar ya da kapatır.
@@ -16,7 +16,7 @@ Döngü iki oyuncunun konumundan gereken yaw ve pitch değerini hesaplar ve hede
 - `GOZ_YUKSEKLIK` (`1.4`): OyuncuAdi'nin neresine bakilsin (1.62 = goz, 1.0 = govde)
 
 ## Dikkat
-- Kimin bakışına kilitleneceği `HEDEF`, bakılan yükseklik `GOZ_YUKSEKLIK` ile ayarlanır.
+- Bakışın kilitleneceği oyuncu `HEDEF`, bakılan yükseklik `GOZ_YUKSEKLIK` ile ayarlanır.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

@@ -3,7 +3,7 @@
 [← asdasdasdad.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Efektler kategorilere ayrılmıştır ve hedef tek kişi, yakındakiler ya da herkes olabilir. Siluetler gerçek varlık değil parçacıkla çizilir. Süren efektler bir listede tutulur ve tek döngüyle yürütülür.
+Efektler kategorilere ayrılmıştır; hedef, listeden seçilen tek kişi ya da kullanan dışındaki herkestir. "Yakın:20" düğmesi yalnızca oyuncu listesini 20 bloğa göre süzer. Silüet ve takipçi gölge parçacıkla çizilir; konuşan figür, kopyalar ve 303 takibi ise geçici zırh askıları (`armor_stand`) oluşturur. Süren efektler bir listede tutulur ve tek döngüyle yürütülür.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.

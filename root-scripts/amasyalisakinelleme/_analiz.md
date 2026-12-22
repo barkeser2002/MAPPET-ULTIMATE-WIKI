@@ -32,4 +32,4 @@ Dosyada açıklamalı 15 ayar var; ilk 14 tanesi:
 - `CFG.CLOSE_UI` (`true`): Donuk oyuncunun açık GUI'sini kapat
 
 ## Dikkat
-- Panelde `sari_gozler` adıyla kayıtlı olmalıdır; döngü scripti bu adla çağırır.
+- Dosya başlığı script adı olarak `sari_gozler` önerir; kod bu adı kullanmaz, yalnızca başka scriptten `yeReset` çağırırken kendi verdiğiniz adı yazın.

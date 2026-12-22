@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [amasyalienerjiisini.js](../../raw/amasyalienerjiisini.js)
 
-En fazla beş hedef işaretleyip hepsine sırayla lazer ışını atan güç; ayrıca mermileri tutan enerji kalkanı kurar.
+En fazla beş hedef işaretleyip hepsine sırayla lazer ışını atan güç; ayrıca yaklaşan mermileri yok eden enerji kalkanı kurar.
 
 Mappet API: `get`, `getPotion`, `getParticleType`, `spawnParticles`, `playSound`, `set`, `rayTrace`, `getEntity`, `getBlock`, `getStates`, `getTotalTime`, `getEntities`, `createUI`, `openUI`, `getUIContext`, `closeUI`
 
@@ -55,6 +55,5 @@ Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonu
 - [dongu()](dongu.md)
 - [hud()](hud.md)
 - [orbKonum()](orbKonum.md)
-- [orbGorseli()](orbGorseli.md)
 
 [sonraki → index-2](index-2.md)

@@ -3,7 +3,7 @@
 [← HologramByPolat.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Normal kullanımda kayıtlı ayarlarla tek seferlik bir `displayMorph` çağrısı yapılır. SHIFT basılıyken çalıştırınca süre, menzil, ölçek gibi değerlerin değiştirildiği ayar ekranı açılır; ayarlar oyuncuya özeldir.
+Normal kullanımda kayıtlı ayarlarla tek seferlik bir `displayMorph` çağrısı yapılır. SHIFT basılıyken çalıştırınca süre, menzil, yükseklik, ileri mesafe gibi değerlerin değiştirildiği ayar ekranı açılır; ayarlar oyuncuya özeldir.
 
 ## Giriş noktaları
 - [main()](main.md): hologramı bırakır; SHIFT ile ayar ekranını açar.

@@ -3,7 +3,7 @@
 [← PolatElleme.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Açıldığı andaki morph'un "Settings" kısmı kaydedilir. Oyuncu başka bir morph'a geçince görünüş yenisinden, ayarlar kaydedilenden alınır. Kapatınca yeni morph'un kendi ayarları geri gelir.
+Açıldığı andaki morph'un "Settings" kısmı kaydedilir. Oyuncu başka bir morph'a geçince görünüş yenisinden, ayarlar kaydedilenden alınır. Kapatınca döngü durur; üzerindeki morph taşınan ayarlarla kalır, bir morph yeniden seçilince onun kendi ayarları geçerli olur.
 
 ## Giriş noktaları
 - [main()](main.md): gücü açar; açıkken tekrar çalıştırınca kapatır.
@@ -18,7 +18,7 @@ Açıldığı andaki morph'un "Settings" kısmı kaydedilir. Oyuncu başka bir m
 - `K_SON` (`"msabit_son"`): Oyuncu state: art arda basma engeli
 
 ## Dikkat
-- En yüksek can Mappet API'sinde olmadığı için oyunun kendi fonksiyonlarıyla okunur.
+- Anlık ve en yüksek can, Mappet API'si yerine oyunun kendi fonksiyonlarıyla okunup yazılır.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

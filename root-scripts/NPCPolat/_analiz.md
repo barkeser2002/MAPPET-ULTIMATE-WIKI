@@ -5,7 +5,7 @@
 Parça 1/2 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
-Oyuncu menüden bot oluşturur, sayısını ve görünümünü ayarlar, botlara takip, saldırı ve bekleme emri verir. Sohbette `!` ile biten komutlar aynı işleri menüsüz yapar. Botların kimlikleri, modu ve hedefi oyuncunun state'lerinde tutulur; botlar sohbette kendilerine sorulan sorulara da cevap verir.
+Oyuncu menüden bot oluşturur, sayısını ve görünümünü ayarlar, botlara takip, saldırı ve bekleme emri verir. Sohbette `!` ile biten komutlar emirleri menüsüz verir; `botspawn!` ise doğrudan bot oluşturma ekranını açar. Botların kimlikleri, modu ve hedefi oyuncunun state'lerinde tutulur; botlar sohbette kendilerine sorulan sorulara da cevap verir.
 
 ## Giriş noktaları
 - [main()](main.md): menüyü açar; sohbetten çağrıldıysa mesajı işler.

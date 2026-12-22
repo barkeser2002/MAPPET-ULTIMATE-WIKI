@@ -3,7 +3,7 @@
 [← evren.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Harita bölgelerden oluşur; her bölgenin arazisi ve sahibi vardır. Oyuncular birlik kurar, üye alır, bölge ele geçirir, diplomasi teklifleri gönderir. Olaylar geçmiş sekmesinde görünür.
+Harita bölgelerden oluşur; her bölgenin arazisi ve sahibi vardır. Oyuncular birlik kurar, üye alır, bölge ele geçirir, diplomasi teklifleri gönderir. Olaylar "Tarih" sekmesinde görünür.
 
 ## Giriş noktaları
 - [main()](main.md): haritayı açar.

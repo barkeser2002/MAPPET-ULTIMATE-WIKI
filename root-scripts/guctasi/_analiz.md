@@ -3,14 +3,14 @@
 [← guctasi.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Her saldırının kendi şarjı ve bekleme süresi vardır. Panelden saldırı seçilir, ayarlar değiştirilir; saldırılar ayrı fonksiyonlarla tuşlara da bağlanabilir.
+Güçler ortak bir enerji havuzunu harcar, enerji zamanla yenilenir. Yumruk 1, yer parçalama 4, büyük patlama 20 saniye bekletir; yalnızca büyük patlama şarj olur (2,5 saniye). Işın ve aşırı güçlenme açılıp kapanır, açık kaldıkça enerji harcar. Panelden güç seçilir, ayarlar değiştirilir; güçler ayrı fonksiyonlarla tuşlara da bağlanabilir.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
 - [yumruk()](yumruk.md): güç yumruğu.
 - [isin()](isin.md): güç ışını.
 - [yerparcala()](yerparcala.md): yeri parçalar.
-- [asiri()](asiri.md): aşırı güçlenmeyi açar.
+- [asiri()](asiri.md): aşırı güçlenmeyi açar; açıkken tekrar çalıştırınca kapatır.
 - [nova()](nova.md): büyük patlama.
 - [dur()](dur.md): süren gücü durdurur.
 - [boot()](boot.md): isteğe bağlı oyuncu girişi tetikleyicisi.

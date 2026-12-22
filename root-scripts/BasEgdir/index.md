@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [BasEgdir.js](../../raw/BasEgdir.js)
 
-30 blok içindeki oyuncuları script sahibine döndürür, başlarını eğdirir ve diz çöktürür; tekrar çalıştırınca kapanır.
+30 blok içindeki oyuncuları ve diğer varlıkları script sahibine döndürüp başlarını eğdirir ve yavaşlatır; 10 saniye sonra ya da tekrar çalıştırınca biter.
 
 Mappet API: `getStates`, `getEntities`, `get`
 

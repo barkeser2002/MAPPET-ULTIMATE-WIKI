@@ -2,8 +2,10 @@
 
 [← mask.js](index.md) · [← Master](../../wiki.md)
 
+Parça 1/2 · [sonraki](_analiz-2.md)
+
 ## Ne yapar
-Atölyede envanterdeki bir eşya seçilip mühürlenir; eşyaya gizli bir NBT işareti, ad ve açıklama eklenir. Gözcü döngüsü maskeyi takanları izler ve belirlenen kişiden gizler.
+Atölyede envanterdeki bir eşya seçilip mühürlenir; eşyaya gizli bir NBT işareti, ad ve açıklama eklenir. Gözcü döngüsü maskeyi kafasına takanları izler; biri belirlenen kişinin 40 blok içinde ve görüş açısındaysa o kişiye körlük verir. Panelden, körlük yerine maskelinin görünmez olduğu mod da seçilebilir.
 
 ## Giriş noktaları
 - [main()](main.md): atölye ve güç panelini açar.
@@ -22,13 +24,3 @@ Atölyede envanterdeki bir eşya seçilip mühürlenir; eşyaya gizli bir NBT i�
 - `CFG.cooldownSeconds` (`90`): maskeli kisinin gucu tekrar kullanma bekleme suresi
 - `CFG.stunLevel` (`6`): yavaslik seviyesi: 2 hafif, 4 orta, 6 tam hareketsiz
 - `CW` (`384`): icerik satir genisligi
-
-## Dikkat
-- Kimden gizlenileceği `grandMasters` listesindedir ve panelden de değiştirilir.
-- Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
-
-## İlgili rehberler
-- [Eşya oluşturma ve verme](../../rehberler/envanter/esya-olusturma.md)
-- [NBT okuma ve yazma](../../rehberler/java/nbt-okuma-yazma.md)
-- [İksir etkileri](../../rehberler/efektler/iksir-etkileri.md)
-- [Nabız kontrolü: ölen döngüyü yeniden başlatma](../../rehberler/zamanlama/nabiz-kontrolu.md)

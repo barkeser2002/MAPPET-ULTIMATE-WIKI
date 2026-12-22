@@ -4,8 +4,8 @@
 
 Parça 2/2 · [önceki](_analiz.md)
 
-## Dikkat
-- Panelde `zihin_gucu` adıyla kayıtlı olmalıdır.
+- `SHIELD_LOCK` (`200`): kirilan kalkan kac tick yeniden kurulamaz (10 sn)
+- `BURST_COST` (`40`): zihin patlamasi maliyeti
 
 ## İlgili rehberler
 - [Bakılan varlığı bulma: rayTrace](../../rehberler/hedefleme/bakilan-varlik.md)

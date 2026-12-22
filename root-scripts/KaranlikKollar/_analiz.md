@@ -5,7 +5,7 @@
 Parça 1/2 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
-Kollar parçacıklarla çizilir ve oyuncuyu izler. Bir vuruş yalnızca bir fırlatma yapar; fırlatma bitene ve kısa kilit süresi dolana kadar yeni vuruş sayılmaz. Zırh yüzünden eksik kalan hasar doğrudan candan düşülür.
+Kollar parçacıklarla çizilir ve oyuncuyu izler. Bir vuruş yalnızca bir fırlatma yapar; aynı hedef için fırlatma bitene ve kısa kilit süresi dolana kadar yeni vuruş sayılmaz, başka hedefe vurulabilir. Zırh yüzünden eksik kalan hasar doğrudan candan düşülür.
 
 ## Giriş noktaları
 - [main()](main.md): gücü açar; açıkken tekrar çalıştırınca kapatır.
@@ -25,4 +25,3 @@ Dosyada açıklamalı 41 ayar var; ilk 14 tanesi:
 - `HASAR_ANI` (`"son"`): "son": fırlatma bitince hasar verilir (önerilen) "bas": fırlatma başlarken hasar verilir
 - `VURUS_UZAMA` (`4`): kol hedefe uzanma süresi
 - `VURUS_TUTMA` (`5`): kol hedefte kalıp onu itme süresi
-- `VURUS_GERI` (`6`): kolun geri çekilme süresi

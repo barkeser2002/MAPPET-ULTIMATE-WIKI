@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [SuperDuyma.js](../../raw/SuperDuyma.js)
 
-248 blok içindeki sohbet mesajlarını mesafe ve yön bilgisiyle kullanana ileten süper duyma gücü.
+30 bloktan uzak, 248 bloktan yakın sohbet mesajlarını mesafe ve yön bilgisiyle kullanana ileten süper duyma gücü.
 
 Mappet API: `getEntities`, `get`, `getStates`, `set`
 

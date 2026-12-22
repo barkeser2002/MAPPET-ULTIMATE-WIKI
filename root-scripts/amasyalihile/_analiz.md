@@ -3,7 +3,7 @@
 [← amasyalihile.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Her özellik oyuncunun state'inde açık ya da kapalı tutulur. `tick` döngüsü açık özellikleri uygular; her özelliğin kendi zamanlayıcısı vardır, böylece hepsi her tick çalışmaz.
+Her özellik oyuncunun state'inde açık ya da kapalı tutulur. `tick` döngüsü açık özellikleri uygular; düşme hasarı koruması her tick, diğerleri kendi aralıklarında çalışır.
 
 ## Giriş noktaları
 - [main()](main.md): menüyü açar.

@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [seismic2.js](../../raw/seismic2.js)
 
-Oyuncunun altında geniş alanlı nükleer patlama yapar; bloklar katman katman kalkar ve 2 dakika sonra geri gelir.
+Oyuncunun bulunduğu noktada 20 blok yarıçaplı nükleer patlama yapar; ayak hizasındaki tek blok katmanını kaldırıp 2 dakika sonra geri koymak için yazılmıştır.
 
 Mappet API: `getEntities`, `playSound`, `getParticleType`, `spawnParticles`, `setBlock`, `getBlock`, `createBlockState`
 

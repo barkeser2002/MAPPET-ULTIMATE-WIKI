@@ -10,7 +10,7 @@ Sistem giriş, çıkış, ölüm, gidilen yer ve sohbet kayıtlarını sürekli 
 ## Giriş noktaları
 - [main()](main.md): makine panelini açar.
 - [mhAni()](mhAni.md): herkesin kendi anılarını yazdığı defter.
-- [mhGiris()](mhGiris.md): oyuncu girişi tetikleyicisi; kayıt için gereklidir.
+- [mhGiris()](mhGiris.md): oyuncu girişi tetikleyicisi; giriş kaydı ve gidilen yer takibi buna bağlıdır, ölüm ve sohbet kendi tetikleyicileriyle kaydedilir.
 - [mhCikis()](mhCikis.md): oyuncu çıkışı tetikleyicisi.
 - [mhOlum()](mhOlum.md): ölüm tetikleyicisi.
 - [mhChat()](mhChat.md): sohbet tetikleyicisi.
@@ -28,4 +28,3 @@ Dosyada açıklamalı 25 ayar var; ilk 14 tanesi:
 - `AYAR.taramaSn` (`12`): tarama süresi (seviye yükseldikçe kısalır)
 - `AYAR.bagKurmaMenzil` (`6`): "Baktığım kişi" ile bağlama menzili
 - `AYAR.bagMenzil` (`10`): bağlantı sürerken denek en fazla kaç blok uzaklaşabilir
-- `AYAR.maxBagSn` (`300`): bir bağlantı en fazla bu kadar sürer

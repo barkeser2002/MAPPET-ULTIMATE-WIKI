@@ -3,7 +3,7 @@
 [← seismic2.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Alandaki canlılar hasar alıp dışa ve yukarı savrulur. Bloklar merkezden dışa doğru katmanlar halinde kaldırılır, her katmanda duman çıkar.
+Alandaki varlıklar, kullanan dahil, 150 hasar alıp dışa ve yukarı savrulur. Dikey yarıçap 1 olduğu için yalnızca ayak hizasındaki tek katman işlenir ve duman bir kez çıkar. Kod `setBlock(x, y, z, blok)` sırasını kullanır; API sırası `setBlock(blok, x, y, z)` olduğundan bu satırlar düzeltilmeden blok kaldırma ve onarım çalışmaz.
 
 ## Giriş noktaları
 - [main()](main.md): patlamayı başlatır.

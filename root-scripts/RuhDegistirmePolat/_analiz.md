@@ -9,7 +9,7 @@ Parça 1/2 · [sonraki](_analiz-2.md)
 
 ## Giriş noktaları
 - [main()](main.md): kişi seçer ve takası başlatır.
-- [takasGiris()](takasGiris.md): oyuncu girişi tetikleyicisi; yarım kalan takası toparlar.
+- [takasGiris()](takasGiris.md): oyuncu girişi tetikleyicisi; takas sırasında çıkan oyuncunun hareket kilidini açar, takası sürdürmez.
 
 ## Ayarlar
 - `AYAR.menzil` (`20`): bakılan oyuncuya en fazla kaç blok

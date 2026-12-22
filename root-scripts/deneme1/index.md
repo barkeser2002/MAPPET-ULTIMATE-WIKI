@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [deneme1.js](../../raw/deneme1.js)
 
-Bakılan hedefte bir Mappet olayı tetikler ve en yakın oyuncuyu belirlenen warp noktasına gönderir.
+10 blok içinde bakılan oyuncuda bir Mappet olayı tetikler ve o oyuncuyu belirlenen warp noktasına gönderir.
 
 Mappet API: `getEntities`
 

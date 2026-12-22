@@ -3,7 +3,7 @@
 [← BasEgdir.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Etki açıkken `izle` fonksiyonu belirli aralıklarla yeniden zamanlanır, çevredeki oyuncuların yönünü sahibine çevirir ve bakışlarını yere indirir.
+Etki açıkken `izle` fonksiyonu her tick yeniden zamanlanır, çevredeki oyuncu ve varlıkların yönünü sahibine çevirir, bakışlarını yavaş yavaş yere indirir ve güçlü yavaşlıkla yerlerinde tutar. Süre `SURE` ile ayarlanır; 0 yapılırsa elle kapatılana kadar sürer.
 
 ## Giriş noktaları
 - [main()](main.md): etkiyi açar ya da kapatır.

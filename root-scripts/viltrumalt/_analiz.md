@@ -3,7 +3,7 @@
 [← viltrumalt.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Merkezde düzensiz bir küre çukur oluşur, buradan rastgele sayıda dal uzar. Bloklar katman katman geri gelir.
+Merkezde kenarları pürüzlü, yayvan bir çukur oluşur; buradan dışa ve aşağıya 12 ile 30 arası rastgele sayıda dal uzar. Bloklar yaklaşık 1 saniye sonra alttan üste katman katman geri gelir.
 
 ## Giriş noktaları
 - [main()](main.md): patlamayı yapar.

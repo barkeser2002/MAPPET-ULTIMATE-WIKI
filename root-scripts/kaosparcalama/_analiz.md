@@ -3,7 +3,7 @@
 [← kaosparcalama.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Kavrama, kopma ve toparlanma aşamalarından oluşur. Kopma sırasında baş, gövde, kollar ve bacaklar ayrı parçalar olarak görünür. Aynı tuşa yeniden basmak kopmayı hızlandırır.
+Kavrama, kopma, yere çarpma, yerde kalma ve toparlanma aşamalarından oluşur. Kopma sırasında baş, gövde, kollar ve bacaklar ayrı parçalar olarak görünür. Kopma bitmeden `kullan` yeniden çalıştırılırsa kalan süre atlanır ve hemen yere çarpmaya geçilir.
 
 ## Giriş noktaları
 - [main()](main.md): büyü, ayarlar ve rehber sekmeli paneli açar.

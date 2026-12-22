@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [TelsizByPolat.js](../../raw/TelsizByPolat.js)
 
-Numara tabanlı mesajlaşma paneli: rehber, uzun mesajlar, kaydırılabilir sohbet geçmişi ve grup sohbetleri.
+Numara tabanlı mesajlaşma paneli: uzun mesajlar, kaydırılabilir sohbet geçmişi, son sohbetler listesi ve grup sohbetleri.
 
 Mappet API: `getStates`, `createUI`, `openUI`, `getUIContext`, `getLogger`, `get`
 

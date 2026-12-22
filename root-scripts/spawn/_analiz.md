@@ -3,7 +3,7 @@
 [← spawn.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Küre çarptığı yerde patlar ve üç boyu vardır. Ateş bakılan noktada sütunlar çıkarır, içindekiler yanar ve yavaşlar. Işın 1,5-3 saniye sürer ve yoldaki herkesi deler.
+Küre çarptığı yerde patlar ve üç boyu vardır. Ateş bakılan noktada sütunlar çıkarır, içindekiler yanar ve yavaşlar. Işın 1,5-3 saniye sürer, nişandaki ilk canlıda ya da blokta biter ve o noktaya kadar hattın yakınındaki canlılara hasar verir.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.

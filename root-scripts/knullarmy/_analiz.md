@@ -3,7 +3,7 @@
 [← knullarmy.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Yerde rün çemberi ve kızıl sütun oluşur, askerler teker teker yükselir. Asker, Avcı (hızlı) ve Muhafız (ağır) tipleri vardır. Panelden formasyonla takip, bekleme, saldırı ve hedef kilitleme emri verilir.
+Yerde rün çemberi ve kızıl sütun oluşur, askerler ikişer üçer yükselir. Asker, Avcı (hızlı) ve Muhafız (ağır) tipleri vardır. Panelden formasyonla takip, bekleme, saldırı ve hedef kilitleme emri verilir.
 
 ## Giriş noktaları
 - [main()](main.md): komuta panelini açar.
@@ -28,7 +28,6 @@ Dosyada açıklamalı 15 ayar var; ilk 14 tanesi:
 - `armies` (`{}`): komutanAdı -> ordu kaydı
 
 ## Dikkat
-- Panelde `knull_army` adıyla kayıtlı olmalıdır.
 - Acil temizlik: `/kill @e[tag=knull_army]`.
 
 ## İlgili rehberler

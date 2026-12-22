@@ -3,7 +3,7 @@
 [← zumrutpazariv2amasyali.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Eldeki eşya fiyat verilerek ilana konur. Satılan ilanın zümrütü ya da süresi dolan eşya, sahibi girince teslim edilir. Geçmiş sekmesi kâr ve zarar özetini, süzgeçleri ve sayfaları gösterir.
+Eldeki eşya fiyat verilerek ilana konur. Satıcı çevrimiçiyse satışın zümrütü hemen verilir; çevrimdışıysa zümrüt ve süresi dolan eşya, sahibi oyuna girince ya da pazarı açınca teslim edilir. Geçmiş sekmesi kâr ve zarar özetini, süzgeçleri ve sayfaları gösterir.
 
 ## Giriş noktaları
 - [main()](main.md): pazarı açar.

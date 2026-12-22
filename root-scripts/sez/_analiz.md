@@ -26,7 +26,7 @@ Sahneler zamanlı olaylardan (`E(tick, fonksiyon)`) oluşur. Kilit sayesinde her
 - `CONFIG.kilitSureMs` (`900000`): Takılı kalmış finali kilidi bu süre sonra düşer
 
 ## Dikkat
-- Final bölümünde bütün oyuncuları sunucudan atan bir adım vardır. Denemeden önce o satırı okuyun ya da kaldırın.
+- Final bitince izleyen oyuncular sunucudan atılır (`muaf` listesindekiler hariç). İstemiyorsanız `CONFIG.sonundaKick` değerini `false` yapın; `deneme` ile oynatınca kimse atılmaz.
 - `muaf` listesindekiler sinematiği izlemez.
 - Karakter adları yayın için değiştirildi.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.

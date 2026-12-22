@@ -10,7 +10,7 @@ Yetenekler enerji harcar ve bekleme süreleri vardır. Konum defterine yer kayde
 - [uzBlink()](uzBlink.md): bakılan noktaya atlar.
 - [uzCek()](uzCek.md): bakılan varlığı önüne çeker.
 - [uzYer()](uzYer.md): bakılan varlıkla yer değiştirir.
-- [uzPortal()](uzPortal.md): portal kurar.
+- [uzPortal()](uzPortal.md): varsayılan ayarda ilk çalıştırmada bakılan yeri 1. nokta olarak kaydeder, ikinci çalıştırmada bulunulan yerle arasında portal açar.
 - [uzKuyu()](uzKuyu.md): çekim kuyusu açar.
 - [uzKafes()](uzKafes.md): uzay kafesi kurar.
 - [uzGeri()](uzGeri.md): önceki konuma döner.

@@ -3,7 +3,7 @@
 [← skull.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Işınlar hedef noktadaki canlılara hasar verir. "Salvo" kısa süreli güçlü bir atıştır. Hasar, renk ve efekt ayarları panelden değiştirilir ve oyuncuya özel saklanır.
+Işınlar yolu üzerindeki ve bakılan noktadaki canlılara yarım saniyede bir hasar verir; oyunculara hasar varsayılan olarak kapalıdır. "Salvo" kısa süreli, iki kat hasarlı bir atıştır. Hasar, menzil, boyut ve efekt ayarları panelden değiştirilir ve oyuncuya özel saklanır.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
@@ -22,9 +22,6 @@ Işınlar hedef noktadaki canlılara hasar verir. "Salvo" kısa süreli güçlü
 - `SK_EVERY` (`[0, 8, 6, 4]`): kafatasi yenileme (tick) [kalite 1..3]
 - `BEAM_EVERY` (`[0, 6, 4, 4]`): isin yenileme (tick)
 - `BEAM_STEP` (`[0, 0.8, 0.55, 0.4]`): isin parcacik araligi (blok)
-
-## Dikkat
-- Panelde `kuru_kafalar` adıyla kayıtlı olmalıdır.
 
 ## İlgili rehberler
 - [Çizim katmanları](../../rehberler/grafik/katmanlar.md)

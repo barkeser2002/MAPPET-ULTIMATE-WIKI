@@ -18,7 +18,7 @@ Açıkken oyuncuya hasarı tamamen kesen direnç etkisi verilir, kalkan alanına
 - `MESAJ_MENZIL` (`15`): Chat mesajını duyanların mesafesi
 
 ## Dikkat
-- "Zamanlama hatası" görürseniz panelde verdiğiniz script adını `SCRIPT_ADI` değişkenine yazın.
+- `SCRIPT_ADI` değişkeni panelde verdiğiniz script adıyla aynı olmalıdır; farklıysa döngü başlamaz ve kalkan ilk adımdan sonra durur. Sahibini dışarı atılmaktan koruyan etiket `/tag` komutuyla verilir; bu komut oyunun 1.12.2 sürümünde hazır gelmez, `/scoreboard players tag` ile değiştirilmezse kalkan sahibini de iter.
 
 ## İlgili rehberler
 - [Hata yakalama ve log](../../rehberler/temeller/hata-yakalama.md)

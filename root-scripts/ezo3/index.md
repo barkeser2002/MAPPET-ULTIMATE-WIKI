@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [ezo3.js](../../raw/ezo3.js)
 
-"Green Cosmic Blast": hedefe karşı kol pozlu, şarj ve patlama aşamalı yeşil kozmik ışın saldırısı.
+"Green Cosmic Blast": bakılan oyuncuyu izleyen yeşil enerji topu fırlatan, kol pozlu ve şarj aşamalı saldırı.
 
 Java.type: `net.minecraft.nbt.NBTTagCompound`
 Mappet API: `playSound`, `getParticleType`, `spawnParticles`, `getPlayers`, `get`, `getEntities`, `toNBT`, `createMorph`, `getLogger`, `getBlock`

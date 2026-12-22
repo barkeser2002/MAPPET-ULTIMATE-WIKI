@@ -10,7 +10,7 @@ Hava yağmura çevrilir, her saniye rastgele noktalarda kırmızı toz çıkar v
 
 ## Dikkat
 - `MUAFIYET_ISMI` değerindeki oyuncu hasar almaz.
-- Komutlar `@p` seçicisini kullanır; konsoldan çalıştırılırsa merkez beklediğiniz oyuncu olmayabilir.
+- Parçacık komutu `@p`, hasar komutu 35 blok menzilli `@a` seçicisini kullanır; konsoldan çalıştırılırsa merkez beklediğiniz oyuncu olmayabilir.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

@@ -20,8 +20,8 @@ Ekran altı katmana bölünmüştür; yalnızca değişen katman yeniden gönder
 - `LOCK_LOOPS` (`5`): yere degdikten sonra kilitlenme gecikmesi
 
 ## Dikkat
-- Script panelde `tetris` adıyla kayıtlı olmalıdır; sonuna .js yazılmaz.
-- M tuşu [arcade](../arcade/index.md) adlı oyun salonu scriptini açar; o script kayıtlı değilse tuş işlevsizdir.
+- Dosya başlığı script adı olarak `tetris` önerir; kod bu adı kullanmaz, başka adla da çalışır.
+- M tuşu oyunu duraklatıp [arcade](../arcade/index.md) adlı oyun salonu scriptini açar; o script kayıtlı değilse yalnızca oyun duraklar, SPACE ile devam edilir.
 
 ## İlgili rehberler
 - [Hata yakalama ve log](../../rehberler/temeller/hata-yakalama.md)

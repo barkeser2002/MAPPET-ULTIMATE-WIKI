@@ -3,7 +3,7 @@
 [← denemeke.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Döngü her tick canı ve vurulma durumunu denetler. Vuruş algılanınca can eski değerine getirilir ve oyuncu sağa ya da sola kaydırılır. Üst üste açıp kapatınca eski döngü kendini bitirir.
+Döngü her tick canı ve vurulma durumunu denetler. Vuruş algılanınca can en yükseğe doldurulur ve oyuncu sırayla bir sağa bir sola 3 blok ışınlanır. Üst üste açıp kapatınca eski döngü kendini bitirir.
 
 ## Giriş noktaları
 - [main()](main.md): gücü açar; açıkken tekrar çalıştırınca kapatır.

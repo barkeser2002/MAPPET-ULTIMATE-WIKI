@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [PolatKol.js](../../raw/PolatKol.js)
 
-Her çalıştırmada iki Mappet olayını sırayla tetikleyen kısa yardımcı: önce birincisi, sonra ikincisi, sonra yine birincisi.
+Her çalıştırmada iki Mappet olayından yalnızca birini dönüşümlü tetikleyen kısa yardımcı: ilkinde birincisi, sonrakinde ikincisi, sonra yine birincisi.
 
 Mappet API: `getStates`
 

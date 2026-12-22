@@ -7,7 +7,7 @@ Saldırı tetikleyicisindeki `getSubject()` ve `getObject()` ile vuran ve vurula
 
 ## Giriş noktaları
 - [main()](main.md): saldırı tetikleyicisi.
-- [handler()](handler.md): salt okunur olduğu için bir şey yapmaz.
+- [handler()](handler.md): kapatma butonuna basılınca pencereyi kapatır.
 
 ## Dikkat
 - Yetki denetimi yoktur; yalnızca denetim yapan kişilerin kullanacağı bir eşyaya bağlayın.

@@ -3,7 +3,7 @@
 [← guas.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Güçler `GUC_UYGULAMA` dizisinde tanımlıdır: her birinin başlama, tekrarlanan ve bitiş fonksiyonu vardır. Tek vuruşluk güçler her tıklamada bir kez çalışır.
+Güçler `GUC_UYGULAMA` dizisinde tanımlıdır: çoğunun tekrarlanan ve bitiş, bir kısmının da başlama fonksiyonu vardır. Enerji Patlaması her tıklamada bir kez çalışır; ötekiler ikinci tıklamada kapanır ve aynı anda yalnızca biri açık kalır. `civardakiler()` seçiciyi `getWorld().getEntities` ile arar; API'de seçicili arama sunucudadır (`getServer().getEntities`), lazer ve nefes gibi yakındakileri arayan güçler için bu satırı düzeltin.
 
 ## Giriş noktaları
 - [main()](main.md): menüyü açar.

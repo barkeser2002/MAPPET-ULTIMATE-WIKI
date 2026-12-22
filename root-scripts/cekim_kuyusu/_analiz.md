@@ -3,7 +3,7 @@
 [← cekim_kuyusu.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Her tick yarıçaptaki varlıklara merkeze doğru hız verilir; yaklaştıkça çekim artar. Mesaj yalnızca çekilen oyunculara ve kullanana gider. Süre dolunca ya da tekrar kullanılınca kapanır.
+Her 4 tick'te bir yarıçaptaki varlıklara merkeze doğru sabit bir hız verilir; uzaklık çekim hızını değiştirmez. Mesaj yalnızca çekilen oyunculara ve kullanana gider. 20 saniye dolunca ya da tekrar kullanılınca kapanır, ardından 15 saniye beklenir.
 
 ## Giriş noktaları
 - [main()](main.md): kuyuyu açar ya da kapatır.
@@ -21,7 +21,7 @@ Her tick yarıçaptaki varlıklara merkeze doğru hız verilir; yaklaştıkça �
 - `SHOW_ACTIONBAR` (`true`): Action bar'da geri sayım gösterilsin mi?
 
 ## Dikkat
-- Panelde `cekim_kuyusu` adıyla kayıtlı olmalı ve eşyanın üç sağ tık tetikleyicisine bağlanmalıdır.
+- `main` fonksiyonu eşyanın üç sağ tık tetikleyicisine (hava, blok, varlık) bağlanmalıdır. Scriptin paneldeki adı serbesttir.
 
 ## İlgili rehberler
 - [Bakılan bloğu ve boş noktayı bulma](../../rehberler/hedefleme/bakilan-blok.md)

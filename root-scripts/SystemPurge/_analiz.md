@@ -10,7 +10,7 @@
 
 ## Dikkat
 - Yalnızca `SELF` değişkenindeki oyuncu kullanabilir.
-- Alandaki bazı varlıkları `kill` komutuyla temizler; seçiciyi kullanmadan önce okuyun.
+- `kill` komutu yalnızca alan etkisi bulutlarını (`area_effect_cloud`) siler. Asıl hasar patlamalardan gelir: yedi patlamanın her biri 6 blok içine 20, son dalga 25 blok içine 35 hasar verir; kullanan etkilenmez.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 
 ## İlgili rehberler

@@ -3,7 +3,7 @@
 [← arcade.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Her oyun kendi nesnesinde (`Breakout`, `Tetris`, `Game2048`, `Chess`) durur ve ortak bir döngüyle çalışır. Oyun kapatılınca duraklar, açılınca kaldığı yerden sürer. Satrançta bilgisayarın hamlesi ayrı bir zamanlanmış adımda hesaplanır.
+Her oyun kendi nesnesinde (`Breakout`, `Tetris`, `Game2048`, `Chess`) durur. Breakout ve Tetris ortak bir zamanlanmış döngüyle çalışır; 2048 ve satrançta sürekli döngü yoktur, ekran hamle yapıldıkça güncellenir. Oyun kapatılınca duraklar, açılınca kaldığı yerden sürer. Satrançta bilgisayarın hamlesi ayrı bir zamanlanmış adımda hesaplanır.
 
 ## Giriş noktaları
 - [main()](main.md): oyun salonu menüsünü açar.
@@ -16,7 +16,7 @@ Her oyun kendi nesnesinde (`Breakout`, `Tetris`, `Game2048`, `Chess`) durur ve o
 - [chessAi()](chessAi.md): satrançta bilgisayarın hamlesini hesaplar.
 
 ## Dikkat
-- Panelde `arcade` adıyla kayıtlı olmalıdır.
+- [atari](../atari/index.md) scriptindeki M tuşu bu scripti `arcade` adıyla çalıştırır; ikisini birlikte kullanacaksanız bu adla kaydedin.
 - Her oyunda M menüye döner, ESC kapatır.
 
 ## İlgili rehberler

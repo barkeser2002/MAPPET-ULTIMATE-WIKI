@@ -13,7 +13,7 @@
 - `DURATION` (`10`): saniye
 
 ## Dikkat
-- `IMMUNE` listesindekiler donmaz.
+- `IMMUNE` listesindekiler donmaz; isimleri küçük harfle yazın, büyük harf içeren isim eşleşmez. Kullananın da donması için `AFFECT_CASTER = true` yapın.
 - Alan dondurmanın en kısa ve temiz örneklerinden biridir.
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 

@@ -3,7 +3,7 @@
 [← sonsuzlukeldiveni.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Şarj, şaklatma ve tozlaşma aşamaları sinematik oynar. Toz olanlar listelenir; tek tek ya da toplu geri getirilir. İstenirse mobların yarısı da seçilir.
+Şarj, şaklatma ve tozlaşma aşamaları sinematik oynar. Toz olanlar listelenir; tek tek ya da toplu geri getirilir. Varsayılan ayarda oyuncuların çevresindeki mobların yarısı da yok olur ve geri gelmez; bu seçenek panelden kapatılabilir.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
@@ -22,7 +22,7 @@
 - `AYAR.mobMenzil` (`48`): her oyuncunun çevresinde mob aranır (blok)
 
 ## Dikkat
-- Bütün sunucuyu etkiler; önce mob seçeneğiyle deneyin.
+- Bütün sunucuyu etkiler; önce ayarlardaki PROVA seçeneğiyle deneyin (sinematik yalnız sizde oynar, kimse etkilenmez).
 
 ## İlgili rehberler
 - [İsim, kimlik ve seçiciyle bulma](../../rehberler/hedefleme/secici-ile-bulma.md)

@@ -19,7 +19,7 @@ Yarık sütun sütun açılır; her sütunda patlama sesi ve parçacığı oynar
 
 ## Dikkat
 - Dosyada `main` iki kez tanımlıdır: baştaki boş şablon etkisizdir, JavaScript sonuncusunu kullanır.
-- Dosyadaki değerler çok büyüktür: 120 blok uzunluk ve 62 blok derinlik. Açıklamada yazan 20 ve 6 ile başlamanız önerilir.
+- Dosyadaki değerler çok büyüktür: 120 blok uzunluk ve 62 blok derinlik. Açıklamada yazan 20 ve 6 ile başlamanız önerilir. Ayrıca `setBlock` ve `playSound` parametreleri yanlış sıradadır; doğrusu `setBlock(durum, x, y, z)` ve `playSound(ad, x, y, z, ses, perde)`. Düzeltilmeden yarık açılmaz, yalnızca üstünde duranlar fırlar ve hasar alır.
 
 ## İlgili rehberler
 - [Kır ve onar: geçici yıkım](../../rehberler/bloklar/kir-ve-onar.md)

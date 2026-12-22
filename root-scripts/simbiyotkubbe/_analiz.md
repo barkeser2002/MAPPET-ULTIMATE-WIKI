@@ -23,7 +23,6 @@ Güneşin örtülmesi, kararma ve fırtına aşamalı ilerler. Kubbe tek tuşla 
 - `AYAR.sesAralikSn` (`7`): ortam sesi aralığı (saniye)
 
 ## Dikkat
-- Panelde `simbiyot_kubbe` adıyla kayıtlı olmalıdır.
 - Bütün sunucuyu etkiler; hasarı ve muaf listesini açmadan önce ayarlayın.
 
 ## İlgili rehberler

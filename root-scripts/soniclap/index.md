@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [soniclap.js](../../raw/soniclap.js)
 
-2 saniyelik güç toplamadan sonra yalnızca öndeki blokları ve canlıları vuran, sonra blokları geri koyan alkış dalgası.
+2 saniyelik güç toplamadan sonra yalnızca öndeki blokları ve oyuncu olmayan canlıları vuran, sonra blokları geri koyan alkış dalgası.
 
 Mappet API: `getParticleType`, `spawnParticles`, `playSound`, `getBlock`, `hasTileEntity`, `removeBlock`, `getEntities`, `setBlock`
 

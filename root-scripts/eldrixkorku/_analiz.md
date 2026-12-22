@@ -9,7 +9,7 @@ Tek tek efekt seçilebilir ya da hazır gösteriler ve zaman çizelgesi oynatıl
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
-- [durdur()](durdur.md): süren bütün halüsinasyonları durdurur.
+- [durdur()](durdur.md): çalışan döngüleri, sesleri, iksir etkilerini, kilitleri ve sahte ekranları durdurur; önceden gönderilmiş sahte bloklar ve morphlar kendi süreleri dolunca kaybolur.
 - [panelHandler()](panelHandler.md): paneldeki tıklamaları işler; ayrıca bağlamak gerekmez.
 - [ekranHandler()](ekranHandler.md): hedefin ekranında açılan sahneleri işler.
 
@@ -28,4 +28,3 @@ Dosyada açıklamalı 32 ayar var; ilk 14 tanesi:
 - `GLITCH_ARALIK` (`5`): Glitch karesi aralığı (tick). Büyütürsen daha yavaş/yumuşak olur
 - `VARSAYILAN_MODEL` (`"blockbuster.fred"`): Oyuncu görünümlü morphlar için model
 - `S` (`"§"`): bölüm işareti (kodlama sorunu olmasın diye)
-- `K_CFG` (`"korku_cfg"`): Oyuncu state: panel taslağı (JSON)

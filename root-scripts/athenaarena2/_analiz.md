@@ -3,7 +3,7 @@
 [← athenaarena2.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Ürün resimleri scriptin içine piksel verisi olarak gömülüdür, ayrı dosya istemez. Ürünler ızgara ya da liste olarak gezilir; fiyat sorma butonu satıcıya bildirim gönderir ve bekleme süresi uygular.
+Ürün resimleri scriptin içine piksel verisi olarak gömülüdür, ayrı dosya istemez. Ürünler ızgarada gezilir, seçilen ürün ayrıntı ekranında büyük gösterilir; fiyat sorma butonu çevrimiçi satıcıya bildirim gönderir ve 45 saniye bekleme süresi uygular.
 
 ## Giriş noktaları
 - [main()](main.md): mağazayı açar.

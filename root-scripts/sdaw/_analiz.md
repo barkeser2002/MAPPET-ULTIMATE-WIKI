@@ -3,7 +3,7 @@
 [← sdaw.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-`CFG.SKILLS` listesine öğe eklenince menü kendini günceller. Tıklanan yetenek `executeScript` ile ilgili scripti çalıştırır; bekleme süresi yoktur, yalnızca mana denetlenir.
+`CFG.SKILLS` listesine öğe eklenince menü kendini günceller. Listeden yetenek seçilir, "Yeteneği Kullan" düğmesi `executeScript` ile ilgili scripti çalıştırır; bekleme süresi yoktur, yalnızca mana denetlenir. Menü açıkken saniyede 2 mana dolar.
 
 ## Giriş noktaları
 - [main()](main.md): menüyü açar.
@@ -13,7 +13,6 @@
 ## Dikkat
 - Yetenek scriptleri dosyada yoktur; her biri için ayrı script oluşturmanız gerekir.
 - Mana yenilemesi `java.util.Timer` kullanır; Java sınıfları kapalıysa mana dolmaz.
-- `CFG.SELF_SCRIPT` panelde verdiğiniz adla aynı olmalıdır.
 
 ## İlgili rehberler
 - [Script ayar dosyası (.js.json)](../../rehberler/temeller/ayar-dosyasi.md)

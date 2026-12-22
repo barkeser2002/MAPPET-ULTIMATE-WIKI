@@ -3,7 +3,7 @@
 [← KafaEyByPolat.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Kafa birkaç tick içinde hedef açıya indirilir. Eğik kaldığı sürece hedef yürüyemez ve zıplayamaz; aynı oyuncuya bakıp ikinci kez çalıştırınca kafa animasyonla kalkar.
+Kafa 14 tick (0,7 saniye) içinde hedef açıya indirilir. Eğik kaldığı sürece hedef yürüyemez ve zıplayamaz; aynı oyuncuya bakıp ikinci kez çalıştırınca kafa animasyonla kalkar.
 
 ## Giriş noktaları
 - [main()](main.md): bakılan oyuncuyu eğer ya da serbest bırakır.

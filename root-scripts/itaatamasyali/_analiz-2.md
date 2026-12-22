@@ -7,7 +7,7 @@ Parça 2/2 · [önceki](_analiz.md)
 - `HAREKET_KILIDI` (`true`): Egik oyuncu yerinden kipirdayamasin
 
 ## Dikkat
-- Yalnızca `YETKILILER` listesindekiler kullanır.
+- `main` ve `panel` yalnızca `YETKILILER` listesindekilere açıktır, adları küçük harfle yazın. `itaatAcil` bu listeyi denetlemez.
 - Panelsiz ilk sürümü: [KafaEyByPolat](../KafaEyByPolat/index.md).
 - Yayınlanan kopyada gerçek oyuncu adları `OyuncuAdi` yer tutucusuyla değiştirildi; kendi adınızı yazın.
 

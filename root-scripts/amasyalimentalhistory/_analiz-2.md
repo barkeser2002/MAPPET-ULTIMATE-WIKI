@@ -4,6 +4,7 @@
 
 Parça 2/2 · [önceki](_analiz.md)
 
+- `AYAR.maxBagSn` (`300`): bir bağlantı en fazla bu kadar sürer
 - `AYAR.kalkan` (`{ "oyuncuadi": 3 }`): ZİHİN KALKANI: oyuncu -> 0..3 (kalkan kadar anı seviyesi şifreli kalır)
 - `AYAR.korumali` (`["oyuncuadi"]`): makineye hiç bağlanamayacaklar
 - `AYAR.sohbetKaydi` (`true`): sohbet satırları kaydedilsin mi

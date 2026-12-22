@@ -3,7 +3,7 @@
 [← SyntaxCollapse.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Kullananın çevresinde parçacıklar ve sesler giderek yoğunlaşır. Yarıçap içindeki canlılara `effect` komutuyla olumsuz etkiler verilir, son dalgada alan patlar ve kaydedilen bloklar geri konur.
+Kullananın çevresinde 5 saniye boyunca parçacıklar ve patlama sesleri çıkar, rastgele yerlerde küçük çukurlar açılır. 18 blok içindeki canlılara `effect` komutuyla olumsuz etkiler verilir. Son dalgada merkezde büyük bir çukur açılır; kaydedilen bloklar 15 saniye sonra geri konur.
 
 ## Giriş noktaları
 - [main()](main.md): saldırıyı başlatır; sürerken yeniden başlamaz.

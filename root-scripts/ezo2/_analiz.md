@@ -3,7 +3,7 @@
 [← ezo2.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-İnişi script yapmaz, oyuncu düşerken tetiklenir. Yere değme anı algılanınca halkalar genişler; patlama ve blok kırımı hafif tutulur.
+İnişi script yapmaz, oyuncu düşerken tetiklenir. Yere değince ya da 22 tick dolunca patlama gösterisi oynar, halkalar genişler ve 3,5 blok içindeki canlılar 60 hasar alıp itilir. Blok kırma varsayılan olarak kapalıdır (`kirmaYaricap: 0`); açılırsa bloklar 4 saniye sonra geri gelir.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

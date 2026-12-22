@@ -3,7 +3,7 @@
 [← eldrixkilik.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Soldaki listeden bir oyuncu seçilince morph'u panelde döner halde gösterilir. Butonlarla o görünüme geçilir ya da kendi görünümüne dönülür.
+Sağdaki listeden bir oyuncu seçilince morph'u solda döner halde gösterilir. Morph Değiştir butonuyla o görünüme geçilir; kendi görünümüne dönmek için buton yoktur.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.

@@ -3,7 +3,7 @@
 [← birak.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Sohbet tetikleyicisine gelen mesaj okunur. Komut eşleşirse belirli adı taşıyan NPC'ler bulunur, hedefleri silinir ve korunan oyuncuyu izlemeye geçerler.
+Sohbet tetikleyicisine gelen mesaj okunur. `.birak` yazılınca 60 blok içindeki belirli adı taşıyan NPC'ler bulunur, hedefleri silinir ve korunan oyuncuyu izlemeye geçerler. `.koru` ise NPC'lere dokunmaz, yalnızca koruma ayarını yeniden açar.
 
 ## Giriş noktaları
 - [main()](main.md): sohbet tetikleyicisi.

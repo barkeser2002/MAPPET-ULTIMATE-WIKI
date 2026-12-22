@@ -3,11 +3,11 @@
 [← atari.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Ekran beş katmandır; her tick'te yalnızca top ve raket gönderilir, tuğlalar ve skor yalnızca değişince güncellenir. Sekiz seviye deseni vardır.
+Ekran altı katmandır; her tick'te yalnızca hareketli nesneler (top, raket, güç kapsülleri, parçacıklar) gönderilir, tuğlalar ve skor yalnızca değişince güncellenir. Sekiz seviye deseni vardır.
 
 ## Giriş noktaları
 - [main()](main.md): oyunu açar.
-- [handler()](handler.md): tuş ve tıklamaları işler.
+- [handler()](handler.md): klavye tuşlarını işler.
 - [tick()](tick.md): top ve raket döngüsü.
 
 ## Ayarlar
@@ -19,8 +19,7 @@ Ekran beş katmandır; her tick'te yalnızca top ve raket gönderilir, tuğlalar
 - `BX0` (`4, BY0 = 24`): tugla bolgesi baslangici (alan icinde)
 
 ## Dikkat
-- Panelde `atari_breakout` adıyla kayıtlı olmalıdır.
-- M tuşu [arcade](../arcade/index.md) adlı oyun salonu scriptini açar; o script kayıtlı değilse tuş işlevsizdir.
+- M tuşu oyunu duraklatıp [arcade](../arcade/index.md) adlı oyun salonu scriptini açar; o script kayıtlı değilse tuş yalnızca oyunu duraklatır, SPACE ile devam edilir.
 
 ## İlgili rehberler
 - [Çizim katmanları](../../rehberler/grafik/katmanlar.md)

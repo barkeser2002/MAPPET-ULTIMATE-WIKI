@@ -3,7 +3,7 @@
 [← ezo3.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Hedef olarak bir oyuncuya bakılmalıdır. Kullananın morph'u saklanır, uzuv pozları kare kare uygulanır, ışın çizilir ve patlamadan sonra eski morph geri verilir.
+Hedef olarak 45 blok içindeki bir oyuncuya bakılmalıdır. Kullananın morph'u saklanır, uzuv pozları kare kare uygulanır ve hedefi izleyen enerji topu fırlatılır; top hedefe ulaşınca 600 hasar verir. Kol hareketi bitince eski morph geri verilir, topun patlaması beklenmez.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

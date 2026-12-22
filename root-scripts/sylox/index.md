@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [sylox.js](../../raw/sylox.js)
 
-20 blok içindeki bütün oyuncuları konumları ve bakışları sabit halde 10 saniye dondurur.
+20 blok içindeki, kullanan dışındaki oyuncuları konumları ve bakışları sabit halde 10 saniye dondurur.
 
 Mappet API: `getStates`
 

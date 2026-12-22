@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [guctasi.js](../../raw/guctasi.js)
 
-Güç Taşı: dev yumruk, mor ışın, yer parçalama, aşırı güçlenme ve büyük patlama olmak üzere beş saldırı.
+Güç Taşı: dev yumruk, mor ışın, yer parçalama, aşırı güçlenme ve büyük patlama olmak üzere beş güç.
 
 Mappet API: `getStates`, `get`, `set`, `playSound`, `getParticleType`, `rayTrace`, `getEntity`, `spawnParticles`, `getEntities`, `explode`, `getPotion`, `getLogger`, `createUI`, `openUI`, `closeUI`, `getUIContext`
 

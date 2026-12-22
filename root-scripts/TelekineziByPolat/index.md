@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [TelekineziByPolat.js](../../raw/TelekineziByPolat.js)
 
-Bakılan varlığı havada tutup bakış yönüne taşıyan, kırmızı parçacık animasyonlu telekinezi gücü.
+Bakılan oyuncuyu ya da NPC'yi havada tutup bakış yönüne taşıyan, kırmızı parçacık animasyonlu telekinezi gücü.
 
 Mappet API: `getParticleType`, `spawnParticles`, `playSound`, `getStates`, `getEntities`
 

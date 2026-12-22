@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [dashh.js](../../raw/dashh.js)
 
-Aç kapa çalışan hücum: açıkken oyuncuyu sürekli hızlandırır, koşarken yakınındakilere hasar verip savurur.
+Aç kapa çalışan hücum: açıkken oyuncuya sürekli hız etkisi verir, 2 blok yakınına giren canlılara hasar verip onları savurur; bunun için koşmak gerekmez.
 
 Mappet API: `getStates`, `playSound`, `getEntities`, `getParticleType`, `spawnParticles`, `set`
 

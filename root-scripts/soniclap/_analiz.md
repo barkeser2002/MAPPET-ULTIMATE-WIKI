@@ -3,7 +3,7 @@
 [← soniclap.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-70 bloğa kadar öndeki koni içindeki bloklar küçük patlamalarla kırılır, canlılar 150 hasar alıp geriye itilir. Oyuncunun altındaki bloklara dokunulmaz. Başlangıçtan 5 saniye sonra bloklar aynı meta değeriyle döner.
+70 bloğa kadar öndeki koni içinde rastgele seçilen bloklar küçük patlamalarla kırılır; mob ve NPC'ler 150 hasar alıp geriye itilir, oyunculara dokunulmaz. Oyuncunun altındaki bloklara dokunulmaz. Başlangıçtan 5 saniye sonra bloklar aynı meta değeriyle döner.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

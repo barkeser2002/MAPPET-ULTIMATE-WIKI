@@ -10,7 +10,7 @@ Yalnızca oyuncu state'lerini (`getStates()`) temizler; sunucu genelindeki state
 - [handler()](handler.md): paneldeki tıklamaları işler; ayrıca bağlamak gerekmez.
 
 ## Dikkat
-- Geri alması yoktur. "Herkesinkini Kaldır" butonu açık güçlerin, sayaçların ve kayıtların hepsini siler.
+- Geri alması yoktur. "Herkesinkini Kaldır" butonu bulduğu oyuncuların güçlerini, sayaçlarını ve kayıtlarını siler; yalnızca bulunulan boyutu tarar. 1.000.000 blokluk tarama yarıçapı Mappet'in hacim sınırını aştığı için kimseyi bulamayabilir; mesajdaki kişi sayısını denetleyin.
 - Yetki denetimi içermez; yalnızca yöneticilerin ulaşabileceği bir tetikleyiciye bağlayın.
 
 ## İlgili rehberler

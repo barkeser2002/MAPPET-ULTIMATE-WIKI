@@ -5,7 +5,7 @@
 Parça 1/2 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
-Okuma yüzeyden derine ilerler: önce niyet, sonra can ve eşya, sonra odak. Kalkan engelleme, yanılsama ya da ayna modunda çalışır. İki zihin karşılaşınca güç seviyesi yüksek olan üstün gelir.
+Okuma yüzeyden derine ilerler: önce niyet, sonra can ve eşya, sonra odak. Kalkan engelleme, yanılsama ya da ayna modunda çalışır. Kalkanlı bir zihin okunurken sonucu iki tarafın güç seviyesi, savunanın odağı ve şans birlikte belirler; ayna modu ise okumayı her zaman geri yansıtır.
 
 ## Giriş noktaları
 - [main()](main.md): paneli açar.
@@ -33,5 +33,3 @@ Dosyada açıklamalı 18 ayar var; ilk 14 tanesi:
 - `FOCUS_REGEN` (`1.6`): kalkan kapaliyken saniyede odak
 - `SHIELD_DRAIN` (`0.35`): kalkan acikken saniyede odak kaybi
 - `SHIELD_MIN` (`15`): kalkan yukseltmek icin gereken odak
-- `SHIELD_LOCK` (`200`): kirilan kalkan kac tick yeniden kurulamaz (10 sn)
-- `BURST_COST` (`40`): zihin patlamasi maliyeti

@@ -4,6 +4,8 @@
 
 Parça 2/2 · [önceki](_analiz.md)
 
+- `VURUS_GERI` (`6`): kolun geri çekilme süresi
+
 ## Dikkat
 - Açılış ve kapanış morph'ları `MORPH_AC` ve `MORPH_KAPAT` değişkenlerindedir; skin adresi dış bir resim sitesindedir, kendi adresinizi yazın.
 

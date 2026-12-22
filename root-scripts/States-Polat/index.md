@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [States-Polat.js](../../raw/States-Polat.js)
 
-Kendi state'lerini ya da sunucudaki bütün oyuncuların state'lerini silen iki butonlu bakım menüsü.
+Kendi state'lerini ya da bulunulan boyuttaki oyuncuların state'lerini silen iki butonlu bakım menüsü.
 
 Mappet API: `createUI`, `openUI`, `getUIContext`, `closeUI`, `getStates`, `getEntities`
 

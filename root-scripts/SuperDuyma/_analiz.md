@@ -3,7 +3,7 @@
 [← SuperDuyma.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Güç açıkken sohbet tetikleyicisine gelen her mesaj, gönderenin uzaklığı ve yönüyle birlikte güç sahibine iletilir. Sohbete "duyma" yazmak da gücü açıp kapatır.
+Güç açıkken sohbet tetikleyicisine gelen mesajlar, gönderenin uzaklığı ve yönüyle birlikte güç sahibine iletilir. 30 blok ve daha yakındakiler zaten duyulduğu için iletilmez; `NORMAL_SOHBET_MESAFESI` 0 yapılırsa onlar da iletilir. Sohbete "duyma" yazmak da gücü açıp kapatır.
 
 ## Giriş noktaları
 - [main()](main.md): sohbetten çağrıldıysa mesajı iletir, elle çağrıldıysa gücü açar ya da kapatır.

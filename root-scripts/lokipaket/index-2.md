@@ -2,6 +2,7 @@
 
 [← index](index.md) · [← Master](../../wiki.md)
 
+- [surekliEfekt()](surekliEfekt.md)
 - [yeniDurum()](yeniDurum.md)
 - [kare()](kare.md) (4 parça)
 - [dongu()](dongu.md)

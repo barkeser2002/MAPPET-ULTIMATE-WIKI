@@ -2,6 +2,7 @@
 
 [← index](index.md) · [← Master](../../wiki.md)
 
+- [orbGorseli()](orbGorseli.md)
 - [isaretGorseli()](isaretGorseli.md)
 - [isinCiz()](isinCiz.md) (2 parça)
 - [darbe()](darbe.md) (2 parça)

@@ -3,7 +3,7 @@
 [← athenaarena.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Oyuncular birbirine düello teklif eder ve hamleleri sunucu tarafında atılan zarlarla çözülür. RP zarı yakındaki oyunculara duyurulur ve yetkililer için kaydı tutulur. Kazananlara göre Elo puanı ve sıralama güncellenir.
+Oyuncular birbirine düello teklif eder ve hamleleri sunucu tarafında atılan zarlarla çözülür. RP zarı yakındaki oyunculara duyurulur ve yetkililer için kaydı tutulur. Dereceli ve Savaş maçlarında kazanana göre Elo puanı ve sıralama güncellenir; Dostluk maçları puansızdır, aynı iki oyuncu arasında günde en fazla 3 maç puan verir.
 
 ## Giriş noktaları
 - [main()](main.md): arenayı açar.

@@ -3,7 +3,7 @@
 [← atraindash.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Son kullanım zamanı oyuncunun state'inde tutulur. Süre dolmadıysa kalan saniye yazılır, dolduysa bakılan yöne atılma yapılır ve yakındakiler savrulur.
+Son kullanım zamanı oyuncunun state'inde tutulur. Süre dolmadıysa kalan saniye yazılır, dolduysa bakılan yöne atılma yapılır. 4 blok içindekileri savurma ve ekran yazısı için `getEntities` satırını `world.getEntities(x, y, z, 4)` biçimine çevirmek gerekir.
 
 ## Giriş noktaları
 - [main()](main.md): scripti çalıştıran tetikleyici (eşya, tuş ya da komut).

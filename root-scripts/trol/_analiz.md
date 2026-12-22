@@ -3,7 +3,7 @@
 [← trol.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Önce hedef seçilir, sonra hareket, görüntü, ses ve sohbet sekmelerinden şakalar arka arkaya uygulanır. Hedef panelden çıkmadan değiştirilebilir.
+Önce hedef seçilir, sonra hareket, görüntü, ses, mesaj ve eğlence sekmelerinden şakalar arka arkaya uygulanır. Hedef panelden çıkmadan değiştirilebilir.
 
 ## Giriş noktaları
 - [main()](main.md): hedef seçme ekranını açar.

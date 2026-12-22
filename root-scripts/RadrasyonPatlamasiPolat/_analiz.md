@@ -5,7 +5,7 @@
 Parça 1/2 · [sonraki](_analiz-2.md)
 
 ## Ne yapar
-Yarıçap en fazla 50 blok olabilir. Çukur daire biçimindedir ve kenarlara doğru sığlaşır. Hasar script çalıştığı anda bir kez verilir ve yarıçap büyüdükçe azalır; sonrasında alandakiler zehirlenir.
+Yarıçap en fazla 50 blok olabilir. Çukur daire biçimindedir ve kenarlara doğru sığlaşır. Hasar "Patlat" butonuna basıldığı anda bir kez verilir ve yarıçap büyüdükçe artar: 30 blok ve altında 500, 50 blokta 800. Alandakiler 15 saniye boyunca zehirlenir.
 
 ## Giriş noktaları
 - [main()](main.md): yarıçap penceresini açar.
@@ -27,4 +27,3 @@ Dosyada açıklamalı 18 ayar var; ilk 14 tanesi:
 - `PARCACIK_YUKSEK` (`4`): Yeşil parçacıkların yerden yüksekliği (blok)
 - `OLAY_KOMUTU` (`"mp event trigger @s Bayiltma3"`): Bölgedeki herkes için çalışır (op gerekmez, script çalıştırır)
 - `ZEHIR_SEVIYE` (`0`): 0 = Zehir I
-- `ADIM_TICK` (`2`): Döngü sıklığı (tick)

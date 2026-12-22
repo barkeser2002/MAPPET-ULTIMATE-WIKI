@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [lokipaket.js](../../raw/lokipaket.js)
 
-Morph'un kendi animasyonunu bozmadan yürüme, koşma, uçma ve eğilme pozu ekleyen animasyon paketinin üçüncü sürümü.
+Morph'un kendi animasyonunu bozmadan yürüme, koşma, uçma ve yere iniş pozu ekleyen animasyon paketinin üçüncü sürümü.
 
 Java.type: `net.minecraft.nbt.NBTTagCompound`
 Mappet API: `getLogger`, `toNBT`, `createMorph`, `getParticleType`, `spawnParticles`, `playSound`, `getStates`
@@ -54,6 +54,5 @@ Rehberler: bu scriptin geçtiği tarifler [analiz](_analiz.md) sayfasının sonu
 - [par()](par.md)
 - [ses()](ses.md)
 - [inisEfekti()](inisEfekti.md)
-- [surekliEfekt()](surekliEfekt.md)
 
 [sonraki → index-2](index-2.md)

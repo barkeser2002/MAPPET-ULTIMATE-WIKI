@@ -3,7 +3,7 @@
 [← VoidMultitoolPolat.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Oyuncunun olduğu yere `blockbuster:model` bloğu konur ve oyuncu özel bir morph'a geçer. Blok kırılırsa script sessizce bekler. Aynı ya da başka bir yere yeniden konduğunda oyuncu oraya ışınlanır, blok silinir ve eski oyun modu geri gelir.
+Oyuncunun olduğu yere `blockbuster:model` bloğu konur ve oyuncu özel bir morph'a geçer. Blok kırılırsa script sessizce bekler. Aynı ya da başka bir yere yeniden konduğunda oyuncu oraya ışınlanır, blok silinir ve oyuncu hayatta kalma moduna geçer. Morph kalır; oyuncu yanarsa eski morph'una döner.
 
 ## Giriş noktaları
 - [main()](main.md): takibi başlatır.
@@ -27,7 +27,7 @@ Dosyada açıklamalı 17 ayar var; ilk 14 tanesi:
 - `BASLANGIC_BLOK` (`true`): true: script blok koyar, sen kirip tekrar koyunca (ILK koyusunda) gm0 + tp. false: script blok koymaz, ilk konulan ...
 
 ## Dikkat
-- Morph, ses ve bazı etkiler başka modların kimliklerini kullanır (`pearlstudios`, `techguns`, `ebwizardry`).
+- Morph ve felç etkisi başka modların kimliklerini kullanır (`pearlstudios:fallen`, `ebwizardry:paralysis`).
 
 ## İlgili rehberler
 - [Hız, uçuş ve oyun modu](../../rehberler/hareket/hiz-ve-ucus.md)

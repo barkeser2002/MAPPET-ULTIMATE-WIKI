@@ -10,7 +10,7 @@ Bütün eğik oyuncular tek bir döngüyle yürütülür ve sunucu state'inde ka
 ## Giriş noktaları
 - [main()](main.md): bakılan oyuncuyu eğer ya da kaldırır; SHIFT ile paneli açar.
 - [panel()](panel.md): paneli açar.
-- [itaatGiris()](itaatGiris.md): oyuncu girişi tetikleyicisi; eğikken çıkanı yeniden eğer.
+- [itaatGiris()](itaatGiris.md): oyuncu girişi tetikleyicisi; eğikken çıkmış olan oyuncuyu serbest bırakır ve eski morph'unu geri verir.
 - [itaatAcil()](itaatAcil.md): herkesi hemen kaldırır.
 - [handler()](handler.md): paneldeki tıklamaları işler; ayrıca bağlamak gerekmez.
 

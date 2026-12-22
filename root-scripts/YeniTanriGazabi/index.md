@@ -2,7 +2,7 @@
 
 [← Master](../../wiki.md) · Ham kod: [YeniTanriGazabi.js](../../raw/YeniTanriGazabi.js)
 
-8 saniyelik kalkan: kullanan hasar almaz, vuranın verdiği hasar kendisine geri döner.
+8 saniyelik kalkan: kullananın kaybettiği can geri yüklenir, alınan hasar 10 blok içindeki en yakın varlığa yansıtılır.
 
 Mappet API: `getStates`
 

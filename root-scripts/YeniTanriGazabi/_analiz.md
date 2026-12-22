@@ -3,7 +3,7 @@
 [← YeniTanriGazabi.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-Kalkan açılınca direnç etkisi verilir ve can değeri izlenir. Can düşerse eksilen miktar geri yüklenir ve aynı hasar vurana uygulanır.
+Kalkan açılınca hasarı %80 azaltan direnç etkisi verilir ve can değeri izlenir. Can düşerse eksilen miktar geri yüklenir; hasarın yaklaşık karşılığı (6, 12, 24, 48 ya da 96) anlık hasar etkisiyle 10 blok içindeki en yakın varlığa uygulanır. Gerçek vuran belirlenmez.
 
 ## Giriş noktaları
 - [main()](main.md): kalkanı açar.

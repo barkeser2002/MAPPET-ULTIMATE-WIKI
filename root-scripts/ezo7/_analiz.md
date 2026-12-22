@@ -3,7 +3,7 @@
 [← ezo7.js](index.md) · [← Master](../../wiki.md)
 
 ## Ne yapar
-İki oyuncunun da morph pozu değiştirilir ve hedefin konumu sürekli kullananın önüne sabitlenir. Kimin kimi tuttuğu her iki oyuncunun state'ine yazılır.
+İki oyuncunun da morph pozu değiştirilir; hedef, yakalandığı noktanın 2.8 blok üstüne kaldırılıp orada sabit tutulur ve saniyede 1 hasar alır. Kimin kimi tuttuğu her iki oyuncunun state'ine yazılır.
 
 ## Giriş noktaları
 - [main()](main.md): bakılan oyuncuyu yakalar.

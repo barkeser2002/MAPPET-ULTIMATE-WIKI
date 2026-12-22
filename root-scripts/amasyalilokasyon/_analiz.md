@@ -17,7 +17,7 @@ Girilen sayı kadar blok her yöne taranır (10 girilirse 21x21x21). Yapıştır
 - `DIR` (`"mappet_bolge"`): Pano dosyalarinin klasoru (oyun/sunucu klasorunde)
 
 ## Dikkat
-- Dosyaya yazmak için `java.nio` sınıflarını kullanır; sunucunuzda Java sınıfları kapalıysa kopya yalnızca bellekte kalır.
+- Sandık içerikleri ve bölge bilgisi `java.nio` ile dosyaya yazılır. Sunucunuzda Java sınıfları kapalıysa bunlar yalnızca bellekte kalır; sunucu yeniden başlayınca blok şeması dosyada dursa bile kopya yapıştırılamaz.
 - Büyük bölgeler çok blok değiştirir; küçük sayılarla başlayın.
 
 ## İlgili rehberler
