@@ -21,7 +21,8 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 | Patlama, krater, geri gelen blok yapmak | [Bloklar ve dünya](rehberler/bloklar/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Patlama, alan ve blok etkileri](#patlama-alan-ve-blok-etkileri) | [Efekt adları](kopya-kagidi/efekt-adlari.md), [Dünya ve blok](kopya-kagidi/dunya-ve-blok.md) |
 | Oyuncuyu dondurmak, çekmek, uçurmak, ışınlamak | [Hareket ve konum](rehberler/hareket/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Kilitleme, tutma ve kontrol](#kilitleme-tutma-ve-kontrol), [Hareket ve ışınlanma](#hareket-ve-ışınlanma) | [Oyuncu ve varlık](kopya-kagidi/oyuncu-ve-varlik.md), [Matematik ve yön](kopya-kagidi/matematik-ve-yon.md) |
 | Kılık, skin, klon ya da animasyon yapmak | [Morph ve görünüm](rehberler/morph/index.md), [teknikler](teknikler/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Morph, klon ve animasyon](#morph-klon-ve-animasyon) | [Oyuncu ve varlık](kopya-kagidi/oyuncu-ve-varlik.md) |
-| NPC çağırmak ve yönetmek | [NPC yönetimi](rehberler/npc/index.md) | - | [NPC ve muhafızlar](#npc-ve-muhafızlar) | [Oyuncu ve varlık](kopya-kagidi/oyuncu-ve-varlik.md), [NPC](kopya-kagidi/npc.md) |
+| NPC çağırmak ve yönetmek | [NPC yönetimi](rehberler/npc/index.md) | [NPC ve görev](ornekler/npc-gorev/index.md) | [NPC ve muhafızlar](#npc-ve-muhafızlar) | [Oyuncu ve varlık](kopya-kagidi/oyuncu-ve-varlik.md), [NPC](kopya-kagidi/npc.md) |
+| Görev, diyalog ya da boss yapmak | [NPC yönetimi](rehberler/npc/index.md) | [NPC ve görev](ornekler/npc-gorev/index.md) | [NPC ve muhafızlar](#npc-ve-muhafızlar) | [NPC](kopya-kagidi/npc.md), [State](kopya-kagidi/state.md) |
 | Sohbet komutu yazmak | [Sohbet ve komutlar](rehberler/sohbet-ve-komut/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Komutlar](kopya-kagidi/komutlar.md), [Tetikleyiciler](kopya-kagidi/tetikleyiciler.md) |
 | Veri saklamak: puan, seviye, ayar | [Veri saklama](rehberler/veri-saklama/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller) | [State](kopya-kagidi/state.md) |
 | Bekleme süresi, döngü, geri sayım kurmak | [Zamanlama](rehberler/zamanlama/index.md) | [Güç ve efekt](ornekler/guc-efekt/index.md) | [Güç setleri ve saldırılar](#güç-setleri-ve-saldırılar) | [Zamanlama](kopya-kagidi/zamanlama.md) |
@@ -273,11 +274,12 @@ OBJ ve Blockbuster modelleri: [model listesi](modeller/index.md), [OBJ parçalar
 
 ### Örnek scriptler
 
-93 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
+126 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
 
 | Bölüm | Neler var | Örnek |
 |---|---|---|
 | [Güç ve efekt](ornekler/guc-efekt/index.md) | Vuruş ve mermi güçleri, alan büyüleri, hareket, dönüşüm ve destek güçleri, parçacık gösterileri | 36 |
+| [NPC ve görev](ornekler/npc-gorev/index.md) | Konuşan NPC, diyalog, görev, boss savaşı, fraksiyon ve hikâye sahnesi | 33 |
 | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | Para, meslek, ışınlanma, bölge, kapı, ödül, etkinlik, yönetim ve oyuncu verisi | 57 |
 
 ### Gerçek scriptler
