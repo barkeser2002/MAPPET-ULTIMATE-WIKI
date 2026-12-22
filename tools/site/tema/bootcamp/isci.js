@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'gorev.js' + SURUM, 'taraf.js' + SURUM, 'uretim.js' + SURUM, 'guvenlik.js' + SURUM, 'sunucu.js' + SURUM, 'olay.js' + SURUM, 'betik.js' + SURUM, 'olcum.js' + SURUM, 'denetim.js' + SURUM, 'kap.js' + SURUM, 'toplu.js' + SURUM, 'isin.js' + SURUM, 'boyut.js' + SURUM, 'java.js' + SURUM, 'ag.js' + SURUM, 'poz.js' + SURUM, 'gorunum.js' + SURUM, 'ses.js' + SURUM, 'uiistemci.js' + SURUM, 'uiyap.js' + SURUM, 'athena.js' + SURUM, 'tuslar.js' + SURUM, 'savas.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'gorev.js' + SURUM, 'taraf.js' + SURUM, 'uretim.js' + SURUM, 'guvenlik.js' + SURUM, 'sunucu.js' + SURUM, 'olay.js' + SURUM, 'betik.js' + SURUM, 'olcum.js' + SURUM, 'denetim.js' + SURUM, 'kap.js' + SURUM, 'toplu.js' + SURUM, 'isin.js' + SURUM, 'boyut.js' + SURUM, 'java.js' + SURUM, 'ag.js' + SURUM, 'poz.js' + SURUM, 'gorunum.js' + SURUM, 'ses.js' + SURUM, 'uiistemci.js' + SURUM, 'uiyap.js' + SURUM, 'athena.js' + SURUM, 'tuslar.js' + SURUM, 'savas.js' + SURUM, 'arena.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
@@ -109,7 +109,11 @@ onmessage = function (m) {
     // Panel dersi: kurulum değişti ve/ya da öğrenci dünyada bir iş yaptı (blok, komut, eşya, sohbet...).
     case 'panel': {
       var sis = dunya.sistem, son2 = null;
-      if (i.kurulum) { ayar.kurulum = i.kurulum; sis.kur(JSON.parse(JSON.stringify(i.kurulum))); }
+      if (i.kurulum) {
+        var kodlar = JSON.stringify((ayar.kurulum || {}).scripts); ayar.kurulum = i.kurulum;
+        // "taze": script değişti, dünya baştan kurulur; oyuncu durduğu yerde kalır (arena.js)
+        if (ayar.taze && kodlar !== JSON.stringify(i.kurulum.scripts)) { var durus = dunya.ben._; kur(); Arena.tazele(dunya, durus); sis = dunya.sistem; } else sis.kur(JSON.parse(JSON.stringify(i.kurulum)));
+      }
       if (i.is) sis.is(i.is);
       gonder();
       if (i.denetim) {

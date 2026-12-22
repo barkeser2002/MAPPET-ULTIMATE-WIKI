@@ -93,4 +93,20 @@ def atis():
     return b + [['hay_block', -6, 64, 18], ['hay_block', -6, 64, 19], ['hay_block', -6, 65, 19], ['hay_block', 6, 64, 20], ['yellow_flower', -6, 64, 9], ['red_flower', 6, 64, 11], ['tallgrass', -6, 64, 13], ['tallgrass', 7, 64, 15]]
 
 
-DUNYA = {'atis': atis, 'demirci': demirci, 'meydan': meydan, 'kale': kale, 'nobet': nobet, 'parkur': parkur}
+
+def arena():
+    """Boss arenası: ortası x 0, z 15 olan yuvarlak taş zemin (yarıçap 9), çevresinde duvar ve sekiz fenerli kule. Kapısı z 5'te, demir parmaklık."""
+    b, oy = _dolu('gravel', -1, 63, 1, 1, 63, 4), 15
+    for x in range(-11, 12):
+        for z in range(oy - 11, oy + 12):
+            u = (x * x + (z - oy) ** 2) ** 0.5
+            if u < 9.6:
+                b.append(['nether_brick' if u < 1.5 or 5.6 <= u < 6.5 else 'cobblestone' if (x * 7 + z * 5) % 11 == 0 else 'stonebrick', x, 63, z])
+            elif u < 11.1 and z > 4:      # köşelerden çapraz sızılmasın diye bir buçuk blok kalın
+                b += [['iron_bars', x, y, z] for y in (64, 65, 66)] if abs(x) < 2 and z < oy else [['stonebrick', x, 64, z], ['stonebrick', x, 65, z]]
+    for x, z in ((-3, 5), (3, 5), (-9, 10), (9, 10), (-10, 18), (10, 18), (-5, 24), (5, 24)):
+        b = [k for k in b if not (k[1] == x and k[3] == z and k[2] > 63)] + _dolu('stonebrick', x, 64, z, x, 67, z) + [['glowstone', x, 68, z]]
+    return b + [['nether_brick', x, 67, 5] for x in (-2, -1, 0, 1, 2)] + [['hay_block', 6, 64, 2], ['hay_block', 7, 64, 2], ['hay_block', 6, 65, 2], ['fence', -4, 64, 2], ['fence', -4, 65, 2], ['torch', -4, 66, 2], ['tallgrass', -6, 64, 1], ['yellow_flower', 5, 64, 0]]
+
+
+DUNYA = {'atis': atis, 'demirci': demirci, 'meydan': meydan, 'kale': kale, 'nobet': nobet, 'parkur': parkur, 'arena': arena}

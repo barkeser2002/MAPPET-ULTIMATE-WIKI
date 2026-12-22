@@ -307,8 +307,11 @@ def _md(u, metin, cikti):
     sayfa.cikti, sayfa.taban = cikti, ''
     hatalar = []
     env = {'sayfa': sayfa, 'hatalar': hatalar, 'baglantida': 0, 'api': u.api_adresi_yap(cikti), 'basliklar': iter(())}
-    metin = metin.replace('](%s)' % SERBEST, '](%s)' % (u.Site.adres + SERBEST))  # wiki'de .md karşılığı yok
-    html = u.MD.render(metin, env).replace(u.Site.adres + SERBEST, u.goreli(cikti, SERBEST))
+    for h in (SERBEST, SERTIFIKA):  # wiki'de .md karşılığı yok
+        metin = metin.replace('](%s)' % h, '](%s)' % (u.Site.adres + h))
+    html = u.MD.render(metin, env)
+    for h in (SERBEST, SERTIFIKA):
+        html = html.replace(u.Site.adres + h, u.goreli(cikti, h))
     html = re.sub(r'<(h[23]) id="">', r'<\1>', html)
     html = re.sub(r'<a class="cipa"[^>]*>#</a>', '', html)
     if hatalar:
@@ -316,7 +319,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, endeks=True, betikler=('simgeler', 'sahne', 'sahne3b', 'uiistemci', 'uiciz', 'athenaciz', 'kosul', 'kayit', 'guvenlik', 'sunucu', 'mpanel', 'mpanel-betik', 'mpanel-sunucu', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-olay', 'mpanel-boyut', 'mpanel-ag', 'mpanel-gorev', 'konusma', 'gunluk', 'kapekran', 'cizgi', 'tuslar', 'mpanel-tus', 'savas-ekran', 'poz', 'gorunum3b', 'mpanel-gorunum', 'yuzey', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, endeks=True, betikler=('simgeler', 'sahne', 'sahne3b', 'uiistemci', 'uiciz', 'athenaciz', 'kosul', 'kayit', 'guvenlik', 'sunucu', 'mpanel', 'mpanel-betik', 'mpanel-sunucu', 'mpanel-dunya', 'mpanel-npc', 'mgraf', 'mpanel-olay', 'mpanel-boyut', 'mpanel-ag', 'mpanel-gorev', 'konusma', 'gunluk', 'kapekran', 'cizgi', 'tuslar', 'mpanel-tus', 'savas-ekran', 'arena-ekran', 'poz', 'gorunum3b', 'mpanel-gorunum', 'yuzey', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
