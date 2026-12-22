@@ -109,6 +109,7 @@
     },
     /** yol: 'scripts', 'scripts/merhaba', 'blocks/0', 'items/0'. Boşsa son açık bölüm. */
     ac: function (yol) {
+      if (!yol && /^(blocks|items)$/.test(this.bolum)) this.bolum = this.izin.filter(function (x) { return !/^(blocks|items)$/.test(x); })[0] || this.bolum;      // blok ekranı kendiliğinden açılmaz: ilk panel bölümü gelir
       var p = String(yol || this.bolum).split('/'); if (p[0] === 'scripts' && p.length > 2) p = [p[0], p.slice(1).join('/')];      // lib/cuzdan: adında / olan script
       var bl = p[0] === 'blocks' && this.v.blocks[p[1]], bolumu = bl && MPanel.BLOK_BOLUMU[bl.id];
       if (bolumu) { p = [bolumu, p[1]]; }          // bölge ve koşullu model kendi panel bölümünde açılır
@@ -308,7 +309,7 @@
 
     /** Üst üste açılabilir: tetikleyicinin içindeki koşul gibi. Kapanınca altındaki geri gelir. */
     kaplamaAc: function (k) { k.ust = this.kaplama; this.kaplama = k; k.secili = k.liste.length ? 0 : -1; this.kaplamaCiz(); },
-    kaplamaKapat: function () { var k = this.kaplama; this.kaplama = k.ust || null; if (k.ust) this.kaplamaCiz(); else this.ciz(); this.odak(k.donus); },
+    kaplamaKapat: function () { var k = this.kaplama; this.kaplama = k.ust || null; if (k.ust) this.kaplamaCiz(); else { this.ciz(); if (this.bolum === 'settings') this.kaydet(); } this.odak(k.donus); },
     kaplamaCiz: function (menu) {
       var self = this, k = this.kaplama, tablo = MPanel.BLOK[k.tur], e = this.k.querySelector('.mp-kaplama'), eski = e && this.kaplamaCizili === k && k.cizili === k.secili && !menu ? e.querySelector('.mp-form').scrollTop : 0;
       this.kaplamaCizili = k; k.cizili = menu ? -2 : k.secili;

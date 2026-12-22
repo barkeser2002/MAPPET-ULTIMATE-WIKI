@@ -321,7 +321,8 @@
     kap.append(yap('p', '', 'Son ölçüm: ' + e.sure + ' saniye' + (once ? '. Önceki sütunu: bundan önceki ölçümün toplamı, ' + once.sure + ' saniye' : '')), t, yap('p', 'prf-not', 'Sohbetteki satırların tablosu, süreler ms. Gerçek oyunda yalnız sohbet satırları vardır.'));
     ['', 'İş', 'Çağrı', 'Toplam'].concat(once ? ['Önceki'] : [], ['Ortalama', 'En uzun']).forEach(function (x) { b.append(yap('th', '', x)); }); t.append(b);
     e.satir.forEach(function (r, i) {
-      var s = yap('tr'), ad = yap('td', 'prf-is'), o = once && once.satir.filter(function (x) { return x[0] === r[0] && x[1] === r[1]; })[0]; ad.append(yap('small', '', r[0]), ' ' + r[1]);
+      var s = yap('tr'), ad = yap('td', 'prf-is'); s.dataset.p = 'profil/satir/' + (i + 1);
+      var o = once && once.satir.filter(function (x) { return x[0] === r[0] && x[1] === r[1]; })[0]; ad.append(yap('small', '', r[0]), ' ' + r[1]);
       s.append(yap('td', '', String(i + 1)), ad); [r[2], r[3]].concat(once ? [o ? o[3] : 'yok'] : [], [r[4], r[5]]).forEach(function (x, n) { s.append(yap('td', once && n === 2 ? 'prf-once' : '', String(x))); }); t.append(s);
     });
     tz.kutu.querySelector('.tz-oyun').append(kap);

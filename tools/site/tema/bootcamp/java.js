@@ -88,6 +88,14 @@
       toString: function () { return '{' + Array.from(this._m).map(function (e) { return e[0] + '=' + e[1]; }).join(', ') + '}'; }, __aciklama: function (y) { return bilmem('HashMap', y); }
     };
 
+    var L = S['java.util.ArrayList'] = java('java.util.ArrayList', function (kaynak) { D.JavaListe.call(this, kaynak && kaynak._d || []); });
+    function esle(l) { l._d.forEach(function (x, i) { l[i] = x; }); delete l[l._d.length]; }
+    L.prototype = Object.create(D.JavaListe.prototype);
+    L.prototype.add = function (a, b) { if (arguments.length > 1) this._d.splice(a, 0, b); else this._d.push(a); esle(this); return true; };
+    L.prototype.set = function (i, x) { var e = this.get(i); this._d[i] = x; esle(this); return e; };
+    L.prototype.remove = function (i) { var e = this.get(i); this._d.splice(i, 1); esle(this); return e; };
+    L.prototype.clear = function () { while (this._d.length) { this._d.pop(); esle(this); } };
+
     var I = S['java.lang.Integer'] = java('java.lang.Integer', function (x) { return Number(x); });
     I.MAX_VALUE = 2147483647; I.MIN_VALUE = -2147483648;
     I.parseInt = function (s) { if (!/^[+-]?\d+$/.test(String(s))) hataAt('java.lang.NumberFormatException: For input string: "' + s + '"', '"' + s + '" tam sayı değil. JavaScript\'in Number(...) işi burada hata yerine NaN verir.'); return Number(s); };

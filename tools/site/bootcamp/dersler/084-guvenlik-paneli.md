@@ -32,7 +32,7 @@ Tuzak: yalnız modu açmak yetmez. Sahip yoksa Mappet kimseyi dışarıda bırak
 ```
 
 ```gorev
-Kendini sahip yap, güvenlik modunu aç ve Can'ın artık panele giremediğini gör.
+Adın Kaptan. Sunucu konsoluna `mp security owner Kaptan` yazıp kendini sahip yap, güvenlik modunu aç ve Can'ın artık panele giremediğini gör.
 ```
 
 ```adimlar
@@ -319,7 +319,7 @@ Tuzak: `approve all` bir temizlik komutu değildir. Okumadığın scripti de ona
 ```
 
 ```gorev
-Panel dışından gelen iki scripti bul, ikisini de oku. Zararsız olanı onayla, zararlı olanı sil.
+Panel dışından gelen iki scripti bul, ikisini de oku (`market` bugüne kadar ekmeği 5 altına satıyordu). Zararsız olanı onayla, zararlı olanı sil.
 ```
 
 ```adimlar
@@ -418,7 +418,7 @@ Tuzak: enforce kipine geçmeden **önce** `integrity` listesini boşalt. Yoksa �
 ```
 
 ```gorev
-enforce kipine geç. `kapi` çalışmaya devam etsin, `misafir` çalışmasın. Ham nesne kullanan scripti de rapordan bul.
+enforce kipine geç. `kapi` çalışmaya devam etsin: istediği `lib/yetki` modülünü oku ve `mp security approve` ile onayla. `misafir` çalışmasın. Ham nesne kullanan scripti de `mp security rawusage` raporundan bul.
 ```
 
 ```adimlar

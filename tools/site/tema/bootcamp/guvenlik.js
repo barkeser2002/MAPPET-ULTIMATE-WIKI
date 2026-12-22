@@ -69,17 +69,19 @@
     Object.keys(k.scripts || {}).forEach(function (a) { if (k.scripts[a] !== (once.scripts || {})[a]) k.guvenlik.onay[a] = k.scripts[a]; });
     Object.keys(once.scripts || {}).forEach(function (a) { if ((k.scripts || {})[a] === undefined) delete k.guvenlik.onay[a]; });
   };
-  /** Bu script çalışır mı? enforce kipinde onaysız script ya da onaysız modülü olan script çalışmaz. */
-  G.calisir = function (k, ad) {
-    if (!k.guvenlik || k.guvenlik.ayar.ScriptIntegrity !== 'enforce') return true;
+  /** Scriptin kendisi ve istediği modüller arasında onaysız olan ilk ad; hepsi onaylıysa null. */
+  G.onaysiz = function (k, ad) {
+    if (!k.guvenlik) return null;
     var b = G.butunluk(k), bak = [ad], gor = {}, x;
     while ((x = bak.pop()) !== undefined) {
       if (gor[x] || b[x] === undefined) continue;
-      gor[x] = 1; if (b[x] !== 'APPROVED') return false;
+      gor[x] = 1; if (b[x] !== 'APPROVED') return x;
       String(k.scripts[x]).replace(/require\s*\(\s*["']([^"']+)["']/g, function (_, y) { bak.push(y.replace(/^\.\//, '').replace(/\.js$/, '')); });
     }
-    return true;
+    return null;
   };
+  /** Bu script çalışır mı? enforce kipinde onaysız script ya da onaysız modülü olan script çalışmaz. */
+  G.calisir = function (k, ad) { return !k.guvenlik || k.guvenlik.ayar.ScriptIntegrity !== 'enforce' || G.onaysiz(k, ad) === null; };
 
   /** Sunucu konsolundaki /mp security komutu: yazılan satırlar. */
   G.konsol = function (k, p) {
