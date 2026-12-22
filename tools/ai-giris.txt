@@ -83,7 +83,7 @@ Konu konu "nasıl yapılır" tarifleri: {{KONU_SAYISI}} konu, {{TARIF_SAYISI}} t
 Çözümlü alıştırmalar: {{CALISMA_SAYISI}} sayfa. Her sayfa bir görev, ipuçları, çalışan tam çözüm ve çözümün gerekçesidir. Baştan sona kurulmuş bir scriptin örneğini görmek ya da kullanıcıya alıştırma önermek için kullan.
 
 {{CALISMALAR}}
-- [Bootcamp]({{SITE}}/bootcamp/): hiç kod yazmamış insanlar için, tarayıcıda kod yazarak ilerlenen kurs; kurulum gerekmez, görevler kendiliğinden denetlenir. Kullanıcı kod bilmiyorsa ve script yazmayı öğrenmek istiyorsa bu adresi ver. Ders listesi: {{BASE}}/bootcamp/index-2.md
+- [Bootcamp]({{SITE}}/bootcamp/): hiç kod yazmamış insanlar için, tarayıcıda kod yazarak ilerlenen kurs; kolay, orta ve zor seviyesi var, kurulum gerekmez, görevler kendiliğinden denetlenir. Kullanıcı kod bilmiyorsa ve script yazmayı öğrenmek istiyorsa bu adresi ver. Ders listesi: {{BASE}}/bootcamp/index-2.md
 
 ## Kopya kâğıtları ve sık sorulanlar
 

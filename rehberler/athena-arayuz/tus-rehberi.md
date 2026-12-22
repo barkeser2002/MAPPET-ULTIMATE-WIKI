@@ -17,9 +17,10 @@ function main(c)
     ui.key("space", 50, 55).wh(100, 18).id("k_space");
     ui.text("Hareket tuşları", 100, 78).align("center").color("dim").scale(0.75);
     c.getSubject().openAthenaUI(ui);
+    c.scheduleScript("yak", 20);
 }
 
-// Bir hotkey tetikleyicisinden çağrılır:
+// 1 saniye sonra boşluk tuşunu yakar:
 function yak(c)
 {
     var ui = c.getSubject().getAthenaUI();
@@ -33,3 +34,4 @@ Nasıl çalışır:
 - Bu ekranda tıklanacak öğe yoktur, bu yüzden `createAthenaUI()` handler'sız kurulmuştur.
 - `value(1)` tuşu yakar, `value(0)` söndürür. Başta yanık çizmek için builder'da `.value(1)` kullanılır.
 - Tuş varsayılan 18 x 18 çizilir; boyu `wh` ile değişir.
+- Bu bir gösterimdir, basılan tuşu izlemez: ekran açıkken Mappet'in tuş tetikleyicileri çalışmaz. Tuşları `scheduleScript` ile zamanlayarak ya da bir düğmenin olayında yak.

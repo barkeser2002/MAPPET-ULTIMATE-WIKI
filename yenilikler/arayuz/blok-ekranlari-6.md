@@ -26,3 +26,5 @@ Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRu
 | Bu boyutu şimdi kaydet ve başlat | Önce kaydeder, sonra `/mp dimension init <boyut adı>` |
 | Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
 | Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |
+
+**Bu düğmeler bu sürümde çalışmaz:** `/mp` komutuna `dimension` eklenmemiş (`CommandMappet`), sohbette hata çıkar. Scriptten [`teleportToDimension`](../../api/IScriptPlayer/teleportToDimension.md) kullan.
