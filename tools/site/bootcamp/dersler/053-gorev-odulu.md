@@ -309,6 +309,8 @@ dene("Dolunca ödül, sonra zaten aldın", function (d) {
   d.yaz("!gorev"); d.oyuncu.getStates().setNumber("gunluk_sayi", 5); d.yaz("!gorev"); d.olsun(d.esya("diamond") === 3, "Ödül gelmedi."); d.yaz("!gorev"); d.olsun(d.esya("diamond") === 3 && d.gordu("zaten aldin"), "Ödül ikinci kez verildi.");
 }, { defter: {} });
 dene("Ertesi gün baştan", function (d) { d.yaz("!gorev"); d.oyuncu.getStates().setNumber("gunluk_sayi", 5); d.yaz("!gorev"); d.gunAtla(1); d.temizle(); d.yaz("!gorev"); d.olsun(d.gordu("5 zombi oldur"), "Ertesi gün \"" + d.sonMesaj() + "\" yazdı."); }, { defter: {} });
+dene("Dolmadan ödül yok", function (d) { d.yaz("!gorev"); d.oyuncu.getStates().setNumber("gunluk_sayi", 3); d.yaz("!gorev"); d.olsun(!d.esya("diamond"), "5 zombinin 3'ü ölmüşken " + d.esya("diamond") + " elmas geldi. Önce sayi >= GOREV.adet diye sor."); }, { defter: {} });
+dene("Her yazışta tek cevap", function (d) { d.yaz("!gorev"); d.olsun(d.sohbet().length === 1, "Yeni görev duyurulurken " + d.sohbet().length + " satır yazıldı, bir tane olmalı. Duyurudan sonra return yaz."); d.oyuncu.getStates().setNumber("gunluk_sayi", 5); d.temizle(); d.yaz("!gorev"); d.olsun(d.sohbet().length === 1, "Ödül verilirken " + d.sohbet().length + " satır yazıldı, bir tane olmalı. odulVer(p) satırından sonra return yaz."); }, { defter: {} });
 ```
 
 ## Son

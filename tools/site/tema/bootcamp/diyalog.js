@@ -50,6 +50,7 @@
   P.diyalogAc = function (p, id, b) {
     var d = (this.k.dialogues || {})[id], c;
     if (!d) return false;
+    masaBirak(p);
     c = { d: d, id: id, b: b, oyuncu: p, tepki: null, yanitlar: [], masa: null, gorev: null, zincir: null, sayi: 0, derin: 0 };
     p._.konusan = c;
     this.dugumYurut(d, dugum(d, d.ana), c);
@@ -57,8 +58,11 @@
     else { p._.konusan = null; this.not('"' + id + '" diyaloğu açılmadı: ' + (d.ana === null || !dugum(d, d.ana) ? 'giriş düğümü işaretlenmemiş.' : 'giriş düğümünden bir tepki düğümüne varılamadı.') + ' Gerçek Mappet bunu oyunda söylemez.'); }
     return !!c.tepki;
   };
+  /** Konuşmadan açılan masa konuşmanın parçasıdır: sahne değişince ya da konuşma kapanınca o da kapanır. */
+  function masaBirak(p) { if (p._.masa && p._.masa.b) p._.masa = null; }
   P.konusmaGoster = function (p, onceki) {
     var c = p._.konusan, self = this, o = this.o, t = c.tepki || { metin: '' }, g;
+    masaBirak(p);
     g = p._.konusma = {
       no: o.sayac++, id: c.id, metin: this.doldur(t.metin, c.b), kapanir: c.d.kapanir, morph: t.morph || '',
       yanitlar: c.yanitlar.map(function (y) { return { metin: self.doldur(y.metin, c.b), renk: y.renk }; }),
@@ -85,7 +89,7 @@
   P.konusmaKapat = function (p, zorla) {
     var c = p._.konusan, g = p._.konusma;
     if (!c || !zorla && !g.kapanir && (g.yanitlar.length || g.masa || g.gorevler)) return false;
-    p._.konusan = p._.konusma = null; this.o.kirli = true;
+    p._.konusan = p._.konusma = null; masaBirak(p); this.o.kirli = true;
     this.o.yay({ t: 'yapildi', ad: 'konusma:kapandi:' + c.id });
     this.tetik(c.d.kapanis, this.baglam(c.b.ozne, c.b.nesne, c.b.deger), 'dialogues/' + c.id + '/kapanis');
     return true;
