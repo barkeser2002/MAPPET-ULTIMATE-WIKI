@@ -1,0 +1,90 @@
+# Wiki'yi web sitesine çevirir ve GitHub Pages'te yayınlar.
+# Adres: https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/
+#
+# Bir kez yapılacak ayar: Settings > Pages > Source: "GitHub Actions".
+# Ayar yapılana kadar site yine üretilir ama yayınlama adımı atlanır.
+# main'e giden her değişiklik siteyi yeniler; pull request'lerde yalnızca deneme üretimi yapılır.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  # Yarım kalan yayını kesme; pull request'te eski denemeyi bırak.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  uret:
+    name: Siteyi üret
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.durum }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/site/requirements.txt
+
+      # Kırık bağlantı ve biçim hataları özet sayfasına yazılır, yayını durdurmaz.
+      - name: Sayfaları denetle
+        run: |
+          if ! python tools/kontrol.py > kontrol.txt 2>&1; then
+            echo "::warning title=Sayfa denetimi::tools/kontrol.py hata buldu, ayrıntı çalışma özetinde."
+          fi
+          { echo '## Sayfa denetimi'; echo '```'; tail -n 200 kontrol.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Paketleri kur
+        run: pip install --quiet -r tools/site/requirements.txt
+
+      - name: Siteyi üret
+        run: python tools/site/uret.py
+
+      - name: GitHub Pages açık mı
+        id: pages
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kaynak=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$kaynak" = workflow ]; then
+            echo 'durum=acik' >> "$GITHUB_OUTPUT"
+          else
+            mesaj="Site üretildi ama yayınlanmadı. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages adresinde Source'u \"GitHub Actions\" yap, sonra bu iş akışını yeniden çalıştır."
+            echo "::warning title=GitHub Pages kapalı::$mesaj"
+            echo "$mesaj" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.durum == 'acik'
+        with:
+          path: _site
+
+  yayinla:
+    name: Yayınla
+    needs: uret
+    if: github.ref == 'refs/heads/main' && needs.uret.outputs.pages == 'acik'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v5

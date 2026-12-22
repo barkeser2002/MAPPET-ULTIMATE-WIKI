@@ -111,7 +111,7 @@ Tek bir sınıfın örnekli tam belgesi:
 
 ## Gerçek scriptler
 
-- [Tam dizin]({{BASE}}/ai/dizin.txt): {{SCRIPT_SAYISI}} sunucu scriptinin tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
+- [Tam dizin]({{BASE}}/ai/dizin.txt): {{SCRIPT_SAYISI}} gerçek script, yaptıkları işe göre gruplu ({{SCRIPT_GRUPLARI}}): her birinin ne yaptığı, tam kaynak kodu ve fonksiyon fonksiyon bölünmüş sayfaları, mutlak adreslerle. Benzer bir işin gerçek örneğini görmek için kullan.
 - [Wiki ana sayfası]({{BASE}}/wiki.md): insanlar için giriş sayfası, bütün tablolarla. İçindeki bağlantılar görelidir; başlarına `{{BASE}}/` eklenir.
 
 ## Optional
