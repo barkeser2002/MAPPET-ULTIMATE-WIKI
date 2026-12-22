@@ -251,7 +251,7 @@ export default ders(oku({
       kilavuz: [{ad: 'k-panel', bitti: [ACIK, {kod: 'exports'}]}, {ad: 'k1-calistir', bitti: [KOSTU('market'), {kod: 'exports'}]}, {ad: 'k1-yaz', bitti: {kod: 'exports'}}, {ad: 'k1-iki', bitti: [{kod: 'bakiye: *bakiye.*harca: *harca'}, {kod: 'harca: *harca.*bakiye: *bakiye'}, {kod: 'exports\\.harca'}]}, {ad: 'k1-market', bitti: SON}],
       durum: [
         {kod: '(?:harca|bakiye): *(?:harca|bakiye)\\(', ad: 's1-parantez'}, {kod: NL + 'exports *= *\\{', ad: 's1-exports'}, {neden: '^lib/cuzdan ' + HATALI, ad: 's1-yazim'}, {neden: 'is not a function', kod: 'module\\.export\\b', ad: 's1-s'},
-        {neden: 'bakiye is not a function', kod: 'exports', ad: 's1-bakiye', iyi: true}, {neden: 'harca is not a function', kod: 'exports[^}]*bakiye: *bakiye', yok: 'exports[^}]*harca', ad: 's1-harca', iyi: true}, {neden: 'is not a function', kod: 'exports', ad: 's1-ad'}, {neden: 'bir kez çalıştır', ad: 's1-calistir', iyi: true},
+        {neden: 'bakiye is not a function', kod: 'exports', ad: 's1-bakiye', iyi: true}, {neden: 'harca is not a function', kod: 'exports[^}]*bakiye: *bakiye', yok: 'exports[^}]*harca', ad: 's1-harca', iyi: true}, {neden: 'is not a function', kod: 'exports', ad: 's1-ad'}, {hata: 'oyunda', neden: 'is not a function', kod: '(?:bakiye: *bakiye.*harca: *harca|harca: *harca.*bakiye: *bakiye|exports\\.harca *=)', ad: 's1-calistir', iyi: true}, {neden: 'bir kez çalıştır|belleğinde tutuyor', ad: 's1-calistir', iyi: true}, {neden: 'Yeniden yükledin', ad: 's1-son', iyi: true},
       ],
     },
     2: {
@@ -275,7 +275,7 @@ export default ders(oku({
       dogru: ['s5-dogru'], goster: 's5-goster', baska: false, kod: {'lib/cuzdan': C5('" gümüş"').join('\n'), market: M5.join('\n')}, tani: {mainyok: 's8-modul'},
       kilavuz: [{ad: 'k-panel', bitti: [ACIK, {kod: 'gümüş'}]}, {ad: 'k5-yaz', bitti: {kod: 'gümüş'}}, {ad: 'k5-dene', bitti: [KOSTU('market'), {yapti: 'script reload'}]}, {ad: 'k5-kapat', bitti: [{acik: false}, {yapti: 'script reload (?:market|\\*)'}]}, {ad: 'k5-komut', bitti: {yapti: 'script reload (?:market|\\*)'}}, {ad: 'k5-son', bitti: SON}],
       durum: [
-        {neden: 'Modülün kendisini', ad: 's5-modul'}, {neden: '^Yazıyı market', kod: IN('market', 'gümüş'), ad: 's5-market'}, {neden: '^Yazıyı market', ad: 's5-harf'}, {neden: '^Ekranda', kod: Q + 'gümüş', ad: 's5-bosluk'}, {neden: '^Ekranda', ad: 's5-basla', iyi: true},
+        {neden: 'Modülün kendisini', ad: 's5-modul'}, {neden: '^Yazıyı market', kod: IN('market', 'gümüş'), ad: 's5-market'}, {neden: '^Ekranda', kod: Q + 'gümüş', ad: 's5-bosluk'}, {neden: '^Ekranda', ad: 's5-basla', iyi: true},
         {neden: 'bellekteki eski', sohbet: '\\d altın', ad: 's5-eski', iyi: true}, {neden: 'bellekteki eski', ad: 's5-dene', iyi: true}, {neden: 'Yeniden yükledin', ad: 's5-calistir', iyi: true},
       ],
     },
@@ -324,7 +324,7 @@ export default ders(oku({
     'k-panel': {c: ['Panel kapalı. Oyunun altındaki düğmeyle aç, kaldığın yerden sürdürelim.'], i: IS('@0:düğmeyle', 'panelAc')},
     'k-kaydet': {c: ['Her şey yerinde görünüyor. Kaydet düğmesine bas, bir bakalım.'], i: IS('@0:kaydet', 'kaydet')},
     // ---- 1. Tezgâh ----
-    's1-dogru': {c: ['Tezgâh kuruldu! Market artık iki işi de bulur. Oyun eski hatayı gösterirse, marketi sohbetten yeniden yükle.'], i: [KUT, ...KOMUT('@0:sohbetten', 'market')]},
+    's1-dogru': {c: ['Tezgâh kuruldu! Market iki işi de buldu, ekmeğin de geldi.'], i: [KUT]},
     's1-hata': {c: ['İşte o hata. Cüzdan bu işi tezgâha koymamış. Modülü aç ve en alta module.exports nesnesini yaz.'], i: IS('@0:modülü', 'kayit/lib/cuzdan')},
     's1-modul': {c: ['Bu dosya kendi başına çalışmaz, onu biri istemeli. Marketi aç ve onu çalıştır.'], i: IS('@0:marketi', 'kayit/market')},
     's1-parantez': {c: ['Parantez koyunca iş o anda çalışıyor, ortada oyuncu yokken. Yalnız adını yaz, parantezleri sil.'], i: IS('@0:adını', 'kayit/lib/cuzdan')},
@@ -334,7 +334,8 @@ export default ders(oku({
     's1-bakiye': {c: ['Harcama oldu, ama market kalan parayı da soruyor. Tezgâha bakiye işini de ekle.'], i: IS('@0:tezgâha', 'kayit/lib/cuzdan')},
     's1-harca': {c: ['Bakiye tezgâhta, güzel. Yanına harca işini de koy, araya virgül gelsin.'], i: IS('@0:yanına', 'kayit/lib/cuzdan')},
     's1-ad': {c: ['Tezgâhta bir şey var, ama market onu bu adla bulamıyor. Soldaki adlar bakiye ve harca olsun.'], i: IS('@0:soldaki', 'kayit/lib/cuzdan')},
-    's1-calistir': {c: ['Tezgâh hazır. Marketi sohbetten yeniden yükle, sonra aç, çalıştır ve ekmeğini al.'], i: [...KOMUT('@0:sohbetten', 'market'), ['@0:çalıştır', 'fare', 'panel:kayit/market']]},
+    's1-son': {c: ['Market tazelendi. Şimdi onu bir kez daha çalıştır, ekmek gelsin.'], i: IS('@0:çalıştır', 'f6')},
+    's1-calistir': {c: ['Tezgâh hazır, ama market eski halini hatırlıyor. Sohbetten yeniden yükle, sonra çalıştır ve ekmeğini al.'], i: [...KOMUT('@0:sohbetten', 'market'), ['@0:çalıştır', 'fare', 'panel:kayit/market']]},
     'k1-calistir': {c: ['Market açıkken çalıştır düğmesine bas ve kırmızı yazıyı oku.'], i: IS('@0:çalıştır', 'calistir')},
     'k1-yaz': {c: ['Cüzdan modülünü aç. En sondaki süslü parantezin altına module.exports eşittir yaz ve bir süslü parantez aç.'], i: IS('@0:cüzdan', 'kayit/lib/cuzdan')},
     'k1-iki': {c: ['Tezgâh açık. İçine iki satır yaz, solda dışarıdaki ad, sağda fonksiyonun adı. Bakiye ve harca.'], i: ED('@0:içine')},
@@ -389,7 +390,6 @@ export default ders(oku({
     's5-calistir': {c: ['Market tazelendi, yeni modülü aldı. Bir daha çalıştır.'], i: IS('@0:çalıştır', 'f6')},
     's5-modul': {c: ['Modülü yüklemek yetmez, eskisini cebinde tutan market. Aynı komutu market adıyla yaz.'], i: [['@0:komutu', 'fare', 'sohbetKutusu'], ['@0:market#2', 'etiket', 'sohbetKutusu', REL('market'), 'sari', '@0+900']]},
     's5-market': {c: ['Yazıyı marketin içine koydun. Yarın ikinci bir script yine altın der. Değişikliği cüzdan modülünde yap.'], i: IS('@0:cüzdan', 'kayit/lib/cuzdan')},
-    's5-harf': {c: ['Yazı geldi, ama harfleri tutmuyor. Küçük harfle, noktalı ü ve ş ile gümüş yaz.'].map((x) => [x, 'Yazı geldi, ama harfleri tutmuyor. Küçük harflerle ve Türkçe harflerle gümüş yaz.']), i: IS('@0:harfleri', 'kayit/lib/cuzdan')},
     's5-bosluk': {c: ['Sayı ile yazı birbirine yapıştı. Tırnağın içinde, gümüşten önce bir boşluk bırak.'], i: IS('@0:tırnağın', 'kayit/lib/cuzdan')},
     'k5-yaz': {c: ['Cüzdan modülünü aç. Yazıyı kuran fonksiyonda altın yerine gümüş yaz, baştaki boşluk kalsın.'], i: IS('@0:cüzdan', 'kayit/lib/cuzdan')},
     'k5-dene': {c: ['Şimdi marketi aç ve çalıştır. Hangi parayı söyleyecek?'], i: [...IS('@0:marketi', 'kayit/market'), ['@0:çalıştır', 'fare', 'panel:calistir']]},
@@ -501,7 +501,7 @@ export default ders(oku({
     1: [
       ['k1-calistir', [IPU]], ['k-panel', [KAPAT, IPU]], ['s1-parantez', [AC, KAY(LC), kod(T1('bakiye: bakiye(),', 'harca: harca()')), KD]], ['s1-exports', [kod(T1('bakiye: bakiye,', 'harca: harca').map((x) => x.replace('module.', ''))), KD]], ['s1-s', [kod(T1('bakiye: bakiye,', 'harca: harca').map((x) => x.replace('exports', 'export'))), KD]],
       ['s1-yazim', [kod(T1('bakiye: bakiye', 'harca: harca')), KD]], ['s1-bakiye', [kod(T1('harca: harca')), KD]], ['s1-harca', [kod(T1('bakiye: bakiye')), KD]], ['s1-ad', [kod(T1('para: bakiye,', 'al: harca')), KD]], ['s1-calistir', [kod(C1), KD]], ['k1-market', [IPU]],
-      ['s1-hata', [BAS, KAY('market'), CAL]], ['k1-yaz', [IPU]], ['s1-modul', [KAY(LC), kod(T1('harca: harca')), CAL]], ['k1-iki', [IPU]], ['s1-dogru', [kod([...C0, '', 'exports.bakiye = bakiye;', 'exports.harca = harca;']), KAY('market'), CAL]],
+      ['s1-hata', [BAS, KAY('market'), CAL]], ['k1-yaz', [IPU]], ['s1-modul', [KAY(LC), kod(T1('harca: harca')), CAL]], ['k1-iki', [IPU]], ['s1-calistir', [kod([...C0, '', 'exports.bakiye = bakiye;', 'exports.harca = harca;']), KAY('market'), CAL]], ['s1-son', [KAPAT, ['sohbet', REL('market')]]], ['s1-dogru', b('f6')],
     ],
     2: [
       ['k2-oku', [IPU]], ['k-panel', [KAPAT, IPU]], ['s2-hata', [AC, CAL]], ['k2-market', [IPU]], ['k2-ters', [kod(M1('var cuzdan = require("lib\\\\cuzdan");')), IPU]], ['k2-harf', [kod(M1('var cuzdan = require("lib/Cuzdan");')), IPU]], ['s2-topla', [kod(M1()), CAL]], ['k2-gorev', [IPU]],
@@ -515,7 +515,7 @@ export default ders(oku({
     ],
     4: [['s4-ayni', 0], ['s4-guvenli', 2], ['s4-disk', 3], ['s4-dogru', 1]],
     5: [
-      ['k5-yaz', [IPU]], ['k-panel', [KAPAT, IPU]], ['s5-basla', [AC, CAL]], ['s5-market', [kod(M5.map((x) => x.replace('cuzdan.yazi(c.getSubject())', 'cuzdan.bakiye(c.getSubject()) + " gümüş"'))), KD]], ['s5-harf', [kod(M5), KAY(LC), kod(C5('" Gümüş"')), KD]], ['s5-bosluk', [kod(C5('"gümüş"')), KD]], ['s8-modul', [CAL]],
+      ['k5-yaz', [IPU]], ['k-panel', [KAPAT, IPU]], ['s5-basla', [AC, CAL]], ['s5-market', [kod(M5.map((x) => x.replace('cuzdan.yazi(c.getSubject())', 'cuzdan.bakiye(c.getSubject()) + " gümüş"'))), KD]], ['s5-bosluk', [kod(M5), KAY(LC), kod(C5('"gümüş"')), KD]], ['s8-modul', [CAL]],
       ['s5-dene', [BAS, KAY(LC), kod(C5('" gümüş"')), KD]], ['k5-dene', [IPU]], ['s5-eski', [KAY('market'), CAL]], ['k5-kapat', [IPU]], ['k5-komut', [KAPAT, IPU]], ['s5-modul', [['sohbet', REL(LC)]]], ['s5-calistir', [['sohbet', REL('market')]]], ['k5-son', [IPU]], ['s5-dogru', b('f6')],
     ],
     6: [

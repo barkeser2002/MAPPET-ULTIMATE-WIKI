@@ -34,7 +34,7 @@ export type Sahne = Parca & {
   dokun?: {dogru: string[]; yakin?: string[]; cevap: {dogru: string; yakin?: string; baska: string}};
 };
 /** Göreve özel cevap: verilen koşulların hepsi tutuyorsa `ad` söylenir. Yazılanlar düzenli ifadedir. `hata: true` yalnız kod hata verdiyse, `null` ikisinde de; yazılmazsa yalnız kod hatasız çalıştıysa bakılır. */
-export type Durum = {kod?: string; yok?: string; sohbet?: string; neden?: string; hata?: true | null; ad: string; yer?: string; yazi?: string; /** Yanlış değil, yolun yarısı: olumsuz ses çalmaz */ iyi?: true};
+export type Durum = {kod?: string; yok?: string; sohbet?: string; neden?: string; hata?: true | null | 'oyunda'; ad: string; yer?: string; yazi?: string; /** Yanlış değil, yolun yarısı: olumsuz ses çalmaz */ iyi?: true};
 export type Gorev = {dogru?: string[]; ipucu?: string[]; goster?: string; baska?: false; tani?: Record<string, string | null>; soru?: string[]; durum?: Durum[]; kilavuz?: Kilavuz[]; tasi?: Record<string, string>; kod?: string | Record<string, string>};
 /** Panel görevinde sıradaki iş. `bitti` koşullarından biri tutuyorsa o iş yapılmış demektir; ilk yapılmamış işin `ad` cevabı ipucu olarak söylenir. `panel`: o parça ekranda, `acik`: panel açık, `kod`/`yok`: kurulumun JSON yazısında geçiyor/geçmiyor, `yapti`: yapılan işlerden biri ("calistir:merhaba"). */
 export type Kosul = {panel?: string; acik?: boolean; kod?: string; yok?: string; yapti?: string};
