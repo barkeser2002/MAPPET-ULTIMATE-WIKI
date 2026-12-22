@@ -324,7 +324,7 @@ class Yonetmen {
       case 'odak': ed.isaretle(a[0] ?? []); return;
       case 'oku': return (async () => { for (const n of a[0] as number[]) { ed.isaretle([n]); await saat.sur(a[1] ?? 0.8, b); } ed.isaretle([]); })();
       case 'etiket': { const sn = typeof a[3] === 'number' ? a[3] / FPS : p.sure; k.etiket(a[0], a[1], a[2], saat.t + Math.max(0.4, sn - this.T)); return; }
-      case 'isaret': k.gorunur(a[0]); k.isaret(a[0], this.bekliyor || (p as Sahne).gorev ? Infinity : saat.t + Math.max(0.4, (typeof a[1] === 'number' ? a[1] / FPS : p.sure) - this.T)); return;
+      case 'isaret': k.gorunur(a[0]); k.isaret(a[0], !this.demoda && (this.bekliyor || (p as Sahne).gorev) ? Infinity : saat.t + Math.max(0.4, (typeof a[1] === 'number' ? a[1] / FPS : p.sure) - this.T)); return;
       case 'duzen': void y.duzen(a[0]); return;
       case 'kutla': k.kutla(a[0]); ses.efekt('kutlama'); return;
       case 'sohbet': void y.calistir(); ses.efekt('mesaj'); return;
@@ -398,6 +398,9 @@ class Yonetmen {
       hataAdimi = sira;
       sonHata = iz; sonDurum = ''; hatali++; this.hataYasandi = true; this.ses.efekt('yanlis', 0.7);
       const dogrusu = (typeof g.kod === 'string' ? g.kod : g.kod?.[ad ?? '']) ?? '', t = tani({gecti: false, hata: h, kod, sohbet: [], denetim: []}, {ad: '', tur: 'panel', baslangic: dogrusu, cozum: dogrusu});
+      // Kod doğru, dünya eski modülü tutuyor gibi durumlar: dersin bu hataya kendi cevabı
+      const oz = durumBul({no: 0, gecti: false, hata: h, kod: kurulumOzu(y.panel?.kurulum()), sohbet: [], denetim: [{etiket: '', gecti: false, neden: h.mesaj ?? ''}]} as Sonuc, g.durum?.filter((x) => x.hata === 'oyunda'));
+      if (oz) { cubuk.notYaz(oz.yazi); void konus(oz.ad, oz.yer); return; }
       const k = g.tani?.[t.kod] ?? (t.kod === 'bos' && !kod ? 'hata' : t.kod); cubuk.notYaz(t.yazi); void konus(this.bul(k) ? k : 'hata', t.yer); if (t.yer) y.ed.isaretle([parseInt(t.yer, 10)]);
     };
     cubuk.bekle(yardim());

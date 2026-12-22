@@ -40,7 +40,9 @@ export const zamanCoz = (z: string, s: Pick<Sahne, 'cumleler' | 'sure' | 'ad'>):
   if (!c) throw new Error(`${s.ad}: ${m[1]}. cümle yok`);
   let t = m[2] ? c.son : c.bas;
   if (m[3]) {
-    const bulunan = c.kelimeler.filter(([w]) => sade(w).startsWith(sade(m[3])));
+    const ara = (f: (x: string) => string) => c.kelimeler.filter(([w]) => f(sade(w)).startsWith(f(sade(m[3]))));
+    // "INFO" gibi İngilizce sözcükte I ile i aynı sayılır, yalnız düz arama bulamazsa
+    const duz = ara((x) => x), bulunan = duz.length ? duz : ara((x) => x.replace(/ı/g, 'i'));
     const k = bulunan[Number(m[4] ?? 1) - 1];
     if (!k) throw new Error(`${s.ad}: "${m[3]}" sözcüğü yok: ${c.metin}`);
     t = k[1];

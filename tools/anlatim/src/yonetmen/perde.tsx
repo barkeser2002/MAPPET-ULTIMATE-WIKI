@@ -21,7 +21,7 @@ const Cizim: React.FC<CizimProps> = ({s, dik}) => {
 };
 /** Telefon: kamera o an anlatılan parçayı izler */
 const Dik: React.FC<{s: RSahne; h: number; children: React.ReactNode}> = ({s, h, children}) => {
-  const f = useCurrentFrame(), l = useMemo(() => odaklar(cozulmus(s), s.sure), [s]);
+  const f = useCurrentFrame(), l = useMemo(() => odaklar(cozulmus(s), s.sure, h / 1080), [s, h]);
   let [, x, y, w] = l[0];
   l.slice(1).forEach(([b, kx, ky, kw]) => { const q = gir(f, b - 4, 20); x += (kx - x) * q; y += (ky - y) * q; w += (kw - w) * q; });
   const z = Math.min(1080 / w, 1.5);
