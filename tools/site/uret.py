@@ -57,7 +57,7 @@ import bootcamp
 DEPO = 'barkeser2002/MAPPET-ULTIMATE-WIKI'
 DAL = 'main'
 GITHUB = 'https://github.com/' + DEPO
-SITE = 'https://barkeser2002.github.io/MAPPET-ULTIMATE-WIKI/'
+SITE = 'https://mappet.bariskeser.com/'
 SITE_ADI = 'Mappet Ultimate Wiki'
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
@@ -1297,7 +1297,7 @@ def rapor(hatalar, sure):
 
 
 def sun(klasor, port):
-    """Siteyi GitHub Pages'teki gibi alt klasörde sunar."""
+    """Siteyi GitHub Pages'teki gibi, yayın adresinin yolunda sunar."""
     on_ek = urlsplit(Site.adres).path
 
     class Isleyici(http.server.SimpleHTTPRequestHandler):
@@ -1306,7 +1306,7 @@ def sun(klasor, port):
             return super().translate_path(path)
 
         def do_GET(self):
-            if self.path == '/':
+            if self.path == '/' != on_ek:
                 self.send_response(302)
                 self.send_header('Location', on_ek)
                 self.end_headers()
