@@ -78,7 +78,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
     </section>
     <section class="kart">
       <h2>Her şey tek dosyada</h2>
-      <p>Yaklaşık 700 KB. Geniş bağlamlı modeller için ya da indirip dosya olarak yüklemek için.</p>
+      <p>Yaklaşık 710 KB. Geniş bağlamlı modeller için ya da indirip dosya olarak yüklemek için.</p>
       <div class="adres">
         <code id="adres-tam">https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt</code>
         <button type="button" data-kopya="adres-tam">Kopyala</button>
@@ -98,7 +98,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 
 <main>
 <p class="not">Buradan aşağısı <a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt">llms.txt</a> dosyasının aynısıdır; bu sayfayı açan asistanlar da aynı içeriği okur.</p>
-<blockquote><p>Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 126 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.</p></blockquote>
+<blockquote><p>Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 733 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.</p></blockquote>
 <p>English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.</p>
 <h2>Asistan için talimat</h2>
 <p>Bu sayfayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirmek ya da Mappet'in nasıl çalıştığını öğrenmek istiyor. Şöyle çalış:</p>
@@ -119,14 +119,14 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 <li><code>mappet</code> her scriptte hazır duran global nesnedir (IScriptFactory): <code>mappet.createUI</code>, <code>mappet.createMorph</code>, <code>mappet.createItem</code>, <code>mappet.createCompound</code>, <code>mappet.getLogger()</code>, <code>mappet.set</code> ve <code>mappet.get</code>.</li>
 <li>Dosyalar: scriptler dünya klasöründe <code>mappet/scripts/ad.js</code> olarak durur; yanında NBT biçimli <code>ad.js.json</code> ayar dosyası bulunur (<code>Unique</code>, <code>GlobalLibrary</code>, <code>Libraries</code>). <code>Unique: 1b</code> iken dosyanın en üstündeki <code>var</code> değişkenleri çalıştırmalar arasında yaşar ve bütün oyuncular için ortaktır; oyuncuya özel veriyi orada tutma.</li>
 <li>Kalıcı veri state'te saklanır: <code>p.getStates()</code> oyuncuya, <code>c.getServer().getStates()</code> sunucuya, <code>npc.getStates()</code> NPC'ye aittir. Değer sayı ya da dizgidir (<code>setNumber</code>, <code>getNumber</code>, <code>setString</code>, <code>getString</code>, <code>add</code>, <code>has</code>, <code>reset</code>); boolean yoktur, bayraklar 0 ve 1 yazılır. Yapılı veri <code>JSON.stringify</code> ile dizgiye çevrilir. Anahtarları script adıyla önekle.</li>
-<li>Zamanlama: bekleyen <code>while</code> döngüsü yazılmaz, sunucuyu dondurur. <code>c.scheduleScript(tick, function (ctx) { ... })</code> ya da <code>c.scheduleScript("fonksiyonAdi", tick)</code> kullanılır; 20 tick bir saniyedir. Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. <code>c.setValue</code> çağrısı <code>scheduleScript</code> çağrısından önce yapılır.</li>
+<li>Zamanlama: bekleyen <code>while</code> döngüsü yazılmaz, sunucuyu dondurur. <code>c.scheduleScript(tick, function (ctx) { ... })</code> ya da <code>c.scheduleScript("fonksiyonAdi", tick)</code> kullanılır; 20 tick bir saniyedir. Süre tetikleyiciden çağrılınca n tick, zamanlanmış bir fonksiyonun içinden çağrılınca n + 1 ticktir: kendini yeniden zamanlayan döngüde her tick için 0, saniyede bir için 19 yaz (1 yazarsan döngü yarı hızda döner). Döngü, işini yapıp kendini yeniden zamanlayan fonksiyondur ve bitiş koşulu en başında durur. <code>c.setValue</code> çağrısı <code>scheduleScript</code> çağrısından önce yapılır.</li>
 <li>Java nesneleri: API'den dönen listeler Java <code>List</code> nesnesidir, <code>size()</code> ve <code>get(i)</code> ile gezilir. Java String'i karşılaştırmadan önce <code>String(...)</code>, sayıyı <code>Number(...)</code> ile çevir. <code>int</code> bekleyen yöntemlere <code>Math.round</code> ya da <code>Math.floor</code> ile tam sayı ver.</li>
 <li>Arayüz iki fonksiyondur: <code>main</code> menüyü kurar (<code>var ui = mappet.createUI(c, "handler").background();</code> ardından <code>p.openUI(ui, true);</code>), her etkileşimde aynı scriptteki <code>handler(c)</code> çağrılır. Orada <code>var ctx = c.getSubject().getUIContext();</code> alınır; <code>ctx.getLast()</code> son dokunulan bileşenin <code>id</code> değeri, <code>ctx.getData()</code> bütün değerlerin NBT'sidir.</li>
 <li>Athena UI (<code>mappet.createAthenaUI</code>) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinin IAthenaUIBuilder, IAthenaUIElement ve IAthenaUIContext bölümlerinde, tarifleri rehberdedir (<code>ai/rehber-athena-arayuz.txt</code>). <code>p.hasAthenaUI()</code> false ise <code>mappet.createUI</code> ile yedek menü kur.</li>
 <li>Mesaj: <code>p.send("§a...")</code> sohbete, <code>p.sendActionBar(...)</code> aksiyon çubuğuna, <code>p.sendTitle(...)</code> ekran ortasına yazar; <code>c.send(...)</code> herkese gider. Renkler <code>§</code> kodlarıyla verilir.</li>
 <li>Tetikleyiciler (<code>player_chat</code>, <code>entity_damaged</code>, <code>block_break</code>, <code>player_login</code> ve diğerleri) scripte <code>c.getValue</code> ile değer gönderir; <code>c.cancel()</code> olayı iptal eder. Tam liste Temeller rehberindedir.</li>
 <li>Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı <code>try/catch</code> içine al, <code>mappet.getLogger().error("script_adi: " + err)</code> ile logla.</li>
-<li>Java sınıfları <code>Java.type("java.util.HashMap")</code> ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır: dosya, ağ, süreç, iş parçacığı, yansıma ve Bukkit sınıfları engellidir; <code>java.util.*</code> ve temel türler serbesttir. API'de karşılığı olan işi Java ile yapma.</li>
+<li>Java sınıfları <code>Java.type("java.util.HashMap")</code> ile alınır, ama bu wiki'nin anlattığı Mappet sürümünde sınıf süzgeci vardır ve izin listesiyle çalışır: <code>java.util.*</code> ile temel türler açıktır, listede olmayan her sınıf (dosyaya yazma, ağ, süreç, yansıma, Bukkit, çoğu <code>net.minecraft</code> sınıfı) kapalıdır. <code>java.net.URL</code> yerine <code>c.httpGet</code> (yeni sürüm) kullan. Kodunda <code>java.net.URL</code>, <code>java.io.FileOutputStream</code>, <code>java.io.FileWriter</code> ya da süreç başlatma ifadesi geçen script, yorum satırında bile olsa, ne kaydedilir ne çalışır. API'de karşılığı olan işi Java ile yapma.</li>
 </ul>
 <p>En küçük çalışan script:</p>
 <pre><code>function main(c)
@@ -171,7 +171,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>Hazır örnekler</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt">Örnek scriptler</a>: 126 hazır script (Güç ve efekt örnekleri; NPC, boss ve görev örnekleri; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun <code>.js</code> adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ornekler.txt">Örnek scriptler</a>: 173 hazır script (Güç ve efekt örnekleri; NPC, boss ve görev örnekleri; Arayüz ve mini oyunlar; Sunucu ve roleplay). Her satırda ne yaptığı, düzeyi, tam kodun <code>.js</code> adresi ve açıklamalı sayfası var. Kullanıcı baştan bir script istediğinde en yakın örneği buradan seç ve ona göre uyarla.</li>
 </ul>
 <h2>Çalışmalar</h2>
 <p>Çözümlü alıştırmalar: 90 sayfa. Her sayfa bir görev, ipuçları, çalışan tam çözüm ve çözümün gerekçesidir. Baştan sona kurulmuş bir scriptin örneğini görmek ya da kullanıcıya alıştırma önermek için kullan.</p>
@@ -265,7 +265,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>Güvenlik</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md">Çalışmayacak Java sınıfları</a>: Nashorn sınıf süzgecinin engellediği ve izin verdiği sınıflar.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/guvenlik/index.md">Scripte açık ve kapalı olanlar</a>: sınıf süzgecinin izin listesi, kod taraması, engellenen komutlar ve dosya kuralları.</li>
 </ul>
 <h2>Gerçek scriptler</h2>
 <ul>
@@ -274,7 +274,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--cizgi)
 </ul>
 <h2>Optional</h2>
 <ul>
-<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt">Her şey tek dosyada</a>: temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 700 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.</li>
+<li><a href="https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt">Her şey tek dosyada</a>: temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 710 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.</li>
 <li><a href="https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI">GitHub deposu</a>: wiki'nin kaynağı.</li>
 </ul>
 </main>

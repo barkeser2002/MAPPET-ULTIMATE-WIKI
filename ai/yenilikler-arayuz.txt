@@ -48,7 +48,7 @@ Mappet panelinin (Mappet dashboard) koyu, düz "Stil A" görünümü. Sol taraft
 
 Notlar:
 - Liste gizliyken düzenleyici sola kayar ve yalnızca üst çubuk ile düzenleyici kalır.
-- Düzenleyici ve gezinti arka planı `LookColors.EDITOR` (yarı saydam) ile çizilir; dünya görünür kalır. Dünya gösteren paneller (bölgeler, koşul modelleri, HUD sahneleri, dokular) bu arka planı açık tutar.
+- Düzenleyici ve gezinti arka planı `LookColors.EDITOR` (yarı saydam) ile çizilir; dünya görünür kalır. Dünyayı gösteren panellerde (bölgeler, koşul modelleri, HUD sahneleri, dokular, modeller) bu arka plan çizilmez.
 
 #### Sol gezinme (GuiMappetNavigation)
 
@@ -56,14 +56,14 @@ Panel düğmeleri dört gruba ayrılır. Gruplar ve sıra `GuiMappetDashboard.pl
 
 | Grup (başlık) | Paneller (sıra) |
 |---|---|
-| İÇERİK (`CONTENT`) | Görevler, Görev zincirleri, Diyaloglar, NPC'ler, Fraksiyonlar, Üretim masası |
+| İÇERİK (`CONTENT`) | Görevler, Görev zincirleri, Diyaloglar, NPC'ler, Fraksiyonlar, Üretim masaları |
 | MANTIK (`LOGIC`) | Olaylar, Fonksiyonlar, Koşul modelleri, Scriptler, Bölgeler |
-| GÖRSEL (`VISUAL`) | UI, HUD, Sesler, Dokular |
-| SUNUCU (`SERVER`) | Ayarlar, Boyutlar, Kayıtlar (logs), Güvenlik |
+| GÖRSEL (`VISUAL`) | Arayüzler, HUD sahneleri, Sesler, Dokular, Modeller |
+| SUNUCU (`SERVER`) | Sunucu ayarları, Boyutlar, Loglar, Güvenlik |
 
 - Geniş ekran: en az 700 GUI pikseli genişlik ve yüksekliğe sığarsa (`NavLayout.MIN_LABELED_SCREEN`, `BRAND + grup sayısı * 14 + panel sayısı * 16 <= yükseklik`) panel adları gösterilir. Gezinme sütunu 120 px (`LABELED_WIDTH`). En üstte "Mappet" başlığı (`mappet.gui.nav.title`), her grubun üstünde küçük grup başlığı yazılır.
 - Dar ekran: yalnızca ikonlar, 20 px sütun (`COMPACT_WIDTH`). Gruplar arasında 6 px boşluk (`GAP`) ve yatay ayırıcı çizgi bulunur. Yükseklik yetmezse satırlar 16 px'ten 12 px'e kadar (`MIN_ROW`) küçülür ve boşluk 2 px'e iner.
-- Etkin panel, panel renginin (McLib ana rengi) %25 şeffaf zemini ve solda 2 px'lik çizgiyle işaretlenir.
+- Etkin panel, panel renginin (McLib ana rengi) %25 opaklıktaki zemini ve solda 2 px'lik çizgiyle işaretlenir.
 - İkonun üzerine gelince, ad yalnızca ikon modunda ipucu (tooltip) olarak çıkar.
 - Her panelde "Görünürlük" (izinlere göre gizlenen paneller) değişirse düzen yeniden hesaplanır.
 
@@ -74,9 +74,9 @@ Panel düğmeleri dört gruba ayrılır. Gruplar ve sıra `GuiMappetDashboard.pl
 - Yol: panelin adı, sonra içeriğin id'sindeki klasörler, en sonda içerik adı. Örnek: `Görevler / esnaf / kılıç` (ayraç ` / `).
 - `Breadcrumb.parts()` id'yi `/` ile böler ve boş parçaları atar.
 - Sığmazsa sırayla kısaltılır (`Breadcrumb.fit()`):
-  1. Panel adından sonraki klasörler `...` ile gizlenir.
-  2. Sadece panel adı ve içerik adı kalır (başta `...`).
-  3. İçerik adının sonu (`...`) ile kısaltılır.
+  1. Panel adından sonraki klasörler soldan başlayarak tek tek gizlenir, yerlerine `...` yazılır: `Görevler / ... / kılıç`.
+  2. Panel adı da gizlenir: `... / kılıç`.
+  3. Yalnızca içerik adı kalır ve sonu `...` ile kesilir.
 - Yol, içerik seçili değilken yalnızca panel adından oluşur ve soluk renkte çizilir.
 - Durum yazısı, yol için en az 60 px yer kalırsa gösterilir.
 
@@ -99,8 +99,8 @@ Durum (içerik seçiliyken), renkli nokta ile:
 #### Soldaki liste
 
 - Genişlik 180 px (`GuiMappetDashboardPanel.LIST_WIDTH`), arka plan `LookColors.LIST`, sağında 1 px çizgi.
-- Üstte içerik listesi (klasörlü, arama destekli). Altta, listenin sağına hizalı 4 düğme: ekle, çoğalt, yeniden adlandır, sil. Klasör menüsü de vardır (klasör ekle / yeniden adlandır / sil).
-- Liste üst çubuğun altından başlar; üst çubuk tüm genişliği kaplar.
+- Üstte içerik listesi (klasörlü, arama destekli). Altta, listenin sağına hizalı 4 düğme: ekle, çoğalt, yeniden adlandır, sil. Klasör ekleme ve klasörün adını değiştirme, ekle ve yeniden adlandır düğmelerinin sağ tık menüsündedir.
+- Liste sütunu ekranın üstünden altına kadar uzanır, en üstünde panelin adı yazar. Üst çubuk listenin sağından başlar; liste gizlenince tüm genişliği kaplar.
 
 #### Kısayollar
 
@@ -142,7 +142,7 @@ Yok. Bu konu yalnızca istemci arayüzüdür.
 | `gui.new_look` | Boolean | `true` | - | Yalnızca istemci (`markClientSide()`) |
 
 - Ayar `Mappet.guiNewLook` alanına okunur (`Mappet.java`). `GuiMappetDashboard.isNewLookEnabled()` `null` ise de `true` sayar.
-- Ayarın McLib'deki açıklaması: "Shows the dashboard in the new look ... Turn it off to get the old look back; it changes the next time the dashboard opens."
+- Ayar ekranındaki açıklaması: "Paneli yeni görünümde gösterir: paneller solda adlarıyla ve gruplu, içerik listesi yanında, editörün üstünde yol, kayıt durumu ve Kaydet düğmesi olan bir çubuk. Eski görünüme dönmek için kapat; değişiklik panel bir sonraki açılışında geçerli olur."
 - Komut yoktur.
 
 #### Arayüz nasıl çalışır
@@ -180,7 +180,7 @@ Dört dashboard paneli (harita yapımcısı ve sunucu sahibi kullanır): sunucu 
 | Bölgeler / Koşul modelleri | Eski düzen | Yeni görünümde liste solda, düzenleyici yanda, üstte çubuk, `N` kısayolu kenar çubuğunu açar/kapatır |
 | Koşul modeli listesi | Yalnızca Ekle / Kaldır | Ekle / Kaldır + Yukarı taşı / Aşağı taşı (`ListMoves`) |
 
-Ayrıntı için: `git -C /home/claude/mappet diff a51d2bb HEAD -- src/main/java/mchorse/mappet/client/gui/panels/`. Commit'ler: `5cd90cb` (sunucu ayarları ve loglar), `0e10adc` (bölgeler ve koşul modelleri), ikisi de 2026-12-06.
+Bu değişiklikler 6 Aralık 2026'da geldi.
 
 #### Nasıl kullanılır
 
@@ -207,9 +207,9 @@ Ayrıntı için: `git -C /home/claude/mappet diff a51d2bb HEAD -- src/main/java/
 
 1. "Bölgeler" panelini aç (lang: `mappet.gui.panels.regions`). Liste, dünyadaki yüklü tüm bölge bloklarını (`ReflectionUtils.getGlobalTiles`) gösterir.
 2. Listeden bir blok seç; sağda düzenleyici açılır.
-3. Satır metni: ilk şeklin türü ve bloğun konumu, örn. `Box (10, 64, -3)`. Şekil yoksa yalnızca konum.
+3. Satır metni: ilk şeklin türü ve bloğun konumu, örn. `Kutu (10, 64, -3)`. Şekil yoksa yalnızca konum.
 4. Kenar çubuğunu `N` tuşuyla veya üstteki ok simgesiyle aç/kapat.
-5. Düzenleyici alanları (`GuiRegionEditor`): geçilebilir (passable), varlıkları kontrol et, etkin (koşul), gecikme (min 0), güncelleme (min 1), giriş/çıkış/tick tetikleyicileri, durum yaz (durum kimliği, hedef, ekle, bir kez), şekiller (`+` ile Box eklenir).
+5. Düzenleyici alanları (`GuiRegionEditor`): geçilebilir (passable), varlıkları kontrol et, etkin (koşul), gecikme (min 0), güncelleme (min 1), giriş/çıkış/tick tetikleyicileri, durum yaz (durum kimliği, hedef, ekle, bir kez), şekiller (`+` ile Kutu eklenir).
 
 ##### Koşul modelleri (`GuiConditionModelPanel`)
 
@@ -240,7 +240,7 @@ Sunucu `latest.log` satırlarını `LogChunker.chunk(lines, 16000)` ile paketler
 - Kayıt: `[` ile başlayan satır ve onu izleyen `[` ile başlamayan devam satırları (stack trace gibi). Kayıtlar bölünmez; bir paketin sınırını aşacak kayıt yeni pakete geçer.
 - Her satır paket içinde `\r` ile biter (istemci `\r` ile böler).
 - Tek başına paket sınırından büyük kayıt, sınıra kadar kısaltılır ve sonuna `" ..."` eklenir. Hiçbir satır atılmaz.
-- Eski davranış (a51d2bb): paket dolunca sığmayan satır gönderilmeden atılıyordu; 16 KB'tan uzun tek satır paketi bozuyordu.
+- Eski davranış: paket dolunca sığmayan satır gönderilmeden atılıyordu; 16 KB'tan uzun tek satır paketi bozuyordu.
 
 #### Script API
 
@@ -272,7 +272,7 @@ Yeni görünüm ortak sabitleri: çubuk yüksekliği `LookDraw.HEADER = 24`, lis
 
 ##### Sunucu ayarları: yeni görünüm
 
-- Üst çubuk (24 px): yol (`Ayarlar / Genel tetikleyiciler` veya `Ayarlar / Forge tetikleyicileri`), sağda katman ve kısayol simgeleri.
+- Üst çubuk (24 px): yol (`Sunucu ayarları / Genel tetikleyiciler` veya `Sunucu ayarları / Forge tetikleyicileri`), sağda katman ve kısayol simgeleri.
 - Sol yarı: durum başlığı, ara (`Icons.SEARCH`) ve ekle (`Icons.ADD`) simgeleri, durum düzenleyicisi.
 - Sağ yarı: tetikleyici listesi (üst yarı), açıklama ve değişken metni (alt yarı), altta düğme ile tetikleyici düzenleyici.
 - Forge katmanında uyarı metni ve forge listesi görünür; sağ tık menüsü: ekle, olay listesinden ekle, seçileni kaldır.
@@ -288,7 +288,7 @@ Yeni görünüm ortak sabitleri: çubuk yüksekliği `LookDraw.HEADER = 24`, lis
 ##### Bölgeler ve koşul modelleri: yeni görünüm
 
 - Üst çubuk: yol (`Bölgeler / (x, y, z)` veya `Koşul modelleri / (N) (x, y, z)`) ve kenar çubuğu simgesi.
-- Sol: liste sütunu (200 px), sağ tık yok. Liste boşsa "Bölge bloğu bulunamadı" yazar.
+- Sol: liste sütunu (200 px), sağ tık yok. Liste boşsa "Bölge bloğu bulunamadı" veya "Koşul modeli bloğu bulunamadı" yazar.
 - Ortada: düzenleyici (bölge) veya blok ayarları + model listesi (koşul modeli).
 - Koşul modeli: model kartı ortada; altta dönüşüm alanları (250x70).
 - Boş durum yazıları: bir blok seçilmemişse "Düzenlemeye başlamak için listeden … seç" (`mappet.gui.region.info.select`, `mappet.gui.conditionModel.info.select`); koşul modeli seçili değilse "Model listesinden bir model seç ya da yenisini ekle" (`mappet.gui.conditionModel.info.no_model`).
@@ -337,7 +337,7 @@ Görev takipçisi (oyuncu tarafı):
 Görev editörü (harita yapımcısı):
 
 1. Dashboard içinde görev panelini aç ve soldaki listeden bir görev seç ya da yeni görev oluştur.
-2. Sağdaki düzenleme alanında alanları doldur, her değişiklik kayıtlı görev verisine doğrudan yazılır.
+2. Sağdaki düzenleme alanında alanları doldur, her değişiklik açık görev verisine yazılır ve kaydedince sunucuya gider.
 3. Görevi oyuncuya çalıştırmak için panelin çalıştır düğmesini (oynat simgesi) kullan. Bu düğme önce kaydeder, sonra oyuncunun sohbetine `/mp quest accept <oyuncu-uuid> <görev-id>` komutunu gönderir.
 
 #### Görev takipçisinin çizimi
@@ -418,7 +418,7 @@ Yeni görünümde her hedef ve ödül, başlık satırında (`GuiQuestEntryHeade
 
 - Görev takipçisi bir tuşla açılmaz, HUD'a her zaman çizilir (görev yoksa ya da sayı 0 ise çizilmez).
 - Görev paneli dashboard içinde açılır (`GuiMappetDashboard`); yeni görünüm `GuiMappetDashboard.isNewLookEnabled()` ile seçilir.
-- Düzenleyici kayıt için ayrı bir "kaydet" düğmesi kullanmaz. Alanlar değiştikçe veri nesnesine yazılır; çalıştır düğmesi de önce kaydeder.
+- Alanlar değiştikçe veri nesnesine yazılır. Sunucuya kayıt diğer içerik panelleriyle aynıdır: `Ctrl+S`, yeni görünümdeki **Kaydet** düğmesi, başka göreve geçmek ya da paneli kapatmak. Çalıştır düğmesi de önce kaydeder.
 - Görev takipçisi, görev paneli ve günlük ekranı aynı renk sabitlerini (`LookColors`) kullanır.
 
 #### Sınırlar ve dikkat edilecekler
@@ -489,7 +489,7 @@ NPC'leri, fraksiyonları ve durumları (states) düzenleyen ekranların Aralık'
 
 **Durum (states) düzenleyici**
 - Satır düzeni (yeni görünüm): anahtar alanı, tür düğmesi, değer alanı, kaldırma simgesi. Üstte **Anahtar**, **Tür**, **Değer** başlıkları durur.
-- Yeni durum eklemek: durum listesi penceresinin üstündeki **+** simgesi. Ad `state_N` biçimindedir (N, kullanılmayan ilk sayı) ve değeri `0` (sayı) olur.
+- Yeni durum eklemek: Sunucu ayarları panelinde durumlar başlığının sağındaki **+** simgesi. Ad `state_N` biçimindedir (N, durum sayısının bir fazlasından başlayan, kullanılmayan ilk sayı) ve değeri `0` (sayı) olur.
 - Tür düğmesi sayı ile metin arasında geçiş yapar. Metinden sayıya geçince değer `0` olur, sayıdan metne geçince değer boş metin olur.
 - Anahtar yeniden adlandırma: boş ad ya da var olan bir ad yazılırsa anahtar metni kırmızı olur ve değişiklik uygulanmaz.
 - Kaldırma simgesi satırı onaysız siler.
@@ -555,14 +555,14 @@ Oyuncu tarafı:
 
 Harita yapımcısı tarafı:
 - Yanıtların sayısı ve sırası diyalog düzenleyicisindeki yanıt sırasıdır. İlk dokuz yanıtın başında `1.` ... `9.` yazar.
-- Diyalog "Kapatılabilir" değilse oyuncu yalnızca bir yanıt seçerek çıkabilir.
+- Diyalog "Kapatılabilir" değilse oyuncu yalnızca bir yanıt seçerek ilerleyebilir. Gösterecek yanıt kalmadığında Esc her durumda ekranı kapatır.
 
 #### Yeni görünüm ile eski görünüm
 
-Ekran, açılış anında `GuiMappetDashboard.isNewLookEnabled()` değerine bakar (`new_look`, varsayılan açık). Yazı efekti ve tuşlar yalnızca yeni görünümde çalışır. Eski görünümde metin bir anda gösterilir, yanıtlar tıklanabilir düz metin olarak çıkar ve en fazla dokuz yanıta numara etiketi konur (`ReplyKeys.prefix`) ama tuşlar yine de çalışır.
+Ekran, açılış anında `GuiMappetDashboard.isNewLookEnabled()` değerine bakar (`new_look`, varsayılan açık). Yazı efekti ve metni tamamlama tuşları yalnızca yeni görünümde vardır. Eski görünümde metin bir anda gösterilir, yanıtlar tıklanabilir düz metin olarak çıkar. İlk dokuz yanıtın numarası (`ReplyKeys.prefix`) ve `1`-`9` tuşları iki görünümde de çalışır.
 
 Yeni görünümde düzen:
-- Sağ alt tarafta (`x = 0.08` görece), ekran genişliğinin yarısı kadar (en az 220, en çok 440 piksel) ve ekran yüksekliğinden 10 piksel boşluklu (en çok 360 piksel) bir kolon.
+- Sol alt tarafta (soldan ekran genişliğinin %8'i içeride), ekran genişliğinin yarısı kadar (en az 220, en çok 440 piksel) ve ekran yüksekliğinden 10 piksel boşluklu (en çok 360 piksel) bir kolon.
 - Kolonun üstünde konuşanın adı çubuğu (18 piksel): diyalog başlığı, yoksa NPC'nin özel adı, o da yoksa "Diyalog".
 - Metin kartı: en üstte, adın altında; yanıtların üstüne kadar uzanır.
 - Yanıtlar: düz satırlar. Her satırda solda sayı sütunu (`1.`), sağda metin. Üzerine gelince satır aydınlanır. Satır sayısı arttıkça yükselir, kolonun %45'ine kadar çıkar, sonra kaydırılır.
@@ -599,7 +599,7 @@ Yanıt yüksekliği (`repliesHeight`): içerik yüksekliği, kolonun %45'i ve "m
 
 Ekran çizimi (`drawNewSurfaces`):
 - Metin kartı, yanıt kartı, adın bulunduğu çubuk ve alt ipucu ayrı ayrı çizilir.
-- Alt ipucu önceliği (üstteki kazanır): kapatılamama uyarısı (3 sn) > "yazıyı tamamlamak için tıklayın" (yazı sürerken) > "diyaloğu kapatmak için Esc" (yanıt yokken).
+- Alt ipucu önceliği (üstteki kazanır): kapatılamama uyarısı (3 sn) > "Metnin tamamını görmek için tıklayın ya da Boşluk tuşuna basın" (yazı sürerken) > "Diyaloğu kapatmak için Esc tuşuna basın..." (yanıt yokken).
 
 Düzenleyici (`GuiDialoguePanel`), yeni görünüm:
 - Düğüm grafiği tam alanı kaplar; düğüm paneli sağ kenara yapışır, genişlik 250 (`GuiNodePanel.COLUMN_WIDTH`), üst-alt boşluk yok. Eski görünümde 240 genişlik ve 16'şar piksel boşluk.
@@ -694,7 +694,7 @@ Kurucu: `new CraftingCategories(List<String> recipeCategories)` (tariflerin sır
 - Yeni görünümde panel üç kart kullanır: masa kartı (başlık, buton yazısı), tarifler kartı (sol, 160 px, `+` düğmesi kart başlığında) ve seçili tarifin kartları (sağ). Tarif editörü "Tarif" kartında başlık, açıklama ve kategori alanlarını gösterir.
 
 - Eski görünümde tarif listesi solda 120 px, editör sağda.
-- "Oynat/aç" düğmesi önce kaydeder, sonra `/mp crafting open <oyuncu-uuid> <masa-id>` komutunu gönderir.
+- "Üretim masasını aç" (oynat simgesi) düğmesi önce kaydeder, sonra `/mp crafting open <oyuncu-uuid> <masa-id>` komutunu gönderir.
 
 #### Dil anahtarları
 
@@ -707,8 +707,7 @@ Kurucu: `new CraftingCategories(List<String> recipeCategories)` (tariflerin sır
 
 #### Script API
 
-- Script API'de tarif kategorisi için **metot yok**. `api/scripts` altında "crafting" geçen bir sınıf bulunmadı; `Mappet.java` yalnızca `CraftingManager`'ı oluşturur.
-- Scriptten kategori okumak ya da yazmak mümkün değildir.
+- Script API'de tarif kategorisi için **metot yok**. Scriptten kategori okumak ya da yazmak mümkün değildir.
 
 #### Ayarlar ve komutlar
 
@@ -733,12 +732,12 @@ Olay (event) ve fonksiyon panelleri, düğümlerden oluşan bir grafik editörü
 
 #### Nasıl kullanılır
 
-1. Panel dashboard'da açılır: olay için "Events" (`mappet.gui.panels.events`), fonksiyon için "Functions" (`mappet.gui.panels.functions`).
+1. Panel dashboard'da açılır: olay için "Olaylar" (`mappet.gui.panels.events`), fonksiyon için "Fonksiyonlar" (`mappet.gui.panels.functions`).
 2. Sol taraftaki listeden bir olay veya fonksiyon seçilir. Hiçbiri seçili değilken editörün ortasında bilgi yazısı görünür:
    - Olay: "Düzenlemeye başlamak için listeden bir olay seçin veya oluşturun..." (`mappet.gui.nodes.info.select_event`)
    - Fonksiyon: "Düzenlemeye başlamak için soldaki listeden bir fonksiyon seçin veya oluşturun..." (`mappet.gui.functions.info.select`)
-3. Grafikte bir düğüme tıklanır. Düğümün ayar paneli sağda açılır (`pickNode`).
-4. Düğümün başlığı, alanları ve "Binary" anahtarı paneldeki alanlardan değiştirilir.
+3. Grafikte bir düğüme tıklanır. Düğümün ayar paneli sağda açılır (`pickNode`). Fare grafiğin üstündeyken kısayollar da çalışır: **F** seçilenleri son seçilene bağlar, **U** aralarındaki bağı kaldırır, **M** giriş düğümü olarak işaretler, **C** girdi düğümlerini soldan sağa sıralar. Birden çok düğüm seçmek için Shift ile tıklanır.
+4. Düğümün başlığı, alanları ve "İkili" anahtarı paneldeki alanlardan değiştirilir.
 5. Kaydetme için panelin üstündeki Kaydet düğmesi kullanılır (bkz. "Arayüz nasıl çalışır").
 
 #### Düğüm paneli (her düğüm türü için)
@@ -747,8 +746,8 @@ Her düğüm türünün kendi paneli vardır. Kayıt tablosu `GuiEventPanel.PANE
 
 | Alan | Açıklama |
 |---|---|
-| Node / Başlık (`mappet.gui.nodes.node.title`) | Düğümün başlığı. Her panelde bulunur (`GuiNodePanel` kurucusu). |
-| Binary (`mappet.gui.nodes.event.binary`) | Her olay düğümünde bulunur (`GuiEventBaseNodePanel.binary`). İpucu: `mappet.gui.nodes.event.binary_tooltip`. |
+| Başlık (`mappet.gui.nodes.node.title`) | Düğümün başlığı. Her panelde bulunur (`GuiNodePanel` kurucusu). |
+| İkili (`mappet.gui.nodes.event.binary`) | Her olay düğümünde bulunur (`GuiEventBaseNodePanel.binary`). İpucu: `mappet.gui.nodes.event.binary_tooltip`. |
 
 Yeni görünümde alanlar kart (card) içinde gruplanır. Kart başlığı, düğüm türünün adıdır (`mappet.gui.node_types.<tür>`). Örnekler:
 
@@ -767,7 +766,7 @@ Bu konu GUI konusudur; script API'si yoktur.
 
 | Ayar yolu | Tür | Varsayılan | Taraf | Açıklama |
 |---|---|---|---|---|
-| `mappet.config.gui.new_look` (Türkçe: "Yeni görünüm") | boolean | `true` | istemci (`markClientSide` gui kategorisi) | Paneli yeni görünümde açar. Kapalıysa eski görünüm kullanılır. Değişiklik panel bir sonraki açılışta geçerli olur. |
+| `gui.new_look` (Türkçe: "Yeni görünüm") | boolean | `true` | istemci (`markClientSide` gui kategorisi) | Paneli yeni görünümde açar. Kapalıysa eski görünüm kullanılır. Değişiklik panel bir sonraki açılışta geçerli olur. |
 
 Kod: `Mappet.java` içinde `guiNewLook = builder.getBoolean("new_look", true)`. Sabit: `GuiMappetDashboard.isNewLookEnabled()` (`Mappet.guiNewLook == null || Mappet.guiNewLook.get()`).
 
@@ -793,14 +792,14 @@ Yeni görünüm (Style A) ile eski görünüm arasında iki fark vardır. Her ik
 ##### Düzen ve sıralama (grafik ızgarası)
 
 - `GraphGrid` (yalnızca düz matematik) grafik ızgara çizgilerinin yerini hesaplar.
-- Çizgi aralığı `BASE_STEP` = 32 grafik birimidir. Yakınlaştırıldıkça iki çizgi ekranda en az `MIN_PIXELS` = 12 piksel olacak şekilde aralık ikiye katlanır (en fazla 64 kez).
+- Çizgi aralığı `BASE_STEP` = 32 grafik birimidir. Uzaklaştırıldıkça, iki çizgi arası ekranda 12 pikselin (`MIN_PIXELS`) altına inmesin diye aralık ikiye katlanır (en fazla 64 kez).
 - Her 4. çizgi (`MAJOR_EVERY` = 4) daha koyu çizilir.
 - Bir eksende en fazla `MAX_LINES` = 400 çizgi çizilir.
 - Izgara yalnızca yeni görünümde farklı renkle çizilir (`GuiNodeGraph`, `newLook` dalı).
 
 ##### Kaydetme
 
-Kaydetme ve kayıt durumu üst çubukta, dashboard'un yeni görünüm çubuğunda yapılır (`GuiMappetDashboard` yorumu: "bar with the path and Save on top"). Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.
+Yeni görünümde kayıt durumu ve Kaydet düğmesi üst çubuktadır. Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.
 
 #### Fonksiyon düğümü paneli (`GuiFunctionNodePanel`)
 
@@ -812,20 +811,23 @@ Fonksiyon düğümü (`FunctionNode`) başka bir fonksiyonu çağırır. Panel �
 | Özel veri | `mappet.gui.nodes.event.data` | Tam pencere metin alanı. İpucu: `mappet.gui.nodes.event.data_tooltip`. |
 | Çıktı anahtarı | `mappet.gui.functions.output_key` | Sonucun yazılacağı yerel değişken adı. |
 | İptal | `mappet.gui.nodes.event.cancel` | Düğümün `cancel` alanı. İpucu: `mappet.gui.nodes.event.cancel_tooltip`. |
-| Binary | `mappet.gui.nodes.event.binary` | Taban panelden gelir (`GuiEventBaseNodePanel`). |
+| İkili | `mappet.gui.nodes.event.binary` | Taban panelden gelir (`GuiEventBaseNodePanel`). |
 
 #### Değişen ve eklenen düğümler (Aralık 2026)
 
-Taban commit `a51d2bb`, son durum `HEAD`.
+Aşağıdaki değişiklikler Aralık 2026 güncellemeleriyle geldi.
 
 | Düğüm (`api/events/nodes`) | Değişiklik | Kullanıcı için etkisi |
 |---|---|---|
 | `EntityNode` | `toLowerCase(Locale.ROOT)` | Düğüm başlığı ve günlük metni dil ayarından bağımsız. |
-| `ListNode` | `toLowerCase(Locale.ROOT)`; panel alan adları `mappet.gui.nodes.logic.*` anahtarlarına taşındı (önceden düz metin "Value", "Extra" vb.) | Liste işlemi adları ve alan etiketleri çevrilebilir. |
+| `ListNode` | `toLowerCase(Locale.ROOT)`; panel alan adları `mappet.gui.nodes.logic.*` anahtarlarına taşındı (önceden İngilizce "Value", "Extra" yazıyordu; şimdi "Değer", "Ek değer" yazar) | Liste işlemi adları ve alan etiketleri çevrilebilir. |
 | `MathNode` | `toLowerCase(Locale.ROOT)` | Aynı. |
 | `NbtNode` | `toLowerCase(Locale.ROOT)` | Aynı. |
+
+| Düğüm (`api/events/nodes`) | Değişiklik | Kullanıcı için etkisi |
+|---|---|---|
 | `StringNode` | `toLowerCase(Locale.ROOT)` (başlık, günlük); LOWER/UPPER işlemleri hâlâ varsayılan yerel ayarı kullanır (`/* user text */` yorumu) | Kullanıcı metni için bilinçli bırakılmış. Panel alan etiketleri `mappet.gui.nodes.logic.*` anahtarlarında. |
-| `VoiceAudioNode` | Ses motoru değişti: `VoiceChatAudioBridge` yerine `ServerAudioPlayer` (`playLocational`, `playStatic`, `playEveryone`). Günlük metni "not played (the sound could not be loaded)" oldu. | Athena Voice Chat artık gerekmez. Ses, Mappet'in kendi ses motoruyla çalınır. |
+| `VoiceAudioNode` | Ses motoru değişti: `VoiceChatAudioBridge` yerine `ServerAudioPlayer` (`playLocational`, `playStatic`, `playEveryone`). Günlük metni "not played (the sound could not be loaded)" oldu. | Athena Voice Chat artık gerekmez. Ses, Mappet'in kendi ses motoruyla çalınır. v1.2.492'den beri ses adı elle yazılmaz, paneldeki "Bir ses olayı seç..." düğmesiyle ses seçiciden seçilir. |
 
 Panellerde ayrıca:
 - `GuiListNodePanel`, `GuiStringNodePanel`, `GuiVoiceAudioNodePanel`, ve diğer düğüm panelleri, alanlarını `addFields(...)` ile kart olarak ekler.
@@ -853,10 +855,11 @@ Tetikleyici düzenleyicisi:
 
 1. Tetikleyici alanını içeren bir editörde (ör. NPC, bölge, eşya ya da global tetikleyici) düğmeye tıkla. Düğme `mappet.gui.trigger.edit` = "Tetikleyicileri düzenle..." yazar. Yeni görünümde düğmenin sağında blok sayısı görünür (`0` için "boş", `1` için "1 blok", daha fazlası için "N blok").
 2. Pencere (`GuiOverlay`, 0.55 × 0.75 oran) açılır. Sol sütunda blok listesi, sağda seçili bloğun editörü durur.
-3. Blok eklemek için üç yol var:
+3. Blok eklemek için önce blok türü menüsünü aç. Bunun iki yolu var:
    - Listenin başlığındaki **+** düğmesi (yeni görünüm, ipucu `mappet.gui.triggers.context.add`).
    - Listeye sağ tıklayıp "Tetikleyici ekle..." (`mappet.gui.triggers.context.add`).
-   - Açılan menüden "<tür> tetikleyicisi ekle" (`mappet.gui.triggers.context.add_trigger`). Menü, `CommonProxy.getTriggerBlocks().getKeys()` sırasıyla dolar.
+
+   Sonra açılan menüden türü seç; örneğin "Komut tetikleyicisi ekle" (`mappet.gui.triggers.context.add_trigger`).
 4. Seçili bloğun alanlarını sağdaki editörde doldur. Değişiklikler anında bloğa yazılır; ayrı bir "kaydet" adımı yoktur (kayıt, ana editörün kendi kaydetmesine bağlıdır).
 5. Listede bloğu sürükleyerek sırasını değiştir (`list.sorting()`; sıra, tetikleme sırasıdır).
 6. Blok satırında sağ tıklayarak kopyala, sil ya da (panoda `_TriggerType` içeren bir JSON varsa) yapıştır.
@@ -893,7 +896,7 @@ Her blokta ortak alan: **Sıklık** (`frequency`, `AbstractTriggerBlock`). Her `
 3. Panel sınıfını `client/gui/triggers/panels/` altında yaz (`GuiAbstractTriggerBlockPanel<T>`'den türet). Yapıcı imzası: `(Minecraft mc, GuiTriggerOverlayPanel overlay, T block)`. Alanları `addMain`, `addSection`, `addCard` ile ekle (yeni görünümde kart, eski görünümde etiket).
 4. `GuiTriggerOverlayPanel.PANELS` haritasına `Sınıf.class → Panel.class` ekle. Panel, `getConstructors()[0]` ile yansıma kullanılarak oluşturulur; bu yüzden yapıcı imzası aynen olmalıdır, aksi halde panel açılmaz (hata `printStackTrace` ile yalnız loglanır).
 5. Lang anahtarları ekle: `mappet.gui.trigger_types.<tip>` (adı) ve gerekirse `mappet.gui.triggers.*`. `en_US.lang` ve `tr_TR.lang` ikisine de yaz.
-6. Renk için `Colors` sınıfındaki bir sabiti kullan; liste satırının sol şeridi bu renkle çizilir.
+6. Renk için `Colors` sınıfındaki bir sabiti kullan; yeni görünümde liste satırının sağındaki küçük kare, eski görünümde sol şerit bu renkle çizilir.
 
 Eski NBT biçimleri (`Sound`, `Trigger`, `Command`, `Dialogue`, `Script`) `Trigger.deserializeNBT` içinde ayrı alanlardan okunur; yeni blok eklerken bu eski anahtarlara dokunma.
 
@@ -912,15 +915,15 @@ Eski NBT biçimleri (`Sound`, `Trigger`, `Command`, `Dialogue`, `Script`) `Trigg
 Çalışma sırası (`trigger(DataContext)`):
 
 1. `ScriptErrorTracker.clearReported()` ile hata izleyicisi temizlenir.
-2. `inline` ise `code` önce `MappetScriptGuard.scan(code)` taramasından geçer. Zararlı imza bulunursa satır içi kod çalıştırılmaz ve hata loglanır. Sonra `Mappet.scripts.eval(..., code, context)` çağrılır. Hata `reportError("(inline-trigger)", "", e)` ile raporlanır.
+2. `inline` ise `code` önce `MappetScriptGuard.scan(code)` taramasından geçer. Zararlı imza bulunursa blok orada durur: satır içi kod da `string` alanındaki dosya da çalışmaz, hata loglanır. İmza yoksa `Mappet.scripts.eval(..., code, context)` çağrılır. Hata `reportError("(inline-trigger)", "", e)` ile raporlanır.
 3. `string` doluysa `Mappet.scripts.execute(string, function.trim(), data)` çağrılır. `data`, `apply(context)` ile hazırlanır. Script `data.isCanceled()` ile iptal ederse bağlam da iptal edilir (`context.cancel(...)`).
 4. Dosya ya da satır içi kod hatası `Mappet.scripts.reportError(...)` ile raporlanır (eski sürümdeki `printStackTrace` / `logger.error` yerine).
 
-Satır içi kodda `c` olay nesnesi olarak tanımlıdır (`IScriptEvent`); panel, düzenleyiciye bu tamamlamayı `completion(Collections.singletonMap("c", "IScriptEvent"))` ile verir. Dosya modunda script `function main(c) { ... }` biçimindedir (fonksiyon adı boşsa ya da `main` ise), `c` olay nesnesidir.
+Satır içi kodda `c` olay nesnesi olarak tanımlıdır (`IScriptEvent`); panel, düzenleyiciye bu tamamlamayı `completion(Collections.singletonMap("c", "IScriptEvent"), CompletionSnippet.CONTEXT_TRIGGER)` ile verir. Dosya modunda script `function main(c) { ... }` biçimindedir (fonksiyon adı boşsa ya da `main` ise), `c` olay nesnesidir.
 
 Satır içi kod düzenleyicisinde sağ tık menüsü `GuiScriptPanel.createScriptContextMenu(mc, code)` ile gelir.
 
-Düzenleyicide otomatik tamamlama: `GuiTextEditor.completion(Map<String, String>)` ile `c` değişkeni ve tipi (`IScriptEvent`) önerilir. Üyelerin listesi bu sınıfın kendi tamamlama altyapısından gelir (`client/gui/scripts/utils/completion/`); bu bölümde üye listesi yazılmamıştır.
+Düzenleyicide otomatik tamamlama vardır: `c.` yazınca `IScriptEvent` metotları önerilir. v1.2.486'dan beri satır başında tetikleyiciye uygun hazır kod kalıpları da çıkar. Ayrıntı: Script editöründe otomatik tamamlama (bu dosyada).
 
 ##### `voice_audio` — `VoiceAudioTriggerBlock` (yeni motor)
 
@@ -947,7 +950,7 @@ Eski `GLOBAL` davranışında `context.server == null` kontrolü ve oyuncu liste
 
 ##### Ortak: `Trigger`
 
-- `Trigger.trigger(DataContext)` blok yoksa hemen döner; varsa `MappetProfiler` (tür `ProfileKind.TRIGGER`) ile süreyi ölçer. Ad, `profileId` alanıdır (ör. global tetikleyicinin anahtarı `server_tick`); `null` ise `(inline)` yazılır. `profileId` kaydedilmez ve kopyalanmaz (`transient`).
+- `Trigger.trigger(DataContext)` blok yoksa hemen döner. Blokları sırayla çalıştırır; bir blok olayı iptal ederse sonraki bloklar çalışmaz. Blok varsa `MappetProfiler` (tür `ProfileKind.TRIGGER`) ile süreyi ölçer. Ad, `profileId` alanıdır (ör. global tetikleyicinin anahtarı `server_tick`); `null` ise `(inline)` yazılır. `profileId` kaydedilmez ve kopyalanmaz (`transient`).
 - `Trigger.copy` ve `deserializeNBT` bloklarını yeniden oluşturur; `recalculateEmpty()` tüm blokların `isEmpty()` sonucuna göre tetikleyicinin boş olup olmadığını hesaplar.
 
 ##### Ortak: `CommandTriggerFilter` (`api/triggers/`)
@@ -966,7 +969,7 @@ Eski `GLOBAL` davranışında `context.server == null` kontrolü ve oyuncu liste
 
 | Anahtar | Tür | Varsayılan | Taraf | Açıklama |
 |---|---|---|---|---|
-| `new_look` (Yeni görünüm; `mappet.config.gui.new_look`) | Boolean | `true` | İstemci | Editörlerin Style A görünümünü açar/kapatır. Değişiklik panel bir sonraki açılışta geçerlidir. Kod: `Mappet.guiNewLook` |
+| `gui.new_look` (Yeni görünüm) | Boolean | `true` | İstemci | Editörlerin Style A görünümünü açar/kapatır. Değişiklik panel bir sonraki açılışta geçerlidir. Kod: `Mappet.guiNewLook` |
 
 Komut yok; bu pencereler yalnız istemci arayüzüdür.
 
@@ -976,9 +979,9 @@ Yeni görünüm (`GuiMappetDashboard.isNewLookEnabled()`) açıksa:
 
 - Üstte 24 px'lik çubuk: yol (`Tetikleyici düzenleyici / Komut`), sağda kapatma simgesi. Başlık etiketi gizlenir.
 - Sol sütun: genişlik `BlockLook.listWidth(width)` = pencere genişliğinin %35'i, 100–160 px arası. Başlık `mappet.gui.triggers.blocks` = "Bloklar"; sağında **+** düğmesi.
-- Liste satırı: sol kenarda blok türünün rengi (dört piksel şerit ve gradyan), metin olarak `stringify()`.
+- Liste satırı: solda metin (`stringify()`), sağ kenarda blok türünün renginde küçük bir kare. Eski görünümde renk sol kenarda dört piksellik şerit ve gradyan olarak çizilir.
 - Sağ taraf: seçili bloğun editörü; kartlar arası 6 px boşluk, kaydırılabilir.
-- Hiç blok seçili değilse ortada ipucu (`mappet.gui.triggers.empty`) çıkar; liste boşsa "Sağ tıkla" yazısı (`mappet.gui.right_click`).
+- Hiç blok seçili değilse ortada ipucu (`mappet.gui.triggers.empty`) çıkar; liste boşsa listede "Buraya sağ tıklayın..." yazar (`mappet.gui.right_click`).
 - Düğme (`GuiLookCountButton`): etiket solda, blok sayısı sağda; sığmazsa etiket kırpılır, sayı kalır. Boşluk 8 px.
 
 Eski görünümde (`new_look` kapalı) aynı pencere klasik `GuiEditorOverlayPanel` ile açılır; liste başlığı ve düğmeler McLib'in standart öğeleridir.
@@ -1000,19 +1003,21 @@ Düzenleyici, Java'da `GuiTriggerOverlayPanel` ile yapılır; açılış `GuiOve
 
 Sayfa: yenilikler/arayuz/otomatik-tamamlama.md
 
-Script yazarken editör iki tür öneri gösterir: nokta sonrası API metotları (`c.getPl` gibi) ve noktasız yazılan scriptin kendi fonksiyon/değişken adları ile Mappet'in verdiği adlar. Script yazan harita yapımcısı ve sunucu sahibi kullanır. Oyuncu da bu ekranı açarsa aynı şekilde çalışır.
+Script yazarken editör şunları önerir: nokta sonrası API metotları (`c.getPl` gibi), noktasız yazılınca scriptin kendi fonksiyon/değişken adları ile Mappet'in verdiği adlar, satır başında hazır kod kalıpları ve ses çalma çağrılarında ses adları. Script yazan harita yapımcısı ve sunucu sahibi kullanır. Oyuncu da bu ekranı açarsa aynı şekilde çalışır.
 
 #### Nasıl kullanılır
 
 Liste yalnızca script panelinde (`GuiScriptPanel`) ve UI, tetikleyici betik ekranlarında açılır. Editör `completion()` ile oluşturulur.
 
-Öneri listesi iki durumda açılır:
+Öneri listesi şu durumlarda açılır:
 
 | Durum | Ne önerilir | Ne zaman |
 |--------|-------------|----------|
 | Nokta sonrası (`c.`, `c.getPl`) | Alıcının tipinin metotları | Harf yazılmadan da açılır (`c.` yazınca tüm metotlar) |
 | Noktasız (`co`, `mapp`) | Scriptin fonksiyon/değişken/parametre adları, `mappet`, anahtar kelimeler | En az 2 harf yazılınca |
 | Nokta sonrası, tip bilinmiyor | Bütün dokümante metotlar, eşleşenler | En az 2 harf yazılınca (`UNTYPED_PREFIX = 2`) |
+| Satır başında bir kelime (v1.2.486) | Hazır kod kalıpları, script adlarının altında | En az 2 harf yazılınca |
+| `playAudio(` ya da `playStaticAudio(` çağrısının ilk argümanı (v1.2.492) | Ses adları | Tırnak açılınca ya da ilk harfte |
 
 Açılış ve güncelleme (`GuiTextEditor.keyTyped`):
 
@@ -1031,7 +1036,7 @@ Açılış ve güncelleme (`GuiTextEditor.keyTyped`):
 5. Enter veya Tab'a basılınca `c.getPl` yerine `c.getPlayer()` yazılır. İmleç parantezlerin arasına gelmez, çünkü `getPlayer` parametresizdir. Parametreli bir metotta imleç `(` ile `)` arasına geçer.
 6. Yukarı/aşağı ok ile seçim değişir. Fare tekerleği de seçimi değiştirir. Satıra tıklamak o satırı kabul eder. Esc listeyi kapatır.
 
-Noktasız örnek: script içinde `function main(c) { var total = 0; ... tot` yazılırsa üç harften sonra `total` (değişken, tip çıkarılırsa tipiyle) önerilir. `ma` yazınca `mappet` de önerilir. `fu` yazınca `function` anahtar kelimesi listelenir. `var ` veya `function ` yazıp yeni bir ad yazılırken öneri çıkmaz (`ScriptNames.isNaming`).
+Noktasız örnek: script içinde `function main(c) { var total = 0; ... tot` yazılırsa ikinci harften itibaren `total` (değişken, tip çıkarılırsa tipiyle) önerilir. `ma` yazınca `mappet` de önerilir. `fu` yazınca `function` anahtar kelimesi listelenir. `var ` veya `function ` yazıp yeni bir ad yazılırken öneri çıkmaz (`ScriptNames.isNaming`).
 
 #### Kabul ve tuşlar
 
@@ -1059,7 +1064,7 @@ Tip çıkarımı (`ScriptCompletion`):
 - Çağrı zinciri (`c.getSubject().getInventory()`) her adımda dokümandaki dönüş tipini takip eder. Özellik gibi kullanılan (`c.subject`) üyeler için `get`, `is` önekli getter'lar da denenir.
 - Alt tipler de denenir: `IScriptEvent.getSubject()` dönüşü bir oyuncuysa oyuncunun metotları da listeye girer.
 
-- Script UI düzenleyicisinde (`GuiUIPanel`) ek değişkenler `implicit` olarak verilir. Tetikleyici bloğunda `c` tipi `IScriptEvent` olarak tanıtılır (`GuiScriptTriggerBlockPanel`).
+- Script UI düzenleyicisinde (`GuiUIPanel`) iki ek değişken `implicit` olarak verilir: `c` (`IScriptEvent`) ve `uiContext` (`IMappetUIContext`). Tetikleyici bloğunda `c` tipi `IScriptEvent` olarak tanıtılır (`GuiScriptTriggerBlockPanel`).
 
 Yapı (`CompletionIndex`): `methods(type)` önce tipin kendi metotlarını, sonra üst sınıf/arayüzlerin metotlarını verir. Aynı imzalı metot bir kez listelenir. `subtypeMethods` ve `all()` yukarıdaki yedek listeleri üretir.
 
@@ -1072,7 +1077,7 @@ Sınır değerleri:
 | Tip bilinmiyorken en az harf | 2 | `ScriptCompletion.UNTYPED_PREFIX` |
 | Atama takip derinliği | 6 | `ScriptCompletion.MAX_DEPTH` |
 
-Noktasız adlar (`ScriptNames`): fonksiyonlar (parametreleriyle), `var`/`let`/`const` tanımları, satır başı atamalar, fonksiyon parametreleri, `mappet` ve implicit adlar. Yorum ve metin içi (string) atlanır. Adların sırası: script adları, sonra `mappet`, sonra anahtar kelimeler (`KEYWORDS`, yalnız başlangıca göre eşleşir). İmleç sonrası metin de (`rest`) taranır, yani aşağıda tanımlanan fonksiyon da önerilir. Yazılmakta olan kelime öneride kendini tekrar etmez.
+Noktasız adlar (`ScriptNames`): fonksiyonlar (parametreleriyle), `var`/`let`/`const` tanımları, satır başı atamalar, fonksiyon parametreleri, `mappet` ve implicit adlar. Yorum ve metin içi (string) atlanır. Sıra: önce yazılan harflerle başlayan adlar (script adları, `mappet` ve implicit adlar birlikte, alfabetik), sonra anahtar kelimeler (`KEYWORDS`, yalnız başlangıca göre eşleşir), en sonda yazılan harfleri içinde geçiren adlar. İmleç sonrası metin de (`rest`) taranır, yani aşağıda tanımlanan fonksiyon da önerilir. Yazılmakta olan kelime öneride kendini tekrar etmez.
 
 Konum (`CompletionPlacement.place`): liste imlecin satırının altına açılır. Altta yer yoksa üstüne açılır. İki tarafta da sığmazsa daha az satır gösterir (en az 1). Liste editörün dışına çıkmaz. Genişlik en az 160 px'dir.
 
@@ -1088,7 +1093,7 @@ Ayar, `Mappet.java` içinde `builder.category("script_editor")` altında `builde
 
 - Liste, editörün `drawCompletions` çiziminde ayrı bir kutu olarak çizilir. Her satır: `ad(argümanlar)` solda, dönüş tipi sağda. Seçili satır ana renkle vurgulanır.
 - Alt satır (footer): solda seçili önerinin sahibi (ör. `IScriptEvent`), sağda `Enter` ya da `Tab` ve `seçili/toplam` (ör. `1/12`). Adlar için sahip boştur, dönüş yerine tür ya da `function`, `var`, `param`, `global`, `keyword` yazar.
-- Kabul edildikten sonra metin değişir, editöre değişiklik bildirilir (`notifyChange`) ve bir ses çalar (`BLOCK_STONE_PLACE`).
+- Kabul edildikten sonra metin değişir, editöre değişiklik bildirilir (`notifyChange`) ve `script_editor.sounds` açıksa bir ses çalar (`BLOCK_STONE_PLACE`).
 
 ##### Durum çubuğu (ScriptStatus, GuiScriptStatusBar)
 
@@ -1117,9 +1122,11 @@ Yeni görünümde (`Mappet.guiNewLook`, varsayılan açık) script editörünün
 
 - Öneri hesabında oluşan bir çalışma zamanı hatası yakalanır ve liste kapanır (`GuiTextEditor.updateCompletions`); editör çalışmaya devam eder.
 
-#### Sonradan eklenen: hazır kod kalıpları (v1.2.484)
+#### Sonradan eklenen: hazır kod kalıpları (v1.2.486) ve ses adları (v1.2.492)
 
-Bu sayfa v1.2.483'e göre yazıldı. v1.2.484 ile tamamlama listesine hazır kod kalıpları (snippet) da girdi: satır başında `delay` ya da `ui` gibi bir kelime yazınca kalıp önerilir. Seçilen kalıp kelimenin yerine girintili satırlar koyar ve ilk doldurulacak yeri seçer; Tab bir sonraki yere geçer, Escape ya da tıklama bitirir. Kalıplar `assets/mappet/snippets.json` dosyasından okunur; belgede olmayan bir metodu çağıran kalıp listeye alınmaz.
+Bu sayfa v1.2.483'e göre yazıldı. v1.2.486 ile tamamlama listesine hazır kod kalıpları (snippet) da girdi: satır başında bir kelime yazınca kalıp önerilir. Örneğin fonksiyonun içinde `delay`, fonksiyonların dışında `ui` yaz. Seçilen kalıp kelimenin yerine girintili satırlar koyar ve ilk doldurulacak yeri seçer; Tab bir sonraki yere geçer, Escape ya da tıklama bitirir. Kalıplar `assets/mappet/snippets.json` dosyasından okunur; belgede olmayan bir metodu çağıran kalıp listeye alınmaz.
+
+v1.2.492 ile `playAudio(` ve `playStaticAudio(` çağrılarının ilk argümanında ses adları da önerilir: yüklenen sesler, URL sesleri, özel ses olayları ve ses klasöründeki dosyalar. Tırnak açıksa yalnız ad, açık değilse ad tırnaklarıyla yazılır. Bu öneriyi de Tab kabul eder.
 
 ---
 
@@ -1127,7 +1134,7 @@ Bu sayfa v1.2.483'e göre yazıldı. v1.2.484 ile tamamlama listesine hazır kod
 
 Sayfa: yenilikler/arayuz/bul-degistir.md
 
-Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme. Script yazan harita yapımcısı kullanır. Bulma çubuğu editörün sağ üst köşesinde açılır ve yalnızca editör odaktayken Ctrl+F / Ctrl+G tuşlarına cevap verir.
+Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme. Script yazan harita yapımcısı kullanır. Bulma çubuğu editörün sağ üst köşesinde açılır ve Ctrl+F / Ctrl+G ile açılır; ekranda başka bir metin kutusu odaktaysa bu tuşlar çubuğu açmaz.
 
 #### Nasıl kullanılır
 
@@ -1141,7 +1148,7 @@ Script editöründe metin bulma, bulup değiştirme ve satır numarasına gitme.
 | `Shift + F3` | Önceki eşleşme (yalnızca arama modu açıkken). |
 | `Enter` (değiştir kutusu) | Seçili eşleşmeyi değiştirir ve bir sonrakine geçer. |
 | `Enter` (satır kutusu) | Yazılan satıra gider ve çubuğu kapatır. |
-| `Esc` | Çubuğu kapatır, klavye tekrar metne döner. |
+| `Esc` (çubuğun kutularından biri odaktayken) | Çubuğu kapatır, klavye tekrar metne döner. |
 
 Adımlar:
 
@@ -1156,7 +1163,7 @@ Adımlar:
 
 #### Arayüz nasıl çalışır
 
-Çubuk editörün sağ üst köşesine, `x = editör genişliği - 252`, `y = 6`, `240 x 66` boyutunda yerleşir. Editörün çocuğu olarak eklenir ve editörün üstünde durur (`GuiScriptPanel.java:310`: `this.editor.add(this.code, this.search)`).
+Çubuk editörün sağ üst köşesine, `x = editör genişliği - 252`, `y = 6`, `240 x 66` boyutunda yerleşir. Metin kutusuyla aynı kaba, ondan sonra eklenir; bu yüzden metnin üstünde çizilir (`GuiScriptPanel`: `this.editor.add(this.code, this.search)`).
 
 **Arama modu** (66 px yükseklik):
 
@@ -1228,8 +1235,8 @@ Kutulardaki tooltip'ler lang dosyasından gelir: "Önceki eşleşme", "Sonraki e
 - Girdi **1 tabanlıdır**: `12` (12. satır), `12:5` ya da `12,5` ya da `12 5` (12. satır, 5. sütun). Ayraç olarak `:`, `,` veya boşluk kabul edilir.
 - Sonuç 0 tabanlıdır (`Cursor` ile aynı).
 - Sütun verilmezse 1 kabul edilir.
-- Satır sayısı metnin satır sayısından büyükse **son satıra** gider. Hata sayılmaz.
-- `+3`, `-3`, boş metin, harf, iki ayraçtan fazla parça geçersizdir. Kutu kırmızıya döner ve `Geçersiz satır numarası` yazılır.
+- Yazılan satır numarası metnin satır sayısından büyükse **son satıra** gider. Hata sayılmaz.
+- `+3`, `-3`, boş metin, harf ve ikiden fazla parça (`1:2:3`) geçersizdir. Kutu kırmızıya döner ve `Geçersiz satır numarası` yazılır.
 - Kutu en fazla 12 karakter alır.
 
 #### Script API
@@ -1245,13 +1252,13 @@ Bu konu bir script metodu içermez. Bulma/değiştirme yalnızca editörde, elle
 | F3 | Metin editörü | `mappet.gui.text_search.keys.next` ("Sonraki eşleşme") | Arama modu görünür |
 | Shift + F3 | Metin editörü | `mappet.gui.text_search.keys.previous` ("Önceki eşleşme") | Arama modu görünür |
 
-Kategori adı `mappet.gui.text_search.keys.category` = "Metin editörü". Tuşlar `KeybindManager` ile kaydedilir (`ignoreFocus()`), yani başka kutular odaktayken de çalışır.
+Kategori adı `mappet.gui.text_search.keys.category` = "Metin editörü". Tuşlar `KeybindManager` ile kaydedilir (`ignoreFocus()`), yani editörde yazı yazılırken de çalışır. Başka bir metin kutusu odaktayken Ctrl + F ve Ctrl + G çubuğu açmaz.
 
 #### Arayüz nasıl çalışır
 
 Yukarıdaki "Arayüz nasıl çalışır" bölümüne bakın. Özet:
 
-- Çubuk, editörün üst üste bindirilmiş çocuğudur. Editör metni kendi çocuklarının altına çizer, bu yüzden çubuk ekleme sırası önemlidir (editörden sonra eklenmelidir).
+- Çubuk, editörün çocuğu değil kardeşidir. Editör metni kendi çocuklarının üstüne çizer; bu yüzden çubuk, editörün bulunduğu kaba editörden sonra eklenir.
 - Çubuğa tıklamak alttaki metne geçmez (`mouseClicked`).
 - Bul kutusunda yazmak her karakterde arama yapar; imleç seçili eşleşmenin üzerindeyse o eşleşme korunur.
 
@@ -1279,10 +1286,10 @@ Script editöründen üç yardımcı pencere açılır: REPL (anlık JS çalış
 | Ne | Nasıl açılır | Ekran |
 |---|---|---|
 | REPL | Script editörün sağ ikon çubuğundaki REPL düğmesi (`MPIcons.REPL`, ipucu: `mappet.gui.scripts.repl.title`). Tekrar basınca editöre döner. | Editörün yerine geçer; alt kısımda giriş, üstte günlük. |
-| Kütüphaneler | İkon çubuğundaki "daha fazla" düğmesi (`Icons.MORE`, ipucu: `mappet.gui.scripts.libraries.tooltip`) | Ortada overlay, 0.4 x 0.6 |
+| Kütüphaneler | İkon çubuğundaki "Kütüphaneleri yönet..." düğmesi (`Icons.MORE`, ipucu: `mappet.gui.scripts.libraries.tooltip`) | Ortada overlay, 0.4 x 0.6 |
 | Belgeler | İkon çubuğundaki yardım düğmesi (`Icons.HELP`, ipucu: `mappet.gui.scripts.documentation.title`) | Overlay, 0.9 x 0.9 |
 
-Belgeler ayrıca bağlam menüsünden açılır: bir metot üzerinde sağ tık, "Belgeleri aç: <metot>" (`mappet.gui.scripts.context.docs`). Bu, ilgili metodu doğrudan gösterir.
+Belgeler ayrıca bağlam menüsünden açılır: scriptte metodun adını **seç**, sonra sağ tıkla. Menüde o metodu taşıyan her sınıf için bir "Belgeleri aç: <sınıf>" satırı çıkar (`mappet.gui.scripts.context.docs`). Satır, o sınıftaki metodu doğrudan gösterir. Hiçbir şey seçili değilse bu satırlar çıkmaz.
 
 ##### REPL kullanımı
 
@@ -1291,7 +1298,7 @@ Belgeler ayrıca bağlam menüsünden açılır: bir metot üzerinde sağ tık, 
 - **Ctrl+Yukarı / Ctrl+Aşağı**: gönderilmiş komutlar arasında gezinir (istemci tarafı geçmiş listesi, oturum boyunca).
 - `clear()` yazıp Enter: günlük ve girdi temizlenir. Bu, sunucuya gitmeden istemcide yapılır.
 - Günlükteki bir satıra sağ tık: "Metni kopyala".
-- Sonuç, yazdırılan (`print`) metinler ve son ifadenin değeri olarak günlüğe düşer. Hata durumunda mesaj kırmızı yazılır.
+- Kod `print` ile bir şey yazdırdıysa günlüğe yalnız o metinler düşer. Hiçbir şey yazdırmadıysa son ifadenin değeri yazılır; değer yoksa gri `undefined` görünür. Hata durumunda mesaj kırmızı yazılır.
 - Yazı alanının bağlam menüsü, script editörünün menüsüyle aynıdır (`GuiScriptPanel.createScriptContextMenu`).
 
 ##### Kütüphane penceresi
@@ -1303,7 +1310,7 @@ Belgeler ayrıca bağlam menüsünden açılır: bir metot üzerinde sağ tık, 
     - Ana script kendisi listelenmez.
     - Zaten ekli olanlar listelenmez.
   - "Bu kütüphaneyi kaldır" (`...libraries.context.remove`): yalnızca bir kütüphane seçiliyse görünür.
-- Liste sıralıdır. Hiç kütüphane yoksa "sağ tıkla" ipucu çizilir.
+- Liste sıralıdır. Listede en fazla bir kütüphane varken "Buraya sağ tıklayın..." ipucu çizilir.
 
 ##### Belge penceresi
 
@@ -1326,29 +1333,32 @@ Ortam her oyuncu için bir kez kurulur (`ScriptManager.executeRepl`):
 | `s` | `IScriptPlayer` | `c.getSubject()` ile aynı. |
 | `mappet` | `IScriptFactory` | Yeni `ScriptFactory()`. |
 
-`print` çağrısı hem sohbete hem REPL çıktısına yazılır. REPL'e `ScriptManager` verilmez; yalnızca `ReplOutput` (yazdırma kanalı) görünür (`api/scripts/ReplOutput.java`).
+`print` çağrısı hem REPL çıktısına hem sunucu konsoluna yazılır; sohbete yazılmaz. REPL'e `ScriptManager` verilmez; yalnızca `ReplOutput` (yazdırma kanalı) görünür (`api/scripts/ReplOutput.java`).
 
 ##### Belge verisinde Aralık'ta eklenen metotlar — `docs.json`
 
-Aşağıdakiler `docs.json`'a Aralık'ta girdi (a51d2bb ile HEAD arası, sınıf bazında metot adları). İmzalar buradan kopyalanmadı; tam imza için `src/main/resources/assets/mappet/docs.json` dosyasına bak.
+Aşağıdakiler belge verisine Aralık 2026'da girdi (sınıf bazında metot adları). Tam imza için belge penceresinde metodun sınıfını aç.
 
 | Sınıf | Yeni metot adları |
 |---|---|
 | `IScriptPlayer` | `isHotkeyOverride`, `setHotkeyOverride` |
-| `IScriptWorld` | `fadeAudio`, `setAudioPitch`, `setAudioVolume` |
+| `IScriptWorld` | `fadeAudio`, `setAudioPitch`, `setAudioVolume`; v1.3.19'da `seekAudio`, `pauseAudio`, `resumeAudio`, `isAudioPaused`, `getAudioPosition`, `getAudioDuration` ([ses konumu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)) |
+| `IScriptServer` | v1.3.13'te `setHotkey`, `removeHotkey`, `getHotkeys`, `getHotkeyScript`, `getHotkeyFunction` ([kısayol tuşları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)) |
 | `IScriptFactory` | `getAudioError`, `getTextureInfo`, `isAudioReady`, `isTextureReady`, `loadAudio`, `loadTexture`, `texture` |
 | `IScriptEvent` | `cancelScheduled` |
 | `IMappetUIContext` | `notify` |
 | `IMappetUIBuilder` | `progress`, `sound` |
 | `UIStringListComponent`, `UILayoutComponent` | `scrollTo`, `scrollToEnd` |
 
+v1.3.20'de gelen `mappet.createAthenaUI` belge verisinde yoktur; belge penceresi ve otomatik tamamlama onu göstermez. Anlatımı: [Athena arayüz rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt).
+
 Yeni sınıflar: `IScriptTextureInfo`, `UISoundComponent`, `UIProgressComponent`. `UIProgressComponent` ayrıca `docs.copyMethods(...)` listesine girdi (`UILabelBaseComponent`, `UIButtonComponent`, ... ile birlikte kopyalanan metotlar).
 
 #### Belge verisi nereden gelir
 
 1. **Paketteki `docs.json`** (`assets/mappet/docs.json`): `DocMerger` onu `/assets/mappet/docs.json` kaynağından okur. Temel veri budur.
-2. **Eklentiler** (addon): `DocMerger.addAddonsDocs` ile eklenir.
-3. **Yerel klasör**: `<config>/documentation/` altındaki dosyalar birleştirilir (`DocMerger.getMergedDocs`). Alt klasörü `translation` olan dosyalar yalnızca oyun dilinin koduyla adlandırılmış olanlar için eklenir.
+2. **Eklentiler** (addon): `DocMerger.addAddonsDocs` bu sürümde boştur; başka bir modun kendi belgesini eklemesi için bırakılmıştır.
+3. **Yerel klasör**: `config/mappet/documentation/` altındaki JSON dosyaları birleştirilir (`DocMerger.getMergedDocs`). `translation` adlı alt klasördeki bir dosya yalnızca adı oyunun dil koduyla birebir aynıysa eklenir (ör. `tr_tr`, uzantısız).
 4. Birleştirme `DocMerger.mergeDocs(mainDocs, doc)` ile yapılır. Sonra belge paneli ağacı kurar (`parseDocs`).
 
 Ağaç: `Scripting API` (`user` paketi), `UI API` (`ui.components`, `Graphic`) ve `extra...` paketleri. `docs_new_structure` açıksa `scripting` altında Entities / NBT / Items / Blocks alt listeleri oluşur.
@@ -1362,11 +1372,11 @@ Otomatik tamamlama aynı veriyi kullanır: `DocCompletionIndex.get()` `DocMerger
 | Ayar (McLib ekranındaki yol) | Tür | Varsayılan | Taraf | Ne yapar |
 |---|---|---|---|---|
 | `script_editor.completion` | boolean | `true` | istemci | Otomatik tamamlamayı açar. |
-| `script_editor.docs_new_structure` | boolean | `false` | istemci | Belge ağacında Entities/NBT/Items/Blocks alt gruplarını açar. |
-| `script_editor.sounds` | boolean | `true` | — | Script editör sesleri (bu konuda ayrıca kullanılmıyor). |
-| `new_look` | boolean | `true` | istemci | Yeni görünüm; REPL, kütüphane ve belge pencerelerinin çizimini de etkiler. (Kategorisi: Mappet genel ayarları.) |
+| `script_editor.docs_new_structure` | boolean | `false` | istemci | Belge ağacında Entities/NBT/Items/Blocks alt gruplarını açar. Belge penceresi bu oturumda bir kez açıldıysa değişiklik ancak oyun yeniden başlayınca görünür. |
+| `script_editor.sounds` | boolean | `true` | istemci | Yazma sesleri; REPL'in yazı alanında da geçerlidir. |
+| `gui.new_look` | boolean | `true` | istemci | Yeni görünüm; REPL, kütüphane ve belge pencerelerinin çizimini de etkiler. |
 
-Ayar anahtarları `Mappet.java` içinde: `scriptEditorCompletion` (satır 423), `scriptDocsNewStructure` (satır 425). Ayar kategorisi `script_editor` olarak kurulur (satır 421). `markClientSide` çağrısı satır 426'dadır; yani her iki anahtar istemci ayarıdır.
+`script_editor` kategorisindeki ayarların hepsi istemci ayarıdır; her oyuncu kendi oyununda seçer.
 
 REPL'in sunucu tarafı: `PacketRepl`, sunucuda `ServerHandlerRepl` ile işlenir. Sadece `SecurityPermission.SCRIPTS` yetkisi olan oyuncular çalıştırabilir; reddedilirse denetim kaydı düşer. Komut çalıştırıldığında denetim kaydı "Executed REPL code." olarak yazılır.
 
@@ -1388,12 +1398,12 @@ REPL'in sunucu tarafı: `PacketRepl`, sunucuda `ServerHandlerRepl` ile işlenir.
 | `ScriptManager.java` | `executeRepl` artık `MappetScriptGuard.scan` ile zararlı imzaları reddeder, `MappetSecurityJail` ile sarar, oyuncu başına motoru UUID ile tutar. Çıkışta `clearRepl` motoru ve çıktıyı siler. |
 | `GuiLibrariesOverlayPanel.java` | Yeni görünüm için `GuiLookStringSearchList` ve `GuiLookStringList` eklendi. |
 | `GuiDocumentationOverlayPanel.java` | Yeni görünüm çizimi. `UIProgressComponent` kopyalanan metotlar listesine girdi. Varsayılan "Documentation is unavailable" metni `mappet.gui.scripts.documentation.unavailable` anahtarına taşındı. |
-| `GuiScriptPanel.java` | REPL'e `newLook` geçiliyor; belge ve kütüphane açma yolları (satır 338–342, 394–398) değişmedi. |
-| `DocCompletionIndex.java` | Yeni (ya da yeni taşınan): belge verisinden tamamlama dizini kurar. |
-| `docs.json` | 1086 satır eklendi, 47 silindi. Yeni metotlar ve sınıflar yukarıda. |
+| `GuiScriptPanel.java` | REPL'e `newLook` geçiliyor; belge ve kütüphane açma yolları değişmedi. |
+| `DocCompletionIndex.java` | Yeni: belge verisinden tamamlama dizini kurar. |
+| `docs.json` | Yeni metotlar ve sınıflar eklendi; listesi yukarıda. |
 | `tr_TR.lang` | `mappet.gui.scripts.*` anahtarları Türkçe olarak eklendi. |
 
-Not: `git diff` çıktısında `GuiRepl` ve belge panelinin Aralık öncesi tabanda da var olduğu görülüyor; yani bu pencereler yeni eklenmedi, yeniden çizildi ve belge verisi genişletildi.
+Not: REPL ve belge penceresi Aralık'tan önce de vardı. Bu pencereler yeni eklenmedi, yeniden çizildi ve belge verisi genişletildi. v1.3.17'den beri REPL'e gönderilen kodda ve dönen çıktıda 32 KB sınırı yoktur.
 
 #### Sınırlar ve dikkat edilecekler
 
@@ -1401,7 +1411,7 @@ Not: `git diff` çıktısında `GuiRepl` ve belge panelinin Aralık öncesi taba
 - REPL'in `c` ve `s` değişkenleri, o anda REPL açan oyuncunun bağlamıdır; başka bir oyuncu adına çalışmaz.
 - Kütüphane penceresi yalnızca uzantısı ana scriptle aynı olan script adlarını gösterir.
 - Belge verisi, yalnızca `mappet.api.scripts.user` ve `mappet.api.ui.components`, `mappet.client.gui.utils.graphics` paketlerinden üretilir (Gradle görevinde `-subpackages`). Bu paketler dışındaki sınıflar belgede çıkmaz.
-- Belge paneli ve tamamlama aynı önbelleği paylaşmaz: belge `parseDocs` ile yeniden kurulur (geliştirme ortamında her açılışta), tamamlama dizini ise bir kez okunur.
+- Belge penceresi ve tamamlama aynı önbelleği paylaşmaz, ama ikisi de veriyi oturumda bir kez okur. `config/mappet/documentation/` klasörüne eklenen dosya bu yüzden oyun yeniden başlayınca görünür.
 - REPL'in sunucu ortamı, bir çağrıdan sonra da `print` tanımlı kalır; `print` yeniden tanımlanınca eski `print` `__p__` olarak saklanır.
 
 ---
@@ -1430,7 +1440,7 @@ HUD sahnesi, oyuncunun ekranında dünyanın üstünde duran bir ya da birden ç
 
 Kimliği `id` olan sahneyi oyuncuya gösterir ve oyuncunun açık HUD listesine ekler. Sahne `Mappet.huds.load(id)` ile yüklenemezse `false` döner. Sahne zaten açıksa baştan başlatılır.
 - Dönüş: `true` (sahne yüklendi), `false` (sahne yok).
-- Sahne `global` ise aynı paket diğer tüm oyunculara da gönderilir.
+- Sahne `global` ise oyuncuyla aynı dünyadaki (boyuttaki) diğer oyunculara da gösterilir. Başka boyuttaki oyuncular görmez.
 
 ```js
 function main(c)
@@ -1454,11 +1464,11 @@ Aynısı, morph'u NBT verisiyle verir.
 
 ##### `closeHUD(String id)` — `IScriptPlayer` (oyuncu)
 
-Kimliği `id` olan sahneyi kapatır. Sahne genelse oyuncuların tümünde kapanır.
+Kimliği `id` olan sahneyi kapatır. Sahne genelse aynı dünyadaki diğer oyuncularda da kapanır.
 
-##### `closeAllHUD()` — `IScriptPlayer` (oyuncu), varsayılan metot
+##### `closeAllHUD()` — `IScriptPlayer` (oyuncu)
 
-`closeHUD(null)` çağırır; tüm HUD sahnelerini kapatır.
+Oyuncunun tüm HUD sahnelerini kapatır ve açık HUD listesini boşaltır. Listedeki genel sahneler aynı dünyadaki diğer oyuncularda da kapanır.
 
 ##### `getDisplayedHUDs()` — `IScriptPlayer` (oyuncu)
 
@@ -1477,8 +1487,8 @@ Oyuncunun kayıtlı ve hem kendisine hem diğer oyunculara gösterilen genel HUD
 
 | Komut | Ne yapar |
 |---|---|
-| `/mp hud setup <target> <id>` | `<target>` ile seçilen oyunculara `<id>` sahnesini ekler. Sahne zaten açıksa baştan başlar. |
-| `/mp hud close <target> [id]` | `<id>` sahnesini kapatır. `[id]` verilmezse oyuncuların tüm HUD sahneleri kaldırılır. |
+| `/mp hud setup <target> <id>` | `<target>` oyuncusuna `<id>` sahnesini ekler. Sahne zaten açıksa baştan başlar. |
+| `/mp hud close <target> [id]` | `<target>` oyuncusunda `<id>` sahnesini kapatır. `[id]` verilmezse oyuncunun tüm HUD sahneleri kaldırılır. |
 | `/mp hud morph <target> <id> <index> <nbt>` | Açık sahnenin `<index>` konumundaki morph'unu NBT ile yapılan morph ile değiştirir. |
 
 | Ayar | Yol | Tür | Varsayılan | Taraf |
@@ -1512,8 +1522,8 @@ Yeni görünüm kapatılırsa panel eski düzende açılır. Değişiklik panel 
 
 - `changeHUDMorph` ile verilen `morph` `null` ise hiçbir şey olmaz; hata da verilmez.
 - `changeHUDMorph` yalnız oyuncunun listesinde zaten açık olan sahnede kalıcı değişiklik yapar. Açık olmayan sahneye yazılan değişiklik istemciye gider ama kalıcı kalmaz.
-- Genel (`global`) bir sahneyi kapatmak ya da değiştirmek diğer tüm oyuncuları da etkiler.
-- Sahne dosyası bulunamazsa `setupHUD` `false` döner; `mappet.error.hud.missing` hata metni ("HUD sahnesi bulunamadı") ile belirtilir.
+- Genel (`global`) bir sahneyi açmak, kapatmak ya da değiştirmek aynı dünyadaki (boyuttaki) diğer oyuncuları da etkiler.
+- Sahne dosyası bulunamazsa `setupHUD` yalnızca `false` döner, ekrana ya da loga bir şey yazmaz. Dönüş değerini script'te denetleyin.
 - Yeni görünümde sahne ve morph kartları birbirine bağlı alanlardır; morph seçilmediğinde morph alanları gizlenir ve yerine açıklama yazısı gelir.
 - Sahne alanı boşsa (`HUDStage.render`) hiçbir OpenGL durumu değiştirilmez; boş sahneler performansı etkilemez.
 
@@ -1525,7 +1535,7 @@ Sayfa: yenilikler/arayuz/blok-ekranlari.md
 
 (Kod yolları `src/main/java/mchorse/mappet/` altındadır.)
 
-Harita yapımcısının dünyadaki özel blokları ayarladığı ekranlar. Blok ekranı, yaratıcı modda (creative) blok üzerine sağ tıklayınca açılır. Özel eşya/blok ekranı ise elindeki özel blok eşyasının ayarlarını düzenler. Sunucu sahibi ile oyuncu bu ekranları doğrudan kullanmaz; harita yapımcısı kullanır.
+Harita yapımcısının dünyadaki özel blokları ayarladığı ekranlar. Blok ekranı, yaratıcı modda (creative) blok üzerine sağ tıklayınca açılır. Kaydın kabul edilmesi için sunucu yaratıcı modu ve Güvenlik panelindeki izni de arar: tetikleyici, yayıcı ve özel işlevsellik için "Tetikleyici ve blok düzenleyicileri", bölge için "Bölgeler", koşul modeli için "Koşul modelleri". İzin yoksa değişiklik sessizce reddedilir. Özel eşya/blok ekranı ise elindeki özel blok eşyasının ayarlarını düzenler. Sunucu sahibi ile oyuncu bu ekranları doğrudan kullanmaz; harita yapımcısı kullanır.
 
 #### Hangi blok hangi ekranı açar
 
@@ -1533,9 +1543,9 @@ Harita yapımcısının dünyadaki özel blokları ayarladığı ekranlar. Blok 
 |---|---|---|---|
 | Tetikleyici (`TileTrigger`) | `GuiTriggerBlockScreen` | Yaratıcı mod ve sneak basılı değil (`BlockTrigger.onBlockActivated`) | `PacketEditTrigger` |
 | Yayıcı (`TileEmitter`) | `GuiEmitterBlockScreen` | Yaratıcı mod (sneak kontrolü yok) (`BlockEmitter.onBlockActivated`) | `PacketEditEmitter` |
-| Özel işlevsellik (`TileCustomFunctionality`) | `GuiCustomFunctionalityBlockScreen` | Yaratıcı mod ve sneak basılı değil (`BlockCustomFunctionality.onBlockActivated`) | `PacketEditCustomFunctionality` |
-| Bölge (`TileRegion`) | Mappet paneli içinde `region` paneli | Bölge paketi `open` ile gelir (`ClientHandlerEditRegion`) | Bölge paketi |
-| Koşul modeli (`TileConditionModel`) | Mappet paneli içinde `conditionModel` paneli | `ClientHandlerEditConditionModel`, `isEdit` true ise | `PacketEditConditionModel` |
+| Özel işlev bloğu (`TileCustomFunctionality`, bu sayfada özel işlevsellik) | `GuiCustomFunctionalityBlockScreen` | Yaratıcı mod ve sneak basılı değil (`BlockCustomFunctionality.onBlockActivated`) | `PacketEditCustomFunctionality` |
+| Bölge (`TileRegion`) | Mappet paneli içinde Bölgeler paneli | Yaratıcı mod (sneak kontrolü yok) (`BlockRegion.onBlockActivated`) | `PacketEditRegion` |
+| Koşul modeli (`TileConditionModel`) | Mappet paneli içinde Koşul modelleri paneli | Yaratıcı mod (sneak kontrolü yok) (`BlockConditionModel.onBlockActivated`) | `PacketEditConditionModel` |
 | Özel eşya/blok | `GuiCustomBlockScreen` | Elde özel blok eşyası varken "Open item editor" tuşu (varsayılan END) ve sunucu izni (`canEditCustomBlocks`) | `PacketCustomBlockInfo` |
 
 - Tetikleyici, yayıcı ve özel işlevsellik ekranları kapanınca (`closeScreen`) kendi paketini sunucuya gönderir. Değişiklik ancak ekran kapanınca kaydedilir.
@@ -1562,10 +1572,10 @@ Yayıcı:
 
 #### Bölge (Region)
 
-- Bölge ayarları `GuiRegionEditor` ile yapılır ve Mappet paneli içindeki `region` paneline gider (`ClientHandlerEditRegion`). Bu dokümanda bölge editörünün alanları ayrıca anlatılmıyor.
+- Bölge ayarları `GuiRegionEditor` ile yapılır ve Mappet panelindeki Bölgeler panelinde açılır (`ClientHandlerEditRegion`). Alanların listesi Bölgeler paneli (bu dosyada) sayfasındadır.
 - `TileRegion.update()` her tick çalışır, ama bölge kontrolü `region.update` tick'te bir yapılır (`Math.max(update, 1)`). Varsayılan `Region.update = 3`.
 - Bir varlık bölgeye girince `region.delay` tick kadar bekler, sonra giriş tetikleyicisi çalışır (`InsideTracker.delay`). Bekleme bitmeden çıkarsa çıkış tetikleyicisi çalışmaz (`leave()` içinde `cancelDelay`).
-- Varlık türü kısıtı yoktur: oyuncu dışındaki varlıklar da bölgeye girip çıkabilir (`getEntityFromUuid`).
+- Varsayılan olarak yalnızca oyuncular denetlenir. "Varlıkları kontrol et" (`checkEntities`, varsayılan kapalı) açılırsa oyuncu dışındaki varlıklar da bölgeye girip çıkabilir. İzleyici modundaki oyuncular sayılmaz.
 - Oyuncu çıkış yapınca ya da boyut değiştirince `EventHandler.playerLeaves` içinden `TileRegion.forget(entity)` çağrılır. Oyuncu hâlâ çevrimiçiyse ve ölü ise içeride kalmış sayılır; diriltilince dışarıda görülünce çıkış tetikleyicisi çalışır.
 - Bölge kontrolü önce kutu testi yapar, `region.isEnabled` (koşul/ifade) yalnızca içerideki adaylar için çalışır.
 
@@ -1605,12 +1615,12 @@ Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRu
 
 | Düğme | Gönderilen komut (kod) |
 |---|---|
-| Çalıştır (`run`) | Önce kaydeder, sonra `/mp dimension tp <oyuncu> <boyut id>` |
-| Başlat (`initializeDimension`) | Önce kaydeder, sonra `/mp dimension init <boyut id>` |
-| Overworld'e git | `/mp dimension overworld` |
-| Son konuma dön | `/mp dimension back` |
+| Bu boyuta ışınlan | Önce kaydeder, sonra `/mp dimension tp <oyuncu> <boyut adı>` |
+| Bu boyutu şimdi kaydet ve başlat | Önce kaydeder, sonra `/mp dimension init <boyut adı>` |
+| Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
+| Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |
 
-- Yeni boyut id'si `findNextDimensionId()` ile verilir: 7'den başlar, kayıtlı boyutları ve `-1`, `0`, `1` değerlerini atlar.
+- Yeni boyutun sayısal kimliği (Boyut kimliği) `findNextDimensionId()` ile verilir: 7'den başlar, kayıtlı boyutları ve `-1`, `0`, `1` değerlerini atlar.
 - Ön ayar (preset) işlemleri de panelde: klonla, dışa aktar, içe aktar, uygula (`cloneSettings`, `exportPreset`, `importPreset`, `applyPreset`).
 - `ShownChildren<T>` (saf Java, McLib'e bağlı değil): bir kolonun gösterilen çocuklarını tutar. `update(Predicate)` yalnızca gösterilen çocuklar değiştiyse yeni listeyi döndürür, değişmediyse `null`. Panel bunu `showIn` / `relayoutForm` / `refill` ile kullanır: McLib kolonu gizli çocukların yerini boş bırakır, bu yüzden yalnızca görünenler kolona konur.
 
@@ -1631,19 +1641,19 @@ Yayıcı ve bölge alanları için sunucu tarafı sınırları:
 
 #### Arayüz nasıl çalışır
 
-- Yeni görünüm (`BlockScreenLook`): koyu zemin, üstte 24 px çubuk (yol: "Tetikleyici blok / x, y, z"), ortada en fazla 420 (yayıcı, tetikleyici), 480 (özel işlevsellik), 560 (özel blok, Genel sekmesi) piksel genişliğinde kart kolonu. Düğmeler düz (`GuiLookButton`).
+- Yeni görünüm (`BlockScreenLook`): koyu zemin, üstte 24 px çubuk (yol: "Tetikleyici bloğu / x, y, z"), ortada en fazla 420 (yayıcı, tetikleyici), 480 (özel işlevsellik), 560 (özel blok, Genel sekmesi) piksel genişliğinde kart kolonu. Düğmeler düz (`GuiLookButton`).
 - Eski görünüm: `GuiCollapseSection` ve `Elements` ile düzen. Ekran açılırken `newLook` değişkenine göre iki yoldan biri seçilir; ayar sonradan değişirse ekran değişmez.
 - Yeni görünümde tetikleyici bloğu iki kart (sol, sağ) ve bir "Sınırlayıcı kutu" kartı gösterir. Merkez / Sıfırla düğmeleri kartın altında ve bağlam menüsünde de vardır.
 - Yayıcı: "Sinyal koşulu" kartı, altında "Sinyal ayarları" kartı (yarıçap, güncelleme sıklığı, otomatik devre dışı).
 - Özel işlevsellik: Bölge, Tetikleyici, Sınırlayıcı kutu, Yayıcı, Koşul Modeli kartları. Koşul modeli kartında "Panelde Koşul Modeli düzenleyicisini aç" düğmesi vardır.
-- Koşul modeli paneli (`GuiConditionModelPanel`): sol kenar çubuğu (N tuşu, "Kenar çubuğunu aç/kapat") bloklar listesi; sağda model listesi (ekle, kaldır, yukarı, aşağı) ve blok ayarları (`frequency`, global, gölge). Kapanınca (`close`) ve kayıtlı blok varsa `PacketEditConditionModel` gönderilir.
+- Koşul modeli paneli (`GuiConditionModelPanel`): sol kenar çubuğu (N tuşu, "Kenar çubuğunu aç/kapat") bloklar listesi; sağda model listesi (ekle, kaldır, yukarı, aşağı) ve blok ayarları (Genel, Gölge, Sıklık). Kapanınca (`close`) ve kayıtlı blok varsa `PacketEditConditionModel` gönderilir.
 - Özel eşya/blok ekranında Tab tuşu sekmeleri döndürür.
 
 #### Sınırlar ve dikkat edilecekler
 
 - Kaydetme noktası: tetikleyici, yayıcı ve özel işlevsellik ekranları yalnızca kapanınca sunucuya yazar. Sunucu yeniden başlatılırsa ya da bağlantı kesilirse açık ekrandaki değişiklik kaybolur.
 - Koşul modeli paneli kapanınca yalnızca `wasOpened` true ise kaydeder.
-- Yayıcıda "Yarıçap" 0'dan büyükse ve "Otomatik devre dışı bırak" açıksa, redstone sinyali önceki değerinde tutulmaz, kapatılır (lang açıklaması).
+- Yayıcıda "Yarıçap" 0'dan büyükse koşul yalnızca yarıçap içinde oyuncu varken denetlenir. Yarıçapta kimse yokken redstone sinyali son değerinde kalır; "Otomatik devre dışı bırak" açıksa kapatılır.
 - Bölge ekranı ayrı bir yerde (Mappet paneli) açılır; bölge bloğunun kendi ekranı yoktur.
 - Özel eşya/blok ekranı yalnızca elde özel blok eşyası varken açılır. Eşyanın NBT'sine yazar, dünyadaki blok ayrı bir yoldan güncellenir.
 - Yeni ve eski görünüm arasında geçiş için oyun ekranı yeniden açılmalıdır (ayar değişince ekran kendiliğinden değişmez; dashboard yeniden kurulabilir).
@@ -1659,14 +1669,14 @@ Harita yapımcısı dashboard panelinde bir içeriği (görev, script, durum vb.
 #### Nasıl kullanılır
 
 - Panelde bir girdi seçtiğinde, yeni girdi eklediğinde, paneli ya da dashboard'u kapattığında değişiklikler otomatik kaydedilir (`save()` çağrılır).
-- Elle kaydetmek için: `Ctrl + S` (yazı yazarken de çalışır) veya panel başlığındaki **Kaydet** düğmesi (`mappet.gui.panels.keys.save`).
+- Elle kaydetmek için: `Ctrl + S` (yazı yazarken de çalışır) veya yeni görünümde panelin üst çubuğundaki **Kaydet** düğmesi (`mappet.gui.panels.keys.save`).
 - Değişiklik yoksa kaydetme gönderilmez; Ctrl+S bunu "Kaydedilecek değişiklik yok" notuyla bildirir.
-- Kayıt sonucu panelin üst çubuğunda ve (hata varsa) sohbette görünür (aşağıdaki tablo).
+- Kayıt sonucu editörün altında kısa bir bildirimle görünür; hata varsa sohbete de yazılır. Kayıt durumu üst çubukta durur (aşağıdaki tablo).
 
 | Gösterge / mesaj | Ne zaman | Dil anahtarı (tr_TR) |
 |---|---|---|
 | `Kaydedildi` (yeşil nokta) | Yerel hal sunucudakiyle aynı | `mappet.gui.panels.status.saved` |
-| `Kaydedilmedi` (kırmızı nokta) | Yerel hal sunucudakinden farklı | `mappet.gui.panels.status.unsaved` |
+| `Kaydedilmedi` (turuncu nokta) | Yerel hal sunucudakinden farklı | `mappet.gui.panels.status.unsaved` |
 | `Salt okunur` | Panelin düzenleme yetkisi yok | `mappet.gui.panels.status.read_only` |
 | `Kaydedildi: <ad>` (yeşil bildirim, 1.5 sn) | Sunucu `SAVED` döndü | `mappet.gui.panels.save.saved` |
 | `Kaydedilemedi (<ad>): <neden>` (kırmızı, 8 sn) | Sunucu hata döndü | `mappet.gui.panels.save.error` |
@@ -1697,7 +1707,7 @@ Hata nedenleri (`ContentSaveStatus`):
 
 6. Kayıt, sunucu yanıtını beklemeden yerelde "Kaydedildi" kabul edilir; yanıt hata getirirse durum tekrar "Kaydedilmedi" olur.
 
-Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; başka bir oturum içeriği düzenliyorsa ve dosya varsa `LOCKED` (yetki varken). Denetim kaydı (`SecurityUtils.audit`) yalnız başarılı kayıt ve silmede yazılır; reddedilen kayıt `auditDenied` ile ayrıca işaretlenir.
+Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; başka bir oturum içeriği düzenliyorsa ve dosya varsa `LOCKED` (yetki varken). Denetim kaydı (`SecurityUtils.audit`) yetki denetiminden geçen her kayıt ve silme isteğinde yazılır, dosyaya yazma başarısız olsa bile; reddedilen istek `auditDenied` ile ayrıca işaretlenir.
 
 #### Script için ek kural
 
@@ -1710,17 +1720,17 @@ Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; baş
 
 **1. `.bak` dosyaları (her kayıtta, otomatik).**
 - `AtomicFiles.writeKeepingBackup` bir içerik dosyasını yazmadan önce mevcut halini `<ad>.bak` olarak kopyalar. Boş dosya (çökmeden kalmış) mevcut bir yedeğin üstüne yazmaz.
-- Yazma `AtomicFiles.write`: önce aynı klasörde rastgele adlı `.tmp` dosyasına yazılır, sonra `ATOMIC_MOVE` ile hedefe taşınır (olmazsa normal taşıma). Windows'ta dosya kilitliyse 50/200 ms aralıkla yeniden denenir.
+- Yazma `AtomicFiles.write`: önce aynı klasörde rastgele adlı `.tmp` dosyasına yazılır, sonra `ATOMIC_MOVE` ile hedefe taşınır (olmazsa normal taşıma). Windows'ta dosya kilitliyse 10, 50 ve 200 ms beklenerek üç kez daha denenir.
 - Yedek tutan kayıt yolları: içerik yöneticileri (`BaseManager.save` → `NBTToJsonLike.writeKeepingBackup`), `ScriptManager` (script kodu), `ScriptStorage`, `States`, `ServerSettings`.
 - Yeniden adlandırmada `.bak` dosyası da taşınır (`FolderManager.moveBackup`); silmede `.bak` de silinir (`FolderManager.delete`), böylece aynı adlı yeni dosya eski yedekten "kurtarılmaz".
-- Dosyalar `.bak` ile birlikte `.corrupt-<zaman>` ve `.tmp` uzantılarıyla yan yana durur; hiçbiri ayrıca kullanılmaz.
+- Dosyalar `.bak` ile birlikte `.corrupt-<zaman>` ve `.tmp` uzantılarıyla yan yana durur; hiçbiri içerik olarak listelenmez. `.bak` yalnızca kurtarmada okunur.
 
 **2. Günlük dünya yedeği (`mappet-backups`).**
 - Dünya klasöründeki `mappet` klasörü günde bir kez `<dünya>/mappet-backups/mappet-YYYY-MM-DD.zip` olarak sıkıştırılır.
 - Dahil edilmeyenler (`ContentBackup.contentFilter`): `audio` klasörü, `.bak`, `.corrupt-` ve `.tmp` dosyaları.
 - En yeni `backups.keep` kadar zip tutulur; daha eskiler silinir (`BackupSchedule.toDelete`). Dosya adı tarihinden sıralanır, dosya zamanına bakılmaz. Farklı adlı dosyalara dokunulmaz.
 - Sunucu açılınca iş başlar (ilk kontrol 30 sn sonra, sonra saatte bir; `BackupJob.FIRST_DELAY_SECONDS = 30`, `CHECK_EVERY_SECONDS = 3600`). O gün zip zaten varsa yeni zip yapılmaz, yalnız eski zip temizliği yapılır.
-- Disk alanı yetmezse (zip boyutu + 256 MB boşluk) o gün zip yapılmaz, log'a yazılır; ertesi gün tekrar denenir. Bir gün başarısız olduğunda o gün bir daha denenmez (saatte bir sel olmasın diye).
+- Disk alanı yetmezse (yedeklenecek dosyaların sıkıştırılmamış boyutu + 256 MB) o gün zip yapılmaz, log'a yazılır; ertesi gün tekrar denenir. Bir gün başarısız olduğunda o gün bir daha denenmez (saatte bir sel olmasın diye).
 - Yazılan zip yarım bırakılmaz; durdurma (`BackupJob.stop`, sunucu kapanırken `Mappet.java` çağırır) sırasında yarım kalan zip atılır.
 
 #### Script API
@@ -1747,15 +1757,15 @@ Bir içerik dosyası boş olduğunda, ayrıştırılamadığında ya da `null` �
 4. `.bak` da yoksa ya da bozuksa sonuç `NONE`'dır; içerik boş nesne olarak yüklenmez (`BaseManager.load` `null` döner).
 
 - Dosya hiç yoksa ya da okunamıyorsa (izin, disk hatası) hiçbir şey taşınmaz; sonuç `NONE`.
-- Kurtarma kullanıldığında sunucu konsoluna ve dünya loguna bir satır yazılır ve açık olan operatörlere mesaj gider (`mappet.info.data.recovered`: "içerik dosyası bozuktu. Mappet onu kenara aldı, varsa yedeğini kullandı; ayrıntı sunucu logunda.").
+- Kurtarma kullanıldığında sunucu konsoluna ve dünya loguna bir satır yazılır ve çevrimiçi operatörlere mesaj gider (`mappet.info.data.recovered`: "içerik dosyası bozuktu. Mappet onu kenara aldı, varsa yedeğini kullandı; ayrıntı sunucu logunda.").
 - Aynı satır 10 dakikada bir kez bildirilir (`RecoveryNotices.REPEAT_AFTER_MILLIS`). Yeni dünya açılınca bildirim geçmişi sıfırlanır (`RecoveryNotices.forget`).
-- Kullanılan yerler: `BaseManager.getCached` → `NBTToJsonLike.readRecovering` (içerik dosyaları), `ScriptManager` (script kodu; boş dosyada `.bak` kullanılır).
+- Kullanılan yerler: `BaseManager.getCached` → `NBTToJsonLike.readRecovering` (içerik dosyaları), `States` (durum dosyaları) ve `ServerSettings` (sunucu ayarları) aynı `readRecovering` ile, `ScriptManager` (script kodu; boş dosyada `.bak` kullanılır).
 
 #### Arayüz nasıl çalışır
 
-- Ekran: Mappet dashboard'u (`GuiMappetDashboard`) içindeki içerik panelleri. Panel başlığında (üst çubuk) sağda **Kaydet** düğmesi ve durum göstergesi bulunur.
+- Ekran: Mappet dashboard'u (`GuiMappetDashboard`) içindeki içerik panelleri. Yeni görünümde (`gui.new_look`) üst çubuğun sağında **Kaydet** düğmesi ve durum göstergesi bulunur; eski görünümde ikisi de yoktur, `Ctrl + S` çalışır.
 - Düzen: sol tarafta içerik listesi (sidebar, `N` tuşuyla açılıp kapanır, `mappet.gui.panels.keys.toggle_sidebar`), üstte başlık ve yol (breadcrumb). Durum göstergesi yolun sağında, yer kalırsa çizilir; yol çok uzunsa gösterge gizlenir.
-- Göstergeye renk noktası ve metin: yeşil = Kaydedildi, kırmızı = Kaydedilmedi, gri = Salt okunur.
+- Göstergede renkli nokta ve metin vardır: yeşil = Kaydedildi, turuncu = Kaydedilmedi, gri = Salt okunur.
 - Durum her 750 ms'de bir yeniden hesaplanır (`STATUS_CHECK_MS`); kayıt, seçim ve yükleme sonrası hemen yenilenir.
 - `Ctrl + S`: panelin `keyTyped` içinde yakalanır, metin alanına odaklı olsa bile çalışır. Kısayol tuşları listesinde "Kaydet" olarak görünür.
 - Kaydet düğmesi yalnız panel düzenlenebilirse ve bir içerik seçiliyse etkindir.

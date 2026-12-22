@@ -137,7 +137,7 @@ function kontrol(c)
 
     if (genel.getString(anahtar) !== metin) genel.setString(anahtar, metin);
 
-    c.scheduleScript("kontrol", 4);
+    c.scheduleScript("kontrol", 3);     // içeriden 3 = 4 tick'te bir
 }
 ```
 
@@ -240,7 +240,7 @@ function izle(c)
         if (st.getString("mh_son") !== metin) gecmisEkle(st, metin);
     }
 
-    c.scheduleScript("izle", 4);
+    c.scheduleScript("izle", 3);     // içeriden 3 = 4 tick'te bir
 }
 ```
 
@@ -331,7 +331,7 @@ function hologramDongusu(c, ad, morph)
 
     c.getWorld().displayMorph(morph, KARE + 2, pos.x, pos.y, pos.z, rot.z, rot.x, MENZIL, null);
 
-    c.scheduleScript(KARE, function (ctx)
+    c.scheduleScript(KARE - 1, function (ctx)     // içeriden n yazınca n + 1 tick bekler
     {
         hologramDongusu(ctx, ad, morph);
     });
@@ -408,7 +408,7 @@ function donKare(c, x, y, z, tick, bitis)
 
     c.getWorld().displayMorph(resimMorph(aci), KARE + 2, x, y, z, 0, 0, MENZIL, null);
 
-    c.scheduleScript(KARE, function (ctx)
+    c.scheduleScript(KARE - 1, function (ctx)     // içeriden n yazınca n + 1 tick bekler
     {
         donKare(ctx, x, y, z, tick + KARE, bitis);
     });
@@ -511,7 +511,7 @@ function tik(c)
         p.setMorph(mappet.createMorph(pozMetni(p, durum)));
     }
 
-    c.scheduleScript("tik", 2);
+    c.scheduleScript("tik", 1);     // içeriden 1 = 2 tick'te bir
 }
 ```
 
