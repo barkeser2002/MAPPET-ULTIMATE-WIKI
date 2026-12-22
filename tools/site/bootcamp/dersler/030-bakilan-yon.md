@@ -114,6 +114,9 @@ function main(c)
 dene("Yukarı bakınca yükseliyor", function (d) { d.calistir(); d.olsun(d.ben.vy > 1, "45 derece yukarı bakarken yukarı itiş " + d.ben.vy.toFixed(2) + " oldu, 1.06 olmalıydı."); }, { pitch: -45 });
 dene("Yere bakınca çakılmıyor", function (d) { d.calistir(); d.olsun(Math.abs(d.ben.vy - 0.1) < 0.001, "Yere bakarken yukarı itiş " + d.ben.vy.toFixed(2) + " oldu, 0.1 olmalıydı."); }, { pitch: 60 });
 dene("İleri itiş duruyor", function (d) { d.calistir(); d.olsun(d.ben.vz > 1.4, "Düz bakarken ileri itiş " + d.ben.vz.toFixed(2) + " oldu, 1.5 olmalıydı."); }, { pitch: 0, yaw: 0 });
+dene("Çapraz bakınca iki yöne de itiyor", function (d) {
+  d.calistir(); d.olsun(Math.abs(d.ben.vx - 1.061) < 0.01 && Math.abs(d.ben.vz - 1.061) < 0.01, "Güneydoğuya bakarken x itişi " + Number(d.ben.vx).toFixed(2) + ", z itişi " + Number(d.ben.vz).toFixed(2) + " oldu; ikisi de 1.06 olmalıydı. x ve z satırları aynı kalsın: yon.x * HIZ, yon.z * HIZ");
+}, { pitch: 0, yaw: -45 });
 ```
 
 ## Beş blok ötesi
@@ -179,6 +182,10 @@ dene("Yukarı bakınca yukarıda", function (d) {
   d.calistir(); var e = d.olay("parcacik")[0]; d.olsun(e, "Parçacık çıkmadı.");
   d.olsun(Math.abs(e.y - 70.62) < 0.01, "Dimdik yukarı bakarken alev y: " + e.y.toFixed(2) + " noktasında, 64 + 1.62 + 5 = 70.62 olmalı.");
 }, { pitch: -90 });
+dene("Başka yerden, başka yöne bakarken de 5 blok ileride", function (d) {
+  d.isinla(3.5, -2.5); d.calistir(); var e = d.olay("parcacik")[0]; d.olsun(e, "Parçacık çıkmadı.");
+  d.olsun(Math.abs(e.x - 3.5) < 0.01 && Math.abs(e.z - 2.5) < 0.01, "Oyuncu x: 3.5, z: -2.5 noktasında güneye bakıyor; alev x: 3.5, z: 2.5 yerine x: " + Number(e.x).toFixed(1) + ", z: " + Number(e.z).toFixed(1) + " noktasında. Üçünde de kalıp aynı: konum + yön * UZAK");
+}, { yaw: 0 });
 ```
 
 ## Son

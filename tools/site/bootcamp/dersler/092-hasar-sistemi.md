@@ -769,6 +769,9 @@ function vur(d) { d.calistir(); var z = d.ortam.varliklar[0]; d.saldir(z, 5, d.o
 dene("Arkadan iki kat", function (d) { var n = vur(d); d.olsun(n === 10, "Sırtı dönük zombiye 5 vurdun, " + n + " can gitti. 10 olmalı." + (n > 20 ? " Verdiğin hasar kendini yeniden tetikledi." : "")); d.olsun(d.aksiyon().some(function (s) { return /arkadan/i.test(duz(s)); }), "Arkadan vuruşta ekranda \"ARKADAN!\" yazmalı."); }, E(0));
 dene("Önden normal", function (d) { var n = vur(d); d.olsun(n === 5, "Sana bakan zombiye 5 vurdun, " + n + " can gitti. 5 olmalı."); }, E(180));
 dene("İlk vuruş gerçekten iptal", function (d) { vur(d); var z = d.ortam.varliklar[0]; d.olsun(d.olay("hasaryok").some(function (e) { return e.neden === "iptal"; }), "Gelen vuruş iptal edilmedi, hedef iki kez vurulmuş oldu."); }, E(0));
+dene("Yandan vuruş ve başka yönler", function (d) { d.calistir(); var z = d.ortam.varliklar[0]; d.saldir(z, 5, d.oyuncu, "player"); d.bekle(30); d.olsun(Math.round(100 - z._.can) === 5, "Zombi yana bakıyordu, yandan vuruş iki kat saydı. İki bakış dikse toplam 0 çıkar, 0.5'i geçmez."); d.ben.yaw = 90; d.saldir(z, 5, d.oyuncu, "player"); d.bekle(30); d.olsun(Math.round(100 - z._.can) === 15, "İkiniz de batıya bakıyordunuz, yani sırtı dönüktü; vuruş iki kat olmadı. Toplamda x de z de olmalı: a.x * b.x + a.z * b.z");
+  z._.yaw = 45; d.ben.yaw = 100; d.saldir(z, 5, d.oyuncu, "player"); d.bekle(30); d.olsun(Math.round(100 - z._.can) === 25, "Arkadan üçüncü vuruş iki kat olmadı. İki bakışın arası 55 derece, toplam 0.57 çıkar. Hesap doğruysa kilit bir önceki vuruştan sonra açılmamış olabilir.");
+  d.ben.yaw = 110; d.saldir(z, 5, d.oyuncu, "player"); d.bekle(30); d.olsun(Math.round(100 - z._.can) === 30, "İki bakışın arası 65 derece, toplam 0.42 çıkar; arkadan sayılmamalıydı."); }, E(90));
 ```
 
 ## Kendi oyununda yap

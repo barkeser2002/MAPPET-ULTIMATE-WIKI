@@ -352,6 +352,10 @@ Yüz: `var yuz = "yan";` ile başla. `o.y > v.y` ise `"üst"`, `o.y < v.y` ise `
 dene("Duvarın önüne konuyor", function (d) { d.bak(0.5, 65.5, 7); d.calistir(); d.olsun(d.blok(0, 65, 7) === "stonebrick", "Işık taşı duvardaki taşın yerine geçti. Vuruş noktasından göze doğru 0.01 geri gel."); d.olsun(d.blok(0, 65, 6) === "glowstone", "Işık taşı duvarın sana bakan yüzünün önünde olmalı."); d.olsun(d.gordu("yuz: yan"), "Duvarın önünden bakınca \"Yüz: yan\" yazmalı."); });
 dene("Öteki yandan da doğru", function (d) { d.bak(0.5, 65.5, 8); d.calistir(); d.olsun(d.blok(0, 65, 8) === "glowstone" && d.blok(0, 65, 7) === "stonebrick", "Duvara arkadan bakınca ışık taşı arka yüzün önüne konmalı."); }, { konum: [0.5, 14.5] });
 dene("Yere bakınca üstüne konuyor", function (d) { d.bak(0.5, 64, 3.5); d.calistir(); d.olsun(d.blok(0, 63, 3) === "grass", "Çimen bloğunun yerine ışık taşı geçti. Geri gelme y için de gerekli."); d.olsun(d.blok(0, 64, 3) === "glowstone", "Yere bakınca ışık taşı yerin üstüne konmalı."); d.olsun(d.gordu("yuz: ust"), "Yere bakınca \"Yüz: üst\" yazmalı."); });
+dene("Tavana ve yan duvara da konuyor", function (d) {
+  d.bak(0.5, 68, 1.5); d.calistir(); d.olsun(d.blok(0, 68, 1) === "stonebrick" && d.blok(0, 67, 1) === "glowstone", "Tavana bakınca ışık taşı tavanın altına konmalıydı."); d.olsun(d.gordu("yuz: alt"), "Tavana bakınca \"Yüz: alt\" yazmalı, \"" + d.sonMesaj() + "\" yazdı.");
+  d.temizle(); d.bak(4, 65.5, 1.5); d.calistir(); d.olsun(d.blok(4, 65, 1) === "stonebrick" && d.blok(3, 65, 1) === "glowstone", "Doğudaki duvara bakınca ışık taşı duvarın önüne, x 3'e konmalıydı. Geri gelme x için de gerekli."); d.olsun(d.gordu("yuz: yan"), "Yan duvara bakınca \"Yüz: yan\" yazmalı, \"" + d.sonMesaj() + "\" yazdı.");
+}, { doldur: [["stonebrick", -1, 68, 0, 1, 68, 2], ["stonebrick", 4, 64, 0, 4, 67, 3]] });
 ```
 
 ```yanlis
@@ -774,6 +778,7 @@ dene("Oyuncu duvara varıyor", function (d) { d.bak(0.5, 68.5, 12); d.calistir()
 dene("Duvarın içinden geçmiyor", function (d) { d.bak(0.5, 68.5, 12); d.calistir(); var enHiz = 0, once = d.ben.z; for (var i = 0; i < 60; i++) { d.bekle(1); enHiz = Math.max(enHiz, Math.abs(d.ben.z - once)); once = d.ben.z; } d.olsun(d.ben.z < 12, "Oyuncu duvarın öteki yanına geçti. Farkı uzaklığa böl, sonra HIZ ile çarp."); d.olsun(enHiz <= 1, "Oyuncu bir tickte " + enHiz.toFixed(1) + " blok uçtu. Hız HIZ kadar olmalı."); });
 dene("Takılan oyuncu bırakılıyor", function (d) { d.bak(0.5, 68.5, 12); d.calistir(); for (var i = 0; i < 130; i++) { d.bekle(1); d.ben.x = 0.5; d.ben.y = 64; d.ben.z = 3; } d.olsun(d.ortam.kuyruk.length === 0, "Oyuncu bir yere takıldı ve altı saniye sonra hâlâ çekiliyor. kalan sayacı bitince dur."); });
 dene("Boşa giden kanca", function (d) { d.bak(0.5, 95, 6); d.calistir(); d.bekle(5); d.olsun(d.gordu("bosa gitti") && Math.abs(d.ben.z - 0.5) < 0.1, "Göğe atılan kanca oyuncuyu çekmemeli."); });
+dene("Yana da aynı hızla çekiyor", function (d) { d.bak(12, 68.5, 8.5); d.calistir(); var en = 99, x = d.ben.x, z = d.ben.z, enHiz = 0; for (var i = 0; i < 60; i++) { d.bekle(1); enHiz = Math.max(enHiz, Math.hypot(d.ben.x - x, d.ben.z - z)); x = d.ben.x; z = d.ben.z; en = Math.min(en, Math.hypot(x - 11.5, d.ben.y - 68, z - 8.5)); } d.olsun(en < 1.6, "Doğudaki duvara atılan kanca oyuncuyu yanına götürmedi; en yakın " + en.toFixed(1) + " blok kaldı. x, y ve z farklarının üçü de gerekli."); d.olsun(enHiz <= 1, "Oyuncu bir tickte " + enHiz.toFixed(1) + " blok uçtu. Farkları uzaklığa böl, sonra HIZ ile çarp."); d.olsun(d.cagri("setMotion") < 45, "Oyuncu kancaya vardıktan sonra da çekilmeye devam etti. 1.2 bloktan yakınsa dur."); }, { doldur: [["stonebrick", 12, 64, 6, 12, 71, 11]] });
 ```
 
 ```yanlis

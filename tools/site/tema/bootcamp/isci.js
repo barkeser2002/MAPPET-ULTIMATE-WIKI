@@ -126,8 +126,14 @@ onmessage = function (m) {
     case 'npcNo': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) { x._.no = i.no; dunya.sistem.konanNpc[i.no] = x; dunya.sistem.konanHal[i.no] = JSON.stringify([i.durum, i.hal]); } }); break;
     case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
     case 'olay': {
-      // Hiç çalıştırılmadıysa önce editördeki kod yüklenir: düğmeye basınca bir şey olsun.
-      var h = kodu === null && i.kod ? dunya.yukle(kodu = i.kod) || tetikle(i.tetik) : tetikle(i.tetik);
+      // Editördeki kod yüklü olandan farklıysa önce o yüklenir: düğme hep ekranda görünen kodu çalıştırır.
+      var h = null;
+      if (i.kod && i.kod !== kodu) {
+        if (kodu !== null) dunya.yay({ t: 'sistem', yazi: 'Yeni kodun kaydedildi' });
+        dunya.kuyruk = [];
+        h = dunya.yukle(kodu = i.kod);
+      }
+      h = h || tetikle(i.tetik);
       gonder();
       postMessage({ t: 'oldu', hata: h });
       break;

@@ -425,6 +425,7 @@ function patla(c, m)
 dene("Zombiye değiyor", function (d) { d.calistir(); d.bekle(25); var s = d.sonMesaj(); d.olsun(d.gordu("degdi: zombie"), "Zombiye değmeliydi. Yazan: \"" + (s || "hiçbir şey") + "\""); d.olsun(!d.gordu("degdi: oyuncu"), "Top atanın kendisine değdi."); }, { gercekHasar: true, varliklar: [["zombie", 0.5, 10.5]] });
 dene("Yerdeki eşyayı geçiyor", function (d) { d.calistir(); d.bekle(25); d.olsun(d.gordu("degdi: zombie"), "Top yolda duran eşyaya takıldı. Canlı olmayanı atla."); }, { gercekHasar: true, varliklar: [["item", 0.5, 5.5, { esyasi: "bone" }], ["zombie", 0.5, 10.5]] });
 dene("Kimse yoksa sönüp bitiyor", function (d) { d.calistir(); d.bekle(40); d.olsun(!d.gordu("degdi"), "Yol boştu ama \"" + d.sonMesaj() + "\" yazdı."); d.olsun(d.iz("largesmoke").length === 1, "Yol boşken top sonuna kadar gidip sönmeliydi."); }, { varliklar: [] });
+dene("Yanında eşya duran zombiye de değiyor", function (d) { d.ortam.varliklar[0]._.y = 65; d.calistir(); d.bekle(25); d.olsun(d.gordu("degdi: zombie"), "Zombinin yanındaki taşın üstünde bir eşya duruyordu ve top zombiyi görmeden geçti. Atlamak için return değil continue yaz."); }, { gercekHasar: true, bloklar: [["stonebrick", 1, 64, 10]], varliklar: [["item", 1.4, 10.5, { esyasi: "bone" }], ["zombie", 0.5, 10.5]] });
 ```
 
 ## Kimin eseri?
@@ -892,6 +893,7 @@ function patla(c, m)
 var HEDEF = { gercekHasar: true, varliklar: [["zombie", 0.5, 10.5, { can: 12 }]], olaylar: { entity_death: "oldu" } };
 dene("Hasar atanın hanesine yazılıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.ortam.varliklar.length === 1 && d.ortam.varliklar[0]._.can < 12, "İlk top zombinin canını yakmalı ama öldürmemeli."); d.calistir(); d.bekle(30); d.olsun(d.gordu("indirdi"), "İki top zombiyi indirdi ama sohbette \"" + (d.sonMesaj() || "hiçbir şey") + "\" yazdı. Hasarı atanın adına ver."); d.olsun(d.gordu("oyuncu bir zombie"), "Ölüm atanın adına yazılmadı: \"" + d.sonMesaj() + "\""); }, HEDEF);
 dene("Zombi topun yönünde savruluyor", function (d) { var z = d.ortam.varliklar[0]._; d.calistir(); d.bekle(35); d.olsun(z.z - 10.5 > 4.6, "Zombi " + (z.z - 10.5).toFixed(1) + " blok geri gitti. damageAs biraz savurur, addMotion eklenince 5 bloktan fazla gitmeli."); }, HEDEF);
+dene("Çapraz atınca çapraz savruluyor", function (d) { var z = d.ortam.varliklar[0]._; z.x = 7.5; z.z = 7.5; d.ben.yaw = -45; d.calistir(); d.bekle(35); var x = z.x - 7.5, y = z.z - 7.5; d.olsun(x > 3 && x < 6 && Math.abs(x - y) < 0.7, "Çapraz atılan top zombiyi x yönünde " + x.toFixed(1) + ", z yönünde " + y.toFixed(1) + " blok itti; ikisi de 4 civarı olmalı. addMotion(m.yon.x * 0.3, 0.15, m.yon.z * 0.3)"); }, HEDEF);
 ```
 
 ## Neden damageAs?
@@ -1250,6 +1252,7 @@ var UC = { gercekHasar: true, varliklar: [["zombie", 0.5, 6.5], ["zombie", 0.5, 
 function patlama(d) { return d.iz("lava").length; }
 dene("Üç zombi, üç vuruş", function (d) { d.calistir(); d.bekle(30); d.olsun(patlama(d) === 3, "Üç zombi vardı, " + patlama(d) + " patlama oldu. Her zombiye bir kez."); var c = d.ortam.varliklar.map(function (v) { return v._.can; }); d.olsun(c.every(function (n) { return n < 20; }), "Bazı zombiler hiç hasar almadı. Kalan canlar: " + c.map(function (n) { return n.toFixed(0); }).join(", ")); }, UC);
 dene("Yeni top yeniden vuruyor", function (d) { d.calistir(); d.bekle(30); var z = d.ortam.varliklar[1]._; z.x = 0.5; z.z = 10.5; z.vx = z.vz = 0; var c = z.can; d.temizle(); d.calistir(); d.bekle(30); d.olsun(z.can < c, "İkinci top zombiye hasar vermedi. Liste her topta boş başlamalı."); }, UC);
+dene("Dip dibe duran iki zombi", function (d) { d.calistir(); d.bekle(30); var c = d.ortam.varliklar.map(function (v) { return v._.can; }); d.olsun(c.every(function (n) { return n < 20; }), "Dip dibe duran zombilerden biri hiç hasar almadı. Daha önce vurulanı atlarken return değil continue yaz, yoksa ötekilere bakılmaz."); }, { gercekHasar: true, varliklar: [["zombie", 0.5, 6.5], ["zombie", 0.5, 7.6], ["zombie", 0.5, 8.4]] });
 ```
 
 ## Dostu tanıyan top
@@ -1698,6 +1701,7 @@ function can(d) { return d.kisi("Ece")._.can; }
 dene("Dostu geçip zombiye değiyor", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) === 20, "Ece aynı takımda ama top ona değdi, canı " + can(d).toFixed(0) + " kaldı."); var z = d.ortam.varliklar[0]._; d.olsun(z.can < 15, "Zombi hasar almadı, canı " + z.can.toFixed(0) + "."); d.olsun(z.z > 12.5, "Zombi hasar aldı ama savrulmadı."); }, ORT("mavi", "mavi"));
 dene("Rakip takım hedeftir", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) < 20, "Ece kırmızı takımda, sen mavi. Top ona değmeliydi."); }, ORT("kirmizi", "mavi"));
 dene("Takımı olmayanlar dost sayılmıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(can(d) < 20, "İkinizin de takımı yok ama top Ece'yi dost sayıp geçti. Boş takımı ayrıca ele."); }, ORT("", ""));
+dene("Eşyayı geçiyor, değdiğinde patlayıp itiyor", function (d) { d.ben.yaw = -45; d.calistir(); d.bekle(35); var v = d.ortam.varliklar[1]._, x = v.x - 7.5, z = v.z - 7.5; d.olsun(v.can < 15, "Zombi hasar almadı. Yerdeki eşya hedef değildir: v.isLivingBase() sor."); d.olsun(d.iz("lava").length === 1, "Top değdiği yerde bir kez patlamalıydı, " + d.iz("lava").length + " patlama oldu."); d.olsun(x > 3 && x < 6 && Math.abs(x - z) < 0.7, "Çapraz atılan top zombiyi x yönünde " + x.toFixed(1) + ", z yönünde " + z.toFixed(1) + " blok itti; ikisi de 4 civarı olmalı. addMotion(m.yon.x * 0.3, 0.15, m.yon.z * 0.3)"); }, { gercekHasar: true, varliklar: [["item", 4, 4, { esyasi: "bone" }], ["zombie", 7.5, 7.5]], oyuncular: [] });
 ```
 
 ## Zor hali: kafadan vuruş

@@ -168,6 +168,7 @@ Tam sayı mı: `adet % 1 !== 0` doğruysa kesirlidir.
 ```denetim
 dene("Kötü sayıların hepsi", function (d) { ["-100", "0", "2.5", "1e999", "elma", "65", ""].forEach(function (x) { d.temizle(); d.yaz("!al elma " + x); d.olsun(d.gordu("1 ile 64 arasinda"), "\"!al elma " + x + "\" yazınca \"" + d.sonMesaj() + "\" cevabı geldi."); }); d.olsun(d.oyuncu.getStates().getNumber("altin") === 1000, "Reddedilen isteklerden sonra altın " + d.oyuncu.getStates().getNumber("altin") + " oldu."); }, { defter: { altin: 1000 } });
 dene("Doğru istek çalışıyor", function (d) { d.yaz("!al elma 3"); d.olsun(d.esya("apple") === 3 && d.oyuncu.getStates().getNumber("altin") === 85, "3 elma 15 altın eder; 100'den 85 kalmalı."); }, { defter: { altin: 100 } });
+dene("1 de 64 de geçerli", function (d) { d.yaz("!al elma 1"); d.olsun(d.esya("apple") === 1, "\"!al elma 1\" yazınca \"" + d.sonMesaj() + "\" cevabı geldi. 1 geçerli bir adettir."); d.yaz("!al elma 64"); d.olsun(d.esya("apple") === 65, "\"!al elma 64\" yazınca \"" + d.sonMesaj() + "\" cevabı geldi. 64 geçerli bir adettir."); }, { defter: { altin: 1000 } });
 ```
 
 ## Fiyat nereden gelmeli?

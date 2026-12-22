@@ -94,8 +94,13 @@ dene("Kapı açılıyor", function (d) { d.calistir(); d.olsun(d.blok(0, 64, -2)
 dene("Eski bloklar saklanıyor", function (d) {
   var l = d.fonk("kapiyiAc", d.ortam.dunya);
   d.olsun(l && l.length === 2, "Dönen dizide " + (l ? l.length : 0) + " kayıt var, 2 olmalı.");
+  d.olsun(!l[0].blok || l[0].blok.getBlockId, "Kayda bloğun adı yazılmış. Addan blok geri konmaz; w.getBlock(...) ne verdiyse onu sakla.");
   d.olsun(l[0].blok && l[0].blok.getBlockId() === "minecraft:bookshelf", "İlk kayıttaki blok " + (l[0].blok ? l[0].blok.getBlockId() : "yok") + ". Silmeden önce oku.");
   d.olsun(l[1].y === 65 && l[1].blok.getBlockId() === "minecraft:planks", "İkinci kayıt yanlış: y 65'teki tahtayı göstermeli.");
+}, { bloklar: [["bookshelf",0,64,-2],["planks",0,65,-2]] });
+dene("Kayıtta blokların yeri doğru", function (d) {
+  var l = d.fonk("kapiyiAc", d.ortam.dunya) || [];
+  l.forEach(function (k, i) { d.olsun(k.x === 0 && k.y === 64 + i && k.z === -2, (i + 1) + ". kayıttaki yer (" + [k.x, k.y, k.z].join(", ") + "), (0, " + (64 + i) + ", -2) olmalı. x: k[0], y: k[1], z: k[2]"); });
 }, { bloklar: [["bookshelf",0,64,-2],["planks",0,65,-2]] });
 ```
 

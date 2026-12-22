@@ -435,6 +435,11 @@ dene("Dolu sandıkta hiçbir şey silinmiyor", function (d) {
   d.blokTikla(0, 64, 4);
   d.olsun(d.kapta("diamond", 0, 64, 4) === 9, "Bütün gözler elmasla doluydu, " + d.kapta("diamond", 0, 64, 4) + " elmas kaldı. Boş göz yoksa return ile çık.");
 }, { kaplar: [{ id: "dropper", yer: [0, 64, 4], ic: { 0: "diamond", 1: "diamond", 2: "diamond", 3: "diamond", 4: "diamond", 5: "diamond", 6: "diamond", 7: "diamond", 8: "diamond" } }] });
+dene("Yüksek sayı çıkınca da boş göz seçiliyor", function (d) {
+  d.sans(0.99); d.blokTikla(0, 64, 4); var l = d.kap(0, 64, 4);
+  d.olsun(l.length === 3, "Rastgele sayı 0.99 çıktı ve sandıkta " + l.length + " eşya var, 3 olmalıydı. Sayıyı kap.size() ile değil listenin uzunluğuyla çarp: bos.length");
+  d.olsun(!l.some(function (e) { return e.goz < 3; }), "Rastgele sayı 0.99 çıktı ama eşyalar yine ilk gözlere kondu. Sıra: Math.floor(Math.random() * bos.length)");
+});
 ```
 
 ## Her oyuncuya günde bir kez
@@ -638,6 +643,11 @@ dene("Kalan eşyalar sıradaki oyuncuya geçmiyor", function (d) {
   d.blokTikla(0, 64, 4); d.blokTikla(0, 64, 4, a);
   d.olsun(d.kap(0, 64, 4).length === 3, "Sen almadan gittin, sonra Ayşe açtı ve sandıkta " + d.kap(0, 64, 4).length + " eşya gördü. Yenisini koymadan önce kap.clear() çağır.");
 });
+dene("Yakındaki üst üste sandıklar da ayrı", function (d) {
+  d.blokTikla(0, 64, 4); d.blokTikla(0, 64, 7); d.blokTikla(0, 66, 4);
+  d.olsun(d.kap(0, 64, 7).length === 3, "Yalnız z değeri başka olan sandık açılmadı. Satırın adına z'yi de kat.");
+  d.olsun(d.kap(0, 66, 4).length === 3, "Yalnız y değeri başka olan sandık açılmadı. Satırın adına y'yi de kat.");
+}, { kaplar: [{ yer: [0, 64, 4] }, { yer: [0, 64, 7] }, { yer: [0, 66, 4] }] });
 ```
 
 ## Yalnız işaretli sandık

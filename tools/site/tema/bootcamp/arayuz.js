@@ -409,7 +409,7 @@
       else if (e.t === 'hasar' && bana) cal('player.hurt', 1);
       else if (e.t === 'olum' && bana) this.satir('Öldün ve doğduğun yere döndün.', 'sistem');
       else if (e.t === 'iptal') this.satir('(mesajın iptal edildi, kimse görmedi)', 'sistem');
-      else if (e.t === 'bosesya') this.satir('(boş eşya: ' + (e.yazi ? '"' + e.yazi + '" adında bir eşya yok' : 'eşya oluşturulamadı') + ')', 'sistem');
+      else if (e.t === 'bosesya') this.satir('(boş eşya: ' + (e.adet !== undefined ? 'adet ' + e.adet + ' yazılmış, en az 1 olmalı' : e.yazi ? '"' + e.yazi + '" adında bir eşya yok' : 'eşya oluşturulamadı') + ')', 'sistem');
       else if (e.t === 'kayit') this.satir('[' + { info: 'BİLGİ', warning: 'UYARI', error: 'HATA', debug: 'AYRINTI' }[e.duzey] + '] ' + e.yazi, 'kayit ' + e.duzey);
       else if (e.t === 'uyari' || e.t === 'sistem') this.satir('(' + e.yazi + ')', 'sistem');
       else if (e.t === 'not') this.satir('Bootcamp notu: ' + e.yazi, 'not');
@@ -842,7 +842,7 @@
       var d = m.denetim;
       if (d && d.ic) { this.bildir('hata', 'Denetim çalışamadı', 'Bu bizim hatamız: ' + d.ic); return; }
       this.s.sonuclandi(m);
-      if (d && d.sonuc) this.s.denetlendi(d.sonuc);
+      if (d && d.sonuc) { d.sonuc.forEach(function (s) { if (s.ic) console.warn('Denetim yarıda kaldı (' + s.etiket + '): ' + s.ic); }); this.s.denetlendi(d.sonuc); }
       if (m.hata) { this.hataGoster(m.hata); return; }
       this.ed.hata(0);
       if (!d || !d.sonuc) { this.s.gecti(); return; }

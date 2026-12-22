@@ -81,6 +81,7 @@ function main(c)
 dene("Yetkili duyuru yapıyor", function (d) { d.yaz("!duyuru Merhaba"); d.olsun(d.gordu("[duyuru] merhaba"), "Listedeki oyuncunun duyurusu çıkmadı."); });
 dene("Ece yapamıyor", function (d) { var e = d.ortam.oyuncular[1]; d.yaz("!duyuru Hile", e); d.olsun(!d.gordu("hile"), "Listede olmayan Ece'nin duyurusu herkese gitti."); d.olsun(d.gordu("yetkin yok", e), "Ece'ye neden olmadığı söylenmedi."); }, { oyuncular: ["Ece"] });
 dene("Harf büyüklüğü ve boşluk", function (d) { d.olsun(d.fonk("yetkiliMi", d.baskasi("BEKCI")) === true, "BEKCI adı listedeki bekci ile eşleşmedi."); d.olsun(d.fonk("yetkiliMi", null) === false, "Oyuncu yokken yetkiliMi(null) false olmalı."); d.olsun(d.fonk("yetkiliMi", d.varlik("cow")) === false, "İnek yetkili sayıldı."); });
+dene("Adı bekci olan zombi yetkili değil", function (d) { var z = d.varlik("zombie"); z.setName("bekci"); d.olsun(d.fonk("yetkiliMi", z) === false, "İsim etiketiyle bekci adı verilmiş bir zombi yetkili sayıldı. Önce p.isPlayer() sor."); });
 ```
 
 ## Gizlemek yeter mi?

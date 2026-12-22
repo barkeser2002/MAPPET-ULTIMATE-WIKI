@@ -167,6 +167,7 @@ function main(c)
 dene("İlk bulunca duruyor", function (d) { d.calistir(); d.olsun(d.gordu("sandik var"), "Yanında sandık varken \"" + d.sonMesaj() + "\" yazdı."); var n = d.cagri("getBlock"); d.olsun(n < 60, "Sandık en baştaki köşedeyken " + n + " bloğa bakıldı."); }, { bloklar: [["chest", -4, 64, -4]] });
 dene("Yoksa sonuna kadar bakıyor", function (d) { d.calistir(); d.olsun(d.gordu("sandik yok") && d.cagri("getBlock") === 243, "Sandık yokken 243 bloğun hepsine bakılmalı, " + d.cagri("getBlock") + " bloğa bakıldı."); }, { bloklar: [] });
 dene("Son köşedeki de bulunuyor", function (d) { d.calistir(); d.olsun(d.gordu("sandik var"), "Son köşedeki sandık bulunamadı."); }, { bloklar: [["chest", 4, 65, 4]] });
+dene("Başka bir yerde de çalışıyor", function (d) { d.isinla(20.5, -8.5); d.calistir(); d.olsun(d.gordu("sandik var"), "Oyuncu x: 20, z: -8 noktasında, sandık iki blok ötesinde ama bulunamadı. Bakılan yer oyuncunun yerine göre olmalı: x + dx, y + dy, z + dz"); }, { bloklar: [["chest", 22, 65, -6]] });
 ```
 
 ## Yarıçapı seç

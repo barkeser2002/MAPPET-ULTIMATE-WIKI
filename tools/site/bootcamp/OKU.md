@@ -101,7 +101,13 @@ dene("Canı 6 olan uyarı alıyor", function (d, kod) {
 
 `d` ve `kod` neler yapabilir: `../tema/bootcamp/denetim.js` (varlık ekleme, öldürme, gün atlama, blok okuma dahil). Neden cümlesi öğrenciye gösterilir: ne beklendiğini ve ne olduğunu söyle, suçlama.
 
+- Anlatım, öğrencinin hatasına verdiği cevabı neden cümlesinden tanır ve sayfa ilk düşen denetimi gösterir. Var olan cümleleri değiştirme, yeni `dene(...)` satırını adımın sonuna ekle.
+- Denetimin kendisi yarıda kesilirse (öğrenci `return` unutmuş, metin yerine nesne saklamış) sayfa genel bir cümle yazar: hangi fonksiyondan ne döndüğünü söyler. Asıl hata konsoldadır, `sina.js` de "denetimi yarıda kesti" diye sayar.
+- Yön, yer ve sınır iste: oyuncu 0,0'dan uzakta ve çapraz bakarken, eksi koordinatta, tam sınırdaki sayıyla. `continue` yerine `return` yazanı yakalamak için `d.karistir()` çağır: `getEntities` listesinde oyuncular sona geçer.
+
 ## Ortam
+
+Oyunun altındaki düğmeler ekrandaki kodu çalıştırır: öğrenci Çalıştır'a basmadan kodu değiştirmişse önce yeni kod yüklenir (`isci.js`, `olay` işi).
 
 `can, enCok, aclik, seviye, egil, kos, suda, yaw, pitch, elde, esyalar, oyuncular, varliklar, bloklar, defter, zaman, yagmur` dünyayı kurar.
 

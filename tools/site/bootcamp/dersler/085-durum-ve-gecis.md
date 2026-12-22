@@ -740,6 +740,7 @@ Süresi olmayan hal burada durur: `if (!SURE[yeni]) return;`
 dene("Kapı turunu kendi başına tamamlıyor", function (d) { d.calistir(); d.olsun(d.durum("kapi") === "aciliyor", "Basınca kapı aciliyor haline geçmeli, şu an " + (d.durum("kapi") ? "\"" + d.durum("kapi") + "\"" : "hiçbir hal yazılmadı") + "."); d.bekle(30); d.olsun(d.durum("kapi") === "acik", "Bir buçuk saniye sonra kapı acik olmalı, şu an \"" + d.durum("kapi") + "\"."); d.bekle(100); d.olsun(d.durum("kapi") === "kapali", "Tur bitince kapı kapali olmalı, şu an \"" + d.durum("kapi") + "\"."); d.olsun(d.blok(0, 64, 5) === "iron_bars", "Defterde kapali yazıyor ama çubuklar yerine inmedi."); });
 dene("Üst üste basış turu bozmuyor", function (d) { for (var i = 0; i < 12; i++) { d.calistir(); d.bekle(5); } d.bekle(90); var n = d.sohbet().filter(function (m) { return /kapi.*aciliyor/.test(sade(m)); }).length; d.olsun(n === 1, "Kapı açılırken 11 kez daha basıldı. aciliyor haline 1 kez girilmeliydi, " + n + " kez girildi."); d.olsun(d.durum("kapi") === "kapali", "Son durum kapali olmalı, şu an \"" + d.durum("kapi") + "\"."); });
 dene("Tur bitince yeniden açılabiliyor", function (d) { d.calistir(); d.bekle(130); d.temizle(); d.calistir(); d.olsun(d.durum("kapi") === "aciliyor", "İkinci turda kapı açılmadı, hal \"" + d.durum("kapi") + "\" olarak kaldı."); });
+dene("Açılınca çubuklar kalkıyor", function (d) { d.calistir(); d.bekle(30); d.olsun(d.blok(0, 64, 5) === "air" && d.blok(0, 66, 5) === "air", "Defterde \"" + d.durum("kapi") + "\" yazıyor ama çubuklar yerinde duruyor. gec içinde ciz(c, SIRA[yeni]) çağır."); });
 ```
 
 ## Zor hali: kilit
@@ -935,6 +936,11 @@ var ANAHTAR = [{ id: "tripwire_hook", ad: "Kale Anahtarı" }];
 dene("Anahtarsız açılmıyor", function (d) { d.calistir(); d.olsun(d.gordu("kapi kilitli"), "Elinde anahtar olmayan oyuncuya \"Kapı kilitli\" mesajı gitmeli. Son mesaj: \"" + d.sonMesaj() + "\""); var h = d.durum("kapi"); d.olsun(h === null || h === "kilitli", "Anahtar yokken hal değişti: \"" + h + "\". Kilitli halden anahtarsız çıkılmamalı."); }, { esyalar: [], egil: false });
 dene("Anahtarla açılıyor", function (d) { d.calistir(); d.olsun(d.durum("kapi") === "aciliyor", "Elinde anahtarla basan oyuncuya kapı açılmalı, hal " + (d.durum("kapi") || "değişmedi") + "."); d.bekle(130); d.olsun(d.durum("kapi") === "kapali", "Tur bitince kapı kapali olmalı, şu an \"" + d.durum("kapi") + "\"."); }, { esyalar: ANAHTAR, secili: 0 });
 dene("Eğilip anahtarla basınca kilitleniyor", function (d) { d.calistir(); d.bekle(130); d.ben.egil = true; d.calistir(); d.olsun(d.durum("kapi") === "kilitli", "Kapalı kapıya eğilerek ve anahtarla basıldı. Hal kilitli olmalı, şu an \"" + d.durum("kapi") + "\"."); d.ben.egil = false; d.bosalt(); d.bekle(5); d.calistir(); d.olsun(d.durum("kapi") === "kilitli", "Kilitlenen kapı anahtarsız basışta yine açıldı. Kilit ayrı bir bayrakta değil, halin içinde durmalı."); }, { esyalar: ANAHTAR, secili: 0 });
+dene("Kapalı kapıda üç ayrı basış", function (d) {
+  var o = d.ortam.defter; o.setString("kapi", "kapali"); d.calistir(); d.olsun(d.durum("kapi") === "aciliyor", "Kapalı kapıya anahtarla ama eğilmeden basıldı. Hal aciliyor olmalı, şu an \"" + d.durum("kapi") + "\".");
+  d.ortam.kuyruk.length = 0; o.setString("kapi", "acik"); d.ben.egil = true; d.calistir(); d.olsun(d.durum("kapi") === "acik", "Kapı açıkken basmak hiçbir şey değiştirmemeli, hal \"" + d.durum("kapi") + "\" oldu.");
+  o.setString("kapi", "kapali"); d.bosalt(); d.calistir(); d.olsun(d.durum("kapi") === "aciliyor", "Kapalı kapıya eğilerek ama anahtarsız basıldı. Hal aciliyor olmalı, şu an \"" + d.durum("kapi") + "\".");
+}, { esyalar: ANAHTAR, secili: 0 });
 ```
 
 ## Son

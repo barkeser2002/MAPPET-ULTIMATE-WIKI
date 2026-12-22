@@ -518,6 +518,7 @@ dene("Girişte can doluyor", function (d) { d.calistir(); d.olsun(d.ben.can === 
 dene("Ölen oyuncu kapıya dönüyor", function (d) { d.ben.x = 3.5; d.calistir(); d.ol(); d.olsun(d.boyut() === "zindan", "Oyuncu zindanda yeniden doğmalıydı."); d.calistir(); d.olsun(d.boyut() === "", "Ölünce dönüş yeri silindi ve oyuncu zindanda kaldı. teleportBack cevabına bak, yoksa teleportToOverworld çağır."); d.olsun(Math.abs(d.ben.x - 3.5) < 0.1 && Math.abs(d.ben.z - 2.5) < 0.1, "Oyuncu ana dünyaya döndü ama kapının önünde değil. Kapının yerini ışınlamadan önce durumlara yaz."); });
 dene("Oyundan çıkıp giren dışarı alınıyor", function (d) { d.calistir(); d.calistir("giris"); d.olsun(d.boyut() === "", "Oyuncu yeniden girdi ve hâlâ zindanda. giris fonksiyonu onu çıkarmalı."); });
 dene("Dışarıdaki oyuncuya dokunulmuyor", function (d) { d.ben.x = 7.5; d.calistir("giris"); d.olsun(Math.abs(d.ben.x - 7.5) < 0.1 && d.sohbet().length === 0, "Ana dünyada giren oyuncu yerinden oynatıldı ya da ona mesaj yazıldı. giris önce zindandaMi diye sormalı."); });
+dene("Yüksekteki kapıya dönüş", function (d) { d.ben.y = 80; d.calistir(); d.ol(); d.calistir(); d.olsun(d.boyut() === "" && d.ben.y > 78, "Kapı 80. yükseklikteydi, ölüp çıkan oyuncu " + Math.round(d.ben.y) + ". yüksekliğe kondu. kapi.y durumunu da yaz."); }, { doldur: [["obsidian", -1, 79, 0, 1, 79, 4]] });
 ```
 
 ```yanlis

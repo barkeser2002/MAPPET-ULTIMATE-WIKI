@@ -294,6 +294,7 @@ function at(d) { d.calistir(); d.bekle(30); }
 dene("Duvarda duruyor", function (d) { at(d); d.olsun(d.gordu("duvar: z 12"), "Taş duvar z 12'de ama \"" + (d.sonMesaj() || "hiçbir şey") + "\" yazdı."); }, { bloklar: duvar(-3, 3) });
 dene("Ot yolunu kesmiyor", function (d) { at(d); d.olsun(d.gordu("duvar: z 12"), "Yolda ot, arkasında duvar var. Top otun içinden geçmeliydi. Yazan: \"" + (d.sonMesaj() || "hiçbir şey") + "\""); }, { bloklar: [["grass", 0, 64, 6], ["tallgrass", 0, 65, 6]].concat(duvar(-3, 3)) });
 dene("Eksi koordinatta doğru blok", function (d) { d.ben.x = -1.5; at(d); d.olsun(d.gordu("duvar: z 12"), "x -1.5 noktası -2 numaralı bloktadır ve orada duvar var. Top görmeden geçti: Math.floor kullan."); }, { bloklar: duvar(-4, -2) });
+dene("Üç eksende de yuvarlıyor", function (d) { var w = { getWorld: function () { return d.ortam.dunya; } }; d.olsun(d.fonk("duvarMi", w, -4.5, 65.9, -6.5) === true, "(-4.5, 65.9, -6.5) noktası (-5, 65, -7) numaralı bloktadır ve orası taş. x, y ve z'nin üçünü de Math.floor ile çevir."); d.olsun(d.fonk("duvarMi", w, -3.5, 65.9, -6.5) === false, "(-3.5, 65.9, -6.5) noktası boş ama duvar sayıldı."); }, { bloklar: [["stonebrick", -5, 65, -7]] });
 ```
 
 ## Yakına çok, uzağa az
@@ -1172,6 +1173,16 @@ function duvar() { var l = []; for (var x = -3; x <= 3; x++) for (var y = 64; y 
 function giden(d) { d.calistir(); d.bekle(14); return d.ortam.varliklar.map(function (v) { return 100 - v._.can; }); }
 dene("Duvarın arkası korunuyor", function (d) { var g = giden(d); d.olsun(g[1] === 0, "Camın arkasındaki " + g[1].toFixed(1) + " hasar aldı, 0 olmalı."); d.olsun(g[0] > 0, "Camın önündeki hasar almadı."); }, { gercekHasar: true, bloklar: duvar(), varliklar: [["villager", 1.7, 11, { can: 100 }], ["villager", 1, 13.6, { can: 100 }]] });
 dene("Açıktakiler hasar alıyor", function (d) { var g = giden(d); d.olsun(g.every(function (n) { return n > 0; }), "Önünde engel olmayan birine hasar gitmedi. Giden hasarlar: " + g.map(function (n) { return n.toFixed(1); }).join(", ")); }, { gercekHasar: true, bloklar: duvar(), varliklar: [["villager", 2.5, 11, { can: 100 }], ["villager", -2.2, 10, { can: 100 }], ["villager", 0.5, 8.6, { can: 100 }]] });
+dene("Tek direk yalnız kendi arkasını koruyor", function (d) {
+  var w = { getWorld: function () { return d.ortam.dunya; } }, m = { x: 0.5, y: 65.6, z: 0.5 }, a = function (x, y, z, n) { return d.fonk("acikMi", w, n || m, { x: x, y: y, z: z }); };
+  d.olsun(a(6.5, 64, 6.5) === false, "Direk, patlama ile köylünün tam ortasında ama yol açık sayıldı.");
+  d.olsun(a(6.5, 64, 0.5) === true && a(0.5, 64, 6.5) === true, "Direk yolun üstünde değil ama yol kapalı sayıldı. Ara noktanın x'i de z'si de m'den k'ye doğru birlikte ilerlemeli.");
+  d.olsun(a(9.5, 64, 9.5, { x: 5.5, y: 65.6, z: 5.5 }) === true, "Direk patlamanın öteki yanında kaldı ama yol kapalı sayıldı. Hesaba m'den başla: m.x + (k.x - m.x) * oran");
+  d.olsun(a(0.5, 64, 3.5, { x: 6.5, y: 65.6, z: 3.5 }) === false, "Direk tam arada ama yol açık sayıldı. Hesaba m'den başla: m.x + (k.x - m.x) * oran");
+  d.olsun(a(0.5, 68, -6.5, { x: 0.5, y: 64.2, z: 0.5 }) === true, "Köylü yukarıda, aradaki alçak taşın üstünden görünüyor ama yol kapalı sayıldı. Ara noktanın y'si de m.y'den k.y + 1'e çıkmalı.");
+  d.olsun(a(10.5, 68, -6.5, { x: 10.5, y: 64.2, z: 0.5 }) === false, "Patlamanın hemen önünde taş var ama yol açık sayıldı. Ara noktanın y'si m.y'den başlamalı: m.y + (k.y + 1 - m.y) * oran");
+  d.olsun(a(0.5, 64, -4.5) === true, "Alçak taşın arkasındaki köylünün gövdesi açıkta ama yol kapalı sayıldı. Ayağına değil gövdesine bak: k.y + 1");
+}, { bloklar: [["stonebrick", 3, 64, 3], ["stonebrick", 3, 65, 3], ["stonebrick", 3, 66, 3], ["stonebrick", 0, 64, -3], ["stonebrick", 10, 64, -1]] });
 ```
 
 ## Patlayan ateş topu
@@ -1768,6 +1779,8 @@ dene("Duvarda patlıyor, yakına çok uzağa az", function (d) { var g = giden(d
 dene("Hedefe değince patlıyor", function (d) { var g = giden(d); d.olsun(g[0] > 6, "Yoldaki köylüye değen top " + g[0].toFixed(1) + " hasar verdi."); d.olsun(d.iz("lava").length === 1 && d.iz("lava")[0][2] < 8.6, "Top köylüye değince patlamadı, yoluna devam etti."); }, E([[0.5, 8]]));
 dene("Menzili bitince patlıyor", function (d) { d.calistir(); d.bekle(60); var l = d.iz("lava"); d.olsun(l.length === 1, l.length ? "Birden çok patlama oldu." : "Top menzili bitince patlamadı."); d.olsun(Math.abs(l[0][2] - 18.5) < 1.1, "Menzil 18 blok, patlama z " + l[0][2].toFixed(1) + " noktasında oldu."); d.olsun(!d.ortam.kuyruk.length, "Top patladı ama döngüsü sürüyor."); }, E([], true));
 dene("Atana dokunmuyor", function (d) { d.ben.z = 10.5; d.calistir(); d.bekle(10); d.olsun(d.ben.can === 20, "Duvarın dibinden atan oyuncu kendi topundan hasar aldı, canı " + d.ben.can.toFixed(1) + "."); }, E([]));
+dene("Yukarı ve doğuya da uçuyor", function (d) { d.ben.yaw = -90; d.ben.pitch = -20; d.calistir(); d.bekle(60); var l = d.iz("lava"); d.olsun(d.iz("flame").length > 10, "Top uçarken görünmüyor. Her adımda iz(c, m) çağır."); d.olsun(l.length === 1 && Math.abs(l[0][0] - 17.4) < 1.1 && Math.abs(l[0][1] - 71.8) < 1.1, "Doğuya ve 20 derece yukarı atılan top " + (l[0] ? "(" + l[0].slice(0, 3).map(function (n) { return n.toFixed(1); }).join(", ") + ") noktasında patladı" : "patlamadı") + ", (17.4, 71.8, 0.5) civarı olmalıydı. x, y ve z'nin üçü de ilerlemeli."); }, E([], true));
+dene("Biri atlanınca ötekiler unutulmuyor", function (d) { d.ben.z = 9.5; var g = giden(d); d.olsun(g[1] > 3, "Atan patlamanın yanındaydı, bir köylü de camın arkasındaydı; açıktaki köylü hasar almadı. Birini atlamak için return değil continue yaz."); }, E([[1, 13.6], [1.9, 11.3]]));
 ```
 
 ## Zor hali: buz topu
@@ -2258,6 +2271,7 @@ function say(d, id) { var n = 0; for (var x = -4; x <= 4; x++) for (var z = 7; z
 dene("Su donuyor, toprak donmuyor", function (d) { d.calistir(); d.bekle(25); var n = say(d, "ice"); d.olsun(n >= 20, "Havuzda " + n + " buz var, en az 20 olmalı."); d.olsun(say(d, "ice") + say(d, "water") === 35, "Havuz 35 blok su, şimdi su ve buz toplamı " + (say(d, "ice") + say(d, "water")) + ". Yalnız suyu dondur."); }, { bloklar: HAVUZ });
 dene("On saniye sonra çözülüyor", function (d) { d.calistir(); d.bekle(25); d.bekle(120); d.olsun(say(d, "ice") > 0, "Buz 10 saniye dolmadan çözüldü."); d.bekle(100); d.olsun(say(d, "ice") === 0 && say(d, "water") === 35, "On saniye geçti, havuzda " + say(d, "ice") + " buz ve " + say(d, "water") + " su var. 35 su olmalı."); }, { bloklar: HAVUZ });
 dene("Arada konan bloğa dokunmuyor", function (d) { d.calistir(); d.bekle(25); d.calistir("kir"); d.bekle(220); d.olsun(d.blok(0, 63, 11) === "planks", "Biri buzu kırıp tahta koymuştu, çözülünce tahta silindi. Önce hâlâ buz mu diye bak."); }, { bloklar: HAVUZ });
+dene("Başka yerdeki havuzda da çalışıyor", function (d) { d.ben.x = 13.5; d.calistir(); d.bekle(25); var n = 0; for (var x = 9; x <= 17; x++) for (var z = 7; z <= 15; z++) if (d.blok(x, 63, z) === "ice") n++; d.olsun(n >= 20, "Havuz x 13 çevresindeyken yalnız " + n + " blok buz oldu. Yer, topun düştüğü noktaya göre olmalı: x + dx, z + dz"); d.bekle(220); d.olsun(d.blok(13, 63, 11) === "water", "x 13 çevresindeki buz on saniye sonra çözülmedi. Listeye x + dx ve z + dz yaz."); }, { bloklar: HAVUZ.map(function (b) { return [b[0], b[1] + 13, b[2], b[3]]; }) });
 ```
 
 ## Kendi oyununda yap

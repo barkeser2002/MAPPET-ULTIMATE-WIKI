@@ -720,6 +720,7 @@ function yesil(d) { var g = d.gor(d.npc("koylu")); d.olsun(g, "Köylü görünme
 dene("Renk azar azar değişiyor", function (d) { var l = [], n = 0, i; d.npcle("koylu"); for (i = 0; i < 26; i++) { l.push(yesil(d)); d.bekle(1); } for (i = 1; i < l.length; i++) if (l[i] !== l[i - 1]) n++; d.olsun(n >= 8, "Renk yalnız " + n + " kez değişti, on ara renk bekleniyordu."); d.olsun(l.every(function (x, j) { return !j || x <= l[j - 1]; }), "Renk ileri geri zıpladı: " + l.join(", ")); });
 dene("Sonunda tam kırmızı", function (d) { d.npcle("koylu"); d.bekle(24); d.olsun(yesil(d) === 107, "Bir saniye sonra yeşil payı " + yesil(d) + ", 107 olmalıydı. renk(1) son adımda gelmeli."); });
 dene("Skin duruyor, eski hali geliyor", function (d) { var once = d.morfMetni(d.npc("koylu")); d.npcle("koylu"); d.bekle(11); d.olsun(/koylu\.png/.test(d.morfMetni(d.npc("koylu"))), "Geçişin ortasında skin kayboldu. Her adımda temiz metinden başla."); d.bekle(130); d.olsun(d.morfMetni(d.npc("koylu")) === once, "Köylü eski haline dönmedi: " + d.morfMetni(d.npc("koylu"))); });
+dene("İki tickte bir adım", function (d) { d.npcle("koylu"); d.bekle(10); var y = yesil(d); d.olsun(y > 170 && y < 200, "Yarım saniye sonra köylü yarı yolda olmalıydı, yeşil payı 255'ten 181'e inmeliydi, şu an " + y + ". i. adımın zamanı i * 2 tick."); });
 ```
 
 ```yanlis
