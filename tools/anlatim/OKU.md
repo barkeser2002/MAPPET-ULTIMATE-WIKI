@@ -18,11 +18,11 @@ Oynatıcı kutusu yok. `yonetmen.js` ders sayfasının kendisini yönetir: ses, 
 4. Kökte `python3 tools/site/uret.py --aramasiz`, burada `python3 dene/sunucu.py`. `node dene/dene.cjs mas 1 30 3 a` kare çeker, `node dene/dallar.cjs <iki|goster|uc|soru|bosta|gez|dokun> [tel]` öğrenci davranışlarını dener. `Q='?duz'` 3B kapalı, `SESSIZ=1` sessiz dener.
 
 ## GitHub'da seslendirme
-`.github/workflows/anlatim.yml` dersleri kendisi seslendirir ve yayınlar. `ders/hazir.json` listesindeki bir dersin metni değişince ya da listeye yeni ders girince (main'e gidince): her ders ayrı makinede seslendirilir (bir ders yaklaşık 1,5 ile 3 saat), gerçek sayfada bilgisayar ve telefon boyutunda baştan sona denenir, sonra sırası gelince beklemeden `bootcamp/anlatim/` altına yazılır ve site yenilenir (`ses/yayinla.sh`). Sırada bir ders eksik kalırsa sonrakiler onu bekler; başarısız işler yeniden çalıştırılabilir, üretilmiş cümleler saklanır. Üç denemede de anlaşılmayan (puanı 0,85'in altında) cümle varsa ders yayınlanmaz.
+`.github/workflows/anlatim.yml` dersleri kendisi seslendirir ve yayınlar. `ders/hazir.json` listesindeki bir dersin metni değişince ya da listeye yeni ders girince (main'e gidince): her ders ayrı makinede seslendirilir (bir ders yaklaşık 1,5 ile 3 saat), gerçek sayfada bilgisayar ve telefon boyutunda baştan sona denenir, sonra sırası gelince beklemeden `bootcamp/anlatim/` altına yazılır ve site yenilenir (`ses/yayinla.sh`). Biten her ders kısa bir yayın işi başlatır (`yayinla` seçeneği); o iş, hangi çalışmada kaydedildiğine bakmadan sırası gelen bütün dersleri koyar. Sırada bir ders eksik kalırsa sonrakiler onu bekler. Süresi yetmeyen ders en çok üç kez kendini yeniden başlatır ve kaldığı yerden sürer, çünkü üretilmiş cümleler saklanır. Üç denemede de anlaşılmayan (puanı 0,85'in altında) cümle varsa ders yayınlanmaz.
 
 Ses örneği depoda yalnızca kilitli durur: `ses/ornek.kilit`. Kilidi `SES_ANAHTARI` sırrı açar (`ses/kilit.py`). Örnek ilk kez ya da yeni parolayla kilitlenecekse iş akışı açık anahtarı uyarı olarak yazar: `python ses/kilit.py kilitle <açık anahtar> <örnek klasörü>`.
 
-İş akışı elle de başlatılır (`dersler`, `prova`). `prova` yayındaki 1. dersin sesiyle kaydeder, bütün adımları dener, hiçbir şey yayınlamaz.
+İş akışı elle de başlatılır (`dersler`, `ayni_anda`, `prova`, `yayinla`). Uzun bir listeyi tek seferde vermek güvenlidir: `ayni_anda` kadarı kaydedilir, ötekiler sırada bekler. `prova` yayındaki 1. dersin sesiyle kaydeder, bütün adımları dener, hiçbir şey yayınlamaz.
 
 ## Kendi makinende
 Ses örneği ve ham sesler depoda durmaz: `ANLATIM_REF` örneğin, `ANLATIM_SES` üretilen parçaların klasörüdür. Cila için LSP, Zam ve Dragonfly VST3 eklentileri `/usr/lib/vst3` altında kurulu olmalı.
