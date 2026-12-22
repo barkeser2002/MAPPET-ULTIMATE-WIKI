@@ -4,7 +4,7 @@
    cevap alamayınca işçiyi kapatıp yenisini açar. */
 'use strict';
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
-importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'mappet.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
+importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
 
 var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
@@ -62,7 +62,8 @@ onmessage = function (m) {
       break;
     // Ekrandaki oyuncu: bakış ve yürüme. Son girdi, yenisi gelene kadar her tickte uygulanır.
     case 'bak': dunya.ben._.yaw = i.yaw; dunya.ben._.pitch = i.pitch; if (ayar.kontrol && /yaw|pitch/.test(ayar.kontrol)) { dunya.kirli = true; gonder(); } break;
-    case 'yuru': girdi = i.g; break;
+    case 'yuru': girdi = i.g; if (girdi.ileri || girdi.yan) dunya.rota = null; break;
+    case 'git': dunya.rotaKur(i.x, i.z); break;
     case 'kir': {
       var b = dunya.blokAl(i.x, i.y, i.z);
       if (b._.id !== 'air' && b._.id !== 'bedrock' && !/^mappet:/.test(b._.id)) { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }

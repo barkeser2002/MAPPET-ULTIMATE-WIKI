@@ -11,7 +11,7 @@
    Hem Web Worker'da (self.Denetim) hem Node'da (module.exports) çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./mappet.js'));
+  if (typeof module === 'object' && module.exports) module.exports = kur(require('./derleyici.js'), require('./taklit.js'), require('./bolge.js'));
   else kok.Denetim = kur(kok.Derleyici, kok.Taklit, kok.Sistem);
 })(typeof self !== 'undefined' ? self : this, function (D, T, Sistem) {
   'use strict';
@@ -97,6 +97,20 @@
       if (h) throw new Kaldi('"' + h.ad + '" scriptinde ' + hataYazisi(h.hata));
       return s || {};
     },
+    /** Oyuncuyu yürüterek bir noktaya götürür; oraya varamazsa false döner. */
+    git: function (x, z) { var o = this.ortam, n = 0; o.rotaKur(x, z); while (o.rota && n++ < 420) this.bekle(1); this.bekle(4); return Math.hypot(this.ben.x - x, this.ben.z - z) < 0.6; },
+    /** Yürütmeden, bir anda bir yere koyar. */
+    isinla: function (x, z, y) { this.ben.x = x; this.ben.z = z; this.ben.y = y || 64; this.ben.vx = this.ben.vz = 0; this.bekle(4); },
+    gece: function (evet) { this.ortam.zaman = evet === false ? 4000 : 16000; },
+    /** Kurulumdaki n. bölge, yayıcı ya da başka tür blok. */
+    mblok: function (id, n) { var b = (this.k.blocks || []).filter(function (x) { return x.id === id; })[n || 0]; if (!b) throw new Kaldi('Dünyada bu türden bir blok yok.'); return b; },
+    /** Demir kapı açık mı? */
+    kapiAcik: function (x, y, z) { return !!(this.ortam.blokAl(x, y, z)._.meta & 4); },
+    /** Bu nokta n. bölgenin içinde mi? (oyuncu orada dursa) */
+    bolgede: function (x, z, n) { return Sistem.icinde(this.mblok('region', n), x, 64.9, z); },
+    /** Bir varlığın ya da koşullu modelin şu anki görünüşü (morph metni). */
+    gorunum: function (n) { var b = this.mblok('condition_model', n); return this.sistem.modeller[this.k.blocks.indexOf(b)] || ''; },
+    durum: function (ad, sunucu) { var v = (sunucu === false ? this.oyuncu._.defter : this.ortam.defter)._.d[ad]; return v === undefined ? null : v; },
     /** Öğrenci bunu yaptı mı? İşler "komut:/mp ...", "calistir:merhaba", "blok:sag" gibi yazılıdır. */
     yapti: function (re) { return (this.k.yapilan || []).some(function (y) { return re.test(y); }); },
     /** Öğrencinin yazdığı komutları boş dünyada aynı sırayla yeniden çalıştırır. */

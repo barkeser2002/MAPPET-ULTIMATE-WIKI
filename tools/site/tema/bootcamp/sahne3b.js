@@ -58,7 +58,7 @@
       if (this.ilk) {
         this.ilk = false; this.yon = d.ben.yaw; this.egim = d.ben.pitch || 0; this.gonderilen = [this.yon, this.egim];
         // Bakılacak bir şey varsa ona dön: arkanda duran biri ilk karede görünsün.
-        var l = d.varliklar.slice(0, 6);
+        var l = d.varliklar.filter(function (v) { return !v.cansiz; }).slice(0, 6);
         if (!d.yon && !d.ben.yaw && l.length && !this.s.seyir) this.bakYone(l.reduce(function (t, v) { return t + v.x / l.length; }, 0), 65, l.reduce(function (t, v) { return t + v.z / l.length; }, 0), true);
       } else if (this.gonderilen && (Math.abs(aciFark(d.ben.yaw, this.gonderilen[0])) > 0.6 || Math.abs((d.ben.pitch || 0) - this.gonderilen[1]) > 0.6)) {
         // Yönü script ya da ayar kutusu değiştirdi
@@ -69,7 +69,7 @@
         var y = self.yer[v.uuid];
         if (!y || Math.hypot(y.x1 - v.x, y.z1 - v.z) > 3 || Math.abs(y.y1 - v.y) > 5) {
           if (y) self.sac('portal', y.x1, y.y1 + 1, y.z1, 30, 0.4, 0.8, 0.4);
-          else if (onceki && v !== d.ben) self.dikkat(v.x, v.y + 1, v.z);
+          else if (onceki && v !== d.ben && !v.cansiz) self.dikkat(v.x, v.y + 1, v.z);
           self.yer[v.uuid] = { x0: v.x, y0: v.y, z0: v.z, x1: v.x, y1: v.y, z1: v.z, t: simdi, adim: 0, guc: 0, yon: v.yaw || 180, kizar: 0 };
           return;
         }
@@ -277,7 +277,7 @@
         u = t[i]; c[i] += ad[i]; t[i] += Math.abs(1 / d[i]); yuz = [0, 0, 0]; yuz[i] = -ad[i];
       }
       this.d.varliklar.forEach(function (v) {
-        if (v.tur === 'item' || v.tur === 'lightning_bolt') return;
+        if (v.cansiz || v.tur === 'item' || v.tur === 'lightning_bolt') return;
         var y = self.yer[v.uuid]; if (!y) return;
         var r = 0.45, b0 = [y.x1 - r, y.y1, y.z1 - r], b1 = [y.x1 + r, y.y1 + (v.tur === 'player' || /zombie|skeleton|villager|creeper/.test(v.tur) ? 1.9 : 1.2), y.z1 + r], t0 = 0, t1 = en;
         for (var i = 0; i < 3; i++) { var p = (b0[i] - a[i]) / (d[i] || 1e-9), q = (b1[i] - a[i]) / (d[i] || 1e-9); t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
@@ -325,14 +325,15 @@
         y.sx = k[0]; y.sy = k[1]; y.sz = k[2];
         if (v.yan && t - (y.alev || 0) > 90) { y.alev = t; self.sac('flame', k[0], k[1] + 0.8, k[2], 4, 0.3, 0.7, 0.3); }
         if (ben && (!self.uzak || self.s.seyir)) return;
-        l.push({ tur: v.tur, ad: v.ad, x: k[0], y: k[1], z: k[2], yon: y.yon, egim: ben ? self.egim : 0, adim: y.adim, adimGuc: y.guc, kizar: kiz, egil: v.egil, gorunmez: v.gorunmez, ben: ben, el: ben ? self.eldeki : v.elde, salla: ben ? self.vurus(t) : 0, v: v });
+        var gr = v.gorunus || {};
+        l.push({ tur: gr.tur || v.tur, renk: gr.renk, kolYukari: gr.kol, ad: v.ad, x: k[0], y: k[1], z: k[2], yon: y.yon, egim: ben ? self.egim : 0, adim: y.adim, adimGuc: y.guc, kizar: kiz, egil: v.egil, gorunmez: v.gorunmez, ben: ben, el: ben ? self.eldeki : v.elde, salla: ben ? self.vurus(t) : 0, v: v });
       });
       var kon = this.nerede(by, t), goz = b.egil ? 1.54 : 1.62; this.gozY = this.gozY === undefined ? goz : this.gozY + (goz - this.gozY) * 0.35;
       var yr = this.yon * Math.PI / 180, er = this.egim * Math.PI / 180, bak = [-Math.sin(yr) * Math.cos(er), -Math.sin(er), Math.cos(yr) * Math.cos(er)], K = [kon[0], kon[1] + this.gozY, kon[2]];
       if (g) K = [g.x === undefined ? K[0] : g.x, g.y === undefined ? K[1] : g.y, g.z === undefined ? K[2] : g.z];
       else if (this.birakma) { var ba = sinir((t - this.birakma.t) / 450, 0, 1), bk = this.birakma.k; ba = ba * ba * (3 - 2 * ba); if (ba >= 1 || !bk) this.birakma = null; else K = K.map(function (n, i) { return bk[i] + (n - bk[i]) * ba; }); }
       this.sonKam = K;
-      var kam = { x: K[0], y: K[1], z: K[2], yon: this.yon, egim: this.egim, fov: this.w / this.h < 0.9 ? 80 : 70, adim: by.adim, adimGuc: this.az ? 0 : by.guc };
+      var kam = { x: K[0], y: K[1], z: K[2], yon: this.yon, egim: this.egim, fov: this.w / this.h < 0.9 ? 80 : 70, adim: by.adim, adimGuc: this.az ? 0 : by.guc, kaydir: this.s.kaydir && this.s.kaydir() };
       if (this.s.seyir) { kam = this.s.seyir(t); this.kx = kam.x; this.kz = kam.z; }
       if (this.uzak && !this.s.seyir) {
         var u = 0; while (u < 4 && !((this.o.blok(d.bloklar, Math.floor(K[0] - bak[0] * (u + 0.35)), Math.floor(K[1] - bak[1] * (u + 0.35)), Math.floor(K[2] - bak[2] * (u + 0.35)))))) u += 0.1;
@@ -348,7 +349,7 @@
       this.o.ciz({
         kamera: kam, zaman: this.az ? 0 : t, gunSaati: d.zaman, yagmur: d.yagmur, bloklar: d.bloklar, varliklar: l, parcaciklar: this.kumeler,
         el: this.uzak || this.s.seyir || !d.cevrimici ? null : { esya: de < 0.5 ? this.oncekiEl : this.eldeki, salla: this.vurus(t), in: de < 1 ? 1 - Math.abs(de * 2 - 1) : 0 },
-        hedef: this.nisanli && !this.nisanli.varlik ? this.nisanli : null, isaret: d.yon ? { x: kon[0], y: 64, z: kon[2], yon: this.yon } : null
+        hedef: this.nisanli && !this.nisanli.varlik ? this.nisanli : null, cizgiler: this.s.cizgiler ? this.s.cizgiler() : null, isaret: d.yon ? { x: kon[0], y: 64, z: kon[2], yon: this.yon } : null
       });
       this.etiketler(l, t);
     },

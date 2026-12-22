@@ -131,6 +131,10 @@ const DOKU = {
   firin_yan: b => { b.g(['#64645f', '#6e6e69', '#787873']); b.cerceve('#8f8f8a', '#4b4b47'); }, firin_on: b => { DOKU.firin_yan(b); b.k(3, 8, 10, 6, '#1d1d1b').k(3, 3, 10, 2, '#3a3a37'); }, firin_yanan: b => { DOKU.firin_yan(b); b.k(3, 8, 10, 6, '#f08a1c').k(5, 11, 6, 3, '#ffe25a').k(3, 3, 10, 2, '#3a3a37'); },
   kaktus: b => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) b.p(x, y, x % 4 === 1 ? '#3c6e22' : ['#4d8a2c', '#579a34', '#61a63c'][Math.floor(karma(x, y, 2) * 3)]); for (let y = 2; y < 16; y += 5) for (let x = 3; x < 16; x += 4) b.p(x, y, '#e9e6d0'); }, kaktus_ust: b => { b.g(['#61a63c', '#6fb348']); b.cerceve('#3c6e22', '#3c6e22'); },
   genel: b => { b.g(['#75678c', '#8375a0', '#9284ae']); b.cerceve('#c2b6d6', '#5e5078'); }, kapi: b => { DOKU.tahta(b); b.cerceve('#5f4526', '#5f4526'); b.k(3, 2, 4, 5, '#bfe3e8').k(9, 2, 4, 5, '#bfe3e8').k(12, 9, 2, 2, '#d8d8d0'); },
+  demir_kapi: b => { b.g(['#cfcfcb', '#d9d9d5', '#e2e2de']); b.cerceve('#8f8f8b', '#7a7a76'); b.k(3, 2, 4, 4, '#4b4b48').k(9, 2, 4, 4, '#4b4b48').k(3, 9, 10, 1, '#a8a8a3').k(3, 12, 10, 1, '#a8a8a3').k(12, 8, 2, 2, '#5c5c58'); },
+  m_tetik: b => { b.g(['#75678c', '#8375a0', '#9284ae']); b.cerceve('#c2b6d6', '#5e5078'); b.k(5, 4, 6, 8, '#f0ff1c').k(6, 5, 4, 6, '#8375a0').k(7, 6, 2, 4, '#f0ff1c'); },
+  m_yayici: b => { b.g(['#5a5a58', '#666663', '#72726f']); b.cerceve('#8f8f8b', '#3c3c3a'); b.k(5, 5, 6, 6, '#3a0c08').k(6, 6, 4, 4, '#7a1a10'); }, m_yayici_acik: b => { DOKU.m_yayici(b); b.k(4, 4, 8, 8, '#c92817').k(5, 5, 6, 6, '#ff5a40').k(6, 6, 4, 4, '#ffd0c4'); },
+  m_bolge: b => { b.g(['#e0179f', '#f51ab4', '#ff3dc4']); b.cerceve('#ff9be2', '#a80f78'); }, m_model: b => { b.g(['#2a6f6a', '#338780', '#3e9f97']); b.cerceve('#8fe0d8', '#1d504c'); },
   // Bitkiler (çapraz iki yüz)
   ot: b => { b.kesik = true; for (let x = 1; x < 15; x++) { const h = 4 + Math.floor(karma(x, 1, 31) * 9), y = karma(x, 2, 31) > 0.5 ? 1 : 0; for (let j = 0; j < h; j++) b.p(x + (j > h * 0.6 ? y : 0), 15 - j, CIMEN[Math.min(4, 1 + Math.floor(j / h * 4))]); } },
   cicek_sari: b => { b.kesik = true; b.k(7, 8, 1, 8, '#4a8a2c').k(8, 11, 2, 1, '#5fa53a').k(5, 13, 2, 1, '#5fa53a').k(6, 5, 3, 3, '#ffe04a').p(7, 4, '#ffe04a'); b.p(5, 6, '#ffe04a'); b.p(9, 6, '#ffe04a'); b.p(7, 6, '#f29a1c'); },
@@ -183,10 +187,14 @@ tanit('cactus', 'kaktus_ust', 'kaktus', 'kaktus_ust', { kes: 1, kutu: [[1, 0, 1,
 tanit('stone_slab stone_slab2', 'tas', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] }); tanit('wooden_slab', 'tahta', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] }); tanit('purpur_slab', 'purpur', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16]] });
 [['oak spruce birch jungle acacia dark_oak', 'tahta'], ['stone', 'kirik'], ['brick', 'tugla'], ['stone_brick', 'tas_tugla'], ['nether_brick', 'nether_tugla'], ['sandstone red_sandstone', 'kumtasi'], ['quartz', 'kuvars'], ['purpur', 'purpur']].forEach(([l, t]) => l.split(' ').forEach(a => tanit(a + '_stairs', t, 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 8, 16], [0, 8, 8, 16, 16, 16]] })));
 tanit('fence spruce_fence', 'tahta', 0, 0, { kes: 1, kutu: [[6, 0, 6, 10, 16, 10]] }); tanit('nether_brick_fence', 'nether_tugla', 0, 0, { kes: 1, kutu: [[6, 0, 6, 10, 16, 10]] }); tanit('cobblestone_wall', 'kirik', 0, 0, { kes: 1, kutu: [[4, 0, 4, 12, 16, 12]] }); tanit('iron_bars', 'demir', 0, 0, { kes: 1, kutu: [[7, 0, 0, 9, 16, 16]] }); tanit('glass_pane', 'cam', 0, 0, { kes: 1, kutu: [[7, 0, 0, 9, 16, 16]] });
-tanit('wooden_door iron_door', 'kapi', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 16, 3]] }); tanit('stone_pressure_plate', 'tas', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('wooden_pressure_plate trapdoor', 'tahta', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('light_weighted_pressure_plate', 'altin', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('heavy_weighted_pressure_plate iron_trapdoor', 'demir', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] });
+tanit('wooden_door', 'kapi', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 16, 3]] }); tanit('stone_pressure_plate', 'tas', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('wooden_pressure_plate trapdoor', 'tahta', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('light_weighted_pressure_plate', 'altin', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] }); tanit('heavy_weighted_pressure_plate iron_trapdoor', 'demir', 0, 0, { kes: 1, kutu: [[1, 0, 1, 15, 1, 15]] });
 tanit('stone_button', 'tas', 0, 0, { kes: 1, kutu: [[5, 0, 6, 11, 2, 10]] }); tanit('wooden_button', 'tahta', 0, 0, { kes: 1, kutu: [[5, 0, 6, 11, 2, 10]] }); tanit('lever', 'kirik', 0, 0, { kes: 1, kutu: [[5, 0, 5, 11, 3, 11], [7, 3, 7, 9, 12, 9]] }); tanit('redstone_wire', 'kizil', 0, 0, { kes: 1, kutu: [[6, 0, 0, 10, 0.3, 16]] }); tanit('rail golden_rail detector_rail activator_rail', 'demir', 0, 0, { kes: 1, kutu: [[2, 0, 0, 4, 1, 16], [12, 0, 0, 14, 1, 16]] }); tanit('ladder', 'tahta', 0, 0, { kes: 1, kutu: [[2, 0, 0, 4, 16, 2], [12, 0, 0, 14, 16, 2], [2, 3, 0, 14, 5, 2], [2, 11, 0, 14, 13, 2]] });
 tanit('anvil', 'demir', 0, 0, { kes: 1, renk: '#6a6a6a', kutu: [[2, 0, 2, 14, 4, 14], [5, 4, 4, 11, 10, 12], [3, 10, 0, 13, 16, 16]] }); tanit('enchanting_table', 'obsidyen', 0, 0, { kes: 1, isik: 7, kutu: [[0, 0, 0, 16, 12, 16]] }); tanit('cauldron hopper', 'firin_yan', 0, 0, { kes: 1, renk: '#6a6a6a', kutu: [[1, 2, 1, 15, 16, 15]] }); tanit('bed', 'yun', 0, 0, { kes: 1, renk: '#a32823', kutu: [[0, 0, 0, 16, 9, 16]] }); tanit('dragon_egg', 'obsidyen', 0, 0, { kes: 1, kutu: [[2, 0, 2, 14, 13, 14], [5, 13, 5, 11, 16, 11]] }); tanit('skull flower_pot', 'kuvars', 0, 0, { kes: 1, kutu: [[4, 0, 4, 12, 8, 12]] });
+tanit('iron_door', 'demir_kapi', 0, 0, { kes: 1, kutu: [[0, 0, 0, 16, 16, 3]], acik: [[0, 0, 0, 3, 16, 16]] });
+// Mappet'in kendi blokları. Oyunda görünmeyenler (bölge, koşullu model) F3 küpü gibi küçük bir küple gösterilir.
+tanit('mappet:trigger', 'm_tetik'); tanit('mappet:emitter', 'm_yayici'); tanit('mappet:region', 'm_bolge', 0, 0, { kes: 1, isik: 6, kutu: [[4, 4, 4, 12, 12, 12]] }); tanit('mappet:condition_model', 'm_model', 0, 0, { kes: 1, kutu: [[5, 0, 5, 11, 1, 11]] });
 const GENEL = { u: 'genel', y: 'genel', a: 'genel' };
+const YAYICI_ACIK = { u: 'm_yayici_acik', y: 'm_yayici_acik', a: 'm_yayici_acik', isik: 7 };
 const tanim = id => B[id] || GENEL;
 const opak = id => { if (!id) return false; const t = tanim(id); return !(t.kes || t.sivi || t.arti); };
 
@@ -473,7 +481,8 @@ class Cizici {
     }
   }
   blok(o, s, h, x, y, z, id, meta) {
-    const t = tanim(id), hedef = t.sivi ? s : o, renk = t.boya ? hex(BOYA16[meta & 15 || 0]) : t.renk ? hex(t.renk) : [255, 255, 255];
+    let t = tanim(id); if (meta & 4 && t.acik) t = Object.assign({}, t, { kutu: t.acik }); if (meta && id === 'mappet:emitter') t = YAYICI_ACIK;
+    const hedef = t.sivi ? s : o, renk = t.boya ? hex(BOYA16[meta & 15 || 0]) : t.renk ? hex(t.renk) : [255, 255, 255];
     if (t.arti) { this.arti(o, h, x, y, z, this.k(t.u), t.parlak ? 1 : 0); return; }
     if (t.kutu) { const ust = t.sivi && tanim(h.al(x, y + 1, z)) === t; t.kutu.forEach(k => this.kutucuk(hedef, h, x, y, z, ust ? [0, 0, 0, 16, 16, 16] : k, t, renk)); return; }
     for (let i = 0; i < 6; i++) {
@@ -595,7 +604,7 @@ class Cizici {
       if (t === 'player') {
         const c = tohumla(v.ad || ''), G = ['#e08a3c', '#a55be0', '#e2525c', '#58a85c', '#d8b93c'], S = ['#2a2019', '#8a5a2b', '#c9a24a'];
         d = v.ben ? { deri: '#e0a983', sac: '#4a3020', ust: '#35b8c9', alt: '#3d4a86' } : { deri: ['#e0a983', '#c98d66', '#f0c4a0'][(c >> 3) % 3], sac: S[c % 3], ust: G[c % 5], alt: '#4a4a55' };
-        d = Object.assign({ goz: '#3a3a7a', pabuc: '#4a4a48' }, d);
+        d = Object.assign({ goz: '#3a3a7a', pabuc: '#4a4a48' }, d, v.renk);
       }
       const govde = d.govde || 'govde:' + [d.ust, d.alt, d.deri], kol = d.kol || 'kol:' + [d.ust, d.deri], bacak = d.bacak || 'bacak:' + [d.alt, d.pabuc || oyna(d.alt, 0.7)], yuz = d.yuz || 'yuz:' + [d.deri, d.sac, d.goz], yan = d.kafa || 'kafa:' + [d.deri, d.sac], tepe = d.tepe || 'tepe:' + d.sac, alt = 'duz:' + d.deri;
       const eg = v.egil ? 1 : 0, kw = d.ince ? 2 : 4, by2 = d.uzun ? 14 : 12, boy = d.uzun ? 26 : 12, gy = (d.uzun ? 26 : 12) - eg * 2.4, on = d.zombi ? -86 + nefes : 0, vur = v.salla ? Math.sin(Math.sqrt(v.salla) * PI) * 70 : 0;
@@ -603,7 +612,7 @@ class Cizici {
       const gm = M.x(M.kay(m, 0, gy / 16, eg * 3.4 / 16), eg * 26);
       kut(gm, -4, 0, -2, 8, 12, 4, [govde, 'duz:' + d.ust, 'duz:' + d.ust, 'duz:' + d.ust, 'duz:' + d.ust]);
       const om = M.kay(gm, 0, 10 / 16, 0), kx = 4 + kw / 2;
-      const sag = M.z(M.x(M.kay(om, -kx / 16, 0, 0), (d.zombi ? on : -sal * 0.8 - eg * 10) - vur), -nefes - 2);
+      const sag = M.z(M.x(M.kay(om, -kx / 16, 0, 0), (v.kolYukari ? -150 + nefes : d.zombi ? on : -sal * 0.8 - eg * 10) - vur), -nefes - 2);
       kut(sag, -kw / 2, 2 - (d.uzun ? 26 : by2), -kw / 2, kw, d.uzun ? 26 : by2, kw, [kol]);
       kut(M.z(M.x(M.kay(om, kx / 16, 0, 0), d.zombi ? on : sal * 0.8 - eg * 10), nefes + 2), -kw / 2, 2 - (d.uzun ? 26 : by2), -kw / 2, kw, d.uzun ? 26 : by2, kw, [kol]);
       const km = basM(gm, 12, 0), bb = d.kafaBoy || 8;
@@ -692,6 +701,7 @@ class Cizici {
     // Yürürken sallanma ve sarsılma
     const yf = (kam.adim || 0), yg = kam.adimGuc || 0, fov = kam.fov || 70, oran = w / h;
     let P = M.bakis(fov, oran, 0.05, 220);
+    const [ox, oy] = kam.kaydir || [0, 0]; P[8] = -ox; P[9] = -oy;                                       // görüntünün ortası, önü kapalı olmayan yere kayar
     P = M.kay(P, Math.sin(yf) * yg * 0.05, -Math.abs(Math.cos(yf)) * yg * 0.07, 0); P = M.x(M.z(P, Math.sin(yf) * yg * 0.5 + (kam.yat || 0)), Math.abs(Math.cos(yf - 0.2)) * yg * 0.6);
     P = M.carp(P, [sag[0], ust[0], -ileri[0], 0, sag[1], ust[1], -ileri[1], 0, sag[2], ust[2], -ileri[2], 0, 0, 0, 0, 1]);
 
@@ -707,7 +717,7 @@ class Cizici {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     const G = this.gp, ty = Math.tan(rad(fov) / 2), tx = ty * oran;
     gl.useProgram(G.p); gl.bindVertexArray(this.bosVao); gl.depthMask(false);
-    gl.uniform3fv(G.uSag, sag.map(v => v * tx)); gl.uniform3fv(G.uUst, ust.map(v => v * ty)); gl.uniform3fv(G.uIleri, ileri); gl.uniform3fv(G.uTepeRenk, tepe); gl.uniform3fv(G.uSisRenk, sis); gl.uniform3fv(G.uGunes, gunes.map(v => v / Math.hypot(...gunes))); gl.uniform3fv(G.uKam, K);
+    gl.uniform3fv(G.uSag, sag.map(v => v * tx)); gl.uniform3fv(G.uUst, ust.map(v => v * ty)); gl.uniform3fv(G.uIleri, ileri.map((v, i) => v - ox * tx * sag[i] - oy * ty * ust[i])); gl.uniform3fv(G.uTepeRenk, tepe); gl.uniform3fv(G.uSisRenk, sis); gl.uniform3fv(G.uGunes, gunes.map(v => v / Math.hypot(...gunes))); gl.uniform3fv(G.uKam, K);
     gl.uniform1f(G.uZaman, zaman % 1e7); gl.uniform1f(G.uGece, 1 - gun); gl.uniform1f(G.uBulut, d.yagmur ? 0.3 : 0.57); gl.uniform1f(G.uSafak, safak);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
 
@@ -754,6 +764,7 @@ class Cizici {
         const g = 0.008, sx = sag[0] * g, sz = sag[2] * g; [[-1, 0.75], [-1, 0], [1, 0], [1, 0.75]].forEach(c => ince.kose(x + sx * c[0], y + c[1], z + sz * c[0], 0.5, 0.5, kat, 150, 178, 230, 1, 0, 0, 0, 130));
       }
     }
+    (d.cizgiler || BOS).forEach(c => this.tel(ince, c));
     if (d.hedef) { const q = d.hedef, k = (B[q.id] || {}).kutu, c = k && k[0] || [0, 0, 0, 16, 16, 16], e = { r: 10, g: 10, b: 10, gok: 1, isik: 0, a: 150 }, m = M.kay(M.bir(), q.x, q.y, q.z), g = 0.32, y = -0.06, x2 = c[3] - c[0], y2 = c[4] - c[1], z2 = c[5] - c[2];
       for (const i of [0, 1]) for (const j of [0, 1]) { this.kutu(ince, m, c[0] + y, c[1] + i * y2 - g / 2, c[2] + j * z2 - g / 2, x2 - 2 * y, g, g, ['beyaz'], e); this.kutu(ince, m, c[0] + i * x2 - g / 2, c[1] + y, c[2] + j * z2 - g / 2, g, y2 - 2 * y, g, ['beyaz'], e); this.kutu(ince, m, c[0] + i * x2 - g / 2, c[1] + j * y2 - g / 2, c[2] + y, g, g, z2 - 2 * y, ['beyaz'], e); } }
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(L.uKes, 0.01);
@@ -763,6 +774,18 @@ class Cizici {
 
     if (d.el) this.elCiz(d, oran, harita, s);
     return { p: P, k: K };
+  }
+  /** Tel çerçeve: { tur: kutu|kure|silindir, x, y, z (orta), bx, by, bz (yarım boy), renk }. */
+  tel(ince, c) {
+    const r = hex(c.renk || '#ffffff'), e = { r: r[0], g: r[1], b: r[2], gok: 1, isik: 15, a: 230, parlak: 1 }, m = M.kay(M.bir(), c.x, c.y, c.z), g = 0.9, k = (x, y, z, w, h, d) => this.kutu(ince, m, x * 16 - w / 2, y * 16 - h / 2, z * 16 - d / 2, w, h, d, ['beyaz'], e);
+    if (c.tur === 'box') {
+      for (const i of [-1, 1]) for (const j of [-1, 1]) { k(0, i * c.by, j * c.bz, c.bx * 32 + g, g, g); k(i * c.bx, 0, j * c.bz, g, c.by * 32 + g, g); k(i * c.bx, j * c.by, 0, g, g, c.bz * 32 + g); }
+      return;
+    }
+    const halka = (f, u) => { const n = Math.max(24, Math.min(96, Math.round(u * 14))); for (let i = 0; i < n; i++) { const p = f(i / n * 2 * PI); k(p[0], p[1], p[2], g * 1.4, g * 1.4, g * 1.4); } };
+    if (c.tur === 'cylinder') { for (const y of [-c.by, c.by]) halka(a => [Math.cos(a) * c.bx, y, Math.sin(a) * c.bx], c.bx); for (let i = 0; i < 4; i++) k(Math.cos(i * PI / 2) * c.bx, 0, Math.sin(i * PI / 2) * c.bx, g, c.by * 32, g); return; }
+    for (const y of [-0.6, 0, 0.6]) halka(a => [Math.cos(a) * c.bx * Math.sqrt(1 - y * y), y * c.by, Math.sin(a) * c.bx * Math.sqrt(1 - y * y)], c.bx);
+    halka(a => [Math.cos(a) * c.bx, Math.sin(a) * c.by, 0], c.bx); halka(a => [0, Math.sin(a) * c.by, Math.cos(a) * c.bx], c.bx);
   }
   /** Ekranın sağ altındaki el ve elindeki eşya. salla 0-1: vuruş, in 0-1: eşya değişirken aşağı iniş. */
   elCiz(d, oran, harita, s) {

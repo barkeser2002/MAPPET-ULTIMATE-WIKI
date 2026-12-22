@@ -31,15 +31,18 @@
       var o = this.o, self = this;
       (this.konan || []).forEach(function (y) { delete o.bloklar[y]; o.blokSurum++; });
       this.k = k || {}; this.derli = {}; this.sayaclar = {}; this.konan = [];
-      (this.k.blocks || []).forEach(function (b) { var y = [b.x, b.y, b.z]; o.bloklar[y] = T.hamBlok('mappet:' + b.id); self.konan.push(y); });
+      (this.k.blocks || []).forEach(function (b) { var y = [b.x, b.y, b.z]; o.bloklar[y] = T.hamBlok('mappet:' + b.id, b.id === 'trigger' && b.carpisir !== false ? 1 : 0); self.konan.push(y); });
       if (this.konan.length) o.blokSurum++;
       for (var i in this.k.items || {}) {
         var e = this.k.items[i], es = T.esya(e.id, e.n || 1);
         if (e.ad || (e.lore || []).length) { es.setData(o.mappet.createCompound()); if (e.ad) es.setDisplayName(e.ad); (e.lore || []).forEach(function (s) { es.addLore(s); }); }
         o.ben._.env._.y[i] = es;
       }
+      (Sistem.KUR || []).forEach(function (f) { f.call(self); });
       o.kirli = true;
     },
+    /** Sunucunun bir turu: bölgeler, yayıcılar, NPC'ler... (bolge.js ve ötekiler ekler) */
+    tik: function () { var self = this; (Sistem.TIK || []).forEach(function (f) { f.call(self); }); },
 
     // ---- Script ----
 
@@ -111,6 +114,7 @@
       var o = this.o, ben = o.ben, b, self = this;
       if (i.tur === 'komut') return this.komut(i.yazi, ben, true);
       if (i.tur === 'calistir') return this.komut('mp script exec ' + ben._.ad + ' ' + i.ad, ben, true);
+      if (Sistem.IS && Sistem.IS[i.tur]) return Sistem.IS[i.tur].call(this, i);
       if (i.tur === 'giris') return this.genel('player_login', ben);
       if (i.tur === 'sohbet') {
         b = this.genel('player_chat', ben, null, { message: i.yazi });

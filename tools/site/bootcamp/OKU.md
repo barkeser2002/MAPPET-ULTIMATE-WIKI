@@ -66,11 +66,13 @@ ac: scripts/merhaba                       isteğe bağlı: adım açılınca pan
 ortam: {"kip": 1, "kontrol": ["sag", "kip"]}
 ```
 
-- `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`.
+- `kontrol` düğmeleri: `f6`, `sag` ve `sol` (tetikleyici bloğuna tıklama), `esya` (elindekine sağ tık), `esyaAc` (END), `giris`, `kip`, `sohbet` (`/mp` komutları da burada yazılır), `gun`, `gece`, `el` (`esyalar` listesinden eline alma), `yuru` (`"yerler": [["Köye gir", x, z], ...]` için birer düğme; oyuncu kendisi yürür), `blok:N` ve `sol:N` (N. bloğa sağ / sol tık; yaratıcı modda düzenler). Blok düğmesinin yazısı kayıttaki `ad`, `sagYazi`, `solYazi` alanlarındandır.
+- `"konum": [x, z]` oyuncunun başladığı yer, `"defterGoster": true` defteri ekranda tutar. Renkli blok: `["wool", x, y, z, 14]`.
+- Dünya blokları (`blocks`): `trigger`, `region`, `emitter`, `condition_model`. Alanları `tema/bootcamp/bolge.js` başındadır. Koşullar: `{ "kip": "kosul", "bloklar": [...] }` ya da `{ "kip": "ifade", "ifade": "..." }`; blok türleri `kosul.js` ve `mpanel-dunya.js` içinde. İfade hesabı gerçek McLib motoruyla karşılaştırıldı.
 - `kurulum` ilk hal (JSON), `adimlar` çözümün insan için yazılmış hali.
-- `cozum`, `baska`, `yanlis` kurulumu değiştiren koddur: `k` kurulum, `yap("komut:/mp ...")` öğrencinin yaptığı işi ekler. İşler: `komut:/...`, `sohbet:...`, `calistir:ad`, `f6:ad`, `blok:sag`, `blok:sol`, `esya:sag`, `giris`.
-- `denetim` içinde: `d.k` kurulum, `d.script(ad, fonksiyon)`, `d.blokaTikla("sag", n)`, `d.is({ tur: "esya" })`, `d.yapti(/^komut:.../)`, `d.komutlar()` (öğrencinin komutlarını boş dünyada yeniden çalıştırır), `d.puan(ad, sunucu)`.
-- Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`. Davranışı ve etiketleri Mappet kaynağından al.
+- `cozum`, `baska`, `yanlis` kurulumu değiştiren koddur: `k` kurulum, `yap("komut:/mp ...")` öğrencinin yaptığı işi ekler. İşler: `komut:/...`, `sohbet:...`, `calistir:ad`, `f6:ad`, `blok:sag`, `blok:sol`, `esya:sag`, `giris`, `bolge:gir:N`, `bolge:cik:N`, `bolge:itti:N`, `durum:~ad=değer` (panelden sunucuya yazılan durum; `~` yoksa oyuncuya).
+- `denetim` içinde: `d.k` kurulum, `d.script(ad, fonksiyon)`, `d.blokaTikla("sag", n)`, `d.is({ tur: "esya" })`, `d.yapti(/^komut:.../)`, `d.komutlar()` (öğrencinin komutlarını boş dünyada yeniden çalıştırır), `d.puan(ad, sunucu)`, `d.durum(ad, false)` (oyuncunun satırı; ikinci değer yoksa sunucunun; satır yoksa `null`), `d.git(x, z)` (yürütür), `d.gece()`, `d.bolgede(x, z, n)`, `d.kapiAcik(x, y, z)`, `d.gorunum(n)` (n. koşullu modelin gösterdiği morph).
+- Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`, dünyadaki bloklar için `mpanel-dunya.js`. Davranışı ve etiketleri Mappet kaynağından al.
 
 ## Denetim
 
