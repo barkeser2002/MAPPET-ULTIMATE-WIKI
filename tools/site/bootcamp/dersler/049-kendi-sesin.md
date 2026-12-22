@@ -171,7 +171,7 @@ Kumandayı dünya nesnesinde kullanırsın:
 Bitmiş ya da bilinmeyen bir tutamaç hata vermez, `false` döner.
 
 ```gorev
-Müziği çal, tutamacını sakla. Beş saniye sonra (100 tick) iki saniyede (40 tick) kısılarak sussun.
+Müziği çal, tutamacını sakla. Beş saniye sonra (100 tick) `fadeAudio(tutamac, 0, 40)` ile iki saniyede (40 tick) kısılarak sussun.
 ```
 
 ```baslangic
@@ -271,7 +271,7 @@ O yüzden tutamacı **deftere** yazarsın. O bir yazıdır, `setString` ile sakl
 ```
 
 ```gorev
-`giris` tutamacı `muzik` kaydına yazsın. `cikis` müziği 40 tickte kısıp sustursun, kaydı silsin. Sonra köye gir, çık, yeniden gir.
+`giris` tutamacı `muzik` kaydına yazsın. `cikis` müziği `fadeAudio(tutamac, 0, 40)` ile 40 tickte kısıp sustursun, kaydı silsin. Sonra köye gir, çık, yeniden gir.
 ```
 
 ```adimlar
@@ -282,6 +282,7 @@ O yüzden tutamacı **deftere** yazarsın. O bir yazıdır, `setString` ile sakl
 
 ```cozum
 k.scripts.koy_sesi = 'function giris(c)\n{\n    var p = c.getSubject();\n    var tutamac = p.playStaticAudio("koy_muzigi", true, 0.6, 1.0);\n\n    p.getStates().setString("muzik", tutamac || "");\n}\n\nfunction cikis(c)\n{\n    var p = c.getSubject();\n    var tutamac = p.getStates().getString("muzik");\n\n    if (!tutamac) return;\n\n    c.getWorld().fadeAudio(tutamac, 0, 40);\n    p.getStates().reset("muzik");\n}\n';
+yap("bolge:gir:0"); yap("bolge:cik:0");
 ```
 
 ```ipucu
@@ -297,6 +298,7 @@ dene("Köye girince çalıyor", function (d) { d.isinla(0.5, 9.5); d.olsun(d.cal
 dene("Çıkınca usulca susuyor", function (d) { d.isinla(0.5, 9.5); d.bekle(40); d.isinla(0.5, 0.5); d.bekle(16); var s = d.calan()[0]; d.olsun(s, "Çıkınca müzik birden kesildi, kısılarak susmalıydı."); d.olsun(s.guc < 0.55, "Çıktın ama müzik aynı düzeyde sürüyor. cikis tutamacı bulamamış olabilir: deftere yazdın mı?"); d.bekle(40); d.olsun(!d.calan().length, "Çıktıktan üç saniye sonra müzik hâlâ çalıyor."); });
 dene("Beş kez gir çık, tek müzik", function (d) { for (var i = 0; i < 5; i++) { d.isinla(0.5, 9.5); d.bekle(10); d.isinla(0.5, 0.5); d.bekle(60); } d.isinla(0.5, 9.5); d.bekle(5); d.olsun(d.calan().length === 1, "Altıncı girişte " + d.calan().length + " müzik üst üste çalıyor."); });
 dene("Çıkınca kayıt siliniyor", function (d) { d.isinla(0.5, 9.5); d.olsun(d.durum("muzik", false), "Köydeyken defterde muzik kaydı yok ya da boş."); d.isinla(0.5, 0.5); d.bekle(60); d.olsun(!d.durum("muzik", false), "Müzik sustu ama muzik kaydı defterde duruyor."); });
+dene("Köyü dinledin", function (d) { d.olsun(d.yapti(/^bolge:cik:0/), "Şimdi kulağınla dene: köye gir, müziği duy, sonra köyden çık."); });
 ```
 
 ```yanlis
@@ -309,6 +311,7 @@ k.scripts.koy_sesi = 'var tutamac = null;\n\nfunction giris(c)\n{\n    tutamac =
 
 ```baska
 k.scripts.koy_sesi = 'function giris(c)\n{\n    var p = c.getSubject();\n    var t = p.playStaticAudio("koy_muzigi", true, 0.6, 1.0);\n\n    if (t) p.getStates().setString("muzik", t);\n}\n\nfunction cikis(c)\n{\n    var p = c.getSubject();\n    var s = p.getStates();\n\n    if (s.has("muzik")) c.getWorld().fadeAudio(s.getString("muzik"), 0, 40);\n\n    s.reset("muzik");\n}\n';
+yap("bolge:gir:0"); yap("bolge:cik:0");
 ```
 
 ## Ses çıkmıyorsa
@@ -335,18 +338,19 @@ Bunun için bölgenin **içindeyken** çalışan tetikleyicisi `icinde` fonksiyo
 ```
 
 ```gorev
-Çalan parçanın adını `muzik_ad` kaydında tut. `icinde` aynı parça çalarken hiçbir şey yapmasın; saat değişince eskisini kısıp yenisini başlatsın.
+Çalan parçanın adını `muzik_ad` kaydında tut. `icinde` aynı parça çalarken hiçbir şey yapmasın; saat değişince eskisini kısıp yenisini başlatsın. Sonra köye gir, **Gece** kutusunu aç ve dinle.
 ```
 
 ```adimlar
 1. `cal` içinde, tutamacın yanına parçanın adını da yaz: `muzik_ad`.
 2. `icinde` başında `muzik_ad` ile `ad` aynıysa çık.
 3. Farklıysa önce `sustur(c, p)`, sonra `cal(c, p, ad)`.
-4. **Kaydet**, **Kapat**, köye gir. Gece ve gündüz düğmelerine bas, sol üstteki adı izle.
+4. **Kaydet**, **Kapat**, köye gir. **Gece** kutusunu açıp kapat, sol üstteki adı izle.
 ```
 
 ```cozum
 k.scripts.koy_sesi = k.scripts.koy_sesi.replace('tutamac || "");', 'tutamac || "");\n    p.getStates().setString("muzik_ad", ad);').replace('    cal(c, p, ad);', '    if (p.getStates().getString("muzik_ad") === ad) return;\n\n    sustur(c, p);\n    cal(c, p, ad);');
+yap("bolge:gir:0");
 ```
 
 ```ipucu
@@ -357,6 +361,7 @@ k.scripts.koy_sesi = k.scripts.koy_sesi.replace('tutamac || "");', 'tutamac || "
 dene("Gündüz tek parça", function (d) { d.gece(false); d.isinla(0.5, 9.5); d.bekle(130); d.olsun(d.calan().length === 1, "Köyde altı saniye durunca " + d.calan().length + " müzik çalıyor, bir tane olmalıydı."); d.olsun(d.calan()[0].ad === "koy_gunduz", "Gündüz çalan parça: " + d.calan()[0].ad); });
 dene("Gece olunca parça değişiyor", function (d) { d.gece(false); d.isinla(0.5, 9.5); d.bekle(60); d.gece(); d.bekle(80); d.olsun(d.calan().length === 1, "Gece olduktan dört saniye sonra " + d.calan().length + " müzik birden çalıyor."); d.olsun(d.calan()[0].ad === "koy_gece", "Gece oldu, hâlâ " + d.calan()[0].ad + " çalıyor."); });
 dene("Köyden çıkınca sessiz", function (d) { d.gece(); d.isinla(0.5, 9.5); d.bekle(60); d.isinla(0.5, 0.5); d.bekle(80); d.olsun(!d.calan().length, "Köyden çıktın, hâlâ " + d.calan().length + " müzik çalıyor."); d.isinla(0.5, 9.5); d.bekle(40); d.olsun(d.calan().length === 1, "Köye yeniden girince müzik başlamadı. Çıkarken muzik_ad da silinmeli."); });
+dene("Köyü dinledin", function (d) { d.olsun(d.yapti(/^bolge:gir:0/), "Şimdi kulağınla dene: köye gir, Gece kutusunu aç, müziğin değiştiğini duy."); });
 ```
 
 ```yanlis
