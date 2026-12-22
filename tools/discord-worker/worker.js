@@ -266,7 +266,7 @@ async function rol(istek, url, env, ctx) {
 
   const sonuc = await bot(env, 'PUT', sunucu + '/members/' + kisi.no + '/roles/' + no, undefined, 'Bootcamp: ' + seviye + ' seviye bitti (siteden)');
   if (!sonuc.ok) return rolHatasi(env, await discordHatasi('rol verme', sonuc));
-  ctx.waitUntil(bot(env, 'POST', '/channels/' + env.DISCORD_KANALLAR.genel + '/messages', {
+  ctx.waitUntil(bot(env, 'POST', '/channels/' + env.DISCORD_KANALLAR.kutlama + '/messages', {
     content: '🎉 <@' + kisi.no + '> Bootcamp\'te **' + seviye + ' seviyeyi** bitirdi, artık bir **' + SEVIYELER[seviye] + '**!',
     allowed_mentions: { users: [kisi.no] },
   }));
