@@ -175,9 +175,9 @@
     };
   }
 
-  /** Oyun oynanırken, menü ya da pencere açıkken, anlatım çalarken araya girme. */
+  /** Canlı ders sürerken, oyun oynanırken, menü ya da pencere açıkken, ses çalarken araya girme. */
   function mesgul() {
-    return document.hidden || sec('dialog[open], .oyun.oynuyor, .tezgah.ui-acik, .ad-pencere:not([hidden]), .ayar-pencere:not([hidden])') ||
+    return document.hidden || sec('html.canli-ders, dialog[open], .oyun.oynuyor, .tezgah.ui-acik, .ad-pencere:not([hidden]), .ayar-pencere:not([hidden])') ||
       hepsi('audio, video').some(function (e) { return !e.paused; }) ||
       (document.activeElement && document.activeElement.matches('textarea, input, [contenteditable]'));
   }
