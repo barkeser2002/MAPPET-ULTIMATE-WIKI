@@ -1,7 +1,7 @@
 """Ders metni ve sesler → bootcamp/anlatim/<slug>.json ve <slug>/<sahne>.mp3. yap.mjs çağırır.
 paket.py <slug|ortak> [--tat a] [--taslak]
 Her sahne ve cevap ayrı ses dosyasıdır; tuş, tık ve mesaj seslerini sayfa kendisi çalar, yalnızca perdedeki canlandırmaların sesi içindedir."""
-import sys,json,os,subprocess,argparse,numpy as np,soundfile as sf
+import sys,json,os,subprocess,argparse,hashlib,numpy as np,soundfile as sf
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G=A+'/.gecici'; SESLER=os.environ.get('ANLATIM_SES',A+'/.ses'); SR=48000; FPS=30
 p=argparse.ArgumentParser(); p.add_argument('slug'); p.add_argument('--ses',default='ben'); p.add_argument('--tat',default='a'); p.add_argument('--taslak',action='store_true'); p.add_argument('--cikti',default=os.path.normpath(A+'/../../bootcamp/anlatim')); a=p.parse_args()
 D=json.load(open(f'{G}/{a.slug}.json')); OUT=a.cikti; os.makedirs(f'{OUT}/{a.slug}',exist_ok=True)
@@ -70,6 +70,7 @@ if yer:
         subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-ar','44100','-c:a','libmp3lame','-abr','1','-b:a','48k','-map_metadata','-1',f"{OUT}/{s['ses']}"],input=q.tobytes(),check=True)
 def sade_(s): s=dict(s); s.pop('bas'); s['sure']=round(s['sure']/FPS,3); return s
 akis=[sade_(s) for s in S if not s['ad'].startswith('t:')]; tepki={s['ad'][2:]:{k:v for k,v in sade_(s).items() if k!='ad'} for s in S if s['ad'].startswith('t:')}
-veri={'bicim':2,'slug':a.slug,'fps':FPS,**({} if a.slug=='ortak' else {'no':D['no'],'seviye':D['seviye'],'baslik':D['baslik'],'sure':round(sum(s['sure'] for s in akis),1),'akis':akis,'gorevler':D['gorevler']}),'tepki':tepki}
+veri={'bicim':2,'slug':a.slug,'fps':FPS,**({} if a.taslak else {'oz':hashlib.sha1(open(f'{G}/{a.slug}.json','rb').read()).hexdigest()[:12]}),**({} if a.slug=='ortak' else {'no':D['no'],'seviye':D['seviye'],'baslik':D['baslik'],'sure':round(sum(s['sure'] for s in akis),1),'akis':akis,'gorevler':D['gorevler']}),'tepki':tepki}
 json.dump(veri,open(f'{OUT}/{a.slug}.json','w'),ensure_ascii=False,separators=(',',':'))
+if not a.taslak and any('ses' not in s for s in S): print('EKSİK SES',[s['ad'] for s in S if 'ses' not in s]); sys.exit(3)
 print(a.slug,len(akis),'sahne',veri.get('sure','-'),'sn;',len(tepki),'cevap;',sum('ses' in s for s in S),'ses dosyası')

@@ -55,3 +55,10 @@ export const coz = <T,>(v: T, s: Pick<Sahne, 'cumleler' | 'sure' | 'ad'>): T => 
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, coz(x, s)])) as T;
   return v;
 };
+
+/** Ders adını dengeli satırlara böler (satır başına en çok ~20 harf) */
+export const baslikBol = (b: string): string[] => {
+  const s = b.split(/\s+/), n = Math.max(1, Math.ceil(b.length / 19)), hedef = b.length / n, l: string[] = [''];
+  for (const w of s) { const o = l[l.length - 1]; if (o && l.length < n && o.length + w.length / 2 >= hedef || o && o.length + w.length + 1 > 21) l.push(w); else l[l.length - 1] = o ? `${o} ${w}` : w; }
+  return l;
+};
