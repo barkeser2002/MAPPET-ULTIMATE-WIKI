@@ -283,12 +283,14 @@
   // ---- Çalışma zamanı ----
 
   function ScriptHatasi(bilgi) {
-    this.name = 'ScriptHatasi';
+    // Öğrenci catch ile yakalayınca Nashorn'daki adı görsün.
+    this.name = /^java\./.test(bilgi.mesaj) ? 'JavaException' : /is not defined$/.test(bilgi.mesaj) ? 'ReferenceError' : 'TypeError';
     this.bilgi = bilgi;
     this.message = bilgi.mesaj;
+    this.lineNumber = bilgi.satir;
   }
   ScriptHatasi.prototype = Object.create(Error.prototype);
-  ScriptHatasi.prototype.toString = function () { return this.message; };
+  ScriptHatasi.prototype.toString = function () { return (this.name === 'JavaException' ? '' : this.name + ': ') + this.message; };
 
   function uzaklik(a, b) {
     var d = [], i, j;
@@ -320,7 +322,13 @@
     var don = donustur(kod, a.agac);
     var simdi = { satir: 1 }, sayac = 0;
 
-    function at(tur, satir, mesaj, aciklama, ek) { throw new ScriptHatasi(hata(tur, satir, null, mesaj, aciklama, ek)); }
+    var agir = null;      // catch ile yutulsa da söylenmesi gereken hata: donma ya da taklitte olmayan yöntem
+
+    function at(tur, satir, mesaj, aciklama, ek) {
+      var b = hata(tur, satir, null, mesaj, aciklama, ek);
+      if (tur !== 'calisma') agir = b;
+      throw new ScriptHatasi(b);
+    }
 
     var adlar = {};
     gez(a.agac, function (d) {
@@ -401,6 +409,7 @@
         if (typeof f !== 'function') yontemYok(o, ad, satir, kaynak);
         if ((typeof o === 'string' || Array.isArray(o)) && ES6_YONTEM[ad]) yontemYok(o, ad, satir, kaynak);
         imzaDenetle(o, ad, satir, kaynak, arg);
+        if (o.__sinif && ortam.sayim) ortam.sayim[ad] = (ortam.sayim[ad] || 0) + 1;
         var r;
         try { r = f.apply(o, arg); } catch (e) { throw java(e, satir); }
         simdi.satir = satir;
@@ -438,12 +447,13 @@
       __c: arac.c, __f: arac.f, __o: arac.o, __d: arac.d, __yok: arac.yok, __bos: undefined
     };
     var adDizisi = Object.keys(bagimli);
-    var bul;
+    var bul, deger;
     try {
       // İlk satıra eklenir ki satır numaraları aynı kalsın.
       var kur = (0, eval)('(function (' + adDizisi.join(',') + ') { ' + (don.varsiz.length ? 'var ' + don.varsiz.join(',') + '; ' : '') +
-        don.kod + '\n;return function (__ad) { return eval("typeof " + __ad + " === \'function\' ? " + __ad + " : null"); }; })');
-      bul = kur.apply(undefined, adDizisi.map(function (k) { return bagimli[k]; }));
+        don.kod + '\n;return function (__ad) { return eval("typeof " + __ad + " === \'undefined\' ? null : " + __ad); }; })');
+      deger = kur.apply(undefined, adDizisi.map(function (k) { return bagimli[k]; }));
+      bul = function (ad) { var f = deger(ad); return typeof f === 'function' ? f : null; };
     } catch (e) {
       return { hata: hataBilgisi(e, simdi.satir) };
     }
@@ -471,11 +481,14 @@
               'Mappet "' + ad + '" adında bir fonksiyon aradı ve bulamadı.' + (b ? ' Senin kodunda "' + b + '" var; harflerin sırasına bak.' : ' Kodda function ' + ad + '(c) satırı olmalı.'));
           }
         }
-        try { f.apply(undefined, arg || []); return null; } catch (e) {
+        agir = null;
+        try { f.apply(undefined, arg || []); return agir; } catch (e) {
           if (e && e.denetim) throw e;
           return hataBilgisi(e, simdi.satir);
         }
       },
+      /** Denetimler için: en dıştaki değişkenin değeri. */
+      degisken: function (ad) { return deger(ad); },
       /** Denetimler için: fonksiyonu çağırıp sonucunu verir, hatayı fırlatır. */
       deger: function (ad, arg) { sayac = 0; return bul(ad).apply(undefined, arg); }
     };

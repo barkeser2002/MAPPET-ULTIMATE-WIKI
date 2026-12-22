@@ -6,10 +6,11 @@
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
 importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'denetim.js' + SURUM, 'api.js' + SURUM);
 
-var dunya = null, ayar = {}, yayinlanan = [], kodu = null;
+var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
 
 function kur(yeniAyar) {
   ayar = yeniAyar || ayar;
+  blokSurum = 0;
   dunya = new Taklit.Ortam(Object.assign({}, ayar, { api: self.MAPPET_API, dinle: function (e) { yayinlanan.push(e); } }));
   if (kodu !== null) dunya.yukle(kodu);
   gonder();
@@ -22,7 +23,7 @@ function gonder() {
     yayinlanan = [];
     dunya.olaylar.length = 0;
   }
-  if (dunya.kirli) { dunya.kirli = false; postMessage({ t: 'anlik', d: dunya.anlik() }); }
+  if (dunya.kirli) { dunya.kirli = false; postMessage({ t: 'anlik', d: dunya.anlik(blokSurum) }); blokSurum = dunya.blokSurum; }
 }
 
 function tetikle(o) {
@@ -39,7 +40,7 @@ function tetikle(o) {
     if (!s.iptal) d.hasar(d.ben, 3, null);
   } else if (o.tur === 'oldur') {
     // Oyuncu yaratığı öldürür: subject ölen, object öldüren.
-    var tur = o.varlik || 'zombie', v = d.varliklar.filter(function (v) { return v._.tur === tur; })[0] || d.varlikEkle(tur, 2, 64, 1.5);
+    var tur = o.varlik || 'zombie', v = d.varliklar.filter(function (v) { return o.uuid ? v._.uuid === o.uuid : v._.tur === tur; })[0] || d.varlikEkle(tur, 2, 64, 1.5);
     s = d.tetikle('main', v, { damageType: 'player' }, d.ben);
     d.yay({ t: 'parcacik', ad: 'cloud', x: v._.x, y: v._.y + 0.8, z: v._.z, n: 14, dx: 0.3, dy: 0.5, dz: 0.3, hiz: 0 });
     d.sil(v);
@@ -58,6 +59,34 @@ onmessage = function (m) {
       else dunya.ben._[i.ad] = i.deger;
       dunya.kirli = true; gonder();
       break;
+    // Ekrandaki oyuncu: bakış ve yürüme. Son girdi, yenisi gelene kadar her tickte uygulanır.
+    case 'bak': dunya.ben._.yaw = i.yaw; dunya.ben._.pitch = i.pitch; if (ayar.kontrol && /yaw|pitch/.test(ayar.kontrol)) { dunya.kirli = true; gonder(); } break;
+    case 'yuru': girdi = i.g; break;
+    case 'kir': {
+      var b = dunya.blokAl(i.x, i.y, i.z);
+      if (b._.id !== 'air' && b._.id !== 'bedrock') { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }
+      break;
+    }
+    case 'koy': {
+      var y = dunya.mappet.createBlockState(i.id, i.meta || 0), p = dunya.ben._;
+      if (y.isAir() || !dunya.blokAl(i.x, i.y, i.z).isAir() || (Math.floor(p.x) === i.x && Math.floor(p.z) === i.z && (Math.floor(p.y) === i.y || Math.floor(p.y) + 1 === i.y))) break;
+      dunya.blokKoy(y, i.x, i.y, i.z); gonder();
+      break;
+    }
+    case 'vur': {
+      var v = dunya.hepsi().filter(function (e) { return e._.uuid === i.uuid; })[0], n = null;
+      if (!v || v === dunya.ben) break;
+      if (ayar.tetik === 'oldur' && v._.tur === (ayar.oldur || 'zombie') && v._.can <= 7) n = tetikle({ tur: 'oldur', uuid: v._.uuid });
+      else {
+        var a = dunya.ben._.yaw * Math.PI / 180;
+        v._.vx -= Math.sin(a) * 0.4; v._.vz += Math.cos(a) * 0.4; v._.vy = Math.max(v._.vy, 0.36);
+        if (!v.isPlayer()) dunya.hasar(v, 7, dunya.ben); else dunya.yay({ t: 'hasar', kim: v._.uuid, n: 0 });
+        dunya.kirli = true;
+      }
+      gonder();
+      postMessage({ t: 'oldu', hata: n });
+      break;
+    }
     case 'calistir': {
       kodu = i.kod;
       dunya.kuyruk = [];
@@ -79,6 +108,12 @@ onmessage = function (m) {
       postMessage({ t: 'oldu', hata: h });
       break;
     }
+    case 'arayuz': {
+      var a = i.kapat ? dunya.arayuzKapat(dunya.ben) : dunya.arayuzVeri(dunya.ben, i.veri, i.son);
+      gonder();
+      postMessage({ t: 'oldu', hata: a.hata });
+      break;
+    }
     case 'gun': dunya.bas += 86400000; dunya.yay({ t: 'sistem', yazi: 'Bir gün geçti' }); gonder(); break;
     case 'ilerlet': dunya.ilerle(i.tick); gonder(); postMessage({ t: 'ilerledi', tick: i.tick }); break;
   }
@@ -87,6 +122,7 @@ onmessage = function (m) {
 setInterval(function () {
   if (!dunya) return;
   var vardi = dunya.kuyruk.length;
+  if (girdi) dunya.yuru(girdi);
   dunya.birTick();
   gonder();
   if (vardi && !dunya.kuyruk.length) postMessage({ t: 'bosaldi' });

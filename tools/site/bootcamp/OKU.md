@@ -76,6 +76,15 @@ Sayfaya özel olanlar:
 
 `../tema/bootcamp/taklit.js` Mappet'in kendisi değildir. Yeni bir yöntem kullanan ders yazarsan yöntemi oraya, Mappet kaynağındaki davranışıyla ekle. Eklenmemiş yöntemi kullanan öğrenci "gerçek Mappet'te var ama bu taklit oyun bilmiyor" mesajını görür.
 
+Oyun ekranı birinci şahıstır: `sahne3b.js` bakmayı, yürümeyi ve vurmayı yönetir, `dunya3b.js` resmi çizer (WebGL2). 3B açılmayan cihazda `sahne.js` düz görünümü gösterir; denemek için ders adresine `?duz` ekle. Dokular `dunya3b.js` içinde kodla çizilir: Minecraft'ın dosyalarını koyma.
+
+- Yeni blok ya da varlık: önce `taklit.js` (kural), sonra `dunya3b.js` (`BLOK`, `DOKU` ya da varlık gövdesi). `dunya3b.js` tanımadığını mor-siyah kareyle gösterir.
+- Sol tık vurur ya da kırar, sağ tık `sagtik` tetikler ya da blok koyar, V görüşü değiştirir. `tetik: "oldur"` olan adımda canı 7'ye inen yaratığa vurmak ölüm tetikleyicisini çalıştırır.
+
+## İlerleme haberleri
+
+`arayuz.js` ilerlemeyi `localStorage` içinde `mappet-bootcamp` adıyla saklar (`adim: { slug: { no: 1 } }`) ve `document` üzerinde haber verir: `bootcamp:ilerledi` (`{ ders, no, dersBitti, seviyeBitti }`), `bootcamp:sifirlandi`. Kaydı dışarıdan değiştiren `bootcamp:kayit-degisti` gönderir; sayfa yeniden okur.
+
 ## Sesli anlatım
 
 `bootcamp/anlatim/<slug>.json` varsa dersin başında oynatıcı çıkar. Dosyaları anlatım işi üretir. `duraklar` içindeki `adim`, bu dosyadaki `##` başlığının sırasıdır; adımların sırasını değiştirirsen anlatımı da güncelle.

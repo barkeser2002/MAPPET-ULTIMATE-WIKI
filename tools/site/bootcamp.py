@@ -56,7 +56,7 @@ SEVIYELER = [
         ('Durum makinesi', 'Karışan bayrakların yerine düzenli geçişler.', 4),
         ('Yetenek sistemi', 'Mermi, isabet, menzil ve tek tabloda yetenekler.', 4),
         ('Arayüz', 'Düğmeli, formlu, canlı paneller.', 4),
-        ('Bitirme projesi', 'Baştan sona bir pazar sistemi.', 4)]),
+        ('Bitirme projesi', 'Baştan sona bir boss arenası.', 4)]),
 ]
 
 # API özetinde (ai/api.txt) alt sınıfı belirtilmiş olanlar
@@ -192,6 +192,9 @@ def api_tablosu():
             if m:
                 sinif = api.setdefault(m.group(1), {})
                 continue
+            m = re.match(r'^class extends (\w+)', satir)
+            if m and sinif is not None:
+                sinif['__ust'] = m.group(1)
             m = re.match(r'^- `(.+?)`', satir)
             m = m and re.search(r'(\w+)\((.*)\)$', m.group(1))
             if not m or sinif is None:
@@ -246,7 +249,7 @@ def _md(u, metin, cikti):
     return html
 
 
-def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'arayuz')):
+def _cerceve(u, cikti, baslik, aciklama, govde, betikler=('simgeler', 'sahne', 'sahne3b', 'panel', 'arayuz')):
     kok = u.goreli(cikti, 'index.html')
     s = u.Site.surum
     ek = '<link rel="stylesheet" href="%stema/bootcamp/bootcamp.css?%s">' % (kok, s)
@@ -391,7 +394,7 @@ def _seviye_ozeti(kimlik, dersler):
     """Ders sayfasının "seviye bitti" diyebilmesi için: ad, bütün dersleri yayında mı, dersler ve adım sayıları."""
     ad, plan = [(s[1], sum(k[2] for k in s[4])) for s in SEVIYELER if s[0] == kimlik][0]
     benim = {d['slug']: len(d['adimlar']) + 1 for d in dersler if d['seviye'] == kimlik}
-    return {'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
+    return {'kimlik': kimlik, 'ad': ad, 'tam': len(benim) == plan, 'dersler': benim}
 
 
 def _sayfa(u, cikti):

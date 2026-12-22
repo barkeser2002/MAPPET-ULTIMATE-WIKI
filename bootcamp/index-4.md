@@ -2,7 +2,7 @@
 
 [← Master](../wiki.md)
 
-Parça 4/4 · [önceki](index-3.md)
+Parça 4/6 · [önceki](index-3.md) · [sonraki](index-5.md)
 
 Orta seviye, devamı.
 
