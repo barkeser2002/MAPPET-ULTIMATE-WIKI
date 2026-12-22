@@ -161,6 +161,7 @@ class Yonetmen {
   private sesCalan = false; private tutuldu = false;
   private async oynat(p: Parca, b: Bilet, yer?: string): Promise<void> {
     const adres = await Promise.race([this.ses.yol(p.ses), new Promise<null>((c) => window.setTimeout(() => c(null), 6000))]); b.bak();
+    if (p.ses && !adres && !this.ayar.sessiz && !this.sessizUyari) { this.sessizUyari = true; this.cubuk.notYaz('Ses inmedi, altyazıyla devam ediyorum. Bağlantın düzelince ses geri gelir.'); }
     if (p.perde) { await Promise.race([this.perdeSoz, new Promise((c) => window.setTimeout(c, 6000))]); b.bak(); }
     const z = {ad: p.ad, cumleler: p.cumleler, sure: Math.round(p.sure * FPS)};
     const isler = (p.i ?? []).map(([k, ad, ...a]) => { const an = (coz(k, z) as number) / FPS, on = ad === 'fare' || ad === 'tikla' ? 0.6 : ad === 'degistir' ? 0.7 : ad === 'sec' ? 0.5 : 0; return {an: Math.max(0, an - on), on: Math.min(on, an), ad, a: coz(a, z).map((x) => (x === '$yer' ? yer : x))}; })
