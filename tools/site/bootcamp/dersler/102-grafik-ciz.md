@@ -164,7 +164,7 @@ Resmi **Dokular** bölümüne yüklersin, adresini `mappet.texture("ahsap")` ver
 Tuzak: 16'lık küçük bir resmi 90 piksellik alana koyarken son iki sayıyı yazmazsan resim **esner**, bulanık bir leke olur. Yazarsan yan yana **döşenir**, fayans gibi.
 
 ```gorev
-1. Düz zeminin yerine sırayla şunları çiz: kartın altına gölge, bütün karta `ahsap` resmi, dört kenardan 4 piksel içeride geçiş.
+1. Düz zeminin yerine sırayla şunları çiz: kartın altına gölge (rengi `0x88000000`, silindiği uç `0x00000000`, 8 piksel taşsın), bütün karta `ahsap` resmi, dört kenardan 4 piksel içeride geçiş.
 2. Geçişin renkleri üstte `0xff3a3b34`, altta `0xff20211d`.
 3. Yazılar en üstte kalsın.
 ```
@@ -311,7 +311,7 @@ Telefonda fare yoktur, orada karta dokunman yeter.
 ```gorev
 1. En son şekil olarak bütün kartı kaplayan `0x33ffffff` bir kutu çiz, `hoverOnly` olsun.
 2. Kartın tam üstüne `al_ekmek` kimlikli bir tıklama alanı koy.
-3. Tıklanınca `Ekmek seçildi` yaz.
+3. `al_ekmek` tıklanınca `Ekmek seçildi` yaz, başka zaman yazma.
 ```
 
 ```baslangic
@@ -535,6 +535,7 @@ function kose(d) { return d.pencere().turden("graphics")[0]; }
 dene("Fare gelince parlıyor, gidince sönüyor", function (d) { d.calistir(); var k = kose(d), u = d.pencere(), a = u.sekilde(k.x + 50, k.y + 30), b = u.sekilde(k.x + 50, k.y + 30, true); d.olsun(a && a.tur === "gradient", "Fare kartta değilken de parlama çiziliyor. Şeklin sonuna .hoverOnly() ekle."); d.olsun(b && b.ustunde, "Fare kartın üstündeyken parlayan bir şekil yok."); d.olsun((b.renk >>> 24) < 0x99, "Parlama kartı bembeyaz yapıyor, yazılar okunmuyor. Saydam bir beyaz kullan: 0x33ffffff."); });
 dene("Tıklama alanı kartı tam kaplıyor", function (d) { d.calistir(); var k = kose(d), a = d.pencere().turden("click")[0]; d.olsun(a, "Pencerede ui.click() yok."); d.olsun(a.w === k.w && a.h === k.h, "Kart " + k.w + " x " + k.h + ", tıklama alanı " + a.w + " x " + a.h + " piksel."); d.olsun(a.x === k.x && a.y === k.y, "Tıklama alanı kartın " + (a.x - k.x) + " piksel sağında, " + (a.y - k.y) + " piksel altında duruyor. İkisine aynı yeri ver."); });
 dene("Tıklayınca seçiliyor", function (d) { d.calistir(); d.tikla("al_ekmek"); d.olsun(d.gordu("Ekmek seçildi"), "Karta tıklandı ama \"Ekmek seçildi\" yazılmadı. " + d.neden); });
+dene("Yalnız karta tıklayınca yazıyor", function (d) { d.calistir(); d.olsun(!d.gordu("Ekmek seçildi"), "Pencere açılır açılmaz \"Ekmek seçildi\" yazdı, daha karta tıklanmadı. O satır handler'ın içinde olmalı."); d.kapat(); d.olsun(!d.gordu("Ekmek seçildi"), "Karta hiç tıklanmadı, pencere kapanınca \"Ekmek seçildi\" yazdı. Handler her haberde çalışır; getLast() \"al_ekmek\" mi diye sor."); });
 ```
 
 ## Altı kart, tek fonksiyon
@@ -911,7 +912,7 @@ Silmezsen yeni çizim eskisinin üstüne eklenir. Ekranda fark görünmez ama he
 
 ```gorev
 1. `boya` işe kâğıdı temizleyerek başlasın.
-2. `tema` düğmesi oyuncunun defterindeki `tema` değerini `koyu` ile `acik` arasında değiştirsin ve altı kartı yeniden boyasın.
+2. `tema` düğmesi oyuncunun defterindeki `tema` değerini `koyu` ile `acik` arasında değiştirsin ve altı kartı yeniden boyasın. Pencereyi baştan açma: kâğıtlara `kart_` + ürünün kimliği gibi bir kimlik ver, `ctx.get` ile ulaş.
 3. Pencere, oyuncunun son temasıyla açılsın. Başkasının teması değişmesin.
 ```
 
@@ -1372,10 +1373,11 @@ function handler(c)
 ```
 
 ```denetim
-function renk(d, kim) { var u = d.pencere(kim), l = u.turden("graphics").map(function (k) { return u.sekilde(k.x + 30, k.y + 30).renk >>> 0; }); return l.every(function (r) { return r === 0xff3a3b34; }) ? "koyu" : l.every(function (r) { return r === 0xfffff6e0; }) ? "acik" : "karışık"; }
+function renk(d, kim) { var u = d.pencere(kim), l = u.turden("graphics").map(function (k) { var s = u.sekilde(k.x + 30, k.y + 30); d.olsun(s, "Kartların üstünde hiçbir şekil kalmamış. g.removeAll() boya fonksiyonunun ilk satırı olmalı; sona yazılırsa yeni çizdiklerini de siler."); return s.renk >>> 0; }); return l.every(function (r) { return r === 0xff3a3b34; }) ? "koyu" : l.every(function (r) { return r === 0xfffff6e0; }) ? "acik" : "karışık"; }
 dene("Düğme altı kartı da boyuyor", function (d) { d.calistir(); d.olsun(renk(d) === "koyu", "Pencere ilk açılışta koyu temayla gelmeliydi."); d.tikla("tema"); d.olsun(renk(d) === "acik", "Tema düğmesine basıldı ama altı kartın altısı da açık renge dönmedi."); d.tikla("tema"); d.olsun(renk(d) === "koyu", "İkinci basışta kartlar koyuya dönmedi."); });
 dene("Kâğıt her basışta temizleniyor", function (d) { d.calistir(); var a = d.pencere().cizim.length; d.tikla("tema"); d.tikla("tema"); d.tikla("tema"); d.olsun(renk(d) === "acik", "Üç basıştan sonra kartlar açık temada olmalıydı."); var b = d.pencere().cizim.length; d.olsun(a === b, "Açılışta " + a + " şekil vardı, üç basıştan sonra " + b + " oldu. Yeniden çizmeden önce g.removeAll() de."); });
 dene("Tema oyuncuya özel ve kalıcı", function (d) { d.calistir(); var e = d.ortam.sunucu.getPlayer("Ece"); d._bak(d.ortam.tetikle("main", e)); d.tikla("tema", e); d.kapat(); d.calistir(); d.olsun(renk(d) === "koyu", "Ece temasını değiştirdi, senin pencerenin de rengi değişti. Temayı oyuncunun defterine yaz."); d.kapat(e); d._bak(d.ortam.tetikle("main", e)); d.olsun(renk(d, e) === "acik", "Ece pencereyi kapatıp açtı, seçtiği açık tema gelmedi."); });
+dene("Kartlar yerinde boyanıyor, adları karışmıyor", function (d) { function adlar(ne) { var u = d.pencere(); ["Ekmek", "Elma", "Biftek", "Ok", "Kılıç", "İnci"].forEach(function (a) { d.olsun(u.yazilar.indexOf(a) >= 0, ne + " \"" + a + "\" yazan kart yok. boya her karta kendi ürününü çizmeli."); }); } d.calistir(); adlar("Pencere açılınca"); var no = d.oyuncu.getUIContext()._.ekran.no; d.tikla("tema"); adlar("Tema değişince"); d.olsun(d.oyuncu.getUIContext()._.ekran.no === no, "Tema düğmesi pencereyi baştan açtı. Oyuncunun kaydırdığı, yazdığı her şey silinirdi; kâğıtları ctx.get ile bulup yerinde boya."); });
 ```
 
 ## Kendi oyununda yap

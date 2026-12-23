@@ -169,6 +169,15 @@
       return r && r.width && r.height ? r : null;
     },
 
+    /** Fare pencerede bu parçanın üstünde duruyormuş gibi: hoverOnly şekiller, ipucu ve hover canlandırması görünür. Boş verilirse fare çekilir. */
+    ustunde: function (yol) {
+      var k = this.ic.tz().kutu, e = yol ? panelde(yol, k) : null, r = e && e.getBoundingClientRect(), p = sec('.oy-panel:not([hidden])', k);
+      hepsi('.fare-ustunde', k).forEach(function (x) { x.classList.remove('fare-ustunde'); });
+      if (e) e.classList.add('fare-ustunde');
+      if (p) p.dispatchEvent(new PointerEvent(e ? 'pointermove' : 'pointerleave', { pointerType: 'mouse', clientX: r ? r.left + r.width / 2 : 0, clientY: r ? r.top + r.height / 2 : 0 }));
+      return !!e;
+    },
+
     hatirla: function (o) { this.ic.hatirla(o); },
     hatirlanan: function () { return this.ic.hatirlanan(); },
     /** Canlı dersi kapatır, okuma görünümüne döner. */

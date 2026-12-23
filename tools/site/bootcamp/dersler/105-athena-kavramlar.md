@@ -643,7 +643,7 @@ Kod doğru görünüyor. Say bakalım: 15 satır, 20 sütun, 300 kare. Bir tuval
 Çözüm az öğeyle aynı resmi çizmek. Haritanın çoğu çimen. Çimeni kare kare çizme, altına **tek büyük yeşil kutu** ser.
 
 ```gorev
-1. Döngüden önce haritanın tamamını kaplayan yeşil bir kutu çiz: 200 x 150.
+1. Döngüden önce haritanın tamamını kaplayan yeşil bir kutu çiz: köşesi (10, 6), boyu 200 x 150.
 2. Döngüde çimeni (`.`) atla, yalnız ötekileri çiz.
 ```
 
@@ -1030,6 +1030,7 @@ Bu script her sohbet mesajında çalışır. `!yol` yazan menüyü açar. Tuval 
 ```gorev
 1. `yazili`: her yeri `1. Köy` gibi numarayla yaz, açılış anını sakla.
 2. `numara`: menü açıksa ve süresi dolmadıysa o yere götür, sonra menüyü kapat. Olmayan numarada `1 ile 3 arası bir sayı yaz.` de, menü açık kalsın.
+3. Menüye giden numara sohbete düşmesin (`c.cancel()`). Sayı olmayan mesaja hiç karışma.
 ```
 
 ```baslangic
@@ -1644,9 +1645,10 @@ function handler(c)
 
 ```denetim
 dene("Tuvali olmayan listeyi görüyor", function (d) { d.yaz("!yol"); d.olsun(!d.tuval(), "Athena'sı olmayan oyuncuda tuval açıldı."); ["1. Köy", "2. Maden", "3. Tepe"].forEach(function (s) { d.olsun(d.gordu(s), "Sohbette \"" + s + "\" satırı olmalıydı. Son yazılan: \"" + d.sonMesaj() + "\""); }); var s = d.yaz("2"); d.olsun(d.ben.x === -9.5, "Menüde 2 yazıldı, Maden x = -9.5 noktasında ama sen x = " + d.ben.x + " noktasındasın."); d.olsun(s.iptal, "Seçilen numara sohbete de düştü, herkes \"2\" yazdığını gördü. c.cancel() gerekir."); });
-dene("Menü yokken sayı yalnız sohbettir", function (d) { var s = d.yaz("1"); d.olsun(d.ben.x === 0.5 && !s.iptal, "Menü hiç açılmadan \"1\" yazan oyuncu " + (s.iptal ? "sohbete yazamadı." : "Köy'e uçtu.")); d.yaz("!yol"); d.yaz("1"); d.olsun(d.ben.x === 8.5, "Menü açıkken 1 yazıldı ama Köy'e gitmedin."); d.yaz("2"); d.olsun(d.ben.x === 8.5, "Köy'ü seçtikten sonra \"2\" yazmak seni yeniden götürdü. Seçimden sonra menü kapanmalı."); });
+dene("Menü yokken sayı yalnız sohbettir", function (d) { var s = d.yaz("1"); d.olsun(d.ben.x === 0.5 && !s.iptal, "Menü hiç açılmadan \"1\" yazan oyuncu " + (d.ben.x === 0.5 ? "sohbete yazamadı." : "Köy'e uçtu.")); d.yaz("!yol"); d.yaz("1"); d.olsun(d.ben.x === 8.5, "Menü açıkken 1 yazıldı ama Köy'e gitmedin."); d.yaz("2"); d.olsun(d.ben.x === 8.5, "Köy'ü seçtikten sonra \"2\" yazmak seni yeniden götürdü. Seçimden sonra menü kapanmalı."); });
 dene("Eskimiş menü dinlenmiyor", function (d) { d.yaz("!yol"); d.bekle(30 * 20); var s = d.yaz("1"); d.olsun(d.ben.x === 0.5 && !s.iptal, "Menü 30 saniye önce açıldı, süresi 20 saniye. \"1\" yazmak artık seni götürmemeli."); });
 dene("Yanlış numara menüyü bozmuyor", function (d) { d.yaz("!yol"); d.yaz("7"); d.olsun(d.gordu("1 ile 3 arası"), "7 numara yok. \"1 ile 3 arası bir sayı yaz.\" yazmalıydı, \"" + d.sonMesaj() + "\" yazdı."); d.yaz("1"); d.olsun(d.ben.x === 8.5, "Yanlış numaradan sonra 1 yazıldı ama Köy'e gitmedin. Menü açık kalmalıydı."); });
+dene("Menü açıkken sohbet sürüyor", function (d) { d.yaz("!yol"); d.temizle(); ["merhaba", "2 dakika"].forEach(function (m) { var s = d.yaz(m); d.olsun(!s.iptal && !d.gordu("1 ile 3 arası"), "Menü açıkken sohbete \"" + m + "\" yazıldı ve " + (s.iptal ? "mesaj kayboldu" : "numara uyarısı geldi") + ". Yalnız sayıdan oluşan mesajı dinle: /^[0-9]+$/.test(mesaj)"); d.olsun(d.ben.x === 0.5, "\"" + m + "\" yazan oyuncu ışınlandı."); }); });
 ```
 
 ## Kendi oyununda yap

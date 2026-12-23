@@ -283,7 +283,7 @@
     if (!o.script) { o.yay({ t: 'uyari', yazi: 'Önce Çalıştır\'a bas; ortada henüz script yok' }); return; }
     if (!p._.ui) s = o.tetikle('main', p, i.mesaj ? { message: i.mesaj } : {});
     if (!(s && s.hata) && p._.ui) s = o.arayuzVeri(p, { veri: i.veri || {}, son: i.son || '' });
-    if (s && s.hata) o.yay({ t: 'hata', hata: s.hata });
+    if (s && s.hata) o.olayHatasi = s.hata;
   };
   T.ANLIK.push(function (o, d) { var c = o.ben._.ui; d.arayuz = c ? Object.assign({}, c._.ekran, { bildirim: c._.bildirim }) : null; });
 
