@@ -65,12 +65,19 @@ export class Katman {
     this.izlenen.forEach((i) => { if (this.saat.t >= i.son) i.bitir(); else i.ciz(); });
   }
   private koy() { this.f.style.transform = `translate(${this.x}px, ${this.y}px)`; }
-  gizle(v = true) { if (this.f.classList.contains('var') === !v) return; this.f.classList.toggle('var', !v); if (v) this.hedef = null; }
+  gizle(v = true) { if (this.f.classList.contains('var') === !v) return; this.f.classList.toggle('var', !v); if (v) { this.hedef = null; this.ustunde(null); } }
+  /** Oyundaki pencerede parça farenin altındayken parlar; fare gidince söner */
+  private parlayan: string | null = null;
+  private ustunde(h: Hedef | null) {
+    const yol = typeof h === 'string' && h.startsWith('panel:ui/') && !/#\d+$/.test(h) ? h.slice(6) : null;
+    if (yol || this.parlayan) this.s.ustunde?.(yol);
+    this.parlayan = yol;
+  }
   async git(h: Hedef, sn: number, b: Bilet) {
     this.gorunur(h);
     if (!this.yer(h)) return;
     if (!this.f.classList.contains('var')) { const p = this.nokta(h)!; this.x = p[0] + 130; this.y = p[1] + 110; this.koy(); this.gizle(false); }
-    const x0 = this.x, y0 = this.y; this.gidiyor = true; this.hedef = h;
+    const x0 = this.x, y0 = this.y; this.gidiyor = true; this.hedef = h; if (this.parlayan) this.ustunde(null);
     let p = this.nokta(h) ?? [x0, y0]; const yan = Math.min(60, Math.hypot(p[0] - x0, p[1] - y0) * 0.12) * (p[0] > x0 ? -1 : 1); let n = 0;
     try {
       await this.saat.sur(this.az ? 0 : sn, b, (o) => {
@@ -80,6 +87,7 @@ export class Katman {
       });
     } finally { this.gidiyor = false; }
     this.gorunur(h); // yolda düzen değiştiyse
+    if (this.hedef === h) this.ustunde(h);
   }
   bas() { this.f.classList.remove('basti'); void this.f.offsetWidth; this.f.classList.add('basti'); }
 

@@ -437,7 +437,7 @@ export default ders(oku({
     ],
     4: [
       ['s4-bos', B4], ['s4-kendisi', S4(ESYA4, YER4.replace('.getCurrent()', ''))], ['s4-gozyok', KOD(T4, M(IZGARA, '', YER4))], ['s4-tek', KOD(T4, M(IZGARA, '', YER4, '', ESYA4.replace('ESYALAR[i]', 'ESYALAR[0]')))], ['s4-yazi', S4('vitrin.item("minecraft:" + ESYALAR[i]).enabled(false);')], ['s4-tumu', S4(ESYA4.replace('[i]', ''))], ['s4-disarida', S4(ESYA4.replace('vitrin', 'ui'))], ['s4-eksik', S4(ESYA4, YER4, GEZ4.replace('i = 0', 'i = 1'))], ['s4-ad', S4(ESYA4.replace('minecraft:', 'minecraft'))],
-      ['s4-items', S4(ESYA4, YER4.replace('.items(5)', ''))], ['s4-bes', S4(ESYA4, YER4.replace('(5)', '(4)'))], ['s4-kare', S4(ESYA4.replace('(false)', '(false).h(18)'))], ['s4-genis', S4(ESYA4, YER4.replace('w(196)', 'w(60)'))], ['s4-orta', S4(ESYA4, YER4.replace('.anchor(0.5, 0)', ''))], ['s4-izgara', S4(ESYA4.replace('.enabled(false)', ''), YER4.replace(';', '.enabled(false);'))], ['s4-tiklanir', S4(ESYA4.replace('.enabled(false)', ''))], ['s4-ipucu', IPU], ['s4-ipucu2', IPU],
+      ['s4-items', S4(ESYA4, YER4.replace('.items(5)', ''))], ['s4-bes', S4(ESYA4, YER4.replace('(5)', '(4)'))], ['s4-kare', S4(ESYA4.replace('(false)', '(false).h(18)'))], ['s4-genis', S4(ESYA4, YER4.replace('w(196)', 'w(60)'))], ['s4-orta', S4(ESYA4, YER4.replace('.anchor(0.5, 0)', ''))], ['s4-tiklanir', S4(ESYA4.replace('.enabled(false)', ''))], ['s4-ipucu', IPU], ['s4-ipucu2', IPU],
       ['s4-dogru', KOD(T4, M(IZGARA, '', 'vitrin.getCurrent().rx(0.5).ry(0.15).w(196).anchor(0.5, 0).items(5);', '', 'ESYALAR.forEach(function (ad) { vitrin.item(mappet.createItem("minecraft:" + ad, 1)).enabled(false); });'))],
     ],
     5: [

@@ -15,6 +15,8 @@ export type Yuzey = {
   ed: {ayarla(kod: string): void; deger(): string; odak(): void; yer(satir: number, metin?: string): DOMRect | null; isaretle(satirlar: number[] | null): void; imlec(satir: number, yer?: number | string): void; yaz(metin: string): void; sil(n: number): void};
   yer(ne: string | {varlik: string}): DOMRect | null;
   calistir(): Promise<Sonuc>; olay(o: object): unknown; kamera(fn: ((ms: number) => Bakis) | null): void; gec(n: number): void;
+  /** Farenin pencerede bu parçanın üstünde durduğu haber verilir (hoverOnly parlasın); null: çekildi */
+  ustunde?(yol: string | null): unknown;
   panel?: {ac(yol?: string): void; kapat(): void; bas(yol: string): boolean; yaz(yol: string, metin: string, sil?: number): boolean; sec(yol: string, deger: string): boolean; editor(): any; kurulum(): any};
   /** Oyunda olan her şey (sohbet, script hatası...) buradan geçer; yönetmen araya girip panel scriptlerinin hatasını duyar */
   konusuldu?(e: any): void;
