@@ -59,7 +59,7 @@ Tuzak: `.bak` yalnız **bir** önceki kaydı tutar. Panikle bir kez daha kaydede
 ```
 
 ```gorev
-Köprü görevini bir önceki haline döndür.
+Köprü görevini bir önceki haline döndür: bozuk `kopru.json` gitsin, `kopru.json.bak` dosyasının adı `kopru.json` olsun.
 ```
 
 ```adimlar
@@ -123,7 +123,7 @@ Tuzak: "Hepsini çıkar, en kolayı o." Bir görevi kurtarırken yirmi görevi e
 ```
 
 ```gorev
-Köprü görevini panelden sil, sonra yalnız onu yedekten geri getir. Pazar görevinin bugünkü hali kalsın.
+Köprü görevini panelden sil, sonra yalnız onu yedekten geri getir. Son hali 5 zombi ve 3 elmastı: hangi günün yedeğinde olduğuna bak. Pazar görevinin bugünkü hali kalsın.
 ```
 
 ```adimlar
@@ -150,6 +150,7 @@ dene("Köprü görevi doğru haliyle geldi", function (d) { var y = d.k.yapilan 
 dene("Bugünkü pazar değişikliği duruyor", function (d) { var g = d.k.quests.pazar; d.olsun(g && g.oduller[0].n === 4, "Pazar görevinin ödülü " + (g ? g.oduller[0].n : 0) + " zümrüte dönmüş, bugün 4 yapmıştın. Yedeğin hepsini değil, yalnız kaybolan dosyayı çıkar."); });
 dene("Sunucu kapalıyken yaptın", function (d) { var y = d.k.yapilan || [], i = y.map(function (x) { return /:cikar:/.test(x); }).lastIndexOf(true), o = y.slice(0, i).filter(function (x) { return /:(durdur|baslat)$|:konsol:stop$/.test(x); }).pop(); d.olsun(i >= 0, "Daha yedekten bir dosya çıkarmadın."); d.olsun(o && !/baslat$/.test(o), "Dosyayı sunucu açıkken koydun. Önce Sunucuyu durdur, sonra çıkar."); });
 dene("Sunucu yeniden açık", function (d) { d.olsun(d.k.sunucu.deneme.acik, "Sunucu kapalı kaldı. Sunucuyu başlat."); });
+dene("Önce sildin", function (d) { d.olsun((d.k.sunucu.deneme.silinen || []).some(function (y) { return /quests\/kopru\.json$/.test(y); }), "Köprü görevi hiç silinmedi, yani geri getirilecek bir şey yoktu. Görevler bölümünde kopru görevini sil, sonra aynı yolu yürü."); });
 ```
 
 ```baska
@@ -272,6 +273,8 @@ Geri yüklemeyi **deneme dünyasında** prova et. Deneme sunucusu, oyuncusu olma
 
 İki sunucu var: `canli` açık ve içinde oyuncular var. `deneme` kapalı ve boş. Canlının bugünkü yedeği denemede açılıyor mu, içinden görevler ve defter çıkıyor mu?
 
+Denemeyi erken başlatırsan o da kendi boş yedeğini aynı adla alır. Yapıştırınca "burada zaten var" yazısı çıkar: **Üzerine yaz** de.
+
 Tuzak: provayı canlıda yapma. "Aynı dosyaları geri koyuyorum, ne olacak" dediğin anda bugün yapılan her şey sabaha döner.
 
 ```kurulum
@@ -279,7 +282,11 @@ Tuzak: provayı canlıda yapma. "Aynı dosyaları geri koyuyorum, ne olacak" ded
 ```
 
 ```gorev
-Canlının bugünkü yedeğini deneme sunucusuna kopyala, hepsini orada aç ve başlat. Canlı hiç durmasın.
+1. Canlının bugünkü yedeğini `deneme` sunucusuna kopyala.
+2. Hepsini orada `world/mappet` içine çıkar, **sonra** denemeyi başlat.
+3. Deneme konsolunda `mp state print ~` yaz, defteri oku.
+
+Canlı hiç durmasın.
 ```
 
 ```adimlar

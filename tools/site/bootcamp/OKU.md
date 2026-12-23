@@ -133,6 +133,7 @@ Görünüş, ses, HUD ve kamera (kural `gorunum.js`, `ses.js`, `poz.js`; ekran `
 
 - `gorus`: 1 arkadan, 2 önden bakış. `morph`: oyuncu bu morph'la başlar (NBT metni).
 - `npcler`: kod adımında NPC, `[{"npc": "muhafiz", "x": 0.5, "z": 4, "ad": "§eMuhafız", "morph": "{...}", "elde": "iron_sword", "can": 20, "bak": false}]`. `tetik: "npc"` scripti ilk NPC'ye bağlar: subject NPC, object oyuncu.
+- Ortamda `yaw` ve `pitch` yoksa oyuncu ilk karede varlıkların ortasına döner; biri yazılıysa yazılan yönde durur.
 - `bolgeler`: kod adımında bölge, `[{"yer": [x, z], "r": 2, "giris": "girdi", "cikis": "cikti", "tik": "..."}]`; değerler scriptin fonksiyon adlarıdır. Böyle adımda `yerler` düğmesi editördeki kodu da yükler; kod hiç yüklenmeden yürüyerek girilirse sohbet bunu söyler. `yerler` kod adımında da çalışır; dördüncü sayı varınca bakılacak yöndür (yaw).
 - `huds`: hazır HUD sahneleri, `{"amblem": {"morphlar": [{"morph": "{...}", "orto": true, "ox": 0.08, "oy": 0.75, "olcek": [32, 32, 32]}]}}`. `dokular`: yüklenmiş resimler (`["amblem.png"]`), `sesler`: yüklenmiş sesler (`{"koy_muzigi": {"sn": 96}}`). Çizilmiş dokular: `amblem`, `altin`, `cerceve`; başka ad mor-siyah kare olur.
 - `sahneler`: Aperture sahnesi, `{"kale_turu": {"sure": 120, "kare": [[tick, x, y, z, yaw, pitch], ...]}}`.
@@ -172,7 +173,7 @@ Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranı
 - Koyu panelli tuval açılınca ölçek küçülür: üstte Kapat düğmesine, altta sohbetin son iki satırına, sağda deftere yer kalır. `background(false)` tuval ekranı bütün kullanır. Sayıya çevrilemeyen değer (`"abc"`) taşıyan paketi mod atar, taklit de atar.
 - Denetimde tuval: `d.tuval(kim)` ve `d.acikTuval(kim)`: `no, baslik, w, h, arka, kapanir, ogeler, yazilar, bul(id), varMi(id), yer(id), turden(tür), renkte(x, y), tasan(), binen()`. İşler: `d.tuvalBas(id)`, `d.tuvalKaydir(id, değer)`, `d.tuvalKapat()` (Esc; kapanmıyorsa `false`), `d.tuvalPaket(tür, id, değer)`.
 
-Script yönetimi, sunucu ve güvenlik (kural `betik.js`, `olcum.js`, `guvenlik.js`, `sunucu.js`; panel `mpanel-betik.js`, `mpanel-sunucu.js`). Bütün alanların biçimi dosyaların başındadır:
+Script yönetimi, sunucu ve güvenlik (kural `betik.js`, `olcum.js`, `guvenlik.js`, `sunucu.js`; panel `mpanel-betik.js`, `mpanel-sunucu.js`). Bütün alanların biçimi dosyaların başındadır: Denetim silinen dosyayı `d.k.sunucu.<ad>.silinen` listesinde görür. Kurulumda lisans dosyası olan sunucu, dosya silinse de anahtar ister.
 
 - Panel kurulumu: `scripts` içinde `lib/cuzdan` gibi klasörlü adlar ve `require`; `betik` (script ayarları), `araclar: ["ayar", "kutuphane", "repl", "belge", "bul"]` (editörde görünen araçlar), `depolar` (script depoları), `log` (Loglar bölümündeki eski satırlar, `bolumler` içinde `logs` olmalı), `profil: {"yavas": 50}`, `kalabalikYeri: [x, z]`, `guvenlik` (`ben`: panele bakan kişi), `sunucu` (dosyalar, konsol; ilk sunucu oyunun dünyasıdır, `tur: "klasor"` ya da `"istemci"` olabilir).
 - Ortam: `sunucuDefter`, `sureli: {"cift_xp": 600}` (oyuncunun süreli satırları, kalan saniye), `scriptAd` (kod adımındaki scriptin adı), `depolar`, `op: true` (`p.executeCommand` yetkiyle çalışır).

@@ -22,7 +22,10 @@ bravo: On satır üç satıra indi, sürüm notu da kalktı. Bu script güncelle
 Aynı işin Mappet'te düğmesi var: `setHp`, `getMaxHp`, `setMotion`.
 
 ```gorev
-Scripti yalnız Mappet emirleriyle yeniden yaz: can dolsun, oyuncu yukarı `0.6` hızla zıplasın. Ham nesne kullanma.
+Scripti yalnız Mappet emirleriyle yeniden yaz, ham nesne kullanma:
+
+- Can dolsun: `p.setHp(...)`, dolu can `p.getMaxHp()`.
+- Oyuncu yukarı `0.6` hızla zıplasın: `p.setMotion(0, 0.6, 0)`.
 ```
 
 ```adimlar
@@ -114,7 +117,7 @@ Pazarcı her gün bir ürünü indirime koyuyor. `Math.random()` burada işe yar
 **Küçük bir tuzak:** art arda gelen tohumlarda listenin uzunluğu 4 ya da 8 ise ilk sayı haftalarca aynı çıkar. Öyle bir listede önce `r.nextInt();` ile bir sayı çekip at.
 
 ```gorev
-Günün ürünü Java'nın `java.util.Random` sınıfıyla, `new Random(gun)` ile seçilsin: aynı gün herkes aynı ürünü görsün, günler geçtikçe ürün değişsin.
+Günün ürünü Java'nın `java.util.Random` sınıfıyla, `new Random(gun)` ile seçilsin: aynı gün herkes aynı ürünü görsün, günler geçtikçe ürün değişsin. Sıra numarasını `r.nextInt(URUNLER.length)` verir.
 ```
 
 ```adimlar
@@ -314,7 +317,7 @@ Script bunu denemiş ama **okunur** adı yazmış. O ad yalnız mod geliştirenl
 Olmayan bir **yöntemi** çağırmak hata verir. Olmayan bir **alana** yazmak ise hata vermez, değer sessizce kaybolur. Bu script o yüzden hatasız çalışıp işe yaramıyor.
 
 ```gorev
-Üç vuruşun üçü de sayılsın: zombinin canı 20'den 8'e insin.
+Üç vuruşun üçü de sayılsın: zombinin canı 20'den 8'e insin. `hurtResistantTime` adının 1.12.2'deki karşılığı `field_70172_ad`.
 ```
 
 ```adimlar
@@ -449,7 +452,7 @@ Sunucunda on iki script var, yedisi `field_70172_ad` kullanıyor. Yedi script de
 Listene beş iş düştü. Dördünün Mappet'te düğmesi var, birinin yok. Emin olamadığında wikinin arama kutusuna işin adını yaz: önce düğmeyi ara.
 
 ```gorev
-Her işi doğru kutuya taşı. Java kutusuna yalnız biri gidecek.
+Her işi doğru kutuya taşı. Java kutusuna yalnız biri gidecek. Yeni bir düğme: `p.setCooldown(eşya, tick)` eşyayı bir süre bekletir.
 ```
 
 ```tasi
@@ -556,6 +559,7 @@ function main(c)
 dene("Ad tutunca üç vuruş", function (d) { d.calistir(); var z = d.ortam.varliklar[0]; d.olsun(d.hasarlar(z).length === 3 && Math.abs(z.getHp() - 8) < 0.01, "Alan yerindeyken üç ayrı 4 hasar bekleniyordu; zombinin canı " + z.getHp() + "."); d.olsun(d.kayit("warning").length === 0, "Her şey yolundayken günlüğe uyarı yazılmamalı."); });
 dene("Ad tutmayınca yedek yol", function (d) { d.calistir(); var z = d.ortam.varliklar[0]; d.olsun(Math.abs(z.getHp() - 8) < 0.01, "Alanın adı bu ortamda başka. Zombinin canı " + z.getHp() + " kaldı, 8 olmalı: fonksiyon false döndürmeli ki yedek vuruş çalışsın."); }, {"java": {"adlar": "okunur"}});
 dene("Sebep günlükte", function (d) { d.calistir(); d.olsun(d.kayit("warning").length > 0, "Yedek yola geçildi ama günlükte uyarı yok. mappet.getLogger().warning(...) yaz."); }, {"java": {"adlar": "okunur"}});
+dene("Yapamayınca false dönüyor", function (d) { var v = d.fonk("dokunulmazligiKaldir", d.ortam.varliklar[0]); d.olsun(v === false, "Alanın adı bu ortamda başka, dokunulmazligiKaldir " + (v === undefined ? "hiçbir şey döndürmedi" : String(v) + " döndürdü") + ". Yapamadığında return false; yaz."); }, {"java": {"adlar": "okunur"}});
 ```
 
 ```yanlis

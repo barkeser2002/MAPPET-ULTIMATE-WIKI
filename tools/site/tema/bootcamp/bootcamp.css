@@ -557,6 +557,7 @@
 .mp-yetki { margin: 0; padding: 6px 12px 8px; border: 1px solid #39404f; border-radius: 5px; display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0 12px; } .mp-yetki legend { padding: 0 6px; font-size: 13px; color: #b4bbc9; }
 .mp-anahtar:has(:disabled) { opacity: .65; } .mp-denetimsuz { display: flex; gap: 8px; } .mp-logliste.mp-denetim { border-radius: 5px; min-height: 120px; }
 .mp-tek:has(> .snc) { overflow: hidden; } .snc { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(110px, 36%); }
+/* Dosya açıkken yer dosyanındır */ @media (min-width: 961px) { .snc:has(.snc-sag :is(pre, textarea)) { grid-template-rows: auto minmax(0, 1fr) minmax(110px, 23%); } }
 .snc-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: #1b1e27; } .mp .snc-ad[aria-pressed="true"] { background: #33405c; box-shadow: inset 0 -2px #7fb4ff; }
 .snc-hal { margin-right: auto; padding: 0 8px; color: #ffb38a; } .snc-hal.acik { color: #9fd77a; } .snc-hal::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: currentColor; }
 .snc-orta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 0; } .snc-sol { display: flex; flex-direction: column; min-height: 0; background: #181b23; }

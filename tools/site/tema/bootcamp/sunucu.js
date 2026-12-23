@@ -46,10 +46,20 @@
     if (k.guvenlik) guvenlikDosyasi(k, s);
     TUR.forEach(function (t) {
       var l = k[t]; if (!l) return;
-      dosyalar(s, t).forEach(function (y) { if (!var_(l, kimlik(t, y))) { delete s.dosya[y]; delete s.dosya[y + '.bak']; } });
-      Object.keys(l).forEach(function (id) { var y = KOK + t + '/' + id + uzanti(t), d = s.dosya[y]; if (!d || metin(t === 'scripts' ? d.ic : oku(d)) !== metin(l[id])) kaydet(s, y, K.kopya(l[id])); });
+      dosyalar(s, t).forEach(function (y) { if (!var_(l, kimlik(t, y))) { delete s.dosya[y]; delete s.dosya[y + '.bak']; silindi(s, y); } });
+      Object.keys(l).forEach(function (id) { var y = KOK + t + '/' + id + uzanti(t), d = s.dosya[y]; if (!d || !ayni(t, id, d, l[id])) kaydet(s, y, K.kopya(l[id])); });
     });
   };
+  /** Paneldeki kayıt dosyadakiyle aynı mı? Panelin açarken doldurduğu boş alanlar değişiklik sayılmaz: yoksa dokunulmamış dosyanın .bak'ı çıkar. */
+  function ayni(t, id, d, v) {
+    var a = t === 'scripts' ? d.ic : oku(d), x = {};
+    if (metin(a) === metin(v)) return true;
+    if (t === 'scripts' || !a || typeof a !== 'object') return false;
+    x[t] = {}; x[t][id] = K.kopya(a); if (K.hazirla) K.hazirla(x);
+    return metin(x[t][id]) === metin(v);
+  }
+  /** Denetim için: bu sunucuda silinmiş dosyalar (sonradan geri gelse de listede kalır). */
+  function silindi(s, y) { s.silinen = s.silinen || []; if (s.silinen.indexOf(y) < 0) s.silinen.push(y); }
   function guvenlikDosyasi(k, s) {
     var g = k.guvenlik, y = 'config/mappet_security.json', u = {}, ic;
     g.kisiler.forEach(function (x) { u[x.ad] = { Permissions: x.izin, Blacklisted: x.kara }; });
@@ -172,6 +182,11 @@
     }
     if (p[0] === 'mp' && p[1] === 'pack') { S.paket(k, s, p.slice(2)).forEach(function (y) { yaz(s, y); }); return; }
     if (p[0] === 'mp' && p[1] === 'security') { c = G.konsol(k, p.slice(2)); c.forEach(function (y) { yaz(s, y); }); return; }
+    if (p[0] === 'mp' && p[1] === 'script' && p[2] === 'exec') {
+      if (!p[4]) { yaz(s, 'Kullanım: /mp script exec <~ ya da oyuncu> <script>'); return; }
+      if (!s.dosya[KOK + 'scripts/' + p[4] + '.js']) { yaz(s, p[4] + ' adında bir script yok.'); return; }
+      yaz(s, 'Gerçek sunucuda ' + p[4] + ' şimdi ' + (p[3] === '~' ? 'oyuncusuz (getSubject null)' : p[3] + ' ile') + ' çalışırdı. Bu kopyanın konsolu script çalıştırmaz: Scriptler bölümündeki Çalıştır düğmesini kullan.'); return;
+    }
     if (p[0] === 'mp' && p[1] === 'state' && p[3]) {
       i = p[4]; c = p[3] === '~' ? s.bellek : (s.oyuncular || {})[p[3]];
       if (!c) { yaz(s, "Player '" + p[3] + "' cannot be found"); return; }
@@ -179,7 +194,7 @@
       if ((p[2] === 'set' || p[2] === 'add') && p[5] !== undefined) { c[i] = p[2] === 'add' ? (Number(c[i]) || 0) + Number(p[5]) : isNaN(Number(p[5])) ? p.slice(5).join(' ') : Number(p[5]); yaz(s, 'Anahtarı ' + i + ' olan değer ' + c[i] + ' olarak ayarlandı.'); return; }
       if (p[2] === 'clear') { if (i) delete c[i]; else Object.keys(c).forEach(function (a) { delete c[a]; }); yaz(s, i ? 'Anahtarı ' + i + ' olan değer durumlardan kaldırıldı.' : 'Tüm değerler ' + p[3] + ' için durumlardan kaldırıldı.'); return; }
     }
-    yaz(s, 'Bu kopyadaki konsol şunları bilir: stop, save-all, op, deop, list, mp pack, mp security, mp state set|add|print|clear <~ ya da oyuncu>');
+    yaz(s, 'Bu kopyadaki konsol şunları bilir: stop, save-all, op, deop, list, mp pack, mp security, mp state set|add|print|clear <~ ya da oyuncu>, mp script exec');
   };
 
   // ---- İçerik paketi ----
@@ -206,9 +221,10 @@
       if (/^scripts\/.*\.js$/.test(y)) script.push(y.slice(8, -3));
     });
     s.onaysiz = (s.onaysiz || []).filter(function (x) { return script.indexOf(x) < 0; }).concat(script);
+    a = a[0] && a[0] !== 'overwrite' ? ['"' + a[0] + '" sözü tanınmadı, var olan dosyalara dokunulmadı. Üzerine yazmak için tam olarak: overwrite'] : [];      // Mappet burada hiçbir şey söylemez
     d = [n + ' dosya içe aktarıldı; zaten olan ' + atla + ' dosya korundu, 0 reddedildi; ' + script.length + ' script onay bekliyor ve yeniden yüklendi.'];
     if (script.length) d.push("Henüz onaylanmamış script'ler: " + script.join(', ') + '. Enforce kipinde onaylanana kadar çalışmazlar; log kipinde çalışır ve bildirilir.', 'Onaylamak için: /mp security approve ' + (script.length === 1 ? script[0] : '<script>'));
-    return d;
+    return d.concat(a);
   };
 
   // ---- İşler ----
@@ -222,7 +238,7 @@
     if (f === 'baslat') S.baslat(k, s);
     else if (f === 'durdur') S.durdur(k, s);
     else if (f === 'konsol') S.konsol(k, s, a);
-    else if (f === 'sil') { Object.keys(s.dosya).forEach(function (y) { if (y === a || y.indexOf(a + '/') === 0) delete s.dosya[y]; }); }
+    else if (f === 'sil') { Object.keys(s.dosya).forEach(function (y) { if (y === a || y.indexOf(a + '/') === 0) { delete s.dosya[y]; silindi(s, y); } }); }
     else if (f === 'yaz') { b = a.indexOf('='); d = a.slice(0, b); koy(s, d, a.slice(b + 1)); }
     else if (f === 'adlandir' || f === 'kopyala') {
       b = a.split('>'); d = s.dosya[b[0]]; h = hedef(k, s, b[1]);
@@ -256,6 +272,7 @@
     for (var a in k.sunucu || {}) {
       K.doldur(k.sunucu[a], { acik: !k.sunucu[a].tur, dosya: {}, konsol: [], opler: [] });
       if (k.sunucu[a].dosya['eula.txt']) k.sunucu[a].eulali = true;
+      if (k.sunucu[a].dosya['config/mappet_license.json']) k.sunucu[a].lisansli = false;      // dosya silinirse Mappet boşunu yazar ve yine anahtar ister
       if (k.sunucu[a].acik && !k.sunucu[a].ozellik && k.sunucu[a].dosya['server.properties']) k.sunucu[a].ozellik = metin(k.sunucu[a].dosya['server.properties'].ic);
     }
     var s = (k.sunucu || {})[S.ana(k)]; if (!s || s.hazir) return;

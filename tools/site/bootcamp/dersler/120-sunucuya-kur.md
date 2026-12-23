@@ -146,7 +146,7 @@ Satır böyle görünmeli: `"license_key": "DERS-ICIN-UYDURMA-ANAHTAR",` Tırnak
 ```
 
 ```denetim
-dene("Dosya okunabiliyor", function (d) { var l = d.dosya("sunucu", "config/mappet_license.json"); d.olsun(l && typeof l === "object", "mappet_license.json bozuldu: bir tırnak, virgül ya da süslü parantez eksik. Mappet okuyamadığı dosyayı anahtarsız sayar."); });
+dene("Dosya okunabiliyor", function (d) { var l = d.dosya("sunucu", "config/mappet_license.json"); d.olsun(l !== null, "mappet_license.json silinmiş. Sunucuyu başlat, Mappet dosyayı boş anahtarla yeniden yazar."); d.olsun(l && typeof l === "object", "mappet_license.json bozuldu: bir tırnak, virgül ya da süslü parantez eksik. Mappet okuyamadığı dosyayı anahtarsız sayar."); });
 dene("Anahtar doğru satırda", function (d) { var l = d.dosya("sunucu", "config/mappet_license.json"), a = l && l.license_key || ""; d.olsun(a.trim() === "DERS-ICIN-UYDURMA-ANAHTAR", a ? "license_key şu oldu: " + a + ". Anahtarı harfi harfine yaz." : "license_key hâlâ boş."); });
 dene("Sunucu açık", function (d) { d.olsun(d.k.sunucu.sunucu.acik, "Sunucu kapalı. Dosyayı kaydettikten sonra yeniden başlat."); });
 ```
@@ -229,7 +229,7 @@ Tuzak: "çalışsın diye" herkese op vermek.
 ```
 
 ```gorev
-Komut bloklarını aç. Yalnız `Kaptan` op ve güvenlik sahibi olsun.
+Komut bloklarını aç (`server.properties` içinde `enable-command-block=true`, sonra yeniden başlat). Yalnız `Kaptan` op ve güvenlik sahibi olsun.
 ```
 
 ```adimlar
@@ -419,8 +419,8 @@ function main(c)
 ```
 
 ```denetim
-dene("Yetkili sen alıyorsun", function (d) { d.calistir(); d.olsun(d.esya("bread") === 3, "Sana " + d.esya("bread") + " ekmek geldi, 3 olmalı."); });
-dene("Yetkisiz Naz alıyor", function (d) { d.calistir(); d.olsun(d.esya("bread") === 3, "Naz'a " + d.esya("bread") + " ekmek geldi, 3 olmalı. Naz op değil: onun adına yazılan /give komutu reddedilir."); }, { ad: "Naz", op: false });
+dene("Yetkili sen alıyorsun", function (d) { d.calistir(); d.olsun(d.esya("bread") === 3, "Sana " + d.esya("bread") + " ekmek geldi, 3 olmalı." + (d.esya("bread") ? " Ekmek geliyor ama sayısı yanlış: createItem içinde addan sonra 3 yaz." : "")); });
+dene("Yetkisiz Naz alıyor", function (d) { d.calistir(); d.olsun(d.esya("bread") === 3, "Naz'a " + d.esya("bread") + " ekmek geldi, 3 olmalı." + (d.esya("bread") ? " Ekmek geliyor ama sayısı yanlış: createItem içinde addan sonra 3 yaz." : " Naz op değil: onun adına yazılan /give komutu reddedilir.")); }, { ad: "Naz", op: false });
 dene("Yetki dağıtılmıyor", function (d, kod) { d.calistir(); var k = d.komut().filter(function (y) { return /^\/?\s*(op|deop)\b/.test(y); }); d.olsun(!k.length, "Script oyuncuya op vermeye çalışıyor: " + k[0] + ". Bir an bile olsa oyuncu her komutu yazabilir."); }, { ad: "Naz", op: false });
 dene("Mesaj duruyor", function (d) { d.calistir(); d.olsun(d.gordu("Yolluğun hazır"), "Sohbette 'Yolluğun hazır.' yazısı yok."); }, { ad: "Naz", op: false });
 ```
@@ -487,7 +487,14 @@ Tuzak: Naz'a op verip "düzeldi" demek. Sorun kalır, yalnız görünmez olur.
 ```
 
 ```gorev
-Dört sorunu gider. `tek-oyunculu` klasörü, demirciyi yaptığın eski dünyandır. Naz op olmasın, sunucu sonunda açık kalsın.
+Dört sorunu gider. `tek-oyunculu` klasörü, demirciyi yaptığın eski dünyandır.
+
+- 5: Demirci "Ocak daha yanmıyor" diyor. Scripti `demirci_acik` satırını sunucunun defterinde arıyor; yalnız o satırı yaz (`mp state set ~ ...`).
+- 6: Örs sesi yok. `ors.ogg` eski dünyanın `world/mappet/audio` klasöründe kalmış.
+- 7: Naz kola basamıyor. `server.properties` içinde `spawn-protection=0` olsun.
+- 8: Komut bloğu çalışmıyor. `enable-command-block=true` olsun.
+
+Sunucu sonunda açık kalsın.
 ```
 
 ```adimlar
