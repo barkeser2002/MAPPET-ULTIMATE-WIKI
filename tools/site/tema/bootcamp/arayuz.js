@@ -543,6 +543,7 @@
     },
     /** Öğrenci bir iş yaptı ya da kurulumu değiştirdi: dünyada çalışır, sonra adım denetlenir. ad: denetimin gördüğü iz, "komut:/mp ..." */
     is: function (is, ad, kaydet) {
+      if (!this.panelli) { if (is) this.yolla({ t: 'is', is: is }); return; }      // kod adımı: kurulum yoktur, iş yalnız dünyada olur
       var y = this.kurulum.yapilan;
       if (ad) { y.push(ad); if (y.length > 60) y.splice(Math.max(0, y.findIndex(function (x, i) { return y.indexOf(x, i + 1) > 0; })), 1); }      // önce tekrarlar düşer: yüz kez vurmak "görevi aldın" izini silmesin
       this.s.degisti(JSON.stringify(this.kurulum));
@@ -726,7 +727,7 @@
     },
     /** Sohbet kutusu: / ile başlayan yazı komuttur. Adaylar Minecraft'ın Sekme tuşundaki gibi son parçayı tamamlar. */
     komutKutusu: function (k) {
-      var self = this, f = yap('form', 'tz-sohbet'), i = yap('input'), a = yap('div', 'tz-aday'), gecmis = this.kurulum.yapilan.filter(function (y) { return /^komut:/.test(y); }).map(function (y) { return y.slice(6); }), yer = gecmis.length;
+      var self = this, f = yap('form', 'tz-sohbet'), i = yap('input'), a = yap('div', 'tz-aday'), gecmis = (this.panelli ? this.kurulum.yapilan : []).filter(function (y) { return /^komut:/.test(y); }).map(function (y) { return y.slice(6); }), yer = gecmis.length;
       i.type = 'text'; i.maxLength = 200; i.placeholder = 'Sohbete yaz; komutlar / ile başlar'; i.setAttribute('aria-label', 'Oyun sohbetine yaz'); i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false;
       var g = dugme('', 'Gönder'); g.type = 'submit'; f.append(a, i, g); a.hidden = true;
       function iste() { if (/^\//.test(i.value)) self.yolla({ t: 'tamamla', yazi: i.value }); else a.hidden = true; }
@@ -774,6 +775,7 @@
       var SEC = { egil: 'Eğil', kos: 'Koş', yagmur: 'Yağmur', gece: 'Gece' };
       istenen.forEach(function (ad) {
         if (!self.panelli && ekler('dugme', self, ad, k)) return;      // panel derslerininki panelDugmeleri'nde
+        if (!self.panelli && ad === 'sohbet') { self.komutKutusu(k); return; }
         var l = yap('label', 'tz-ayar'), i = yap('input');
         if (AYAR[ad]) {
           i.type = 'number'; i.min = AYAR[ad][1]; i.max = AYAR[ad][2]; i.step = AYAR[ad][4] || 1; i.value = a[ad] === undefined ? (ad === 'seviye' ? 0 : AYAR[ad][3] === undefined ? 20 : AYAR[ad][3]) : a[ad]; i.dataset.ad = ad;

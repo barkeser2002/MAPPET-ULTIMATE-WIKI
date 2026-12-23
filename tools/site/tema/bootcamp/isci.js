@@ -61,6 +61,14 @@ function tetikle(o) {
   return s.hata;
 }
 
+/** Kod adımının dünyasında panel yoktur; /mp komutlarını boş bir panel işler. Script bunu görmez: dunya.sistem boş kalır. */
+var elden = null;
+function eldenSistem() {
+  if (dunya.sistem) return dunya.sistem;
+  if (!elden || elden.o !== dunya) { elden = Object.create(Sistem.prototype); elden.o = dunya; elden.hatalar = {}; elden.k = { scripts: {} }; elden.derli = {}; elden.sayaclar = {}; }
+  return elden;
+}
+
 onmessage = function (m) {
   var i = m.data;
   switch (i.t) {
@@ -137,9 +145,10 @@ onmessage = function (m) {
       postMessage({ t: 'sonuc', no: i.no, hata: null, denetim: son2, bekleyen: 0, panel: true });
       break;
     }
+    case 'is': eldenSistem().is(i.is); gonder(); break;      // kod adımındaki sohbet kutusu, "11 oyuncu girsin" düğmesi
     case 'npcSil': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) dunya.sil(x); }); gonder(); break;
     case 'npcNo': dunya.varliklar.forEach(function (x) { if (x._.uuid === i.uuid) { x._.no = i.no; dunya.sistem.konanNpc[i.no] = x; dunya.sistem.konanHal[i.no] = JSON.stringify([i.durum, i.hal]); } }); break;
-    case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: dunya.sistem ? dunya.sistem.tamamla(i.yazi) : [] }); break;
+    case 'tamamla': postMessage({ t: 'tamamlandi', no: i.no, liste: eldenSistem().tamamla(i.yazi) }); break;
     case 'olay': {
       var h = yeniKod(i.kod) || tetikle(i.tetik);
       gonder();

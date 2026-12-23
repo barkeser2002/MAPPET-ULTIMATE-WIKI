@@ -229,18 +229,19 @@
     var h = (this.disarida || {})[ad.toLowerCase()], p;
     if (!h) return null;
     delete this.disarida[ad.toLowerCase()];
-    h.tusBypass = false; h.dokunulmaz = 0; h.dogum = this.tick; h.ui = null;
+    h.dokunulmaz = 0; h.dogum = this.tick; ekraniKapat({ _: h });
     p = A.yeni(P, h); this.oyuncular.push(p); this.kirli = true;
     this.yay({ t: 'sistem', yazi: h.ad + ' oyuna girdi' });
     this.sunucuOlayi('player_login', p, null, {});
     return p;
   };
+  function ekraniKapat(p) { var h = p._; h.tusBypass = false; h.ui = null; h.hud = {}; h.hudBenim = {}; if (h.athena) h.athena = null; }
   /** Sunucu kapanıp açılır: sıradaki işler ve scriptin kutuları gider, defterler kalır. sn: kapalı kaldığı saniye. */
   O.yenidenBaslat = function (sn) {
     this.kuyruk = []; this.genel = {}; this.kapanacak = []; this.bas += (sn || 0) * 1000;
     if (this.kod_ !== undefined && this.script) eskiYukle.call(this, this.kod_, this.scriptAd);
     if (this.sistem) this.sistem.derli = {};
-    this.oyuncular.forEach(function (p) { p._.tusBypass = false; });
+    this.oyuncular.forEach(ekraniKapat);      // herkes düşüp yeniden girer: pencere, can çubuğu ve tuval kapanır. Varlıklar dünyada kalır.
     this.surelerGecti(); this.kirli = true;
     this.yay({ t: 'sistem', yazi: 'Sunucu kapandı ve yeniden açıldı' });
     this.sunucuOlayi('server_load', null, null, {});

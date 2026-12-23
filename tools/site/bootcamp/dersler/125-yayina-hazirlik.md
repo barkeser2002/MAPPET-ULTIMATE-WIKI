@@ -106,6 +106,7 @@ function basla(d, l) { d.blokaTikla("sag", 0); (l || []).forEach(function (a) { 
 dene("Tek kişi ışınlanınca arena kapanıyor", function (d) { basla(d); d.isinla(18, -6); d.bekle(20); d.olsun(d.durum("arena") === "kapali", "Arenadaki tek oyuncu uzağa ışınlandı, bir saniye sonra hal hâlâ " + d.durum("arena") + ". Dışarıdaki üyeliğini kaybetmeli."); d.olsun(!d.npc("gardiyan"), "Arena kapandı ama boss içeride kaldı."); }, { oyuncular: [], can: 900, enCok: 900 });
 dene("Işınlanan bırakılıyor, kalan savaşıyor", function (d) { basla(d, ["Ece"]); var e = d.kisi("Ece"); d.olsun(d.hud("boss", e), "Ece savaşta ama can çubuğunu görmüyor."); d.gotur("Ece", 18, -6); d.bekle(20); d.olsun(!uye(d, e), "Ece uzağa ışınlandı ama hâlâ bu savaşın üyesi sayılıyor."); d.olsun(!d.hud("boss", e), "Ece savaştan çıktı ama boss'un can çubuğu ekranında kaldı. birak(p) ikisini birden yapar."); d.olsun(d.durum("arena") === "savas" && uye(d, d.oyuncu), "Ece gitti, sen içeridesin; savaş senin için sürmeliydi. Hal: " + d.durum("arena") + "."); }, { oyuncular: ["Ece"], can: 900, enCok: 900 });
 dene("Duvar dibindeki atılmıyor", function (d) { basla(d); d.isinla(8.6, 15.5); d.bekle(20); d.olsun(uye(d, d.oyuncu) && d.durum("arena") === "savas", "Duvarın dibinde, merkezden 8 blok uzakta duran oyuncu dışarıda sayıldı. Sınır yarıçaptan küçük olmamalı."); }, { oyuncular: [], can: 900, enCok: 900 });
+dene("Savrulan oyuncuya pay var", function (d) { basla(d); d.isinla(10.3, 15.5); d.bekle(12); d.olsun(uye(d, d.oyuncu) && d.durum("arena") === "savas", "Duvarın üstüne savrulan oyuncu, merkezden 10 blok uzakta, savaştan atıldı. Sınıra iki blok pay ekle: AYAR.yaricap + 2."); }, { oyuncular: [], can: 900, enCok: 900 });
 ```
 
 ## Hata 2: içeride uyanan
@@ -116,7 +117,7 @@ ortam: {"ad": "Oyuncu", "dunya": "arena", "taze": true, "gercekHasar": true, "ha
 
 Ece ile gir. Savaş başlayınca **Ece çıksın**, sonra **Ece dönsün**. Ece arenanın **ortasında** uyanıyor. Üye değil, kapı kapalı, duvarlar yüksek. Dışarı çıkamıyor.
 
-Bir de **Sunucuyu kapat aç** dene. Bu kez sen içeride kalıyorsun, arena kapalı.
+Bir de **Sunucuyu kapat aç** dene. Bu kez sen içeride kalıyorsun, arena kapalı. Boss da orada: o dünyanın bir varlığıdır, dünyayla birlikte kaydedilir. Onu bir sonraki oyunun başındaki `B.temizle(c)` siler.
 
 İki ayrı hata gibi duruyor ama nedeni bir: Minecraft oyuncuyu **çıktığı yerde** uyandırır, arena ise onun çoktan gittiğini düşünür. Kural da tek: **yeni giren oyuncu hiçbir savaşta değildir**. Arenanın içinde uyandıysa yeri kapının önüdür.
 
@@ -254,12 +255,12 @@ Ne kadar akıcı yeter? Yazı ve çubuk için saniyede iki kez bol bol yeter; ç
 ```
 
 ```gorev
-Döngüyü yarım saniyede bire indir, `B.bul` boss'u kimliğiyle bulsun. Sonra oyuncular varken en az 30 saniyelik bir ölçüm yapıp tabloyu yazdır. Boss'un kimliği defterde `arena_boss` satırında. Ölçüm: `/mp profile start 60`, **1 dakika ilerlet**, `/mp profile top 5`.
+Döngüyü yarım saniyede bire indir, `B.bul` boss'u kimliğiyle bulsun. Sonra oyuncular varken en az 30 saniyelik bir ölçüm yapıp tabloyu yazdır. Hedef: 20 saniyelik savaşta `mappet server tick` 110 ms altında, ölçümde en az 8 oyuncu. Boss'un kimliği defterde `arena_boss` satırında. Ölçüm: `/mp profile start 60`, **1 dakika ilerlet**, `/mp profile top 5`.
 ```
 
 ```adimlar
 1. Önce bugünkü hali ölç: **11 oyuncu girsin**, kapı taşına tıkla, Ece ve Kaan da girsin. Sohbete `/mp profile start 60`, sonra **1 dakika ilerlet**, sonra `/mp profile top 5`. `mappet server tick` satırındaki toplamı not et.
-2. `arena`, `don` sonunda: `c.scheduleScript(0, ...)` yerine `c.scheduleScript(9, ...)`
+2. `arena`, `don` sonunda: `c.scheduleScript(0, ...)` yerine `c.scheduleScript(9, ...)`. Üstteki yorumu da düzelt: döngü artık her tick dönmüyor.
 3. `arena/boss`, `bul` içi: `var kimlik = defter(c).getString("arena_boss");` ve `return kimlik ? c.getServer().getEntity(kimlik) : null;`
 4. **Kaydet**, aynı ölçümü yeniden yap ve iki sayıyı karşılaştır.
 ```
@@ -267,6 +268,7 @@ Döngüyü yarım saniyede bire indir, `B.bul` boss'u kimliğiyle bulsun. Sonra 
 ```cozum
 k.scripts["arena/boss"] = k.scripts["arena/boss"].replace("    var l = c.getWorld().getEntities(AYAR.merkez.x, AYAR.merkez.y, AYAR.merkez.z, 40),\n        i;\n\n    for (i = 0; i < l.size(); i++)\n    {\n        if (benim(c, l.get(i))) return l.get(i);\n    }\n\n    return null;\n", function () { return "    var kimlik = defter(c).getString(\"arena_boss\");\n\n    return kimlik ? c.getServer().getEntity(kimlik) : null;\n"; });
 k.scripts["arena"] = k.scripts["arena"].replace("    c.scheduleScript(0, function (c2) { don(c2, no); });\n", function () { return "    c.scheduleScript(9, function (c2) { don(c2, no); });\n"; });
+k.scripts["arena"] = k.scripts["arena"].replace("// ---- Döngü: her tick, can çubuğu akıcı olsun diye ----", function () { return "// ---- Döngü: yarım saniyede bir ----"; });
 yap("kalabalik:11");
 yap("komut:/mp profile start 60");
 yap("profil:top:14:60");
@@ -312,6 +314,7 @@ dene("Sunucunun turu ucuzladı", function (d) { basla(d); var t = d.sure(d.profi
 dene("Boss aranmıyor, biliniyor", function (d) { basla(d); var n = d.cagri("getEntities"); d.bekle(100); n = d.cagri("getEntities") - n; d.olsun(n <= 2, "Beş saniyede " + n + " kez bütün varlıklara bakıldı. Boss'un kimliği defterde: getServer().getEntity(kimlik)."); }, O);
 dene("Savaş hâlâ düzgün", function (d) { basla(d); var b = d.npc("gardiyan"); b._.can = b._.enCok * 0.5; d.bekle(24); d.olsun(b.getNpcState() === "ofke", "Boss'un canı %50'ye indi, bir saniye sonra hâlâ \"" + b.getNpcState() + "\" durumunda. Döngü fazla seyrek."); d.olsun(d.hud("boss", d.oyuncu), "Can çubuğu ekrandan kayboldu."); }, O);
 dene("Ölçtün", function (d) { d.olsun(d.yapti(/^profil:top:([89]|\d\d):([3-9]\d|\d{3,})/), "Oyuncular varken en az 30 saniyelik bir ölçüm görünmüyor: 11 oyuncu girsin, start 60, 1 dakika ilerlet, top 5."); });
+dene("Düzelttikten sonra ölçtün", function (d) { var y = d.k.yapilan || [], i = y.map(function (x) { return /^profil:top:([89]|\d\d):([3-9]\d|\d{3,})/.test(x); }).lastIndexOf(true); d.olsun(i > y.lastIndexOf("kaydet"), "Bu tablo düzeltmeden önceki ölçümün. Şimdi yeniden ölç ve iki sayıyı karşılaştır: start 60, 1 dakika ilerlet, top 5."); });
 ```
 
 ## Görev: yirmi madde
@@ -540,7 +543,7 @@ Konsolun başlığına bak. `export` kaynakta, `import` ve `approve` hedefte yaz
 ```denetim
 function savas(d, l) { d.blokaTikla("sag", 0); l.forEach(function (x) { if (x[0]) d.kapi(x[0], 0); }); d.bekle(122); var b = d.npc("gardiyan"); d.olsun(b, "Kapı taşına tıklandı, geri sayım bitti ama arenada boss yok. Paket kuruldu mu, npcs türü içinde mi?"); b._.enCok = b._.can = 100; l.forEach(function (x) { b._.dokunulmaz = 0; d.saldir(b, x[1], x[0] ? d.kisi(x[0]) : d.oyuncu, "player"); if (x[2]) d.cikis(x[0]); }); d.bekle(14); }
 var E = { ad: "Oyuncu", oyuncular: ["Ece"], can: 900, enCok: 900, zirh: [] };
-dene("Paket yerinde ve tam", function (d) { d.olsun(d.dosya("arkadas", "world/mappet-packs/arena.zip"), "arena.zip arkadas sunucusunun world/mappet-packs klasöründe değil."); var e = [["scripts", "arena"], ["scripts", "arena/odul"], ["npcs", "gardiyan"], ["npcs", "yardimci"], ["huds", "boss"]].filter(function (x) { return !(d.k[x[0]] || {})[x[1]]; }).map(function (x) { return x[0] + "/" + x[1]; }); d.olsun(!e.length, "arkadas sunucusunda eksik: " + e.join(", ") + ". O tür pakette var mı, orada import ettin mi?"); });
+dene("Paket yerinde ve tam", function (d) { d.olsun(d.dosya("arkadas", "world/mappet-packs/arena.zip"), "arena.zip arkadas sunucusunun world/mappet-packs klasöründe değil."); d.olsun(Object.keys(d.dosya("arkadas", "world/mappet-packs/arena.zip").zip || {}).length > 1, "arkadas sunucusundaki arena.zip boş: paketi orada yapmışsın, o sunucuda daha hiçbir şey yok. Paketi seninki konsolunda yap, sonra kopyala."); var e = [["scripts", "arena"], ["scripts", "arena/odul"], ["npcs", "gardiyan"], ["npcs", "yardimci"], ["huds", "boss"]].filter(function (x) { return !(d.k[x[0]] || {})[x[1]]; }).map(function (x) { return x[0] + "/" + x[1]; }); d.olsun(!e.length, "arkadas sunucusunda eksik: " + e.join(", ") + ". O tür pakette var mı, orada import ettin mi?"); });
 dene("Scriptler onaylı", function (d) { var l = Object.keys(d.k.scripts || {}), e = l.filter(function (a) { return d.butunluk(a) !== "APPROVED"; }); d.olsun(l.length, "arkadas sunucusunda hiç script yok. Önce mp pack import arena."); d.olsun(!e.length, "Onay bekleyen: " + e.join(", ") + ". arkadas konsoluna mp security approve all yaz."); });
 dene("Boş dünyada bir savaş", function (d) { savas(d, [["", 100]]); var n = d.esyasi(d.oyuncu, "gold_ingot"); d.olsun(n === 5, "Boss öldü, " + n + " altın geldi. 5 olmalı. Varlık: hasar aldı olayı arena / vuruldu fonksiyonuna bağlı mı?"); }, E);
 dene("Çıkan da altınını alıyor", function (d) { savas(d, [["Ece", 60, 1], ["", 40]]); d.bekle(40); d.giris("Ece"); d.bekle(4); var n = d.esyasi("Ece", "gold_ingot"); d.olsun(n === 5, "Ece savaşta çıktı, sonra döndü ve " + n + " altın aldı. 5 olmalı. Oyuncu: giriş yaptı olayı arena / girdi fonksiyonuna bağlı mı?"); }, E);
