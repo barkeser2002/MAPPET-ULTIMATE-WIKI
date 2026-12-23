@@ -460,6 +460,8 @@ class Yonetmen {
         } else {
           const t = tani(r, bilgi); if (t.yazim) { hatali++; this.hataYasandi = true; }
           this.ses.efekt('yanlis', 0.7);
+          // Pencereli adımda sohbet ancak düğmeye basınca dolar: boş olması yanlış değildir
+          if (t.kod === 'hicsohbet' && !(g.tani && 'hicsohbet' in g.tani) && /\bcreate(?:Athena)?UI\b/.test(bilgi.cozum ?? '')) t.kod = 'eksik';
           const oz = durumBul(r, g.durum); let ad = oz?.ad ?? (g.tani && t.kod in g.tani ? g.tani[t.kod] : t.kod); if (ad === null) ad = r.hata ? 'hata' : 'eksik'; else if (!this.bul(ad ?? '')) ad = r.hata ? 'hata' : (g.tani?.eksik ?? 'eksik');
           if (oz) { t.yer = oz.yer ?? t.yer; if (oz.yazi) t.yazi = oz.yazi; }
           const kac = (sayac[ad] = (sayac[ad] ?? 0) + 1); let yer = t.yer;
