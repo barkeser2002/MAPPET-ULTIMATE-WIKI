@@ -2,7 +2,8 @@
 
    Ne olacağına uiistemci.js karar verir, burası yalnız gösterir. Ölçü birimi Minecraft pikselidir (--o kat
    büyütülür). Renkler ve yazı tipi temsilidir. arayuz.js'in BootEk kancasına takılır.
-   Düğmelerin data-p adı "ui/" + id'dir; listede "ui/liste/2" üçüncü satırdır. */
+   Parçaların data-p adı "ui/" + id'dir; listede "ui/liste/2" üçüncü satırdır. id'si olmayan yazı ve düğmenin
+   adı üstündeki yazıdır: "ui/#Köy". */
 (function () {
   'use strict';
 
@@ -35,8 +36,16 @@
     return s;
   }
 
-  /** Morph önizlemesi: w x h Minecraft pikseli bir tuvale önden (sürükleyince yandan, arkadan) bakan figür. */
+  /** Morph önizlemesi: w x h Minecraft pikseli tuvalde dönen figür. 3B çizici yoksa önden bakan düz resmi. */
   function figur(t, g, w, h, n) {
+    var S3 = window.BootSahne3b;
+    if (S3 && S3.portre && g && !/^(yok|yazi|resim)$/.test(g.tur)) {
+      t.width = Math.max(1, Math.round(w * n.kat)); t.height = Math.max(1, Math.round(h * n.kat));
+      if (S3.portre(t, { tur: g.tur, renk: g.renk, kolYukari: g.kol, boy: g.olcek, v: { uuid: 'portre' + n.no, gorunus: g, yaw: n.yaw } }, n)) return;
+    }
+    duzFigur(t, g, w, h, n);
+  }
+  function duzFigur(t, g, w, h, n) {
     var c = t.getContext('2d'), O = 2, uzak = Math.max(0.3, n.uzak), k = h / (2 * Math.tan((n.fov || 70) * Math.PI / 360) * uzak), y = n.konum || [0, 1, 0], a = n.yaw * Math.PI / 180, e = Math.cos(a);
     t.width = Math.max(1, w * O); t.height = Math.max(1, h * O); c.imageSmoothingEnabled = false;
     if (!g || g.tur === 'yok') return;
@@ -86,7 +95,8 @@
     this.tz = tz; this.a = tz.arac; this.no = null; this.e = {}; this.bild = {};
     this.kutu = this.a.sec('.oyun', tz.kutu);
     k.hidden = true; k.tabIndex = -1; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Oyundaki pencere');
-    this.kutu.appendChild(k);
+    this.karart = yap('div', 'oy-karart'); this.karart.hidden = true;
+    this.kutu.insertBefore(this.karart, this.a.sec('.oy-sohbet', this.kutu)); this.kutu.appendChild(k);
     k.addEventListener('keydown', function (o) { self.tus(o); });
     k.addEventListener('pointermove', function (o) { self.gez(o); });
     k.addEventListener('pointerleave', function () { self.gez(null); });
@@ -110,7 +120,7 @@
       if (yeni) { this.dongu(); if (!/^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName)) this.k.focus({ preventScroll: true }); }
     },
     acik: function (b) {
-      this.tz.kutu.classList.toggle('ui-acik', b); this.kutu.classList.toggle('ui-acik', b); this.kutu.classList.toggle('ui-pencere', b); this.k.hidden = !b;
+      this.tz.kutu.classList.toggle('ui-acik', b); this.kutu.classList.toggle('ui-acik', b); this.kutu.classList.toggle('ui-pencere', b); this.k.hidden = !b; if (!b) this.karart.hidden = true;
       if (b && this.tz.oyun.sahne.birak) this.tz.oyun.sahne.birak();
     },
     kapa: function (yenisi) { clearInterval(this.saat); this.saat = 0; this.ist = null; this.no = null; this.menuKapat(); this.k.replaceChildren(); if (!yenisi) this.acik(false); },
@@ -119,7 +129,7 @@
 
     kur: function (u) {
       var self = this, x;
-      this.k.classList.toggle('arka', !!u.arka);
+      this.karart.hidden = !u.arka;
       this.ic = yap('div', 'ui-ic'); this.sag = yap('div', 'ui-bildirim'); this.ip = yap('p', 'ui-ipucu'); this.ip.hidden = true; this.say = yap('p', 'ui-say'); this.sag.setAttribute('aria-live', 'polite');
       if (u.gecis && u.gecis.ad) { this.ic.classList.add('g-' + u.gecis.ad); this.ic.style.animationDuration = u.gecis.sure + 'ms'; }
       x = yap('button', 'ui-kapat'); x.type = 'button'; x.dataset.p = 'ui-kapat';
@@ -135,7 +145,7 @@
     ciz: function () {
       var g = this.kutu.clientWidth, y = this.kutu.clientHeight, self = this, i = this.ist, o, gor = {}, kaplar = {};
       if (!i || !g || !y) return;
-      o = this.o = Math.max(1.35, Math.min(3, g / 320, y / 240));
+      o = this.o = this.olcek(g, y);
       this.k.style.setProperty('--o', o);
       i.yerlestir(Math.floor(g / o), Math.floor(y / o)).forEach(function (a) {
         var n = a.n, e, kap, u;
@@ -152,10 +162,29 @@
         e.kok.style.left = (a.x - kap.x) * o + 'px'; e.kok.style.top = (a.y - kap.y) * o + 'px'; e.kok.style.width = Math.max(0, a.w) * o + 'px'; e.kok.style.height = Math.max(0, a.h) * o + 'px';
         if (n.tur === 'layout') { kaplar[n.no] = { e: e.ic, x: a.x, y: a.y }; e.ic.style[n.yatay ? 'width' : 'height'] = Math.max(a.boyu, n.yatay ? a.w : a.h) * o + 'px'; e.ic.style[n.yatay ? 'height' : 'width'] = '100%'; }
         e.tazele(n, a, i.acikMi(a));
+        if (!n.id && n.goz !== undefined && n.tur !== 'layout') e.kok.dataset.p = 'ui/#' + self.duz(n.goz).slice(0, 60);
         if (e.canli && JSON.stringify(n.can) !== e.can) { e.can = JSON.stringify(n.can); self.girCan(e.kok, n, performance.now() - e.dogum); }
       });
       for (var no in this.e) if (!gor[no] && this.e[no].kok.parentNode) this.e[no].kok.remove();
-      this.sirala();
+      this.sirala(); this.kapatYeri(o);
+    },
+    /** Oyun ekrana en az 320 x 240 piksel sığdırır. Alçak alanda yazı okunsun diye 1.35'in altına yalnız pencere sığmıyorsa inilir. */
+    olcek: function (g, y) {
+      var i = this.ist, o = Math.max(1.35, Math.min(3, g / 320, y / 240)), alt = Math.max(1, Math.min(o, y / 240)), n;
+      function sigar(o) { var W = Math.floor(g / o), H = Math.floor(y / o); return i.yerlestir(W, H).every(function (a) { for (var u = a.ust; u; u = u.ust) if (u.n.kaydir) return true; return a.n === i.kok || a.n.tur === 'sound' || !i.gorunurMu(a) || a.y >= 0 && a.y + a.h <= H; }); }
+      for (n = o; n > alt; n -= 0.1) if (sigar(n)) return n;
+      return alt < o && sigar(alt) ? alt : o;
+    },
+    /** Sayfanın Kapat düğmesi pencerenin basılan bir parçasını örtüyorsa boş bir köşeye geçer. */
+    kapatYeri: function (o) {
+      var k = this.a.sec('.ui-kapat', this.k), G = this.kutu.clientWidth, Y = this.kutu.clientHeight, w, h, l;
+      if (!k) return;
+      w = k.offsetWidth + 12; h = k.offsetHeight + 12;
+      l = this.ist.liste.filter(function (a) { return /^(button|icon|toggle|textbox|textarea|trackpad|list|item|click)$/.test(a.n.tur) && a.w > 0 && a.h > 0; }, this).filter(this.ist.gorunurMu, this.ist).map(this.ist.ekranYeri, this.ist);
+      k.dataset.kose = ['', 'sol', 'alt', 'sol alt'].filter(function (s) {
+        var x = /sol/.test(s) ? 0 : G - w, y = /alt/.test(s) ? Y - h : 0;
+        return !l.some(function (r) { return r.x * o < x + w && (r.x + r.w) * o > x && r.y * o < y + h && (r.y + r.h) * o > y; });
+      })[0] || '';
     },
     /** Sonra eklenen üstte durur: gizlenip görünen bileşen de kendi sırasına döner. */
     sirala: function () {
@@ -214,15 +243,15 @@
       } else if (n.tur === 'morph') {
         // Oyundaki gibi: sürükleyince döner, tekerlekle yaklaşır. Dönüş oyuncunun ekranında kalır, sunucuya gitmez.
         k = yap('canvas', 'ui-morph'); k.setAttribute('role', 'img'); adla(k);
-        var tut = null, bak = { yaw: n.donus ? n.donus[1] : 0, uzak: null };
-        var boya = function () { var m = e.n, a = e.a; if (a) figur(k, m.morph && m.morph.gor, a.w, a.h, { uzak: bak.uzak === null ? m.uzak : bak.uzak, fov: m.fov, konum: m.konum, yaw: bak.yaw }); };
+        var tut = null, bak = { yaw: n.donus ? n.donus[1] : 0, pitch: n.donus ? n.donus[0] : 0, uzak: null };
+        var boya = function () { var m = e.n, a = e.a; if (a) figur(k, m.morph && m.morph.gor, a.w, a.h, { uzak: bak.uzak === null ? m.uzak : bak.uzak, fov: m.fov, konum: m.konum, yaw: bak.yaw, pitch: bak.pitch, no: m.no, kat: self.o * (window.devicePixelRatio || 1) }); };
         k.addEventListener('pointerdown', function (o) { tut = { x: o.clientX, y: bak.yaw }; k.setPointerCapture(o.pointerId); });
         k.addEventListener('pointermove', function (o) { if (tut) { bak.yaw = tut.y + (o.clientX - tut.x) / self.o * 2; boya(); } });
         ['pointerup', 'pointercancel'].forEach(function (t) { k.addEventListener(t, function () { tut = null; }); });
         k.addEventListener('wheel', function (o) { o.preventDefault(); bak.uzak = Math.max(0.5, Math.min(20, (bak.uzak === null ? e.n.uzak : bak.uzak) + (o.deltaY > 0 ? 0.25 : -0.25))); boya(); }, { passive: false });
         e.tazele = function (n, a) {
           var s = JSON.stringify([n.morph, n.uzak, n.fov, n.konum, n.donus, a.w, a.h]); if (k.dataset.imza === s) return;
-          if (k.dataset.imza) { bak.uzak = null; if (n.donus) bak.yaw = n.donus[1]; }
+          if (k.dataset.imza) { bak.uzak = null; if (n.donus) { bak.yaw = n.donus[1]; bak.pitch = n.donus[0]; } }
           k.dataset.imza = s; e.n = n; e.a = a; boya(); k.setAttribute('aria-label', n.morph ? 'Morph önizlemesi' : 'Morph yok');
         };
       } else if (n.tur === 'click') {
@@ -231,18 +260,18 @@
         var bas = function (o) { var r = k.getBoundingClientRect(); if (id && e.acik) { i.alan(n, Math.floor((o.clientX - r.left) / self.o), Math.floor((o.clientY - r.top) / self.o), e.a.w, e.a.h, o.button || 0); degisti(); } };
         e.tazele = function (n, a, acik) { e.acik = acik; };
       } else if (n.tur === 'progress') {
-        k = yap('div', 'ui-cubuk'); k.setAttribute('role', 'progressbar'); var d = yap('i'); ic = yap('span'); k.append(d, ic);
+        k = yap('div', 'ui-cubuk'); adla(k); k.setAttribute('role', 'progressbar'); var d = yap('i'); ic = yap('span'); k.append(d, ic);
         e.tazele = function (n) { k.style.background = n.zeminli ? dolu(n.yol) : 'none'; d.style.background = n.cubuk === null ? '#0088ff' : dolu(n.cubuk); d.style.transition = n.yumusak ? '' : 'none'; d.style.width = n.dikey ? '100%' : n.oran * 100 + '%'; d.style.height = n.dikey ? n.oran * 100 + '%' : '100%'; k.setAttribute('aria-valuenow', Math.round(n.oran * 100)); self.yazi(ic, n.goz, n); };
-      } else if (n.tur === 'graphics') { k = yap('div', 'ui-cizim'); e.tazele = function (n, a) { self.sekiller(k, n, a); };
+      } else if (n.tur === 'graphics') { k = yap('div', 'ui-cizim'); adla(k); e.tazele = function (n, a) { self.sekiller(k, n, a); };
       } else if (n.tur === 'text') {
-        k = yap('div', 'ui-metin');
+        k = yap('div', 'ui-metin'); adla(k);
         e.tazele = function (n, a) {
           var s = n.goz + '|' + a.w + '|' + n.renk + '|' + n.golge + '|' + n.yx;
           if (k.dataset.imza === s) return;
           k.dataset.imza = s; k.replaceChildren.apply(k, I.satirlar(n.goz, a.w).map(function (l) { var p = yap('p'), c = yap('span'); self.yazi(c, l, n); yasla(c, n.yx, 0); p.appendChild(c); return p; }));
         };
       } else {
-        k = yap('div', 'ui-etiket'); ic = yap('span'); k.appendChild(ic);
+        k = yap('div', 'ui-etiket'); adla(k); ic = yap('span'); k.appendChild(ic);
         e.tazele = function (n) { self.yazi(ic, n.goz, n); yasla(ic, n.yx, n.yy); var z = n.zemin !== undefined && n.zemin !== null && n.zemin >>> 24; ic.classList.toggle('zeminli', !!z); ic.style.background = z ? argb(n.zemin) : ''; };
       }
       e.kok = k; k.classList.add('ui-b');
@@ -413,8 +442,13 @@
   (window.BootEk = window.BootEk || []).push({
     kur: function (tz) { if (!tz.pencere) tz.pencere = new Pencere(tz); tz.pencere.guncelle(null); },
     anlik: function (tz, d) { if (tz.pencere) tz.pencere.guncelle(d.arayuz); },
-    /** kontrol: ["paket"], ortam.paketler: [[düğme yazısı, veri, basılan id, oyuncu adı]] */
+    /** kontrol: ["paket"], ortam.paketler: [[düğme yazısı, veri, basılan id, oyuncu adı]]
+        ["pencereTus", 28, "Enter'a bas"]: pencere açıkken klavye tuşu (Mappet'in tuş numarası), klavyesi olmayan telefon için */
     dugme: function (tz, ad, k) {
+      if (ad[0] === 'pencereTus') {
+        var t = tz.arac.dugme('tz-tetik', ad[2], function () { if (tz.pencere.ist) { tz.pencere.ist.tus({ kod: ad[1] }); tz.pencere.ciz(); } });
+        t.dataset.p = 'pencereTus/' + ad[1]; k.appendChild(t); return true;
+      }
       if (ad !== 'paket') return;
       (tz.adim.ortam.paketler || []).forEach(function (y, i) {
         var b = tz.arac.dugme('tz-tetik', y[0], function () { tz.yolla({ t: 'ek', ad: 'pencere', veri: y[1], son: y[2], kim: y[3] }); });

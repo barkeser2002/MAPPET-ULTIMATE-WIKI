@@ -155,7 +155,7 @@ function handler(c)
 
 ```denetim
 dene("Listeye dokununca haber hemen geliyor", function (d) { d.calistir(); d.yazBirak("renk", "Mavi"); d.olsun(d.gordu("Değişen: renk"), "Listeden Mavi seçildi ama \"Değişen: renk\" yazmadı. Son mesaj: \"" + d.sonMesaj() + "\"."); d.olsun(d.gordu("Mavi") && d.gordu("Kartallar"), "\"Veri\" satırında hem ad hem renk görünmeli. ctx.getData().stringify() yolla."); });
-dene("Yazı, ara verilince tek haberle geliyor", function (d) { d.calistir(); ["A", "As", "Asl", "Aslan"].forEach(function (y) { d.yazBirak("ad", y); d.bekle(1); }); d.olsun(!d.gordu("Değişen: ad"), "Beklenmedik: haber yazı bitmeden geldi."); d.bekle(6); var n = d.sohbet().filter(function (m) { return /Değişen: .{0,2}ad$/.test(m); }).length; d.olsun(n === 1, "Dört harflik bir yazı için " + n + " haber yazıldı; bir tane bekleniyordu."); });
+dene("Yazı, ara verilince tek haberle geliyor", function (d) { d.calistir(); ["A", "As", "Asl", "Aslan"].forEach(function (y) { d.yazBirak("ad", y); d.bekle(1); }); d.olsun(!d.gordu("Değişen: ad"), "Beklenmedik: haber yazı bitmeden geldi."); d.bekle(6); var n = d.sohbet().filter(function (m) { return /(^|\W)degisen: ad(\W|$)/.test(sade(m)); }).length; d.olsun(n === 1, "Dört harflik bir yazı için " + n + " haber yazıldı; bir tane bekleniyordu." + (n || !d.sonMesaj() ? "" : " Son mesaj \"" + d.sonMesaj() + "\"; beklenen yazı \"Değişen: ad\".")); });
 dene("Kapanışta mesaj yok", function (d) { d.calistir(); d.kapat(); d.olsun(!d.sohbet().length, "Esc'e basınca da \"" + d.sonMesaj() + "\" yazdı. Kapanış denetimi handler'ın başında durmalı."); });
 ```
 
@@ -407,6 +407,7 @@ dene("Yazarken klan kurulmuyor", function (d) { d.calistir(); d.doldur("ad", "Ku
 ```
 
 ## Dokunmadan okumak
+ortam: {"kontrol": [["pencereTus", 28, "Enter'a bas"]]}
 bravo: İkinci bilgi true olunca sunucu, pencerenin ilk değerlerini baştan biliyor.
 
 Forma bir kısayol eklendi: Enter da klanı kuruyor. Ama bir oyuncu şunu yaşadı: formu açtı, ilk değerleri beğendi, hiçbir şeye dokunmadan Enter'a bastı. Klanı **adsız** kuruldu.
@@ -422,7 +423,7 @@ p.openUI(ui, true);
 `true` dersen Mappet ilk değerleri pencere açılırken sunucuya da yazar.
 
 ```gorev
-Pencereyi ilk değerleriyle aç. Sonra **Çalıştır**'a bas ve hiçbir şeye dokunmadan Enter'ı dene.
+Pencereyi ilk değerleriyle aç. Sonra **Çalıştır**'a bas ve hiçbir şeye dokunmadan Enter'a bas. Klavyen yoksa oyunun altındaki **Enter'a bas** düğmesi aynı işi yapar.
 ```
 
 ```baslangic

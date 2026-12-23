@@ -157,6 +157,10 @@ Boss arenası (122 ile 125; kural `arena.js`, düğmeler `arena-ekran.js`, düny
 Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranındaki yarı ve yerleşim `uiistemci.js`, çizim `uiciz.js`) ve Athena tuvali (`athena.js`, çizim `athenaciz.js`):
 
 - Ortam: `paketler` (`[["Hileli: adet -5", {"adet": -5}, "al", "Ece"]]`: düğme yazısı, veri, basılan id, oyuncu; düğmeleri `kontrol: ["paket"]` ile çıkar), `paketSay: true` (köşede güncelleme sayısı), `athena: true` ya da `["Ece"]` (kimde Athena UI var; yazılmazsa kimsede yok). Pencerede kullanılacak hazır doku: `ahsap` (`dokular`a yaz).
+- `kontrol`: `["pencereTus", 28, "Enter'a bas"]` açık pencereye tuş yollar (klavyesi olmayan öğrenci için; numara `keybind` ile aynı). `data-p` değeri yazısız halidir.
+- Penceredeki parçaların `data-p` değeri `ui/KİMLİK`, kimliksiz düğme ve yazıda `ui/#YAZI`. Pencere açıkken sohbet karartmanın üstünde durur; pencere sığmazsa ölçek küçülür, sayfanın Kapat düğmesi boş köşeye geçer.
+- `morph` kutusu canlıyı üç boyutlu çizer (`Sahne3b.portre`); `rotation` gerçekten çevirir. WebGL yoksa düz resme döner.
+- Denetimde `d.pencere().yer(id).acik`: parça, onu saran kutular da sayılarak açık mı. Öğrencinin fonksiyonu yazıya çevrilirse (`String(f)`) kendi yazdığı kod çıkar.
 - Panel adımında da çalışır: panel scriptinin açtığı pencerenin handler'ı aynı scriptte aranır (`mezuniyet-projesi`).
 - `kontrol`: `"athena"` (oyuncuda Athena UI olsun, olmasın), `["athenaPaket", "Hileli: ses 9999", "slider", "ses", 9999]`.
 - `data-p`: `ui/<id>`, listede `ui/<id>/<sıra>`, sayı kutusunda `ui/<id>/az` ve `cok`, `ui-kapat`, `ui-menu/<sıra>`, `ui-esya/<göz|bos>`, `paket/<sıra>`; tuvalde `ath/<id>`, `ath-kapat`, `athena`, `athenaPaket/<id>`.

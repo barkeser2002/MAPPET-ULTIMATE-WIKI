@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  var S = window.BootSimge, SURUM = '', yukleniyor = null, YAKIN = matchMedia('(pointer: coarse)').matches;
+  var S = window.BootSimge, SURUM = '', yukleniyor = null, CIZICI = null, YAKIN = matchMedia('(pointer: coarse)').matches;
   /** Çizici modülünü bir kez yükler. */
-  function modul(kok, surum) { SURUM = surum; return yukleniyor || (yukleniyor = import(new URL('tema/bootcamp/dunya3b.js' + surum, kok).href)); }
+  function modul(kok, surum) { SURUM = surum; return yukleniyor || (yukleniyor = import(new URL('tema/bootcamp/dunya3b.js' + surum, kok).href).then(function (m) { return CIZICI = m; })); }
 
   function yap(e, s, y) { var n = document.createElement(e); if (s) n.className = s; if (y !== undefined) n.textContent = y; return n; }
   function aciFark(a, b) { return ((a - b + 540) % 360 + 360) % 360 - 180; }
@@ -409,5 +409,7 @@
     }
     return Sahne3b.cevap;
   };
+  /** Varlığın küçük 3B resmi (dunya3b.js, portre). Çizici daha yüklenmediyse false: çağıran düz resmini çizer. */
+  Sahne3b.portre = function (tuval, v, p) { if (!CIZICI) return false; try { CIZICI.portre(tuval, v, p, { piksel: S.piksel }); return true; } catch (e) { return false; } };
   window.BootSahne3b = Sahne3b;
 })();

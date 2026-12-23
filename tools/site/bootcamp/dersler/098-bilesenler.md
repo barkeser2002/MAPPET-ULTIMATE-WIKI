@@ -56,8 +56,8 @@ Oyuncunun girdikleri `ctx.getData()` içinde gelir, her biri kendi id'siyle. Ora
 ```gorev
 Sağ sütuna, Kaydet düğmesinin üstüne iki parça ekle:
 
-1. id'si `ad` olan, en çok 16 harf alan bir yazı kutusu.
-2. id'si `guc` olan, 1 ile 10 arasında tam sayı alan bir sayı alanı.
+1. id'si `ad` olan, en çok 16 harf alan bir yazı kutusu. Yüksekliği `h(18)`.
+2. id'si `guc` olan, 1 ile 10 arasında tam sayı alan bir sayı alanı. Yüksekliği `h(18)`.
 
 Çalıştırınca adını yaz, sayıyı ortasından sürükle, **Kaydet**'e bas.
 ```
@@ -275,7 +275,7 @@ Sondaki `0` baştan seçili olan sıradır. Yazmazsan hiçbiri seçili gelmez ve
 Açıklama uzun bir cümle. `label` tek satırdır ve sığmazsa taşar. `text` satırlara böler, yüksekliğini de kendi bulur; ona `h` yazmazsın.
 
 ```gorev
-1. `sinif` kutusunu `stringList` ile değiştir. Seçenekler tablodaki üç ad olsun, ilki seçili gelsin.
+1. `sinif` kutusunu `stringList` ile değiştir. Seçenekler tablodaki üç ad olsun, ilki seçili gelsin, yüksekliği `h(48)` olsun.
 2. Açıklamanın `label`ini `text` yap. id'si `aciklama` kalsın.
 ```
 
@@ -531,7 +531,7 @@ kart.morph(gorunus("Savaşçı")).id("kahraman").position(0, 1, 0).distance(3).w
 Bir de `editing()` var: figürün altına bir düzenleme düğmesi koyar, oyuncu morph'u değiştirebilir. Onu yalnız yetkilinin göreceği pencerede kullan. Oyuncuya göstermek için düz `morph` yeter.
 
 ```gorev
-1. `main` içinde kartın soluna kahramanı koy: id'si `kahraman`, başlangıcı Savaşçı.
+1. `main` içinde kartın soluna kahramanı koy: id'si `kahraman`, boyu `wh(90, 160)`, başlangıcı Savaşçı.
 2. Handler'da sınıf seçilince kahramanın da morph'unu değiştir: `ctx.get("kahraman").morph(...)`.
 ```
 
@@ -809,7 +809,7 @@ dene("Kahraman listenin üstünü örtmüyor", function (d) { d.calistir(); d.ol
 ```
 
 ## Çubuk, simge ve kısayol
-ortam: {"defter": {"xp": 40}, "defterGoster": true}
+ortam: {"defter": {"xp": 40}, "defterGoster": true, "kontrol": [["pencereTus", 16, "Q'ya bas"]]}
 bravo: Karakter kartın tamam. Fareyle üstünde gezin, bir de Q'ya bas.
 
 Kartta üç eksik kaldı.
@@ -829,7 +829,7 @@ ui.getCurrent().keybind(16, "kapat", "Kapat");
 ```gorev
 1. `sag` sütununun altına id'si `xp`, yüksekliği 8 olan bir çubuk ekle. Değeri oyuncunun defterindeki `xp` sayısından gelsin.
 2. Kartın sağ üst köşesine `close` simgesi koy: `rx(1, -16)`, `wh(16, 16)`, id'si `kapat`, ipucu `Kapat (Q)`.
-3. Q tuşunu bağla. Handler'da hem simge hem tuş pencereyi kapatsın.
+3. Q tuşunu bağla, numarası `16`. Handler'da hem simge hem tuş pencereyi kapatsın.
 ```
 
 ```baslangic
@@ -1235,7 +1235,7 @@ ctx.get("tik").sound("minecraft:ui.button.click").play();
 ```gorev
 1. `main`: tablodaki her ayar için bir anahtar koy. Oyuncunun kaydettiği hal ile açılsın; `acikMi` bunu söylüyor.
 2. `handler`: değişen anahtarı `ayar_muzik` gibi bir adla deftere 1 ya da 0 olarak yaz.
-3. Düğme sesi açıksa `tik` sesini çal; kapalıysa çalma.
+3. Düğme sesi açıksa `tik` parçasıyla `minecraft:ui.button.click` sesini çal; kapalıysa çalma.
 ```
 
 ```baslangic

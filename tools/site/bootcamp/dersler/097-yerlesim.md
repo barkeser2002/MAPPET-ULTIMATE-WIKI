@@ -366,7 +366,7 @@ function handler(c)
 ```
 
 ```denetim
-function bak(d, W, H) { d.temizle(); d.calistir(); var u = d.pencere(null, W, H); ["al", "kapat"].forEach(function (id) { d.olsun(u.bul(id), "Pencerede id'si \"" + id + "\" olan bir düğme yok."); }); d.olsun(u.varMi("Bakiye: 120 altın"), "\"Bakiye: 120 altın\" yazısı yok."); return u; }
+function bak(d, W, H) { d.temizle(); d.calistir(); var u = d.pencere(null, W, H); d.olsun(u.varMi("Bakiye: 120 altın"), "\"Bakiye: 120 altın\" yazısı yok."); ["al", "kapat"].forEach(function (id) { d.olsun(u.bul(id), "Pencerede id'si \"" + id + "\" olan bir düğme yok."); }); return u; }
 dene("Yazı solda, düğmeler sağda", function (d) { var u = bak(d, 427, 240), y = u.yer("Bakiye: 120 altın"), a = u.yer("al"), k = u.yer("kapat"); d.olsun(y.x < a.x && a.x < k.x, "Soldan sağa sıra Bakiye, Al, Kapat olmalı. Satır, eklediğin sırayla dizer."); d.olsun(!u.binen(), "Üst üste binenler var: " + u.binen() + "."); });
 dene("Düğmeler 50 piksel", function (d) { var u = bak(d, 427, 240); ["al", "kapat"].forEach(function (id) { var g = u.yer(id).w; d.olsun(g === 50, "\"" + id + "\" düğmesi " + g + " piksel geniş; 50 bekleniyordu. Satırın içinde genişliği w(50) ile yaz."); }); });
 dene("Küçük ekranda da altta duruyor", function (d) { [[427, 240], [320, 180], [640, 360]].forEach(function (e) { var u = bak(d, e[0], e[1]), k = u.yer("kapat"); d.olsun(k.x + k.w <= e[0] && k.y + k.h <= e[1], e[0] + " x " + e[1] + " bir ekranda Kapat düğmesi dışarıda kalıyor. Yeri rx, ry, rw ile ekrana göre ver."); d.olsun(k.y > e[1] * 0.8, e[0] + " x " + e[1] + " bir ekranda çubuk altta değil, yukarıdan " + k.y + " pikselde."); }); });
@@ -494,7 +494,7 @@ Tabloda eşyanın kısa adı var. `createItem` için başına `"minecraft:"` ekl
 ```denetim
 dene("Yirmi eşya da vitrinde", function (d) { d.calistir(); var l = d.pencere().turden("item"); d.olsun(l.length === 20, "Pencerede " + l.length + " eşya gözü var; tabloda 20 eşya duruyor."); l.forEach(function (g, i) { d.olsun(g.n.esya, (i + 1) + ". göz boş. createItem \"minecraft:bread\" gibi tam ad ister."); }); });
 dene("Bir sırada beş göz", function (d) { d.calistir(); var l = d.pencere().turden("item"); d.olsun(l.length, "Pencerede eşya gözü yok."); var y = l[0].y, n = l.filter(function (g) { return g.y === y; }).length; d.olsun(n === 5, "İlk sırada " + n + " göz var. Sütun sayısını items(5) belirler."); d.olsun(l[0].w === l[0].h && l[0].w >= 16, "Gözler " + l[0].w + " x " + l[0].h + " piksel; kare ve en az 16 piksel olmalı."); });
-dene("Vitrin ortada, gözler tıklanmıyor", function (d) { d.calistir(); var u = d.pencere(), l = u.turden("item"); d.olsun(l.length > 4, "Pencerede " + l.length + " eşya gözü var."); var k = (l[0].x + l[4].x + l[4].w) / 2 - 213; d.olsun(Math.abs(k) <= 3, "Vitrin ortadan " + Math.abs(Math.round(k)) + " piksel kaymış."); d.olsun(l.every(function (g) { return !g.n.acik; }), "Eşya gözleri tıklanıyor; oyuncu kendi envanterinden eşya seçebiliyor. enabled(false) ekle."); });
+dene("Vitrin ortada, gözler tıklanmıyor", function (d) { d.calistir(); var u = d.pencere(), l = u.turden("item"); d.olsun(l.length > 4, "Pencerede " + l.length + " eşya gözü var."); var k = (l[0].x + l[4].x + l[4].w) / 2 - 213; d.olsun(Math.abs(k) <= 3, "Vitrin ortadan " + Math.abs(Math.round(k)) + " piksel kaymış."); d.olsun(l.every(function (g) { return !g.acik; }), "Eşya gözleri tıklanıyor; oyuncu kendi envanterinden eşya seçebiliyor. enabled(false) ekle."); });
 ```
 
 ## Sığmayanı kaydır
@@ -669,7 +669,7 @@ Listenin boyu `rh(1, -48)`: çerçevenin tamamı, eksi başlık ve çubuk için 
 ```gorev
 1. Çerçeveyi aç, başlığı (`Pazar`) koy.
 2. Ürün düğmelerini kaydırılan bir sütuna diz: `y(24)`, `rw(1)`, `rh(1, -48)`, `scroll()`. Düğmeler `h(18)`, id'leri tablodaki `id`.
-3. En alta satır aç: `Bakiye: 120 altın` yazısı ve 50 piksellik **Kapat** düğmesi.
+3. En alta satır aç: `ry(1, -20)`, `rw(1)`, `h(20)`. İçine `Bakiye: 120 altın` yazısını ve id'si `kapat` olan 50 piksellik **Kapat** düğmesini koy.
 ```
 
 ```baslangic

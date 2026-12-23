@@ -318,6 +318,7 @@ Hata yazıldıktan sonra klan yine kuruluyorsa `return` eksiktir.
 function dener(d, ad) { d.temizle(); d.doldur("ad", ad); d.tikla("kur"); return { uyari: d.pencere().bul("uyari").goz.replace(/§./g, ""), kuruldu: d.sohbet().some(function (m) { return /kuruldu/.test(m); }) }; }
 dene("Üç yanlış ad geri çevriliyor", function (d) { d.calistir(); [["ab", "En az 3 harf"], ["", "En az 3 harf"], ["AbcdefghijAbcdefg", "En çok 16 harf"], ["kara kartal", "Yalnız harf, rakam ve _"]].forEach(function (x) { var s = dener(d, x[0]); d.olsun(!s.kuruldu, "\"" + x[0] + "\" adıyla klan kuruldu. Hata varsa return ile dur."); d.olsun(s.uyari === x[1], "\"" + x[0] + "\" yazılınca kutunun altında \"" + x[1] + "\" çıkmalıydı, \"" + (s.uyari || "boş") + "\" var."); }); });
 dene("Sınırdaki adlar geçiyor", function (d) { d.calistir(); ["abc", "AbcdefghijAbcdef", "Kara_7"].forEach(function (x) { var s = dener(d, x); d.olsun(s.kuruldu, "\"" + x + "\" (" + x.length + " harf) kurallara uyuyor ama kabul edilmedi: " + s.uyari + "."); d.olsun(!s.uyari, "\"" + x + "\" kabul edildi ama altta hâlâ \"" + s.uyari + "\" yazıyor."); }); });
+dene("Uyarı kırmızı", function (d) { d.calistir(); dener(d, "ab"); var y = d.pencere().bul("uyari").goz; d.olsun(/^§[c4]/.test(y), "Uyarı doğru ama kırmızı değil. Yazının önüne §c koy: \"§c\" + hata."); });
 ```
 
 ## Yazarken göster
@@ -593,6 +594,7 @@ function bak(d) { var u = d.pencere(); return { uyari: u.bul("uyari").goz.replac
 dene("Form açılınca Kur kapalı", function (d) { d.calistir(); d.olsun(!bak(d).acik, "Ad daha boşken Kur düğmesine basılabiliyor. Düğmeyi enabled(false) ile kur."); });
 dene("Yazdıkça uyarı ve düğme değişiyor", function (d) { d.calistir(); [["ab", "En az 3 harf", false], ["Kurtlar", "Uygun", true], ["Kurt lar", "Yalnız harf, rakam ve _", false], ["Kurtlar", "Uygun", true]].forEach(function (x) { d.doldur("ad", x[0]); var s = bak(d); d.olsun(s.uyari === x[1], "Kutuya \"" + x[0] + "\" yazıldı; altında \"" + x[1] + "\" beklenirken \"" + (s.uyari || "boş") + "\" var."); d.olsun(s.acik === x[2], "Kutuda \"" + x[0] + "\" varken Kur düğmesi " + (s.acik ? "açık" : "kapalı") + "; " + (x[2] ? "açık" : "kapalı") + " olmalı."); }); });
 dene("Klan yalnız Kur'a basınca kuruluyor", function (d) { d.calistir(); d.doldur("ad", "Kurtlar"); d.olsun(!d.gordu("kuruldu"), "Daha Kur'a basılmadan klan kuruldu."); d.olsun(d.tikla("kur"), "Uygun ad yazıldı ama düğmeye basılamadı: " + d.neden + "."); d.olsun(d.gordu("Klan kuruldu: Kurtlar"), "Kur'a basıldı ama klan kurulmadı."); });
+dene("Uyarının rengi doğru", function (d) { d.calistir(); d.doldur("ad", "ab"); d.olsun(/^§[c4]/.test(d.pencere().bul("uyari").goz), "Hata yazısı kırmızı değil. Önüne §c koy: \"§c\" + hata."); d.doldur("ad", "Kurtlar"); d.olsun(/^§[a2]/.test(d.pencere().bul("uyari").goz), "\"Uygun\" yazısı yeşil değil. Yazı §aUygun olmalı."); });
 ```
 
 ## Hangisi korur?
@@ -912,7 +914,7 @@ Kutunun 16 harf sınırı da hileliyi durdurmaz; o sınır da oyuncunun ekranın
 ```denetim
 function hile(d, ad, renk) { d.temizle(); d.paket({ ad: ad, renk: "?", "renk.index": renk, kur: 2 }, "kur"); return d.sohbet().join(" "); }
 dene("Kapalı düğmenin mektubu geçmiyor", function (d) { d.calistir(); [["x", 0], ["AbcdefghijAbcdefghij", 1], ["/op ben", 2]].forEach(function (x) { var s = hile(d, x[0], x[1]); d.olsun(!/kuruldu/.test(s), "Hileli istemci \"" + x[0] + "\" adını yolladı ve klan kuruldu. kur gelince hatayı sunucuda da sor."); }); });
-dene("Listede olmayan renk geçmiyor", function (d) { d.calistir(); [99, -1].forEach(function (r) { var s = hile(d, "Kurtlar", r); d.olsun(!/kuruldu/.test(s), r + ". renk yollandı ve \"" + s + "\" yazdı. Tabloda olmayan rengi geri çevir."); d.olsun(/Geçersiz renk/.test(d.pencere().bul("uyari").goz), "Geçersiz renk gelince uyarıda \"" + d.pencere().bul("uyari").goz.replace(/§./g, "") + "\" yazıyor."); }); });
+dene("Listede olmayan renk geçmiyor", function (d) { d.calistir(); [99, -1, 3].forEach(function (r) { var s = hile(d, "Kurtlar", r); d.olsun(!/kuruldu/.test(s), r + ". renk yollandı ve \"" + s + "\" yazdı. Tabloda olmayan rengi geri çevir."); d.olsun(/Geçersiz renk/.test(d.pencere().bul("uyari").goz), "Geçersiz renk gelince uyarıda \"" + d.pencere().bul("uyari").goz.replace(/§./g, "") + "\" yazıyor."); }); });
 dene("Dürüst oyuncu klanını kuruyor", function (d) { d.calistir(); d.doldur("ad", "Kurtlar"); d.doldur("renk", "Mavi"); d.olsun(d.tikla("kur"), "Kur'a basılamadı: " + d.neden + "."); d.olsun(/§9Kurtlar/.test(d.sohbet().join(" ")), "Mavi Kurtlar kurulmalıydı, \"" + d.sonMesaj() + "\" yazdı."); });
 ```
 
@@ -1223,6 +1225,9 @@ function kisi(d) { return d.ortam.sunucu.getPlayer("Ece"); }
 dene("İkinci gelen aynı adı alamıyor", function (d) { d.calistir(); d.olsun(kur(d, "Kurtlar"), "Kur'a basılamadı: " + d.neden + "."); d.bekle(2); d.ortam.tetikle("main", kisi(d)); d.doldur("ad", "Kurtlar", kisi(d)); var y = d.pencere(kisi(d)).bul("uyari").goz.replace(/§./g, ""); d.olsun(y === "Bu ad alındı", "Kurtlar alındıktan sonra Ece de Kurtlar yazdı ve \"" + y + "\" gördü."); }, { oyuncular: ["Ece"] });
 dene("Büyük küçük harf fark etmiyor", function (d) { d.calistir(); kur(d, "Kurtlar"); d.bekle(2); d.ortam.tetikle("main", kisi(d)); d.doldur("ad", "KURTLAR", kisi(d)); d.olsun(!d.tikla("kur", kisi(d)), "Kurtlar alınmışken Ece KURTLAR adıyla ikinci bir klan kurabildi. Anahtarı küçük harfe çevir."); }, { oyuncular: ["Ece"] });
 dene("İkisi de yazmışken önce basan alıyor", function (d) { d.calistir(); d.ortam.tetikle("main", kisi(d)); d.doldur("ad", "Kurtlar"); d.doldur("ad", "Kurtlar", kisi(d)); d.tikla("kur", kisi(d)); d.temizle(); d.tikla("kur"); d.olsun(!d.gordu("klanını kurdu"), "Ece Kurtlar'ı senden önce aldı, sonra sen Kur'a bastın ve sen de kurdun. Soruyu Kur geldiği anda da sor."); d.olsun(/Bu ad alındı/.test(d.pencere().bul("uyari").goz), "Ad artık alınmış, ama pencerede \"Bu ad alındı\" yazmıyor."); }, { oyuncular: ["Ece"] });
+function alinan(d) { var s = d.ortam.defter._.d; return Object.keys(s).filter(function (k) { return /kurtlar/i.test(k); }).map(function (k) { return String(s[k]); }); }
+dene("Ad yazılırken kapanmıyor", function (d) { d.calistir(); d.doldur("ad", "Kurtlar"); d.olsun(!alinan(d).length, "Kutuya Kurtlar yazıldı, daha Kur'a basılmadan ad sunucu defterine geçti. Adı yalnız kur gelince, klan kurulurken yaz."); d.tikla("kur"); d.olsun(d.gordu("klanını kurdu"), "Boştaki Kurtlar adı yazılıp Kur'a basıldı ama klan kurulmadı."); }, { oyuncular: ["Ece"] });
+dene("Defterde kuranın adı var", function (d) { d.calistir(); kur(d, "Kurtlar"); var a = alinan(d); d.olsun(a.length, "Klan kuruldu ama sunucu defterinde Kurtlar için bir anahtar yok."); d.olsun(a[0] === d.oyuncu.getName(), "Klanı " + d.oyuncu.getName() + " kurdu ama sunucu defterinde \"" + a[0] + "\" yazıyor. Değer kuran oyuncunun adı olsun: p.getName()."); }, { oyuncular: ["Ece"] });
 ```
 
 ## Zor hali: kurallar tabloda

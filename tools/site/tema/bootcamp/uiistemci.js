@@ -250,9 +250,13 @@
       var metin = false, d, i;
       gez(this.kok, function (n) { metin = metin || n.tur === 'text'; });
       if (this.liste && !this.bozuk && !metin && W === this.W && H === this.H) return this.liste;
+      // Boyu sayfa değiştirdiyse pencere o boyda yeni açılmış sayılır: Mappet açılışta bir kez dizer, sunucudan her değişiklik gelişinde bir kez daha.
+      var tur = 1;
+      if (W !== this.W || H !== this.H) { this.gen = {}; if (this.degisti) tur = 2; }
+      this.degisti = this.degisti || this.liste && this.bozuk;
       this.bozuk = false;
       // Sarılan metin satır sayısını ilk çizimde öğrenir ve pencereyi bir kez daha dizdirir.
-      for (i = 0; i < (metin ? 3 : 1); i++) { d = new Dizici(this.gen); d.koy(this.kok, 0, 0, W, H, null); }
+      for (i = 0; i < (metin ? 3 : tur); i++) { d = new Dizici(this.gen); d.koy(this.kok, 0, 0, W, H, null); }
       this.liste = d.liste; this.W = W; this.H = H;
       return d.liste;
     },
@@ -285,6 +289,7 @@
       if (!this.acikMi(a)) return '"' + ad + '" kapalı (enabled(false))';
       if (a.h <= 0) return '"' + ad + '" bileşeninin yüksekliği 0; .h(20) gibi bir yükseklik ister';
       if (a.w <= 0) return '"' + ad + '" bileşeninin genişliği 0; .w(80) ya da .rw(1) gibi bir genişlik ister';
+      if (/^(label|text|progress|graphics|layout)$/.test(a.n.tur)) return '"' + ad + '" basılan bir düğme değil, ' + ({ label: 'yazı (label)', text: 'yazı (text)' }[a.n.tur] || a.n.tur);
       this.gorunsun(a);
       var r = this.ekranYeri(a), x = r.x + r.w / 2, y = r.y + r.h / 2;
       if (x < 0 || y < 0 || x >= this.W || y >= this.H) return '"' + ad + '" ekranın dışında kalıyor';
