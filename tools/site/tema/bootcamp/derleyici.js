@@ -13,7 +13,7 @@
 })(typeof self !== 'undefined' ? self : this, function (acorn) {
   'use strict';
 
-  var DONGU_SINIRI = 2000000;
+  var DONGU_SINIRI = 2000000, DERINLIK = 1500;      // DERINLIK: iç içe çağrı sınırı, tarayıcının kendi sınırından önce gelir
 
   // Nashorn'da hazır duran adlar. Burada olmayan bir ad kullanılırsa "x is not defined" denir.
   var HAZIR = ('Object Array String Number Boolean Math JSON Date RegExp Error TypeError RangeError ReferenceError ' +
@@ -356,7 +356,7 @@
     if (a.hata) { if (ek.dosya) a.hata.dosya = ek.dosya; return { hata: a.hata }; }
     var api = ortam.api || {};
     var don = donustur(kod, a.agac, Object.keys(ek.deger || {}).concat(Object.keys(ek.depo || {})));
-    var simdi = { satir: 1 }, sayac = 0, dosya = ek.dosya || '';
+    var simdi = { satir: 1 }, sayac = 0, derin = 0, dosya = ek.dosya || '';
 
     var agir = null;      // catch ile yutulsa da söylenmesi gereken hata: donma ya da taklitte olmayan yöntem
 
@@ -464,7 +464,8 @@
             '"' + kaynak + '" bir fonksiyon değil, o yüzden parantezle çağrılamaz.');
         }
         var r;
-        try { r = f.apply(undefined, arg); } catch (e) { throw java(e, satir); }
+        if (++derin > DERINLIK) { derin = 0; throw java(new RangeError('derin'), satir); }
+        try { r = f.apply(undefined, arg); } catch (e) { throw java(e, satir); } finally { if (derin) derin--; }
         simdi.satir = satir;
         return r;
       },

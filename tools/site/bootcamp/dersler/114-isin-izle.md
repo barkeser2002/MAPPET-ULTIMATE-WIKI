@@ -12,7 +12,7 @@ Kancalı ok fırlatmak istiyorsun: oyuncu nereye **bakıyorsa** kanca oraya sapl
 Lazerli metre böyle çalışır. Düğmesine basarsın, ışık ilk engelde durur, cihaz orayı söyler. Mappet'teki adı **ray trace**, yani ışın izleme.
 
 ## Nereye bakıyorsun?
-ortam: {"tetik": "sagtik", "elde": "blaze_rod", "doldur": [["stonebrick", -2, 64, 8, 2, 67, 8]], "varliklar": [["zombie", 4.5, 6.5]]}
+ortam: {"yaw": 1, "tetik": "sagtik", "elde": "blaze_rod", "doldur": [["stonebrick", -2, 64, 8, 2, 67, 8]], "varliklar": [["zombie", 4.5, 6.5]]}
 bravo: Aynı ışın üç ayrı cevap verdi ve sen üçünü de karşıladın.
 
 `p.rayTrace(32)` gözünden 32 blokluk bir ışın çıkarır ve bir **sonuç** verir. Sonuca üç soru sorarsın:
@@ -779,6 +779,7 @@ dene("Duvarın içinden geçmiyor", function (d) { d.bak(0.5, 68.5, 12); d.calis
 dene("Takılan oyuncu bırakılıyor", function (d) { d.bak(0.5, 68.5, 12); d.calistir(); for (var i = 0; i < 130; i++) { d.bekle(1); d.ben.x = 0.5; d.ben.y = 64; d.ben.z = 3; } d.olsun(d.ortam.kuyruk.length === 0, "Oyuncu bir yere takıldı ve altı saniye sonra hâlâ çekiliyor. kalan sayacı bitince dur."); });
 dene("Boşa giden kanca", function (d) { d.bak(0.5, 95, 6); d.calistir(); d.bekle(5); d.olsun(d.gordu("bosa gitti") && Math.abs(d.ben.z - 0.5) < 0.1, "Göğe atılan kanca oyuncuyu çekmemeli."); });
 dene("Yana da aynı hızla çekiyor", function (d) { d.bak(12, 68.5, 8.5); d.calistir(); var en = 99, x = d.ben.x, z = d.ben.z, enHiz = 0; for (var i = 0; i < 60; i++) { d.bekle(1); enHiz = Math.max(enHiz, Math.hypot(d.ben.x - x, d.ben.z - z)); x = d.ben.x; z = d.ben.z; en = Math.min(en, Math.hypot(x - 11.5, d.ben.y - 68, z - 8.5)); } d.olsun(en < 1.6, "Doğudaki duvara atılan kanca oyuncuyu yanına götürmedi; en yakın " + en.toFixed(1) + " blok kaldı. x, y ve z farklarının üçü de gerekli."); d.olsun(enHiz <= 1, "Oyuncu bir tickte " + enHiz.toFixed(1) + " blok uçtu. Farkları uzaklığa böl, sonra HIZ ile çarp."); d.olsun(d.cagri("setMotion") < 45, "Oyuncu kancaya vardıktan sonra da çekilmeye devam etti. 1.2 bloktan yakınsa dur."); }, { doldur: [["stonebrick", 12, 64, 6, 12, 71, 11]] });
+dene("Çekiş adım adım", function (d) { d.bak(0.5, 68.5, 12); var z = d.ben.z; d.calistir(); d.bekle(2); d.olsun(Math.abs(d.ben.z - z) < 4, "Oyuncu iki tickte " + Math.abs(d.ben.z - z).toFixed(1) + " blok gitti, yani ışınlandı. setPosition kullanma: her tick p.setMotion ile HIZ kadar it."); d.olsun(d.cagri("setMotion") > 0, "Oyuncu itilmiyor. Çekiş için p.setMotion(x, y, z) çağır."); });
 ```
 
 ```yanlis

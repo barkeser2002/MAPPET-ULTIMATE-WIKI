@@ -235,6 +235,7 @@
   // ---- Havada görüntü ----
 
   function goster(o, m, sure, y, kime, bagli, doner) {
+    if (kime.length === 1 && kime[0].__sinif !== 'IScriptPlayer') hataAt('Can not invoke method displayMorph with the passed arguments; they do not match any of its method signatures.', 'displayMorph son sırada oyuncunun kendisini ister' + (typeof kime[0] === 'string' ? ', sen "' + kime[0] + '" yazısını verdin. Oyuncunun adını değil, oyuncu kutusunu yaz: p' : '. Herkes görsün istiyorsan null yaz') + '.');
     var g = gorunus(m._.n), i, l = o.goruntuler;
     if (!g) return;
     l.push({ no: o.sayac++, g: g, x: y[0], y: y[1], z: y[2], yaw: y[3], pitch: y[4], son: o.tick + tam(sure, 'displayMorph'), kime: kime.map(function (p) { return p._.uuid; }), bagli: bagli || null, doner: !!doner });
@@ -394,7 +395,10 @@
       k.blocks.push({ id: 'region', x: b.yer[0], y: 64, z: b.yer[1], gecilir: true, sekiller: [{ tur: 'box', x: 0, y: 1, z: 0, bx: b.r + 0.5, by: 1.5, bz: b.r + 0.5 }], giris: t(b.giris), cikis: t(b.cikis), tik: t(b.tik) });
     });
     s = new Sistem(o, k);
-    s.script = function (ad_) { return ad_ === 'ilk' ? o.script || { cagir: function () { return null; } } : null; };
+    s.script = function (ad_) { if (ad_ !== 'ilk') return null;
+      if (!o.script && a.bolgeler && !o.kodsuzUyari) { o.kodsuzUyari = true; o.yay({ t: 'uyari', yazi: 'Kodun henüz yüklenmedi, bölge onu çağıramadı. Çalıştır düğmesine bas, sonra yeniden gir.' }); }
+      return o.script || { cagir: function () { return null; } };
+    };
     s.hataYaz = function (ad_, f, h) { if (!o.zamanlanmisHata) o.zamanlanmisHata = h; o.yay({ t: 'hata', hata: h }); };
     s.not = function () { };
     (a.npcler || []).forEach(function (n) {

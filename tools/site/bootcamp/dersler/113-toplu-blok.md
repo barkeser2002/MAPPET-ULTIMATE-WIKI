@@ -109,7 +109,7 @@ function main(c)
 ```
 
 ## Önce fotoğraf, sonra yıkım
-ortam: {"doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
+ortam: {"taze": true, "doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
 bravo: Duvar patladı, iki saniye sonra taşı taşına geri geldi.
 
 Kaydı almak ve geri kurmak birer satırdır:
@@ -271,7 +271,7 @@ function main(c)
 Bir tuzak daha: adı yanlış yazarsan `loadFromFile` susar. Hata bir sonraki adımda, `place` satırında çıkar: `NullPointerException`. Bu hatayı görünce önce dosya adına bak.
 
 ## Kapıya yığılan moloz
-ortam: {"doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
+ortam: {"taze": true, "doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
 bravo: Fotoğrafta boş olan yer dünyada da boşaldı.
 
 Fotoğrafta **hava da vardır**: kapının yeri, odanın içi. `place` iki ek bilgi alır ve bunlar havanın kaderini belirler.
@@ -348,6 +348,7 @@ Son bilgi "havayı da koy" demektir. `false` ise fotoğraftaki boşluklar atlan�
 dene("Moloz temizleniyor", function (d) { d.calistir(); d.bekle(45); d.olsun(d.say("cobblestone", -3, 64, 6, 3, 67, 6) === 0, "Kapıda hâlâ " + d.say("cobblestone", -3, 64, 6, 3, 67, 6) + " kırık taş var. place havayı da koymalı."); });
 dene("Duvar eksiksiz", function (d) { d.calistir(); d.bekle(45); d.olsun(d.say("stonebrick", -3, 64, 6, 3, 67, 6) === 26, "Duvarda 26 taş olmalı, " + d.say("stonebrick", -3, 64, 6, 3, 67, 6) + " var."); });
 dene("Savaş hâlâ oluyor", function (d) { d.calistir(); d.olsun(d.say("cobblestone", 0, 64, 6, 0, 65, 6) === 2, "Kapıya moloz yığan satır dursun. Yalnız onar değişecek."); });
+dene("Duvar eski yerinde, kapı açık", function (d) { d.calistir(); d.bekle(45); var k = d.say("stonebrick", 0, 64, 6, 0, 65, 6), y = d.say("stonebrick", -3, 64, 6, 3, 67, 6), h = d.say("stonebrick", -3, 64, 6, 6, 67, 6); d.olsun(!k && h === y, "Duvar yana kaydı, kapının yeri taşla kapandı. place kaydın alındığı köşeyi ister: x -3, " + "y 64" + ", z 6."); });
 ```
 
 ```yanlis
@@ -427,7 +428,7 @@ Boş bir arena salonunu kaydettin. Savaşta oyuncular içeriye toprak kuleler di
 ```
 
 ## Alttan üste ör
-ortam: {"doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
+ortam: {"taze": true, "doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
 bravo: Duvar gözünün önünde kat kat yükseldi. Büyük bir kalede de tick başına yalnız bir kat işlenir.
 
 Yirmi sekiz blok tek seferde kurulur, kimse fark etmez. 40 × 30 × 40'lık bir kale ise 48.000 bloktur. `place` onu **tek tickte** yazar ve herkesin oyunu bir an donar.
@@ -516,6 +517,7 @@ Bir katın iki köşesinde `y` aynıdır: `loadFromWorld(-3, y, 6, 3, y, 6).save
 dene("Duvar tamamlanıyor", function (d) { d.calistir(); d.bekle(120); var n = d.say("stonebrick", -3, 64, 6, 3, 67, 6); d.olsun(n === 26, "Sonunda duvarda 26 taş olmalı, " + n + " var."); });
 dene("Katlar sırayla geliyor", function (d) { d.calistir(); var t = {}; for (var i = 0; i < 120; i++) { d.bekle(1); for (var y = 64; y <= 67; y++) if (!t[y] && d.say("stonebrick", -3, y, 6, 3, y, 6) === (y < 66 ? 6 : 7)) t[y] = i + 1; } d.olsun(t[64] && t[67], "Katlar tamamlanmadı."); d.olsun(t[65] > t[64] && t[66] > t[65] && t[67] > t[66], "Katlar aynı tickte ya da üstten başlayarak geldi. Her kat bir alttakinden 10 tick sonra kurulmalı."); d.olsun(t[67] - t[66] >= 8, "İki kat arasında " + (t[67] - t[66]) + " tick var, 10 tick bekle."); });
 dene("Bitince haber veriyor", function (d) { d.calistir(); d.bekle(45); d.olsun(!d.gordu("kale onarildi"), "Daha ilk katta \"Kale onarıldı!\" yazdı. Mesaj son kattan sonra gelmeli."); d.bekle(80); d.olsun(d.gordu("kale onarildi"), "İş bitince \"Kale onarıldı!\" yazmalı."); });
+dene("Duvar eski yerinde, kapı açık", function (d) { d.calistir(); d.bekle(120); var k = d.say("stonebrick", 0, 64, 6, 0, 65, 6), y = d.say("stonebrick", -3, 64, 6, 3, 67, 6), h = d.say("stonebrick", -3, 64, 6, 6, 67, 6); d.olsun(!k && h === y, "Duvar yana kaydı, kapının yeri taşla kapandı. place kaydın alındığı köşeyi ister: x -3, " + "y o kat" + ", z 6."); });
 ```
 
 ```yanlis
@@ -620,7 +622,7 @@ function main(c)
 ```
 
 ## Kendini onaran arena
-ortam: {"doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]], "defterGoster": true}
+ortam: {"taze": "kod", "doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]], "defterGoster": true}
 bravo: Kaç savaş olursa olsun arena hep ilk gününe dönüyor.
 
 Şimdi parçaları birleştir. Gerçek bir arenada iki şey ters gidebilir:
@@ -888,7 +890,7 @@ Oyuncunun uzaklığını ölçmek yetmez: arenada başka biri varsa bölge yükl
 
 ```denetim
 dene("Uzaktayken doğruyu söylüyor", function (d) { d.calistir(); d.olsun(!d.gordu("duvar kuruldu"), "Bölge yüklü değildi, duvar örülmedi; ama script \"Duvar kuruldu.\" dedi. Köşedeki bloğu geri oku."); d.olsun(d.gordu("yuklu degil"), "\"Bölge yüklü değil, yaklaş.\" yazmalı."); });
-dene("Yakındayken kuruyor", function (d) { d.calistir(); d.olsun(d.say("stonebrick", 200, 64, 6, 206, 67, 6) === 28, "Oyuncu yanındayken duvar örülmeli."); d.olsun(d.gordu("duvar kuruldu") && !d.gordu("yuklu degil"), "Duvar örüldü; yalnız \"Duvar kuruldu.\" yazmalı."); }, { konum: [203.5, 0.5] });
+dene("Yakındayken kuruyor", function (d, kod) { d.calistir(); d.olsun(d.say("stonebrick", 200, 64, 6, 206, 67, 6) === 28, "Oyuncu yanındayken duvar örülmeli."); d.olsun(d.gordu("duvar kuruldu") && !d.gordu("yuklu degil"), "Duvar örüldü; yalnız \"Duvar kuruldu.\" yazmalı." + (kod.geciyor(/getBlock\([^;{]*[!=]==?/) ? " getBlock her seferinde yeni bir kutu verir, === ile hiç eşit çıkmaz: isSame ile sor." : "")); }, { konum: [203.5, 0.5] });
 dene("Başkası oradaysa da kuruyor", function (d) { d.baskasi("Bekçi", 203, 64, 0); d.calistir(); d.olsun(d.gordu("duvar kuruldu"), "Arenada başka biri vardı, bölge yüklüydü ve duvar örüldü. Kendi uzaklığına değil bloğa bak."); });
 ```
 
@@ -950,7 +952,7 @@ function main(c)
 ```
 
 ## Zor hali: yalnız bozulanı koy
-ortam: {"doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
+ortam: {"taze": true, "doldur": [["stonebrick", -3, 64, 6, 3, 67, 6], ["air", 0, 64, 6, 0, 65, 6]]}
 bravo: Sağlam taşlara hiç dokunmadın; sunucu yalnız eksikler kadar çalıştı.
 
 Şematik bütün kutuyu yeniden yazar. 48.000 blokluk kalede yalnız 30 taş kırılmışsa bu boşa iştir. Üstelik sandıkların içi de fotoğraftaki haline döner: ganimet her savaşta yeniden dolar, oyuncular bunu çabuk fark eder.
@@ -1086,7 +1088,7 @@ Toplam sayıyı işe başlamadan al. Kuyruk boşaldıkça `isler.length` küçü
 
 ```denetim
 dene("Duvar tamamlanıyor", function (d) { d.calistir(); d.bekle(70); var n = d.say("stonebrick", -3, 64, 6, 3, 67, 6); d.olsun(n === 26, "Duvarda 26 taş olmalı, " + n + " var."); });
-dene("Sağlam bloğa dokunmuyor", function (d) { d.calistir(); var e = 26 - d.say("stonebrick", -3, 64, 6, 3, 67, 6); d.bekle(70); d.olsun(d.olay("blok").length === e, e + " taş bozulmuştu ama " + d.olay("blok").length + " blok yazıldı. Yalnız değişen blokları koy."); });
+dene("Sağlam bloğa dokunmuyor", function (d, kod) { d.calistir(); var e = 26 - d.say("stonebrick", -3, 64, 6, 3, 67, 6); d.bekle(70); d.olsun(d.olay("blok").length === e, e + " taş bozulmuştu ama " + d.olay("blok").length + " blok yazıldı. Yalnız değişen blokları koy." + (kod.geciyor(/getBlock\([^;{]*[!=]==?/) ? " getBlock her seferinde yeni bir kutu verir, === ile hiç eşit çıkmaz: isSame ile sor." : "")); });
 dene("Bir tickte en çok 4 blok", function (d) { d.calistir(); d.bekle(70); d.olsun(d.enCokBlok() <= 4, "Bir tickte " + d.enCokBlok() + " blok kondu, sınır 4."); });
 dene("Doğru sayıyı yazıyor", function (d) { d.calistir(); var e = 26 - d.say("stonebrick", -3, 64, 6, 3, 67, 6); d.bekle(70); d.olsun(d.gordu("onarildi: " + e + " blok"), "\"Onarıldı: " + e + " blok\" yazmalı, sohbette \"" + (d.sohbet().slice(-1)[0] || "") + "\" yazıyor."); d.olsun(d.sohbet().length === 1, "Mesaj bir kez, iş bitince yazılmalı."); });
 ```

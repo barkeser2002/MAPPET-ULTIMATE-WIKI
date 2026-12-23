@@ -287,7 +287,7 @@
       if (f) { d(f[2], 'fonk/' + f[1], function () { tz.olay({ tur: 'cagir', fonksiyon: f[1] }); }); return true; }
       if (ad === 'npcTik') { (o.npcler || []).forEach(function (n) { d((n.ad || n.npc).replace(/§./g, '') + ': sağ tıkla', 'npcTik/' + n.npc, function () { var v = tz.oyun.d.varliklar.filter(function (x) { return x.npc === n.npc; })[0]; tz.olay({ tur: 'npc', uuid: v && v.uuid }); }); }); return true; }
       if (ad === 'hasarAl') { d('Zombi sana vursun', 'hasarAl', function () { tz.olay({ tur: 'hasarAl', fonksiyon: o.hasarFonksiyonu }); }); return true; }
-      if (ad === 'yuru' && !tz.panelli) { (o.yerler || []).forEach(function (y, i) { d(y[0], 'yer/' + i, function () { tz.yolla({ t: 'git', x: y[1], z: y[2] }); }); }); return true; }
+      if (ad === 'yuru' && !tz.panelli) { (o.yerler || []).forEach(function (y, i) { d(y[0], 'yer/' + i, function () { tz.yolla({ t: 'git', x: y[1], z: y[2], kod: o.bolgeler ? tz.ed.deger() : null }, !!o.bolgeler); }); }); return true; }
     }
   });
 

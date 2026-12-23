@@ -489,6 +489,7 @@
     yolla: function (m, cevapli) {
       var self = this;
       if (cevapli) m.cevap = true;
+      if (m.t === 'kur' || m.t === 'sifirla') m.dunya = this.dunyaNo = (this.dunyaNo || 0) + 1;
       this.isci.postMessage(m);
       if (!cevapli) return;
       clearTimeout(this.bekci);
@@ -827,6 +828,7 @@
     olay: function (t) { if (this.oyun.sahne.salla && /sagtik|oldur|blok/.test(t.tur)) this.oyun.sahne.salla(); this.yolla({ t: 'olay', tetik: t, kod: this.panelli ? null : this.ed.deger() }, true); },
 
     gelen: function (m) {
+      if (m.dunya !== undefined && m.dunya !== this.dunyaNo) return;      // önceki dünyadan kalan, yolda gecikmiş haber
       if (m.t === 'olaylar') m.liste.forEach(function (e) { this.oyun.olay(e); this.s.oyunda(e); ekler('olay', this, e); if (e.t === 'yapildi') this.yapildi(e.ad); if (e.t === 'npchal') this.npcHali(e); if (e.t === 'gunluk') { this.gunluk.ac(); this.yapildi('gunluk'); } if (e.t === 'scripthatasi' && this.mp) this.mp.hata(e.ad, e.hata); }, this);
       else if (m.t === 'tamamlandi') { if (this.adaylar) this.adaylar(m.liste); }
       else if (m.t === 'anlik') { this.oyun.guncelle(m.d); this.defterCiz(m.d); this.ayarlariEsle(m.d.ben); if (this.panelli) this.npcDugmeleri(m.d); this.ekranlar(m.d.ben); ekler('anlik', this, m.d); }

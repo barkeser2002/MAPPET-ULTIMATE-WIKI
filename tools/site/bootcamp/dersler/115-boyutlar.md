@@ -408,7 +408,7 @@ Fiş kaybolabiliyorsa kendi yedeğini tut. Oyuncunun **durumları** ölümde sil
 Bir durum daha var: oyuncu zindandayken oyundan **çıkar**. Geri girince yine zindandadır, ama savaş çoktan bitmiş, zombiler dağılmıştır. `giris` fonksiyonu **Sunucu ayarları** içindeki **Oyuncu: giriş yaptı** tetikleyicisine bağlı; içeride kalanı o çıkaracak.
 
 ```gorev
-`gir`: kapının yerini `kapi.x`, `kapi.y`, `kapi.z` durumlarına yaz, zindana götür, canı doldur. `cik`: fiş yoksa ana dünyaya götür, sonra o yere koy; `Kapının önündesin.` yaz. `giris`: oyuncu zindandaysa çıkar, değilse dokunma.
+`gir`: kapının yerini `kapi.x`, `kapi.y`, `kapi.z` durumlarına yaz, zindana götür, canı doldur; zindan açılmazsa `Zindan şu an kapalı.` yaz. `cik`: fiş yoksa ana dünyaya götür, sonra o yere koy; `Kapının önündesin.` yaz. `giris`: oyuncu zindandaysa çıkar, değilse dokunma.
 ```
 
 ```adimlar
@@ -519,6 +519,8 @@ dene("Ölen oyuncu kapıya dönüyor", function (d) { d.ben.x = 3.5; d.calistir(
 dene("Oyundan çıkıp giren dışarı alınıyor", function (d) { d.calistir(); d.calistir("giris"); d.olsun(d.boyut() === "", "Oyuncu yeniden girdi ve hâlâ zindanda. giris fonksiyonu onu çıkarmalı."); });
 dene("Dışarıdaki oyuncuya dokunulmuyor", function (d) { d.ben.x = 7.5; d.calistir("giris"); d.olsun(Math.abs(d.ben.x - 7.5) < 0.1 && d.sohbet().length === 0, "Ana dünyada giren oyuncu yerinden oynatıldı ya da ona mesaj yazıldı. giris önce zindandaMi diye sormalı."); });
 dene("Yüksekteki kapıya dönüş", function (d) { d.ben.y = 80; d.calistir(); d.ol(); d.calistir(); d.olsun(d.boyut() === "" && d.ben.y > 78, "Kapı 80. yükseklikteydi, ölüp çıkan oyuncu " + Math.round(d.ben.y) + ". yüksekliğe kondu. kapi.y durumunu da yaz."); }, { doldur: [["obsidian", -1, 79, 0, 1, 79, 4]] });
+dene("Çıkınca haber veriyor", function (d) { d.calistir(); d.calistir(); d.olsun(d.gordu("kapinin onundesin"), "Oyuncu zindandan çıktı, sohbette \"Kapının önündesin.\" yazmalı."); });
+dene("Zindan kapalıysa söylüyor", function (d) { d.calistir(); d.olsun(d.gordu("su an kapali"), "Zindan kapalıydı, oyuncu yerinde kaldı. \"Zindan şu an kapalı.\" yazmalı: teleportToDimension cevabına bak."); }, { boyutlar: { zindan: { etkin: false } } });
 ```
 
 ```yanlis

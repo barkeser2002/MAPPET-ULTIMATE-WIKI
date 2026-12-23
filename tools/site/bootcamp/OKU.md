@@ -133,7 +133,7 @@ Görünüş, ses, HUD ve kamera (kural `gorunum.js`, `ses.js`, `poz.js`; ekran `
 
 - `gorus`: 1 arkadan, 2 önden bakış. `morph`: oyuncu bu morph'la başlar (NBT metni).
 - `npcler`: kod adımında NPC, `[{"npc": "muhafiz", "x": 0.5, "z": 4, "ad": "§eMuhafız", "morph": "{...}", "elde": "iron_sword", "can": 20, "bak": false}]`. `tetik: "npc"` scripti ilk NPC'ye bağlar: subject NPC, object oyuncu.
-- `bolgeler`: kod adımında bölge, `[{"yer": [x, z], "r": 2, "giris": "girdi", "cikis": "cikti", "tik": "..."}]`; değerler scriptin fonksiyon adlarıdır. `yerler` kod adımında da çalışır; dördüncü sayı varınca bakılacak yöndür (yaw).
+- `bolgeler`: kod adımında bölge, `[{"yer": [x, z], "r": 2, "giris": "girdi", "cikis": "cikti", "tik": "..."}]`; değerler scriptin fonksiyon adlarıdır. Böyle adımda `yerler` düğmesi editördeki kodu da yükler; kod hiç yüklenmeden yürüyerek girilirse sohbet bunu söyler. `yerler` kod adımında da çalışır; dördüncü sayı varınca bakılacak yöndür (yaw).
 - `huds`: hazır HUD sahneleri, `{"amblem": {"morphlar": [{"morph": "{...}", "orto": true, "ox": 0.08, "oy": 0.75, "olcek": [32, 32, 32]}]}}`. `dokular`: yüklenmiş resimler (`["amblem.png"]`), `sesler`: yüklenmiş sesler (`{"koy_muzigi": {"sn": 96}}`). Çizilmiş dokular: `amblem`, `altin`, `cerceve`; başka ad mor-siyah kare olur.
 - `sahneler`: Aperture sahnesi, `{"kale_turu": {"sure": 120, "kare": [[tick, x, y, z, yaw, pitch], ...]}}`.
 - `kontrol` ekleri: `npcTik` (NPC'ye sağ tık), `hasarAl` (zombi vurur, `hasarFonksiyonu` ya da `vuruldu` çalışır), `fonk:ad:Düğme yazısı` (scriptin bir fonksiyonu), `yuru`.
@@ -142,7 +142,7 @@ Görünüş, ses, HUD ve kamera (kural `gorunum.js`, `ses.js`, `poz.js`; ekran `
 
 Hasar, tuşlar ve birden çok oyuncu (kural `savas.js`, tuş kodları `tuslar.js`; ekran `savas-ekran.js`; tuş düzenleyicisi `mpanel-tus.js`). Bütün alanlar ve düğmeler `savas.js` ile `savas-ekran.js` dosyalarının başında yazılıdır:
 
-- Ortam: `gercekHasar` (iki hasar olayı, on ticklik dokunulmazlık, zırh hesabı), `zirh`, `hasarSayisi` (vuruşun üstünde sayı), `olaylar` (kod adımında sunucu tetikleyicisi, `{"entity_attacked": "saldiri"}`), `tuslar` (`[{"tus": "R", "fonksiyon": "atil", "birak": true}]`; boş dizi tuşları açar), `taze` (her Çalıştır'da dünya baştan kurulur, oyuncu yerinde kalır, süren `git` yürüyüşü kesilmez; `"taze": "kod"` yalnız kod değişince: ilk deneme defterde iz bırakıyorsa bunu yaz), `yandan` (`"gorus": 1` ile yandan bakış). Oyuncuda `yuruyen`, `dongu`, `defterde`; yerde duran eşya `["item", x, z, {"esyasi": "bone"}]`.
+- Ortam: `gercekHasar` (iki hasar olayı, on ticklik dokunulmazlık, zırh hesabı), `zirh`, `hasarSayisi` (vuruşun üstünde sayı), `olaylar` (kod adımında sunucu tetikleyicisi, `{"entity_attacked": "saldiri"}`), `tuslar` (`[{"tus": "R", "fonksiyon": "atil", "birak": true}]`; boş dizi tuşları açar), `taze` (her Çalıştır'da dünya baştan kurulur, oyuncu yerinde kalır, süren `git` yürüyüşü kesilmez; `"taze": "kod"` yalnız kod değişince: ilk deneme defterde iz bırakıyorsa bunu yaz), `basaDon` (`taze` ile: yer, yön ve oyun modu da başa döner; kamera sahnesi oyuncuyu havada bırakabilen adımda yaz), `yandan` (`"gorus": 1` ile yandan bakış). Oyuncuda `yuruyen`, `dongu`, `defterde`; yerde duran eşya `["item", x, z, {"esyasi": "bone"}]`.
 - `kontrol` burada dizidir, son öğe düğme yazısıdır: `["tus", "R", "Atıl"]`, `["saldir", "zombie", 4, "Zombi vursun"]`, `["kapat", 5, "Kapat aç"]`. `data-p` değeri yazısız halidir: `tus/R`, `saldir/zombie/4`.
 - Panel kurulumu: `"hotkeys": [{"tur": "tus", "tus": 19, "birak": false, "tetik": [...], "kosul": {...}}]`. İşler: `tus:R`, `tus:R:birak`.
 - Denetimde: `d.saldir(kime, n, vuran, tur)`, `d.hasarlar(v)`, `d.tus(t, sure, kim)`, `d.tusBas(t)`, `d.tusBirak(t)`, `d.kisayol(t)` (`{ ad, fonksiyon, birak, kosul }` ya da `null`), `d.kisi(ad)`, `d.gotur(ad, x, z)`, `d.soyle(kim, yazi)`, `d.cikis(ad)`, `d.giris(ad)`, `d.yenidenBaslat(sn)`, `d.puanYazi(ad, satir)`, `d.iz(ad)`.
@@ -200,6 +200,10 @@ Oyun ekranı birinci şahıstır: `sahne3b.js` bakmayı, yürümeyi ve vurmayı 
 - Kendi dosyasında duran ek: Web Worker'da `kap.js` içindeki `T.KUR` (dünya kurulunca), `T.EK[ad]` (ekrandan gelen iş), `T.ANLIK` (ekrana giden resim); sayfada `window.BootEk.push({ kur, anlik, olay, tikla, dugme, yaptir })` (`arayuz.js`, `ekler`). Dosya `isci.js`, `denetim.js` ve `bootcamp.py` `_cerceve` listesine eklenir.
 
 ## İlerleme haberleri
+
+Sayfa her `kur` ve `sifirla` mesajında dünyaya yeni bir numara verir (`m.dunya`), `isci.js` aynı numarayı `anlik` ve `olaylar` ile geri yollar. Eski numaralı haber atılır: yoksa kapanan dünyanın son görüntüsü yeni dünyada oyuncunun yönünü çevirir.
+
+Oyundaki gibi, `getBlock` ve `createBlockState` her çağrıda yeni kutu verir (hava dışında): `===` tutmaz, `isSame` gerekir. Kendini durmadan çağıran fonksiyon 1500. çağrıda `StackOverflowError` ile durur (`derleyici.js`, `DERINLIK`).
 
 `arayuz.js` ilerlemeyi `localStorage` içinde `mappet-bootcamp` adıyla saklar (`adim: { slug: { no: 1 } }`) ve `document` üzerinde haber verir: `bootcamp:ilerledi` (`{ ders, no, dersBitti, seviyeBitti }`), `bootcamp:sifirlandi`. Kaydı dışarıdan değiştiren `bootcamp:kayit-degisti` gönderir; sayfa yeniden okur.
 

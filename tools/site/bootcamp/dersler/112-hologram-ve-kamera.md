@@ -271,6 +271,8 @@ Bölge sınırında gir çık yapan bir oyuncu olur. Her girişte yeni görünt�
 - `kale_yazi` state'i varsa hiçbir şey yapma.
 - Yoksa onu yaz ve 3 saniye sonra silinsin.
 - "KARANLIK KALE" yazısını 60 tick boyunca `0.5, 66.5, 3.5` noktasında yalnız girene göster.
+
+Bitince **Çalıştır**, sonra **Bölgeye gir** düğmesiyle dene.
 ```
 
 ```baslangic
@@ -362,7 +364,7 @@ function main(c)
 ```
 
 ## Kamerayı uçur
-ortam: {"dunya": "kale", "sahneler": {"kale_turu": {"sure": 120, "kare": [[0, 0.5, 66, 0, -0.0, -0.0], [40, 0.5, 74, -5, -0.0, 36.0], [120, -9, 74, 13, -126.4, 34.1]]}}}
+ortam: {"taze": true, "basaDon": true, "dunya": "kale", "sahneler": {"kale_turu": {"sure": 120, "kare": [[0, 0.5, 66, 0, -0.0, -0.0], [40, 0.5, 74, -5, -0.0, 36.0], [120, -9, 74, 13, -126.4, 34.1]]}}}
 bravo: Sahne bitti, oyuncu aynı yerde, aynı yöne bakıyor ve aynı modda. Koltuğuna geri oturdu.
 
 Kamera yolculuğunu **Aperture** modu kaydeder, sen adıyla oynatırsın: `p.playScene("kale_turu")`. Bizim sahnemiz 120 tick sürüyor, taklit oyun onu biliyor.
@@ -378,7 +380,11 @@ Bir sahne üç iştir:
 Aperture sahne başlarken oyuncunun adına `/gamemode 3` yazar. Yetkisiz oyuncuda bu komut çalışmaz. Modu sen değiştirirsen yetki gerekmez.
 
 ```gorev
-Önce çalıştır: oyuncu sahne bitince nerede kaldı? Sonra üç işi de yaz. Toplama `SURE + 2` tick sonra çalışsın.
+Önce çalıştır: oyuncu sahne bitince nerede kaldı? Sonra üç işi de yaz:
+
+1. Hazırla: yerini, yönünü ve modunu sakla, sonra izleyici moduna al: `p.setGameMode(3)`.
+2. Oynat.
+3. Topla: `SURE + 2` tick sonra sakladıklarını geri ver.
 ```
 
 ```baslangic
@@ -471,7 +477,7 @@ function main(c)
 ```
 
 ## Atlayan ve çıkan
-ortam: {"dunya": "kale", "kontrol": ["egil"], "sahneler": {"kale_turu": {"sure": 120, "kare": [[0, 0.5, 66, 0, -0.0, -0.0], [40, 0.5, 74, -5, -0.0, 36.0], [120, -9, 74, 13, -126.4, 34.1]]}}}
+ortam: {"taze": true, "basaDon": true, "dunya": "kale", "kontrol": ["egil"], "sahneler": {"kale_turu": {"sure": 120, "kare": [[0, 0.5, 66, 0, -0.0, -0.0], [40, 0.5, 74, -5, -0.0, 36.0], [120, -9, 74, 13, -126.4, 34.1]]}}}
 bravo: Tek kapanış, üç yol: süre doldu, eğildi ya da oyundan çıkıp girdi. Hepsi aynı fonksiyondan geçiyor.
 
 Sahneyi beşinci kez gören oyuncu beklemek istemez: **eğilince** geçilsin. Bir de sahnenin ortasında oyundan çıkan var. Yeniden girdiğinde izleyici modunda, havada kalır.
@@ -717,7 +723,7 @@ var yaw = Math.atan2(-dx, dz) * 180 / Math.PI;
 Oyuncu yürüyünce bu açı eskir. Kural "her tick gösterme" idi ama hareket eden bir şeyde görüntüyü yenilemek gerekir. Orta yol: 5 tickte bir yenile, her birini 7 tick göster. 2 ticklik pay, bir paket gecikirse figürün yanıp sönmesini önler.
 
 ```gorev
-`yon(x, z, p)` o noktadan oyuncuya bakan `yaw` değerini döndürsün. `main` figürü 100 tick boyunca 5 tickte bir, 7'şer tick göstersin.
+`yon(x, z, p)` o noktadan oyuncuya bakan `yaw` değerini döndürsün: `Math.atan2(-dx, dz) * 180 / Math.PI`. `dx`, `dz` noktadan oyuncuya giden oktur. `main` figürü 100 tick boyunca 5 tickte bir, 7'şer tick göstersin.
 ```
 
 ```baslangic
@@ -779,6 +785,7 @@ dene("Yürüyünce de dönüyor", function (d) { d.isinla(4.5, 0.5); d.calistir(
 dene("Hiç kaybolmuyor", function (d) { var i; d.calistir(); d.bekle(1); for (i = 1; i < 99; i++) { d.olsun(d.goruntu().length, i + ". tickte figür yok."); d.bekle(1); } });
 dene("Paketler ölçülü", function (d) { d.calistir(); d.bekle(130); var n = d.cagri("displayMorph"); d.olsun(n <= 26, "Beş saniyelik görüntü için displayMorph " + n + " kez çağrıldı. Beş tickte bir yeter."); d.olsun(!d.goruntu().length, "100 tick doldu, figür hâlâ orada."); });
 dene("Figürün her yanından doğru", function (d) { [[4.5, 6.5], [-3.5, 9.5], [6.5, 2.5], [2.5, 9.5]].forEach(function (y) { d.isinla(y[0], y[1]); d.calistir(); d.bekle(2); var f = fark(d); d.olsun(f < 10, f === 999 ? "Figür görünmüyor." : "Oyuncu " + y.join(", ") + " noktasında, figür " + f + " derece yana bakıyor. Hem x hem z farkı figürün yerinden hesaplanmalı."); d.bekle(120); }); });
+dene("Her görüntü 7 tick kalıyor", function (d) { d.calistir(); d.bekle(20); var g = d.olay("goruntu")[0], n = g && g.sure; d.olsun(g, "Bir saniye geçti, figür hiç görünmedi."); d.olsun(n === 7, "Bir görüntü " + n + " tick kalıyor, 7 olmalı. Tam 5 tick verirsen bir paket gecikince figür yanıp söner."); });
 ```
 
 ```yanlis
