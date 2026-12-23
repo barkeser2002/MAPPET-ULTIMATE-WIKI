@@ -115,8 +115,8 @@
     if (h.kip === 1 && tur !== 'outOfWorld') { yok(this, v, 'yaratici'); return false; }
     if (h.vurulur && !h.vurulur(n, vuran)) { yok(this, v, 'yenilmez'); return false; }
     if (h.dokunulmaz > 10) {
-      if (n <= h.sonVurus) { yok(this, v, 'sure'); return false; }
-      ilk = false; b = this.canAl(v, n - h.sonVurus, vuran, tur, false); h.sonVurus = n;
+      if (n <= (h.sonVurus || 0)) { yok(this, v, 'sure'); return false; }      // script alanı elle büyüttüyse daha hiç vuruş yoktur
+      ilk = false; b = this.canAl(v, n - (h.sonVurus || 0), vuran, tur, false); h.sonVurus = n;
     } else {
       h.sonVurus = n; h.dokunulmaz = 20;
       b = this.canAl(v, n, vuran, tur, true);

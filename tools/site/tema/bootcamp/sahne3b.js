@@ -63,7 +63,7 @@
         this.ilk = false; this.yon = d.ben.yaw; this.egim = d.ben.pitch || 0; this.gonderilen = [this.yon, this.egim];
         // Bakılacak bir şey varsa ona dön: arkanda duran biri ilk karede görünsün.
         var l = d.varliklar.filter(function (v) { return !v.cansiz; }).slice(0, 6);
-        if (!d.yon && !d.ben.yaw && l.length && !this.s.seyir) this.bakYone(l.reduce(function (t, v) { return t + v.x / l.length; }, 0), 65, l.reduce(function (t, v) { return t + v.z / l.length; }, 0), true);
+        if (!d.yon && !d.ben.yaw && !d.ben.pitch && l.length && !this.s.seyir) this.bakYone(l.reduce(function (t, v) { return t + v.x / l.length; }, 0), 65, l.reduce(function (t, v) { return t + v.z / l.length; }, 0), true);
       } else if (this.gonderilen && (Math.abs(aciFark(d.ben.yaw, this.gonderilen[0])) > 0.6 || Math.abs((d.ben.pitch || 0) - this.gonderilen[1]) > 0.6)) {
         // Yönü script ya da ayar kutusu değiştirdi
         this.donus = { y0: this.yon, e0: this.egim, y1: this.yon + aciFark(d.ben.yaw, this.yon), e1: d.ben.pitch || 0, t: simdi, sure: 180 };

@@ -51,6 +51,7 @@ Kapıdaki görevli yalnız sitenin adına bakar. Adresin `https://` ile `/` aras
 dene("Site cevap veriyor", function (d) { d.script("odul"); d.bekle(40); d.olsun(d.gordu("sitenin cevabi"), "Script çalıştı ama siteden cevap yazısı gelmedi."); });
 dene("Kapı yalnız gereken adrese açık", function (d) { var l = String(d.k.ayar.http_allowed_hosts || ""); d.olsun(l.indexOf("*") < 0 && l.split(",").filter(function (x) { return x.trim(); }).length === 1, "Listede tek bir satır olmalı: kasaba.example.com. Yıldız ya da fazladan adres kapıyı gereğinden çok açar. Şimdi yazan: " + (l || "boş")); });
 dene("Scripti çalıştırdın", function (d) { d.olsun(d.yapti(/^(calistir|f6):odul$|^komut:\/?mp script exec \S+ odul/), "Scriptler bölümünde odul scriptini çalıştır ya da F6'ya bas."); });
+dene("İzinden sonra yeniden çalıştırdın", function (d) { var y = d.k.yapilan || [], i = y.map(function (x) { return /^(calistir|f6):odul$|^komut:\/?mp script exec \S+ odul/.test(x); }).lastIndexOf(true); d.olsun(i > y.lastIndexOf("kaydet"), "İzin tamam ama script ondan önce çalışmıştı. Şimdi yeniden çalıştır, sitenin cevabını sohbette gör."); });
 ```
 
 ```yanlis
@@ -543,7 +544,7 @@ bravo: Duyuru gitse de gitmese de ödül çantada, adres scriptin dışında, ka
 - Listede olmayan adres, dolu sıra, bozuk adres `httpPost` satırında **hemen** hata verir ve altındaki satırlar çalışmaz: oyuncu ödülünü alamaz.
 
 ```gorev
-`duyur` fonksiyonunu düzelt. Adres sunucunun defterindeki `gizli.duyuru` satırından okunsun, JSON'u `JSON.stringify` yazsın, dakikada en çok bir duyuru gitsin. Son duyurunun saatini sunucunun defterine `duyuru.son` adıyla yaz. Duyuru hangi sebeple gitmezse gitmesin oyuncu 5 elmasını alsın.
+`duyur` fonksiyonunu düzelt. Adres sunucunun defterindeki `gizli.duyuru` satırından okunsun, JSON'u `JSON.stringify` yazsın (alanın adı yine `content`), dakikada en çok bir duyuru gitsin. Son duyurunun saatini sunucunun defterine `duyuru.son` adıyla yaz. Duyuru hangi sebeple gitmezse gitmesin oyuncu 5 elmasını alsın.
 ```
 
 ```adimlar

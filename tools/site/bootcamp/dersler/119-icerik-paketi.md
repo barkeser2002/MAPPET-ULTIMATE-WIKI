@@ -35,7 +35,7 @@ Demirci setinde bir NPC, bir diyalog, bir görev, bir üretim masası ve bir scr
 ```
 
 ```gorev
-`demirci` adında bir paket yap. Setin beş türü de girsin, yarım denemeler girmesin.
+`demirci` adında bir paket yap. Setin beş türü de girsin, yarım denemeler girmesin. Türler: `npcs dialogues quests crafting scripts`.
 ```
 
 ```adimlar
@@ -208,7 +208,7 @@ Tuzak: çakışma sessizdir. Hiçbir komut "bu iki dosya farklı şeyler" demez.
 ```
 
 ```gorev
-Kendi görevini `kasaba_hosgeldin` adıyla sakla, sonra paketi üzerine yazarak kur ve değişen scripti onayla.
+Kendi görevini `kasaba_hosgeldin` adıyla sakla, sonra paketi üzerine yazarak kur (`import` komutunun sonuna `overwrite`) ve değişen scripti onayla.
 ```
 
 ```adimlar
@@ -272,7 +272,7 @@ Paketi kurabilir misin?
 
 ## Zor hali: kurulum scripti
 bravo: İlk kurulumda her şeyi yazıyor, ikinci kez çalışınca hiçbir şeyi bozmuyor.
-ortam: {"scriptAd": "demirci_kur", "defterGoster": true, "sunucuDefter": {"demirci_istek": 8, "demirci_surum": 1}}
+ortam: {"taze": "kod", "scriptAd": "demirci_kur", "defterGoster": true, "sunucuDefter": {"demirci_istek": 8, "demirci_surum": 1}}
 
 Bağımlılık listesindeki state'leri kuran kişiye elle yazdırma. Pakete bir **kurulum scripti** koy, kuran kişi konsoldan bir kez çalıştırsın:
 
@@ -280,7 +280,7 @@ Bağımlılık listesindeki state'leri kuran kişiye elle yazdırma. Pakete bir 
 mp script exec ~ demirci_kur
 ```
 
-`~` sunucu demektir: ortada oyuncu yoktur, **`c.getSubject()` null gelir**. Haber vermek için `mappet.getLogger().info(...)` kullan.
+Bu sayfada aynı işi **Çalıştır** yapar. `~` sunucu demektir: ortada oyuncu yoktur, **`c.getSubject()` null gelir**. Haber vermek için `mappet.getLogger().info(...)` kullan.
 
 Script birden çok kez çalışabilmeli. Sunucu sahibi `demirci_istek` değerini 8 yapmışsa, paketin yeni sürümünü kurunca 5'e dönmemeli. Kural: **yoksa yaz, varsa dokunma**. Yalnız sürüm satırı her seferinde güncellenir.
 
