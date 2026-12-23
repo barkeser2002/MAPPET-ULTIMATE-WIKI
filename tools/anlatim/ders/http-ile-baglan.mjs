@@ -442,5 +442,6 @@ export default ders(oku({
     // ---- 7. Kendi oyunun ----
     's7-dogru': {c: ['Kendi sunucun da artık dışarıyla konuşuyor, kapısı da dar. Çok iyi iş!'], i: [['@0', 'kutla', 'metin']]},
   },
-  dene: DENE,
+  // Her denemeden önce dünya sıfırlanır: peş peşe çalıştırmalar açık istekleri biriktirir, onuncudan sonra istek reddedilir
+  dene: Object.fromEntries(Object.entries(DENE).map(([n, l]) => [n, l.map(([ad, k]) => [ad, Array.isArray(k) && typeof k[0] === 'string' ? [['bas', 'sifirla'], ['kod', k], ['calistir']] : k])])),
 }));
