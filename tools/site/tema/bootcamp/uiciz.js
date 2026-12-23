@@ -451,7 +451,7 @@
       }
       if (ad !== 'paket') return;
       (tz.adim.ortam.paketler || []).forEach(function (y, i) {
-        var b = tz.arac.dugme('tz-tetik', y[0], function () { tz.yolla({ t: 'ek', ad: 'pencere', veri: y[1], son: y[2], kim: y[3] }); });
+        var b = tz.arac.dugme('tz-tetik', y[0], function () { tz.yolla({ t: 'ek', ad: 'pencere', veri: y[1], son: y[2], kim: y[3] }, true); });
         b.dataset.p = 'paket/' + i; k.appendChild(b);
       });
       return true;

@@ -147,13 +147,13 @@ onmessage = function (m) {
       postMessage({ t: 'oldu', hata: a.hata });
       break;
     }
-    // Ekleri olan ekranlardan (kapekran.js, savas-ekran.js) gelen iş. Kod da geldiyse cevap beklenir.
+    // Ekleri olan ekranlardan (kapekran.js, savas-ekran.js) gelen iş. Sayfa cevap bekliyorsa (tz.yolla(m, true)) her durumda 'oldu' gider.
     case 'ek': {
       // Giriş, çıkış, cevap ve tuş var olan dünyada denenir: çıkmış oyuncu, bekleyen istek, atanmış tuş yerinde kalsın.
       var e = yeniKod(i.kod, /^(cik|gir|kapat|tus|soyle)$/.test(i.is));
       if (!e) { dunya.olayHatasi = null; dunya.ekIs(i); e = dunya.olayHatasi || null; }
       gonder();
-      if (typeof i.kod === 'string') postMessage({ t: 'oldu', hata: e, olay: i.is !== 'tus' || !!i.basili });
+      if (i.cevap) postMessage({ t: 'oldu', hata: e, olay: i.is !== 'tus' || !!i.basili });
       break;
     }
     case 'gun': dunya.bas += i.ms || 86400000; dunya.yay({ t: 'sistem', yazi: i.yazi || 'Bir gün geçti' }); dunya.surelerGecti(); gonder(); break;

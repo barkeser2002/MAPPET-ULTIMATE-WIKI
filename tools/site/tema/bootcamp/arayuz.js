@@ -488,6 +488,7 @@
     },
     yolla: function (m, cevapli) {
       var self = this;
+      if (cevapli) m.cevap = true;
       this.isci.postMessage(m);
       if (!cevapli) return;
       clearTimeout(this.bekci);
@@ -840,7 +841,7 @@
           // Zamanlanmış iş varsa önce oyunda görünsün.
           var self = this;
           this.bekleyen = m; this.bildir('bekle', 'Oyunu izle', 'Script ileriye bir iş bıraktı.');
-          setTimeout(function () { if (self.bekleyen === m) { self.bekleyen = null; self.sonuc(m); } }, 7000);
+          setTimeout(function () { if (self.bekleyen === m) { self.bekleyen = null; self.sonuc(m); } }, ((this.adim.ortam || {}).izle || 7) * 1000);
         } else this.sonuc(m);
       }
     },

@@ -353,7 +353,7 @@ Döngü saniyede dört kez dönecek. Enerji doluyken bekleyen oyuncuya saniyede 
 Tuzak: hatırladığın yazıyı deftere yazma. Oyuncu çıkıp girince HUD'u boş gelir ama defter "zaten yolladım" der. Oyunun açık olduğu sürece yaşayan bir değişken yeter: `sonYazi`. Sahneyi takarken onu da sil.
 
 ```gorev
-1. `adim`: koşuyorsa (`p.isSprinting()`) enerji 2 azalsın, değilse 1 artsın. Hep 0 ile 100 arasında kalsın.
+1. `adim`: koşuyorsa (`p.isSprinting()`) enerji 2 azalsın, değilse 1 artsın. Hep 0 ile 100 arasında kalsın. Yeni değeri deftere geri yaz.
 2. `goster`: metin son yollananla aynıysa hiçbir şey yollama.
 
 Denemek için oyunda **Koş** kutusunu işaretle.

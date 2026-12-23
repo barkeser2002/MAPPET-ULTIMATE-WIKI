@@ -21,7 +21,7 @@ Bütün ürünler `URUNLER` tablosunda. Anahtar ürünün kimliği, `tur` ise ha
 Sekme değişince bambaşka bir sayfa gelir, burada pencereyi yeniden açmak doğrudur. Oyuncunun yarım bıraktığı bir yazı yok.
 
 ```gorev
-1. `ac` içinde tabloyu gez: `tur`u uyan her ürün için ızgaraya bir hücre ekle ve `kart(hucre, id)` ile doldur.
+1. `ac` içinde tabloyu gez: `tur`u uyan her ürün için ızgaraya 52 piksel yüksek bir hücre ekle (`izgara.layout()`) ve `kart(hucre, id)` ile doldur.
 2. `handler`da `tur_yemek` ve `tur_silah` düğmeleri o rafı açsın.
 ```
 
@@ -486,6 +486,7 @@ function kartlar(d) { return d.pencere().turden("click").map(function (k) { retu
 dene("Yemek rafı açılıyor", function (d) { d.calistir(); d.olsun(kartlar(d) === "ekmek, elma, et", "Yemek rafında ekmek, elma, et olmalıydı, \"" + (kartlar(d) || "hiç kart yok") + "\" var."); });
 dene("Sekmeler çalışıyor", function (d) { d.calistir(); d.tikla("tur_silah"); d.olsun(kartlar(d) === "kalkan, kilic, ok", "Silah sekmesinde kalkan, kilic, ok olmalıydı, \"" + (kartlar(d) || "hiç kart yok") + "\" var."); d.tikla("tur_yemek"); d.olsun(kartlar(d) === "ekmek, elma, et", "Yemek sekmesine dönünce raf \"" + (kartlar(d) || "boş") + "\" oldu."); });
 dene("Tabloya eklenen ürün rafa çıkıyor", function (d) { d.al("URUNLER").kurabiye = { ad: "Kurabiye", tur: "yemek", fiyat: 1, esya: "minecraft:cookie" }; d.calistir(); d.olsun(/kurabiye/.test(kartlar(d)), "Tabloya kurabiye ekledik, rafta yok: " + kartlar(d) + ". Ürün adlarını elle yazma, tabloyu gez."); d.olsun(d.pencere().gorulur("kart_kurabiye"), "Kurabiye rafta ama görünen yere gelmiyor."); });
+dene("Her kart kendi hücresinde", function (d) { d.calistir(); var u = d.pencere(), g = u.turden("graphics"); u.turden("click").forEach(function (k) { d.olsun(g.some(function (x) { return x.x === k.x && x.y === k.y && x.w === k.w && x.h === k.h; }), "\"" + k.n.id + "\" kartının kâğıdı, eşyası ve tıklama alanı ayrı gözlere dağıldı. Her ürün için izgara.layout() ile bir hücre aç, kartı onun içine çiz."); }); });
 ```
 
 ## Seç, adet yaz, tutarı gör
@@ -1214,7 +1215,7 @@ ortam: {"defter": {"altin": 50}}
 `satinAl` form denetimindeki gibi konuşur: sorun varsa nedenini yazı olarak döner, yoksa `null`.
 
 ```gorev
-1. `satinAl(p, id, adet)`: ürün yoksa `Önce bir ürün seç`, altın yetmiyorsa `Altının yetmiyor` dönsün. Yoksa altını düşsün, eşyayı versin, ses çalsın.
+1. `satinAl(p, id, adet)`: ürün yoksa `Önce bir ürün seç`, altın yetmiyorsa `Altının yetmiyor` dönsün. Yoksa altını düşsün, eşyayı versin, `minecraft:entity.experience_orb.pickup` sesini çalsın.
 2. `ciz`: `bakiye` yazısı oyuncunun altınını göstersin.
 
 Fiyatı `URUNLER` tablosundan al, ekrandaki yazıdan değil.
@@ -3023,6 +3024,7 @@ dene("Kapıdan dönenlere sebebi yazılıyor", function (d) {
 }, { defter: { altin: 50 } });
 dene("Tam 64 tane, tam yetecek altınla", function (d) { d.calistir(); d.tikla(kart(d, "ekmek")); d.paket({ adet: 64, al: 2 }, "al"); d.olsun(d.oyuncudaki("bread") === 64 && altin(d) === 0, "256 altınla 64 ekmek istendi: " + d.oyuncudaki("bread") + " ekmek, " + altin(d) + " altın. 64 geçerli bir adettir ve para tam yetiyor."); }, { defter: { altin: 256 } });
 dene("1 tane de olur", function (d) { d.calistir(); d.tikla(kart(d, "ekmek")); d.paket({ adet: 1, al: 2 }, "al"); d.olsun(d.oyuncudaki("bread") === 1 && altin(d) === 0, "4 altınla 1 ekmek istendi: " + d.oyuncudaki("bread") + " ekmek, " + altin(d) + " altın. 1 geçerli bir adettir."); }, { defter: { altin: 4 } });
+dene("Sıfır adet de geçersiz", function (d) { [0, -10, 65].forEach(function (n) { d.calistir(); d.tikla(kart(d, "ekmek")); d.paket({ adet: n, al: 2 }, "al"); var y = d.pencere().bul("uyari").goz.replace(/§./g, ""); d.olsun(/Geçersiz istek/.test(y), "Adet " + n + " yollandı, \"Geçersiz istek\" yazmalıydı, \"" + y + "\" var. Geçerli adet 1 ile 64 arasıdır."); }); }, { defter: { altin: 5000 } });
 ```
 
 ## Yönetici ürün eklesin
@@ -5668,19 +5670,21 @@ function handler(c)
 ```
 
 ```denetim
+var GUN = 20003 * 86400000 + 43200000;      // günün ürünü kalkan: sonuç bugüne göre değişmesin
 function altin(d) { return d.oyuncu.getStates().getNumber("altin"); }
 function yazi(d, id) { return d.pencere().bul(id).goz.replace(/§./g, ""); }
-dene("Satınca yarı fiyatı geliyor", function (d) { d.bosalt(); d.ver("arrow", 20); d.calistir(); d.tikla("kip"); d.tikla("tur_silah"); d.tikla("kart_ok"); d.doldur("adet", 10); d.olsun(/= 10 altın/.test(yazi(d, "secim")), "Ok 2 altın, satışta 1. 10 ok için pencerede \"= 10 altın\" yazmalıydı, \"" + yazi(d, "secim") + "\" var."); d.tikla("al"); d.olsun(d.oyuncudaki("arrow") === 10 && altin(d) === 60, "20 oktan 10'u satıldı: " + d.oyuncudaki("arrow") + " ok kaldı, altın 50 iken " + altin(d) + " oldu. 10 ok ve 60 altın olmalıydı."); }, { defter: { altin: 50 } });
-dene("Olmayan eşya satılmıyor", function (d) { d.bosalt(); d.ver("bread", 2); d.calistir(); d.tikla("kip"); d.tikla("kart_ekmek"); d.doldur("adet", 5); d.tikla("al"); d.olsun(d.oyuncudaki("bread") === 2 && altin(d) === 50, "Üstünde 2 ekmek varken 5 ekmek satıldı: altın " + altin(d) + ", ekmek " + d.oyuncudaki("bread") + "."); d.olsun(/o kadar yok/.test(yazi(d, "uyari")), "Pencerede \"Üstünde o kadar yok\" yazmalıydı, \"" + yazi(d, "uyari") + "\" var."); }, { defter: { altin: 50 } });
-dene("Günün ürünü her yerde indirimli", function (d) { d.bosalt(); d.calistir(); var id = d.fonk("gunUrunu"), u = d.al("URUNLER")[id], b = Math.max(1, Math.floor(u.fiyat * 0.75)); if (u.tur !== "yemek") d.tikla("tur_" + u.tur); d.tikla("kart_" + id); d.olsun(d.pencere().yazilar.indexOf(b + " altın") >= 0, "Bugünün ürünü " + u.ad + ", kartında " + b + " altın yazmalıydı."); d.olsun(yazi(d, "secim").indexOf("= " + b + " altın") >= 0, "Kart " + b + " altın diyor, altındaki tutar \"" + yazi(d, "secim") + "\"."); d.tikla("al"); d.olsun(altin(d) === 100 - b, "Vitrinde " + b + " altın yazıyor ama kasa " + (100 - altin(d)) + " altın kesti."); }, { defter: { altin: 100 } });
-dene("Satarken indirim karışmıyor", function (d) { d.calistir(); d.tikla("kip"); var id = d.fonk("gunUrunu"), u = d.al("URUNLER")[id]; d.olsun(d.fonk("birim", d.oyuncu, id) === Math.floor(u.fiyat / 2), "Satışta " + u.ad + " için " + Math.floor(u.fiyat / 2) + " altın verilmeliydi, " + d.fonk("birim", d.oyuncu, id) + " veriliyor."); }, { defter: { altin: 100 } });
+dene("Satınca yarı fiyatı geliyor", function (d) { d.bosalt(); d.ver("arrow", 20); d.calistir(); d.tikla("kip"); d.tikla("tur_silah"); d.tikla("kart_ok"); d.doldur("adet", 10); d.olsun(/= 10 altın/.test(yazi(d, "secim")), "Ok 2 altın, satışta 1. 10 ok için pencerede \"= 10 altın\" yazmalıydı, \"" + yazi(d, "secim") + "\" var."); d.tikla("al"); d.olsun(d.oyuncudaki("arrow") === 10 && altin(d) === 60, "20 oktan 10'u satıldı: " + d.oyuncudaki("arrow") + " ok kaldı, altın 50 iken " + altin(d) + " oldu. 10 ok ve 60 altın olmalıydı."); }, { bas: GUN, defter: { altin: 50 } });
+dene("Olmayan eşya satılmıyor", function (d) { d.bosalt(); d.ver("bread", 2); d.calistir(); d.tikla("kip"); d.tikla("kart_ekmek"); d.doldur("adet", 5); d.tikla("al"); d.olsun(d.oyuncudaki("bread") === 2 && altin(d) === 50, "Üstünde 2 ekmek varken 5 ekmek satıldı: altın " + altin(d) + ", ekmek " + d.oyuncudaki("bread") + "."); d.olsun(/o kadar yok/.test(yazi(d, "uyari")), "Pencerede \"Üstünde o kadar yok\" yazmalıydı, \"" + yazi(d, "uyari") + "\" var."); }, { bas: GUN, defter: { altin: 50 } });
+dene("Günün ürünü her yerde indirimli", function (d) { d.bosalt(); d.calistir(); var id = d.fonk("gunUrunu"), u = d.al("URUNLER")[id], b = Math.max(1, Math.floor(u.fiyat * 0.75)); if (u.tur !== "yemek") d.tikla("tur_" + u.tur); d.tikla("kart_" + id); d.olsun(d.pencere().yazilar.indexOf(b + " altın") >= 0, "Bugünün ürünü " + u.ad + ", kartında " + b + " altın yazmalıydı."); d.olsun(yazi(d, "secim").indexOf("= " + b + " altın") >= 0, "Kart " + b + " altın diyor, altındaki tutar \"" + yazi(d, "secim") + "\"."); d.tikla("al"); d.olsun(altin(d) === 100 - b, "Vitrinde " + b + " altın yazıyor ama kasa " + (100 - altin(d)) + " altın kesti."); }, { bas: GUN, defter: { altin: 100 } });
+dene("Satarken indirim karışmıyor", function (d) { d.calistir(); d.tikla("kip"); var id = d.fonk("gunUrunu"), u = d.al("URUNLER")[id]; d.olsun(d.fonk("birim", d.oyuncu, id) === Math.floor(u.fiyat / 2), "Satışta " + u.ad + " için " + Math.floor(u.fiyat / 2) + " altın verilmeliydi, " + d.fonk("birim", d.oyuncu, id) + " veriliyor."); }, { bas: GUN, defter: { altin: 100 } });
 dene("Birden çok almak ve satmak", function (d) {
   d.bosalt(); d.ver("arrow", 6); d.al("URUNLER").ok.fiyat = 10; d.calistir(); d.tikla("tur_silah"); d.tikla("kart_ok"); var gun = d.fonk("birim", d.oyuncu, "ok");
   d.doldur("adet", 3); d.olsun(new RegExp("= " + gun * 3 + " altın").test(yazi(d, "secim")), "Okun tanesi " + gun + " altın, 3 ok için pencerede \"= " + gun * 3 + " altın\" yazmalıydı, \"" + yazi(d, "secim") + "\" var.");
   d.tikla("al"); d.olsun(d.oyuncudaki("arrow") === 9 && altin(d) === 50 - gun * 3, "Tanesi " + gun + " altından 3 ok alındı, altın 50 iken " + altin(d) + " oldu. " + (50 - gun * 3) + " olmalıydı.");
   d.doldur("adet", 20); d.tikla("al"); d.olsun(/yetmiyor/.test(yazi(d, "uyari")) && d.oyuncudaki("arrow") === 9, "Paranın yetmediği 20 ok istendi. \"Altının yetmiyor\" yazmalıydı, \"" + yazi(d, "uyari") + "\" var.");
   var a = altin(d); d.tikla("kip"); d.tikla("tur_silah"); d.tikla("kart_ok"); d.doldur("adet", 9); d.tikla("al"); d.olsun(d.oyuncudaki("arrow") === 0 && altin(d) === a + 45, "Üstündeki 9 okun 9'u da tanesi 5 altından satıldı: " + d.oyuncudaki("arrow") + " ok kaldı, altın " + a + " iken " + altin(d) + " oldu. " + (a + 45) + " olmalıydı.");
-}, { defter: { altin: 50 } });
+}, { bas: GUN, defter: { altin: 50 } });
+dene("İndirim her gün yalnız o günün ürününde", function (d) { d.calistir(); var t = d.al("URUNLER"); for (var g = 0; g < 6; g++, d.gunAtla()) { var gun = d.fonk("gunUrunu"); Object.keys(t).forEach(function (id) { var b = d.fonk("birim", d.oyuncu, id), f = t[id].fiyat, n = id === gun ? Math.max(1, Math.floor(f * 0.75)) : f; d.olsun(b === n, id === gun ? "Günün ürünü " + t[id].ad + ", fiyatı " + f + " altın. İndirimli fiyat " + n + " olmalıydı, birim " + b + " dedi. Dörtte üçünü al, aşağı yuvarla." : "O gün indirim " + t[gun].ad + " ürününde, ama " + t[id].ad + " için birim " + b + " dedi. İndirimsiz fiyatı " + n + " altın."); }); } gun = d.fonk("gunUrunu"); t[gun].fiyat = 1; d.olsun(d.fonk("birim", d.oyuncu, gun) === 1, "1 altınlık ürün indirime girince birim " + d.fonk("birim", d.oyuncu, gun) + " dedi. Bedava olmasın, en az 1 altın."); }, { bas: GUN });
 ```
 
 ## Kendi oyununda yap

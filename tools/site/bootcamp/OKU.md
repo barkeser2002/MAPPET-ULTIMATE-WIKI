@@ -159,6 +159,9 @@ Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranı
 - Ortam: `paketler` (`[["Hileli: adet -5", {"adet": -5}, "al", "Ece"]]`: düğme yazısı, veri, basılan id, oyuncu; düğmeleri `kontrol: ["paket"]` ile çıkar), `paketSay: true` (köşede güncelleme sayısı), `athena: true` ya da `["Ece"]` (kimde Athena UI var; yazılmazsa kimsede yok). Pencerede kullanılacak hazır doku: `ahsap` (`dokular`a yaz).
 - `kontrol`: `["pencereTus", 28, "Enter'a bas"]` açık pencereye tuş yollar (klavyesi olmayan öğrenci için; numara `keybind` ile aynı). `data-p` değeri yazısız halidir.
 - Penceredeki parçaların `data-p` değeri `ui/KİMLİK`, kimliksiz düğme ve yazıda `ui/#YAZI`. Pencere açıkken sohbet karartmanın üstünde durur; pencere sığmazsa ölçek küçülür, sayfanın Kapat düğmesi boş köşeye geçer.
+- Ortam `izle: 2`: doğru cevaptan sonra script çalışmayı sürdürüyorsa "Oyunu izle" bu kadar saniye bekler (yazılmazsa 7).
+- Denetimde sonuç güne bağlıysa günü sabitle: `dene("...", f, { bas: 20003 * 86400000 })`, ertesi gün için `d.gunAtla()`.
+- Etiket yazısında `[` renk kodu başlatır (oyunda da öyledir); köşeli parantezin kendisi `\[` ile, script içinde `"\\["` diye yazılır.
 - `morph` kutusu canlıyı üç boyutlu çizer (`Sahne3b.portre`); `rotation` gerçekten çevirir. WebGL yoksa düz resme döner.
 - Denetimde `d.pencere().yer(id).acik`: parça, onu saran kutular da sayılarak açık mı. Öğrencinin fonksiyonu yazıya çevrilirse (`String(f)`) kendi yazdığı kod çıkar.
 - Panel adımında da çalışır: panel scriptinin açtığı pencerenin handler'ı aynı scriptte aranır (`mezuniyet-projesi`).
@@ -227,6 +230,7 @@ Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. Dersi
 | `ed.ayarla, deger, odak, imlec, yaz, sil, yer, isaretle` | Odak almadan yazma, satırın ya da metnin yeri |
 | `calistir()`, `olay({ tur, yazi })` | Düğmeyle aynı yol; sonuç Promise ile döner |
 | `kamera(f)`, `yer(ne)` | Kamerayı yönetme, ekranda bir şeyin yeri |
+| `ustunde(yol)` | Fare pencerede o parçanın üstünde duruyormuş gibi: `hoverOnly` şekil parlar, ipucu çıkar, `hover` canlanır. `ustunde(null)` bırakır |
 | `panel.ac(yol)`, `kapat()`, `bas(yol)`, `yaz(yol, metin)`, `sec(yol, deger)`, `editor()` | Panel dersinde panelin düğme ve alanları; yeri `yer({ panel: yol })`. Yollar `data-p` değerleridir: `bolum/scripts`, `+`, `ad`, `tamam`, `kayit/merhaba`, `kaydet`, `calistir`, `tetik/sag`, `blok+`, `tur/sound`, `alan/ses`, `bitti`, `kapat` |
 | `gec(n)`, `hatirla(o)`, `hatirlanan()`, `cik()` | Adımı bitmiş sayma, kalınan yer, dersten çıkma |
 | `dinle(f)` | `yazdi`, `calisti`, `sonuc`, `cevap`, `devam`, `adim`, `oyunda`, `dokundu` |

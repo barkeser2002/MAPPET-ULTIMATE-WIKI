@@ -180,7 +180,8 @@
 
   function hudKatmani(tz, d) {
     var k = tz.arac.sec('.oyun', tz.kutu), t = tz.hudTuvali, l = d && d.ben.hud || [];
-    if (!t) { if (!l.length) return; t = tz.hudTuvali = document.createElement('canvas'); t.className = 'oy-hud'; t.setAttribute('role', 'img'); tz.arac.sec('.oy-alt', k).before(t); }
+    if (!t) { if (!l.length) return; t = tz.hudTuvali = document.createElement('canvas'); t.className = 'oy-hud'; t.setAttribute('role', 'img'); tz.arac.sec('.oy-alt', k).before(t); if ('ResizeObserver' in window) new ResizeObserver(function () { hudKatmani(tz, tz.hudAnlik); }).observe(k); }
+    tz.hudAnlik = d;
     var im = JSON.stringify(l) + k.clientWidth + 'x' + k.clientHeight; if (im === tz.hudImza) return;
     tz.hudImza = im; t.hidden = !l.length;
     var y = Math.min(2, window.devicePixelRatio || 1), W = k.clientWidth, H = k.clientHeight, c = t.getContext('2d');

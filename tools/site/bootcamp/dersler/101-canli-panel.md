@@ -330,7 +330,7 @@ dene("Pencere yeniden açılmıyor, yazılan yerinde kalıyor", function (d) { d
 
 ## Başkası teklif verince
 bravo: Teklifi veren kim olursa olsun, pencereye bakan herkes aynı anda gördü.
-ortam: {"oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
+ortam: {"taze": true, "oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
 
 Oyunun altında iki düğme var: Ece ve Kaan aynı pencereyi açıp teklif verir. Bas ve kendi ekranına bak: fiyat arttı, sende değişmedi.
 
@@ -759,7 +759,7 @@ Ece fiyata bakıp Esc'e bastı. Az sonra Kaan teklif verdi. Script herkesi sıra
 
 ## Canlı açık artırma
 bravo: Tek saat bütün pencereleri besliyor, kimse bakmayınca da duruyor.
-ortam: {"oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
+ortam: {"izle": 2, "oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
 
 Şimdi süre. Saniyede bir çalışan bir döngü bütün pencereleri tazeleyecek. Dört ayrıntısı var:
 
@@ -1368,7 +1368,7 @@ dene("Kimse bakmayınca duruyor, açılınca yine başlıyor", function (d) { d.
 
 ## Yalnız değişeni yolla
 bravo: Saniyede beş kez bakıyor, bir kez yolluyor. Göz farkı görmez, ağ görür.
-ortam: {"oyuncular": ["Ece"], "kontrol": ["paket"], "paketSay": true, "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"]]}
+ortam: {"izle": 2, "oyuncular": ["Ece"], "kontrol": ["paket"], "paketSay": true, "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"]]}
 
 Sunucu yorulunca bir saniye 20 tickten uzun sürer. O zaman saniyede bir bakan saat bazen bir sayıyı atlar: 42, 40. Çözüm daha sık bakmak: 4 tickte bir.
 
@@ -1953,7 +1953,7 @@ dene("Teklif beklemeden görünüyor", function (d) { d.calistir(); d.bekle(10);
 
 ## Göze çarpsın
 bravo: Pencere kayarak geldi, düğme fareyi hissediyor, teklif de köşeden haber veriyor.
-ortam: {"oyuncular": ["Ece"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Ece 180 versin", {"miktar": 180, "ver": 3}, "ver", "Ece"]]}
+ortam: {"taze": true, "oyuncular": ["Ece"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Ece 180 versin", {"miktar": 180, "ver": 3}, "ver", "Ece"]]}
 
 Fiyat sessizce değişirse oyuncu fark etmez. Dört küçük araç var:
 
@@ -2389,7 +2389,7 @@ dene("Ece'nin teklifi sana bildirim olarak geliyor", function (d) { d.calistir()
 
 ## Zor hali: son saniye kurnazlığı
 bravo: Son saniyeye saklanan teklif artık herkese on saniye daha kazandırıyor.
-ortam: {"oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
+ortam: {"izle": 2, "oyuncular": ["Ece", "Kaan"], "kontrol": ["paket"], "paketler": [["Ece 150 versin", {"miktar": 150, "ver": 2}, "ver", "Ece"], ["Kaan 200 versin", {"miktar": 200, "ver": 2}, "ver", "Kaan"]]}
 
 Kurnaz oyuncu son saniyeyi bekler, bir altın fazla verip kaçar. Gerçek açık artırmalar buna karşı süreyi uzatır.
 
@@ -2398,7 +2398,7 @@ Bir de bitiş var: süre dolunca kazanan **bir kez** ilan edilmeli, düğme kapa
 Denemek kolay olsun diye artırma burada 20 saniye.
 
 ```gorev
-1. Kalan 10 saniye ya da daha azken gelen geçerli teklif, bitişi 10 saniye ileri alsın.
+1. Kalan 10 saniye ya da daha azken gelen geçerli teklif, bitişi 10 saniye ileri alsın. `bitis` milisaniye tutar: 10 saniye `10000` eder.
 2. Süre dolunca `bitir(c)` bir kez çalışsın: sohbete `Kazanan: Ece, 150 altın` yazsın, bütün açık pencerelerde `ver` düğmesini kapatsın. Teklif yoksa `Satılmadı` yazsın.
 ```
 

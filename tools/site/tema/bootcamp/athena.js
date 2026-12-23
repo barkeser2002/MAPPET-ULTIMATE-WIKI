@@ -148,7 +148,7 @@
     if (i.degis) { o.athena[p._.ad] = !o.athena[p._.ad]; kapat(o, p._.athena); if (!o.athena[p._.ad]) p._.athena = null; o.kirli = true; return; }
     l.forEach(function (x) { if (!i.hile && i.tur === 'slider' && x.tur === 'slider' && x.id === i.id) x.deger = i.deger; });
     if (i.tur === 'link') { if (l[i.no]) s = o.athenaBag(p, l[i.no]); } else s = o.athenaOlay(p, i);
-    if (s && s.hata) o.yay({ t: 'hata', hata: s.hata });
+    if (s && s.hata) o.olayHatasi = s.hata;
   };
   T.ANLIK.push(function (o, d) { var s = o.ben._.athena; d.athena = { var_: o.athenaVar(o.ben), ekran: s && s.acik ? s.ekran : null }; });
 
