@@ -24,6 +24,8 @@
     name_tag: '............|......kkkk..|.....kNNNNk.|....kNNNkNNk|...kNNNkkkNk|..kNbbNNkNNk|.kNNbNbNNNk.|.kNNNbNNNk..|..kNNNNNk...|...kNNNk....|....kkk.....|............',
     torch: '............|.....kk.....|....kYYk....|....kywk....|....koyk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kbBk....|....kkkk....',
     tripwire_hook: '............|...kkkkkk...|...kllllk...|...klkklk...|...klkklk...|...kgggdk...|....kbBk....|....kbBk....|....kbBkkk..|....kbbbBk..|....kbBkkk..|....kkkk....',
+    red_flower: '....kkkk....|...krrrrk...|..krrpprrk..|..krrkkrRk..|..krrkkRRk..|...krRRRk...|....kkekk...|.....kek....|.kkk.kek.kkk|.keekkekkeek|..kkeeeeekk.|....kkkkk...', yellow_flower: 'red_flower:r=y,p=w,R=Y',
+    lead: '....kkkkkk..|...knnnnnbk.|..knbkkkkbnk|..knk....knk|..kbk....kbk|..kbbkkkkbk.|...kbbbbbk..|....kkkbbk..|.....kkbBk..|...kkbbBk...|..kbbBkk....|..kkkk......',
     apple: '......kk....|.....kEEk...|.....kbk....|..kkkbkkkk..|.krrrrrrrrk.|krrprrrrrrRk|krpprrrrrrRk|krprrrrrrrRk|krrrrrrrrRRk|.krrrrrrRRk.|..kRRRRRRk..|...kkkkkk...',
     bread: '............|............|........kkk.|......kknnBk|.....knnNbBk|...kknNnbBk.|..knnNnbBBk.|.knNnnbBBk..|knNnnbBBk...|knnbbBBk....|kBBBBkk.....|.kkkk.......',
     cookie: '............|...kkkkkk...|..knnnnnnk..|.knnBnnnnnk.|knnnnnnnBnbk|knnnnBnnnnbk|knBnnnnnnnbk|knnnnnnBnbbk|.knnBnnnnbk.|..knnnnbbk..|...kkkkkk...|............',
@@ -101,7 +103,7 @@
     diamond_leggings: 'Elmas pantolon', leather_leggings: 'Deri pantolon', iron_boots: 'Demir bot', diamond_boots: 'Elmas bot', leather_boots: 'Deri bot',
     arrow: 'Ok', ender_pearl: 'Ender incisi', cooked_beef: 'Biftek', beef: 'Çiğ et', chest: 'Sandık', redstone_torch: 'Kızıltaş meşalesi',
     potion: 'İksir', nether_star: 'Nether yıldızı', feather: 'Tüy', redstone: 'Kızıltaş', bucket: 'Kova', bow: 'Yay', melon: 'Karpuz', carrot: 'Havuç',
-    sugar: 'Şeker', tripwire_hook: 'Kanca', hopper: 'Huni', lever: 'Şalter', ender_chest: 'Ender sandığı', blaze_rod: 'Alaz çubuğu',
+    sugar: 'Şeker', tripwire_hook: 'Kanca', hopper: 'Huni', lever: 'Şalter', ender_chest: 'Ender sandığı', blaze_rod: 'Alaz çubuğu', red_flower: 'Gelincik', yellow_flower: 'Karahindiba', lead: 'Tasma',
     stone: 'Taş', dirt: 'Toprak', grass: 'Çimen', cobblestone: 'Kırık taş', planks: 'Tahta', log: 'Odun', glass: 'Cam', gold_block: 'Altın bloğu',
     diamond_block: 'Elmas bloğu', iron_block: 'Demir bloğu', emerald_block: 'Zümrüt bloğu', tnt: 'TNT', wool: 'Yün', sand: 'Kum', obsidian: 'Obsidyen'
   };

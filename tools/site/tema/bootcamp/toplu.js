@@ -91,7 +91,7 @@
   O.bolgeYukle = function (x, z) { if (this.yuklu) this.yuklenen[bolge(x, z)] = true; };
 
   var eskiAl = W.getBlock, eskiKoy = W.setBlock, eskiKaldir = W.removeBlock, eskiFill = W.fill, eskiBak = W.testForBlock;
-  W.getBlock = function (x, y, z) { var o = this._.o; if (o.yuklu) { var p = x && typeof x === 'object' ? x : { x: x, z: z }; if (!o.bolgeYuklu(p.x, p.z)) return T.hamBlok('air'); } return eskiAl.apply(this, arguments); };
+  W.getBlock = function (x, y, z) { var o = this._.o; if (o.yuklu) { var p = x && typeof x === 'object' ? x : { x: x, z: z }; if (!o.bolgeYuklu(p.x, p.z)) return T.hava; } return eskiAl.apply(this, arguments); };
   W.setBlock = function (b, x, y, z) { if (this._.o.yuklu && b && b._ && !this._.o.bolgeYuklu(x, z)) return; eskiKoy.apply(this, arguments); };
   W.removeBlock = function (x, y, z) { if (this._.o.yuklu && !this._.o.bolgeYuklu(x, z)) return; eskiKaldir.apply(this, arguments); };
   W.testForBlock = function (x, y, z) { if (this._.o.yuklu && !this._.o.bolgeYuklu(x, z)) return false; return eskiBak.apply(this, arguments); };

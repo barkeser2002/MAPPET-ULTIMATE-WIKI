@@ -126,6 +126,7 @@ function P(d) { return d.poz(d.npc("muhafiz")); }
 dene("Uzuvlar yerli yerinde", function (d) { d.npcle("muhafiz"); var p = P(d); d.olsun(p.head.P[1] === 8 && p.body.P[1] === 8 && p.anchor.P[1] === 16, "Baş ve gövde yerinden oynadı. Yazılmayan uzvun yeri 0 sayılır, hepsini yaz."); d.olsun(p.left_leg.P[0] === 2 && p.left_arm.P[0] === 6, "Sol kol ya da bacak yerinden oynadı. Döngü YER tablosundaki bütün uzuvları dolaşmalı."); });
 dene("Sağ kol havada", function (d) { d.npcle("muhafiz"); var r = P(d).right_arm.R; d.olsun(r[0] === -150, "Sağ kolun açısı " + r.join(", ") + ", ilk sayı -150 olmalıydı."); d.olsun(P(d).left_arm.R[0] === 0, "Sol kol da döndü: " + P(d).left_arm.R.join(", ")); });
 dene("Kat parçaları da yazılı", function (d) { d.npcle("muhafiz"); var m = d.morfMetni(d.npc("muhafiz")); d.olsun(/outer:/.test(m) && /bodywear:/.test(m), "Pozda outer ya da bodywear yok. Skin'in üst katı (saç, ceket) onlarda durur."); });
+dene("Yazılmayan uzvun açısı da üç sayı", function (d) { d.npcle("muhafiz"); var m = String(d.fonk("pozNbt", { right_arm: [-150, 0, 0] })); d.olsun(!/undefined|NaN/.test(m), "Pozun içine sayı yerine undefined yazıldı. acilar içinde olmayan uzuv için 0 değil, üç sayılık bir dizi ver: [0, 0, 0]"); });
 ```
 
 ```yanlis
@@ -606,6 +607,10 @@ Selamı bir tabloya yazarsın. Her satır bir **anahtar karedir**: hangi tickte 
 
 ```gorev
 `SELAM` tablosunu düzelt ve tamamla: el tam kalksın (-150), baş el havadayken 20 derece eğilsin, 40 tick içinde her şey ilk haline dönsün.
+
+1. Kare 1: `t: 0, sure: 8`, kol `[-150, 0, 20]`.
+2. Kare 2: `t: 10, sure: 6`, kol olduğu gibi kalsın, baş `head: [20, 0, 0]`.
+3. Kare 3: `t: 24, sure: 10`, poz `{}`.
 ```
 
 ```baslangic
@@ -1407,6 +1412,10 @@ Muhafızdan oyuncuya giden ok `dx`, `dz` ise `dx * sagX + dz * sagZ` sayısı ik
 
 ```gorev
 `hangiKol(npc, p)` oyuncu sağdaysa `"right_arm"`, soldaysa `"left_arm"` döndürsün.
+
+- Yönü radyana çevir: `var a = npc.getYaw() * Math.PI / 180;`
+- Muhafızın sağını gösteren ok: `-Math.cos(a)`, `-Math.sin(a)`.
+- Muhafızdan oyuncuya giden `dx`, `dz` ile çarpıp topla. Artıysa oyuncu sağdadır.
 ```
 
 ```baslangic
@@ -1535,14 +1544,14 @@ function pozVer(v, acilar, sure)
 
 ```denetim
 function kol(d, yaw, x, z) { var n = d.npc("muhafiz"), y; n._.yaw = yaw; d.isinla(x, z); n._.yaw = yaw; d.npcle("muhafiz"); d.bekle(10); y = d.poz(n); return y.right_arm.R[0] < -100 && y.left_arm.R[0] > -10 ? "sağ" : y.left_arm.R[0] < -100 && y.right_arm.R[0] > -10 ? "sol" : "hiçbir ya da iki"; }
-dene("Kuzeye bakarken", function (d) { var s = kol(d, 180, 4.5, 4.5); d.olsun(s === "sağ", "Muhafız kuzeye bakıyor, sen doğusundasın, yani sağında. " + s + " kolunu kaldırdı."); });
-dene("Kuzeye bakarken öbür yan", function (d) { var s = kol(d, 180, -3.5, 4.5); d.olsun(s === "sol", "Muhafız kuzeye bakıyor, sen batısındasın, yani solunda. " + s + " kolunu kaldırdı."); });
-dene("Güneye dönünce yanlar değişiyor", function (d) { var s = kol(d, 0, 4.5, 4.5); d.olsun(s === "sol", "Muhafız güneye döndü, doğusunda duran sen artık solundasın. " + s + " kolunu kaldırdı. Hesaba getYaw() girmeli."); });
-dene("Güneydoğuya bakarken", function (d) { var s = kol(d, -60, -3.5, 8.5); d.olsun(s === "sağ", "Muhafız güneydoğuya bakıyor, sen güneybatısındasın, yani sağında. " + s + " kolunu kaldırdı. getYaw() derece verir, Math.cos radyan ister."); });
+dene("Kuzeye bakarken", function (d) { var s = kol(d, 180, 4.5, 4.5); d.olsun(s === "sağ", "Muhafız kuzeye bakıyor, sen doğusundasın, yani sağında. Ama " + s + " kolunu kaldırdı."); });
+dene("Kuzeye bakarken öbür yan", function (d) { var s = kol(d, 180, -3.5, 4.5); d.olsun(s === "sol", "Muhafız kuzeye bakıyor, sen batısındasın, yani solunda. Ama " + s + " kolunu kaldırdı."); });
+dene("Güneye dönünce yanlar değişiyor", function (d) { var s = kol(d, 0, 4.5, 4.5); d.olsun(s === "sol", "Muhafız güneye döndü, doğusunda duran sen artık solundasın. Ama " + s + " kolunu kaldırdı. Hesaba getYaw() girmeli."); });
+dene("Güneydoğuya bakarken", function (d) { var s = kol(d, -60, -3.5, 8.5); d.olsun(s === "sağ", "Muhafız güneydoğuya bakıyor, sen güneybatısındasın, yani sağında. Ama " + s + " kolunu kaldırdı. getYaw() derece verir, Math.cos radyan ister."); });
 dene("Başka yönler ve başka yerler", function (d) {
   [[-60, 4.5, 8.5, "sol"], [120, 4.5, 6.5, "sağ"], [90, 0.8, 9, "sol"], [90, 0.2, 4.2, "sağ"], [45, 3.5, 7, "sol"], [45, -4.5, 3.6, "sağ"]].forEach(function (k) {
     var n = d.npc("muhafiz")._; n.x = 20.5; n.z = -12.5; k[1] += 20; k[2] -= 15.7; var a = k[0] * Math.PI / 180, yan = (k[1] - n.x) * -Math.cos(a) + (k[2] - n.z) * -Math.sin(a), dogru = yan > 0 ? "sağ" : "sol", s = kol(d, k[0], k[1], k[2]);
-    d.olsun(s === dogru, "Muhafızın yaw değeri " + k[0] + ", sen x " + k[1] + ", z " + k[2].toFixed(1) + " noktasındasın, yani " + dogru + "ında. " + s + " kolunu kaldırdı."); d.bekle(200);
+    d.olsun(s === dogru, "Muhafızın yaw değeri " + k[0] + ", sen x " + k[1] + ", z " + k[2].toFixed(1) + " noktasındasın, yani " + (dogru === "sağ" ? "sağında" : "solunda") + ". Ama " + s + " kolunu kaldırdı."); d.bekle(200);
   });
 });
 ```

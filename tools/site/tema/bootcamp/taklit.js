@@ -273,7 +273,10 @@
     getBlockId: function () { return 'minecraft:' + this._.id; },
     getMeta: function () { return this._.meta; },
     isAir: function () { return this._.id === 'air'; },
-    isSame: function (o) { return !!o && o._.id === this._.id && o._.meta === this._.meta; },
+    isSame: function (o) {
+      if (o && o.__sinif !== 'IScriptBlockState') hataAt('Can not invoke method isSame with the passed arguments; they do not match any of its method signatures.', 'isSame bir blok ister, sen ' + (typeof o === 'string' ? '"' + o + '" yazısını' : 'başka bir şey') + ' verdin. Bloğu mappet.createBlockState(' + (typeof o === 'string' ? '"' + o + '"' : '"minecraft:stone"') + ', 0) ile yap ya da kimliğini sor: getBlockId().');
+      return !!o && o._.id === this._.id && o._.meta === this._.meta;
+    },
     hasCollision: function (dunya) {
       var id = this._.id;
       if (arguments.length && (!dunya || dunya.__sinif !== 'IScriptWorld')) hataAt('Can not invoke method hasCollision with the passed arguments; they do not match any of its method signatures.', 'hasCollision önce dünyayı ister: hasCollision(w, x, y, z). İlk sıraya başka bir şey verdin.');
@@ -283,6 +286,10 @@
     }
   });
   function blok(id, meta) { id = kisa(id); return yeni(Blok, { id: BLOK_K[id] || /^mappet:/.test(id) ? id : 'air', meta: meta || 0 }); }
+
+  /** Mappet her getBlock'ta yeni nesne verir: iki blok === ile eşit çıkmaz, isSame gerekir. Yalnız hava hep aynı nesnedir. */
+  var HAVA = blok('air');
+  function blokKopya(b) { return b._.id === 'air' ? HAVA : yeni(Blok, b._); }
 
   var Envanter = sinif('IScriptInventory', {
     size: function () { return this._.y.length; },
@@ -411,7 +418,7 @@
   // ---- Dünya ----
 
   var Dunya = sinif('IScriptWorld', {
-    getBlock: function (x, y, z) { if (x && typeof x === 'object') { z = x.z; y = x.y; x = x.x; } return this._.o.blokAl(tam(x, 'getBlock'), tam(y, 'getBlock'), tam(z, 'getBlock')); },
+    getBlock: function (x, y, z) { if (x && typeof x === 'object') { z = x.z; y = x.y; x = x.x; } return blokKopya(this._.o.blokAl(tam(x, 'getBlock'), tam(y, 'getBlock'), tam(z, 'getBlock'))); },
     setBlock: function (b, x, y, z) {
       if (!b || !b._) hataAt('java.lang.NullPointerException', 'setBlock ilk olarak bir blok ister: mappet.createBlockState("minecraft:stone", 0)');
       this._.o.blokKoy(b, tam(x, 'setBlock'), tam(y, 'setBlock'), tam(z, 'setBlock'));
@@ -530,7 +537,7 @@
     createCompound: function (s) { return yeni(Bilesik, s === undefined ? { d: {} } : nbtOku(s)); },
     createCompoundFromJS: function (o) { return yeni(Bilesik, nbtYap(o)); },
     createBlockItem: function (id, n, meta) { return esya(BLOK_K[kisa(id)] ? id : 'air', n, meta); },
-    createBlockState: function (id, meta) { return blok(id, meta); },
+    createBlockState: function (id, meta) { return blokKopya(blok(id, meta)); },
     getParticleType: function (ad) { return PARCACIK_K[ad] ? { ad: String(ad) } : null; },
     getPotion: function (ad) { ad = kisa(ad); return IKSIR_K[ad] ? { ad: ad } : null; },
     vector: function (x, y, z) { return new Konum(x, y, z); },
@@ -880,7 +887,7 @@
     }
   };
 
-  return { Ortam: Ortam, hamBlok: blok, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku,
+  return { Ortam: Ortam, hamBlok: blok, hava: HAVA, esya: esya, BLOKLAR: BLOKLAR, ESYALAR: ESYALAR, kisa: kisa, gorunus: gorunus, KILIKLAR: KILIKLAR, nbtOku: nbtOku,
     // npc.js ve öteki ekler kendi sınıflarını bunlarla kurar.
     arac: { sinif: sinif, yeni: yeni, sayi: sayi, hataAt: hataAt, Varlik: Varlik, Oyuncu: Oyuncu, Dunya: Dunya, Fabrika: Fabrika, Olay: Olay, Sunucu: Sunucu, Konum: Konum, JavaListe: JavaListe, defter: defter } };
 });

@@ -211,6 +211,7 @@
     ['depolar', 'disarida', 'cekim'].forEach(function (k) { delete o[k]; });      // ilk kullanımda kurulanlar
     T.Ortam.call(o, o.ayar_); o.blokSurum = surum + 1; o.rota = yol;      // yarım yürüyüş sürer
     if (eski.can <= 0) eski.can = b.enCok;
+    if (o.ayar_.basaDon) { o.rota = null; ['x', 'y', 'z', 'yaw', 'pitch', 'kip'].forEach(function (k) { delete eski[k]; }); }      // kamera sahnesi oyuncuyu havada bırakmış olabilir
     Object.assign(o.ben._, eski, o.ayar_.elle);
   }
   /** Oyuncu çıkar: player_logout, sonra listeden düşer. Defteri kaydedilir. */

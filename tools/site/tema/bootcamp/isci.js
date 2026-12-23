@@ -6,7 +6,7 @@
 var SURUM = self.location.search;     // eski sürüm önbellekten gelmesin
 importScripts('acorn.js' + SURUM, 'derleyici.js' + SURUM, 'taklit.js' + SURUM, 'kosul.js' + SURUM, 'mappet.js' + SURUM, 'bolge.js' + SURUM, 'kayit.js' + SURUM, 'npc.js' + SURUM, 'diyalog.js' + SURUM, 'gorev.js' + SURUM, 'taraf.js' + SURUM, 'uretim.js' + SURUM, 'guvenlik.js' + SURUM, 'sunucu.js' + SURUM, 'olay.js' + SURUM, 'betik.js' + SURUM, 'olcum.js' + SURUM, 'denetim.js' + SURUM, 'kap.js' + SURUM, 'toplu.js' + SURUM, 'isin.js' + SURUM, 'boyut.js' + SURUM, 'java.js' + SURUM, 'ag.js' + SURUM, 'poz.js' + SURUM, 'gorunum.js' + SURUM, 'ses.js' + SURUM, 'uiistemci.js' + SURUM, 'uiyap.js' + SURUM, 'athena.js' + SURUM, 'tuslar.js' + SURUM, 'savas.js' + SURUM, 'arena.js' + SURUM, 'api.js' + SURUM);
 
-var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null;
+var dunya = null, ayar = {}, yayinlanan = [], kodu = null, blokSurum = 0, girdi = null, dunyaNo;
 
 function kur(yeniAyar) {
   ayar = yeniAyar || ayar; ayar.elle = {};      // elle: denetim düğmelerinden seçilen değerler (savas.js, taze)
@@ -30,11 +30,11 @@ function yeniKod(kod, yerinde) {
 /** Biriken olayları ve değişen dünyayı sayfaya yollar. */
 function gonder() {
   if (yayinlanan.length) {
-    postMessage({ t: 'olaylar', liste: yayinlanan.slice(0, 400) });
+    postMessage({ t: 'olaylar', dunya: dunyaNo, liste: yayinlanan.slice(0, 400) });
     yayinlanan = [];
     dunya.olaylar.length = 0;
   }
-  if (dunya.kirli) { dunya.kirli = false; postMessage({ t: 'anlik', d: dunya.anlik(blokSurum) }); blokSurum = dunya.blokSurum; }
+  if (dunya.kirli) { dunya.kirli = false; postMessage({ t: 'anlik', dunya: dunyaNo, d: dunya.anlik(blokSurum) }); blokSurum = dunya.blokSurum; }
 }
 
 function tetikle(o) {
@@ -64,8 +64,8 @@ function tetikle(o) {
 onmessage = function (m) {
   var i = m.data;
   switch (i.t) {
-    case 'kur': kodu = null; kur(i.ayar); break;
-    case 'sifirla': kur(); break;
+    case 'kur': kodu = null; dunyaNo = i.dunya; kur(i.ayar); break;
+    case 'sifirla': dunyaNo = i.dunya; kur(); break;
     case 'ayar':
       if (i.ad === 'yagmur') dunya.yagmur = !!i.deger;
       else if (i.ad === 'gece') dunya.zaman = i.deger ? 16000 : 4000;
@@ -75,7 +75,12 @@ onmessage = function (m) {
     // Ekrandaki oyuncu: bakış ve yürüme. Son girdi, yenisi gelene kadar her tickte uygulanır.
     case 'bak': dunya.ben._.yaw = i.yaw; dunya.ben._.pitch = i.pitch; if (ayar.kontrol && /yaw|pitch/.test(ayar.kontrol)) { dunya.kirli = true; gonder(); } break;
     case 'yuru': girdi = i.g; if (girdi.ileri || girdi.yan) dunya.rota = null; break;
-    case 'git': dunya.rotaKur(i.x, i.z); break;
+    case 'git': {      // bölgesi olan adımda düğme ekranda görünen kodu yükler: bölge o kodun fonksiyonunu çağırır
+      var gh = yeniKod(i.kod, dunya.script !== null);
+      if (!gh) dunya.rotaKur(i.x, i.z);
+      if (i.cevap) { gonder(); postMessage({ t: 'oldu', hata: gh }); }
+      break;
+    }
     case 'kir': {
       var b = dunya.blokAl(i.x, i.y, i.z);
       if (b._.id !== 'air' && b._.id !== 'bedrock' && !/^mappet:/.test(b._.id)) { dunya.blokKoy(dunya.mappet.createBlockState('minecraft:air', 0), i.x, i.y, i.z); gonder(); }
