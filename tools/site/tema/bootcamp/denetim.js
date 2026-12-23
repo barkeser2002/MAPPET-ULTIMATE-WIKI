@@ -35,7 +35,7 @@
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
   }
 
-  function hataYazisi(h) { return (h.dosya ? h.dosya + ' içinde ' : '') + (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj + '. ' + h.aciklama; }
+  function hataYazisi(h) { return (h.dosya ? h.dosya + ' içinde ' : '') + (h.satir ? h.satir + '. satırda hata: ' : 'Hata: ') + h.mesaj.replace(/\.$/, '') + '. ' + h.aciklama; }
 
   function Deneme(kod, ayar) {
     this.ortam = new T.Ortam(ayar);
@@ -278,6 +278,8 @@
   /** Denetim, öğrencinin beklenmedik değeri yüzünden yarıda kaldıysa ne olduğunu söyler. */
   function yarida(d, e) {
     if (e && e.bilgi) return hataYazisi(e.bilgi);
+    var m = e instanceof ReferenceError && /(?:^(\S+) is not defined|variable: (\S+))$/.exec(e.message), ad = m && (m[1] || m[2]);
+    if (ad) return hataYazisi({ mesaj: ad + ' is not defined', aciklama: '"' + ad + '" kullanıldığı fonksiyonun içinde bilinmiyor, başka bir fonksiyonun kutusu olabilir. Çağırırken parantez içinde yolla.' });
     var s = d && d._son;
     if (d && d._eksik) return '"' + d._eksik + '" adındaki kutu kodunda yok ya da boş. Hazır gelen kutuların adını değiştirme: denetim onlara bakıyor.';
     if (s && s.v === undefined) return s.ad + ' cevap vermedi (undefined). Sonucu geri veren return satırı eksik olabilir.';

@@ -150,7 +150,7 @@
     if (a === 'blockbuster.image') return { tur: 'resim', doku: String(d.Texture || ''), kart: !!d.Billboard, olcek: d.Scale || 1, renk: rgb(d.Color === undefined ? 0xffffff : d.Color), alfa: d.Color === undefined ? 1 : (d.Color >>> 24) / 255 };
     if (a === 'item') return { tur: 'esya', el: d.Stack && d.Stack.d ? T.kisa(d.Stack.d.id || '') : 'stick' };
     if (/^player$/i.test(a)) return { tur: 'player' };
-    if (Array.isArray(s)) { c = s[s.length - 1] || { d: {} }; d = Object.assign({}, d, { Skin: c.d ? c.d.Path || '' : String(c) }); c = c.d && c.d.Color; } else if (s && s.d) { c = s.d.Color; d = Object.assign({}, d, { Skin: s.d.Path || '' }); }
+    if (Array.isArray(s)) { c = s[s.length - 1] || { d: {} }; d = Object.assign({}, d, { Skin: c.d ? c.d.Path || '' : String(c) }); c = c.d && c.d.Color; } else if (s && s.d) d = Object.assign({}, d, { Skin: '' });      // McLib yalnız yazıyı ve listeyi okur, tek kutuyu yok sayar
     g = eskiGorunus(yaz({ d: d })); if (!g) return null;
     if (/^blockbuster\./.test(a)) {
       if (!MODELLER[a.slice(12)] && !(T.EKMODEL || {})[a.slice(12)]) return { tur: 'yok' };       // modeli olmayan ad: morph vardır, görünen bir şey yoktur

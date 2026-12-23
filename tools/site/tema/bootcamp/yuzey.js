@@ -81,6 +81,8 @@
       kapat: function () { ic.tz().mp.kapat(); },
       /** Düğmeye basar, kutuyu işaretler. Öyle bir parça yoksa false. */
       bas: function (yol) { var e = parca(yol); if (e) e.click(); return !!e; },
+      /** Parçayı görünür yere getirir: düğüm grafiğinde grafik kayar, başka yerde sayfa. */
+      goster: function (yol) { var e = parca(yol), n = e && e.closest('.mp-dugum'); if (n) n.dispatchEvent(new Event('mp-goster')); else if (e) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return !!e; },
       /** Kutuya yazar: metin eklenir, sil verilirse önce o kadar harf silinir. */
       yaz: function (yol, metin, sil) { var e = parca(yol); if (!e) return false; e.value = e.value.slice(0, e.value.length - (sil || 0)) + metin; e.dispatchEvent(new Event('input', { bubbles: true })); return true; },
       sec: function (yol, deger) { var e = parca(yol); if (!e) return false; e.value = deger; e.dispatchEvent(new Event('change', { bubbles: true })); return true; },

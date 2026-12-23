@@ -28,7 +28,7 @@ Diyalogda olduğu gibi bir düğüm **giriş** işareti taşımalı. Yoksa olay 
 ```
 
 ```gorev
-`odul` adında bir olay oluştur. Tek düğümü 5 altın külçesi versin. Sonra **Olayı tetikle** ile çalıştır.
+`odul` adında bir olay oluştur. Tek düğümü 5 altın külçesi versin: **Komut** düğümü, içinde `give @s gold_ingot 5`. Sonra **Olayı tetikle** ile çalıştır.
 ```
 
 ```adimlar
@@ -84,7 +84,7 @@ Oyuncuya yazı göstermenin komutu `tellraw`'dır. Metin süslü parantez içind
 ```
 
 ```gorev
-Olay önce `Sandık açılıyor...` yazsın, sonra altını versin, en son sandık sesi çalsın.
+Olay önce `Sandık açılıyor...` yazsın (Komut: `tellraw @s {"text":"Sandık açılıyor..."}`), sonra altını versin, en son sandık sesi çalsın.
 ```
 
 ```adimlar
@@ -118,7 +118,7 @@ Yazı çıkıyor ama altın gelmiyorsa bağ yoktur. Hiçbiri çıkmıyorsa `tell
 ```denetim
 dene("Yazı çıkıyor", function (d) { d.olayCalistir("odul"); d.olsun(d.gordu("sandik aciliyor"), "Sohbette Sandık açılıyor... yazmadı. Yazan Komut giriş düğümü mü, tırnakları tam mı?"); });
 dene("Altın geliyor", function (d) { d.olayCalistir("odul"); d.olsun(d.esya("gold_ingot") === 5, "Olaydan " + d.esya("gold_ingot") + " altın geldi, 5 bekleniyordu. Altın kutusu akışa bağlı mı?"); });
-dene("Önce yazı, sonra altın, sonra ses", function (d) { d.olayCalistir("odul"); var l = d.ortam.olaylar.filter(function (e) { return e.t === "komut" && !/^mp /.test(e.yazi) || e.t === "ses"; }).map(function (e) { return e.t === "ses" ? "ses" : e.yazi.split(" ")[0]; }), a = l.indexOf("tellraw"), b = l.indexOf("give"), s = l.indexOf("ses"); d.olsun(s >= 0, "Ses çalmadı. Tetikleyici düğümünün içine Ses olayı koy ve onu bağla."); d.olsun(a >= 0 && a < b, "Altın yazıdan önce geldi. Yazan düğüm giriş olmalı."); d.olsun(b < s, "Ses altından önce çaldı. Önce altını, sonra sesi bağla ya da sesi sağa al ve Sırala'ya bas."); });
+dene("Önce yazı, sonra altın, sonra ses", function (d) { d.olayCalistir("odul"); var l = d.ortam.olaylar.filter(function (e) { return e.t === "komut" && !/^mp /.test(e.yazi) || e.t === "ses"; }).map(function (e) { return e.t === "ses" ? "ses" : e.yazi.split(" ")[0]; }), a = l.indexOf("tellraw"), b = l.indexOf("give"), s = l.indexOf("ses"); d.olsun(s >= 0 || !d.grafik("events", "odul").dugum.some(function (x) { return (x.tetik || []).some(function (t) { return t.tur === "sound" && !t.ses; }); }), "Ses olayı düğümde duruyor ama sesi seçilmemiş. O kutuda \"(seçilmedi)\" yazan listeden block.chest.open sesini seç."); d.olsun(s >= 0, "Ses çalmadı. Tetikleyici düğümünün içine Ses olayı koy ve onu bağla."); d.olsun(a >= 0 && a < b, "Altın yazıdan önce geldi. Yazan düğüm giriş olmalı."); d.olsun(b < s, "Ses altından önce çaldı. Önce altını, sonra sesi bağla ya da sesi sağa al ve Sırala'ya bas."); });
 dene("Olayı çalıştırdın", function (d) { d.olsun(d.yapti(/^komut:\/?mp event trigger \S+ odul/), "▶ Olayı tetikle düğmesine bas."); });
 ```
 
@@ -156,7 +156,7 @@ En sık yapılan hata bu ikisini ters bağlamaktır: sandık ilk gelene "boş" d
 ```
 
 ```gorev
-Soru: `sandik` durumu 1 ya da daha büyük mü? **Evet** ise "Sandık boş." yazsın, **hayır** ise altın versin.
+Soru: oyuncunun (hedef **Özne**) `sandik` durumu 1 ya da daha büyük mü? **Evet** ise "Sandık boş." yazsın, **hayır** ise altın versin.
 ```
 
 ```adimlar
@@ -220,7 +220,7 @@ Hedefi **Özne** yap. **Genel** kalırsa durum sunucunun defterine yazılır; Ko
 ```
 
 ```gorev
-Bir kez veren ödül sandığını tamamla: altın alan oyuncunun `sandik` durumu 1 olsun. İki kez tetikle.
+Bir kez veren ödül sandığını tamamla: altın alan oyuncunun (hedef **Özne**) `sandik` durumu 1 olsun. İki kez tetikle.
 ```
 
 ```adimlar
@@ -285,7 +285,7 @@ Tıklanan yer `x`, `y`, `z` adıyla gelir. Koşul alanındaki **İfade** kipinde
 ```
 
 ```gorev
-Olayı sandığa bağla. Yalnız `x == 0 && z == 4` iken çalışsın. Sandığa sağ tıkla, sonra yere sağ tıkla.
+Olayı sandığa bağla: **Sunucu ayarları**, **Blok: oyuncu etkileşime girdi** satırına bir **Olay** bloğu koy, `odul`ü seç. Olay yalnız `x == 0 && z == 4` iken çalışsın. Sandığa sağ tıkla, sonra yere sağ tıkla.
 ```
 
 ```adimlar
@@ -479,11 +479,11 @@ Az önce kurduğun olayın tamamını `sandik` adlı scripte yaz. **Olaylar** b�
 | Zamanlayıcı | `c.scheduleScript(20, function (c) { ... });` |
 
 ```kurulum
-{"events": {"odul": {"ana": 5, "dugum": [{"no": 5, "tur": "kosul", "x": 170, "y": 10, "ikili": false, "kosul": {"kip": "ifade", "bloklar": [], "ifade": "x == 0 && z == 4"}}, {"no": 1, "tur": "kosul", "x": 90, "y": 110, "ikili": true, "kosul": {"kip": "kosul", "ifade": "", "bloklar": [{"tur": "state", "degil": false, "veya": false, "id": "sandik", "kiyas": ">=", "deger": 1, "metin": "", "hedef": "subject"}]}}, {"no": 3, "tur": "komut", "x": 10, "y": 210, "komut": "tellraw @s {\"text\":\"Sandık boş.\"}"}, {"no": 4, "tur": "tetik", "x": 170, "y": 210, "tetik": [{"tur": "state", "siklik": 1, "mod": "ayarla", "anahtar": "sandik", "deger": "1", "hedef": "subject"}], "ozel": "", "iptal": false, "ikili": false}, {"no": 6, "tur": "zaman", "x": 170, "y": 310, "tik": 20}, {"no": 7, "tur": "iptal", "x": 330, "y": 110}, {"no": 2, "tur": "tetik", "x": 170, "y": 410, "tetik": [{"tur": "script", "siklik": 1, "ad": "odul_ver", "fonksiyon": "", "satirici": false, "kod": ""}], "ozel": "", "iptal": false, "ikili": false}], "bag": [[5, 1], [5, 7], [1, 3], [1, 4], [4, 6], [6, 2]]}}, "settings": {"block_interact": [{"tur": "event", "siklik": 1, "ad": "odul", "ozel": ""}]}, "scripts": {"sandik": "function main(c)\n{\n    if (c.getValue(\"x\") !== 0 || c.getValue(\"z\") !== 4) return;\n\n    // Buradan sonrası senin\n}\n"}}
+{"events": {"odul": {"ana": 5, "dugum": [{"no": 5, "tur": "kosul", "x": 170, "y": 10, "ikili": false, "kosul": {"kip": "ifade", "bloklar": [], "ifade": "x == 0 && z == 4"}}, {"no": 1, "tur": "kosul", "x": 90, "y": 110, "ikili": true, "kosul": {"kip": "kosul", "ifade": "", "bloklar": [{"tur": "state", "degil": false, "veya": false, "id": "sandik", "kiyas": ">=", "deger": 1, "metin": "", "hedef": "subject"}]}}, {"no": 3, "tur": "komut", "x": 10, "y": 210, "komut": "tellraw @s {\"text\":\"Sandık boş.\"}"}, {"no": 4, "tur": "tetik", "x": 170, "y": 210, "tetik": [{"tur": "state", "siklik": 1, "mod": "ayarla", "anahtar": "sandik", "deger": "1", "hedef": "subject"}], "ozel": "", "iptal": false, "ikili": false}, {"no": 6, "tur": "zaman", "x": 170, "y": 310, "tik": 20}, {"no": 7, "tur": "iptal", "x": 330, "y": 110}, {"no": 2, "tur": "tetik", "x": 170, "y": 410, "tetik": [{"tur": "script", "siklik": 1, "ad": "odul_ver", "fonksiyon": "", "satirici": false, "kod": ""}], "ozel": "", "iptal": false, "ikili": false}], "bag": [[5, 1], [5, 7], [1, 3], [1, 4], [4, 6], [6, 2]]}}, "settings": {"block_interact": [{"tur": "event", "siklik": 1, "ad": "odul", "ozel": ""}]}, "scripts": {"odul_ver": "function main(c)\n{\n    var p = c.getSubject(),\n        n = 3 + Math.floor(Math.random() * 6);\n\n    p.giveItem(mappet.createItem(\"minecraft:gold_ingot\", n));\n    p.send(\"§6\" + n + \" altın buldun!\");\n}\n", "sandik": "function main(c)\n{\n    if (c.getValue(\"x\") !== 0 || c.getValue(\"z\") !== 4) return;\n\n    // Buradan sonrası senin\n}\n"}}
 ```
 
 ```gorev
-`sandik` scripti düğümlü sandığın aynısını yapsın: pencere açılmasın, ilk basana 20 tik sonra 3 ile 8 arası altın gelsin, sonraki basışlarda `Sandık boş.` yazsın. **Blok: oyuncu etkileşime girdi** artık Olay'ı değil bu scripti çalıştırsın.
+`sandik` scripti düğümlü sandığın aynısını yapsın: pencere açılmasın (`c.cancel()`), ilk basana 20 tik sonra (`c.scheduleScript(20, ...)`) 3 ile 8 arası altın gelsin (`3 + Math.floor(Math.random() * 6)`), sonraki basışlarda `Sandık boş.` yazsın. **Blok: oyuncu etkileşime girdi** artık Olay'ı değil bu scripti çalıştırsın. Sonra sandığa sağ tıkla.
 ```
 
 ```adimlar
@@ -511,6 +511,7 @@ dene("Listede yalnız script var", function (d) { var l = (d.k.settings || {}).b
 dene("Pencere kapalı, altın 20 tik sonra", function (d) { d.sans(0); var s = d.is({ tur: "blok", x: 0, y: 64, z: 4, el: "sag" }); d.olsun(!s.acildi, "Sandığın penceresi açıldı. c.cancel(); eksik."); d.bekle(10); d.olsun(!d.esya("gold_ingot"), "Altın beklemeden geldi. scheduleScript(20, ...) içinde ver."); d.bekle(16); d.olsun(d.esya("gold_ingot") === 3, "En kötü şansla " + d.esya("gold_ingot") + " altın geldi, 3 bekleniyordu."); });
 dene("Hızlı basan bir kez alıyor", function (d) { d.sans(0.999); for (var i = 0; i < 3; i++) { d.is({ tur: "blok", x: 0, y: 64, z: 4, el: "sag" }); d.bekle(3); } d.bekle(40); d.olsun(d.esya("gold_ingot") === 8, "Üç hızlı basışta " + d.esya("gold_ingot") + " altın geldi, en iyi şansla 8 bekleniyordu. Durumu zamanlamadan önce yaz."); d.olsun(d.gordu("sandik bos"), "Sonraki basışlarda Sandık boş. yazmadı."); });
 dene("Yere basınca hiçbir şey olmuyor", function (d) { d.is({ tur: "blok", x: 2, y: 63, z: 3, el: "sag" }); d.bekle(25); d.olsun(!d.esya("gold_ingot") && !d.sohbet().length, "Sandık olmayan bloğa basınca da script çalıştı. İlk satırdaki if kalsın."); });
+dene("Sandığa tıkladın", function (d) { d.olsun(d.yapti(/^tikla:0,64,4/), "Paneli kapat ve sandığa sağ tıkla: scripti bir de kendin gör."); });
 ```
 
 ```yanlis

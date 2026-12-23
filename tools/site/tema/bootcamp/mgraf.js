@@ -85,6 +85,14 @@
       p.setAttribute('d', 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + u) + ' ' + x2 + ' ' + (y2 - u) + ' ' + x2 + ' ' + y2); p.setAttribute('class', sinif || ''); svg.append(p);
       if (no) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', x2); t.setAttribute('y', y2 - 8); t.setAttribute('text-anchor', 'middle'); t.textContent = no; svg.append(t); }
     }
+    /** Görünen alandaki ilk boş yer [x, y] ya da null. Dar ekranda biraz sağa taşabilir: grafik o kadar kayar. */
+    function bosluk(dolu) {
+      for (var tasma = 0; tasma <= 70; tasma += 70) for (var y = 14; y <= k.clientHeight - BOY - 12; y += 23) for (var x = 10; x <= k.clientWidth - EN - 6 + tasma; x += 20) if (!dolu(x - g.x, y - g.y)) return [x - g.x, y - g.y];
+      return null;
+    }
+    /** Grafiği düğüm bütünüyle görünecek kadar kaydırır. */
+    function gorunsun(d) { g.x = Math.max(8 - d.x, Math.min(g.x, k.clientWidth - EN - 8 - d.x)); g.y = Math.max(14 - d.y, Math.min(g.y, k.clientHeight - BOY - 20 - d.y)); }
+    function gizliVar() { return v.dugum.some(function (d) { return d.y + g.y < -8 || d.y + g.y > k.clientHeight - 20 || d.x + g.x < -EN / 2 || d.x + g.x > k.clientWidth - EN / 2; }); }
     function yerles() { ic.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px)'; k.style.backgroundPosition = g.x + 'px ' + g.y + 'px'; cizgiler(); }
     v.dugum.forEach(function (d) {
       var t = P.DUGUM[d.tur], e = yap('div', 'mp-dugum'), ana = dugme('mp-dugum-ic', '', 'dugum/' + d.no), cik = dugme('mp-cikis', '', 'cikis/' + d.no);
@@ -94,6 +102,9 @@
       cik.setAttribute('aria-label', t[0] + ' düğümünün çıkışı: buradan sürükle ya da bas, sonra bağlanacak düğüme bas'); cik.title = 'Çıkış: başka düğüme sürükle';
       e.append(ana, cik); ic.append(e); kutular[d.no] = e; e.dataset.no = d.no;
       cikisKur(cik, d);
+      // Klavyeyle gelinen ya da anlatıcının göstereceği düğüm görünür yere kayar
+      e.addEventListener('focusin', function (o) { if (o.target.matches(':focus-visible')) { gorunsun(d); yerles(); } });
+      e.addEventListener('mp-goster', function () { gorunsun(d); yerles(); });
       ana.addEventListener('click', function (o) { if (g.suruklendi) { g.suruklendi = false; return; } secim(d.no, o.shiftKey || o.ctrlKey || g.coklu); });
       ana.addEventListener('pointerdown', function (o) {
         if (o.button) return;
@@ -134,6 +145,8 @@
       k.addEventListener('pointermove', git); function bit(o2) { k.removeEventListener('pointermove', git); if (o2.type === 'pointerup' && Math.hypot(o2.clientX - o.clientX, o2.clientY - o.clientY) < 4 && (g.sec.length || g.bagla || g.menu)) { g.sec = []; g.bagla = null; g.menu = false; self.grafCizYeni(); } } k.addEventListener('pointerup', bit, { once: true }); k.addEventListener('pointercancel', bit, { once: true });
     });
     k.addEventListener('wheel', function (o) { o.preventDefault(); g.x -= o.deltaX; g.y -= o.deltaY; yerles(); }, { passive: false });
+    // scrollIntoView kutunun kendisini kaydırır: aynı kaymayı grafiğe çevir, yoksa bağlar ve imleç yanlış yere düşer
+    k.addEventListener('scroll', function () { if (!k.scrollTop && !k.scrollLeft) return; g.x -= k.scrollLeft; g.y -= k.scrollTop; k.scrollTop = k.scrollLeft = 0; yerles(); });
     k.addEventListener('keydown', function (o) {
       if (o.ctrlKey || o.metaKey || o.altKey) return;
       var t = { f: 'f', u: 'u', m: 'm', c: 'c', Delete: 'sil' }[o.key.length === 1 ? o.key.toLowerCase() : o.key];
@@ -149,9 +162,11 @@
       turler.forEach(function (t) {
         m.append(dugme('', P.DUGUM[t][0], 'dugumtur/' + t, function () {
           var alt_ = v.dugum.reduce(function (e, d) { return !e || d.y > e.y || d.y === e.y && d.x < e.x ? d : e; }, null), ust = son !== undefined && bul(son) || alt_, no = v.dugum.reduce(function (e, d) { return Math.max(e, d.no); }, 0) + 1, y = ust ? ust.y + 92 : 12 - g.y, x = ust ? ust.x : 14 - g.x;
-          while (v.dugum.some(function (d) { return Math.abs(d.x - x) < EN + 6 && Math.abs(d.y - y) < BOY + 14; })) x += EN + 14;
+          var dolu = function (x, y) { return v.dugum.some(function (d) { return Math.abs(d.x - x) < EN + 6 && Math.abs(d.y - y) < BOY + 14; }); }, bos = son === undefined && v.dugum.length && bosluk(dolu);
+          if (bos && y + g.y > k.clientHeight - BOY - 12) { x = bos[0]; y = bos[1]; }      // en alta koymak üsttekileri gözden kaçıracaksa
+          while (dolu(x, y)) x += EN + 14;
           v.dugum.push(Object.assign({ no: no, tur: t, x: x, y: y }, K.kopya(K.DUGUM[t]))); g.sec = [no]; g.menu = false;
-          g.x = Math.max(8 - x, Math.min(g.x, k.clientWidth - EN - 8 - x)); g.y = Math.max(20 - y, Math.min(g.y, k.clientHeight - BOY - 20 - y));      // yeni kutu görünen yere gelsin
+          gorunsun({ x: x, y: y });
           yenile('alan/' + (P.DUGUM[t][2][0] || [''])[0]);
         }));
       });
@@ -163,8 +178,8 @@
     } else form.append(yap('p', 'mp-bos', !v.dugum.length ? 'Başlamak için "Düğüm ekle..." düğmesine bas.' : anali && v.ana === null ? 'Giriş düğümünü işaretlemelisiniz!' : 'Düzenlemek için bir düğüme bas. Shift ile birden çok düğüm seçilir.'));
     if (ayar && !g.menu && son === undefined) ayar.call(this, form);
     if (anali && v.dugum.length && (v.ana === null || !bul(v.ana))) k.append(yap('p', 'mp-graf-uyari', 'Giriş düğümünü işaretlemelisiniz!'));
-    if (g.bagla) k.append(yap('p', 'mp-graf-uyari', 'Şimdi bağlanacak düğüme bas.'));
     f.append(alt, k, form); yerles();
+    if (g.bagla) k.append(yap('p', 'mp-graf-uyari', 'Şimdi bağlanacak düğüme bas.' + (gizliVar() ? ' Görünmüyorsa boş yerden tutup kaydır.' : '')));
   };
 
   P.FORM.dialogues = {

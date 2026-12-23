@@ -219,7 +219,7 @@ c.executeFunction("odul", "{seviye:" + c.getSubject().getXpLevel() + "}")
 ```
 
 ```gorev
-Scriptteki üç formülü sil, üçü de `odul` fonksiyonunu çağırsın. `boss` yine 3 katını versin.
+Scriptteki üç formülü sil, üçü de `odul` fonksiyonunu çağırsın. `boss` yine 3 katını versin. Sonra üçünü de çalıştır: sohbete `/mp event trigger @p sandik`, ardından `gorev` ve `boss` için aynısını yaz.
 ```
 
 ```adimlar
@@ -328,7 +328,7 @@ Unvan verelim: 0-9 Çırak, 10-19 Kalfa, 20-29 Usta. Listede sıra 0'dan başlar
 ```
 
 ```gorev
-`unvan` fonksiyonu seviyeye göre `Çırak` (0-9), `Kalfa` (10-19) ya da `Usta` (20-29) döndürsün.
+`unvan` fonksiyonu seviyeye göre `Çırak` (0-9), `Kalfa` (10-19) ya da `Usta` (20-29) döndürsün. Unvanları bir **Liste** düğümünde topla; orada **Değer bir ifade** kapalı olsun.
 ```
 
 ```adimlar
@@ -415,7 +415,7 @@ c.getSubject().getStates().setNumber("odul", c.executeFunction("odul", "{seviye:
 ```
 
 ```gorev
-Olay önce oyuncunun ödülünü `odul` durumuna yazsın, sonra Koşul `odul` durumunun en az 20 olmasına baksın. Aşağıdaki **Seviye** kutusunu değiştirip dene.
+Olay önce oyuncunun ödülünü `odul` durumuna yazsın, sonra Koşul `odul` durumunun en az 20 olmasına baksın: `state("odul", subject) >= 20`. Aşağıdaki **Seviye** kutusunu değiştirip dene.
 ```
 
 ```adimlar

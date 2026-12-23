@@ -133,7 +133,10 @@
     addString: function (v) { this._.l.push(String(v)); }, addInt: function (v) { this._.l.push(tam(v, 'addInt')); }, addDouble: function (v) { this._.l.push(sayi(v, 'addDouble')); }, addCompound: function (v) { this._.l.push(v._); }
   });
   if (!Bilesik.getList) Bilesik.getList = function (k) { var v = this._.d[k]; return yeni(Liste, { l: Array.isArray(v) ? v : [] }); };
-  if (!Bilesik.setList) Bilesik.setList = function (k, v) { this._.d[k] = v._.l; };
+  if (!Bilesik.setList) Bilesik.setList = function (k, v) {
+    if (!v || v.__sinif !== 'INBTList') hataAt('Can not invoke method setList with the passed arguments; they do not match any of its method signatures.', 'setList ikinci sırada bir liste ister, sen ' + (typeof v === 'string' ? '"' + v + '" yazısını' : v && v.__sinif === 'INBTCompound' ? 'tek bir kutu (compound)' : 'başka bir şey') + ' verdin. Listeyi mappet.createList() ile yap, adını tırnaksız yaz.');
+    this._.d[k] = v._.l;
+  };
 
   // ---- Sağ tık ve sandık ekranı ----
 
