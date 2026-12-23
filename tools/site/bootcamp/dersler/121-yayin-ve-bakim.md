@@ -29,7 +29,7 @@ Tuzak: "`kapali` yazıyorsa kapat" demek. Yeni kurduğun sunucuda o satır **hi�
 Dene: sohbete `/mp state set ~ acik_carsi acik` yaz, sonra **Çalıştır**.
 
 ```gorev
-Çarşı yalnız sunucu defterinde `acik_carsi` satırı `acik` ise çalışsın. Değilse oyuncuya `§7Çarşı henüz kapalı.` yaz ve ekmek verme.
+Çarşı yalnız sunucu defterinde `acik_carsi` satırı `acik` ise çalışsın. Değilse oyuncuya `§7Çarşı henüz kapalı.` yaz ve ekmek verme. Satırı `c.getServer().getStates().getString("acik_carsi")` okur.
 ```
 
 ```baslangic
@@ -158,7 +158,7 @@ Denemeciyi konsoldan seçersin: `mp state set Ece deneyen 1`. Oyuncu o sırada i
 Kuralı tek fonksiyona yaz: `acikMi(c, ozellik, p)`. Özelliğin adı dışarıdan gelir; yarın `ev`, öbür gün `arena` aynı fonksiyonu kullanır.
 
 ```gorev
-`acikMi` fonksiyonunu yaz. `"acik_" + ozellik` satırı `herkes` ise true, `deneme` ise yalnız `deneyen` satırı olan oyuncuya true, geri kalan her durumda false versin.
+`acikMi` fonksiyonunu yaz. `"acik_" + ozellik` satırı `herkes` ise true, `deneme` ise yalnız `deneyen` satırı olan oyuncuya true, geri kalan her durumda false versin. Oyuncunun satırına `p.getStates().has("deneyen")` ile bak.
 ```
 
 ```baslangic
@@ -389,6 +389,10 @@ Tuzak: önce koyup sonra yedek almak. O pakette artık yeni dosya vardır, geri 
 
 ```gorev
 Çarşıyı canlıya yayınla: önce `onceki` paketini al, dosyayı kopyala ve onayla, anahtarı `deneme` yap. Denemeciler Ece, Can ve Naz.
+
+- Onay: `mp security approve carsi`
+- Anahtar: `mp state set ~ acik_carsi deneme`
+- Her denemeci için: `mp state set Ece deneyen 1`
 ```
 
 ```adimlar
@@ -492,7 +496,7 @@ Tuzak: canlı sunucuda, oyuncular içerideyken scripti düzeltmeye çalışmak. 
 ```
 
 ```gorev
-Loglar bölümünde yayından sonra tekrar eden hatayı bul. O özelliğin anahtarını `kapali` yap. Sunucu açık, öteki özellikler çalışır kalsın.
+Loglar bölümünde yayından sonra tekrar eden hatayı bul. O özelliğin anahtarını `kapali` yap. Sunucu açık, öteki özellikler çalışır kalsın. Anahtarlar `acik_ev`, `acik_arena` ve `acik_carsi`; konsola `mp state set ~ <anahtar> kapali` yazılır.
 ```
 
 ```adimlar
@@ -555,7 +559,7 @@ Bu yüzden deneme sunucusuna boş bir dünya değil, **canlının yedeği** konu
 Tuzak: hatayı `try` ve `catch` ile yutup boş sepet vermek. Kırmızı satır kaybolur, Kaan'ın eşyaları da.
 
 ```gorev
-`sepetOku` eski biçimi de okusun: `ekmek:3,elma:2` yazısından `{ ekmek: 3, elma: 2 }` nesnesini kur. Yeni kayıt ve boş kayıt eskisi gibi çalışsın.
+`sepetOku` eski biçimi de okusun: `ekmek:3,elma:2` yazısından `{ ekmek: 3, elma: 2 }` nesnesini kur. Yeni kayıt ve boş kayıt eskisi gibi çalışsın. Yeni biçim `{` ile başlar: `yazi.charAt(0)` ile ayırt et. Eskisini `split(",")` ve `split(":")` böler.
 ```
 
 ```baslangic

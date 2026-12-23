@@ -96,7 +96,7 @@ Hazır kısımda bir satır dikkatini çeksin: `setNpcState` NPC'yi kayıttaki h
 ```
 
 ```gorev
-`asamaBak` yalnız **ileri** geçişte devam etsin. `asamaGec` yeni aşamayı deftere yazsın ve boss'u iki saniye dokunulmaz yapsın.
+`asamaBak` yalnız **ileri** geçişte devam etsin. `asamaGec` yeni aşamayı deftere yazsın ve boss'u iki saniye dokunulmaz yapsın. Son girilen aşama `arena_asama` satırında durur. Dokunulmazlık `boss.setInvincible(true)` ile açılır, 40 tick sonra `false` ile kapanır.
 ```
 
 ```adimlar
@@ -184,7 +184,7 @@ Tuzak: savaş biterse haber de susmalı. Yoksa boss öldükten sonra yerde çemb
 ```
 
 ```gorev
-`haber(c, o, sonra)` çemberi 4 tickte bir, `o.tur` kez çizsin. Tur bitince `sonra(c, o)` çalışsın. Savaş bittiyse ya da oturum değiştiyse hiçbir şey yapmasın.
+`haber(c, o, sonra)` çemberi 4 tickte bir, `o.tur` kez çizsin. Tur bitince `sonra(c, o)` çalışsın. Savaş bittiyse ya da oturum değiştiyse hiçbir şey yapmasın. Çizen fonksiyon `cember(c, o)`. Oturum `U.no(c)` ile `o.no`, savaş `H.hal(c) === "savas"` ile sorulur.
 ```
 
 ```adimlar
@@ -259,6 +259,11 @@ Bir de hedef var. Boss şimdilik listedeki ilk oyuncuya saldırıyor, yani hep a
 
 ```gorev
 `hedefSec` boss'a en yakın oyuncuyu döndürsün. `saldir` aşama satırındaki saldırıları sırayla yapsın, her birinin arasında `a.bekle` tick beklesin.
+
+- Uzaklığı `U.uzak(oyuncu, k)` verir.
+- Aşama satırı: `satir(c).asama[...]`, sırası defterdeki `arena_asama`.
+- Sayaç `arena_sira` satırında artsın; saldırıyı `S[ad](c, boss, hedef)` yapar.
+- Sonunda `saldir` kendini yeniden kursun.
 ```
 
 ```adimlar
@@ -331,7 +336,7 @@ Tuzak: önce can, sonra tavan yazmak. `setHp` canı **o anki tavana** kadar yük
 ```
 
 ```gorev
-`dogur` içinde üç yorumun yerini doldur: canı kişi sayısına göre hesapla, boss'a doğru sırayla ver, aşama satırını sıfırla.
+`dogur` içinde üç yorumun yerini doldur: canı kişi sayısına göre hesapla, boss'a doğru sırayla ver, aşama satırını sıfırla. Listenin boyu `U.liste(c).length`, satırın adı `arena_asama`. Önce `setMaxHp`, sonra `setHp`.
 ```
 
 ```adimlar
@@ -409,6 +414,9 @@ Tuzak: `durum` adında Türkçe harf. Kayıttaki ad `ofke`. `"öfke"` yazarsan h
 
 ```gorev
 Ayar tablosuna 1. ve 2. aşama satırlarını ekle. `arena/saldiri` içindeki `yerSars` saldırısını `haber` ve `vur` ile yaz: yarıçap 5.5, 9 tur, 9 hasar. Sonra boss'u yen.
+
+- 1. aşama: can 0.6, durum `ofke`, bekle 50, saldırılar `vurus` ve `atesTopu`
+- 2. aşama: can 0.3, durum `kudurma`, bekle 45, saldırılar `yerSars`, `atesTopu` ve `cagir`
 ```
 
 ```adimlar
@@ -483,7 +491,7 @@ Tuzak: çember sayısını artırıp oyuncuya **kaçacak yer bırakmamak**. Bura
 ```
 
 ```gorev
-`saldir` sıradaki öğe liste ise içindekilerin hepsini aynı anda yapsın, tek ad ise eskisi gibi çalışsın. Son aşamada `yerSars` ile `atesTopu` birlikte gelsin.
+`saldir` sıradaki öğe liste ise içindekilerin hepsini aynı anda yapsın, tek ad ise eskisi gibi çalışsın. Son aşamada `yerSars` ile `atesTopu` birlikte gelsin. Tabloda bunu iç içe liste anlatır: `[["yerSars", "atesTopu"], "cagir"]`. `[].concat(oge)` tek adı da listeyi de düz liste yapar.
 ```
 
 ```adimlar

@@ -77,6 +77,10 @@ Bu derslerde bir scripti kaydettiğin an sahne yeni kodla baştan kurulur. Gerç
 
 ```gorev
 Tablonun üç satırını ve `olay` fonksiyonunu yaz. Tabloda karşılığı olmayan olay hiçbir şeyi değiştirmesin ve `false` döndürsün.
+
+- `bekliyor`: `sureDoldu` gelince `savas`, `bosaldi` gelince `kapali`
+- `savas`: `bossOldu` gelince `odul`, `bosaldi` ya da `sureDoldu` gelince `kapali`
+- `odul`: `sureDoldu` gelince `kapali`
 ```
 
 ```adimlar
@@ -152,7 +156,7 @@ Tuzak: sayıyı tabloya **kopyalayıp** eskisini yerinde bırakmak. İki sayı o
 ```
 
 ```gorev
-Üç süreyi `arena/hal` içinden `arena/ayar` tablosuna taşı. `hal` sürelerini oradan okusun, kendi `SURE` tablosu kalmasın.
+Üç süreyi `arena/hal` içinden `arena/ayar` tablosuna taşı. `hal` sürelerini oradan okusun, kendi `SURE` tablosu kalmasın. Tablodaki adı `sure` olsun: `sure: {bekliyor: 5, savas: 20, odul: 5}`. `hal` onu `require("arena/ayar")` ile alır.
 ```
 
 ```adimlar
@@ -224,6 +228,12 @@ Döngü yarım saniyede bir üç soru sorar. İlk evet kazanır. Bizim kuralım�
 
 ```gorev
 `karar` fonksiyonunun başına üç soruyu yaz: boss öldü mü, içerisi boş mu, süre doldu mu? Bir olay kabul edildiyse fonksiyon orada bitsin.
+
+- `bossOldu(c)` doğruysa olay `"bossOldu"`
+- `U.liste(c)` boşsa olay `"bosaldi"`
+- `H.kalan(c)` 0 ya da altındaysa olay `"sureDoldu"`
+
+`H.olay(c, ad)` olay kabul edilince `true` döner.
 ```
 
 ```adimlar
@@ -297,7 +307,7 @@ Dene: önce kod yazmadan içeri gir, savaş başlayınca **Sunucuyu kapat aç** 
 ```
 
 ```gorev
-`cikti` çıkan oyuncuyu oturumdan düşürsün. `acildi` hali `kapali` yapsın. `acildi` fonksiyonunu sunucu açılışına bağla.
+`cikti` çıkan oyuncuyu oturumdan düşürsün. `acildi` hali `kapali` yapsın. `acildi` fonksiyonunu sunucu açılışına bağla. Düşüren fonksiyon `U.cikar`, halin satırı sunucunun defterindeki `arena`. Açılış olayının adı **Sunucu ayarları** içinde **Sunucu: yüklendi**.
 ```
 
 ```adimlar
@@ -384,6 +394,8 @@ Dört hale girişin işlerini yaz:
 - **savas**: boss doğsun, ekranda SAVAŞ yazsın
 - **odul**: ekranda KAZANDINIZ yazsın
 - **kapali**: boss silinsin, herkes oturumdan düşsün ve kapıya gitsin
+
+Oturum numarası `arena_no` satırındadır. Hazır fonksiyonlar: `B.dogur(c)`, `B.temizle(c)`, `U.duyur(c, yazi)`, `U.liste(c)`, `U.cikar(p)`, `U.kapiya(p)`.
 ```
 
 ```adimlar

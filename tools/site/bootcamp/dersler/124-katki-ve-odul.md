@@ -36,6 +36,10 @@ Tablo oyuncunun adıyla değil **kimliğiyle** tutulur; ad değişebilir, `getUn
 
 ```gorev
 `vuruldu` içinde elemeleri yap ve katkıyı `O.yaz` ile yolla. `arena/odul` içindeki `yaz`, hasarı oyuncunun satırına **eklesin** ve tabloyu deftere geri yazsın.
+
+- Elemeler: `p.isPlayer()`, `B.benim(c, boss)`, `U.icinde(c, p)`.
+- Hasar `c.getValue("damage")`, kalan candan fazlası sayılmaz.
+- Satır `{ad: ..., hasar: ...}` biçiminde, tablo defterde `arena_katki` satırında JSON olarak durur.
 ```
 
 ```adimlar
@@ -110,7 +114,7 @@ Tuzak: `sort()` tek başına her şeyi **yazı gibi** sıralar. Yazı sıralamas
 ```
 
 ```gorev
-`diz` listeyi çok vurandan az vurana sıralasın. `sirala`, payı `AYAR.odul.enAz` sınırının altında kalanları listeden çıkarsın.
+`diz` listeyi çok vurandan az vurana sıralasın. `sirala`, payı `AYAR.odul.enAz` sınırının altında kalanları listeden çıkarsın. Pay, `s.hasar` bölü toplamdır.
 ```
 
 ```adimlar
@@ -190,7 +194,7 @@ Tuzak: `n` sayısını satırı silmeden **önce** okumak. Fonksiyonun başında
 ```
 
 ```gorev
-`ode` hakkı olmayana bir şey yapmasın; hakkı olanın satırını silip eşyayı versin. `arena` scriptindeki `girdi`, giren oyuncuya bekleyen ödülünü ödesin.
+`ode` hakkı olmayana bir şey yapmasın; hakkı olanın satırını silip eşyayı versin. `arena` scriptindeki `girdi`, giren oyuncuya bekleyen ödülünü ödesin. Eşyanın adı `AYAR.odul.esya`, ödeyen fonksiyon ana scriptten `O.ode(c, p)` diye çağrılır.
 ```
 
 ```adimlar
@@ -260,7 +264,7 @@ Aynı kural ölüm ekranındaki oyuncu için de geçerli. Canı 0 iken çantası
 ```
 
 ```gorev
-`bosYer(p)` çantada boş göz varsa `true` dönsün. `ode`, yer yoksa haber verip çıksın ve satırı **silmesin**.
+`bosYer(p)` çantada boş göz varsa `true` dönsün. `ode`, yer yoksa haber verip çıksın ve satırı **silmesin**. Gözler 0 ile 35 arasıdır: `env.getStack(i).isEmpty()`.
 ```
 
 ```adimlar
@@ -336,6 +340,9 @@ Ana scriptte sıra da önemli: önce haklar **yazılır**, sonra oyunda olanlara
 
 ```gorev
 `dagit` listedeki herkesin hakkını sırasına göre deftere yazsın. Ana scriptte ödül haline girince haklar dağıtılsın, ardından oyunda olanlara ödensin.
+
+- Hak satırının adı `"odul_" + s.kimlik`. Sayısı ilk üç için `AYAR.odul.sira[i]`, ötekiler için `AYAR.odul.herkes`.
+- Ana scriptte `O.dagit(c)`, ardından `O.odeHerkese(c)`.
 ```
 
 ```adimlar
@@ -402,7 +409,7 @@ Hafta ne zaman biter? Bunun için zamanlayıcı kurmak gerekmez. Kayda "hangi ha
 ```
 
 ```gorev
-`hafta(c)` eski haftanın kaydını görünce boş tablo versin. `haftayaYaz` listedeki hasarları haftanın tablosuna **eklesin**. Ana script her savaşın sonunda onu çağırsın.
+`hafta(c)` eski haftanın kaydını görünce boş tablo versin. `haftayaYaz` listedeki hasarları haftanın tablosuna **eklesin**. Ana script her savaşın sonunda onu çağırsın. Haftanın başı `h.bas`, bugünkü haftanınki `pazartesi()`. Ana scriptteki çağrı: `O.haftayaYaz(c, liste)`.
 ```
 
 ```adimlar
