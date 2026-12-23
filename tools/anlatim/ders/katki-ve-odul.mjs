@@ -77,7 +77,7 @@ const DENE = {
   ],
   5: [
     ['k5-gez', IPU], ['s5-gez', S5(['', '    return true;'])], ['s5-sor', S5(GEZ5('false'), [''])], ['k5-sor', IPU], ['s5-eski', S5(GEZ5('true'), SOR5(CAN5, HAB5, 'return;'))], ['s5-iceride', S5(['    for (i = 0; i < 36; i++)', '    {', '        if (env.getStack(i).isEmpty()) return true;', '', '        return false;', '    }'], SOR5(CAN5, HAB5, 'return;'))], ['s5-unlem', S5(GEZ5('false'), SOR5('bosYer(p)', HAB5, 'return;'))], ['s5-cik', S5(GEZ5('false'), SOR5(CAN5, HAB5))],
-    ['s5-sira', K_(L(DEG(BASK[5].scripts[OD], [FARK[5][OD][0][0], FARK[5][OD][0][1]], ['    // Çanta doluysa haber ver ve çık. Satır defterde kalsın.\n\n    defter(c).reset(ad);\n', '    defter(c).reset(ad);\n\n    if (!bosYer(p)) return p.send("§eÇantan dolu.");\n'])))], ['s5-dokuz', S5(GEZ5('false', undefined, 9), SOR5(CAN5, 'return;'))], ['k5-haber', IPU], ['s5-reset', K_(Y(5, OD).filter((x) => x !== RES4))], ['s5-dogru', K_(Y(5, OD))],
+    ['s5-sira', K_(L(DEG(BASK[5].scripts[OD], [FARK[5][OD][0][0], FARK[5][OD][0][1]], ['    // Çanta doluysa haber ver ve çık. Satır defterde kalsın.\n\n    defter(c).reset(ad);\n', '    defter(c).reset(ad);\n\n    if (!bosYer(p)) return p.send("§eÇantan dolu.");\n'])))], ['s5-dokuz', S5(GEZ5('false', undefined, 9), SOR5(CAN5, 'return;'))], ['s5-sessiz', S5(GEZ5('false'), SOR5(CAN5, 'return;'))], ['k5-haber', IPU], ['s5-olu', S5(GEZ5('false'), SOR5('!bosYer(p)', HAB5, 'return;'))], ['s5-reset', K_(Y(5, OD).filter((x) => x !== RES4))], ['s5-dogru', K_(Y(5, OD))],
   ],
   6: [
     ['k6-liste', IPU], ['s6-yaz', S6(['    var liste = sirala(c);', ''])], ['k6-yaz', IPU], ['s6-cagir', S6(D6('o.sira[i]'))], ['k6-herkes', IPU], ['s6-ode', A6('    O.dagit(c);')], ['s6-once', A6('    O.odeHerkese(c);', '    O.dagit(c);')], ['s6-herkes', A6('    O.dagit(c);', '    O.odeHerkese(c);')],
@@ -305,7 +305,7 @@ export default ders(oku({
       ],
       durum: [
         {neden: 'defterde hak satırı da kalmadı', ad: 's5-sira'}, {neden: 'altın yere düştü', yok: IN(OD, 'isEmpty'), ad: 's5-gez', iyi: true}, {neden: 'altın yere düştü', yok: IN(OD, '(?:!|[=(] *)bosYer\\(p\\)'), ad: 's5-sor', iyi: true}, {neden: 'altın yere düştü', yok: IN(OD, 'return false'), ad: 's5-eski'}, {neden: 'savaş bitince 0 altın', kod: IN(OD, '[^!]bosYer\\(p\\)\\)'), ad: 's5-unlem'}, {neden: 'savaş bitince 0 altın', ad: 's5-iceride'}, {neden: 'altın yere düştü', ad: 's5-cik'},
-        {neden: '20\\. gözü boş', ad: 's5-dokuz'}, {neden: 'hak satırı defterde kaldı', ad: 's5-reset'}, {neden: 'satırda hata', ad: 's5-hata'},
+        {neden: '20\\. gözü boş', ad: 's5-dokuz'}, {neden: 'hak satırı defterde kaldı', ad: 's5-reset'}, {neden: 'satırda hata', ad: 's5-hata'}, {neden: '^Canı 0 olan', ad: 's5-olu', iyi: true}, {neden: 'hiçbir şey söylenmedi', ad: 's5-sessiz', iyi: true},
       ],
     },
     6: {
@@ -422,6 +422,8 @@ export default ders(oku({
     's5-sira': {c: ['Altın yere düşmedi, ama deftere de kalmadı. Satır çantaya bakmadan silinmiş. Soruyu silmenin üstüne taşı.'], i: ED('@0:soruyu')},
     's5-dokuz': {c: ['Yirminci göz boştu, onu görmedin. Yalnız çubuğa değil, sıfırdan otuz beşe bütün gözlere bak.'], i: ED('@0:sıfırdan')},
     's5-reset': {c: ['Altın verildi, ama satır defterde kaldı. Vermeden hemen önce onu sil.'], i: ED('@0:sil')},
+    's5-olu': {c: ['Ölüm ekranındaki oyuncuya altın verdin. Yeniden doğunca çantası boşalacak, altın uçup gidecek. Canı sıfırsa da çık.'], i: ED('@0:canı')},
+    's5-sessiz': {c: ['Altın defterde güvende, ama oyuncu bunu bilmiyor. Çıkmadan önce ona haber ver.'], i: ED('@0:çıkmadan')},
     'k5-gez': {c: ['Boş yer soran fonksiyonda bir döngü kur. Sıfırdan otuz beşe kadar gez, boş göz görünce true dön.'], i: ED('@0:döngü')},
     'k5-false': {c: ['Döngü bitti ve boş göz çıkmadıysa cevap hayırdır. Döngünün altına return false yaz.'], i: ED('@0:altına')},
     'k5-sor': {c: ['Öde fonksiyonunda, satırı silmeden önce sor. Oyuncunun canı sıfırsa ya da boş yer yoksa çık.'], i: ED('@0:öde')},
