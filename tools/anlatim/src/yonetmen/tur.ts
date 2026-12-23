@@ -17,7 +17,7 @@ export type Yuzey = {
   calistir(): Promise<Sonuc>; olay(o: object): unknown; kamera(fn: ((ms: number) => Bakis) | null): void; gec(n: number): void;
   /** Farenin pencerede bu parçanın üstünde durduğu haber verilir (hoverOnly parlasın); null: çekildi */
   ustunde?(yol: string | null): unknown;
-  panel?: {ac(yol?: string): void; kapat(): void; bas(yol: string): boolean; yaz(yol: string, metin: string, sil?: number): boolean; sec(yol: string, deger: string): boolean; editor(): any; kurulum(): any};
+  panel?: {ac(yol?: string): void; kapat(): void; bas(yol: string): boolean; yaz(yol: string, metin: string, sil?: number): boolean; sec(yol: string, deger: string): boolean; editor(): any; kurulum(): any; goster?(yol: string): boolean};
   /** Oyunda olan her şey (sohbet, script hatası...) buradan geçer; yönetmen araya girip panel scriptlerinin hatasını duyar */
   konusuldu?(e: any): void;
   dinle(fn: (o: Olay) => void): () => void; bilgi(n: number): Bilgi; simdiki(): number; hatirla(o: object | null): void; hatirlanan(): any;

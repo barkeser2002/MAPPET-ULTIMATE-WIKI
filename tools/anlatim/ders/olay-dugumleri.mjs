@@ -378,12 +378,12 @@ export default ders(oku({
       dogru: ['s9-dogru'], goster: 's9-goster', baska: false, kod: {sandik: COZUM9},
       kilavuz: [
         {ad: 'k9-iptal', bitti: {kod: 'cancel\\(\\)'}}, {ad: 'k9-sor', bitti: [{kod: 'has\\(' + Q + 'sandik'}, {kod: 'getNumber\\(' + Q + 'sandik'}]}, {ad: 'k9-bos', bitti: {kod: 'send\\(' + Q + '[^"]*Sandık boş'}}, {ad: 'k9-yaz', bitti: {kod: 'set(Number)?\\(' + Q + 'sandik'}}, {ad: 'k9-zaman', bitti: {kod: 'scheduleScript\\(20'}}, {ad: 'k9-ver', bitti: {kod: 'giveItem\\('}},
-        {ad: 'k9-fis', bitti: {kod: ETK + '"tur":"script"[^}]*"ad":"sandik"'}}, {ad: 'k9-sok', bitti: {yok: ETK + '"tur":"event"'}}, {ad: 'k-kapat', bitti: {acik: false}},
+        {ad: 'k9-fis', bitti: {kod: ETK + '"tur":"script"[^}]*"ad":"sandik"'}}, {ad: 'k9-sok', bitti: {yok: ETK + '"tur":"event"'}}, {ad: 'k-kapat', bitti: {acik: false}}, {ad: 'k-tikla', bitti: TIKLA},
       ],
       durum: [
         {neden: 'sandik scripti yok', kod: ETK + '"tur":"script"', ad: 's9-secilmedi', iyi: true}, {neden: 'sandik scripti yok', kod: ETK + '"tur":"event"', yok: 'giveItem', ad: 's9-basla', iyi: true}, {neden: 'sandik scripti yok', ad: 's9-fis', iyi: true}, {neden: 'hâlâ listede', ad: 's9-ikisi', iyi: true},
         {neden: 'penceresi açıldı', kod: 'cancel\\(\\)', ad: 's9-cancelyer'}, {neden: 'penceresi açıldı', ad: 's9-cancel', iyi: true}, {neden: 'beklemeden geldi', ad: 's9-bekle'}, {neden: 'En kötü şansla 0', yok: 'giveItem', ad: 's9-vermiyor', iyi: true}, {neden: 'Üç hızlı basışta (16|24)', kod: 'setNumber', ad: 's9-gec'}, {neden: 'Üç hızlı basışta (16|24)', ad: 's9-yazmiyor'},
-        {neden: 'En kötü|Üç hızlı', kod: 'giveItem', ad: 's9-sayi'}, {neden: 'Sandık boş\\. yazmadı', ad: 's9-bosyazi', iyi: true}, {neden: 'Sandık olmayan bloğa', ad: 's9-yer'},
+        {neden: 'En kötü|Üç hızlı', kod: 'giveItem', ad: 's9-sayi'}, {neden: 'Sandık boş\\. yazmadı', ad: 's9-bosyazi', iyi: true}, {neden: 'Sandık olmayan bloğa', ad: 's9-yer'}, {neden: '^Paneli kapat ve sandığa', ad: 's9-tikla', iyi: true},
       ],
     },
     10: {dogru: ['s10-dogru']},
@@ -584,6 +584,7 @@ export default ders(oku({
     's9-yazmiyor': {c: ['Hızlı basan üç ödül aldı, kimse not almıyor. Beklemeden önce setNumber ile sandik bir olsun.'], i: PF('@0:setnumber', 'bolum/scripts')},
     's9-sayi': {c: [['Altın geldi ama üç ile sekiz arasında değil. Zar şöyle: 3 + Math.floor(Math.random() * 6)', 'Altın geldi ama üç ile sekiz arasında değil. Zar şöyle. Üç artı, aşağı yuvarlanmış, random çarpı altı.']], i: PF('@0:zar', 'bolum/scripts')},
     's9-bosyazi': {c: ['Ödül tamam! Bir de ikinci basışta Sandık boş yazsın. Defterde sandik varsa yaz ve çık.'], i: PF('@0:defterde', 'bolum/scripts')},
+    's9-tikla': {c: ['Scriptin hazır, fişi de takılı! Bir de kendin gör, paneli kapat ve sandığa sağ tıkla.'], i: IS('@0:sandığa', 'tikla/0,64,4')},
     's9-yer': {c: ['Başka bir bloğa basınca da çalıştı. İlk satırdaki yer sorusu yerinde kalsın.'], i: PF('@0:ilk', 'bolum/scripts')},
     's9-goster': {gosteri: true, kurulum: K9, ortam: O5, panel: 'scripts/sandik', duzen: 'esit', art: 1.6, c: [
       ['Yer sorusunun altına iptal. Pencere açılmasın.', null, 0.2], ['Sonra defter. İçinde sandik varsa boş yazıp çıkıyorum.', null, 0.2], ['Yoksa hemen işareti koyuyorum. Bekletip zarı atıyor, altını veriyorum.', null, 0.2],
@@ -641,7 +642,7 @@ export default ders(oku({
       ['k9-fis', [KD(K9A, K9B, K9C, K9D), IPU]], ['s9-fis', [KP]], ['s9-secilmedi', [AC, ...SAT, ...b('blok+', 'tur/script'), BIT, KP]], ['s9-ikisi', [AC, ...b('tetik/block_interact', 'blok/1'), sec('alan/ad', 'sandik'), BIT, KP]], ['k9-sok', [AC, IPU]],
       ['s9-cancel', [...b('bolum/scripts', 'kayit/sandik'), KD(K9B, K9C, K9D), ...SAT, ...b('blok/0', 'kaldir'), BIT, KP]], ['s9-cancelyer', [AC, ...SCP, KD(K9B, K9C, K9D.slice(0, 3), K9A, K9D.slice(3)), KP]], ['s9-bekle', [AC, ...SCP, KD(K9A, K9B, K9C, [...K9D.slice(3, 4), K9D[5]]), KP]], ['s9-vermiyor', [AC, ...SCP, KD(K9A, K9B, K9C), KP]],
       ['s9-gec', [AC, ...SCP, KD(K9A, K9B, K9D.slice(0, 3), K9C, K9D.slice(3)), KP]], ['s9-yazmiyor', [AC, ...SCP, KD(K9A, K9B, K9D), KP]], ['s9-sayi', [AC, ...SCP, KD(K9A, K9B, K9C, K9D.map((x) => x.replace('3 + ', '1 + '))), KP]], ['s9-bosyazi', [AC, ...SCP, KD(K9A, K9B.map((x) => (/p\.send/.test(x) ? '' : x)), K9C, K9D), KP]],
-      ['s9-yer', [AC, ...SCP, ['kod', ['function main(c)', '{', ...K9A, ...K9B, ...K9C, ...K9D, '}']], KP]], ['k-kapat', [AC, ...SCP, KD(K9A, K9B, K9C, K9D), IPU]], ['s9-dogru', [KP]],
+      ['s9-yer', [AC, ...SCP, ['kod', ['function main(c)', '{', ...K9A, ...K9B, ...K9C, ...K9D, '}']], KP]], ['k-kapat', [AC, ...SCP, KD(K9A, K9B, K9C, K9D), IPU]], ['s9-tikla', [KP]], ['s9-dogru', [TKL]],
     ],
   },
 }));
