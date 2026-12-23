@@ -86,6 +86,7 @@ ortam: {"kip": 1, "kontrol": ["sag", "kip"]}
 - Olay ve fonksiyon: `"events": { "odul": { "ana": 1, "dugum": [...], "bag": [[1, 2]] } }`, `"functions"` aynı biçimde, üstüne `girdiler, ciktilar, test, saf, eylem`. Düğüm türleri ve alanları `kayit.js` `DUGUM`, davranışı `olay.js`, panel alanları `mpanel-olay.js`. Tetikleyici bloğu `{ "tur": "event", "ad": "odul" }`; komut `/mp event trigger|stop`. Çalışan düğümler oyunun köşesindeki haritada yanar.
 - Olay denetimi: `d.olayCalistir(ad, "{seviye:5}")`, `d.dugumler(ad)` (çalışan düğüm türleri, sırayla), `d.fonksiyon(ad, { seviye: 5 })` (sonucu), `d.grafik("events", ad)`.
 - Panel dersinde sandık: `ortam.kaplar` (aşağıda) ve `kontrol: ["tikla:0,64,4:Sandığa sağ tıkla"]`; iş `tikla:0,64,4`, denetimde `d.is({ tur: "blok", x, y, z, el: "sag" })` → `{ iptal, acildi }`.
+- Düğüm grafiğinde yeni düğüm seçili düğümün altına konur. Seçili düğüm yokken en alt görünmüyorsa görünen yerdeki ilk boşluğa konur, öteki düğümler yerinden oynamaz.
 - Yeni tetikleyici türü: `mappet.js` `TETIK` (ne yapar) ve `mpanel.js` `TETIK` (alanları). Yeni panel bölümü: `mpanel.js` `FORM`, dünyadaki bloklar için `mpanel-dunya.js`. Davranışı ve etiketleri Mappet kaynağından al.
 
 ## Denetim
@@ -168,6 +169,7 @@ Pencereler: `createUI` (sunucu yarısı ve denetim `uiyap.js`, oyuncunun ekranı
 - `kontrol`: `"athena"` (oyuncuda Athena UI olsun, olmasın), `["athenaPaket", "Hileli: ses 9999", "slider", "ses", 9999]`.
 - `data-p`: `ui/<id>`, listede `ui/<id>/<sıra>`, sayı kutusunda `ui/<id>/az` ve `cok`, `ui-kapat`, `ui-menu/<sıra>`, `ui-esya/<göz|bos>`, `paket/<sıra>`; tuvalde `ath/<id>`, `ath-kapat`, `athena`, `athenaPaket/<id>`.
 - Denetimde pencere: `d.arayuz(kim, W, H)` (yoksa `null`) ve `d.pencere(kim, W, H)` (yoksa kalır): `yazilar, dugmeler, tasan, sifir, bildirim, cizim, guncelleme, bul(id), varMi(id), yer(id), yaziYeri(id), turden(tür), gorulur(id), binen(), sekilde(x, y, ustunde)`. İşler: `d.tikla(id, kim)` (basılamazsa `false`, nedeni `d.neden`), `d.doldur(id, değer, kim)`, `d.yazBirak` (gecikmesini beklemez), `d.noktayaTikla(id, x, y, tuş)`, `d.pencereTus(kod)`, `d.menuSec(id, eylem)`, `d.paket(veri, id, kim)`, `d.kapat(kim)`.
+- Koyu panelli tuval açılınca ölçek küçülür: üstte Kapat düğmesine, altta sohbetin son iki satırına, sağda deftere yer kalır. `background(false)` tuval ekranı bütün kullanır. Sayıya çevrilemeyen değer (`"abc"`) taşıyan paketi mod atar, taklit de atar.
 - Denetimde tuval: `d.tuval(kim)` ve `d.acikTuval(kim)`: `no, baslik, w, h, arka, kapanir, ogeler, yazilar, bul(id), varMi(id), yer(id), turden(tür), renkte(x, y), tasan(), binen()`. İşler: `d.tuvalBas(id)`, `d.tuvalKaydir(id, değer)`, `d.tuvalKapat()` (Esc; kapanmıyorsa `false`), `d.tuvalPaket(tür, id, değer)`.
 
 Script yönetimi, sunucu ve güvenlik (kural `betik.js`, `olcum.js`, `guvenlik.js`, `sunucu.js`; panel `mpanel-betik.js`, `mpanel-sunucu.js`). Bütün alanların biçimi dosyaların başındadır:
@@ -232,6 +234,7 @@ Ayrı bir oynatıcı yoktur: sayfanın kendisi sesle birlikte dersi oynar. Dersi
 | `kamera(f)`, `yer(ne)` | Kamerayı yönetme, ekranda bir şeyin yeri |
 | `ustunde(yol)` | Fare pencerede o parçanın üstünde duruyormuş gibi: `hoverOnly` şekil parlar, ipucu çıkar, `hover` canlanır. `ustunde(null)` bırakır |
 | `panel.ac(yol)`, `kapat()`, `bas(yol)`, `yaz(yol, metin)`, `sec(yol, deger)`, `editor()` | Panel dersinde panelin düğme ve alanları; yeri `yer({ panel: yol })`. Yollar `data-p` değerleridir: `bolum/scripts`, `+`, `ad`, `tamam`, `kayit/merhaba`, `kaydet`, `calistir`, `tetik/sag`, `blok+`, `tur/sound`, `alan/ses`, `bitti`, `kapat` |
+| `panel.goster(yol)` | Parçayı görünür yere getirir. Düğüm grafiğinde grafik kayar (`dugum/5`, `cikis/5`), başka yerde sayfa |
 | `gec(n)`, `hatirla(o)`, `hatirlanan()`, `cik()` | Adımı bitmiş sayma, kalınan yer, dersten çıkma |
 | `dinle(f)` | `yazdi`, `calisti`, `sonuc`, `cevap`, `devam`, `adim`, `oyunda`, `dokundu` |
 

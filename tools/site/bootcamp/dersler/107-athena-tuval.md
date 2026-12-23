@@ -27,6 +27,8 @@ Bu yüzden altta dört düğme hazır. Üstteki dört kapağı sen çizeceksin.
 1. `background(false)` ile koyu paneli kaldır.
 2. `sira` dizisindeki her harf için bir kapak çiz: id'si `tus0`, `tus1`..., boyu 30 x 30, x'i `28 + i * 38`, y'si 10.
 3. Yalnız ilk kapak yansın.
+
+Hazır çözüm her kapağın altına bir de ince `iz` çizgisi koyar. Senin koyman gerekmiyor, sonraki yapma adımında hazır gelecek.
 ```
 
 ```baslangic
@@ -1029,7 +1031,7 @@ dene("Yanlış tuş ipi koparıyor", function (d) { d.calistir(); var o = oyunu(
 ortam: {"athena": true, "defterGoster": true, "tuslar": [{"tus": "R", "fonksiyon": "main"}], "kontrol": [["tus", "R", "Olta at"]]}
 bravo: Bu ekrandan üç çıkış var: kazanmak, kaybetmek ve sürenin dolması. Kimse içeride kalmaz.
 
-Oyuncu tam ip koparken Esc'e basıp kaçmasın diye `closable(false)` ekledik. Çalıştır, sonra Esc'e bas. Çıkamıyorsun! Tuşlara basmayan oyuncu burada **sonsuza kadar** kalır.
+Oyuncu tam ip koparken Esc'e basıp kaçmasın diye `closable(false)` ekledik. Çalıştır, sonra Esc'e bas. Çıkamıyorsun! (Köşedeki **Esc kapalı: oyunu baştan kur** düğmesi bu sayfanın acil çıkışıdır, gerçek oyunda yoktur.) Tuşlara basmayan oyuncu burada **sonsuza kadar** kalır.
 
 > Tuzak: `closable(false)` yazdığın an kapatmak senin işindir. Unutursan oyuncu ekranda kilitli kalır.
 
@@ -3114,6 +3116,8 @@ dene("İp her turda daha çabuk kopuyor", function (d) { var a = sure(d, 1), b =
 dene("İpin bir alt sınırı var", function (d) { var n = sure(d, 12); d.olsun(n >= 20, "12. turda ip " + n + " tickte koptu. Hiç kimse yetişemez. adim 2'nin altına inmemeli."); });
 dene("Sonunda sayı doğru", function (d) { d.calistir(); turGec(d); turGec(d); turGec(d); d.bekle(80); d.olsun(!d.tuval(), "80 tick beklendi, oyun hâlâ açık."); d.olsun(d.ekranda("İp koptu") && d.ekranda("3 balık"), "3 balık tutulup ip koptu. Başlığın altında \"3 balık\" yazmalıydı, " + (d.altbaslik().length ? "\"" + d.altbaslik().pop().replace(/§./g, "") + "\" yazdı." : "hiçbir şey yazmadı.")); });
 dene("Yanlış tuş da oyunu bitiriyor", function (d) { d.calistir(); turGec(d); turGec(d); var o = oyunu(d), y = ["W", "A", "S", "D"].filter(function (h) { return h !== o.sira[0]; })[0]; d.tuvalBas(y); d.olsun(!d.tuval() && d.ekranda("İp koptu") && d.ekranda("2 balık"), "İki balıktan sonra yanlış tuşa basıldı. Oyun bitmeli, \"İp koptu\" ve \"2 balık\" yazmalıydı."); });
+dene("Parça süresi 5, 4, 3, 2, sonra hep 2", function (d) { [5, 4, 3, 2, 2].forEach(function (a, i) { var t = sure(d, i + 1); d.olsun(t >= a * 8 - 1 && t <= a * 8 + 8, (i + 1) + ". turda ip " + t + " tick dayandı, sekiz parçanın her biri " + a + " tickte kopsaydı " + (a * 8 + 7) + " tick kadar sürerdi. Süreyi 6 - tur ile bul, 2'nin altına indirme."); }); });
+dene("Her tur bir balık", function (d) { d.calistir(); for (var i = 1; i <= 3; i++) { turGec(d); var n = d.oyuncu.getStates().getNumber("balik"); d.olsun(n === i, i + ". tur bitti, defterde " + n + " balık var, " + i + " olmalıydı. Her turda yalnız 1 artır."); } });
 ```
 
 ## Kendi oyununda yap

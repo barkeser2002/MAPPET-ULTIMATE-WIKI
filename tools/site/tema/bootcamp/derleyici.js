@@ -513,7 +513,9 @@
       if (e instanceof ScriptHatasi) return e.bilgi;
       if (e instanceof SyntaxError && /JSON/.test(e.message)) return hata('calisma', satir, null, 'SyntaxError: Invalid JSON', 'JSON.parse bu yazıyı okuyamadı: yazı boş, yarım ya da JSON değil.');
       var at_ = ATILAN && ATILAN.e === e ? ATILAN : { satir: satir };
-      return hata('calisma', at_.satir, null, e instanceof Error ? e.name + ': ' + e.message : String(e), 'Script bu satırda durdu.', at_.dosya ? { dosya: at_.dosya } : undefined);
+      // Ad başka bir fonksiyonun kutusuysa tarama onu tanır, burada çalışırken bulunamaz
+      var m = e instanceof ReferenceError && /(?:^(\S+) is not defined|variable: (\S+))$/.exec(e.message), ad = m && (m[1] || m[2]);
+      return hata('calisma', at_.satir, null, ad ? e.name + ': ' + ad + ' is not defined' : e instanceof Error ? e.name + ': ' + e.message : String(e), ad ? '"' + ad + '" bu fonksiyonun içinde bilinmiyor, başka bir fonksiyonun kutusu. Çağırırken parantez içinde yolla ya da burada yeniden al.' : 'Script bu satırda durdu.', at_.dosya ? { dosya: at_.dosya } : undefined);
     }
 
     return {

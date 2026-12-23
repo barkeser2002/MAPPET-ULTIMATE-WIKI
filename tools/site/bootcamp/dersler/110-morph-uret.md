@@ -71,7 +71,8 @@ function main(c)
 
 ```denetim
 dene("Olağan boy 1", function (d) { d.npcle("koylu"); d.olsun(d.gordu("Boy: 1"), "Köylü olağan boyda ama sohbette \"" + (d.sohbet().filter(function (m) { return /Boy/.test(m); })[0] || "hiçbir şey") + "\" yazdı."); });
-dene("Yazılmış boyu okuyor", function (d) { var f = d.ortam.script.degisken("boyu"), n = f(d.ortam.mappet.createCompound("{Name:\"blockbuster.fred\",Scale:1.5f}")); d.olsun(n === 1.5, "Scale alanı 1.5 olan veri için " + n + " döndü."); });
+dene("Yazılmış boyu okuyor", function (d) { var n = d.fonk("boyu", d.ortam.mappet.createCompound("{Name:\"blockbuster.fred\",Scale:1.5f}")); d.olsun(n === 1.5, "Scale alanı 1.5 olan veri için " + n + " döndü."); });
+dene("Alan yoksa boyu 1 diyor", function (d) { var n = d.fonk("boyu", d.ortam.mappet.createCompound("{Name:\"blockbuster.fred\"}")); d.olsun(n === 1, "Scale alanı olmayan veri için boyu " + n + " döndürdü, 1 beklenirdi. veri.has(\"Scale\") diye sor, yoksa 1 döndür."); });
 ```
 
 ```yanlis
@@ -197,7 +198,7 @@ function main(c)
 ```
 
 ## Skin'i boya
-ortam: {"tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
+ortam: {"taze": true, "tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
 bravo: Skin dosyası aynı, üstüne renkli bir cam kondu. Beyaz renk camı kaldırır.
 
 `Skin` alanı bir adres de olabilir, bir **liste** de. Listede her katmanın kendi yolu ve rengi vardır:
@@ -211,7 +212,7 @@ Skin:[{Path:"b.a:fred/skins/koylu.png",Color:-38037}]
 NBT'deki tam sayı en çok 2147483647 olur, bu renk daha büyüktür. Bitişine `| 0` koyunca sayı o aralığa katlanır ve `-38037` olur. Renk aynı renktir.
 
 ```gorev
-`boya` fonksiyonunu tamamla: `Skin` alanına, içinde bu tek parça olan listeyi koy.
+`boya` fonksiyonunu tamamla: parçayı listeye ekle (`addCompound`), listeyi `Skin` alanına koy (`setList`).
 ```
 
 ```baslangic
@@ -264,7 +265,7 @@ Listeye veri eklemek: `liste.addCompound(parca);`. Listeyi yerine koymak: `veri.
 ```
 
 ```denetim
-dene("Köylü kırmızıya boyandı", function (d) { d.npcle("koylu"); var g = d.gor(d.npc("koylu")); d.olsun(g, "Köylü görünmez oldu."); d.olsun(g.boya, "Köylünün rengi değişmedi. Verisi: " + d.morfMetni(d.npc("koylu"))); d.olsun(g.boya[0] > g.boya[1] + 60, "Köylü boyandı ama kırmızı değil: " + g.boya.join(", ")); });
+dene("Köylü kırmızıya boyandı", function (d) { d.npcle("koylu"); var g = d.gor(d.npc("koylu")); d.olsun(g, "Köylü görünmez oldu."); d.olsun(!/Skin:\{/.test(d.morfMetni(d.npc("koylu"))), "Skin alanına parçanın kendisi kondu, oyun orada liste bekler ve tek parçayı okumaz. Parçayı listeye ekle, listeyi koy."); d.olsun(g.boya, "Köylünün rengi değişmedi. Verisi: " + d.morfMetni(d.npc("koylu"))); d.olsun(g.boya[0] > g.boya[1] + 60, "Köylü boyandı ama kırmızı değil: " + g.boya.join(", ")); });
 dene("Skin'i kaybolmadı", function (d) { d.npcle("koylu"); d.olsun(/koylu\.png/.test(d.morfMetni(d.npc("koylu"))), "Skin yolu kayboldu. Verisi: " + d.morfMetni(d.npc("koylu"))); });
 ```
 
@@ -334,7 +335,7 @@ Asıl zarar sonra gelir. `npc.setMorph(null)` oyuncuda insan görünüşü demek
 En iyisi metni elle yazmamaktır: morph'u oyunda hazırla, **Morph NBT'sini yapıştır...** ile al. Yine de her `createMorph` cevabına bak.
 
 ```gorev
-`giydir` metin bozuksa köylüye dokunmasın, günlüğe `warning` olarak yazsın ve `false` döndürsün. Sağlamsa giydirip `true` döndürsün.
+`giydir` metin bozuksa köylüye dokunmasın, günlüğe uyarı yazsın (`mappet.getLogger().warning(...)`) ve `false` döndürsün. Sağlamsa giydirip `true` döndürsün.
 ```
 
 ```baslangic
@@ -387,7 +388,7 @@ Dönen morph'u önce kutuya al: `var m = mappet.createMorph(metin);`. Boşsa yaz
 
 ```denetim
 var SAGLAM = "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/tuccar.png\"}", BOZUK = "{Name:\"blockbuster.fred\" Skin:\"b.a:fred/skins/tuccar.png\"}";
-function dener(d, metin) { return d.ortam.script.degisken("giydir")(d.npc("koylu"), metin); }
+function dener(d, metin) { var y = d.fonk("giydir", d.npc("koylu"), metin); d.olsun(typeof y !== "string", "giydir \"" + y + "\" yazısını döndürdü, " + (metin === SAGLAM) + " beklenirdi. Tırnaksız yaz: return " + (y === "true" ? y : "false") + "; çünkü if her dolu yazıyı doğru sayar, \"false\" yazısını bile."); return y; }
 dene("Bozuk metinde köylü yerinde", function (d) { var y = dener(d, BOZUK); d.olsun(/koylu\.png/.test(d.morfMetni(d.npc("koylu"))), "Bozuk metinden sonra köylü görünmez oldu."); d.olsun(y === false, "Bozuk metinde giydir " + y + " döndürdü, false beklenirdi."); });
 dene("Günlük nedenini söylüyor", function (d) { dener(d, BOZUK); d.olsun(d.kayit("warning").length, "Bozuk metin için günlüğe uyarı yazılmadı."); });
 dene("Sağlam metin giydiriliyor", function (d) { var y = dener(d, SAGLAM); d.olsun(/tuccar\.png/.test(d.morfMetni(d.npc("koylu"))), "Sağlam metin köylüye giydirilmedi."); d.olsun(y === true, "Sağlam metinde giydir " + y + " döndürdü, true beklenirdi."); }, {});
@@ -602,7 +603,7 @@ function main(c)
 ```
 
 ## Zor hali: yavaş yavaş kızar
-ortam: {"tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
+ortam: {"taze": true, "tetik": "npc", "kontrol": ["npcTik"], "npcler": [{"npc": "koylu", "x": 0.5, "z": 4.5, "ad": "§aÇoban", "morph": "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/koylu.png\"}"}]}
 bravo: On küçük değişiklik, göze tek bir akış gibi göründü.
 
 Öfke bir anda gelmesin. On adımda, her adım arası 2 tick olacak şekilde beyazdan kırmızıya geçsin.

@@ -112,10 +112,10 @@
     /** Oyuncunun ekranından gelen olay: { tur, id, deger }. Kapalı ekranın olayı yok sayılır. */
     athenaOlay: function (p, i) {
       var s = p._.athena, bos = { hata: null, iptal: false };
-      if (!s || !s.acik) return bos;
+      if (!s || !s.acik || typeof i.deger === 'string' && isNaN(Number(i.deger))) return bos;      // sayıya çevrilemeyen değer paketi düşürür
       if (this.tick - s.pencere > 200) { s.pencere = this.tick; s.sayi = 0; }
       if (++s.sayi > OLAY_SINIRI) return bos;      // 10 saniyede 120 olay; fazlası düşer
-      s.son = i.id || ''; s.tur = i.tur; s.deger = Number(i.deger) || 0;
+      s.son = i.id || ''; s.tur = i.tur; s.deger = isFinite(i.deger) ? Number(i.deger) : 0;
       if (i.tur === 'close') kapat(this, s);
       this.kirli = true;
       return s.script && s.fonksiyon ? this.tetikle(s.fonksiyon, p, { sid: s.sid, kind: s.tur, id: s.son, value: s.deger }) : bos;

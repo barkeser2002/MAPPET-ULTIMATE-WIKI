@@ -379,7 +379,7 @@
 @media (prefers-reduced-motion: reduce) { .oy-panel *, .ui-ic { animation: none !important; transition: none !important; } }
 /* Athena UI tuvali (athenaciz.js): --o birimin ekrandaki boyu */
 .oy-ath { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; outline: 0; font: calc(var(--o) * 12px)/calc(var(--o) * 9px) var(--piksel); color: #e8ecf4; letter-spacing: calc(var(--o) * .8px); text-shadow: calc(var(--o) * .8px) calc(var(--o) * .8px) rgb(0 0 0 / .65); }
-.oy-ath[hidden] { display: none; } .oy-ath.arka { background: rgb(8 10 16 / .55); }
+.oy-ath[hidden] { display: none; } .oy-ath.arka { align-content: start; padding-top: 42px; box-sizing: border-box; } .ath-karart { background: rgb(8 10 16 / .55); }
 .ath-pano { border-radius: calc(var(--o) * 5px); } .ath-pano.arka { background: #161a24; box-shadow: 0 0 0 calc(var(--o) * 1px) #2b3142, 0 10px 30px rgb(0 0 0 / .4); }
 .oy-ath .ath-baslik { height: calc(var(--o) * 18px); margin: 0; padding-top: calc(var(--o) * 6px); font: 700 calc(var(--o) * 12px)/calc(var(--o) * 9px) var(--piksel); text-align: center; color: #fff; }
 .ath-ic { position: relative; width: calc(var(--o) * var(--w) * 1px); height: calc(var(--o) * var(--h) * 1px); } .ath-ic > * { position: absolute; box-sizing: border-box; }
@@ -638,6 +638,7 @@
 .canli .adim { grid-area: metin; max-width: none; margin: 0; padding: 18px 26px 22px; overflow-y: auto; min-height: 0; background: var(--zemin); overscroll-behavior: contain; }
 .canli .adim > h2:first-child, .canli .adim h1 { margin-bottom: 10px; font-size: 1.4rem !important; }
 .canli .gorev { margin: 8px 0 12px; }
+.canli .adim > .kod pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Sesli derste yazı ikinci plandadır: yalnız görev görünür, "Metni oku" hepsini açar. */
 .canli:not(.metin-acik) .adim:not(#giris, .son-adim):has(.gorev) > :not(h2:first-child, .gorev, .denetim, .yardim) { display: none; }
 .canli #giris :is(.canli-bas, p:has(.ileri)) { display: none; }

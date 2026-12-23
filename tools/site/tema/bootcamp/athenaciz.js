@@ -22,6 +22,7 @@
     var self = this, k = this.k = yap('div', 'oy-ath');
     this.tz = tz; this.kutu = tz.arac.sec('.oyun', tz.kutu); this.e = null; this.l = [];
     k.hidden = true; k.tabIndex = -1; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Oyundaki Athena tuvali');
+    this.karart = yap('div', 'oy-karart ath-karart'); this.karart.hidden = true; this.kutu.insertBefore(this.karart, tz.arac.sec('.oy-sohbet', this.kutu));
     this.kutu.appendChild(k);
     k.addEventListener('keydown', function (o) { if (o.key === 'Escape') { o.preventDefault(); o.stopPropagation(); if (self.e && self.e.kapanir) self.cik(); } });
     ['pointerdown', 'click', 'wheel', 'contextmenu'].forEach(function (t) { k.addEventListener(t, function (o) { o.stopPropagation(); if (t === 'contextmenu') o.preventDefault(); }, { passive: t !== 'contextmenu' }); });
@@ -32,6 +33,7 @@
     yolla: function (m) { this.tz.yolla(Object.assign({ t: 'ek', ad: 'athena' }, m), true); },
     cik: function () { this.yolla({ tur: 'close' }); },
     acik: function (b) {
+      this.karart.hidden = !(b && this.e && this.e.arka);
       if (!b && this.kutu.querySelector('.oy-panel:not([hidden])')) { this.k.hidden = true; return; }      // yerini createUI penceresi aldı
       [this.tz.kutu, this.kutu].forEach(function (x) { x.classList.toggle('ui-acik', b); }); this.kutu.classList.toggle('ui-pencere', b); this.k.hidden = !b;
       if (b && this.tz.oyun.sahne.birak) this.tz.oyun.sahne.birak();
@@ -47,12 +49,18 @@
       if (yeni) { this.olcekle(); if (!/^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName)) this.k.focus({ preventScroll: true }); }
     },
     olcekle: function () {
-      var u = this.e.baslik ? 18 : 0, o = Math.min(3, (this.kutu.clientWidth - 12) / this.e.w, (this.kutu.clientHeight - 12) / (this.e.h + u));
+      var e = this.e, k = this.kutu, w = k.clientWidth, h = k.clientHeight, boy = e.h + (e.baslik ? 18 : 0), o = Math.min(3, (w - 12) / e.w, (h - 12) / boy), sag = 0, s, d, q;
+      // Koyu panelli tuval sohbetin son iki satırını ve defteri örtmesin: üstte Kapat düğmesine, altta sohbete, sağda deftere yer ayrılır
+      if (e.arka) {
+        s = this.tz.arac.sec('.oy-sohbet', k); d = this.tz.arac.sec('.tz-defter', this.tz.kutu); q = k.getBoundingClientRect(); d = d && d.getBoundingClientRect();
+        if (d && d.height && d.top < q.bottom && d.bottom > q.top && d.left > q.left + w / 2) sag = q.right - d.left;
+        o = Math.max(o * (w > 500 ? 0.6 : 0.7), Math.min(o, (w - 12 - sag) / e.w, (h - 44 - (h - s.offsetTop - s.offsetHeight) - 2.5 * parseFloat(getComputedStyle(s).fontSize)) / boy));
+      }
+      this.k.classList.toggle('arka', e.arka); this.k.style.paddingRight = sag + 'px';
       if (o > 0) this.k.style.setProperty('--o', o);
     },
     kur: function () {
       var self = this, e = this.e, p = yap('div', 'ath-pano' + (e.arka ? ' arka' : '')), ic = yap('div', 'ath-ic'), b, x = yap('button', 'ui-kapat');
-      this.k.classList.toggle('arka', e.arka);
       this.k.style.setProperty('--w', e.w); this.k.style.setProperty('--h', e.h);
       if (e.baslik) { b = yap('p', 'ath-baslik'); b.textContent = e.baslik; p.appendChild(b); }
       this.l = e.ogeler.map(function (n, i) { return self.oge(n, i); });
@@ -85,7 +93,7 @@
         var git = function () { clearTimeout(bekle); bekle = null; son = performance.now(); self.yolla({ tur: 'slider', id: n.id, deger: Number(ic.value) }); };
         // sürüklerken sık sık, bırakınca bir kez daha gider
         ic.addEventListener('input', function () { goster(); if (performance.now() - son > 120) git(); else if (!bekle) bekle = setTimeout(git, 120); });
-        ic.addEventListener('change', git);
+        ic.addEventListener('change', function () { goster(); git(); });
         f = function (n) { d.textContent = n.yazi || ''; if (dNo !== (n.dNo || 0)) { dNo = n.dNo || 0; ic.value = n.deger; goster(); } ic.setAttribute('aria-label', n.yazi || n.id); };
       } else { k = yap('span', 'ath-yazi'); f = function (n) { yaz(n); k.style.color = renk(n.renk, 'text'); }; }
       k.style.left = 'calc(var(--o)*' + n.x + 'px)'; k.style.top = 'calc(var(--o)*' + n.y + 'px)';
