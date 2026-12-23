@@ -280,8 +280,11 @@
   T.EK.pencere = function (o, i) {
     var p = i.kim ? o.sunucu.getPlayer(i.kim) : o.ben, s = null;
     if (!p) return;
-    if (!o.script) { o.yay({ t: 'uyari', yazi: 'Önce Çalıştır\'a bas; ortada henüz script yok' }); return; }
-    if (!p._.ui) s = o.tetikle('main', p, i.mesaj ? { message: i.mesaj } : {});
+    if (o.sistem) {      // panel adımı: pencereyi açan sohbet yazısı verildiyse önce o yazılır
+      if (!p._.ui && i.mesaj) o.sistem.genel('player_chat', p, null, { message: i.mesaj });
+      if (!p._.ui) { o.yay({ t: 'uyari', yazi: p._.ad + ' için açık bir pencere yok; sunucu paketi yok saydı' }); return; }
+    } else if (!o.script) { o.yay({ t: 'uyari', yazi: 'Önce Çalıştır\'a bas; ortada henüz script yok' }); return; }
+    else if (!p._.ui) s = o.tetikle('main', p, i.mesaj ? { message: i.mesaj } : {});
     if (!(s && s.hata) && p._.ui) s = o.arayuzVeri(p, { veri: i.veri || {}, son: i.son || '' });
     if (s && s.hata) o.olayHatasi = s.hata;
   };

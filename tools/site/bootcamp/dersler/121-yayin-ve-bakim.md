@@ -424,7 +424,8 @@ Yukarı ok tuşu son komutu geri getirir; yalnız adı değiştirirsin.
 dene("Geri dönüş paketi hazır", function (d) { var z = d.dosya("canli", "world/mappet-packs/onceki.zip"); d.olsun(z, "canli sunucuda world/mappet-packs/onceki.zip yok. Konsoluna: mp pack export onceki"); d.olsun(!z.zip["scripts/carsi.js"], "onceki paketinin içinde carsi.js de var: paketi yeni dosyayı koyduktan sonra almışsın."); });
 dene("Çarşı canlıda ve onaylı", function (d) { d.olsun(d.dosya("canli", "world/mappet/scripts/carsi.js"), "canli sunucunun scripts klasöründe carsi.js yok."); d.olsun(d.butunluk("carsi") === "APPROVED", "carsi onaysız duruyor. canli konsoluna: mp security approve carsi"); });
 dene("Yalnız üç kişiye açık", function (d) {
-  var s = d.k.sunucu.canli, a = s.bellek.acik_carsi, o = s.oyuncular, var_ = Object.keys(o).filter(function (x) { return o[x].deneyen !== undefined; });
+  var s = d.k.sunucu.canli; d.olsun(s.acik && s.bellek, "canli sunucu kapalı: içerideki herkes düştü, komutlar da işlenmez. Yayın sunucu açıkken yapılır, Sunucuyu başlat de.");
+  var a = s.bellek.acik_carsi, o = s.oyuncular, var_ = Object.keys(o).filter(function (x) { return o[x].deneyen !== undefined; });
   d.olsun(a !== "herkes", "acik_carsi = herkes: çarşı bir anda bütün sunucuya açıldı."); d.olsun(a === "deneme", "canli sunucuda acik_carsi " + (a === undefined ? "satırı yok" : "= " + a) + ", deneme olmalı.");
   d.olsun(var_.sort().join() === "Can,Ece,Naz", "deneyen satırı olanlar: " + (var_.join(", ") || "kimse") + ". Ece, Can ve Naz olmalı.");
 });

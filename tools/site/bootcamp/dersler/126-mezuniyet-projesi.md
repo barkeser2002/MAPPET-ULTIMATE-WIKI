@@ -194,7 +194,7 @@ k.scripts.degirmen = "function yetkiliMi(p)\n{\n    return String(p.getName()).t
 
 ```denetim
 function un(d) { return d.puan("degirmen_un", true); }
-function ac(d, p) { d.sistem.genel("player_chat", p, null, { message: "!degirmen" }); d.bekle(1); var h = d.olay("scripthatasi")[0]; d.olsun(!h, h ? "degirmen scripti hata verdi: " + h.hata.mesaj : ""); return d.pencere(p); }
+function ac(d, p) { d.sistem.genel("player_chat", p, null, { message: "!degirmen" }); d.bekle(1); var h = d.olay("scripthatasi")[0]; d.olsun(!h, h ? "degirmen scripti hata verdi: " + h.hata.mesaj.replace(/\.$/, "") + "." + " " + (h.hata.aciklama || "") + (h.hata.satir && !/satır/.test(h.hata.aciklama) ? " " + h.hata.satir + ". satıra bak." : "") : ""); return d.pencere(p); }
 dene("Yetkili sıfırlayabiliyor", function (d) { var w = ac(d, d.oyuncu); d.olsun(w.varMi("sifirla"), "Oyuncu yetkili ama sıfırlama düğmesini görmüyor. Listede adı küçük harfle mi yazılı?"); d.tikla("sifirla"); d.olsun(un(d) === 0, "Oyuncu düğmeye bastı, un " + un(d) + " kaldı."); });
 dene("Yabancı düğmeyi görmüyor", function (d) { var e = d.baskasi("Ece", 2, 64, 2), w = ac(d, e); d.olsun(!w.varMi("sifirla"), "Ece yetkili değil ama Unu sıfırla düğmesi ekranında duruyor."); d.olsun(w.varMi("ekmek"), "Ece ekmek düğmesini de görmüyor. O herkese açık kalmalı."); });
 dene("Sahte paket işe yaramıyor", function (d) { var e = d.baskasi("Ece", 2, 64, 2); ac(d, e); d.paket({}, "sifirla", e); d.olsun(un(d) === 5, "Ece düğmeyi görmeden sahte paket yolladı ve un " + un(d) + " oldu. Yetkiyi dugme fonksiyonunda da sor."); });
@@ -240,7 +240,7 @@ Aklına konu gelmiyorsa **Çözümü göster** altında bir gece bekçisi projes
 ```
 
 ```gorev
-Kendi projeni kur. İçinde konuşup görev veren bir NPC, bitince ödül veren bir görev, oyuncuyu fark eden bir bölge, kalıcı bir satır, düğmesi çalışan bir pencere ve yalnız `Oyuncu` adlı oyuncuya açık bir iş olsun. Sonra baştan sona oyna.
+Kendi projeni kur. İçinde konuşup görev veren bir NPC, bitince ödül veren bir görev, oyuncuyu fark eden bir bölge, kalıcı bir satır, düğmesi çalışan bir pencere ve yalnız `Oyuncu` adlı oyuncuya açık bir iş olsun. NPC'nin görünüşünü, görevin başlığını ve düğmenin `.id("...")` adını unutma. Sonra baştan sona oyna.
 ```
 
 ```adimlar
@@ -314,7 +314,7 @@ Yetki satırı kırmızı kalıyorsa: yönetici işini `Oyuncu` yaptırabilmeli,
 
 ```denetim
 var YAZI = /"([^"\\\n]*)"|'([^'\\\n]*)'/g, HAZIR = /^(quests|dialogue|factions|chains)\./;
-function saglam(d) { var h = d.olay("scripthatasi")[0]; d.olsun(!h, h ? '"' + h.ad + '" scripti hata verdi' + (h.hata.satir ? " (" + h.hata.satir + ". satır)" : "") + ": " + h.hata.mesaj : ""); }
+function saglam(d) { var h = d.olay("scripthatasi")[0]; d.olsun(!h, h ? '"' + h.ad + '" scripti hata verdi' + (h.hata.satir ? " (" + h.hata.satir + ". satır)" : "") + ": " + h.hata.mesaj.replace(/\.$/, "") + ". " + (h.hata.aciklama || "") : ""); }
 function acik(p) { return p._.ui && !p._.ui._.kapali ? p._.ui : null; }
 function kapat(d) { if (acik(d.oyuncu)) d.ortam.arayuzKapat(d.oyuncu); if (d.ben.konusma) d.sistem.konusmaKapat(d.oyuncu, true); if (d.ben.masa) d.sistem.masaKapat(d.oyuncu); }
 function adlar(l) { return Object.keys(l || {}); }
@@ -672,7 +672,7 @@ Konsolun başlığına bak: `export` kaynakta, `import` ve `approve` hedefte yaz
 ```
 
 ```denetim
-dene("İçerik arkadaşının sunucusunda", function (d) { d.olsun(d.dosya("arkadas", "world/mappet-packs/degirmen.zip"), "degirmen.zip arkadas sunucusunun world/mappet-packs klasöründe değil."); var e = [["npcs", "degirmen_usta"], ["dialogues", "degirmen_dert"], ["quests", "degirmen_zombi"], ["scripts", "degirmen"]].filter(function (x) { return !(d.k[x[0]] || {})[x[1]]; }).map(function (x) { return x[0]; }); d.olsun(!e.length, "arkadas sunucusunda eksik tür var: " + e.join(", ") + ". Pakete o türü yazdın mı, orada import ettin mi?"); });
+dene("İçerik arkadaşının sunucusunda", function (d) { d.olsun(d.dosya("arkadas", "world/mappet-packs/degirmen.zip"), "degirmen.zip arkadas sunucusunun world/mappet-packs klasöründe değil."); d.olsun(Object.keys(d.dosya("arkadas", "world/mappet-packs/degirmen.zip").zip || {}).length > 1, "arkadas sunucusundaki degirmen.zip boş: paketi orada yapmışsın, o sunucuda daha hiçbir şey yok. Paketi seninki konsolunda dört türle yap, sonra kopyala: npcs, dialogues, quests, scripts."); var e = [["npcs", "degirmen_usta"], ["dialogues", "degirmen_dert"], ["quests", "degirmen_zombi"], ["scripts", "degirmen"]].filter(function (x) { return !(d.k[x[0]] || {})[x[1]]; }).map(function (x) { return x[0]; }); d.olsun(!e.length, "arkadas sunucusunda eksik tür var: " + e.join(", ") + ". Pakete o türü yazdın mı, orada import ettin mi?"); });
 dene("Script onaylı, ses yerinde", function (d) { d.olsun(d.butunluk("degirmen") === "APPROVED", "degirmen scripti onaysız. arkadas konsolunda: mp security approve degirmen"); d.olsun(d.k.sunucu.arkadas.dosya["world/mappet/audio/degirmen.ogg"], "degirmen.ogg arkadas sunucusunda yok. Ses pakete girmez, elle kopyalanır."); });
 dene("Komut orada da çalışıyor", function (d) { d.is({ tur: "sohbet", yazi: "!degirmen" }); d.olsun(d.arayuz(), "!degirmen yazıldı, pencere açılmadı. Sunucu ayarlarında sohbet mesajı olayını degirmen / sohbet fonksiyonuna bağla."); });
 dene("Arkadaşının defteri temiz", function (d) { var b = d.k.sunucu.arkadas.bellek || {}; d.olsun(!b.degirmen_un && !d.dosya("arkadas", "world/mappet/states.json"), "Senin köyünün defteri de gitmiş: arkadas sunucusunda states.json senin satırlarınla duruyor."); d.olsun(d.yapti(/^sohbet:!degirmen/), "Kurulumu bir kez kendin dene: sohbete !degirmen yaz."); });

@@ -442,7 +442,7 @@
   (window.BootEk = window.BootEk || []).push({
     kur: function (tz) { if (!tz.pencere) tz.pencere = new Pencere(tz); tz.pencere.guncelle(null); },
     anlik: function (tz, d) { if (tz.pencere) tz.pencere.guncelle(d.arayuz); },
-    /** kontrol: ["paket"], ortam.paketler: [[düğme yazısı, veri, basılan id, oyuncu adı]]
+    /** kontrol: ["paket"], ortam.paketler: [[düğme yazısı, veri, basılan id, oyuncu adı, pencereyi açan sohbet yazısı]]
         ["pencereTus", 28, "Enter'a bas"]: pencere açıkken klavye tuşu (Mappet'in tuş numarası), klavyesi olmayan telefon için */
     dugme: function (tz, ad, k) {
       if (ad[0] === 'pencereTus') {
@@ -451,7 +451,7 @@
       }
       if (ad !== 'paket') return;
       (tz.adim.ortam.paketler || []).forEach(function (y, i) {
-        var b = tz.arac.dugme('tz-tetik', y[0], function () { tz.yolla({ t: 'ek', ad: 'pencere', veri: y[1], son: y[2], kim: y[3] }, true); });
+        var b = tz.arac.dugme('tz-tetik', y[0], function () { tz.yolla({ t: 'ek', ad: 'pencere', veri: y[1], son: y[2], kim: y[3], mesaj: y[4] }, true); });
         b.dataset.p = 'paket/' + i; k.appendChild(b);
       });
       return true;

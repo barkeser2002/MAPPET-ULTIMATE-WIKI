@@ -356,7 +356,7 @@
       this.kumeler = this.kumeler.filter(function (k) { k.yas = t - k.t; return k.yas < 2100; });
       var de = sinir((t - this.degisti) / 260, 0, 1);
       this.o.ciz({
-        kamera: kam, zaman: this.az ? 0 : t, gunSaati: d.zaman, yagmur: d.yagmur, bloklar: d.bloklar, varliklar: l, parcaciklar: this.kumeler,
+        kamera: kam, zaman: this.az ? 0 : t, gunSaati: d.zaman, yagmur: d.yagmur, bloklar: d.bloklar, varliklar: this.uzak || this.s.seyir ? l : l.filter(function (v) { return Math.hypot(v.x - kam.x, v.z - kam.z) > 0.45 || Math.abs(v.y + 1 - kam.y) > 1.4; }), parcaciklar: this.kumeler,
         el: this.uzak || this.s.seyir || !d.cevrimici || b.kip === 3 || b.cekim ? null : { esya: de < 0.5 ? this.oncekiEl : this.eldeki, salla: this.vurus(t), in: de < 1 ? 1 - Math.abs(de * 2 - 1) : 0 },
         hedef: this.nisanli && !this.nisanli.varlik ? this.nisanli : null, cizgiler: this.s.cizgiler ? this.s.cizgiler() : null, isaret: d.yon ? { x: kon[0], y: 64, z: kon[2], yon: this.yon } : null
       });

@@ -264,7 +264,7 @@ Aynı kural ölüm ekranındaki oyuncu için de geçerli. Canı 0 iken çantası
 ```
 
 ```gorev
-`bosYer(p)` çantada boş göz varsa `true` dönsün. `ode`, yer yoksa haber verip çıksın ve satırı **silmesin**. Gözler 0 ile 35 arasıdır: `env.getStack(i).isEmpty()`.
+`bosYer(p)` çantada boş göz varsa `true` dönsün. `ode`, yer yoksa ya da oyuncunun canı 0 ise (`p.getHp() <= 0`) haber verip çıksın ve satırı **silmesin**. Gözler 0 ile 35 arasıdır: `env.getStack(i).isEmpty()`.
 ```
 
 ```adimlar
@@ -311,6 +311,8 @@ function hak(d) { return d.durum("odul_" + d.oyuncu._.uuid) || 0; }
 dene("Dolu çantada ödül saklanıyor", function (d) { d.doldurCanta(); savas(d); d.olsun(d.yerde("gold_ingot") === 0, "Çanta doluydu, altın yere düştü. Oradan herkes alabilir. Vermeden önce bosYer(p) ile bak."); d.olsun(hak(d) === 1, "Çanta doluydu, altın verilmedi ama defterde hak satırı da kalmadı. reset, çantaya baktıktan sonra gelmeli."); d.olsun(d.sohbet().length > 0 || d.olay("cubuk").length > 0 || d.olay("aksiyon").length > 0, "Ödül saklandı ama oyuncuya hiçbir şey söylenmedi."); }, { oyuncular: [] });
 dene("Yer açınca kapıdan alınıyor", function (d) { d.doldurCanta(); savas(d); d.bekle(190); d.gozBosalt(d.oyuncu, 20); d.blokaTikla("sag", 0); d.olsun(altin(d) === 1, "Çantanın 20. gözü boş, kapı taşına tıkladın ama çantanda " + altin(d) + " altın var. 0'dan 35'e bütün gözlere bakılmalı."); d.olsun(!hak(d), "Altın verildi ama hak satırı defterde kaldı."); }, { oyuncular: [] });
 dene("Yer varsa hemen veriliyor", function (d) { savas(d); d.olsun(altin(d) === 1 && !hak(d), "Çanta neredeyse boştu, savaş bitince " + altin(d) + " altın geldi. 1 olmalı."); }, { oyuncular: [] });
+dene("Saklanan ödül söyleniyor", function (d) { d.doldurCanta(); savas(d); d.olsun(hak(d) === 1, "Çanta doluydu ama defterde hak satırı yok."); var l = d.sohbet().concat(d.aksiyon(), d.baslik()).map(function (x) { return String(x && x.yazi || x).replace(/§./g, ""); }).filter(function (x) { return !/^Arena .*kapanıyor|^Savaşa |^SAVAŞ$|^KAZANDINIZ$/.test(x); }); d.olsun(l.length, "Ödül saklandı ama oyuncuya hiçbir şey söylenmedi."); }, { oyuncular: [] });
+dene("Ölüm ekranındaki bekliyor", function (d) { d.ortam.defter.setNumber("odul_" + d.oyuncu._.uuid, 1); d.ben.can = 0; d.blokaTikla("sag", 0); d.olsun(altin(d) === 0 && hak(d) === 1, "Canı 0 olan oyuncunun çantasına altın kondu, yeniden doğunca çantası boşalacak. ode, vermeden önce cana da bakmalı: p.getHp() <= 0"); }, { oyuncular: [] });
 ```
 
 ## Görev: herkes payını alsın
