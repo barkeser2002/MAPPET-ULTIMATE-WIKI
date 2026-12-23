@@ -325,7 +325,7 @@ class Yonetmen {
           await k.git(`renk-${harf}`, 0.4, b); k.bas(); ses.efekt('tik'); ed.yaz(`§${harf}`); await saat.sur(0.2, b);
         } finally { bitir(); ac(false); }
       })();
-      case 'sec': return (async () => { const r1 = k.yer(`${a[0]}:`), r2 = k.yer(`${a[1]}:`); if (!r1 || !r2) return; const l: ReturnType<Katman['secim']>[] = []; for (let n = a[0]; n <= a[1]; n++) { const r = ed.yer(n); if (r && r.width > 2) l.push(k.secim(() => ed.yer(n))); } try { await saat.sur(0.5, b, (o) => l.forEach((q, i) => q.oran(Math.max(0, Math.min(1, o * l.length - i))))); await saat.sur(0.5, b); } finally { l.forEach((q) => q.bitir()); } })();
+      case 'sec': return (async () => { const ust = k.yer(`${a[0]}:`), alt = k.yer(`${a[1]}:`), kutu = k.yer('editor'); if (ust && alt && kutu && (ust.top < kutu.top || alt.bottom > kutu.bottom)) { ed.imlec(a[1]); ed.imlec(a[0]); } const r1 = k.yer(`${a[0]}:`), r2 = k.yer(`${a[1]}:`); if (!r1 || !r2) return; const l: ReturnType<Katman['secim']>[] = []; for (let n = a[0]; n <= a[1]; n++) { const r = ed.yer(n); if (r && r.width > 2) l.push(k.secim(() => ed.yer(n))); } try { await saat.sur(0.5, b, (o) => l.forEach((q, i) => q.oran(Math.max(0, Math.min(1, o * l.length - i))))); await saat.sur(0.5, b); } finally { l.forEach((q) => q.bitir()); } })();
       case 'kod': y.ed.ayarla(kodu(a[0])); ses.efekt('tus'); return;
       case 'odak': ed.isaretle(a[0] ?? []); return;
       case 'oku': return (async () => { for (const n of a[0] as number[]) { ed.isaretle([n]); await saat.sur(a[1] ?? 0.8, b); } ed.isaretle([]); })();
@@ -336,7 +336,7 @@ class Yonetmen {
       case 'sohbet': void y.calistir(); ses.efekt('mesaj'); return;
       case 'kamera': {
         const h = a[0] as Bakis, sn = a[1] ?? 1.2; let o = 0; const bas = saat.t; void sn;
-        y.kamera(() => { o = Math.min(1, (saat.t - bas) / sn); const e = yumusak(o), i = (a[2] as Bakis) ?? {x: 0.5, z: 0.5, yon: 0, egim: 3}; return {x: i.x + (h.x - i.x) * e, z: i.z + (h.z - i.z) * e, yon: i.yon + (h.yon - i.yon) * e, egim: i.egim + (h.egim - i.egim) * e}; }); return;
+        y.kamera(() => { o = Math.min(1, (saat.t - bas) / sn); const e = yumusak(o), i = {x: 0.5, z: 0.5, yon: 0, egim: 3, ...(a[2] as Partial<Bakis>)}, ara = (n: 'x' | 'z' | 'yon' | 'egim') => i[n] + ((h[n] ?? i[n]) - i[n]) * e; return {x: ara('x'), z: ara('z'), yon: ara('yon'), egim: ara('egim')}; }); return; // yazılmayan yön ya da yer olduğu gibi kalır
       }
       default: console.warn('Bilinmeyen iş', ad);
     }

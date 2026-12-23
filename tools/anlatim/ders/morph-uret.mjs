@@ -62,7 +62,7 @@ const RET1 = (x) => K1(`return ${x};`), S3 = (...ic) => K3(...ic), B5M = (o) => 
 const D7K = (t, k) => K7(ADIM7(t, k), `${DON7} ${CAG7}`), IC7 = (...ic) => BL(DON7, ...KAP(BEKLE('i * 2'), ...ic));
 const DENE = {
   1: [
-    ['s1-bos', B1], ['s1-tirnak', RET1('veri.has(Scale) ? veri.getFloat("Scale") : 1')], ['s1-ters', RET1('veri.has("Scale") ? 1 : veri.getFloat("Scale")')], ['s1-harf', RET1('veri.has("scale") ? veri.getFloat("Scale") : 1')], ['s1-null', RET1('veri.getFloat("Scale") === null ? 1 : veri.getFloat("Scale")')], ['s1-hepbir', RET1('1')], ['s1-tam', RET1('veri.has("Scale") ? veri.getInt("Scale") : 1')],
+    ['s1-bos', B1], ['s1-tirnak', RET1('veri.has(Scale) ? veri.getFloat("Scale") : 1')], ['s1-ters', RET1('veri.has("Scale") ? 1 : veri.getFloat("Scale")')], ['s1-harf', RET1('veri.has("scale") ? veri.getFloat("Scale") : 1')], ['s1-null', RET1('veri.getFloat("Scale") === null ? 1 : veri.getFloat("Scale")')], ['s1-kisayol', B1.map((x) => x.replace('"Boy: " + boyu(veri)', '"Boy: 1"'))], ['s1-hepbir', RET1('1')], ['s1-tam', RET1('veri.has("Scale") ? veri.getInt("Scale") : 1')],
     ['s1-donus', K1('veri.has("Scale") ? veri.getFloat("Scale") : 1;')], ['s1-evet', RET1('veri.has("Scale")')], ['s1-kim', RET1('has("Scale") ? veri.getFloat("Scale") : 1')], ['s1-ipucu', IPU], ['s1-ipucu2', IPU],
     ['s1-dogru', K1('if (!veri.has("Scale")) return 1;', '', OKU1)],
   ],
@@ -72,7 +72,7 @@ const DENE = {
     ['s2-dogru', K2(`var m = ${YAP};`, '', 'if (m) npc.setMorph(m);')],
   ],
   3: [
-    ['s3-bos', B3], ['s3-add', S3('liste.add(parca);', TAK3)], ['s3-set', S3(EKLE3, 'veri.set("Skin", liste);')], ['s3-kutu', S3(EKLE3, 'veri.setCompound("Skin", liste);')], ['s3-takmadi', S3(EKLE3)], ['s3-bosliste', S3(TAK3)], ['s3-cam', S3('veri.setInt("Color", renk | 0);')], ['s3-ad', S3(EKLE3, TAK3.replace('Skin', 'skin'))], ['s3-tirnak', S3(EKLE3, 'veri.setList("Skin", "liste");')], ['s3-kendisi', S3('liste.addCompound(veri);', TAK3)], ['s3-parcaya', S3(EKLE3, 'parca.setList("Skin", liste);')], ['s3-ipucu', IPU], ['s3-ipucu2', IPU],
+    ['s3-bos', B3], ['s3-add', S3('liste.add(parca);', TAK3)], ['s3-set', S3(EKLE3, 'veri.set("Skin", liste);')], ['s3-kutu', S3(EKLE3, 'veri.setCompound("Skin", liste);')], ['s3-takmadi', S3(EKLE3)], ['s3-bosliste', S3(TAK3)], ['s3-cam', S3('veri.setInt("Color", renk | 0);')], ['s3-ad', S3(EKLE3, TAK3.replace('Skin', 'skin'))], ['s3-tirnak', S3(EKLE3, 'veri.setList("Skin", "liste");')], ['s3-parcakendi', S3('veri.setCompound("Skin", parca);')], ['s3-kendisi', S3('liste.addCompound(veri);', TAK3)], ['s3-parcaya', S3(EKLE3, 'parca.setList("Skin", liste);')], ['s3-ipucu', IPU], ['s3-ipucu2', IPU],
     ['s3-dogru', S3(TAK3, EKLE3)],
   ],
   4: [['s4-yok', 0], ['s4-zaten', 2], ['s4-ipucu', IPU], ['s4-dogru', 1]],
@@ -248,7 +248,7 @@ export default ders(oku({
       durum: [
         {hata: null, kod: 'has\\( *Scale', ad: 's1-tirnak', yer: '~has(', yazi: 'Alanın adı bir yazıdır: veri.has("Scale")'}, {hata: null, neden: '"has" is not defined', ad: 's1-kim', yer: '~has(', yazi: 'Fotoğrafa sorulur: veri.has("Scale")'}, {kod: 'getInt\\( *"Scale|parseInt|Math\\.(?:round|floor)', ad: 's1-tam', yer: '~"Scale"'}, {neden: 'yazdı[\\s\\S]*için 1 döndü', kod: '\\.has\\(', ad: 's1-ters', yer: '~has('},
         {neden: 'için undefined döndü', kod: 'return 1', ad: 's1-yarim', yer: '~has(', iyi: true}, {neden: 'undefined', ad: 's1-donus', yer: '~"Scale"'}, {neden: '"Boy: (?:false|true)"', ad: 's1-evet', yer: '~has('}, {neden: '"Boy: 0"', kod: 'null|undefined|isNaN|typeof', ad: 's1-null', yer: '~getFloat'}, {neden: '"Boy: 0"', ad: 's1-bos', yer: '~getFloat("Scale")'},
-        {neden: 'için 1 döndü', yok: '\\.has\\(', ad: 's1-hepbir', yer: '~return', iyi: true}, {neden: 'için 1 döndü', ad: 's1-harf', yer: '~has('},
+        {neden: 'boyu 0 döndürdü|Scale alanı olmayan', ad: 's1-kisayol', yer: '~getFloat("Scale")', iyi: true}, {neden: 'için 1 döndü', yok: '\\.has\\(', ad: 's1-hepbir', yer: '~return', iyi: true}, {neden: 'için 1 döndü', ad: 's1-harf', yer: '~has('},
       ],
     },
     2: {
@@ -264,7 +264,7 @@ export default ders(oku({
       durum: [
         {hata: null, kod: 'addCompound\\( *(?:veri|liste) *\\)', ad: 's3-kendisi', yer: '~addCompound'}, {hata: null, kod: 'liste\\.(?!addCompound)\\w+\\(', ad: 's3-add', yer: '~liste.', yazi: 'Listeye veri ekleyen emir: liste.addCompound(parca);'}, {hata: null, kod: 'setList\\( *"Skin" *, *"', ad: 's3-tirnak', yer: '~setList', yazi: 'Kutunun adı tırnaksız: veri.setList("Skin", liste);'}, {hata: null, kod: 'veri\\.(?:set|add|put|addList|setTag)\\( *"', ad: 's3-set', yer: '~"Skin", liste', yazi: 'Liste koyan emir: veri.setList("Skin", liste);'}, {hata: null, kod: 'setCompound\\( *"Skin" *, *liste', ad: 's3-kutu', yer: '~setCompound', yazi: 'Liste koyan emir: veri.setList("Skin", liste);'},
         {kod: 'parca\\.setList', ad: 's3-parcaya', yer: '~parca.setList'}, {neden: 'rengi değişmedi', kod: 'veri\\.setInt\\( *"Color"', ad: 's3-cam', yer: '~veri.setInt'}, {neden: 'Skin:\\[\\]', ad: 's3-bosliste', yer: '~setList', iyi: true}, {neden: 'Skin:"[^"]*",\\w+:\\[', ad: 's3-ad', yer: '~setList'}, {neden: 'rengi değişmedi', kod: 'addCompound', yok: 'setList', ad: 's3-takmadi', yer: '~addCompound', iyi: true}, {neden: 'rengi değişmedi', ad: 's3-bos', yer: '~parca.setInt'},
-        {neden: 'kırmızı değil', ad: 's3-renk', yer: '~boya(veri, 0'},
+        {neden: 'parçanın kendisi kondu', ad: 's3-parcakendi', yer: '~setCompound', yazi: 'Önce listeye: liste.addCompound(parca); sonra listeyi koy', iyi: true}, {neden: 'kırmızı değil', ad: 's3-renk', yer: '~boya(veri, 0'},
       ],
     },
     4: {soru: ['s4-yok', 's4-dogru', 's4-zaten'], ipucu: ['s4-ipucu']},
@@ -273,7 +273,7 @@ export default ders(oku({
       durum: [
         {hata: null, kod: '[^.\\w]getLogger', ad: 's5-logger', yer: '~getLogger', yazi: 'Günlük Mappet’indir: mappet.getLogger().warning(...)'}, {hata: null, kod: 'giydir\\(npc, metin\\)\\s*\\{(?:(?!function main)[\\s\\S])*\\b(?:c|p)\\.(?:send|getObject)', ad: 's5-sohbet', yer: '~.send'}, {kod: '\\btry\\b', ad: 's5-try', yer: '~try'}, {kod: 'if *\\( *!? *metin', ad: 's5-metin', yer: '~metin)'}, {neden: 'görünmez oldu[\\s\\S]*\\nSağlam metin köylüye', kod: 'if *\\( *m *\\)', ad: 's5-ters', yer: '~if (m)'},
         {neden: 'görünmez oldu', kod: 'setMorph\\( *m *\\)[\\s\\S]*if *\\( *!', ad: 's5-sonra', yer: '~setMorph'}, {neden: 'görünmez oldu', kod: 'fred", *Skin', yok: 'if *\\( *!', ad: 's5-virgul', yer: '~BAYRAMLIK ='}, {neden: 'görünmez oldu', kod: 'if *\\( *!', ad: 's5-donus', yer: '~if (!', iyi: true}, {neden: 'görünmez oldu', ad: 's5-bos', yer: '~createMorph'},
-        {neden: 'false beklenirdi', kod: 'return *"false"', ad: 's5-yazi', yer: '~"false"'}, {neden: 'false beklenirdi', ad: 's5-atlar', yer: '~return', iyi: true}, {neden: 'uyarı yazılmadı', kod: 'getLogger', ad: 's5-seviye', yer: '~getLogger', yazi: 'Uyarı yazan: mappet.getLogger().warning(...)'}, {neden: 'uyarı yazılmadı', ad: 's5-gunluk', yer: '~return false', iyi: true}, {neden: 'giydirilmedi', ad: 's5-giymez', yer: '~return true'}, {neden: 'true beklenirdi', ad: 's5-truesiz', yer: '~setMorph', iyi: true},
+        {neden: 'yazısını döndürdü', ad: 's5-yazi', yer: '~return "'}, {neden: 'false beklenirdi', kod: 'return *"false"', ad: 's5-yazi', yer: '~"false"'}, {neden: 'false beklenirdi', ad: 's5-atlar', yer: '~return', iyi: true}, {neden: 'uyarı yazılmadı', kod: 'getLogger', ad: 's5-seviye', yer: '~getLogger', yazi: 'Uyarı yazan: mappet.getLogger().warning(...)'}, {neden: 'uyarı yazılmadı', ad: 's5-gunluk', yer: '~return false', iyi: true}, {neden: 'giydirilmedi', ad: 's5-giymez', yer: '~return true'}, {neden: 'true beklenirdi', ad: 's5-truesiz', yer: '~setMorph', iyi: true},
       ],
     },
     6: {
@@ -307,6 +307,7 @@ export default ders(oku({
     's1-ters': {c: ['Cevapların yeri karışmış. Satır varsa boyu oku, yoksa bir döndür.'], i: YER()},
     's1-harf': {c: ['Bir buçuk kat boyundaki de bir çıktı. Sorduğun ad, künyedekiyle harfi harfine aynı mı? Büyük harfle başlar.'], i: YER()},
     's1-null': {c: ['Olmayan sayı alanı boş değil, sıfır okunur. O yüzden boş mu diye değil, satır var mı diye sor.'], i: YER()},
+    's1-kisayol': {c: ['Sohbete bir yazmışsın, ama boyu fonksiyonu hâlâ sıfır diyor. Cevabı orada düzelt. Satır var mı diye sor, yoksa bir döndür.'], i: YER()},
     's1-hepbir': {c: ['Çoban tamam. Ama dev gibi biri gelse, ona da bir der. Boyu yazıyorsa, yazanı döndür.'], i: YER()},
     's1-tam': {c: ['Boy bir buçuk olabilir. Tam sayı olarak okursan yarımı düşer, ondalıklı oku.'], i: YER()},
     's1-donus': {c: ['Boyu hesapladın, ama geri vermedin. O satırın başına return koy.'], i: YER()},
@@ -339,6 +340,7 @@ export default ders(oku({
     's3-add': {c: ['Listenin böyle bir emri yok. Veri ekleyen emrin adında Compound geçer.', ].map((x) => [x, x.replace('Compound', 'kompaund')]), i: YER()},
     's3-set': {c: ['Alana liste koyan emrin adı başka. Sonunda List yazar.'], i: YER()},
     's3-kutu': {c: ['Elindeki bir liste, sen onu tek parça diye koydun. Liste koyan emri kullan.'], i: YER()},
+    's3-parcakendi': {c: ['Parçayı tek başına koydun. Oyun orada bir liste bekler, tek parçayı okumaz. Önce parçayı listeye ekle, sonra listeyi koy.'], i: YER()},
     's3-tirnak': {c: ['Tırnak içinde yalnız bir yazı var. Listenin kendisini ver, tırnaksız.'], i: YER()},
     's3-kendisi': {c: ['Listeye künyenin kendisini koydun, iç içe dönüp durdu. Yalnız kırmızı parçayı ekle.'], i: YER()},
     's3-parcaya': {c: ['Listeyi parçanın içine koydun. O, künyenin Skin alanına girecek.'], i: YER()},

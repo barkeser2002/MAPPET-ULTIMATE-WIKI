@@ -49,7 +49,8 @@ export class Katman {
   /** Panelin kaydırılan bir yerinde kalan parçayı ekrana getirir */
   gorunur(h: Hedef) {
     if (typeof h !== 'string' || !h.startsWith('panel:')) return;
-    const ad = h.slice(6), e = /#\d+$/.test(ad) ? kacinci(this.s.kok, ad) : [...this.s.kok.querySelectorAll<HTMLElement>(`.mp-kaplama [data-p="${ad}"]`), ...this.s.kok.querySelectorAll<HTMLElement>(`[data-p="${ad}"]`)].find((x) => x.offsetParent);
+    const ad = h.slice(6); if (!/#\d+$/.test(ad) && this.s.panel?.goster?.(ad)) return; // grafikte kalan düğümü de getirir
+    const e = /#\d+$/.test(ad) ? kacinci(this.s.kok, ad) : [...this.s.kok.querySelectorAll<HTMLElement>(`.mp-kaplama [data-p="${ad}"]`), ...this.s.kok.querySelectorAll<HTMLElement>(`[data-p="${ad}"]`)].find((x) => x.offsetParent);
     e?.scrollIntoView({block: 'nearest'});
   }
   /** Farenin ucunun duracağı nokta: düğmenin ortası, metnin altı */
