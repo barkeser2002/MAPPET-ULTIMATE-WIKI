@@ -233,7 +233,7 @@ export default ders(oku({
       durum: [
         {hata: true, kod: '\\.id\\( *[^"\'\\s)]', ad: 's3-tirnak', yer: '~.id(', yazi: 'id bir yazıdır, tırnak ister: .id("koy")'}, {hata: null, neden: '"ctx" is not defined', ad: 's3-ctxyok', yer: '~ctx.getLast', yazi: 'Bir üst satıra: var ctx = p.getUIContext();'}, {hata: null, kod: '\\bp\\.getLast', ad: 's3-oyuncu', yer: '~p.getLast', yazi: 'Son basılanı pencerenin bilgisi bilir: ctx.getLast()'},
         {hata: null, kod: ICI('main', 'getUIContext'), ad: 's3-main', yer: '~getUIContext'}, {yok: 'ui\\.button', kod: 'ui\\.label\\("[^"]*K[oö]y', ad: 's3-etiket', yer: '~"Köy'}, {yok: 'ui\\.button', kod: 'getLast', ad: 's3-dugme', yer: '~ui.label', iyi: true}, {yok: 'ui\\.button', ad: 's3-bos', yer: '~ui.label'}, {kod: 'openUI[\\s\\S]*ui\\.button', ad: 's3-sira', yer: '~ui.button'},
-        {neden: '^Pencerede', ad: 's3-yazi', yer: '~ui.button'}, {neden: '^Köy düğmesi var', yok: '\\.id\\(', ad: 's3-id', yer: '~ui.button'}, {neden: '^Köy düğmesi var', ad: 's3-idad', yer: '~.id('}, {neden: '^Düğmeye basılamadı', ad: 's3-boy', yer: '~ui.button'}, {neden: 'basınca "[^"]*getLast[^"]*" yazdı', ad: 's3-icinde', yer: '~getLast'}, {kod: 'getLast\\b(?! *\\()', ad: 's3-parantez', yer: '~getLast'},
+        {neden: "^Basılan düğmenin id'si", ad: 's3-elle', yer: '~.send(', iyi: true}, {neden: '^Pencerede', ad: 's3-yazi', yer: '~ui.button'}, {neden: '^Köy düğmesi var', yok: '\\.id\\(', ad: 's3-id', yer: '~ui.button'}, {neden: '^Köy düğmesi var', ad: 's3-idad', yer: '~.id('}, {neden: '^Düğmeye basılamadı', ad: 's3-boy', yer: '~ui.button'}, {neden: 'basınca "[^"]*getLast[^"]*" yazdı', ad: 's3-icinde', yer: '~getLast'}, {kod: 'getLast\\b(?! *\\()', ad: 's3-parantez', yer: '~getLast'},
         {neden: '^Köy\'e basınca "Basılan:\\S', kod: 'Basılan:"', ad: 's3-bosluk', yer: '~Basılan', iyi: true}, {neden: '^Köy\'e basınca', kod: '\\+ *ctx *\\)', ad: 's3-kutu', yer: '~ctx)'}, {neden: 'satırda hata', ad: 's3-garson', yer: '~function handler'}, {neden: '^Köy', yok: '\\.send\\(', ad: 's3-haber', yer: '~function handler', iyi: true}, {neden: '^Köy', ad: 's3-bicim', yer: '~.send('},
       ],
     },
@@ -242,7 +242,7 @@ export default ders(oku({
       dogru: ['s5-dogru'], ipucu: ['s5-ipucu', 's5-ipucu2'], goster: 's5-goster', tani: {degismedi: 's5-bos'},
       durum: [
         {hata: null, kod: '\\bp\\.isClosed', ad: 's5-kime', yer: '~p.isClosed', yazi: 'Bunu pencerenin bilgisi bilir: ctx.isClosed()'}, {hata: null, neden: '"ctx" is not defined|undefined[^\\n]*isClosed|isClosed[^\\n]*undefined', ad: 's5-ctxyok', yer: '~ctx.isClosed', yazi: 'Sorudan önce: var ctx = p.getUIContext();'}, {kod: 'isClosed\\b(?! *\\()', ad: 's5-parantez', yer: '~isClosed'}, {kod: '! *(?:ctx|p\\.getUIContext\\(\\))\\.isClosed[^{]*\\{?\\s*return', ad: 's5-ters', yer: '~isClosed'},
-        {kod: 'notClosable', ad: 's5-kilit', yer: '~notClosable'}, {neden: '^Esc', yok: 'isClosed', ad: 's5-bos', yer: '~getUIContext'}, {neden: '^Esc', kod: 'setPosition[\\s\\S]*isClosed', ad: 's5-gec', yer: '~isClosed'}, {neden: '^Esc', ad: 's5-cikis', yer: '~isClosed'}, {neden: 'açık kaldı', ad: 's5-acik', yer: '~setPosition'}, {neden: 'satırda hata', ad: 's5-garson', yer: '~function handler'},
+        {kod: 'notClosable', ad: 's5-kilit', yer: '~notClosable'}, {neden: '^Handler ctx', ad: 's5-sormuyor', yer: '~getUIContext', iyi: true}, {neden: '^Esc', yok: 'isClosed', ad: 's5-bos', yer: '~getUIContext'}, {neden: '^Esc', kod: 'setPosition[\\s\\S]*isClosed', ad: 's5-gec', yer: '~isClosed'}, {neden: '^Esc', ad: 's5-cikis', yer: '~isClosed'}, {neden: 'açık kaldı', ad: 's5-acik', yer: '~setPosition'}, {neden: 'satırda hata', ad: 's5-garson', yer: '~function handler'},
         {neden: '^Maden[^\\n]*x 0\\.5', ad: 's5-tutmadi', yer: '~aden")'}, {neden: '^Köy|^Maden', ad: 's5-yer', yer: '~setPosition'},
       ],
     },
@@ -318,6 +318,7 @@ export default ders(oku({
     's3-icinde': {c: ['Tırnağın içinde kalan emir çalışmaz, yazı olarak gider. Tırnağı kapat, artı koy, sonra getLast gelsin.'], i: YER('@0:tırnağı')},
     's3-bosluk': {c: ['Çok yakın! İki noktadan sonra bir boşluk eksik.'], i: YER('@0:boşluk')},
     's3-parantez': {c: ['Emrin sonunda parantez yok, o yüzden çalışmadı. getLast sonuna aç kapa parantez koy.'], i: YER('@0:sonuna')},
+    's3-elle': {c: ['Yazı doğru çıktı, ama koy sözünü elle yazmışsın. Yarın ikinci düğme gelince de koy der. Basılanı getLast ile sor.'], i: YER('@0:basılanı')},
     's3-kutu': {c: ['Bütün bilgiyi yolladın. Bize yalnız son basılan lazım. Onu getLast ile iste.'], i: YER('@0:onu')},
     's3-bicim': {c: ['Garson konuştu, ama başka bir şey söyledi. Basılan, iki nokta, boşluk, sonra düğmenin id’si gelsin.'], i: YER('@0:basılan')},
     's3-oyuncu': {c: ['Neye basıldığını oyuncu değil, pencerenin bilgisi bilir. Onu getUIContext ile al, sonra sor.'], i: YER('@0:onu')},
@@ -339,6 +340,7 @@ export default ders(oku({
     's5-bos': {c: ['Esc hâlâ madene götürüyor. İlk iş, garsonun en başına pencere kapandı mı sorusunu koymak.'], i: YER('@0:garsonun')},
     's5-gec': {c: ['Soru doğru, yeri geç. Garson koştuktan sonra soruyor. Onu ışınlayan satırların üstüne al.'], i: YER('@0:üstüne')},
     's5-cikis': {c: ['Kapandığını anladı, ama durmadı. Sorunun içine return yaz, aşağıya inmesin.'], i: YER('@0:sorunun')},
+    's5-sormuyor': {c: ['Esc artık götürmüyor, güzel! Ama kapanışı soran yok, bu şimdilik şans. En başta pencere kapandı mı diye sor, kapandıysa dur.'], i: YER('@0:başta')},
     's5-parantez': {c: ['Emrin sonunda parantez yok, o yüzden cevap hep evet. isClosed sonuna aç kapa parantez koy.'], i: YER('@0:sonuna')},
     's5-ters': {c: ['Soru ters. Pencere açıkken çıkıyor, basılanı hiç duymuyor. Baştaki ünlemi kaldır.'], i: YER('@0:ünlemi')},
     's5-ctxyok': {c: ['ctx daha yok, ama ona soru soruyorsun. Bir üst satırda pencerenin bilgisini o adla sakla.'], i: YER('@0:bir')},
@@ -418,13 +420,13 @@ export default ders(oku({
     3: [
       ['s3-bos', B3], ['s3-dugme', K3([], ...GAR3)], ['s3-etiket', K3([KOY.replace('button', 'label')], ...GAR3)], ['s3-sira', K(['', BAS, '', AC, KOY], [P, ...GAR3])], ['s3-id', K3([KOY.replace('.id("koy")', '')], ...GAR3)], ['s3-idad', K3([KOY.replace('"koy"', '"Köy"')], ...GAR3)], ['s3-tirnak', K3([KOY.replace('"koy"', 'koy')], ...GAR3)], ['s3-boy', K3([KOY.replace('.wh(160, 20)', '')], ...GAR3)],
       ['s3-haber', K3([KOY], '')], ['s3-icinde', K3([KOY], CTX, '', 'p.send("Basılan: ctx.getLast()");')], ['s3-bosluk', K3([KOY], CTX, '', 'p.send("Basılan:" + ctx.getLast());')], ['s3-parantez', K3([KOY], CTX, '', 'p.send("Basılan: " + ctx.getLast);')], ['s3-kutu', K3([KOY], CTX, '', 'p.send("Basılan: " + ctx);')], ['s3-oyuncu', K3([KOY], 'p.send("Basılan: " + p.getLast());')], ['s3-main', K(['', BAS, KOY, '', AC, ...GAR3], [P])],
-      ['s3-yazi', K3([KOY.replace('"Köy"', '"Pazar"')], ...GAR3)], ['s3-garson', K3([KOY], CTX, '', 'p.send("Basılan: " + ctx.getLastt());')], ['s3-bicim', K3([KOY], CTX, '', 'p.send(ctx.getLast());')], ['s3-ctxyok', K3([KOY], YAZDIR)], ['s3-ipucu', IPU], ['s3-ipucu2', IPU], ['s3-dogru', K3([KOY], 'p.send("Basılan: " + p.getUIContext().getLast());')],
+      ['s3-yazi', K3([KOY.replace('"Köy"', '"Pazar"')], ...GAR3)], ['s3-garson', K3([KOY], CTX, '', 'p.send("Basılan: " + ctx.getLastt());')], ['s3-elle', K3([KOY], 'p.send("Basılan: koy");')], ['s3-bicim', K3([KOY], CTX, '', 'p.send(ctx.getLast());')], ['s3-ctxyok', K3([KOY], YAZDIR)], ['s3-ipucu', IPU], ['s3-ipucu2', IPU], ['s3-dogru', K3([KOY], 'p.send("Basılan: " + p.getUIContext().getLast());')],
     ],
     4: [['s4-oyuncu', 0], ['s4-ikisi', 2], ['s4-ipucu', IPU], ['s4-dogru', 1]],
     5: [
       ['s5-bos', B5], ['s5-gec', K5(CTX, SON, '', ...BL(EGER, ...KOYE), ...BL('else', ...MADENE), '', ...KAPANDI)], ['s5-cikis', K5(CTX, '', ...BL('if (ctx.isClosed())', 'p.send("Kapandı");'), '', SON, '', ...BL(EGER, ...KOYE), ...BL('else', ...MADENE))], ['s5-parantez', K5(CTX, '', ...BL('if (ctx.isClosed)', 'return;'), '', SON, '', ...IKI)], ['s5-ters', K5(CTX, '', ...BL('if (!ctx.isClosed())', 'return;'), '', SON, '', ...IKI)],
       ['s5-ctxyok', K5(...KAPANDI, '', SON0, '', ...IKI)], ['s5-kime', K5(...BL('if (p.isClosed())', 'return;'), '', SON0, '', ...IKI)], ['s5-acik', K5(CTX, '', ...KAPANDI, '', SON, '', ...IKI.filter((x) => !x.includes(KAPA)))], ['s5-kilit', C5.map((x) => x.replace('.background()', '.background().notClosable()'))], ['s5-yer', C5.map((x) => x.replace('-9.5, 64, 4.5', '9.5, 64, 4.5'))],
-      ['s5-tutmadi', K5(CTX, '', ...KAPANDI, '', SON, '', ...IKI.map((x) => x.replace('"maden"', '"Maden"')))], ['s5-garson', K5(CTX, '', ...KAPANDI, '', SON, '', ...IKI.map((x) => x.replace('closeUI', 'closeUi')))], ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(CTX, '', 'if (ctx.isClosed()) return;', '', 'if (ctx.getLast() === "koy") p.setPosition(8.5, 64, 6.5);', 'if (ctx.getLast() === "maden") p.setPosition(-9.5, 64, 4.5);', '', KAPA)],
+      ['s5-tutmadi', K5(CTX, '', ...KAPANDI, '', SON, '', ...IKI.map((x) => x.replace('"maden"', '"Maden"')))], ['s5-sormuyor', K5(CTX, '', SON, '', ...IKI)], ['s5-garson', K5(CTX, '', ...KAPANDI, '', SON, '', ...IKI.map((x) => x.replace('closeUI', 'closeUi')))], ['s5-ipucu', IPU], ['s5-ipucu2', IPU], ['s5-dogru', K5(CTX, '', 'if (ctx.isClosed()) return;', '', 'if (ctx.getLast() === "koy") p.setPosition(8.5, 64, 6.5);', 'if (ctx.getLast() === "maden") p.setPosition(-9.5, 64, 4.5);', '', KAPA)],
     ],
     6: [
       ['s6-bos', B6], ['s6-elle', K6(['Köy koy 0.42', 'Maden maden 0.52', 'İskele iskele 0.62'].map((x) => B_(...x.split(' '))), BUL(KAPA, GOTUR, SELAM))], ['s6-ustuste', K6(DIZ(DUG().replace('.rx(0.5).ry(0.42, i * 24)', '.rxy(0.5, 0.42)')), BUL(KAPA, GOTUR, SELAM))], ['s6-ekran', K6(DIZ(DUG().replace('0.42, i', '0.42 + i')), BUL(KAPA, GOTUR, SELAM))],
