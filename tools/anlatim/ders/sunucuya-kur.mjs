@@ -253,7 +253,7 @@ export default ders(oku({
       dogru: ['s2-dogru'], goster: 's2-goster', baska: false,
       kilavuz: [GOR([]), {ad: 'k2-oku', bitti: [ANAHTARLI, {panel: 'yol/config'}, BASILI('dosya/anahtar.txt')]}, {ad: 'k2-sekme', bitti: [ANAHTARLI, BASILI('dosya/' + LISANS)]}, {ad: 'k2-duzenle', bitti: [ANAHTARLI, {panel: 'snc/yazi'}]}, {ad: 'k2-yaz', bitti: ANAHTARLI}, {ad: 'k2-baslat', bitti: SON}],
       durum: [
-        ...GENEL, {neden: '^mappet_license\\.json bozuldu', yok: '"config/mappet_license\\.json"', ad: 's2-silindi'}, {neden: '^mappet_license\\.json bozuldu', kod: 'license_key\\\\?":\\s*[\\p{L}\\d]', ad: 's2-tirnaksiz'}, {neden: '^mappet_license\\.json bozuldu', ad: 's2-bozuk'},
+        ...GENEL, {neden: '^mappet_license\\.json silinmiş', ad: 's2-silindi'}, {neden: '^mappet_license\\.json bozuldu', kod: 'license_key\\\\?":\\s*[\\p{L}\\d]', ad: 's2-tirnaksiz'}, {neden: '^mappet_license\\.json bozuldu', ad: 's2-bozuk'},
         {neden: 'license_key hâlâ boş', kod: 'server_address\\\\?":\\s*\\\\?"[\\p{L}\\d]', ad: 's2-adres'}, {neden: 'license_key hâlâ boş', ad: 's2-bos'}, {neden: 'license_key şu oldu', ad: 's2-yanlis'}, {neden: 'Sunucu kapalı', ad: 's2-baslat', iyi: true},
       ],
     },
@@ -338,7 +338,7 @@ export default ders(oku({
     's2-bos': {c: ['Günlük yine anahtarı soruyor, lisans dosyasında o satır boş. Anahtarını indirilenler sekmesindeki yazı dosyasından al.'], i: IS('@0:indirilenler', 'snc/indirilenler')},
     's2-tirnaksiz': {c: ['Anahtarın çevresinde tırnak kalmamış, Mappet dosyayı okuyamıyor. Anahtarı iki tırnağın arasına al, sonuna virgül koy.'], i: IS('@0:arasına', 'snc/duzenle')},
     's2-bozuk': {c: ['Dosya bozuldu, bir tırnak, virgül ya da süslü parantez eksik. Toparlayamazsan Baştan kur, yalnız iki tırnağın arasına yaz.'], i: [['@0:toparlayamazsan', 'fare', 'panel:bastan'], ...IS('@0:arasına', 'snc/duzenle')]},
-    's2-silindi': {c: ['Lisans dosyası gitmiş, anahtarı yazacak yer kalmadı. Baştan kur düğmesine bas, bu kez dosyayı düzenle.'], i: IS('@0:baştan', 'bastan')},
+    's2-silindi': {c: ['Lisans dosyası gitmiş, dert değil. Sunucuyu başlat, Mappet onu boş anahtarla yeniden yazar. Sonra anahtarını içine koyarsın.'], i: IS('@0:başlat', 'snc/baslat')},
     's2-adres': {c: ['Anahtarı adres satırına yazmışsın. O satır boş kalsın. Anahtar, bir üstteki license_key satırına gider.'].map((x) => [x, x.replace('license_key', 'laysıns ki')]), i: IS('@0:üstteki', 'snc/duzenle')},
     's2-yanlis': {c: ['Bir anahtar yazdın, ama seninki değil. Tek harfi bile farklı olamaz. Kopyalayıp yapıştırmak en güvenlisi.'], i: IS('@0:kopyalayıp', 'snc/indirilenler')},
     's2-baslat': {c: ['Anahtar yerinde! Lisans dosyası yalnız açılışta okunur. Şimdi sunucuyu başlat.'], i: IS('@0:başlat', 'snc/baslat')},
