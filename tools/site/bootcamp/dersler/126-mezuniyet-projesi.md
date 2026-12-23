@@ -544,7 +544,7 @@ Değirmene iki şey eklendi: `!un 5` ile 5 altına 5 un almak ve girene bir ekme
 ```
 
 ```gorev
-`!un` yalnız 1 ve üstü tam sayıları, en çok da oyuncunun altını kadarını kabul etsin. Gerisinde hiçbir satır değişmesin ve oyuncu doğru kullanımı görsün. Ekmek her oyuncuya bir kez verilsin.
+`!un` yalnız 1 ve üstü tam sayıları, en çok da oyuncunun altını kadarını kabul etsin. Gerisinde hiçbir satır değişmesin ve oyuncu doğru kullanımı görsün. Ekmek her oyuncuya bir kez verilsin. Kaydettikten sonra saldırıyı kendin dene: `!un -50`. Ekmeği alan oyuncunun satırı `degirmen_ekmek`.
 ```
 
 ```adimlar
@@ -631,7 +631,7 @@ Değirmeni bir arkadaşının sunucusuna kuracaksın. Kaynak `seninki`, hedef `a
 ```
 
 ```gorev
-`degirmen` paketini `seninki` sunucusunda yap, `arkadas` sunucusuna kur ve scripti onayla. Sesi kopyala, sohbet olayını `degirmen` / `sohbet` fonksiyonuna bağla ve `!degirmen` yazıp dene.
+`degirmen` paketini `seninki` sunucusunda yap, `arkadas` sunucusuna kur ve scripti onayla. Sesi kopyala, sohbet olayını `degirmen` / `sohbet` fonksiyonuna bağla ve `!degirmen` yazıp dene. Türler: `npcs dialogues quests scripts`. Ses: `world/mappet/audio/degirmen.ogg`.
 ```
 
 ```adimlar

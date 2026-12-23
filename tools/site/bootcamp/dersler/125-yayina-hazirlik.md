@@ -59,7 +59,7 @@ Tuzak: sınırı tam yarıçapa koymak. Duvar dibindeki oyuncu bir savrulmayla d
 ```
 
 ```gorev
-`U.alanda(v)`, verilen varlık arenanın içindeyse `true` dönsün. Döngü her turda alanın dışında kalan üyeleri `birak` ile bıraksın.
+`U.alanda(v)`, verilen varlık arenanın içindeyse `true` dönsün. Döngü her turda alanın dışında kalan üyeleri `birak` ile bıraksın. Sınır, `AYAR.merkez` noktasına `AYAR.yaricap + 2` blok; uzaklığı `uzak(v, AYAR.merkez)` verir.
 ```
 
 ```adimlar
@@ -127,7 +127,7 @@ Tuzak: düzeltmeyi yalnız `acildi` içine koymak. Sunucu açılırken içeride 
 ```
 
 ```gorev
-`girdi` fonksiyonu, oyuna arenanın içinde giren oyuncuyu kapının önüne götürsün. Başka yerde giren olduğu yerde kalsın.
+`girdi` fonksiyonu, oyuna arenanın içinde giren oyuncuyu kapının önüne götürsün. Başka yerde giren olduğu yerde kalsın. İçeride mi: `U.alanda(p)`. Kapıya götüren: `U.kapiya(p)`.
 ```
 
 ```adimlar
@@ -185,7 +185,7 @@ Kolay düzeltme `zayiflat` satırına `yonetici: true` eklemek. Bu **belirtiyi**
 ```
 
 ```gorev
-`calis` içindeki kapıyı ters çevir: komutta `herkes: true` yazmıyorsa yetki sorulsun. `durum` komutu herkese açık kalsın.
+`calis` içindeki kapıyı ters çevir: komutta `herkes: true` yazmıyorsa yetki sorulsun. `durum` komutu herkese açık kalsın. Yetkiyi `yetkiliMi(p)` sorar, reddedilen oyuncu `Bunu yapmaya yetkin yok.` yazısını görür.
 ```
 
 ```adimlar
@@ -254,7 +254,7 @@ Ne kadar akıcı yeter? Yazı ve çubuk için saniyede iki kez bol bol yeter; ç
 ```
 
 ```gorev
-Döngüyü yarım saniyede bire indir, `B.bul` boss'u kimliğiyle bulsun. Sonra oyuncular varken en az 30 saniyelik bir ölçüm yapıp tabloyu yazdır.
+Döngüyü yarım saniyede bire indir, `B.bul` boss'u kimliğiyle bulsun. Sonra oyuncular varken en az 30 saniyelik bir ölçüm yapıp tabloyu yazdır. Boss'un kimliği defterde `arena_boss` satırında. Ölçüm: `/mp profile start 60`, **1 dakika ilerlet**, `/mp profile top 5`.
 ```
 
 ```adimlar
@@ -335,7 +335,7 @@ Kırmızı bir maddeyle şöyle çalışılır:
 ```
 
 ```gorev
-Kalan iki maddeyi düzelt ve yirmi maddenin yirmisini yeşile çevir.
+Kalan iki maddeyi düzelt ve yirmi maddenin yirmisini yeşile çevir. Günlüğe her vuruşu yazan satır `vuruldu` içinde. Boss dışarı düşerse `goster` onu `AYAR.merkez` noktasına koysun.
 ```
 
 ```adimlar
@@ -454,7 +454,10 @@ Tuzak: `states.json` dosyanı da götürmek. İçinde "arena savaşta" yazıyor 
 ```
 
 ```gorev
-`arena` paketini `scripts`, `npcs` ve `huds` türleriyle yap ve `arkadas` sunucusuna kur. Scriptleri onayla, eksik iki olayı bağla, sonra bir savaşı kazan.
+`arena` paketini `scripts`, `npcs` ve `huds` türleriyle yap ve `arkadas` sunucusuna kur. Scriptleri onayla, eksik iki olayı bağla, sonra bir savaşı kazan. Olaylar:
+
+- **Varlık: hasar aldı**: `arena`, fonksiyon `vuruldu`
+- **Oyuncu: giriş yaptı**: `arena`, fonksiyon `girdi`
 ```
 
 ```adimlar
