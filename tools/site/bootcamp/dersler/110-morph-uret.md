@@ -388,7 +388,7 @@ Dönen morph'u önce kutuya al: `var m = mappet.createMorph(metin);`. Boşsa yaz
 
 ```denetim
 var SAGLAM = "{Name:\"blockbuster.fred\",Skin:\"b.a:fred/skins/tuccar.png\"}", BOZUK = "{Name:\"blockbuster.fred\" Skin:\"b.a:fred/skins/tuccar.png\"}";
-function dener(d, metin) { var y = d.fonk("giydir", d.npc("koylu"), metin); d.olsun(typeof y !== "string", "giydir \"" + y + "\" yazısını döndürdü. Tırnaksız yaz: return " + (y === "true" ? y : "false") + "; çünkü if her dolu yazıyı doğru sayar, \"false\" yazısını bile."); return y; }
+function dener(d, metin) { var y = d.fonk("giydir", d.npc("koylu"), metin); d.olsun(typeof y !== "string", "giydir \"" + y + "\" yazısını döndürdü, " + (metin === SAGLAM) + " beklenirdi. Tırnaksız yaz: return " + (y === "true" ? y : "false") + "; çünkü if her dolu yazıyı doğru sayar, \"false\" yazısını bile."); return y; }
 dene("Bozuk metinde köylü yerinde", function (d) { var y = dener(d, BOZUK); d.olsun(/koylu\.png/.test(d.morfMetni(d.npc("koylu"))), "Bozuk metinden sonra köylü görünmez oldu."); d.olsun(y === false, "Bozuk metinde giydir " + y + " döndürdü, false beklenirdi."); });
 dene("Günlük nedenini söylüyor", function (d) { dener(d, BOZUK); d.olsun(d.kayit("warning").length, "Bozuk metin için günlüğe uyarı yazılmadı."); });
 dene("Sağlam metin giydiriliyor", function (d) { var y = dener(d, SAGLAM); d.olsun(/tuccar\.png/.test(d.morfMetni(d.npc("koylu"))), "Sağlam metin köylüye giydirilmedi."); d.olsun(y === true, "Sağlam metinde giydir " + y + " döndürdü, true beklenirdi."); }, {});
