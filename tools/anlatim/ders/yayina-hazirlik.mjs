@@ -1123,7 +1123,7 @@ export default ders(oku({
         ...ER('s2-modul', '"U" is not defined'), ...ER('s2-onek', '"alanda" is not defined'), ...ER('s2-bos', 'getPosition'), ...ERG,
         {neden: '^İçeride', kod: IN('arena', 'if \\(U\\.alanda\\('), ad: 's2-ters'}, {neden: '^İçeride', kod: FN(AU, 'alanda', 'uzak\\([^;]*>'), ad: 's2-yon'}, {neden: '^İçeride', yok: FN(AU, 'alanda', 'return'), ad: 's2-return'}, {neden: '^İçeride', ad: 's2-dar', iyi: true},
         {neden: '^Arenadaki tek', kod: FN('arena', 'don', 'alanda\\([^;]*E\\.kapat\\('), ad: 's2-uyelik'}, {neden: '^Arenadaki tek', kod: ALANDA, yok: OLCU, ad: 's2-true', iyi: true}, {neden: '^Arenadaki tek', kod: OLCU, yok: ALANDA, ad: 's2-dongu', iyi: true}, {neden: '^Arenadaki tek', kod: ALANDA, ad: 's2-genis'},
-        {neden: '^Arenadaki tek', kod: `savas: (?!180)\\d|${IN(AB, 'filter\\(')}|${FN('arena', 'don', 'E\\.kapat')}`, ad: 's2-belirti'}, {neden: '^Arenadaki tek', ad: 's2-basla', iyi: true}, {neden: '^Duvarın', ad: 's2-duvar', iyi: true}, {neden: 'can çubuğu ekranında kaldı', ad: 's2-cubuk'}, {neden: '^Ece uzağa', ad: 's2-tek'}, {neden: '^Ece gitti', ad: 's2-hepsi'},
+        {neden: '^Arenadaki tek', kod: `savas: (?!180)\\d|${IN(AB, 'filter\\(')}|${FN('arena', 'don', 'E\\.kapat')}`, ad: 's2-belirti'}, {neden: '^Arenadaki tek', ad: 's2-basla', iyi: true}, {neden: '^Duvarın dibinde', ad: 's2-duvar', iyi: true}, {neden: '^Duvarın üstüne', ad: 's2-pay', iyi: true}, {neden: 'can çubuğu ekranında kaldı', ad: 's2-cubuk'}, {neden: '^Ece uzağa', ad: 's2-tek'}, {neden: '^Ece gitti', ad: 's2-hepsi'},
       ],
     },
     3: {
@@ -1152,7 +1152,7 @@ export default ders(oku({
       ],
       durum: [
         ...ER('s5-uuid', 'Invalid UUID'), ...ER('s5-sunucu', 'getEntity is not a function'), ...ERG, {yok: FN('arena', 'don', 'scheduleScript'), ad: 's5-durdu'}, {neden: 'fazla seyrek|ekrandan kayboldu|arenada boss yok', kod: FN('arena', 'don', 'scheduleScript\\((?:[2-9]\\d|\\d{3,})'), ad: 's5-seyrek'}, {neden: 'fazla seyrek|ekrandan kayboldu', ad: 's5-bulunmuyor'},
-        {neden: 'mappet server tick[\\s\\S]*bütün varlıklara[\\s\\S]*ölçüm görünmüyor', ad: 's5-basla', iyi: true}, {neden: 'mappet server tick[\\s\\S]*bütün varlıklara', ad: 's5-olctun', iyi: true}, {neden: 'bütün varlıklara', ad: 's5-dongu', iyi: true}, {neden: 'mappet server tick', ad: 's5-bul', iyi: true}, {neden: 'ölçüm görünmüyor', ad: 's5-olc', iyi: true},
+        {neden: 'mappet server tick[\\s\\S]*bütün varlıklara[\\s\\S]*ölçüm görünmüyor', ad: 's5-basla', iyi: true}, {neden: 'mappet server tick[\\s\\S]*bütün varlıklara', ad: 's5-olctun', iyi: true}, {neden: 'bütün varlıklara', ad: 's5-dongu', iyi: true}, {neden: 'mappet server tick', ad: 's5-bul', iyi: true}, {neden: 'ölçüm görünmüyor', ad: 's5-olc', iyi: true}, {neden: 'düzeltmeden önceki ölçüm', ad: 's5-yeniden', iyi: true},
       ],
     },
     6: {
@@ -1173,7 +1173,7 @@ export default ders(oku({
       ],
       durum: [
         {kod: KAPALI, ad: 'k-kapali', iyi: true}, {kod: ARK(SONK('mp pack export')), yok: SENZIP.kod, ad: 's8-yanlisex'}, {neden: '^arena\\.zip', kod: SEN(SONK('mp pack import')), yok: ARK('arena\\.zip":\\{'), ad: 's8-yanlisim'}, {neden: '^arena\\.zip', kod: SON_('diye bir paket yok'), ad: 's8-bos'}, {neden: '^arkadas', kod: SON_('diye bir paket yok'), ad: 's8-ad'}, {kod: SON_('bir içerik türü değil'), ad: 's8-turad'}, {kod: KOMUTSUZ, ad: 's-komut'}, {neden: 'Kendi defterini', ad: 's8-defter'},
-        {neden: '^arena\\.zip', kod: ARK('arena\\.zip":\\{'), ad: 's8-klasor'}, {neden: '^arena\\.zip', kod: SENZIP.kod, ad: 's8-tasi', iyi: true}, {neden: '^arena\\.zip', kod: SEN('"world/mappet-packs/[^"]+\\.zip"'), ad: 's8-paketad'}, {neden: '^arena\\.zip', ad: 's8-basla', iyi: true}, {neden: 'eksik: scripts/arena,.*huds/boss', ad: 's8-al', iyi: true}, {neden: 'sunucusunda eksik', ad: 's8-tur'}, {neden: 'Onay bekleyen', ad: 's8-onay', iyi: true},
+        {neden: '^arena\\.zip', kod: ARK('arena\\.zip":\\{'), ad: 's8-klasor'}, {neden: '^arena\\.zip', kod: SENZIP.kod, ad: 's8-tasi', iyi: true}, {neden: '^arena\\.zip', kod: SEN('"world/mappet-packs/[^"]+\\.zip"'), ad: 's8-paketad'}, {neden: '^arena\\.zip', ad: 's8-basla', iyi: true}, {neden: 'arena\\.zip boş', ad: 's8-yanlisex'}, {neden: 'eksik: scripts/arena,.*huds/boss', ad: 's8-al', iyi: true}, {neden: 'sunucusunda eksik', ad: 's8-tur'}, {neden: 'Onay bekleyen', ad: 's8-onay', iyi: true},
         {kod: '"entity_damaged":\\[[^\\]]*"fonksiyon":"girdi"|"player_login":\\[[^\\]]*"fonksiyon":"vuruldu"', ad: 's8-yerdeg'}, {kod: '"entity_damaged":\\[\\{(?![^\\]]*"fonksiyon":"vuruldu")|"player_login":\\[\\{(?![^\\]]*"fonksiyon":"girdi")', ad: 's8-fonk'}, {neden: 'altın geldi', ad: 's8-vuruldu', iyi: true}, {neden: '^Ece savaşta', ad: 's8-girdi', iyi: true},
       ],
     },
@@ -1200,6 +1200,7 @@ export default ders(oku({
     's2-return': {c: ['Uzaklığı ölçüyorsun, ama sonucu kimseye söylemiyorsun. Ölçünün başına return yaz.'], i: [...DOS('@0:ölçüyorsun', AU), DE('@0:return', 'return uzak(v, AYAR.merkez) <= ...')]},
     's2-dar': {c: ['Daha savaş başlamadan atıldın. Kapının içi, ortaya altı blok uzakta. Sınırın ondan dar, yarıçapa iki blok ekle.'], i: [...DOS('@0:sınırın', AU), DE('@0:iki', 'AYAR.yaricap + 2')]},
     's2-duvar': {c: ['Işınlanan gidiyor, güzel. Ama duvarın dibinde duran da atıldı. Sınır yarıçaptan küçük olmasın, üstüne iki blok pay koy.'], i: [...DOS('@0:sınır', AU), DE('@0:iki', 'AYAR.yaricap + 2')]},
+    's2-pay': {c: ['Sınır tam duvarda bitiyor. Boss’un savurduğu oyuncu duvarın üstüne düşüyor, onu da atıyorsun. Yarıçapa iki blok pay ekle.'], i: [...DOS('@0:sınır', AU), DE('@0:iki', 'AYAR.yaricap + 2')]},
     's2-uyelik': {c: ['Can çubuğunu gizledin, ama defterde hâlâ üyesin. Birak fonksiyonu ikisini birden yapar, onu çağır.'], i: [...DOS('@0:birak', 'arena'), DE('@0:ikisini', 'birak(p)')]},
     's2-cubuk': {c: ['Üyelik silindi, can çubuğu ekranda asılı kaldı. Birak fonksiyonu ikisini birden yapar, onu çağır.'], i: [...DOS('@0:birak', 'arena'), DE('@0:ikisini', 'birak(p)')]},
     's2-hepsi': {c: ['Ece gitti, seni de yanında götürdü. Her üyeye ayrı ayrı bak. Dışarıda olanı bırak, içeride savaşan kalsın.'], i: [...DOS('@0:üyeye', 'arena'), DE('@0:ayrı', 'U.liste(c).forEach(function (p) { ... });')]},
@@ -1263,7 +1264,8 @@ export default ders(oku({
       ['Kaydettim. Unutulan komut artık kapalı doğuyor!', null, 0.3],
     ], i: [['@0:ters', 'degistir', 50, 'k.yonetici', '!k.herkes'], ['@1', 'ekle', 9, '        herkes: true,'], ...BAS('@2', 'kaydet'), ['@2:kapalı', 'kutla', 'oyun']]},
     // ---- 5. Tick ----
-    's5-dogru': {c: ['Aynı arena, aynı görüntü, neredeyse beşte bir süre! İstersen bir daha ölç, ortak satırın toplamı nasıl düşmüş, kendin gör.'], i: [KUT, ['@0:ölç', 'fare', 'sohbet']]},
+    's5-dogru': {c: ['Aynı arena, aynı görüntü, neredeyse beşte bir süre! Ortak satırın toplamına bir bak, nasıl düşmüş.'], i: [KUT, ['@0:toplamına', 'fare', 'sohbet']]},
+    's5-yeniden': {c: ['Düzeltme yerinde! Ama listedeki ölçüm eski kodun. Paneli kapat, bir daha ölç, iki sayıyı yan yana koy.'], i: [...IS('@0:paneli', 'kapat'), ['@0:ölç', 'fare', 'sohbet']]},
     's5-uuid': {c: ['Boss yokken defterdeki satır boş. Boş kimlikle arama hata verir. Kimlik varsa ara, yoksa null döndür.'], i: [...DOS('@0:kimlik', AB), DE('@0:varsa', 'return kimlik ? ... : null;')]},
     's5-sunucu': {c: ['Kimlikle aramayı dünya değil, sunucu yapar. getWorld yerine getServer yaz.'], i: [...DOS('@0:kimlikle', AB), DE('@0:sunucu', 'c.getServer().getEntity(kimlik)')]},
     's5-durdu': {c: ['Döngü kendini yeniden çağırmıyor, bir kez dönüp duruyor. Zamanlayan satırı geri koy. Bu kez sıfır yerine dokuz olsun.'], i: [...DOS('@0:döngü', 'arena'), DE('@0:zamanlayan', 'c.scheduleScript(9, function (c2) { don(c2, no); });')]},
@@ -1375,7 +1377,7 @@ export default ders(oku({
       ['k2-alanda', [IPU]], ['k-panel', [KPT, IPU]], ['s2-basla', [AC, U2('    // sonra bakacağım\n    return true;\n'), KD]], ['s2-dongu', [U2(UYE), KD]], ['k2-arena', [IPU]], ['k2-dongu', [KAY('arena'), IPU]],
       ['s2-onek', [N2('if (!alanda(p)) birak(p);'), KD]], ['s2-bos', [N2('if (!U.alanda()) birak(p);'), KD]], ['s2-ters', [N2('if (U.alanda(p)) birak(p);'), KD]], ['s2-uyelik', [N2('if (!U.alanda(p)) E.kapat(p);'), KD]], ['s2-cubuk', [N2('if (!U.alanda(p)) U.cikar(p);'), KD]],
       ['s2-tek', [T(A2, 'arena', [DON_ESKI, '    var p = c.getSubject();\n\n    if (!U.alanda(p)) birak(p);\n\n']), KD]], ['s2-hepsi', [T(A2, 'arena', [DON_ESKI, '    if (U.liste(c).some(function (p) { return !U.alanda(p); })) U.liste(c).forEach(birak);\n\n']), KD]], ['s-hata', [N2('if (!U.alanda(p)) brak(p);'), KD]], ['s-yazim', [N2('if (!U.alanda(p) birak(p);'), KD]],
-      ['s2-true', [BSN, KAY('arena'), TAM(A2S, 'arena'), KD]], ['s2-modul', [KAY(AU), U2(UYE.replace('uzak', 'U.uzak')), KD]], ['s2-yon', [U2(UYE.replace('<=', '>=')), KD]], ['s2-return', [U2(UYE.replace('return ', '')), KD]], ['s2-dar', [U2(UYE.replace('+ 2', '- 4')), KD]], ['s2-duvar', [U2(UYE.replace('+ 2', '- 2')), KD]], ['s2-genis', [U2(UYE.replace('+ 2', '+ 20')), KD]],
+      ['s2-true', [BSN, KAY('arena'), TAM(A2S, 'arena'), KD]], ['s2-modul', [KAY(AU), U2(UYE.replace('uzak', 'U.uzak')), KD]], ['s2-yon', [U2(UYE.replace('<=', '>=')), KD]], ['s2-return', [U2(UYE.replace('return ', '')), KD]], ['s2-dar', [U2(UYE.replace('+ 2', '- 4')), KD]], ['s2-duvar', [U2(UYE.replace('+ 2', '- 2')), KD]], ['s2-pay', [U2(UYE.replace(' + 2', '')), KD]], ['s2-genis', [U2(UYE.replace('+ 2', '+ 20')), KD]],
       ['s2-belirti', [BSN, KAY(AA), T(A2, AA, ['savas: 180', 'savas: 20']), KD]], ['k-kaydet', [BSN, KAY(AU), TAM(A2S, AU), KAY('arena'), TAM(A2S, 'arena'), IPU]], ['s2-dogru', [KD]],
     ],
     3: [
@@ -1393,7 +1395,7 @@ export default ders(oku({
     5: [
       ['k5-ilk', [IPU]], ['s5-basla', [T(A5, 'arena', [HERTIK, '// ---- Döngü ----']), KD]], ['k5-kalabalik', [KPT, IPU]], ['k5-olc', [['bas', 'kalabalik'], IPU]], ['s5-olctun', OLCD], ['k-panel', [IPU]], ['k5-tick', [AC, IPU]], ['s5-dongu', [D5(9), KD]], ['k5-boss', [IPU]], ['k5-bul', [KAY(AB), IPU]],
       ['s5-uuid', [B5(['    return kimlik ? c.getServer().getEntity(kimlik) : null;', '    return c.getServer().getEntity(kimlik);']), KD]], ['s5-sunucu', [B5(['getServer().getEntity', 'getWorld().getEntity']), KD]], ['s5-bulunmuyor', [B5(['return kimlik ?', 'kimlik ?']), KD]], ['s-hata', [B5(['kimlik ? c', 'kimlk ? c']), KD]], ['s-yazim', [B5(['"arena_boss");', '"arena_boss";']), KD]],
-      ['s5-bul', [BSN, KAY(AB), B5(), KD]], ['s5-seyrek', [KAY('arena'), D5(40), KD]], ['s5-durdu', [D5(''), KD]], ['k5-kaydet', [BSN, D5(9), KAY(AB), B5(), IPU]], ['s5-olc', [KD]], ['k5-yine', [KPT, IPU]], ['k5-son', [['bas', 'kalabalik'], IPU]], ['s5-dogru', OLCD],
+      ['s5-yeniden', [BSN, KPT, ['bas', 'kalabalik'], ...OLCD, AC, KAY('arena'), D5(9), KAY(AB), B5(), KD]], ['s5-bul', [BSN, KAY(AB), B5(), KD]], ['s5-seyrek', [KAY('arena'), D5(40), KD]], ['s5-durdu', [D5(''), KD]], ['k5-kaydet', [BSN, D5(9), KAY(AB), B5(), IPU]], ['s5-olc', [KD]], ['k5-yine', [KPT, IPU]], ['k5-son', [['bas', 'kalabalik'], IPU]], ['s5-dogru', OLCD],
     ],
     6: [
       ['k6-gunluk', [IPU]], ['k-panel', [KPT, IPU]], ['s6-basla', [AC, T(A6, 'arena', [VURDU, VURDU.replace('vurdu', 'vurdu ')]), KD]], ['s6-boss', [R6(''), KD]], ['k6-boss', [IPU]], ['s6-gunluk', [R6(DONER, VURDU), KD]], ['s6-uc', [D6('boss.setPosition(AYAR.merkez)'), KD]], ['s6-nul', [T(A6S, 'arena', [DONER, ''], ['    var boss = B.bul(c);\n', '    var boss = B.bul(c);\n\n' + DONER]), KD]],
@@ -1402,7 +1404,7 @@ export default ders(oku({
     ],
     7: [...['script', 'npc', 'hud', 'olay', 'tas', 'duvar', 'merkez', 'yetkili', 'defter'].map((ad, i) => ['s7-' + ad, [['tasi', i + 1, [2, 4, 3, 1, 3, 1, 1, 2, 3][i]]]]), ['s7-dogru', [1, 1, 1, 2, 2, 2, 3, 3, 4].map((k, i) => ['tasi', i + 1, k])]],
     8: [
-      ['k8-ac', [...b('kapat'), IPU]], ['s8-bos', [...b('sunucu'), ...KNS(IM)]], ['s8-yanlisex', KNS(EXT)], ['s-komut', KNS('mp paket import arena')], ['k-kapali', b('snc/durdur')], ['k8-seninki', [BSN, ...b('sunucu'), IPU]], ['k8-export', [...b('snc/seninki'), IPU]], ['s8-basla', KNS('list')], ['s8-turad', KNS(EX + ' script npcs huds')], ['s8-paketad', KNS('mp pack export boss_arenasi scripts npcs huds')], ['s8-tasi', KNS(EXT)], ['s8-yanlisim', KNS(IM)],
+      ['k8-ac', [...b('kapat'), IPU]], ['s8-bos', [...b('sunucu'), ...KNS(IM)]], ['s8-yanlisex', KNS(EXT)], ['s-komut', KNS('mp paket import arena')], ['s8-yanlisex', KNS('list')], ['k-kapali', b('snc/durdur')], ['k8-seninki', [BSN, ...b('sunucu'), IPU]], ['k8-export', [...b('snc/seninki'), IPU]], ['s8-basla', KNS('list')], ['s8-turad', KNS(EX + ' script npcs huds')], ['s8-paketad', KNS('mp pack export boss_arenasi scripts npcs huds')], ['s8-tasi', KNS(EXT)], ['s8-yanlisim', KNS(IM)],
       ['k8-klasor', [IPU]], ['k8-kopya', [...b(...WM, ZIPY), IPU]], ['k8-arkadas', [...b('snc/kopyala'), IPU]], ['k8-klasor2', [...b('snc/arkadas'), IPU]], ['s8-klasor', b('snc/yapistir')], ['k8-yapistir', [...b('snc/seninki', ...WM, ZIPY, 'snc/kopyala', 'snc/arkadas', ...WM), IPU]], ['s8-al', b('snc/yapistir')], ['k8-import', [IPU]], ['s8-ad', KNS(IM + '.zip')], ['s8-onay', KNS(IM)], ['k8-onay', [IPU]], ['s8-vuruldu', KNS(AP)],
       ['k8-panel', [...b('kapat'), IPU]], ['k8-ayar', [AC, ...b('bolum/settings'), IPU]], ['k8-tetik', [...b(KY('entity_damaged')), IPU]], ['k8-ekle', [...b('tetik/entity_damaged'), IPU]], ['k8-ad', [...b('blok+', 'tur/script'), IPU]], ['k8-fonk', [['sec', 'alan/ad', 'arena'], IPU]], ['s8-fonk', [yaz('alan/fonksiyon', 'vurdu'), ...b('bitti'), KPT]], ['s8-yerdeg', [AC, ...b('tetik/entity_damaged', 'blok/0'), yaz('alan/fonksiyon', 'girdi'), ...b('bitti'), KPT]],
       ['s8-girdi', [AC, ...b('tetik/entity_damaged', 'blok/0'), yaz('alan/fonksiyon', 'vuruldu'), ...b('bitti'), KPT]], ['k8-giris', [AC, IPU]], ['k8-girdi', [...b(KY('player_login')), IPU]], ['k8-kapat', [...b('tetik/player_login', 'blok+', 'tur/script'), ['sec', 'alan/ad', 'arena'], yaz('alan/fonksiyon', 'girdi'), IPU]], ['s8-tur', [BSN, ...b('sunucu', 'snc/seninki'), ...KNS(EX + ' scripts npcs'), ...b(...WM, ZIPY, 'snc/kopyala', 'snc/arkadas', ...WM, 'snc/yapistir'), ...KNS(IM)]],

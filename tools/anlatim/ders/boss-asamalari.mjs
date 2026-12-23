@@ -308,7 +308,7 @@ const GOREVLER = {
       kilavuz: [PAN, {ad: 'k4-savas', bitti: {kod: IN(AS, HB + 'H\\.hal\\(')}}, {ad: 'k4-bitti', bitti: {kod: IN(AS, HB + '(?:o\\.tur *[<>=!]|!o\\.tur)')}}, {ad: 'k4-ciz', bitti: {kod: IN(AS, HB + 'cember\\(c')}}, {ad: 'k4-azalt', bitti: {kod: IN(AS, '(?:o\\.tur *--|--o\\.tur|o\\.tur *-= *1|o\\.tur *= *o\\.tur *- *1)')}}, {ad: 'k4-kur', bitti: {kod: IN(AS, HB + 'haber\\(c2')}}, {ad: 'k4-sil', bitti: {yok: 'Şimdilik haber vermeden' + G + '\\\\n    sonra\\(c, o\\);'}}, KAYD],
       durum: [
         ...IKI({neden: 'sonra', kod: 'haber\\(c2, *o\\)', ad: 's4-tasi'}), HATA(4), YOKB, {neden: 'çember', yok: HB + 'cember\\(', kod: 'Şimdilik haber vermeden', ad: 's4-basla', iyi: true}, {neden: 'hiç yara|hiç çember', kod: HB + 'hal\\(c\\) *={2,3} *' + Q + 'savas' + Q + FN + '\\) *return', ad: 's4-ters'},
-        {neden: 'yerde çember yoktu|dışarı çıktı|Çember ile vuruş|yalnız \\d+ kez', kod: HB + 'haber\\(c2?, *o', yok: HB + 'scheduleScript', ad: 's4-bekle'}, {neden: 'yerde çember yoktu|dışarı çıktı|Çember ile vuruş|bir saldırıda [2-9]', kod: HB + '(?:cember\\(c, *o\\);(?:\\\\n| )*sonra\\(|(?<!return )sonra\\(c, *o\\);(?:\\\\n| )*cember)', ad: 's4-hemen'},
+        {neden: 'haber durmadı', kod: HB + 'o\\.tur *<=? *\\d\\)(?:\\\\n| |\\{)*sonra\\(', ad: 's4-dur'}, {neden: 'yerde çember yoktu|dışarı çıktı|Çember ile vuruş|yalnız \\d+ kez', kod: HB + 'haber\\(c2?, *o', yok: HB + 'scheduleScript', ad: 's4-bekle'}, {neden: 'yerde çember yoktu|dışarı çıktı|Çember ile vuruş|bir saldırıda [2-9]', kod: HB + '(?:cember\\(c, *o\\);(?:\\\\n| )*sonra\\(|(?<!return )sonra\\(c, *o\\);(?:\\\\n| )*cember)', ad: 's4-hemen'},
         {neden: 'yerde çember yoktu|hiç çember', yok: HB + 'cember\\(', ad: 's4-ciz'}, {neden: 'hiç yara', yok: HB + 'haber\\(c2?, *o', ad: 's4-kur'}, {neden: 'hiç yara', yok: 'o\\.tur *--|--o\\.tur|o\\.tur *-= *1|o\\.tur *= *o\\.tur *- *1', ad: 's4-tur'}, {neden: 'hiç yara', ad: 's4-sonra'},
         {neden: 'yerde çember yoktu|hiç çember', ad: 's4-ciz'}, {neden: 'yalnız \\d+ kez', ad: 's4-tekrar'}, {neden: 'Çember ile vuruş|bir saldırıda [2-9]', ad: 's4-hemen'}, {neden: 'Boss öldü', ad: 's4-savas'}, {neden: 'dışarı çıktı|bir saldırıda', ad: 's-hazir'},
       ],
@@ -420,6 +420,7 @@ const TEPKI = {
     's4-savas': {c: ['Boss öldü ama yerde hâlâ çember çiziliyor. En başta savaş sürüyor mu diye bak, sürmüyorsa çık.'], i: ED('@0:başta')},
     's4-bekle': {c: ['Kendini hemen çağırıyorsun, bütün turlar aynı anda bitiyor. Araya üç tiklik bir bekleme koy.'], i: ED('@0:araya')},
     's4-tasi': {c: ['İkinci turda vuruş işi elden düşmüş. Kendini çağırırken sonra bilgisini de ver.'], i: ED('@0:kendini')},
+    's4-dur': {c: ['Vuruş geldi, ama aynı saldırı durmadan sürüyor. Vuruşu çağırınca fonksiyondan çık, başına return koy.'], i: [...ED('@0:vuruşu'), YAZ('@0:return', 'return sonra(c, o);')]},
     's4-hata': HT('Kod takıldı. Notta yazan satırın tırnaklarına, adlarına ve parantezlerine bak.'),
     'k4-sil': {c: ['Eski vuruş satırı hâlâ yerinde, haber beklemeden vuruyor. Yorumla birlikte onu sil.'], i: ED('@0:sil')},
     'k4-savas': {c: ['Haber fonksiyonunun ilk satırı bir soru. Oturum değiştiyse ya da savaş bittiyse çık.'], i: [...ED('@0:ilk'), YAZ('@0:oturum', 'if (U.no(c) !== o.no || H.hal(c) !== "savas") return;')]},
@@ -531,7 +532,7 @@ const DENE = {
     3: [['s3-ipucu', [IPU]], ['s3-ses', 0], ['s3-durum', 2], ['s3-renk', 3], ['s3-dogru', 1]],
     4: [
       ['k4-savas', [IPU]], ['k-panel', [KAPAT, IPU]], ['s4-basla', DOK(4, AS)], ['k4-bitti', [kod(C_(4, AS, [H4, ''], ['    cember(c, o);\n    o.tur--;\n' + K4, ''])), IPU]], ['k4-ciz', [kod(C_(4, AS, ['\n    cember(c, o);\n    o.tur--;\n' + K4, ''])), IPU]], ['k4-azalt', [kod(C_(4, AS, ['    o.tur--;\n' + K4, ''])), IPU]], ['k4-kur', [kod(C_(4, AS, [K4, ''])), IPU]], ['s4-kur', [KD]],
-      ['s4-hemen', KS(Y_(4, 0, AS))], ['s4-tur', KS(Y_(4, 1, AS))], ['s4-savas', KS(Y_(4, 2, AS))], ['s4-sonra', KS(C_(4, AS, ['if (o.tur <= 0) return sonra(c, o);', 'if (o.tur <= 0) return;']))], ['s4-ters', KS(C_(4, AS, ['H.hal(c) !== "savas") return', 'H.hal(c) === "savas") return']))], ['s4-ciz', KS(C_(4, AS, ['\n    cember(c, o);\n', '\n']))],
+      ['s4-hemen', KS(Y_(4, 0, AS))], ['s4-tur', KS(Y_(4, 1, AS))], ['s4-savas', KS(Y_(4, 2, AS))], ['s4-sonra', KS(C_(4, AS, ['if (o.tur <= 0) return sonra(c, o);', 'if (o.tur <= 0) return;']))], ['s4-dur', KS(C_(4, AS, ['return sonra(c, o);', 'sonra(c, o);']))], ['s4-ters', KS(C_(4, AS, ['H.hal(c) !== "savas") return', 'H.hal(c) === "savas") return']))], ['s4-ciz', KS(C_(4, AS, ['\n    cember(c, o);\n', '\n']))],
       ['s4-bekle', KS(C_(4, AS, [K4, '    haber(c, o, sonra);\n']))], ['s4-tasi', KS(C_(4, AS, ['haber(c2, o, sonra)', 'haber(c2, o)']))], ['s4-tekrar', KS(C_(4, AS, ['    cember(c, o);\n', '    if (o.tur > 5) cember(c, o);\n']))], ['s4-hata', KS(C_(4, AS, ['    cember(c, o);\n', '    cember(c, a);\n']))], ['k4-sil', [kod(C_(4, AS, ['    o.tur--;\n' + K4, '    o.tur--;\n' + K4 + '    // Şimdilik haber vermeden vuruyor. Bu satırı sil, yerine beş satırını yaz.\n    sonra(c, o);\n'])), IPU]], ['k-kaydet', [kod(SON_K[4].scripts[AS]), IPU]], ['s4-dogru', [KD]],
     ],
     5: [

@@ -277,7 +277,7 @@ export default ders(oku({
         {ad: 'k6-olay', bitti: [{panel: 'tetik/server_load'}, {panel: 'blok+'}, {panel: 'alan/ad'}, {kod: SL}]}, {ad: 'k6-tetik', bitti: [{panel: 'blok+'}, {panel: 'alan/ad'}, {kod: SL}]}, {ad: 'k6-ekle', bitti: [{panel: 'alan/ad'}, {kod: SLK}]}, {ad: 'k6-ad', bitti: {kod: SLK + '[^\\]]*"ad":"arena"'}}, {ad: 'k6-fonk', bitti: {kod: SL}}, {ad: 'k6-bitti', bitti: SON},
       ],
       durum: [
-        ...ER('s6-kim', HEP, {kod: 'function cikti\\(c\\)[^}]*cikar\\(c\\)'}), {kod: '"(?!server_load)[a-z]+_[a-z_]+":\\[[^\\]]*"fonksiyon":"acildi"', ad: 's6-olay'}, ...ER('s6-main', 'NoSuchMethodException.*function main'), {kod: SLK + '[^\\]]*"ad":""', ad: 's6-secilmedi'}, ...ER('s6-ad', 'NoSuchMethodException'), {neden: 'beklenmiyordu', ad: 's5-parantez'}, {neden: HEP, ad: 's6-hata'},
+        ...ER('s6-kim', HEP, {kod: 'function cikti\\(c\\)[^}]*cikar\\(c\\)'}), {neden: 'savaşın kapandı', kod: SL, ad: 's6-fazla'}, {kod: '"(?!server_load)[a-z]+_[a-z_]+":\\[[^\\]]*"fonksiyon":"acildi"', ad: 's6-olay'}, ...ER('s6-main', 'NoSuchMethodException.*function main'), {kod: SLK + '[^\\]]*"ad":""', ad: 's6-secilmedi'}, ...ER('s6-ad', 'NoSuchMethodException'), {neden: 'beklenmiyordu', ad: 's5-parantez'}, {neden: HEP, ad: 's6-hata'},
         {neden: '^Ece çıkınca', ad: 's6-herkes'}, {neden: '^Ece çıktı', ad: 's6-uyelik', iyi: true}, {neden: '^Sunucu açıldıktan', yok: SLK, ad: 's6-bagla', iyi: true}, {neden: '^Sunucu açıldıktan.*[ışö]"', ad: 's6-harf'}, {neden: '^Sunucu açıldıktan', kod: 'function acildi\\(c\\)[^}]*(?:setString|reset)', ad: 's6-yanlis'}, {neden: '^Sunucu açıldıktan', ad: 's6-acildi', iyi: true},
       ],
     },
@@ -288,7 +288,7 @@ export default ders(oku({
       ],
       durum: [
         ...ER('s7-sarma', HEP, {kod: 'scheduleScript\\( *\\d+ *, *don\\('}), ...ER('s7-no', '\\bno\\b\\W+is not defined'), {neden: 'beklenmiyordu', ad: 's5-parantez'}, {neden: HEP, ad: 's7-hata'}, {neden: '^Kapı taşına.*olmalıydı, bekliyor', ad: 's7-don', iyi: true}, {neden: '^Kapı taşına.*olmalıydı, kapali', ad: 's7-hemen'}, {neden: '^Kapı taşına.*olmalıydı, odul|^İkinci oyunun numarası', ad: 's7-numara'},
-        {neden: '^Savaş başladı, arenada 0', ad: 's7-dogur', iyi: true}, {neden: '^SAVAŞ ve', ad: 's7-yazi', iyi: true}, {neden: '^Arena kapandı ama oyuncular', ad: 's7-kapi', iyi: true}, {neden: '^Arena kapandı ama boss', ad: 's7-temiz', iyi: true}, {neden: '^Sunucu savaşta', ad: 's7-iki', iyi: true},
+        {neden: '^Savaş başladı(?:, arenada 0| ama arenada boss yok)', ad: 's7-dogur', iyi: true}, {neden: '^SAVAŞ ve', ad: 's7-yazi', iyi: true}, {neden: '^Arena kapandı ama oyuncular', ad: 's7-kapi', iyi: true}, {neden: '^Arena kapandı ama boss', ad: 's7-temiz', iyi: true}, {neden: '^Sunucu savaşta', ad: 's7-iki', iyi: true},
       ],
     },
     8: {
@@ -396,6 +396,7 @@ export default ders(oku({
     's6-hata': {c: ['Kırmızı yazı bir adı tanımıyor. Üyeleri büyük U bilir, hali defter tutar. O satırı bir daha oku.'], i: [['@0:kırmızı', 'fare', 'editor']]},
     's6-kim': {c: ['Çıkarma işi c değil, oyuncu ister. Çıkan oyuncu, olayın öznesidir.'].map((x) => [x, x.replace(' c ', ' ce ')]), i: [YAZ('@0:oyuncu', 'U.cikar(c.getSubject());')]},
     's6-olay': {c: ['Bu başka bir olay, sunucu açılınca çalışmaz. Oradan kaldır, sunucu yüklendi satırına ekle.'], i: [...IS('@0:sunucu', 'bolum/settings'), ['@0:yüklendi', 'fare', 'panel:' + KY('server_load')]]},
+    's6-fazla': {c: ['Ece içeri girdi ve savaşın kapandı! Açılış fonksiyonunu giriş olayından kaldır. O, yalnız sunucu yüklenirken çalışsın.'], i: [...IS('@0:giriş', 'bolum/settings'), ['@0:giriş', 'fare', 'panel:' + KY('player_login')]]},
     's6-main': {c: ['Fonksiyon kutusu boş kalmış. O zaman main aranır, bizde ise main yok. Kutuya acildi yaz.'].map((x) => [x, x.replaceAll('main', 'meyn')]), i: IS('@0:kutuya', 'tetik/server_load')},
     's6-secilmedi': {c: ['Tetikleyici eklendi, ama içi boş. Onu aç, script kutusundan arena seç.'], i: IS('@0:onu', 'tetik/server_load')},
     's6-ad': {c: ['Bu adda bir fonksiyon yok. Türkçe harf olmadan, acildi yaz.'], i: IS('@0:türkçe', 'tetik/server_load')},
@@ -486,7 +487,7 @@ export default ders(oku({
       ['k6-cikti', [IPU]], ['k-panel', [KAPAT, IPU]], ['s6-uyelik', [AC, S6([CS, '}\n\n// Sunucu']), KD]], ['k6-acildi', [S6([AS, '\n']), IPU]], ['s6-kim', [S6([CS, CS.replace('c.getSubject()', 'c')]), KD]], ['s6-herkes', [Y(6, 2, AN), KD]], ['s6-bagla', [kod(A6), KD]], ['k6-ayar', [IPU]], ['k6-olay', [...bas('bolum/settings'), IPU]], ['k6-tetik', [KAY('server_load'), IPU]], ['k6-ekle', [...bas(TET), IPU]], ['k6-ad', [...bas('blok+', 'tur/script'), IPU]],
       ['s6-secilmedi', [...bas('bitti'), KAPAT]], ['s6-main', [AC, ...bas(TET, 'blok/0'), ['sec', 'alan/ad', AN], ...bas('bitti'), KAPAT]], ['s6-ad', [AC, ...bas(TET, 'blok/0'), FN('açıldı'), ...bas('bitti'), KAPAT]], ['k6-fonk', [AC, ...bas(TET, 'blok/0'), IPU]], ['s6-acildi', [...bas('bitti', 'bolum/scripts'), KAY(AN), S6([AS, '\n']), ...bas('bolum/settings'), KAY('server_load'), ...bas(TET, 'blok/0'), FN('acildi'), ...bas('bitti'), KAPAT]],
       ['s6-harf', [AC, ...bas('bolum/scripts'), KAY(AN), S6([AS, AS.replace('kapali', 'kapalı')]), KD]], ['s6-yanlis', [S6([AS, AS.replace('"arena"', '"hal"')]), KD]], ['s6-hata', [S6(['U.cikar(c.getSubject());\n}\n\n// Sunucu', 'Uye.cikar(c.getSubject());\n}\n\n// Sunucu']), KD]],
-      ['s6-olay', [BASTAN, KAY(AN), kod(A6), ...bas('bolum/settings'), KAY('player_chat'), ...bas('tetik/player_chat', 'blok+', 'tur/script'), ['sec', 'alan/ad', AN], FN('acildi'), ...bas('bitti'), KAPAT]], ['s6-dogru', [['cozum']]],
+      ['s6-olay', [BASTAN, KAY(AN), kod(A6), ...bas('bolum/settings'), KAY('player_chat'), ...bas('tetik/player_chat', 'blok+', 'tur/script'), ['sec', 'alan/ad', AN], FN('acildi'), ...bas('bitti'), KAPAT]], ['s6-fazla', [AC, BASTAN, KAY(AN), kod(A6), ...bas('bolum/settings'), ...['player_login', 'server_load'].flatMap((o) => [KAY(o), ...bas('tetik/' + o, 'blok+', 'tur/script'), ['sec', 'alan/ad', AN], FN('acildi'), ...bas('bitti')]), KAPAT]], ['s6-dogru', [AC, BASTAN, ['cozum']]],
     ],
     7: [
       ['k7-numara', [IPU]], ['k-panel', [KAPAT, IPU]], ['s7-don', [AC, I7('    B.temizle(c);\n'), KD]], ['k7-don', [I7('    var no = defter(c).add("arena_no", 1);\n'), IPU]], ['s7-sarma', [S7(['function (c2) { don(c2, no); });\n};', 'don(c, no));\n};']), KD]], ['s7-no', [S7(['    var no = defter(c)', '    defter(c)']), KD]], ['s7-hata', [S7(['B.temizle(c);', 'Boss.temizle(c);']), KD]], ['s7-hemen', [Y(7, 1, AN), KD]], ['s7-numara', [Y(7, 2, AN), KD]],

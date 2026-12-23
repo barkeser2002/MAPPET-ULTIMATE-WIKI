@@ -231,7 +231,7 @@ export default ders(oku({
         {ad: 'k-ekran', bitti: {panel: 'yol/'}}, {ad: 'k4-paket', bitti: PAKETLI}, {ad: 'k4-sekme', bitti: [VAR4, {panel: 'snc/yapistir'}, BASILI(DJS('carsi'))]}, {ad: 'k4-kopyala', bitti: [VAR4, {panel: 'snc/yapistir'}]}, {ad: 'k4-yapistir', bitti: VAR4}, {ad: 'k4-onay', bitti: {kod: ONAYLI}}, {ad: 'k4-ac', bitti: {kod: CNL(BEL('"acik_carsi":"deneme"'))}}, {ad: 'k4-kisi', bitti: SON},
       ],
       durum: [
-        {kod: CNL(YOKOYUNCU), ad: 's4-adyok'}, {kod: CNL(SKAPALI), ad: 's-kapali'}, {kod: CNL(SKOMUT), ad: 's-komut'}, {neden: 'içinde carsi\\.js de var', ad: 's4-gec'}, {neden: 'onceki\\.zip yok', kod: KCARSI, ad: 's4-paketsiz'}, {neden: 'onceki\\.zip yok', kod: DNM(ONCEKI), ad: 's4-denemede'}, {neden: 'onceki\\.zip yok', kod: CNL('"world/mappet-packs/[^"]+\\.zip":'), ad: 's4-paketad'}, {neden: 'bir anda bütün', ad: 's4-herkes'},
+        {kod: CNL(YOKOYUNCU), ad: 's4-adyok'}, {kod: CNL(SKAPALI), ad: 's-kapali'}, {neden: '^canli sunucu kapalı', ad: 's-kapali'}, {kod: CNL(SKOMUT), ad: 's-komut'}, {neden: 'içinde carsi\\.js de var', ad: 's4-gec'}, {neden: 'onceki\\.zip yok', kod: KCARSI, ad: 's4-paketsiz'}, {neden: 'onceki\\.zip yok', kod: DNM(ONCEKI), ad: 's4-denemede'}, {neden: 'onceki\\.zip yok', kod: CNL('"world/mappet-packs/[^"]+\\.zip":'), ad: 's4-paketad'}, {neden: 'bir anda bütün', ad: 's4-herkes'},
         {neden: 'klasöründe carsi\\.js yok', kod: CNL('"(?!world/mappet/scripts/|scripts/)(?:[^"/]+/)*carsi\\.js":'), ad: 's4-yer'}, {neden: 'klasöründe carsi\\.js yok', kod: PAKETLI.kod, ad: 's4-paket', iyi: true}, {neden: 'onaysız duruyor', kod: PAKETLI.kod, ad: 's4-onay', iyi: true}, {neden: 'acik_carsi satırı yok', kod: DNM('"> mp state set ~'), ad: 's4-yanlisac'}, {neden: 'acik_carsi satırı yok', kod: '"> mp security approve all"', ad: 's4-hepsi', iyi: true},
         {neden: 'acik_carsi satırı yok', kod: ONAYLI, ad: 's4-ac', iyi: true}, {neden: 'acik_carsi = ', ad: 's4-deger'}, {neden: 'satırı olanlar: kimse', ad: 's4-kimse', iyi: true}, {neden: 'satırı olanlar: .*Kaan', ad: 's4-kaan'}, {neden: 'satırı olanlar: ', ad: 's4-kisi', iyi: true},
       ],
@@ -408,12 +408,11 @@ export default ders(oku({
       ['s2-herkes', S2(ACMA, '', `return d === "deneme" && ${DENEYEN};`)], ['s2-denemeci', S2(ACMA, '', HERKES, '', 'return d === "deneme" && p.getStates().getString("deneyen") === "evet";')], ['s2-dogru', C2],
     ],
     3: [['s3-ipucu', [IPU]], ['s3-duzelt', 1], ['s3-yedek', 2], ['s3-dogru', 0]],
-    // s-kapali denenmiyor: canlı durunca 4. adımın üçüncü denetimi boş belleği okuyup konsola hata yazıyor (cevap yine de geliyor)
     4: [
       ['k-ekran', [...b('kapat'), IPU]], ['k4-paket', [...b('sunucu'), IPU]], ['s-komut', KNS('pack export onceki')], ['s4-paketad', [...BSN, ...KNS(PEX + 'yedek')]], ['s4-paketsiz', b(...YOLLA('carsi'))], ['s4-gec', KNS(PEX + 'onceki')], ['s4-denemede', [...BSN, ...b('snc/deneme'), ...KNS(PEX + 'onceki')]], ['s4-paket', [...b('snc/canli'), ...KNS(PEX + 'onceki')]],
       ['k4-sekme', [IPU]], ['k4-kopyala', [...b('snc/deneme', ...W, DJS('carsi')), IPU]], ['k4-yapistir', [...b('snc/kopyala'), IPU]], ['s4-yer', b('snc/canli', W[0], 'snc/yapistir')], ['s4-onay', b('snc/sil', ...YOLLA('carsi'))], ['k4-onay', [IPU]], ['s4-hepsi', KNS(ONAY + 'all')], ['s4-yanlisac', [...b('snc/deneme'), ...KNS(ACIK + 'carsi deneme')]], ['k4-ac', [IPU]],
       ['s4-herkes', [...b('snc/canli'), ...KNS(ACIK + 'carsi herkes')]], ['s4-deger', KNS(ACIK + 'carsi Deneme')], ['s4-kimse', KNS(ACIK + 'carsi deneme')], ['k4-kisi', [IPU]], ['s4-adyok', KNS('mp state set ece deneyen 1')], ['s4-kisi', KNS(DNY('Ece'))], ['s4-kaan', KNS(DNY('Kaan'))], 
-      ['s4-ac', [...BSN, ...KNS(PEX + 'onceki'), ...b(...YOLLA('carsi')), ...KNS(ONAY + 'carsi')]], ['s4-dogru', KNS(ACIK + 'carsi deneme', ...['Ece', 'Can', 'Naz'].map(DNY))],
+      ['s-kapali', b('snc/durdur')], ['s4-ac', [...BSN, ...KNS(PEX + 'onceki'), ...b(...YOLLA('carsi')), ...KNS(ONAY + 'carsi')]], ['s4-dogru', KNS(ACIK + 'carsi deneme', ...['Ece', 'Can', 'Naz'].map(DNY))],
     ],
     5: [
       ['k5-log', [IPU]], ['k5-bilgisayar', [...b('log/INFO', 'log/DEBUG', 'log/DEBUG', 'log/satir/3', 'log/satir/3'), IPU]], ['k5-komut', [...b('kapat', 'sunucu'), IPU]], ['s-komut', KNS('state set acik_carsi kapali')], ['s5-dalga', KNS('mp state set acik_carsi kapali')], ['s5-ad', KNS('mp state set ~ carsi kapali')], ['s5-deneme', KNS(ACIK + 'carsi deneme')], ['s5-arena', KNS(ACIK + 'arena kapali')],
