@@ -397,7 +397,7 @@ export default ders(oku({
     's7-trueyok': {c: ['İş tamam, ama haber vermiyor. Ana fonksiyon olmadı sanıp yedeğe geçti. Sıfırladıktan sonra true döndür.'], i: [Y('@0:sıfırladıktan')]},
     's7-sifiryok': {c: ['Adı kontrol ettin, sonra sayacı sıfırlamadan döndün. Kontrolden sonra alana sıfır yaz.'], i: [Y('@0:kontrolden')]},
     's7-duzey': {c: ['Not düşüldü, güzel. Görev bunu uyarı olarak istiyor, düzeyi warning olsun.'].map((x) => [x, x.replace('warning', 'vorning')]), i: [Y('@0')]},
-    's7-falseyok': {c: ['Yedek vuruş çalıştı, not da düştü. Fonksiyon ise olmadı demeden bitti. Yakalayan bölümün sonuna return false yaz.'], i: [Y('@0:yakalayan')]},
+    's7-falseyok': {c: ['Yedek vuruş çalıştı, not da düştü. Fonksiyon ise olmadı demeden bitti. Yakalayan bölümün sonunda false döndür.'], i: [Y('@0:yakalayan')]},
     's7-hep': {c: ['Her şey yolundayken de uyarı yazıyor, günlük dolup taşar. Uyarı yalnız alan yoksa yazılsın.'], i: [Y('@0')]},
     's7-genel': {c: ['Fonksiyon henüz iki durumu da karşılamıyor. Alan varsa sıfırla ve true, yoksa günlüğe uyarı ve false.'], i: [GRV('@0:alan')]},
     's7-ipucu': {c: ['Ham nesneyi bir kutuya al. Sonra sor, bu kutudaki alanın türü sayı mı?'], i: [['@0:ham', 'fare', '3:v.getMinecraftEntity()']]},
