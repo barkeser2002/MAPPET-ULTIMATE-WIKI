@@ -337,7 +337,7 @@
         return '';
       },
       yaziYeri: function (id) { var r = this.yer(id), g = Istemci.yaziGen(r.n.goz || ''); return { x: r.x + (r.w - g) * (r.tur === 'button' ? 0.5 : r.n.yx || 0), y: r.y + (r.h - 9) * (r.tur === 'button' ? 0.5 : r.n.yy || 0), w: g, h: 9 }; } };
-    function yeri(a) { var r = i.ekranYeri(a); return { x: r.x, y: r.y, w: r.w, h: r.h, tur: a.n.tur, n: a.n }; }
+    function yeri(a) { var r = i.ekranYeri(a); return { x: r.x, y: r.y, w: r.w, h: r.h, tur: a.n.tur, n: a.n, acik: i.acikMi(a) }; }
     function adi(n) { return duz(n.goz || '') || n.id || n.tur; }
     function bak(id) { return i.liste.filter(function (a) { return a.n.id === id; })[0] || i.liste.filter(function (a) { return a.n.goz && sade(a.n.goz) === sade(id); })[0]; }
     i.liste.forEach(function (a) {

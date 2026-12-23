@@ -373,11 +373,23 @@ export class Dunya3b {
 }
 
 const KAT = 256;
+let portreci = null;
+/** Tek varlığın saydam zeminli resmini 2B tuvale çizer: penceredeki morph kutusu (uiciz.js), paneldeki küçük resim.
+    v: ciz()'deki varlık gibi { tur, renk, boy, v: { uuid, gorunus } }. p: { yaw, pitch, uzak (blok), fov, konum: [x, y, z] baktığı nokta } */
+export function portre(tuval, v, p, s = {}) {
+  const w = tuval.width, h = tuval.height;
+  if (!w || !h) return;
+  if (!portreci || portreci.gl.isContextLost()) portreci = new Cizici(document.createElement('canvas'), true);
+  const t = portreci.tuval, c = tuval.getContext('2d');
+  if (t.width < w || t.height < h) { t.width = Math.max(w, t.width); t.height = Math.max(h, t.height); }
+  portreci.portre(v, p, w, h, s);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.drawImage(t, 0, t.height - h, w, h, 0, 0, w, h);
+}
 
 class Cizici {
-  constructor(tuval) {
+  constructor(tuval, saydam = false) {
     this.tuval = tuval;
-    const gl = this.gl = tuval.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    const gl = this.gl = tuval.getContext('webgl2', { antialias: true, alpha: saydam, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 yok');
     this.pr = this.program(KOSE_KOD, NOKTA_KOD, ['uP', 'uKam', 'uDoku', 'uGok', 'uSisRenk', 'uSis', 'uKes']);
     this.gp = this.program(GOK_KOSE, GOK_NOKTA, ['uSag', 'uUst', 'uIleri', 'uTepeRenk', 'uSisRenk', 'uGunes', 'uKam', 'uZaman', 'uGece', 'uBulut', 'uSafak']);
@@ -700,6 +712,20 @@ class Cizici {
 
   // ---- Kare ----
 
+  /** Ayakları (0, 64, 0) noktasında duran varlık, önünden uzak blok öteden. Gök, zemin ve gölge yok. */
+  portre(v, p, w, h, s) {
+    const gl = this.gl, L = this.pr, k = p.konum || [0, 1, 0], b = rad(p.pitch || 0), uz = Math.max(0.3, p.uzak || 2), harita = this.harita(BOS), o = this.dolu = this.dolu || new Orgu(4096);
+    const kam = { x: k[0], y: 64 + k[1] + Math.sin(b) * uz, z: k[2] + Math.cos(b) * uz, yon: 180, egim: p.pitch || 0 };
+    v = Object.assign({ yon: -(p.yaw || 0) }, v, { x: 0, y: 64, z: 0 });
+    gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    o.n = 0;
+    if (!(window.Dunya3bEk && window.Dunya3bEk(this, o, harita, v, 0, s, M, kam))) this.varlik(o, harita, v, 0, s);
+    gl.useProgram(L.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.doku); gl.uniform1i(L.uDoku, 0);
+    gl.uniformMatrix4fv(L.uP, false, M.x(M.bakis(p.fov || 70, w / h, 0.05, 100), p.pitch || 0)); gl.uniform3fv(L.uKam, [kam.x, kam.y, kam.z]);
+    gl.uniform3fv(L.uGok, [1, 1, 1]); gl.uniform3fv(L.uSisRenk, [0, 0, 0]); gl.uniform2fv(L.uSis, [1e3, 1e4]); gl.uniform1f(L.uKes, 0.5);
+    this.doldur(this.canli, o, gl.DYNAMIC_DRAW); this.bas(this.canli);
+  }
   ciz(d, w, h, s) {
     const gl = this.gl, kam = d.kamera, zaman = d.zaman || 0, harita = this.harita(d.bloklar || BOS);
     this.sayac++;

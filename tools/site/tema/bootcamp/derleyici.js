@@ -185,6 +185,17 @@
 
   // ---- Dönüştürme ----
 
+  // Fonksiyonu yazıya çeviren öğrenci kendi yazdığını görsün: her gövdenin başında kaynağının yeri durur ({/*@12:40-95*/).
+  var KAYNAKLAR = [], KAYNAK_NO = {}, asilYazi = Function.prototype.toString;
+  function kaynakNo(kod) {
+    if (KAYNAK_NO[' ' + kod] === undefined) { if (KAYNAKLAR.length > 400) { KAYNAKLAR = []; KAYNAK_NO = {}; } KAYNAK_NO[' ' + kod] = KAYNAKLAR.push(kod) - 1; }
+    return KAYNAK_NO[' ' + kod];
+  }
+  Function.prototype.toString = function () {
+    var s = asilYazi.call(this), m = /^[^{]*\{\/\*@(\d+):(\d+)-(\d+)\*\//.exec(s);
+    return m && KAYNAKLAR[m[1]] ? KAYNAKLAR[m[1]].slice(m[2], m[3]) : s;
+  };
+
   function donustur(kod, agac, taninan) {
     var ekler = [];        // [baş, son, metin, öncelik]
     var bildirilen = Object.create(null);
@@ -222,8 +233,12 @@
       koy(govde.end, govde.end, '}', 3);
     }
 
+    var kNo = kaynakNo(kod);
     gez(agac, function (d, ata) {
       switch (d.type) {
+        case 'FunctionDeclaration': case 'FunctionExpression':
+          koy(d.body.start + 1, d.body.start + 1, '/*@' + kNo + ':' + d.start + '-' + d.end + '*/', -5);
+          break;
         case 'ForStatement': case 'ForInStatement': case 'WhileStatement': case 'DoWhileStatement':
           sar(d.body, true);
           break;

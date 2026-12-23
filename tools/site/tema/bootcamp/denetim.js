@@ -203,7 +203,7 @@
     },
 
     /** Öğrencinin en dıştaki değişkenini okur, değiştirir: d.al("SURE"), d.ata("SURE", 5) */
-    al: function (ad) { return this.ortam.script.degisken(ad); },
+    al: function (ad) { var v = this.ortam.script.degisken(ad); if (v === null || v === undefined) this._eksik = ad; return v; },
     ata: function (ad, deger) { return this.ortam.script.degisken('(' + ad + ' = ' + JSON.stringify(deger) + ')'); },
 
     _liste: function (t, kim) {
@@ -279,6 +279,7 @@
   function yarida(d, e) {
     if (e && e.bilgi) return hataYazisi(e.bilgi);
     var s = d && d._son;
+    if (d && d._eksik) return '"' + d._eksik + '" adındaki kutu kodunda yok ya da boş. Hazır gelen kutuların adını değiştirme: denetim onlara bakıyor.';
     if (s && s.v === undefined) return s.ad + ' cevap vermedi (undefined). Sonucu geri veren return satırı eksik olabilir.';
     if (s) return s.ad + ' fonksiyonunun cevabı ' + turu(s.v) + '. Görevin istediği türde bir cevap değil ya da içinde eksik bir şey var.';
     return 'Kodun beklenmeyen bir değer üretti ve sonucu ölçülemedi. Unutulmuş bir parantez, eksik bir satır ya da yazıyla toplanmış bir sayı olabilir.';

@@ -333,7 +333,9 @@
 .oy-panel { position: absolute; inset: 0; z-index: 3; overflow: hidden; outline: 0; font: calc(var(--o) * 12px)/1 var(--piksel); color: #fff; letter-spacing: calc(var(--o) * .8px); text-shadow: calc(var(--o) * .8px) calc(var(--o) * .8px) rgb(0 0 0 / .65); }
 .oy-panel [style*="weight: 700"] { letter-spacing: calc(var(--o) * 1.6px); }
 .oy-panel[hidden] { display: none; }
-.oy-panel.arka { background: linear-gradient(rgb(16 16 16 / .75), rgb(16 16 16 / .82)); }
+/* Karartma dünyayla hızlı çubuğu örter, sohbeti örtmez: pencere açıkken gelen haber okunur. */
+.oy-karart { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(rgb(16 16 16 / .75), rgb(16 16 16 / .82)); } .oy-karart[hidden] { display: none; }
+.oyun:has(> .oy-karart:not([hidden])) > .oy-sohbet { z-index: 2; opacity: .8; }
 .ui-ic { position: absolute; inset: 0; }
 .ui-b { position: absolute; box-sizing: border-box; margin: 0; }
 .oy-panel :is(button, input, textarea) { font: inherit; color: inherit; letter-spacing: inherit; text-shadow: inherit; border: 0; border-radius: 0; padding: 0; min-width: 0; min-height: 0; }
@@ -358,13 +360,14 @@
 .ui-etiket > span { position: absolute; white-space: nowrap; } .ui-etiket > span.zeminli { padding: calc(var(--o) * 2px) calc(var(--o) * 3px); }
 .oy-panel .ui-metin p { position: relative; height: calc(var(--o) * 12px); margin: 0; } .ui-metin p > span { position: absolute; white-space: nowrap; }
 .ui-cubuk i { position: absolute; left: 0; bottom: 0; transition: width .22s ease-out, height .22s ease-out; } .ui-cubuk span { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; }
-.ui-kay { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #999 transparent; overscroll-behavior: contain; } .ui-kay.yatay { overflow: auto hidden; } .ui-kayic { position: relative; }
+.ui-kay { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #999 transparent; overscroll-behavior: contain; } .ui-kay.yatay { overflow: auto hidden; } .ui-kayic { position: relative; overflow: hidden; }
 .ui-s { position: absolute; } .ui-s > span, .ui-s > svg { position: absolute; white-space: nowrap; } .ui-s-image { image-rendering: pixelated; } .ui-s.ustunde:not(.var) { visibility: hidden; } .ui-s-image.yok { background: repeating-conic-gradient(#000 0 25%, #f0f 0 50%) 0 0 / 50% 50%; }
 .oy-panel p.ui-ipucu { position: absolute; z-index: 4; max-width: 70%; padding: calc(var(--o) * 3px) calc(var(--o) * 4px); background: rgb(0 0 0 / .88); pointer-events: none; line-height: 1.1; } .oy-panel p.ui-ipucu[hidden] { display: none; }
 .ui-menu { position: absolute; z-index: 5; display: grid; min-width: 120px; max-height: 80%; overflow-y: auto; padding: 3px; background: #1b1b1b; box-shadow: 0 0 0 1px #000, 0 8px 20px rgb(0 0 0 / .5); } .oy-panel .ui-menu button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 12px 3px 6px; background: linear-gradient(90deg, var(--z, transparent) 4px, transparent 4px); text-align: left; } .oy-panel .ui-menu button:hover, .oy-panel .ui-menu button:focus-visible { background-color: #0088ff; } .ui-menu img { width: 24px; image-rendering: pixelated; }
 .ui-bildirim { position: absolute; z-index: 4; right: 8px; top: 44px; display: grid; gap: 4px; justify-items: end; pointer-events: none; } .oy-panel .ui-bildirim p { padding: calc(var(--o) * 4px) calc(var(--o) * 6px); background: rgb(12 12 12 / .92); border-left: calc(var(--o) * 2px) solid #0088ff; animation: ui-slide_left .2s ease-out; transition: opacity .2s; } .ui-bildirim p.git { opacity: 0; }
 .oy-panel .ui-say { position: absolute; z-index: 4; left: 8px; top: 8px; margin: 0; padding: 4px 9px; font: 500 13px/1.3 Rubik, sans-serif; letter-spacing: 0; text-shadow: none; color: #ddd; background: rgb(0 0 0 / .6); border-radius: 4px; } .ui-say:empty { display: none; }
 .oy-panel .ui-kapat { position: absolute; z-index: 4; right: 8px; top: 8px; min-height: 30px; padding: 3px 11px 4px; font: 500 13px/1.2 Rubik, sans-serif; letter-spacing: 0; text-shadow: none; color: #ddd; background: rgb(0 0 0 / .6); border: 1px solid #666; border-radius: 4px; } .oy-panel .ui-kapat:hover { background: #333; } @media (max-width: 600px) { .ui-kapat span { display: none; } }
+.oy-panel .ui-kapat[data-kose*="sol"] { right: auto; left: 8px; } .oy-panel .ui-kapat[data-kose*="alt"] { top: auto; bottom: 8px; }
 .oy-panel :is(button, input, .ui-liste, .ui-kay):focus-visible { outline: 2px solid var(--yesil); outline-offset: 1px; }
 .g-fade { animation: ui-fade both ease-out; } .g-slide_up { animation: ui-slide_up both ease-out; } .g-slide_down { animation: ui-slide_down both ease-out; } .g-slide_left { animation: ui-slide_left both ease-out; } .g-slide_right { animation: ui-slide_right both ease-out; } .g-zoom { animation: ui-zoom both ease-out; }
 @keyframes ui-fade { from { opacity: 0; } } @keyframes ui-slide_up { from { opacity: 0; transform: translateY(calc(var(--o) * 20px)); } } @keyframes ui-slide_down { from { opacity: 0; transform: translateY(calc(var(--o) * -20px)); } } @keyframes ui-slide_left { from { opacity: 0; transform: translateX(calc(var(--o) * 20px)); } } @keyframes ui-slide_right { from { opacity: 0; transform: translateX(calc(var(--o) * -20px)); } }
@@ -726,6 +729,8 @@
   .canli .tezgah:not(.mp-acik) .tz-kontrol > .tz-sohbet { flex: 0 0 206px; min-width: 0; } .canli .tezgah:not(.mp-acik) .tz-kontrol > .tz-sohbet:only-of-type:nth-last-child(-n+4) { flex: 1 0 206px; }
   /* Alçak oyun şeridinde yazılar kişilerin üstünü örtmesin; öğrenci kod yazmıyorken yer oyunun */
   .boot-ders.canli[data-duzen="esit"]:not(.gosteri, .kodsuz, .yn-yaziyor) { --oy: 5.6fr; --metin: 2.5fr; --ed: 3.8fr; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri, .kodsuz, .yn-yaziyor):has(.tz-defter:not([hidden])) { --oy: 6.4fr; --metin: 2.6fr; --ed: 3.2fr; }
+  /* Pencere açıkken yer oyunun: kart ekrana sığsın */
+  .boot-ders.canli[data-duzen="esit"]:not(.gosteri, .kodsuz, .yn-yaziyor):has(.oyun.ui-pencere) { --oy: 7.4fr !important; --metin: 1.9fr !important; --ed: 2.6fr !important; }
   .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor) .oy-sohbet { width: 70%; max-height: 42%; font-size: 15px; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor):has(.oy-aksiyon:not(:empty)) .oy-sohbet { bottom: 32px; }
   .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .uc-b .oy-gir { left: auto; right: 6px; top: 6px; padding: 3px 9px 4px; font-size: 16px; } .boot-ders.canli[data-duzen="esit"]:not(.gosteri) .oyun:not(.oynuyor) .oy-aksiyon { font-size: 17px; }
   /* Defter yazı gibi akar: iki satırda bütün kayıtlar */

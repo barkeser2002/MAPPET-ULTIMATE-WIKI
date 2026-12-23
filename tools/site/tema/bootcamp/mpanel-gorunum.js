@@ -34,7 +34,7 @@
     c.imageSmoothingEnabled = false; if (!g) return t;
     if (g.tur === 'resim') { var d = G3.doku(g.doku), b = 56 / d.uzun; c.drawImage(d.t, 32 - d.w * b / 2, 36 - d.h * b / 2, d.w * b, d.h * b); }
     else if (g.tur === 'yazi') { c.fillStyle = 'rgb(' + g.renk.join() + ')'; c.font = '20px "Jersey 10", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.yazi, 32, 36, 60); }
-    else G3.onden(c, g, 32, 70, 33);
+    else if (!(window.BootSahne3b && window.BootSahne3b.portre(t, { tur: g.tur, renk: g.renk, v: { uuid: 'kucuk', gorunus: g } }, { yaw: 25, uzak: 1.56, konum: [0, 1.03, 0] }))) G3.onden(c, g, 32, 70, 33);
     return t;
   }
 

@@ -337,6 +337,7 @@ Düğmenin zemini görünmüyor ve basılmıyorsa `.wh(160, 20)` eksiktir: geni�
 dene("Köy düğmesi yerinde", function (d) { d.calistir(); var u = d.pencere(), b = u.varMi("Köy"); d.olsun(b && b.tur === "button", "Pencerede üstünde Köy yazan bir düğme yok."); d.olsun(u.bul("koy"), "Köy düğmesi var ama id'si \"koy\" değil. Kimliksiz düğmeye basılınca sunucuya haber gitmez."); });
 dene("Düğmeye basılabiliyor", function (d) { d.calistir(); d.olsun(d.tikla("koy"), "Düğmeye basılamadı: " + d.neden + "."); });
 dene("Handler basılanı söylüyor", function (d) { d.calistir(); d.tikla("koy"); d.olsun(d.gordu("basilan: koy"), "Köy'e basınca \"" + d.sonMesaj() + "\" yazdı. ctx.getLast() basılan düğmenin id'sini verir."); });
+dene("Yazı getLast'tan geliyor", function (d) { d.calistir(); d.temizle(); d.paket({ deneme: 2 }, "deneme"); d.olsun(d.gordu("basilan: deneme"), "Basılan düğmenin id'si \"deneme\" olsaydı da \"" + d.sonMesaj() + "\" yazacaktı. Adı elle yazma: \"Basılan: \" + ctx.getLast() yaz."); });
 ```
 
 ## Kod nerede çalışır
@@ -517,6 +518,7 @@ function uzak(d, x, z) { return Math.hypot(d.ben.x - x, d.ben.z - z) < 0.3; }
 dene("Esc oyuncuyu yerinde bırakıyor", function (d) { d.calistir(); d.olsun(d.kapat(), "Pencere Esc ile kapanmıyor; vazgeçme yolunu kapatma."); d.bekle(3); d.olsun(uzak(d, 0.5, 0.5), "Esc'e basan oyuncu x " + d.ben.x + ", z " + d.ben.z + " noktasına ışınlandı. Kapanışta handler hiçbir iş yapmamalı."); });
 dene("Köy köye götürüyor", function (d) { d.calistir(); d.tikla("koy"); d.bekle(3); d.olsun(uzak(d, 8.5, 6.5), "Köy'e basan oyuncu x " + d.ben.x + ", z " + d.ben.z + " noktasında. Beklenen 8.5 ve 6.5; closeUI'den sonraki kapanış haberi yerini değiştirmiş olabilir."); d.olsun(!d.arayuz(), "Işınlandıktan sonra pencere açık kaldı. p.closeUI() ile kapat."); });
 dene("Maden madene götürüyor", function (d) { d.calistir(); d.tikla("maden"); d.bekle(3); d.olsun(uzak(d, -9.5, 4.5), "Maden'e basan oyuncu x " + d.ben.x + ", z " + d.ben.z + " noktasında; beklenen -9.5 ve 4.5."); d.olsun(!d.arayuz(), "Pencere açık kaldı."); });
+dene("Kapanış sorusu yazılmış", function (d, kod) { d.calistir(); d.olsun(kod.cagri("isClosed"), "Handler ctx.isClosed() sorusunu sormuyor. Bugün sonuç aynı görünüyor, çünkü kapanışta getLast() boş gelir. Yarın handler'a eklenen bir satır Esc'e basılınca da çalışır."); });
 ```
 
 ## Üç hedefli ışınlanma
@@ -709,7 +711,7 @@ dene("Işınlanınca pencere kapanıyor", function (d) { d.al("YER").forEach(fun
 ```
 
 ## Zor hali: yalnız açtığı yerler
-ortam: {"defter": {"acik_koy": 1, "acik_iskele": 1}, "defterGoster": true, "bloklar": [["planks", 8, 63, 6], ["planks", 9, 63, 6], ["planks", 8, 63, 7], ["planks", 9, 63, 7], ["stone", -10, 63, 4], ["stone", -9, 63, 4], ["coal_ore", -10, 63, 5], ["stone", -9, 63, 5], ["water", 2, 63, -10], ["water", 3, 63, -10], ["sand", 2, 63, -9], ["sand", 3, 63, -9]]}
+ortam: {"defter": {"acik_koy": 1, "acik_iskele": 1}, "defterGoster": true, "kontrol": ["paket"], "paketler": [["Hileli: madene git", {"maden": 2}, "maden"]], "bloklar": [["planks", 8, 63, 6], ["planks", 9, 63, 6], ["planks", 8, 63, 7], ["planks", 9, 63, 7], ["stone", -10, 63, 4], ["stone", -9, 63, 4], ["coal_ore", -10, 63, 5], ["stone", -9, 63, 5], ["water", 2, 63, -10], ["water", 3, 63, -10], ["sand", 2, 63, -9], ["sand", 3, 63, -9]]}
 bravo: Görünmeyen düğme bir kolaylık, handler'daki soru ise kilit. İkisini de koydun.
 
 Oyuncu bir yeri ilk kez bulduğunda deftere `acik_koy` gibi bir satır yazdığını düşün. Panelde yalnız açtığı yerler görünsün.
@@ -721,7 +723,7 @@ Soruyu iki yerde ayrı ayrı yazma, bir fonksiyona koy: `acikMi(p, yer)`.
 ```gorev
 1. `acikMi(p, yer)`: oyuncunun defterinde `"acik_" + yer.id` anahtarı varsa `true` dönsün.
 2. `main` yalnız açık yerlerin düğmesini koysun, arada boşluk kalmasın.
-3. `handler` kapalı bir yerin id'si gelirse götürmesin, `Orayı henüz bulmadın` yazsın.
+3. `handler` kapalı bir yerin id'si gelirse götürmesin, `Orayı henüz bulmadın` yazsın. Oyunun altındaki **Hileli: madene git** düğmesi tam bunu dener; önce pencereyi aç.
 ```
 
 ```baslangic
