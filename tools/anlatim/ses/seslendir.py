@@ -39,8 +39,14 @@ def dinle(x):
     s,_=W.transcribe(np.frombuffer(y,np.float32),language='tr',beam_size=3,word_timestamps=True,condition_on_previous_text=False)
     return [(w.word.strip(),w.start,w.end) for q in s for w in q.words]
 def puan(metin,kel):
-    a=''.join(sadeler(metin.split())); b=''.join(sadeler([w for w,_,_ in kel]))
+    # Dinleyen program "nokta" sözcüğünü çoğu kez "." diye yazar: iki taraftan da çıkar
+    a,b=(''.join(sadeler(l)).replace('nokta','') for l in (metin.split(),[w for w,_,_ in kel]))
     return difflib.SequenceMatcher(None,a,b,autojunk=False).ratio()
+def en_yakin(C,kel):
+    """İngilizce sözcüğü dinleyen program özgün yazar (trensişın → transition): okunuşu da yazılışı da denenir.
+    Puanı ve hizalanacak cümleleri verir."""
+    o=puan(metni(C),kel); y=puan(' '.join(yaz(c) for c in C),kel)
+    return (y,[yaz(c) for c in C]) if y>o else (o,C)
 def hizala(cumleler,kel,sure):
     """Metindeki her sözcüğe, dinlenen sözcüklerin harf hizasından zaman verir."""
     b='';bt=[]
@@ -95,15 +101,15 @@ if __name__=='__main__':
         if d>=DENEME and iyi[0]>=TABAN: break # yalnız anlaşılmayan cümle üç kez daha denenir
         tohum=int(oz,16)%10000+d+ek; torch.manual_seed(tohum); np.random.seed(tohum); t=time.time()
         x=M.generate(text=metin,prompt_wav_path=ONC,prompt_text=RT,reference_wav_path=REF,cfg_value=2.0,inference_timesteps=10,max_len=int(len(metin)*1.15)+25)
-        x=kirp(np.asarray(x,np.float32)); k=dinle(x); p=puan(metin,k); hiz=len(metin)/(len(x)/SES)
+        x=kirp(np.asarray(x,np.float32)); k=dinle(x); p,h=en_yakin(C,k); hiz=len(metin)/(len(x)/SES)
         print(s['ad'],pi,'deneme',d+1,'puan',round(p,3),'süre',round(len(x)/SES,1),'harf/sn',round(hiz,1),'geçen',round(time.time()-t),'|',' '.join(w for w,_,_ in k),flush=True)
         q=p-(.05 if hiz>19 or hiz<10 else 0)
-        if iyi is None or q>iyi[0]: iyi=(q,x,k)
+        if iyi is None or q>iyi[0]: iyi=(q,x,k,h)
         if q>=.97: break
-      p,x,k=iyi
+      p,x,k,h=iyi
       if p<.93: DUSUK.append((round(p,2),s['ad'],metin,' '.join(w for w,_,_ in k)))
       sf.write(yol+'.wav',x,SES)
-      json.dump({'metin':metin,'puan':p,'sure':len(x)/SES,'cumleler':hizala(C,k,len(x)/SES)},open(yol+'.json','w'),ensure_ascii=False,indent=1)
+      json.dump({'metin':metin,'puan':p,'sure':len(x)/SES,'cumleler':hizala(h,k,len(x)/SES)},open(yol+'.json','w'),ensure_ascii=False,indent=1)
   for d in sorted(DUSUK): print('DÜŞÜK PUAN',*d,sep=' | ',flush=True)
   if DUSUK and min(DUSUK)[0]<TABAN: sys.exit(f'{slug}: anlaşılmayan cümle var, metnini ya da okunuşunu düzelt.')
   print('BİTTİ',slug,flush=True)

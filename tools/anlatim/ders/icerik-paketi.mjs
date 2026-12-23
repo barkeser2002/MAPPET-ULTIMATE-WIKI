@@ -325,7 +325,7 @@ export default ders(oku({
     's5-basla': {c: ['Görevin hâlâ paketteki görevle aynı adı taşıyor. Üzerine yazmadan evvel, panelde ona yeni bir ad ver.'], i: IS('@0:panelde', 'panelAc')},
     's5-kur': {c: ['Görevin güvende! Şimdi sunucu bilgisayarında paketi içeri al, sonuna overwrite ekle.'], i: IS('@0:bilgisayarında', 'sunucu')},
     's5-uzerine': {c: ['Paketin görevi geldi, ama demirci scripti hâlâ eski. Var olan dosya korundu. Komutun sonuna overwrite ekle.'], i: KOMUT('@0:komutun', IM + 'demirci overwrite')},
-    's5-yazim': {c: ['Sonuna bir söz ekledin, ama Mappet onu tanımadı ve uyarmadan düz içeri aldı. overwrite, tam böyle ve küçük harfle yazılır.'], i: KOMUT('@0:overwrite', IM + 'demirci overwrite')},
+    's5-yazim': {c: ['Sonuna bir söz ekledin, ama tanınmadı, eski dosyalar yerinde kaldı. overwrite, tam böyle ve küçük harfle yazılır.'], i: KOMUT('@0:overwrite', IM + 'demirci overwrite')},
     's5-paket': {c: ['Konsol bu adda bir paket bulamadı. Paketin adı demirci. overwrite ondan sonra, bir boşlukla gelir.'], i: KOMUT('@0:paketin', IM + 'demirci overwrite')},
     's5-onayad': {c: ['Konsol bu adda bir script bulamadı. Onaylayacağın scriptin adı demirci.'], i: KOMUT('@0:onaylayacağın', AP + 'demirci')},
     's5-onay': {c: ['Yeni sürüm geldi, eski onay artık geçmez, çünkü script değişti. Oku ve konsoldan yeniden onayla.'], i: KOMUT('@0:konsoldan', AP + 'demirci')},

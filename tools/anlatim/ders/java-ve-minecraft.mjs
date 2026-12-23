@@ -79,7 +79,7 @@ const DENE = {
   5: [['s5-hizli', 0], ['s5-ipucu', IPU], ['s5-modul', 2], ['s5-dogru', 1]],
   7: [
     ['s7-ayni', B7], ['s7-tryyetmez', DENER([HAM7, '', TRUE])], ['s7-catchyok', K7(...ISI)], ['s7-ipucu', IPU], ['s7-sessiz', K7(...BLOK('try', ...ISI), ...BLOK('catch (e)'), '', FALSE)], ['s7-yalnizif', K7(MC4, '', 'if (typeof mc.field_70172_ad !== "number") return false;', '', SIFIR, '', TRUE)], ['s7-truesonda', K7(...BLOK('try', MC4, '', SOR, '', SIFIR), ...BLOK('catch (e)', LOG), '', TRUE)], ['s7-ipucu2', IPU],
-    ['s7-ters', DENER(DEG(ISI, '!==', '==='))], ['s7-tirnaksiz', DENER(DEG(ISI, '"number"', 'number'))], ['s7-trueyok', DENER([MC4, '', SOR, '', SIFIR])], ['s7-sifiryok', DENER([MC4, '', SOR, '', TRUE])], ['s7-duzey', DENER(ISI, [LOG.replace('warning', 'info'), '', FALSE])], ['s7-ipucu3', IPU], ['s7-hep', K7(...BLOK('try', ...ISI), ...BLOK('catch (e)', FALSE), ...BLOK('finally', 'mappet.getLogger().warning("dokunulmazligiKaldir çalıştı");'))],
+    ['s7-ters', DENER(DEG(ISI, '!==', '==='))], ['s7-tirnaksiz', DENER(DEG(ISI, '"number"', 'number'))], ['s7-trueyok', DENER([MC4, '', SOR, '', SIFIR])], ['s7-sifiryok', DENER([MC4, '', SOR, '', TRUE])], ['s7-duzey', DENER(ISI, [LOG.replace('warning', 'info'), '', FALSE])], ['s7-falseyok', DENER(ISI, [LOG])], ['s7-ipucu3', IPU], ['s7-hep', K7(...BLOK('try', ...ISI), ...BLOK('catch (e)', FALSE), ...BLOK('finally', 'mappet.getLogger().warning("dokunulmazligiKaldir çalıştı");'))],
     ['s7-dogru', K7(MC4, '', ...BLOK('if (typeof mc.field_70172_ad !== "number")', 'mappet.getLogger().warning("dokunulmazligiKaldir: field_70172_ad bulunamadı");', '', FALSE), '', SIFIR, '', TRUE)],
   ],
 };
@@ -286,7 +286,7 @@ export default ders(oku({
       durum: [
         {hata: null, neden: 'satırda hata: alan yok', yok: '\\bcatch\\b', ad: 's7-catchyok', yer: '~throw'}, {hata: null, kod: 'typeof[^\\n]*=\\s*number', ad: 's7-tirnaksiz', yer: '~typeof', yazi: 'Tür adı tırnak içinde: "number"'}, {neden: 'Alan yerindeyken', kod: '(?<![!=])={2,3}\\s*"number"\\s*\\)\\s*\\{?\\s*(throw|return\\s+false)', ad: 's7-ters', yer: '~typeof'},
         {neden: '^Her şey yolundayken', ad: 's7-hep', yer: '~.warning('}, {neden: 'Alan yerindeyken[^\\n]*canı 16', ad: 's7-sifiryok', yer: '~typeof'}, {neden: 'Alan yerindeyken[^\\n]*canı 8', yok: 'return\\s+true', ad: 's7-trueyok', yer: '~field_70172_ad = 0'},
-        {neden: '^Alanın adı', kod: '\\btry\\b', yok: 'typeof|undefined', ad: 's7-tryyetmez', yer: '~field_70172_ad'}, {neden: '^Alanın adı', kod: 'typeof', ad: 's7-truesonda', yer: '~return true'}, {neden: '^Yedek yola', kod: 'getLogger\\(\\)\\s*\\.\\s*(info|error|debug)', ad: 's7-duzey', yer: '~getLogger', iyi: true}, {neden: '^Yedek yola', kod: '\\bcatch\\b', ad: 's7-sessiz', yer: '~catch', iyi: true}, {neden: '^Yedek yola', ad: 's7-yalnizif', yer: '~typeof', iyi: true},
+        {neden: 'hiçbir şey döndürmedi', ad: 's7-falseyok', yer: '~catch', iyi: true}, {neden: '^Alanın adı', kod: '\\btry\\b', yok: 'typeof|undefined', ad: 's7-tryyetmez', yer: '~field_70172_ad'}, {neden: '^Alanın adı', kod: 'typeof', ad: 's7-truesonda', yer: '~return true'}, {neden: '^Yedek yola', kod: 'getLogger\\(\\)\\s*\\.\\s*(info|error|debug)', ad: 's7-duzey', yer: '~getLogger', iyi: true}, {neden: '^Yedek yola', kod: '\\bcatch\\b', ad: 's7-sessiz', yer: '~catch', iyi: true}, {neden: '^Yedek yola', ad: 's7-yalnizif', yer: '~typeof', iyi: true},
       ],
     },
     8: {dogru: ['s8-dogru']},
@@ -397,6 +397,7 @@ export default ders(oku({
     's7-trueyok': {c: ['İş tamam, ama haber vermiyor. Ana fonksiyon olmadı sanıp yedeğe geçti. Sıfırladıktan sonra true döndür.'], i: [Y('@0:sıfırladıktan')]},
     's7-sifiryok': {c: ['Adı kontrol ettin, sonra sayacı sıfırlamadan döndün. Kontrolden sonra alana sıfır yaz.'], i: [Y('@0:kontrolden')]},
     's7-duzey': {c: ['Not düşüldü, güzel. Görev bunu uyarı olarak istiyor, düzeyi warning olsun.'].map((x) => [x, x.replace('warning', 'vorning')]), i: [Y('@0')]},
+    's7-falseyok': {c: ['Yedek vuruş çalıştı, not da düştü. Fonksiyon ise olmadı demeden bitti. Yakalayan bölümün sonuna return false yaz.'], i: [Y('@0:yakalayan')]},
     's7-hep': {c: ['Her şey yolundayken de uyarı yazıyor, günlük dolup taşar. Uyarı yalnız alan yoksa yazılsın.'], i: [Y('@0')]},
     's7-genel': {c: ['Fonksiyon henüz iki durumu da karşılamıyor. Alan varsa sıfırla ve true, yoksa günlüğe uyarı ve false.'], i: [GRV('@0:alan')]},
     's7-ipucu': {c: ['Ham nesneyi bir kutuya al. Sonra sor, bu kutudaki alanın türü sayı mı?'], i: [['@0:ham', 'fare', '3:v.getMinecraftEntity()']]},

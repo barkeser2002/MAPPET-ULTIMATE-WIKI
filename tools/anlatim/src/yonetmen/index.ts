@@ -40,12 +40,14 @@ const panelEd = (p: any): Yuzey['ed'] => {
 };
 /** Panel görevinde öğrencinin kaldığı yer */
 const kosulTutar = (k: Kosul, y: Yuzey) => {
-  const v = y.panel?.kurulum(), {yapilan = [], ...g} = v ?? {}, m = JSON.stringify(g);
+  const v = y.panel?.kurulum(), m = kurulumOzu(v ?? {});
+  const yapilan = [...(v?.yapilan ?? []), ...Object.values(v?.sunucu ?? {}).flatMap((s: any) => (s.silinen ?? []).map((x: string) => 'silindi:' + x))];
   return (k.panel === undefined || !!y.yer({panel: k.panel} as any)) && (k.acik === undefined || k.acik === !!y.yer({panel: 'kapat'} as any)) && (k.kod === undefined || new RegExp(k.kod, 'u').test(m)) && (k.yok === undefined || !new RegExp(k.yok, 'u').test(m)) && (k.yapti === undefined || (yapilan as string[]).some((x) => new RegExp(k.yapti!, 'u').test(x)));
 };
 /** Denetim, çalıştırmadan önce kaydedilen bozuk scripti "5. satırda hata: ..." diye anlatır */
 const nedenHatasi = (neden?: string): Hata | null => { const m = /^(?:"[^"]*" scriptinde )?(\d+)\. satırda hata:? ?(.*)$/si.exec(neden ?? ''); return m && {tur: /is not (a function|defined)|undefined|null/i.test(m[2]) ? 'calisma' : 'yazim', satir: +m[1], mesaj: m[2], aciklama: m[2]}; };
-const kurulumOzu = (v: unknown) => JSON.stringify(v, (k, x) => (k === 'yapilan' ? undefined : x));
+/** `kod` ve `yok` buna bakar. Sunucu klasörünün iç kayıtları girmez: silinmiş dosyanın adı "dosya yerinde" sanılmasın */
+const OZDE_YOK = new Set(['yapilan', 'silinen', 'lisansli']), kurulumOzu = (v: unknown) => JSON.stringify(v, (k, x) => (OZDE_YOK.has(k) ? undefined : x));
 
 /** Sayfayı değiştiren işler: sırayla yapılır */
 const SIRALI = new Set(['tikla', 'yaz', 'ekle', 'degistir', 'arasina', 'renksec', 'kod', 'sohbet', 'kutla', 'oku', 'olay', 'sohbetyaz', 'panelac', 'panelbas', 'panelyaz', 'panelsec', 'panelkapat', 'panelkod', 'tasi', 'isaretle']);

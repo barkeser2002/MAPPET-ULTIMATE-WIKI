@@ -112,7 +112,7 @@ const DENE = {
   1: [
     ['k1-dene', IPU], ['s1-dene', [...b_('kapat', 'mclibAc'), ['yaz', HOST, 'kasaba.example.com'], ...b_('kapat')]], ['k1-yeniden', IPU], ['s1-kapali', [...b_('mclibAc'), ['yaz', HOST, ''], ...b_('kapat')]], ['k1-kapat', b_('panelAc', 'calistir')], ['k1-mclib', [...b_('kapat'), ...IPU]], ['k1-yaz', [...b_('mclibAc'), ...IPU]],
     ['s1-https', [['yaz', HOST, 'https://kasaba.example.com'], ...b_('kapat', 'f6')]], ['s1-sayfa', LISTE('kasaba.example.com/odul.json')], ['s1-yildiz', LISTE('*')], ['s1-yildizalt', LISTE('*.kasaba.example.com')], ['s1-genis', LISTE('*.example.com')], ['s1-fazla', LISTE('kasaba.example.com, hava.example.com')], ['s1-ad', LISTE('kasaba.exmple.com')],
-    ['s1-dogru', LISTE('kasaba.example.com')],
+    ['s1-yeniden', LISTE('kasaba.example.com').slice(0, -1)], ['s1-dogru', b_('f6')],
   ],
   2: [
     ['s2-ayni', B2], ['s2-dongu', F('main(c)', 'var odul = null;', '', ...GET(`odul = ${ACO};`), '', 'while (odul === null)', '{', '}', '', YAZ2('c'))], ['s2-bekle', F('main(c)', 'var odul;', '', ...GET(`odul = ${ACO};`), '', 'c.scheduleScript(20, function (c2)', '{', '    ' + YAZ2('c2'), '});')],
@@ -281,7 +281,7 @@ export default ders(oku({
       durum: [
         ...[...LISTEHATA, ['s1-genis', IZ + '[^"]*\\*'], ['s1-fazla', IZ + '[^"]*,\\s*[^"\\s]']].flatMap(([ad, kod]) => [{hata: null, kod, ad}, {hata: 'oyunda', kod, ad}]),
         ...[null, 'oyunda'].flatMap((hata) => [{hata, neden: 'is not in scripts\\.http_allowed_hosts', ad: 's1-ad'}, {hata, neden: 'http_allowed_hosts is empty', ad: 's1-kapali'}]),
-        {neden: '^Scriptler bölümünde', kod: '"http_allowed_hosts":"kasaba', ad: 's1-dene', iyi: true},
+        {neden: '^Scriptler bölümünde', kod: '"http_allowed_hosts":"kasaba', ad: 's1-dene', iyi: true}, {neden: 'ondan önce çalışmış', ad: 's1-yeniden', iyi: true},
       ],
     },
     2: {
@@ -340,6 +340,7 @@ export default ders(oku({
     's1-genis': {c: ['Bu yıldız çalışır, ama kapıyı başka sitelere de açar. Yerine kasaba sitesinin tam adını yaz.'], i: IS('@0:yerine', HOST)},
     's1-fazla': {c: ['Listede birden çok ad var. Bu iş için yalnız kasaba sitesi yeter, ötekini sil.'], i: IS('@0:ötekini', HOST)},
     's1-ad': {c: ['Listedeki ad, scriptin gittiği siteyle aynı değil. Görevdeki adla harf harf karşılaştır.'], i: [...IS('@0:listedeki', HOST), GRV('@0:görevdeki')]},
+    's1-yeniden': {c: ['Liste tamam! Ama script izinden önce çalışmıştı, cevap daha gelmedi. Paneli kapat, scripti bir daha çalıştır.'], i: [['@0:kapat', 'fare', 'panel:kapat'], ['@0:çalıştır', 'fare', 'panel:f6']]},
     's1-dene': {c: ['Liste tamam! Geriye odul scriptini çalıştırmak kaldı. Paneli aç ve çalıştır.'], i: IS('@0:paneli', 'panelAc')},
     's1-goster': {gosteri: true, kurulum: KUR1(), ortam: O1, panel: 'scripts/odul', duzen: 'oyun', c: [
       ['Çalıştırıyorum. Hata, listenin boş olduğunu söylüyor.', null, 0.3], ['McLib panelindeki kutuya, yalnız sitenin adını yazıyorum.', null, 0.2], ['Kapatıp yeniden çalıştırıyorum. Cevap geldi!', null, 0.5],

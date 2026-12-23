@@ -51,7 +51,7 @@ const KOMUT = (z, yazi) => [[z, 'fare', 'panel:snc/komut'], [z, 'etiket', 'panel
 const ZIPE = (z, gun) => BAS(z, W, YK, D(Z(gun)), 'snc/ac'), PANELE = (z, yol) => [[z, 'panelkapat'], [z, 'panelac', yol]];
 // ---- Kurulumun JSON yazısındaki yerler ----
 const KAPALI = '"acik":false', ACIKTIR = '"acik":true', DOSYA = (ad, ic = '') => `"world/mappet/${ad}":\\{"ic":${ic}`, KDS = (n) => DOSYA('quests/kopru\\.json', `[^\\]]*"n":${n}[,}]`), KBOS = (ek = '') => DOSYA(`quests/kopru\\.json${ek}`, '\\{[^\\[]*"hedefler":\\[\\]'), PESKI = DOSYA('quests/pazar\\.json', '[^\\]]*\\],"oduller":\\[\\{"id":"emerald","n":1[,}]'), DFT = (n) => DOSYA('states\\.json', `[^}]*"etkinlik_puani":${n}`), BEL = (n) => `"bellek":\\{[^}]*"etkinlik_puani":${n}`;
-const ZK = '"quests/kopru\\.json":', HEM = (...l) => '^' + l.map((x) => `(?=.*${x})`).join(''), KVAR = DOSYA('quests/kopru\\.json'), KBAK = DOSYA('quests/kopru\\.json\\.bak'), BASKA = '"world/mappet/quests/(?!pazar)', SON_ = (y) => `${y}[^"]*"\\]`, TANIMAZ = SON_('Bu kopyadaki konsol şunları bilir'), DNM = (y) => `"deneme":\\{.*${y}`, CNL = (y) => `"canli":\\{(?:(?!"deneme":).)*${y}`, PARCA = `(?:"world/mappet/(?:quests/(?!ornek)|npcs/|scripts/)|${DOSYA('states\\.json', '\\{"')})`;
+const ZK = '"quests/kopru\\.json":', HEM = (...l) => '^' + l.map((x) => `(?=.*${x})`).join(''), KVAR = DOSYA('quests/kopru\\.json'), KBAK = DOSYA('quests/kopru\\.json\\.bak'), BASKA = '"world/mappet/quests/(?!pazar)[^"]*":', SON_ = (y) => `${y}[^"]*"\\]`, TANIMAZ = SON_('Bu kopyadaki konsol şunları bilir'), DNM = (y) => `"deneme":\\{.*${y}`, CNL = (y) => `"canli":\\{(?:(?!"deneme":).)*${y}`, PARCA = `(?:"world/mappet/(?:quests/(?!ornek)|npcs/|scripts/)|${DOSYA('states\\.json', '\\{"')})`;
 const BASILI = (yol) => ({panel: `${yol}"][aria-pressed="true"][data-p="${yol}`}), YAP = (r) => ({yapti: r}), SON = {kod: '^$'}, EKRAN = {ad: 'k-ac', bitti: {panel: 'snc/gonder'}};
 /** Zip'in içine kadar olan kılavuz: her biri "ya da iş bitti" koşuluyla */
 const YOLU = (...tamam) => [{ad: 'k-klasor', bitti: [{panel: D(Z(22))}, {panel: 'snc/cikar'}, ...tamam]}, {ad: 'k-zip', bitti: [{panel: 'snc/cikar'}, ...tamam]}];
@@ -220,12 +220,12 @@ export default ders(oku({
       dogru: ['s3-dogru'], goster: 's3-goster', baska: false,
       kilavuz: [
         {ad: 's3-pazar', bitti: {kod: DOSYA('quests/pazar\\.json')}}, {ad: 's3-hepsi', bitti: {yok: PESKI}}, {ad: 'k3-sil', bitti: [{yok: KVAR}, {kod: KAPALI}, YAP(':cikar:')]}, {ad: 'k3-dur', bitti: [{kod: KAPALI}, YAP(':cikar:')]}, ...YOLU({kod: KDS(5)}),
-        {ad: 'k3-dosya', bitti: [BASILI(DZ('quests/kopru.json')), {kod: KDS(5)}]}, {ad: 'k3-cikar', bitti: {kod: KDS(5)}}, {ad: 's3-baslat', bitti: {kod: ACIKTIR}}, {ad: 's3-acik', bitti: SON},
+        {ad: 'k3-dosya', bitti: [BASILI(DZ('quests/kopru.json')), {kod: KDS(5)}]}, {ad: 'k3-cikar', bitti: {kod: KDS(5)}}, {ad: 's3-baslat', bitti: {kod: ACIKTIR}}, {ad: 's3-hicsil', bitti: YAP('^silindi:.*/kopru\\.json$')}, {ad: 's3-acik', bitti: SON},
       ],
       durum: [
         {yok: DOSYA('quests/pazar\\.json'), ad: 's3-pazar'}, {kod: PESKI, ad: 's3-hepsi'}, {kod: KDS(3), ad: 's3-gun'}, {neden: 'sunucu açıkken koydun', kod: KDS(5), ad: 's3-acik'},
         {neden: '^Önce görevi', kod: HEM(KVAR, KAPALI), ad: 's3-silmeden'}, {neden: '^Önce görevi', kod: KAPALI, ad: 's3-cikar', iyi: true}, {neden: '^Önce görevi', yok: KVAR, ad: 's3-dur', iyi: true}, {kod: TANIMAZ, ad: 's-komut'}, {neden: '^Önce görevi', ad: 's3-basla', iyi: true},
-        {neden: 'kopru görevi yok', yok: KVAR, ad: 's3-baska'}, {neden: 'kapalı kaldı', ad: 's3-baslat', iyi: true},
+        {neden: 'kopru görevi yok', yok: KVAR, ad: 's3-baska'}, {neden: 'kapalı kaldı', ad: 's3-baslat', iyi: true}, {neden: 'hiç silinmedi', ad: 's3-hicsil'},
       ],
     },
     4: {
@@ -302,6 +302,7 @@ export default ders(oku({
     's3-pazar': {c: ['Silinen, pazar görevi oldu. Baştan kur düğmesine bas, listeden köprüyü seçip sil.'], i: IS('@0:baştan', 'bastan')},
     's3-baska': {c: ['Bir dosya çıktı, ama aradığın o değil. Zip’in içinde quests klasörüne gir, kopru.json dosyasını seç.'], i: IS('@0:zip', YK)},
     's3-acik': {c: ['Görev geldi, ama sunucu açıktı. Bu her dosyada tutmaz. Sunucuyu durdur, aynı dosyayı bir daha çıkar, sonra başlat.'], i: IS('@0:sunucuyu', 'snc/durdur')},
+    's3-hicsil': {c: ['Dosya geldi, ama köprüyü hiç silmemiştin, geri gelen bir şey yok. Görevler bölümünde köprüyü sil, aynı yolu yürü.'], i: IS('@0:görevler', 'panelAc')},
     's3-baslat': {c: ['Dosya yerinde, sunucu kapalı. Başlat düğmesine bas, oyuncular beklemesin.'], i: IS('@0:düğmesine', 'snc/baslat')},
     'k3-sil': {c: ['Paneli aç, Görevler bölümünde köprüyü seç ve sil düğmesine bas.'], i: IS('@0:paneli', 'panelAc', 'bolum/quests', 'kayit/kopru', 'sil')},
     'k3-dur': {c: ['Görev silindi. Sunucu bilgisayarında, sunucuyu durdur düğmesine bas.'], i: IS('@0:bilgisayarında', 'sunucu', 'snc/durdur')},
@@ -375,7 +376,7 @@ export default ders(oku({
     ],
     3: [
       ['k3-sil', [IPU]], ['s3-basla', [SNC, ...KNS('list')]], ['s-komut', KNS('state print')], ['s3-silmeden', [DUR]], ['s3-pazar', [BSN, AC, ...b('bolum/quests', 'kayit/pazar', 'sil')]], ['s3-dur', [BSN, ...SILKOPRU.slice(0, 4)]], ['k3-dur', [IPU]], ['s3-cikar', [KAP, SNC, DUR]], ['k-klasor', [IPU]], ['k-zip', [...b(W, YK), IPU]],
-      ['k3-dosya', [...b(D(Z(22)), 'snc/ac'), IPU]], ['k3-cikar', [...b(...KZ), IPU]], ['s3-baska', [KOK, ...cikar(22, DZ('states.json')).slice(1)]], ['s3-gun', cikar(20, ...KZ)], ['s3-baslat', cikar(22, ...KZ)], ['s3-hepsi', [BSN, ...SILKOPRU, DUR, ...cikar(22)]], ['s3-acik', [BSN, ...SILKOPRU, ...cikar(22, ...KZ)]], ['s3-dogru', [DUR, ...cikar(21, ...KZ), ACS]],
+      ['k3-dosya', [...b(D(Z(22)), 'snc/ac'), IPU]], ['k3-cikar', [...b(...KZ), IPU]], ['s3-baska', [KOK, ...cikar(22, DZ('states.json')).slice(1)]], ['s3-gun', cikar(20, ...KZ)], ['s3-baslat', cikar(22, ...KZ)], ['s3-hepsi', [BSN, ...SILKOPRU, DUR, ...cikar(22)]], ['s3-hicsil', [BSN, SNC, DUR, ...cikar(22, ...KZ), ACS]], ['s3-acik', [BSN, ...SILKOPRU, ...cikar(22, ...KZ)]], ['s3-dogru', [DUR, ...cikar(21, ...KZ), ACS]],
     ],
     4: [
       ['k-ac', [KAP, IPU]], ['k4-sor', [SNC, IPU]], ['s4-yok', KNS(PRT)], ['k4-dur', [IPU]], ['s-komut', KNS('state print')], ['s4-ad', KNS('mp state set ~ etkinlik 340')], ['s4-sayi', KNS('mp state set ~ etkinlik_puani 34')], ['s4-acik', [BSN, ...cikar(22, DZ('states.json'))]], ['s4-cikar', [DUR]], ['k-klasor', [KOK, IPU]], ['k-zip', [...b(W, YK), IPU]],
