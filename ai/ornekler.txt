@@ -1,6 +1,6 @@
 # Mappet örnek scriptleri
 
-> MAPPET ULTIMATE WIKI içindeki 173 hazır örnek scriptin listesi. İşe en yakın örneği seç, ".js" adresini aç ve kodu ona göre uyarla; ".md" adresi aynı örneğin açıklamalı sayfasıdır. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki 174 hazır örnek scriptin listesi. İşe en yakın örneği seç, ".js" adresini aç ve kodu ona göre uyarla; ".md" adresi aynı örneğin açıklamalı sayfasıdır. Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Güç ve efekt örnekleri (36)
 
@@ -181,7 +181,7 @@ Menü, form, HUD, Athena UI ekranı ve mini oyun yazmak için 47 hazır script. 
 - Eriyen zemin (ileri): Bastığın blok kızarır ve düşer; en son düşen kazanır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/arayuz-minioyun/eriyen-zemin.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/arayuz-minioyun/eriyen-zemin.md
 - Renk zemini (ileri): Söylenen renge koş, öteki renkler yok olur; her turda süre kısalır. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/arayuz-minioyun/renk-zemini.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/arayuz-minioyun/renk-zemini.md
 
-## Sunucu ve roleplay (57)
+## Sunucu ve roleplay (58)
 
 Bir roleplay ya da hayatta kalma sunucusunu yürütmek için kopyalanıp kurulabilen örnek scriptler: para, meslek, ışınlanma, bölge, kapı, ödül, etkinlik, yönetim ve oyuncu verisi. Her sayfada scriptin ne yaptığı, nasıl kurulduğu, tam kodu, değiştirilecek ayarlar ve geliştirme fikirleri var.
 
@@ -265,3 +265,4 @@ Bir roleplay ya da hayatta kalma sunucusunu yürütmek için kopyalanıp kurulab
 - Blok günlüğü (ileri): Sandık ve kapıları kimin açtığını, kimin kırdığını kaydeder; yetkili bakarak sorar. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/sunucu-rp/blok-gunlugu.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/blok-gunlugu.md
 - Rapor sistemi (ileri): Oyuncunun şikâyetini yetkililere iletir ve menüde listeler. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/sunucu-rp/rapor-sistemi.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/rapor-sistemi.md
 - Yönetici paneli (ileri): Oyuncu listesi ve sık kullanılan yönetici işlerini tek ekranda toplar. https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/sunucu-rp/yonetici-paneli.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/yonetici-paneli.md
+- Tek scriptle sunucu kurulumu (orta): Karşılama olayını, puan fonksiyonunu, market menüsünü ve üç tetiği tek scriptle kurar (Mappet 1.3.38 ve üstü). https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/raw/ornekler/sunucu-rp/tek-scriptle-kurulum.js · https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/tek-scriptle-kurulum.md

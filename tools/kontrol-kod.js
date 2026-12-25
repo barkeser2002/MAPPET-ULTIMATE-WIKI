@@ -16,7 +16,7 @@ catch (e) { acorn = require("internal/deps/acorn/acorn/dist/acorn"); }
 
 var girdi = JSON.parse(require("fs").readFileSync(0, "utf8"));
 var api = girdi.api;
-var yeniAdlar = new Set(girdi.yeni);
+var yeniAdlar = new Set();
 var bulgular = [];
 
 // Nashorn'da (ES5) bulunan JavaScript yöntemleri
@@ -75,6 +75,8 @@ function yontemler(tur, ad)
 
     // getSubject() IScriptEntity döndürür ama nesne oyuncu ya da NPC olabilir
     if (tur === "IScriptEntity") siniflar = siniflar.concat(OYUNCU_AILESI);
+    // createFunctionBuilder().command(...) event kurucusunun türünü döndürür ama nesne fonksiyon kurucusudur
+    if (tur === "IMappetEventBuilder") siniflar = siniflar.concat("IMappetFunctionBuilder");
     // UIComponent döndüren zincir çağrıları gerçekte bileşenin kendi sınıfıdır
     if (/^UI(Component|LabelBaseComponent|ParentComponent)$/.test(tur))
     {
@@ -104,9 +106,13 @@ function sade(java)
 
 var tumAdlar = new Set();
 
+// İmzanın dördüncü öğesi 1 ise yöntem yalnız yeni sürümdedir
+function yalnizYeni(liste) { return liste.every(function (y) { return y[3]; }); }
+function yeniSinif(tur) { return Object.keys(api[tur].yontemler).every(function (a) { return yalnizYeni(api[tur].yontemler[a]); }); }
+
 Object.keys(api).forEach(function (s)
 {
-    Object.keys(api[s].yontemler).forEach(function (a) { tumAdlar.add(a); });
+    Object.keys(api[s].yontemler).forEach(function (a) { (yalnizYeni(api[s].yontemler[a]) ? yeniAdlar : tumAdlar).add(a); });
 });
 
 // --------------------------------------------------------------------------
@@ -367,20 +373,17 @@ function cagrilariDenetle(a, yerel, yaz, parametreler, toplanan)
 
             if (liste.length)
             {
-                if (!liste.some(function (y) { return adet >= y[0] && adet <= y[1]; }) && !(yeniAdlar.has(ad) && a.b.yeni))
+                var uyan = liste.filter(function (y) { return adet >= y[0] && adet <= y[1]; });
+
+                // Sınıfın kendisi yeniyse uyarıyı onu döndüren çağrı alır
+                if (yalnizYeni(uyan.length ? uyan : liste) && !a.b.yeni && !yeniSinif(tur)) yaz(a.b, satir, "yontem", tur + "." + ad + "() yalnız yeni sürümde var; sayfa bunu söylemeli", true);
+                if (!uyan.length)
                 {
                     var sayilar = liste.map(function (y) { return y[1] === 99 ? y[0] + "+" : y[0]; })
                         .filter(function (x, i, l) { return l.indexOf(x) === i; }).sort().join(", ");
 
                     yaz(a.b, satir, "yontem", tur + "." + ad + " " + adet + " argümanla çağrılmış; imzalar: " + sayilar);
                 }
-
-                return;
-            }
-
-            if (yeniAdlar.has(ad))
-            {
-                if (!a.b.yeni) yaz(a.b, satir, "yontem", tur + "." + ad + "() yalnız yeni sürümde var; sayfa bunu söylemeli", true);
 
                 return;
             }

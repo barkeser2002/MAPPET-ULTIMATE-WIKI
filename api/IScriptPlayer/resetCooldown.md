@@ -9,7 +9,7 @@ void resetCooldown(IScriptItemStack item)
 
 Eşyanın beklemesini kaldırır.
 
-**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setCooldown(eşya, 0)` aynı işi görür.
+**Not:** Mappet 1.3.22'den eski sürümlerde adanmış (dedicated) sunucuda hata verir. Orada `setCooldown(eşya, 0)` aynı işi görür.
 
 ## Örnek
 

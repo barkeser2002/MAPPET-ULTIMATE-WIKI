@@ -8,7 +8,7 @@ Ad seçerken yalnızca İngilizce harf, rakam ve alt çizgi kullan. Boşluk komu
 
 ## Eski sürüme nasıl dönerim?
 
-Panelde sürüm geçmişi olduğuna güvenme; kendin tut:
+Mappet 1.3.38 ve üstünde script panelindeki **Sürüm geçmişi...** simgesini kullan: [sürüm geçmişi](../rehberler/temeller/surum-gecmisi.md). Eski sürümlerde geçmiş yoktur, kendin tut:
 
 - En basit yol: büyük bir değişiklikten önce scripti panelde kopyala, sonuna tarih yaz (`market_2212`). Kopyaları tetikleyiciye bağlama.
 - Daha iyisi: `mappet/scripts/` klasörünü Git ile izle. Her çalışan halde bir kayıt al, not yaz ("indirim eklendi"). Hangi satırın ne zaman değiştiğini görürsün.
@@ -16,7 +16,7 @@ Panelde sürüm geçmişi olduğuna güvenme; kendin tut:
 
 ## Yanlışlıkla sildim, geri gelir mi?
 
-Oyundaki silme işlemini geri alan bir düğmeye güvenme. Dosyanın yedeği yoksa sunucu bilgisayarının kendi yedeklerine bak. Dosya duruyor ama panelde görünmüyorsa uzantısını ve klasörünü denetle: `mappet/scripts/` altında, `.js` ile bitmeli.
+Oyundaki silme işlemini geri alan bir düğmeye güvenme. Dosyanın yedeği yoksa sunucu bilgisayarının kendi yedeklerine bak. Dosya duruyor ama panelde görünmüyorsa uzantısını ve klasörünü denetle: `mappet/scripts/` altında, `.js` ile bitmeli. Yanında ayar dosyası da durmalı (`ad.js` için `ad.js.json`).
 
 ## Yapay zekâya script yazdırabilir miyim?
 

@@ -39,7 +39,9 @@ Kopyayı verilen köşeye yapıştırır.
 - `replaceBlocks`: hedefteki dolu blokların üstüne yazılsın mı (yoksa `true`)
 - `placeAir`: kopyadaki hava blokları da konsun mu (yoksa `true`)
 
-Alanda sandık, fırın, tabela, kafa gibi veri tutan blok varsa `place` o blokta hata verir ve yapıştırma yarım kalır; böyle blokları alanın dışında bırak. Alandaki varlıklar da hedefe taşınmaz; yerlerinde kalır ama UUID'leri değişir.
+Sandık, fırın, tabela gibi veri tutan bloklar içindekilerle birlikte yapıştırılır. Alandaki varlıklar hedefe taşınmaz; yerlerinde kalır ama UUID'leri değişir.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde `place` veri tutan ilk blokta hata verir ve yapıştırma yarım kalır; orada böyle blokları alanın dışında bırak. O sürümlerde `saveToFile` ile kaydedilmiş dosyalarda sandık yeni sürümde de boş gelir; kopyayı yeniden kaydet.
 
 ```javascript
 function main(c)

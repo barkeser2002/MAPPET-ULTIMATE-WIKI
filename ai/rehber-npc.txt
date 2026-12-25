@@ -134,7 +134,7 @@ npc.follow("OyuncuAdi");         // bu oyuncuyu takip et ("@r" rastgele oyuncu)
 npc.follow("");                  // takibi bırak
 ```
 
-`follow` yalnız şablonunda takip zaten ayarlı NPC'de hemen işler: hedefi değiştirir. Takip etmeyen NPC takibe yeniden yüklenince başlar; hemen başlatmanın yolu [follow](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt) sayfasında.
+Mappet 1.3.21 ve üstünde `follow` yüklü NPC'de hemen işler. Eski sürümlerde yalnız şablonunda takip zaten ayarlı NPC'de hemen hedef değiştirir; ötekiler takibe yeniden yüklenince başlar. Orada hemen başlatmanın yolu [follow](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptNpc.txt) sayfasında.
 
 Devriye: NPC verilen noktalar arasında yürür.
 
@@ -289,7 +289,7 @@ Bayrak [geçici bellekte](https://raw.githubusercontent.com/barkeser2002/MAPPET-
 
 Dikkat edilecekler:
 
-- `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. NPC davranışı (bu dosyada).
+- Mappet 1.3.21'den eski sürümlerde `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. NPC davranışı (bu dosyada).
 - Kaynak script komut olmayan mesajları da iptal ediyor; yukarıdaki sürüm önce komutu tanır, sonra iptal eder, bkz. [sohbet komutu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt).
 - Komutu yalnızca korunan oyuncu verebilmeli. Başa bir ad ya da yetki kontrolü ekle, bkz. [yetki kontrolü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 - Bayrak sunucu genelidir: bir oyuncunun "bırak" demesi herkesin korumasını durdurur. Kişiye özel olması için anahtara oyuncunun adını ekle (`"koruma_aktif." + ad`).

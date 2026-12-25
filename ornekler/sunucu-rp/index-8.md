@@ -19,3 +19,4 @@ Parça 8/8 · [önceki](index-7.md)
 | [Blok günlüğü](blok-gunlugu.md) | Sandık ve kapıları kimin açtığını, kimin kırdığını kaydeder; yetkili bakarak sorar. | İleri |
 | [Rapor sistemi](rapor-sistemi.md) | Oyuncunun şikâyetini yetkililere iletir ve menüde listeler. | İleri |
 | [Yönetici paneli](yonetici-paneli.md) | Oyuncu listesi ve sık kullanılan yönetici işlerini tek ekranda toplar. | İleri |
+| [Tek scriptle sunucu kurulumu](tek-scriptle-kurulum.md) | Karşılama olayını, puan fonksiyonunu, market menüsünü ve üç tetiği tek scriptle kurar (Mappet 1.3.38 ve üstü). | Orta |

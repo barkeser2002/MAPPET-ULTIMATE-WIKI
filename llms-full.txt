@@ -1,10 +1,10 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 120 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 22 kopya kâğıdı, 17 teknik notu, 51 API sınıfının 750 yöntemi, 173 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 128 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 23 kopya kâğıdı, 17 teknik notu, 56 API sınıfının 822 yöntemi, 174 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
-Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 120 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 22 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (90 sayfa) ve 173 hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+Bu dosya wiki'nin yapay zekâ asistanları için derlenmiş tam sürümüdür. Sırasıyla: temel kurallar, 128 tarif (Bölüm 1), 17 teknik notu (Bölüm 2), API özeti (Bölüm 3), güvenlik süzgeci (Bölüm 4), 23 kopya kâğıdı (Bölüm 5), sık sorulanlar ve sözlük (Bölüm 6), yeni Mappet sürümünün deneme rehberi (Bölüm 7; oradaki yöntem ve komutlar yalnızca yeni sürümde vardır). Metinde parantez içinde geçen `rehberler/...md`, `teknikler/...md`, `kopya-kagidi/...md`, `sss/...md` ve `yeni-surum/...md` yolları, bu dosyada "Sayfa:" satırı aynı yolu taşıyan bölümü gösterir. Çözümlü çalışmalar (90 sayfa) ve 174 hazır örnek script bu dosyada yoktur; giriş sayfasındaki bağlantılardan okunur. Parça parça okumak için giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 ## Asistan için talimat
 
@@ -29,6 +29,7 @@ Bu dosyayı sana veren kişi Mappet scripti yazdırmak, bir scripti düzelttirme
 - Java nesneleri: API'den dönen listeler Java `List` nesnesidir, `size()` ve `get(i)` ile gezilir. Java String'i karşılaştırmadan önce `String(...)`, sayıyı `Number(...)` ile çevir. `int` bekleyen yöntemlere `Math.round` ya da `Math.floor` ile tam sayı ver.
 - Arayüz iki fonksiyondur: `main` menüyü kurar (`var ui = mappet.createUI(c, "handler").background();` ardından `p.openUI(ui, true);`), her etkileşimde aynı scriptteki `handler(c)` çağrılır. Orada `var ctx = c.getSubject().getUIContext();` alınır; `ctx.getLast()` son dokunulan bileşenin `id` değeri, `ctx.getData()` bütün değerlerin NBT'sidir.
 - Athena UI (`mappet.createAthenaUI`) AthenaRP istemcisinin kendi temasıyla çizdiği ayrı bir tuvaldir; yalnız athena-ui 1.6.0+ olan oyuncuda açılır. Yöntemleri API özetinin IAthenaUIBuilder, IAthenaUIElement ve IAthenaUIContext bölümlerinde, tarifleri rehberdedir (`ai/rehber-athena-arayuz.txt`). `p.hasAthenaUI()` false ise `mappet.createUI` ile yedek menü kur.
+- İçeriği scriptle kurma (yalnız Mappet 1.3.38 ve üstü): `c.getServer()` üzerindeki `getEvents()`, `getFunctions()`, `getUIs()`, `getHUDs()`, `getDialogues()` ve `getVideos()` aynı yöntemleri paylaşır. Kurulum scriptinde `set(ad, içerik)` kullan; `create` ad doluysa hata verir. Olay `mappet.createEventBuilder()` ile kurulur, tetikleyiciye `c.getServer().getSettings().getTrigger("player_login").addEvent({key: "ad", event: "ad"})` ile bağlanır; `key` zorunludur ve scripti ikinci kez çalıştırınca adımın çoğalmasını önler. Olay koşulunda oyuncunun state'i `state("ad", subject)` diye okunur, `"@s"` orada işlemez. İçeriğe kod metni konmaz, kayıtlı scriptin adı verilir. Tarifler: `ai/rehber-icerik-kurulumu.txt`.
 - Mesaj: `p.send("§a...")` sohbete, `p.sendActionBar(...)` aksiyon çubuğuna, `p.sendTitle(...)` ekran ortasına yazar; `c.send(...)` herkese gider. Renkler `§` kodlarıyla verilir.
 - Tetikleyiciler (`player_chat`, `entity_damaged`, `block_break`, `player_login` ve diğerleri) scripte `c.getValue` ile değer gönderir; `c.cancel()` olayı iptal eder. Tam liste Temeller rehberindedir.
 - Hata: yakalanmayan hata o çalıştırmayı keser ve döngüyü sessizce öldürür. Riskli kısmı `try/catch` içine al, `mappet.getLogger().error("script_adi: " + err)` ile logla.
@@ -102,9 +103,9 @@ Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](ht
 
 Sayfa: rehberler/temeller/tetikleyiciler.md
 
-Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
+Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur; yeni sürümde scriptle de (rehberler/icerik-kurulumu/sunucu-ayari.md) kurulabilir. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet'in kaynak koduna göre hazırlandı.
 
-Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
+Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Hangilerinin iptal edilebildiği kopya kâğıdında (kopya-kagidi/tetikleyiciler.md). Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
 
 ##### Oyuncu
 
@@ -112,17 +113,18 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 - `player_command`: `command` (adı), `arguments` (kalanı, tek metin). Ayrıntı: [player_command](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) (Aralık 2026 Mappet'i).
 - `player_login`, `player_logout`, `player_respawn`, `player_journal`: ek değer yok.
 - `player_dimension_change`: `from`, `to` (boyut numaraları). Aralık 2026 Mappet'i.
-- `player_death`: `damageType`, varsa `killer`. Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
+- `player_death`: `damageType`, varsa `killer` (öldüren varlık; okla öldüyse oku atan). Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
 - `player_item_pickup`: `item`, `entityItem`. `player_item_toss`: yalnızca `entityItem`.
-- `player_item_interact`: `x`, `y`, `z`, `hand`. Eşyayla sağ tık.
+- `player_item_interact`: `x`, `y`, `z` (oyuncunun durduğu yer), `hand`. Eşyayla sağ tık.
 - `player_entity_interact`, `player_entity_leash`: `hand`. Object tıklanan ya da tasma takılan varlık.
 - `player_lmb`, `player_rmb`: ek değer yok. Yalnızca boşluğa tıklayınca çalışır; `player_rmb` ayrıca elin boş olmasını ister.
+- `player_open_container`, `player_close_container`: `inventory`, tek sandıkta ayrıca `x`, `y`, `z`. Ayrıntısı: kap açma ve bloğa sol tık (rehberler/temeller/tetikleyiciler.md).
 
 ##### Blok
 
 - `block_break`, `block_place`: `block`, `meta`, `x`, `y`, `z`.
 - `block_interact` (sağ tık): `block`, `meta`, `x`, `y`, `z`, `hand`.
-- `block_click` (sol tık): `x`, `y`, `z`, `hand`.
+- `block_click` (sol tık): `x`, `y`, `z`, `hand`. Paneldeki açıklama yalnızca hayatta kalma kipinde çalıştığını söyler; koda göre yaratıcı kipte de gelir (oyunda denenmedi).
 
 `hand` değeri `"main"` ya da `"off"` olur.
 
@@ -132,7 +134,7 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 - `entity_damaged`: `damage`, `damageType`, `attacker`. Zırh ve direnç düşüldükten sonra, candan gidecek hasar.
 - `entity_death`: `damageType`, varsa `killer`. Oyuncu dışındaki canlılar içindir; oyuncu ölünce `player_death` çalışır.
 - `living_knockback`: `strength`, `ratioX`, `ratioZ`, `attacker`.
-- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez.
+- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez. Oyuncuda `slot`, değişen ekipmanın yeri değil, o an seçili çubuk gözünün sırasıdır (0 ile 8 arası).
 - `projectile_impact`: `pos`, `projectile`, varsa `entity` (vurulan) ve `thrower` (atan; ok için gelmez). Subject merminin kendisi, object vurulan varlık.
 
 ##### Sunucu ve state
@@ -142,10 +144,34 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 
 Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: tetikleyici değerleri (rehberler/esya-tetikleyici/tetikleyici-degerleri.md).
 
-##### Çalışmadığı durumlar
+##### Kap açma ve bloğa sol tık
 
-- `block_click`, `player_open_container` ve `player_close_container` kaynakta yalnızca istemci tarafında tanımlı. Tek oyunculu dünyada çalışır, özel (dedicated) sunucuda çalışmaz. Sandık açılışını yakalamak için `block_interact` kullan.
-- Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) zincir dördüncü adımda kesilir ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
+`block_click`, `player_open_container` ve `player_close_container` Mappet 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldı. Daha eski sürümlerde yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır, ayrı çalışan sunucuda hiç gelmez. Eski sürümde sandık açılışı için `block_interact`, blok için `block_break` kullan.
+
+Yeni hali gerçek oyunda denendi, ama ayrı çalışan (dedicated) sunucuda henüz denenmedi; üstüne iş kurmadan önce kendi sunucunda bir kez dene.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var kap = c.getValue("inventory");
+
+    if (!p || !p.isPlayer() || !kap) return;    // üretim masası gibi kaplarda gelmeyebilir
+
+    var x = c.getValue("x");
+    var yer = x === null ? "yeri bilinmiyor" : x + " " + c.getValue("y") + " " + c.getValue("z");
+
+    c.send("§7" + p.getName() + " bir kap açtı: " + yer);
+}
+```
+
+- `x`, `y`, `z` yalnızca tek sandıkta gelir. Çift sandık, ender sandığı ve fırın gibi kaplarda gelmez.
+- Koda göre oyuncu kendi envanterini (E) kapatınca da `player_close_container` gelir; `inventory` o zaman oyuncunun envanteridir. Açarken `player_open_container` gelmez.
+- Kap tetikleri iptal edilemez. Sandığı açtırmamak için `block_interact` içinde `c.cancel()` kullan.
+
+##### Tetik zinciri
+
+Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) iç içe en çok dört tetik çalışır; beşincisi atlanır ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
 
 ##### Aynı scripti hem tetikleyiciye hem tuşa bağlama
 
@@ -370,6 +396,110 @@ Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz
 Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md). Başlık ve aksiyon çubuğunu komutla gönderme yolu komutla mesaj (teknikler/komutla-mesaj.md) sayfasında.
 
 Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
+
+### Scriptin sürüm geçmişi
+
+Sayfa: rehberler/temeller/surum-gecmisi.md
+
+Mappet her kayıtta scriptin kodunu ayrı bir sürüm olarak saklar. Bozduğun kodu geri alabilir, kimin hangi satırı yazdığını görebilirsin.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### Bozulan scripti geri al
+
+1. **Scriptler** panelinde scripti aç ve **Sürüm geçmişi...** simgesine bas. Editördeki kodun önce kaydedilir.
+2. Soldaki listeden çalıştığını bildiğin sürümü seç.
+3. **Bu sürüme dön** düğmesine bas ve onayla.
+
+Seçtiğin kod hemen kaydedilir ve yeni bir sürüm olur. Dönmeden önceki kod da geçmişte kalır, istersen ona da dönersin.
+
+Scripti düzenleme izni olan herkes geçmişini görebilir.
+
+##### Listede ne yazar
+
+Her satırda sürüm numarası, kaydeden kişi, zaman, eklenen ve silinen satır sayısı (`+12 -3` gibi) vardır. Bazı satırlarda not da olur:
+
+| Yazı | Anlamı |
+| --- | --- |
+| **bilinen ilk sürüm** | Geçmiş tutulmaya başladığında var olan kod. Yazanı "bilinmiyor" görünür. |
+| **#7 sürümüne dönüş** | Birisi 7 numaralı sürüme döndü. |
+| **silindi** | Script o anda silindi. |
+| **oyun dışından değişti** | Dosya panel yerine sunucu klasöründe değişti. |
+
+##### Üç görünüm
+
+| Sekme | Ne gösterir |
+| --- | --- |
+| **Ne değişti** | Seçtiğin sürümün bir öncekine göre farkı. Eklenen satır yeşil, silinen kırmızıdır. Değişmeyen yerler "40 satır aynı" diye katlanır. |
+| **Şimdiyle fark** | Seçtiğin sürümden bugünkü koda kadar değişenler. Geri dönmeden önce buna bak: dönersen bu değişiklikler gider. |
+| **Satır sahipleri** | Her satırın yanında onu yazan kişi ve sürüm numarası. Fareyi üstünde tutunca tarih çıkar. |
+
+##### Oyun dışından değişen dosya
+
+Script dosyasını FTP ile ya da bilgisayarındaki bir editörle değiştirirsen bu da geçmişe girer. Mappet değişikliği, geçmişi açtığında ya da script panelden yeniden kaydedildiğinde fark eder ve "oyun dışından değişti" diye yazar. O arada dosyayı birkaç kez değiştirdiysen hepsi tek sürüm olur.
+
+##### Adı değişen script
+
+Adını ya da klasörünü değiştirdiğin scriptin geçmişi onunla birlikte taşınır. Önemli scriptin bir kopyasını .js dosyası (rehberler/temeller/js-dosyasi.md) olarak da sakla.
+
+##### Sınırlar
+
+- Script başına son 200 sürüm saklanır. Bir scriptin sıkıştırılmış geçmişi 2 MB'ı aşarsa en eskiler daha erken silinir.
+- Yalnız kod saklanır. Benzersiz kutusu ve kütüphaneler gibi script ayarları (rehberler/temeller/ayar-dosyasi.md) geri gelmez.
+- Geçmiş dünya klasöründe değil, `config/mappet_script_history` içinde dünya adıyla durur. Yalnız dünya klasörünü yedekliyorsan bu klasörü de ekle.
+- [Kilitli](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt) bir scriptin geçmişini yalnız kilit sahibi görür.
+
+##### Editördeki diğer yenilikler
+
+Büyük kod yapıştırmak hızlandı: geliştirici ölçümünde 6000 satır 8,5 saniye yerine yarım saniyede yapıştı. Oyun içi [belge araması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt) ve [kod tamamlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt) yeni sürümün metotlarını da bilir. Kodu bilgisayarındaki dosyadan almak için: .js dosyasından yükle (rehberler/temeller/js-dosyasi.md).
+
+Deneme durumu: sürüm geçmişi gerçek oyunda, tek oyunculu dünyada ve iki oyunculu yerel ağda denendi. Canlı sunucu sonucu henüz yok.
+
+### Scripti .js dosyasından yükle, dosyaya kaydet
+
+Sayfa: rehberler/temeller/js-dosyasi.md
+
+Kodu bilgisayarındaki bir editörde yazıyorsan kopyalayıp yapıştırman gerekmez. **Scriptler** panelindeki iki simge dosyayı doğrudan açar ve kaydeder. Sunucu klasörüne erişimin olması da gerekmez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### Dosyadan yükle
+
+1. Panelde scripti aç ya da yeni bir script oluştur.
+2. **Dosyadan yükle...** simgesine bas ve bilgisayarındaki dosyayı seç.
+3. Editördeki kodun yerine dosyadaki kod gelir. "editöre yüklendi" yazısı satır sayısını söyler.
+4. Kodu kontrol et, sonra `Ctrl + S` ile kaydet.
+
+Yükleme editördeki kodun tamamını değiştirir, sonuna eklemez. Yanlış dosyayı seçtiysen `Ctrl + Z` eski kodu geri getirir. Kaydettiysen sürüm geçmişinden (rehberler/temeller/surum-gecmisi.md) dönersin.
+
+Kod sunucuya kaydettiğinde gider. Panelden çıkmak ya da başka bir scripte geçmek de kaydeder.
+
+##### Dosyaya kaydet
+
+**Dosyaya kaydet...** editörde o anda ne varsa onu yazar; henüz kaydetmediğin değişiklikler de dosyaya girer. Dosya senin bilgisayarında durur, sunucudaki script değişmez.
+
+Yalnız kod kaydedilir. Benzersiz kutusu ve kütüphaneler gibi script ayarları (rehberler/temeller/ayar-dosyasi.md) dosyada olmaz, başka bir sunucuya taşırken bunları panelden yeniden ayarla.
+
+##### Sınırlar
+
+| Konu | Kural |
+| --- | --- |
+| Dosya türü | Yalnız metin dosyası, en çok 4 MB. |
+| Pencere | Scriptin uzantısındaki dosyaları gösterir. Aynı anda tek dosya penceresi açılır. |
+| Türkçe harf | UTF-8 ve Windows'un Türkçe kodlamasıyla (windows-1254) kaydedilmiş dosyalar doğru okunur. Kaydedilen dosya UTF-8 olur. |
+| Yetki | Scripti düzenleme izni gerekir. |
+
+"bir metin dosyası değil ya da 4 MB'tan büyük" yazısı çıkarsa yanlış dosyayı seçmişsindir ya da dosya sınırı aşıyordur.
+
+##### Hangi yolu seçmeli
+
+| Durum | Yol |
+| --- | --- |
+| Tek scripti bilgisayarından almak | Bu sayfadaki **Dosyadan yükle...** |
+| Sunucu klasörünü elle düzenlemek | Dosyayı değiştir, sonra [`/mp script reload <ad>`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) |
+| Birçok scripti başka sunucuya taşımak | [`/mp pack export`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt), yalnız sunucu konsolundan |
+
+Deneme durumu: bu sayfadaki davranış mod kaynağından doğrulandı. Bu iki simge için ayrıca kayıtlı bir oyun içi deneme notu yok.
 
 ## Konu: Zamanlama ve döngüler
 
@@ -1282,6 +1412,352 @@ Süzgeçle uyumlu yol: ek bilgiyi dosyaya değil sunucu state'ine JSON olarak ya
 
 Kaynak scriptler: `amasyalilokasyon.js`
 
+## Konu: İçeriği scriptle kurma
+
+Event, fonksiyon, arayüz, HUD ve sunucu ayarlarını panelde elle değil, bir scriptle oluşturma. Kurulum scripti her sunucu açılışında çalışabilir; aynı şeyi ikinci kez eklemez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Ayrıntılı başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). API: IMappetContent, IMappetEventBuilder, IMappetServerSettings, IMappetTrigger.
+
+### Event'i scriptle oluştur
+
+Sayfa: rehberler/icerik-kurulumu/event-olusturma.md
+
+Event, sırayla çalışan adımlardan oluşan bir akıştır: komut çalıştır, bekle, koşula bak, script çağır. Panelde düğüm düğüm çizmek yerine adımları scriptte yazabilirsin. Sonuç sıradan bir event'tir; **Olaylar** panelinde açılır ve düzenlenir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### En kısa event
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .timer(40)
+        .command("/tell @s İyi oyunlar"));
+}
+```
+
+Scripti çalıştır, sonra event'i kendi üstünde dene: `/mp event trigger @s hosgeldin`.
+
+- Adımlar yazdığın sırayla çalışır.
+- `timer` bekletir; 20 tik bir saniyedir, en az 1 olabilir.
+- `set` event'i oluşturur, varsa değiştirir. Aynıysa dosyaya dokunmaz.
+- Event kendi kendine başlamaz. Bir tetiğe bağlaman gerekir: sunucu ayarını scriptle kur (rehberler/icerik-kurulumu/sunucu-ayari.md).
+
+##### Koşul: devam et ya da dur
+
+`condition` tek değerle yazılırsa kapı gibi çalışır. İfade doğru değilse event burada biter.
+
+```javascript
+var odul = mappet.createEventBuilder()
+    .condition("state(\"seviye\", subject) >= 5")
+    .command("/give @s minecraft:diamond")
+    .command("/tell @s Seviye ödülün geldi");
+
+c.getServer().getEvents().set("odul", odul);
+```
+
+- `state("ad", subject)` olayı başlatan oyuncunun state'ini, `state("ad")` sunucunun state'ini okur.
+- Koşulda `"@s"` çalışmaz. Komut adımında çalışır.
+- Başarısız olan komut da event'i durdurur; ardındaki adımlar çalışmaz.
+
+##### Koşul: iki kol
+
+`condition` ikinci ve üçüncü değer olarak iki kurucu alır: doğruysa çalışacak kol ve değilse çalışacak kol. Üçüncüsü isteğe bağlıdır.
+
+```javascript
+var kapi = mappet.createEventBuilder()
+    .condition("state(\"seviye\", subject) >= 5",
+        mappet.createEventBuilder().command("/tell @s Geçebilirsin"),
+        mappet.createEventBuilder().command("/tell @s Seviyen yetmiyor"))
+    .timer(20)
+    .command("/tell @s Bu satır iki durumda da çalışır");
+
+c.getServer().getEvents().set("kapi", kapi);
+```
+
+- Kollar bitince ikisi de sıradaki adımla devam eder; `cancel()` ile biten kol orada durur.
+- Her kol için yeni bir `mappet.createEventBuilder()` yaz. Dıştaki kurucuyu kol olarak veremezsin.
+- Yalnız "değilse" koluna ihtiyacın varsa ikinci değere `null` ver.
+- Bir kolun içinde yeniden `condition` kullanabilirsin.
+- Kolun içindeki bir adım event'i durdurursa (başarısız komut, tek değerli koşul) ortak adımlar da çalışmaz.
+
+##### Olayı iptal etme
+
+`cancel()` event'i başlatan olayı iptal eder: blok kırılmaz, sohbet mesajı görünmez. Seviyesi 5'ten düşük olan blok kıramasın:
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("kirma", mappet.createEventBuilder()
+        .condition("state(\"seviye\", subject) < 5",
+            mappet.createEventBuilder()
+                .command("/tell @s Seviye 5 olmadan kıramazsın")
+                .cancel()));
+
+    server.getSettings().getTrigger("block_break").addEvent({key: "kirma", event: "kirma"});
+}
+```
+
+- `cancel()` bulunduğu kolun son adımıdır. Ardına adım yazarsan hata alırsın.
+- `timer` adımından sonra gelen `cancel()` işe yaramaz: bekleme bitene kadar olay geçmiştir.
+- Olayın iptal edilebilir olması gerekir. Hangileri olduğu tetikleyiciler kopya kâğıdında (kopya-kagidi/tetikleyiciler.md) yazar.
+- Event içinden çağrılan script `c.cancel()` derse yalnız event durur, olay iptal olmaz. Olayı durdurmak için `.cancel()` adımını kullan ya da scripti tetiğe doğrudan `addScript` ile bağla.
+
+##### Scripte ve başka event'e veri geçirme
+
+`script(ad, fonksiyon, veri)` bir script çalıştırır. Fonksiyon yazılmazsa `main` çalışır. Veri, scriptte `c.getValue("ad")` ile okunur. Aşağıdaki dosyanın adı `oduller` olmalıdır:
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("gunluk_odul", mappet.createEventBuilder()
+        .timer(40)
+        .script("oduller", "ver", {altin: 10, sebep: "günlük giriş"}));
+}
+
+function ver(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.getStates().add("altin", c.getValue("altin"));
+    p.send("§e+" + c.getValue("altin") + " altın: " + c.getValue("sebep"));
+}
+```
+
+- Veri yalnız sayı, metin ya da doğru/yanlış olabilir. Doğru/yanlış 1 ve 0 olarak gelir.
+- Nesne geçirmek için `JSON.stringify(nesne)` ver, scriptte `JSON.parse(...)` ile aç.
+- Script önceden var olmalıdır. Yoksa `There is no script "x"` hatası gelir ve event kaydedilmez.
+- `event(ad, veri)` başka bir event'i çalıştırır; o event'in önceden var olması gerekmez, yanlış adda da uyarı gelmez.
+
+Komutun içine değer koymak için `${ad}` yaz. Oyuncunun adı ve gönderdiğin veriler böyle kullanılır:
+
+```javascript
+c.getServer().getEvents().set("duyuru", mappet.createEventBuilder()
+    .command("/say ${player_name} sunucuya girdi"));
+```
+
+Oyuncunun kendi yazdığı metni (sohbet mesajı gibi) komutun içine koyma; onu scriptte işle.
+
+##### Fonksiyon kurucu
+
+`mappet.createFunctionBuilder()` paneldeki görsel fonksiyonları oluşturur. Event kurucunun bütün adımlarını bilir; ek olarak giriş, çıkış, değişken ve sonuç tanımlar.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .description("Seviyeye göre puan")
+        .inputs("seviye")
+        .setVariable("taban", "seviye * 10")
+        .returnValue("taban + 5"));
+
+    c.send("Puan: " + c.executeFunction("puan", "{seviye: 4}"));    // 45
+}
+```
+
+- `returnValue` son adım olmalıdır.
+- `c.executeFunction` veriyi nesne olarak değil, metin olarak alır: `"{seviye: 4}"`. Değişken bir sayı için `"{seviye: " + sayi + "}"` yaz.
+- `c.executeFunction` ile çağrılan fonksiyondaki komutlar sunucu adına çalışır; `@s` oyuncuyu bulmaz.
+- Metotlar: IMappetFunctionBuilder.
+
+##### Sık takılınan yerler
+
+| Belirti | Neden |
+| --- | --- |
+| `Nothing was added to the builder` | Kurucuya hiç adım eklemeden kaydetmeye çalıştın. |
+| `Nothing runs after the step "cancel": add it last` | `cancel()` ardına adım yazdın. |
+| Event yarıda kesiliyor | Bir komut başarısız oldu ya da tek değerli koşul doğru çıkmadı. |
+| Koşul hiç doğru çıkmıyor | İfadede yazım hatası var. Kaydederken hata vermez, yanlış sayılır; hata yalnız sunucu günlüğüne düşer. |
+| `... is open in the dashboard of ...` | Event panelde birinin önünde açık. Kapatınca yeniden dene. |
+
+Öteki hatalar: hata mesajları (sss/hata-mesajlari.md).
+
+Bu sayfadaki bekleme, koşul, iptal ve fonksiyon çağırma oyunda denendi. `gunluk_odul`, `odul`, `kapi` ve `duyuru` parçaları örnek olsun diye yazıldı, oyunda ayrıca çalıştırılmadı.
+
+##### İlgili sayfalar
+
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Bütün adımlar: tetik adımları (kopya-kagidi/tetik-adimlari.md)
+- Event yerine script içinde bekletme: döngü kurma (rehberler/zamanlama/dongu-kurma.md)
+
+### Sunucu ayarını scriptle kur
+
+Sayfa: rehberler/icerik-kurulumu/sunucu-ayari.md
+
+**Sunucu ayarları** panelindeki tetiklere scriptle adım ekleyebilirsin: oyuncu girince script çalıştır, ölünce state artır, blok kırılınca event başlat. Kurulum scripti her açılışta çalışabilir, adımlar çoğalmaz.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### En kısa kurulum
+
+Dosyayı `selam` adıyla kaydet ve `main` fonksiyonunu bir kez çalıştır. Sonraki girişlerde `giris` çalışır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addScript({
+        key: "selam",
+        script: "selam",
+        "function": "giris",
+        data: {altin: 10}
+    });
+}
+
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.getStates().add("altin", c.getValue("altin"));
+    p.send("§aHoş geldin, " + p.getName() + ". Giriş hediyen: " + c.getValue("altin") + " altın");
+}
+```
+
+- `getTrigger(ad)` tetiği verir. Panelde görünen Türkçe ad değil, `player_login` gibi kısa ad yazılır. Hepsi tetikleyiciler kopya kâğıdında (kopya-kagidi/tetikleyiciler.md); yanlış ad hata verir.
+- `script` önceden var olmalıdır. `"function"` yazılmazsa `main` çalışır; yanlış fonksiyon adı eklerken değil, tetik gelince hata verir. `function` JavaScript'in ayrılmış kelimesi olduğu için bu anahtarı tırnak içinde yaz.
+- `data` içindeki değerler scriptte `c.getValue("ad")` ile okunur; sayı, metin ya da doğru/yanlış olabilir.
+
+##### Kurulumu kendiliğinden çalıştırma
+
+Kurulum scriptini panelde **Sunucu: yüklendi** (`server_load`) tetiğine elle bir kez ekle. Bundan sonra kodu değiştirip kaydettiğinde, yeni düzen sonraki açılışta uygulanır. `server_load` içinde `c.getSubject()` ve `c.getWorld()` boştur; `c.getServer()` vardır.
+
+Bu şart değildir. Adımlar sunucu ayarlarına kaydedilir; scripti yalnız bir kez elle çalıştırmak da yeterlidir.
+
+##### key: adımın adı
+
+Her adım bir `key` ister. Aynı tetikte aynı `key` yeniden eklenirse:
+
+- içerik aynıysa hiçbir şey yazılmaz,
+- içerik değiştiyse yeni adım eskisinin yerine geçer.
+
+`key` yalnız o tetik içinde tek olmalıdır. İki script aynı tetikte aynı `key` adını kullanırsa birbirinin adımını değiştirir; bu yüzden script adıyla başla: `market_giris`, `market_sohbet`.
+
+`key` adını değiştirirsen eski adım yerinde kalır ve iki adım birden çalışır. Eskisini `remove` ile sil.
+
+##### Değiştirme, silme, bakma
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    if (giris.has("selam"))
+    {
+        giris.update("selam", {frequency: 3});    // öteki alanlar aynı kalır
+    }
+
+    giris.remove("eski_selam");                   // yoksa false döner
+    c.send("Scriptlerin adımları: " + giris.keys());
+}
+```
+
+- `update` yalnız yazdığın alanları değiştirir. Adım yoksa hata verir. `key` ve adımın türü böyle değiştirilemez.
+- `remove` tek adımı, `clear` o tetikte scriptlerin eklediği bütün adımları siler.
+- `server.getSettings().clear()` bütün tetiklerdeki script adımlarını siler. Başka scriptlerin kurduğu adımlar da gider.
+- Panelden eklenen adımların `key` adı yoktur. Script onları `list()` ile görür, değiştiremez ve silemez.
+
+##### frequency ve temporary
+
+| Alan | Ne yapar | Yazılmazsa |
+| --- | --- | --- |
+| `frequency: 3` | Adım, tetiğin her üçüncü gelişinde çalışır | 1, her seferinde |
+| `temporary: true` | Adım kaydedilmez, sunucu kapanınca unutulur | `false`, kalıcıdır |
+
+`server_tick` saniyede 20 kez gelir. Saniyede bir yeten iş için `frequency: 20` yaz:
+
+```javascript
+c.getServer().getSettings().getTrigger("server_tick").addScript({
+    key: "saat",
+    script: "saat",
+    frequency: 20
+});
+```
+
+`temporary` bir akşamlık etkinlik için uygundur: sunucu yeniden açılınca adım kendiliğinden gitmiş olur.
+
+##### Öteki adım türleri
+
+```javascript
+var ayar = c.getServer().getSettings();
+
+ayar.getTrigger("player_login").addEvent({key: "hosgeldin", event: "hosgeldin"});
+ayar.getTrigger("player_respawn").addCommand({key: "dogus", command: "/effect @s minecraft:regeneration 5 1"});
+ayar.getTrigger("player_death").addState({key: "olum", state: "olum", mode: "add", value: 1, target: "subject"});
+```
+
+- `addEvent` içindeki event önceden kaydedilmiş olmalıdır. Aynı scriptte önce event'i, sonra tetiği yaz.
+- `addState` için `target` yazmazsan state sunucuya yazılır. Oyuncununki için `target: "subject"` gerekir.
+- `addItem` için `mode` yazmazsan adım oyuncudan eşya **alır** (`take`). Oyuncuda eşya yoksa tetik orada iptal olur: sonraki adımlar çalışmaz, iptal edilebilen olay da (blok kırma gibi) gerçekleşmez. Vermek için `mode: "give"` yaz.
+- Adımlar panelde gördüğün sırayla çalışır.
+
+Bütün türler ve alanlar: tetik adımları kopya kâğıdı (kopya-kagidi/tetik-adimlari.md).
+
+##### Kısa yollar
+
+`server.addServerSetting(tetik, {type, key, ...})` ve `server.addForgeSetting(sınıf, {type, key, ...})` tek adım eklemek içindir:
+
+```javascript
+c.getServer().addServerSetting("player_login", {type: "event", key: "hosgeldin", event: "hosgeldin"});
+```
+
+##### Panelle birlikte kullanma
+
+- Scriptin eklediği adım panelde de görünür. Seçince üstünde "Ekleyen script: ..., key: ..." yazar.
+- Adımı panelden silebilirsin. Kurulum scripti yeniden çalışırsa adım geri gelir; kalıcı olarak kaldırmak için kodu da değiştir.
+- Panelden ya da `update` ile yaptığın değişiklik, kurulum scripti yeniden çalışınca kodda yazana döner.
+- Panel açıkken bir script adım eklerse, paneli kaydetmek o adımı silmez.
+- Aynı işi hem panelden hem scriptten bağlama; iki kez çalışır. Panelden eskiden eklediğin adımı elle sil.
+
+Giriş, sohbet, blok ve Forge zıplama tetikleri oyunda denendi. `temporary`, ses, eşya ve morph adımları yalnız kod testinden geçti. Canlı sunucuda deneme yapılmadı.
+
+##### Forge olayları
+
+Mappet'in kendi tetiği olmayan bir olayı Forge sınıf adıyla dinleyebilirsin. Bu örnekte dosyanın adı `zipla` olmalıdır:
+
+```javascript
+function main(c)
+{
+    var ayar = c.getServer().getSettings();
+
+    ayar.getForgeTrigger("net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent")
+        .addScript({key: "zipla", script: "zipla", "function": "ziplayinca"});
+
+    if (!ayar.areForgeTriggersEnabled())
+    {
+        c.send("Forge tetikleri kapalı: Mappet ayarlarından aç");
+    }
+}
+
+function ziplayinca(c)
+{
+    var s = c.getSubject();
+
+    if (s && s.isPlayer()) s.send("Zıpladın!");
+}
+```
+
+- Forge tetikleri `enable_forge_triggers` ayarı açıkken çalışır. Mappet ayarlarında **Genel** başlığı altında, adı **Forge tetikleyicilerini etkinleştir**. Varsayılanı kapalıdır ve script açamaz. Kapalıyken eklenen adımlar bekler. Ayarın açıklaması dünyayı bozabileceği konusunda uyarır; açmadan önce yedek al.
+- Tam sınıf adı gerekir. Sınıf yoksa ya da bir Forge olayı değilse hata alırsın.
+- Varlık olaylarında `c.getSubject()` olayın varlığıdır. Bu, yaratık da olabilir; önce `isPlayer()` ile sına. Olayın kendisi `c.getValue("event")` ile alınır.
+- Komut olayı kabul edilmez; yerine `player_command` tetiğini kullan.
+- Bir Mappet tetiği işini görüyorsa onu kullan. Forge olaylarının bazıları çok sık gelir.
+
+##### İlgili sayfalar
+
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Event'i scriptle oluştur (rehberler/icerik-kurulumu/event-olusturma.md)
+- Tetiklerin gönderdiği değerler: tetikleyiciler rehberi (rehberler/temeller/tetikleyiciler.md)
+- Hata alırsan: hata mesajları (sss/hata-mesajlari.md)
+
 ## Konu: Sohbet ve komutlar
 
 Sohbete yazılanı yakalama ve scriptten komut çalıştırma. Komutla mesaj göndermenin başka bir anlatımı: komutla mesaj (teknikler/komutla-mesaj.md). Tetikleyicilerin tam listesi: tetikleyiciler (rehberler/temeller/tetikleyiciler.md).
@@ -1697,7 +2173,7 @@ Kaynak scriptler: `PolatKol.js`, [`codemanemote.js`](https://raw.githubuserconte
 
 ## Konu: Arayüz (UI)
 
-`mappet.createUI` ile oyuncunun ekranında menü açma. Çizim katmanları ve tuş atama ayrı konuda: grafik katmanları ve tuşlar. API: IMappetUIBuilder, IMappetUIContext, UIComponent.
+`mappet.createUI` ile menü açma. Çizim ve tuş atama: grafik katmanları. API: IMappetUIBuilder, IMappetUIContext, UIComponent.
 
 ### İlk menü: buton, yazı kutusu ve handler
 
@@ -2184,11 +2660,130 @@ ctx.get("onizleme").morph(yeniMorph);
 
 Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, [`codemanmorph.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanmorph/index.md), `amasyalimentalhistory.js`, `amasyalielleme.js`
 
+### Arayüzü kaydet, adıyla aç
+
+Sayfa: rehberler/arayuz/kayitli-arayuz.md
+
+`mappet.createUI` ile kurduğun menüyü bir adla kaydedebilirsin. Sonra başka bir scriptten yalnız adını yazarak açarsın; düğmeleri çalışmaya devam eder. Kaydedilen menü **Arayüzler** panelinde görünür ve orada düzenlenir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### Kaydet
+
+Dosyanın adı `market` olmalıdır, çünkü menüyü bu scriptin `tikla` fonksiyonu yönetir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI("market", "tikla").background();
+
+    ui.button("Satın al").id("al").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getServer().getUIs().set("market", ui);
+}
+
+function tikla(c)
+{
+    var p = c.getSubject();
+    var ui = p.getUIContext();
+
+    if (ui.isClosed())
+    {
+        p.send("Güle güle");
+        return;
+    }
+
+    if (ui.getLast() == "al") p.send("Satın aldın");
+}
+```
+
+- `createUI(script, fonksiyon)` menüyü yöneten scripti ve fonksiyonu belirler; `set` bunu menüyle birlikte saklar. Adlar kaydederken denetlenmez: script adı yanlışsa menü açılır ama düğmeler bir şey yapmaz.
+- `mappet.createUI(c, "tikla")` yazarsan yöneten script, o an çalışan script olur.
+- `set` menü değişmediyse dosyaya dokunmaz. Kurulum scriptinde her açılışta çağrılabilir. Menüyü sonradan panelde düzenlediysen `set` üstüne yazar ve koddaki hali geri gelir.
+- Klasör kullanacaksan önce `getUIs().createFolder("klasor")` çağır, sonra `klasor/market` diye kaydet.
+
+##### Adıyla aç
+
+```javascript
+function main(c)
+{
+    var ui = mappet.getUI("market");
+
+    if (!ui)
+    {
+        c.send("§cMarket menüsü kayıtlı değil");
+        return;
+    }
+
+    c.getSubject().openUI(ui);
+}
+```
+
+- `mappet.getUI(ad)` kayıt yoksa `null` döner. `openUI(null)` hata vermez, menü sessizce açılmaz; bu yüzden önce sına.
+- Bu kod herhangi bir scriptte durabilir. Düğmeye basılınca yine `market` scriptinin `tikla` fonksiyonu çalışır.
+- `openUI` bir kişiye menü açar. Scripti çalıştıran oyuncu değilse (konsol, `server_load`) `c.getSubject()` boştur.
+
+##### Bağlı script ve fonksiyonu panelden değiştirme
+
+**Arayüzler** panelinde menüyü aç, listeden **Arayüz kökü** satırını seç. Özellikler arasındaki "Bu arayüzü yöneten script ve fonksiyon" alanında kayıtlı adlar durur; oradan değişir. Panelde sıfırdan çizdiğin bir menüye de böyle script bağlayabilirsin.
+
+Scripti ya da fonksiyonu yeniden adlandırırsan menüdeki ad kendiliğinden değişmez. Kurulum scriptini yeni adla yeniden çalıştır ya da alanı panelden düzelt.
+
+##### Düğmeye basınca hangi kod çalışır
+
+Kayıtlı menüde bir bileşene üç ayrı şey bağlanabilir. Bu sırayla çalışırlar:
+
+1. Bileşenin panelde kurulmuş tetiği.
+2. Bileşene panelde yazılmış JS kodu.
+3. Menünün bağlı scripti ve fonksiyonu.
+
+Önceki basamak olayı iptal ederse sonrakiler çalışmaz. Aynı işi iki yere yazma; iki kez olur. `createUI` ile kurup kaydettiğin menüde yalnız üçüncüsü vardır; ilk ikisi panelde eklenir.
+
+Bağlı fonksiyon menü kapanınca da çağrılır. Kapanışta `isClosed()` doğru olur; ayrıntısı kapanışı yakalama (rehberler/arayuz/kapanis-ve-ayarlar.md) sayfasında.
+
+##### Oyuncuya göre değişen menü
+
+Kayıtlı menü herkes için aynıdır. Fiyat, bakiye ya da oyuncu adı gibi kişiye göre değişen yazıları, menüyü açtıktan sonra doldur:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ui = mappet.getUI("market");
+
+    if (!ui) return;
+
+    p.openUI(ui);
+
+    var ctx = p.getUIContext();
+
+    ctx.get("al").label("Satın al (" + p.getStates().getNumber("altin") + " altın)");
+    ctx.sendToPlayer();
+}
+```
+
+`openUI(ui)` bir değer döndürmez; `if (!p.openUI(ui)) return;` yazarsan alttaki satırlar hiç çalışmaz.
+
+Bileşenler her oyuncuda baştan değişiyorsa (envanter, çevrimiçi oyuncular) kaydetmek yerine menüyü her açılışta `createUI` ile kurmak daha kolaydır: ilk menü (rehberler/arayuz/ilk-menu.md).
+
+##### Bilinmesi gerekenler
+
+- `mappet.createAthenaUI()` ile yapılan ekran kaydedilemez.
+- Menü panelde birinin önünde açıksa `set` hata verir; kapatınca yeniden dene.
+- Yalnız `createUI` sonucunun kendisini kaydedebilirsin. `ui.button(...)` ya da bir sütunun verdiği nesneyi `set` ile yazamazsın.
+
+Kaydetme ve adıyla açma oyunda denendi. Kişiye göre doldurma örneği oyunda ayrıca çalıştırılmadı.
+
+##### İlgili sayfalar
+
+- Açık menüyü canlı güncelleme (rehberler/arayuz/canli-guncelleme.md)
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt), [arayüz editörü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Örnek: [tek scriptle sunucu kurulumu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/tek-scriptle-kurulum.md)
+
 ### Kalıcı HUD gösterme
 
 Sayfa: rehberler/arayuz/hud.md
 
-Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi panelde hazırlanır (morph listesi); script onu açar, kapatır ve tek bir parçasını değiştirir. API: IScriptPlayer içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
+Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi bir morph listesidir ve **HUD sahneleri** panelinde hazırlanır; script onu açar, kapatır ve tek bir parçasını değiştirir. Yeni sürümde sahneyi scriptle de kaydedebilirsin: HUD'u scriptle kaydetme (rehberler/arayuz/hud.md). API: IScriptPlayer içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
 
 ```javascript
 var HUD = "yetenek_hud";   // paneldeki HUD sahnesinin adı
@@ -2212,7 +2807,7 @@ function hudKapat(p)
 ```
 
 - `setupHUD(ad)` sahneyi oyuncunun ekranına koyar; sahne yoksa `false` döner.
-- `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
+- `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Sayım 0'dan başlar: ilk morph 0, ikincisi 1. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
 - `closeHUD(ad)` tek sahneyi, `closeAllHUD()` hepsini kapatır.
 
 [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
@@ -2223,7 +2818,71 @@ HUD ile menü arasındaki fark:
 - HUD oyuncu hareket ederken ekranda kalır; menü fareyi yakalar.
 - Kısa süreli bilgi için HUD yerine aksiyon çubuğu yeterlidir, bkz. mesaj gönderme (rehberler/temeller/mesaj-gonderme.md).
 
-Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
+`setupHUD` ile açılan HUD oyuncunun verisinde saklanır; oyuncu çıkıp yeniden girince kendiliğinden geri gelir. Göstergenin değerini girişte tazelemek istersen scripti `player_login` tetikleyicisine de bağla; `codemanskilltree.js` girişte ve yeniden doğuşta böyle yapar.
+
+##### HUD'u scriptle kaydetme
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+`server.getHUDs()` HUD sahnelerini verir. Sahne bir JS nesnesiyle yazılır; ekrana sabit morph için `Ortho: true` kullanılır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    c.getServer().getHUDs().set("boss", {
+        Morphs: [{
+            Morph: {Name: "blockbuster.image", Texture: "minecraft:textures/items/diamond.png"},
+            Ortho: true,
+            OrthoX: 0.5,
+            OrthoY: 0.2,
+            Scale: [40, 40, 40]
+        }]
+    });
+
+    p.setupHUD("boss");
+}
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `Morphs` | Sahnedeki morph'lar; `changeHUDMorph` sırası bu listenin sırasıdır |
+| `Morph` | Morph'un NBT'si; `Name` zorunludur |
+| `Ortho` | `true` ise morph ekrana sabit durur |
+| `OrthoX` | 0 sol kenar, 0.5 orta, 1 sağ kenar |
+| `OrthoY` | 0 **alt** kenar, 1 **üst** kenar |
+| `Scale` | Piksel cinsinden boy, üç eksen için ayrı: `[40, 40, 40]` |
+| `Global` | `true` ise HUD'u başka oyuncular da görür |
+
+- `Global` listenin içine değil, `Morphs` ile aynı düzeye yazılır: `{Global: true, Morphs: [...]}`.
+- `Morphs` içindeki alan adları denetlenmez. `OrthoX` yerine `orthoX` yazarsan hata gelmez, değer 0 kalır.
+- `Scale` yazılmazsa ya da 1 bırakılırsa morph görünmeyecek kadar küçük olur. HUD açıldı ama ekranda bir şey yoksa önce buna bak.
+- `OrthoY` aşağıdan yukarı sayılır. Menülerdeki `ry` ise yukarıdan aşağı gider; ikisini karıştırma.
+- `setupHUD` sahnenin o anki halini oyuncuya kopyalar. Sahneyi sonradan `set` ile değiştirirsen açık olan HUD değişmez; `setupHUD("boss")` çağrısını yinele.
+- Sahne **HUD sahneleri** panelinde birinin önünde açıksa `set` hata verir.
+
+Tek parçayı değiştirirken sahneyi yeniden kaydetme; `changeHUDMorph` yeter. Bu örnek yukarıdaki elması yazıya çevirir:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var yazi = mappet.createCompound();
+
+    yazi.setString("Name", "label");
+    yazi.setString("Label", "Can: " + Math.ceil(p.getHp()));
+    yazi.setInt("Color", 0xff4040);
+
+    p.changeHUDMorph("boss", 0, yazi);    // 0: listedeki ilk morph
+}
+```
+
+Panelde hazırlanmış bir sahnenin bütün alanlarını görmek için `c.send(c.getServer().getHUDs().get("ad").stringify())` yaz. Kopyalama, taşıma ve silme bütün içeriklerde aynıdır: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+
+HUD'u scriptle kaydetmek oyunda denendi; `label` örneği oyunda ayrıca çalıştırılmadı.
 
 Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)
 
@@ -2895,6 +3554,283 @@ Sayfa: rehberler/athena-arayuz/sik-hatalar.md
 - **Yazıda `?` çıkıyor.** Karakter oyunun yazı tipinde yok. `ui.glyph(...)` ile eşle; bkz. kopya kâğıdı (kopya-kagidi/athena-ui.md).
 - **Kimlik kabul edilmiyor.** Kimlik en çok 32 karakter olmalı; yalnızca harf, rakam, `_ . : -` kullan, boşluk bırakma.
 - **Örnekler oyunda denenmedi.** Yöntem imzaları Mappet kaynağındaki `IAthenaUIBuilder`, `IAthenaUIElement` ve `IAthenaUIContext` arayüzlerinden alındı.
+
+## Konu: Video ve sinema
+
+Link vererek oyunda video oynatma: bir oyuncunun ekranında, dünyaya konan bir ekranda ya da sinema salonunda.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+### Oyuncunun ekranında video oynat
+
+Sayfa: rehberler/video/ekranda-video.md
+
+Videoyu bir adla kaydedersin, sonra o adı komutla ya da scriptle oynatırsın. Video bütün ekranı kaplayabilir ya da köşede küçük durabilir. Dünyaya konan ekran ayrı konudur: video ekranı ve sinema (rehberler/video/video-ekrani-ve-sinema.md).
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### En kısa çalışan yol
+
+Script videoyu `tanitim` adıyla kaydeder ve scripti çalıştıran oyuncuda oynatır. `Url` değerini kendi linkinle değiştir.
+
+```javascript
+function main(c)
+{
+    c.getServer().getVideos().set("tanitim", {
+        Url: "https://youtu.be/...",
+        Title: "Tanıtım",
+        Fullscreen: false,
+        X: 0.8,
+        Y: 0.2,
+        Width: 0.3
+    });
+
+    c.getPlayer().playVideo("tanitim");
+}
+```
+
+Kayıt kalıcıdır, bir kez yapman yeter. Sonraki scriptlerde yalnız `playVideo("tanitim")` satırı kalır. Kayıtlı videoyu komutla da oynatabilirsin:
+
+```
+/mp video show @a tanitim
+/mp video close @a
+```
+
+##### Panelden kaydet
+
+Mappet panelinde **Videolar** sekmesini aç. Sekmeyi görmek için güvenlik panelindeki **Videolar** izni (`videos`) gerekir.
+
+| Bölüm | İçindekiler |
+| --- | --- |
+| **Film** | **Link**, **Başlık**, **Önizle** (oynarken **Duraklat** ve **Devam** olur), **Durdur** |
+| **Ekrandaki yeri** | **Tam ekran**; kapalıyken **Yatay**, **Dikey**, **Genişlik** |
+| **Seçenekler** | **Ses düzeyi**, **Tekrarla**, **F1'de gizle**, **Genel** |
+
+**Önizle** videoyu senin ekranında gerçek yerinde gösterir. Linki yayına almadan önce burada dene: oyuncunun ekranında yükleniyor ya da hata yazısı çıkmaz, açılmayan video hiç görünmez.
+
+##### Alanlar
+
+| Alan | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `Url` | `""` | Site ya da video dosyası linki. En çok 2048 karakter. |
+| `Title` | `""` | Başlık. En çok 120 karakter. Oyuncunun ekranına yazılmaz. |
+| `Fullscreen` | `true` | Bütün ekran. Oran tutmazsa kenarlar siyah kalır. |
+| `X` | `0.5` | Videonun ortası; 0 sol, 1 sağ. |
+| `Y` | `0.5` | Videonun ortası; 0 üst, 1 alt. |
+| `Width` | `0.4` | Ekran genişliğine oranı, en az 0.1. Yükseklik 16:9'dan gelir. |
+| `Volume` | `1` | Ses düzeyi, 0 ile 1 arası. |
+| `Loop` | `false` | Bitince başa döner. |
+| `Hide` | `false` | F1 ile arayüz gizlenince video da gizlenir. |
+| `Global` | `false` | Herkese ve sonradan girenlere gösterir. |
+
+`X`, `Y` ve `Width` yalnız `Fullscreen: false` iken işe yarar. Sınırı aşan sayı 0 ile 1 arasına çekilir. Video ekrandan taşmaz: `X: 1` yazsan bile sağ kenara dayanır.
+
+Link `http`, `https`, `rtmp` ya da `rtmps` olabilir. Ev ağı gibi özel adresler kabul edilmez.
+
+`set` videonun tamamını yeniden yazar. Vermediğin alan varsayılana döner, yanlış yazılan alan adı hata verir. Aynı içerik ikinci kez yazılınca `false` döner. Video o sırada birinin panelinde açıksa `set` hata verir. Öteki yöntemler (`get`, `has`, `delete` gibi) bütün kayıtlı içeriklerde ortaktır: IMappetContent.
+
+##### Komutlar
+
+| Komut | İş |
+| --- | --- |
+| `/mp video show <hedef> <ad>` | Kayıtlı videoyu hedefteki oyuncularda oynatır. |
+| `/mp video close <hedef>` | Ekranlarında ne oynuyorsa kapatır. |
+| `/mp video close <hedef> <ad>` | Yalnız o video oynuyorsa kapatır. |
+
+Hedef oyuncu adı ya da `@a` gibi bir seçici (kopya-kagidi/komutlar.md) olur.
+
+##### Script yöntemleri
+
+| Yöntem | İş |
+| --- | --- |
+| `playVideo(ad)` | Videoyu başlatır. Kayıt yoksa ya da linki oynatılamaz türdense `false` döner. |
+| `closeVideo()` | Oynayan videoyu kapatır. `closeVideo(ad)` yalnız o video oynuyorsa kapatır. |
+| `getVideo()` | Oynayan videonun adını verir, yoksa boş yazı `""`. |
+
+`playVideo` için `true`, videonun başlatıldığını söyler; oyuncunun linki açabildiğini söylemez.
+
+Bu örnek aynı eşya ya da tuşla videoyu açıp kapatır:
+
+```javascript
+function main(c)
+{
+    var oyuncu = c.getPlayer();
+
+    if (oyuncu.getVideo() === "tanitim")
+    {
+        oyuncu.closeVideo("tanitim");
+        return;
+    }
+
+    if (!oyuncu.playVideo("tanitim"))
+    {
+        oyuncu.send("tanitim adında oynatılabilir bir video yok.");
+    }
+}
+```
+
+##### Aynı anda kaç video
+
+Bir oyuncu ekranında aynı anda tek video görür. Yeni video öncekinin yerine geçer.
+
+Herkesin aynı saniyeyi izlemesini istiyorsan `playVideo`'yu oyuncu oyuncu çağırma: her çağrı ayrı bir saat başlatır. Hepsini tek komutla başlat:
+
+```javascript
+function main(c)
+{
+    c.executeCommand("/mp video show @a tanitim");
+}
+```
+
+##### Global açıkken
+
+- Hedef olarak kimi yazarsan yaz, video çevrimiçi herkeste başlar ve izledikleri videonun yerine geçer.
+- Oynarken oyuna girenler de kalan yerden izler.
+- Kapatma yalnız yazdığın hedefte geçerlidir. Tek kişide kapattığın video, o kişi çıkıp yeniden girince geri gelir.
+- `/mp video close @a` o anda oyunda olan herkeste kapatır. Video sürerken oyundan çıkan olduysa sonradan girenlerde yine görünebilir.
+
+##### Oyuncunun kendi ayarları
+
+Her oyuncu kendi bilgisayarında McLib ayar ekranındaki Mappet bölümünden **Video izleme** (`video_client`) grubunu değiştirir.
+
+| Ayar | Varsayılan | Anlamı |
+| --- | --- | --- |
+| **Videoları oynat** (`enabled`) | açık | Kapalıysa hiçbir video inmez, görünmez. |
+| **Video sesi** (`volume`) | `0.8` | Oyunun ana sesi ve videonun `Volume` değeriyle çarpılır. |
+| **Video kalitesi** (`quality`) | 720p | 360p, 480p, 720p ya da 1080p. |
+| **Salon menüsü kendiliğinden açılsın** (`open_menu`) | açık | Yalnız sinemada kullanılır. |
+
+Tam ekran video bu kaliteyi kullanır. Küçük çerçevedeki video en çok 480p oynar.
+
+##### Dikkat edilecekler
+
+- Oyuncu ilk videosunu açarken oynatıcı araçları bir kez iner, bu yüzden ilk video geç başlar: ilk açılış (rehberler/video/video-ekrani-ve-sinema.md).
+- Videonun saati, linki ilk açan izleyiciyle başlar. Birkaç saniyelik videoda linki geç açan oyuncu videoyu kaçırabilir.
+- `Loop: true` olan video sen kapatana kadar sürer.
+- Video oynarken oyunun kendi müziğinden yeni parça başlamaz.
+
+Deneme durumu: Videolar sekmesi gerçek oyunda, tek oyunculu dünyada ve iki oyunculu yerel ağda denendi. Canlı sunucuda çok oyunculu deneme sonucu henüz yok. Bu sayfadaki aç kapa ve `@a` örnekleri oyunda ayrıca çalıştırılmadı.
+
+### Video ekranı ve sinema
+
+Sayfa: rehberler/video/video-ekrani-ve-sinema.md
+
+İki ayrı özellik var. **Video ekranı**, dünyaya koyduğun bir bloktur; yanından geçen herkes aynı filmi görür. **Sinema** ise hazır salonları olan ayrı bir boyuttur; oyuncular oraya gidip birlikte film izler. Yalnız bir oyuncunun ekranında video açmak için: oyuncunun ekranında video oynat (rehberler/video/ekranda-video.md).
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+En kısa yol: video ekranı bloğunu koy, koordinatını yaz.
+
+```
+/mp video 100 65 -20 play https://youtu.be/...
+```
+
+Sinemaya gitmek için oyuncu sohbete `/sinema` yazar.
+
+##### Video ekranı bloğu
+
+Blok yaratıcı envanterde **Mappet** sekmesindedir: **Video ekranı** (`mappet:video_screen`). Hayatta kalma kipinde kırılmaz.
+
+Ayarlamak için bloğa ya da görüntüsüne sağ tıkla. Yaratıcı kipte olman ve güvenlik panelinde **Tetikleyici ve blok düzenleyicileri** (`blocks`) iznin olması gerekir.
+
+| Bölüm | Ayarlar |
+| --- | --- |
+| **Film** | Link; Videolar iznin varsa **Kayıtlı videolar**; **Oynat**, **Duraklat**, **Durdur** |
+| **Boyut** | **Genişlik**, **Yükseklik**, **Yüksekliği 16:9 yap** |
+| **Konum** | **Sağa** ve **Yukarı** (-32 ile 32), **Öne** (-8 ile 8) |
+| **Ses** | **Ses düzeyi**, **Mesafe**, **Tekrarla** |
+
+Varsayılan ekran 4 × 2.25 bloktur, sesi 16 bloktan duyulur.
+
+| Sınır | Değer |
+| --- | --- |
+| Genişlik ve yükseklik | 1 ile 12 blok; üst sınır `video.max_size` |
+| Ses mesafesi | en çok 32 blok; üst sınır `video.max_radius` |
+| Kalite | en çok 480p |
+| Aynı anda oynayan film | Oyuncu başına en yakın 2 ekran. Oyuncunun kendi ekranında video varsa o da birini doldurur. |
+
+Ses, mesafenin ilk üçte birinde tamdır, sonra azalarak biter. Sunucu yeniden başlayınca film kaldığı yerden sürer.
+
+##### Bloğu komutla yönet
+
+| Komut | İş |
+| --- | --- |
+| `/mp video <x> <y> <z> play <link ya da ad>` | Linki ya da Videolar sekmesindeki kaydı oynatır. |
+| `/mp video <x> <y> <z> stop` | Durdurur. |
+| `/mp video <x> <y> <z> pause`, `resume` | Duraklatır, sürdürür. |
+| `/mp video <x> <y> <z> seek <saniye>` | O saniyeye atlar. |
+
+Koordinat bloğun yeridir, `~` kullanılabilir. Komut, yazanın bulunduğu boyutta çalışır ve bloğun çevresi yüklü olmalıdır. O yerde ekran yoksa ya da link açılamaz türdense hata yazar. Komut başarılı olunca mesaj yazmaz. Oynayan film yokken `pause`, `resume` ve `seek` de sessizce hiçbir şey yapmaz.
+
+Aynı satırı scriptten `c.executeCommand("/mp video 100 65 -20 play tanitim")` diye çalıştırabilirsin. Script olayı hangi boyuttaysa ekran da orada aranır.
+
+##### Sinemaya giriş ve çıkış
+
+| Yazım | Kim için |
+| --- | --- |
+| `/cinema`, `/sinema` | Bütün oyuncular. Yalnız oyuncu sohbete yazınca çalışır. |
+| `/cinema leave`, `/sinema çık` | Çıkmak isteyen oyuncu. |
+| `/mp cinema [oyuncu]` | `/mp` yetkisi olanlar, konsol ve script. Konsolda ve scriptte oyuncu adı gerekir. |
+| `/mp cinema <oyuncu> leave` | Oyuncuyu çıkarır. Oyuncu adı `leave` sözünden önce yazılır. |
+
+Çıkan oyuncu geldiği yere döner. Dönüş yeri kayıtlı değilse ana dünyanın doğma noktasına gider.
+
+Oyuncular arasındaki bir dövüşten sonra 15 saniye sinemaya girilmez. Vuran da vurulan da bekler.
+
+##### Salonlar
+
+| Salon | Perde (blok) |
+| --- | --- |
+| **Büyük Salon** | 24 × 13.5 |
+| **Salon 2**, **Salon 3** | 16 × 9 |
+| **VIP Salon 4**, **VIP Salon 5** | 10.75 × 6 |
+
+Salona girince menü kendiliğinden açılır. Kapattıysan **U** tuşuyla yeniden aç; tuş ayarlarında adı **Sinema menüsü**, bölümü Mappet'tir. Menü açıkken yürüyebilirsin.
+
+Menüde **Video linki** kutusu ve **Aç** düğmesi, **Duraklat**, **Sonraki**, **Durdur**, **Geçmek için oy ver**, **Senin sesin**, **Senin kaliten**, **Sıra** ve **Sinemadan çık** vardır. Ses ve kalite yalnız seni etkiler.
+
+##### Sıra ve oy
+
+Burada yetkili, **Tetikleyici ve blok düzenleyicileri** izni olan kişidir.
+
+- Film oynarken açılan link sıraya girer. Sırada en çok 20 film durur.
+- Bir oyuncunun sırada en çok 5 filmi bekler. Oynayan film bu sayıya girmez, yetkili bu sınıra bağlı değildir.
+- Filmi açan oyuncu ve yetkililer duraklatır, durdurur, sonrakine geçer. **Durdur** sırayı da boşaltır.
+- Filmi açan salondan çıkarsa, sonraki filme kadar salondaki herkes yönetebilir.
+- Diğerleri geçmek için oy verir. Film, izleyenlerin yarısından fazlası oy verince geçer.
+- İzleyenlerin çoğunda açılmayan film atlanır.
+- Salon 60 saniye boş kalırsa film ve sıra temizlenir.
+
+##### İzinli siteler
+
+Sinemada her oyuncu şu sitelerin linkini açabilir: YouTube, Twitch, Kick, Vimeo, Dailymotion, Streamable.
+
+Başka bir site ya da doğrudan dosya linki için **Tetikleyici ve blok düzenleyicileri** izni gerekir. Sebebi şudur: dosyayı barındıran kişi, izleyen herkesin IP adresini görebilir. Ayarlardan site eklerken de bunu düşün.
+
+##### Ayarlar
+
+Sunucu ayarları McLib ayar ekranında Mappet'in altındadır.
+
+| Ayar | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `cinema.enabled` | açık | **Sinema açık**. |
+| `cinema.everybody` | açık | **Herkes girebilir**. Kapalıyken yalnız yetkili girer. |
+| `cinema.any_host` | kapalı | **Herkes her linki açabilsin**. |
+| `cinema.extra_hosts` | boş | **Ek izinli siteler**, virgülle ayrılır. |
+| `video.max_size` | `12` | **En büyük boyut (blok)**: 1 ile 48 arası. |
+| `video.max_radius` | `32` | **Sesin en uzak mesafesi (blok)**: 4 ile 96 arası. |
+
+Oyuncunun kendi ses ve kalite ayarları `video_client` grubundadır: tablo (rehberler/video/ekranda-video.md).
+
+##### İlk açılış
+
+Oyuncu ilk videosunu açarken oynatıcı araçları iner. Bu sırada video ekranında ya da perdede "Video oynatıcı hazırlanıyor (yalnız bir kez)" yazısı yüzdeyle ilerler. Oyuncunun kendi ekranında açılan videoda bu yazı çıkmaz. Araçlar sonra arka planda kendiliğinden güncellenir. Sonraki videolarda bu bekleme olmaz.
+
+##### Eşzamanlılık
+
+Aynı ekrana ya da perdeye bakanlar aynı saniyeyi izler; canlı yayında ise herkes yayının en yeni yerini görür. Saat, linki ilk açan izleyiciyle başlar. Bağlantısı yavaş olan oyuncu filme ortasından katılır; birkaç saniyelik videoyu tamamen kaçırabilir. Böyle kısa videolarda blok ayarındaki **Tekrarla** kutusunu aç.
+
+Deneme durumu: bu sayfadaki sayılar ve adlar mod kaynağından doğrulandı. Video ekranı ve sinema için kayıtlı bir oyun içi deneme notu yok, sunucuna koymadan önce iki kişiyle dene.
 
 ## Konu: Hedef bulma
 
@@ -3638,7 +4574,7 @@ Dikkat edilecekler:
 
 - Koordinatlardan biri sayı değilse (`NaN`) `setPosition` hata fırlatır. State'ten okuduğun değeri `has` ile sına.
 - Başka boyuta geçişte önce `setDimension`, sonra `setPosition` çağır. Portal scriptleri boyutu değiştirdikten sonra birkaç tick bekleyip konumu öyle verir; boyut yüklenirken verilen konum kaybolabildiği için bu daha güvenlidir.
-- `setDimension` yalnızca -1 (Nether), 0 (normal dünya) ve 1 (End) kabul eder; başka değer hata fırlatır.
+- `setDimension` yalnızca -1 (Nether), 0 (normal dünya) ve 1 (End) kabul eder; başka değer hata fırlatır. Kendi açtığın boyut için `teleportToDimension` kullan (yeni sürüm): yeni boyut (rehberler/bloklar/yeni-boyut.md).
 - Blok koordinatına ışınlıyorsan x ve z'ye 0.5 ekle, yoksa oyuncu bloğun köşesine düşer.
 - Işınlanmayı göstermek için eski ve yeni noktada parçacık ve ses çal, bkz. efekt rehberleri.
 - Yumuşak taşıma gerekiyorsa `varlik.moveTo("quad_out", 30, x, y, z, false)` varlığı verilen tick sayısında kaydırarak götürür.
@@ -3755,7 +4691,7 @@ function hizAyarla(p, carpan)
 }
 ```
 
-**Adanmış sunucuda:** `setWalkSpeed`, `setFlySpeed` ve sıfırlamaları Minecraft 1.12.2'nin yalnız istemcide bulunan yöntemlerini çağırır. Kod incelemesine göre tek oyunculu ve LAN dünyada çalışır, adanmış sunucuda hata verir (oyunda denenmedi). Orada yürüme hızı için `setModifier` kullan: `p.setModifier("generic.movementSpeed", 0.05)`; geri almak için `0` ver.
+**Adanmış sunucuda:** Mappet 1.3.22'den eski sürümlerde `setWalkSpeed`, `setFlySpeed` ve sıfırlamaları tek oyunculu ve LAN dünyada çalışır, adanmış sunucuda hata verir. 1.3.22 ve üstünde adanmış sunucuda da çalışırlar (kod incelemesi, oyunda denenmedi). Eski sürümde yürüme hızı için `setModifier` kullan: `p.setModifier("generic.movementSpeed", 0.05)`; geri almak için `0` ver.
 
 `resetWalkSpeed()` ve `resetFlySpeed()` varsayılana döndürür. `isFlying()` oyuncunun şu an uçup uçmadığını söyler.
 
@@ -6657,6 +7593,128 @@ Dikkat edilecekler:
 
 Kaynak scriptler: `sandikbypolat.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)
 
+### Yeni boyut oluştur
+
+Sayfa: rehberler/bloklar/yeni-boyut.md
+
+Arena, zindan ya da rüya dünyası için ayrı bir boyut kurarsın, oyuncuyu oraya gönderir, sonra geldiği yere döndürürsün. Boyut tek komutla açılır, sunucuyu yeniden başlatman gerekmez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+##### En kısa yol
+
+```
+/mp dimension create arena
+/mp dimension tp @p arena
+/mp dimension back
+```
+
+İlk satır `arena` adında boş bir dünya kurar, ikincisi en yakın oyuncuyu oraya ışınlar, üçüncüsü seni geldiğin yere döndürür.
+
+##### Boyut kur
+
+```
+/mp dimension create <id> [void|flat|overworld|layered]
+```
+
+| Tür | Panelde | Ne olur |
+| --- | --- | --- |
+| `void` | **Boşluk** | Boş dünya. 5 × 5 taş bir platformda doğarsın. Tür yazmazsan bu seçilir. |
+| `flat` | **Düz** | Düz dünya. Platform konmaz. |
+| `overworld` | **Ana dünya** | Normal arazi. Doğma noktasına platform konur. |
+| `layered` | **Katmanlı** | Blokları ve yüksekliği panelden ayarlanan basit arazi. |
+
+Kurallar:
+
+- `<id>` içinde yalnız İngilizce harf, rakam, `_` ve `-` olur; en çok 48 karakterdir. Boşluk ve Türkçe harf kabul edilmez.
+- Aynı adda bir boyut varsa komut "adında bir dünya zaten var" der ve hiçbir şeyi değiştirmez.
+- Oyuncunun `/mp` yetkisinin yanında güvenlik panelindeki **Boyutlar** izni de gerekir. Eksikse "Bunun için Boyutlar iznine ihtiyacın var" yazar.
+
+Boyut hemen açılır. Sunucu yeniden başlayınca kayıt durur; biri oraya ilk gidişinde kendiliğinden yüklenir.
+
+##### Git ve dön
+
+| Komut | İş |
+| --- | --- |
+| `/mp dimension tp <oyuncu> <id>` | Oyuncuyu boyutun doğma noktasına ışınlar. Boyut yüklü değilse yükler. |
+| `/mp dimension back [oyuncu]` | Oyuncuyu geldiği yere döndürür. |
+| `/mp dimension overworld [oyuncu]` | Ana dünyanın doğma noktasına ışınlar. |
+| `/mp dimension init <id>` | Kayıtlı boyutu kimseyi göndermeden yükler. |
+
+Dönüş yeri, `tp` oyuncuyu başka bir boyuttan getirdiğinde saklanır. Tek kayıttır ve bir kez kullanılır: ikinci `back` "has no saved return point yet" der. Oyuncu boyutta ölüp yeniden doğarsa bu kayıt silinebilir. `overworld` dönüş yeri saklamaz. Sinema (rehberler/video/video-ekrani-ve-sinema.md) da aynı kaydı kullanır.
+
+Konsolda ve scriptte `back` ile `overworld` için oyuncu adı gerekir.
+
+Boyut panelde kapalıysa (**Etkin** kutusu) ya da oyuncu boyutun **Kara liste** alanındaysa `tp` çalışmaz.
+
+##### Scriptten
+
+Işınlamanın kendi yöntemleri vardır, komut yazman gerekmez:
+
+| Yöntem | İş |
+| --- | --- |
+| `teleportToDimension(id)` | Boyuta ışınlar, olmazsa `false` döner |
+| `teleportBack()` | Geldiği yere döndürür |
+| `hasDimensionReturnPoint()` | Dönüş yeri kayıtlı mı |
+| `teleportToOverworld()` | Ana dünyaya ışınlar |
+| `hasMappetDimension(id)` | Bu adda boyut var mı |
+| `getMappetDimensionIds()` | Bütün boyut adları |
+| `initializeDimension(id)` | Boyutu önceden yükler |
+| `getWorld(id)` | Boyutun dünyası: blok koymak, varlık çağırmak için |
+
+Boyut kuran bir script yöntemi yoktur, onun için komutu çalıştırırsın. Bu script arenayı yoksa kurar, sonra aynı tuş ya da eşyayla oyuncuyu gönderip geri getirir:
+
+```javascript
+function main(c)
+{
+    var oyuncu = c.getPlayer();
+
+    if (!c.getServer().hasMappetDimension("arena"))
+    {
+        c.executeCommand("/mp dimension create arena flat");
+    }
+
+    if (oyuncu.getWorld().getMappetDimensionId() === "arena")
+    {
+        if (!oyuncu.teleportBack())
+        {
+            oyuncu.teleportToOverworld();
+        }
+
+        return;
+    }
+
+    if (!oyuncu.teleportToDimension("arena"))
+    {
+        oyuncu.send("Arenaya gidemezsin.");
+    }
+}
+```
+
+Giriş ve çıkışta script çalıştırmak için boyutun paneldeki **Boyut olayları** bölümünü ya da bütün boyutlar için [boyut değiştirme tetikleyicisini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) kullan.
+
+##### Panelden
+
+Mappet panelindeki **Boyutlar** sekmesi komutla kurduğun boyutu da gösterir. Doğma noktası, sabit zaman, hava, PVP, blok kırma ve koyma, zorunlu HUD buradan ayarlanır.
+
+| Düğme | İş |
+| --- | --- |
+| **Bu boyuta ışınlan** | Kaydeder ve seni oraya götürür |
+| **Bu boyutu şimdi kaydet ve başlat** | Kaydeder ve boyutu yükler |
+| **Bulunduğunuz konumu ve baktığınız yönü doğma noktası yap** | Durduğun yeri doğma noktası yapar |
+| **Boyut ışınlanmasından önce kaydedilen son konuma dön** | Geldiğin yere döner |
+| **Ana dünyanın doğma noktasına dön** | Ana dünyaya döner |
+
+`create` yazarken seçemediğin Nether ve End üreteçleri de paneldedir.
+
+##### Dikkat edilecekler
+
+- `void`, `overworld` ve `layered` boyutlarda doğma platformu her ışınlanmada yeniden kurulur, üstündeki iki blok da boşaltılır. Tam doğma noktasına yapı kuracaksan panelde **Doğma platformu oluştur** kutusunu kapat ya da doğma noktasını taşı.
+- `overworld` türünde doğma noktası Y 100'dedir; havada ya da bir dağın içinde kalabilir. Platformu kapatmadan önce doğma noktasını yerin hemen üstüne taşı.
+- `init`, `tp`, `overworld` ve `back` komutlarının cevapları İngilizcedir.
+
+Deneme durumu: komutlar ve sınırlar mod kaynağından doğrulandı. `create` komutu ve bu sayfadaki örnek script için kayıtlı bir oyun içi deneme notu yok.
+
 ## Konu: NPC yönetimi
 
 Mappet NPC'lerini scriptle üretme ve yönetme. API: IScriptWorld, IScriptEntity. Saldırana karşı NPC çağırmanın başka bir anlatımı: savunmacı çağrı (teknikler/savunmaci-cagri.md).
@@ -6779,7 +7837,7 @@ npc.follow("OyuncuAdi");         // bu oyuncuyu takip et ("@r" rastgele oyuncu)
 npc.follow("");                  // takibi bırak
 ```
 
-`follow` yalnız şablonunda takip zaten ayarlı NPC'de hemen işler: hedefi değiştirir. Takip etmeyen NPC takibe yeniden yüklenince başlar; hemen başlatmanın yolu follow sayfasında.
+Mappet 1.3.21 ve üstünde `follow` yüklü NPC'de hemen işler. Eski sürümlerde yalnız şablonunda takip zaten ayarlı NPC'de hemen hedef değiştirir; ötekiler takibe yeniden yüklenince başlar. Orada hemen başlatmanın yolu follow sayfasında.
 
 Devriye: NPC verilen noktalar arasında yürür.
 
@@ -6932,7 +7990,7 @@ Bayrak geçici bellekte (rehberler/veri-saklama/gecici-bellek.md) durur; sunucu 
 
 Dikkat edilecekler:
 
-- `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. NPC davranışı (rehberler/npc/npc-davranis.md).
+- Mappet 1.3.21'den eski sürümlerde `follow` hemen işlesin diye korumaların şablonunda takip hedefi baştan dolu olmalı, bkz. NPC davranışı (rehberler/npc/npc-davranis.md).
 - Kaynak script komut olmayan mesajları da iptal ediyor; yukarıdaki sürüm önce komutu tanır, sonra iptal eder, bkz. sohbet komutu (rehberler/sohbet-ve-komut/sohbet-komutu.md).
 - Komutu yalnızca korunan oyuncu verebilmeli. Başa bir ad ya da yetki kontrolü ekle, bkz. yetki kontrolü (rehberler/temeller/yetki-kontrolu.md).
 - Bayrak sunucu genelidir: bir oyuncunun "bırak" demesi herkesin korumasını durdurur. Kişiye özel olması için anahtara oyuncunun adını ekle (`"koruma_aktif." + ad`).
@@ -9476,7 +10534,7 @@ Kapatma çağrısı `CFG.tusBypass` false olsa da gider: ayar sonradan kapatıl�
 
 # Bölüm 3: Mappet scripting API özeti
 
-51 sınıf, 750 yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.
+56 sınıf, 822 yöntem: imza ve tek cümlelik açıklama. "[yeni sürüm]" işaretli yöntemler ve "Yalnızca yeni sürümde" yazan sınıflar eski Mappet sürümlerinde yoktur. Burada olmayan bir yöntemi var sayma.
 
 ## Nesnelere nasıl ulaşılır
 
@@ -9510,7 +10568,7 @@ Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünya
 - `IScriptEntity getSubject()`: Olayın öznesini, yani olayı başlatan varlığı döndürür
 - `IScriptEntity getObject()`: Olayın ikinci varlığını döndürür; yoksa `null`
 - `IScriptPlayer getPlayer()`: Özne ya da nesneden oyuncu olan ilk varlığı döndürür; ikisi de oyuncu değilse `null`
-- `IScriptNpc getNPC()`: Olaydaki Mappet NPC'sini döndürür; yoksa `null`
+- `IScriptNpc getNPC()`: Olaydaki Mappet NPC'sini döndürür: özne NPC ise özneyi, değilse nesneyi
 - `IScriptWorld getWorld()`: Olayın geçtiği dünyayı döndürür
 - `IScriptServer getServer()`: Sunucuyu döndürür
 
@@ -9599,6 +10657,11 @@ Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, aray
 - `ScriptBox box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ)`: İki köşeden kutu (ScriptBox) oluşturur
 - `boolean isPointInBounds(Object point, Object bound1, Object bound2)`: Noktanın iki köşe arasındaki alanda olup olmadığını söyler
 
+### Yeni sürüm: event ve fonksiyon kurucuları
+
+- `IMappetEventBuilder createEventBuilder()` [yeni sürüm]: Eventi adım adım kuran nesneyi döndürür
+- `IMappetFunctionBuilder createFunctionBuilder()` [yeni sürüm]: Paneldeki görsel fonksiyonları kuran nesneyi döndürür
+
 ### Yeni sürüm: ses hazırlama
 
 - `boolean loadAudio(String audio)` [yeni sürüm]: Sesi çalmadan önce sunucuda hazırlatır ve hemen döner
@@ -9614,7 +10677,7 @@ Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, aray
 
 ## IScriptServer
 
-Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
+Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma. Yeni sürümde event, arayüz, HUD gibi kayıtlı içerikler ve sunucu tetikleri de buradan yönetilir.
 
 - Nasıl alınır: `c.getServer()`
 
@@ -9636,6 +10699,23 @@ Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve b
 ### Script çalıştırma
 
 - `void executeScript(String scriptName)` · `void executeScript(String scriptName, String function)` · `void executeScript(String scriptName, String function, Object... args)`: Başka bir scripti hemen çalıştırır
+
+### Yeni sürüm: kayıtlı içerikler
+
+- `IMappetContent getEvents()` [yeni sürüm]: Kayıtlı eventleri yöneten nesneyi döndürür
+- `IMappetContent getFunctions()` [yeni sürüm]: Paneldeki görsel fonksiyonları yöneten nesneyi döndürür
+- `IMappetContent getUIs()` [yeni sürüm]: Kayıtlı arayüzleri yöneten nesneyi döndürür
+- `IMappetContent getHUDs()` [yeni sürüm]: Kayıtlı HUD sahnelerini yöneten nesneyi döndürür
+- `IMappetContent getDialogues()` [yeni sürüm]: Kayıtlı diyalogları yöneten nesneyi döndürür
+- `IMappetContent getVideos()` [yeni sürüm]: Paneldeki Videolar sekmesinin kayıtlarını yöneten nesneyi döndürür
+- `boolean createEventFolder(String folder)` [yeni sürüm]: Event klasörü oluşturur; zaten varsa `false` döner
+- `void createEvent(String id, Object content)` · `void createEvent(String id, Object content, String folder)` [yeni sürüm]: Yeni event oluşturur
+
+### Yeni sürüm: sunucu ayarları ve tetikler
+
+- `IMappetServerSettings getSettings()` [yeni sürüm]: Sunucu ve Forge tetiklerini yöneten nesneyi döndürür
+- `void addServerSetting(String trigger, Object options)` [yeni sürüm]: Sunucu tetiğine tek adım ekler
+- `void addForgeSetting(String event, Object options)` [yeni sürüm]: Forge olayına tek adım ekler
 
 ### Yeni sürüm: Mappet boyutları
 
@@ -9829,7 +10909,7 @@ Her varlık: oyuncu, NPC, yaratık, yerdeki eşya. Oyuncuysa IScriptPlayer, Mapp
 - `void clearRotationsAI()`: `setRotationsAI` ile verilen bakışı kaldırır
 - `void executeRepeatingCommand(String command, int frequency)`: Yaratık ya da NPC adına, `frequency` tick'te bir komut çalıştırır
 - `void removeRepeatingCommand(String command)`: Tekrarlanan tek bir komutu durdurur
-- `void clearAllRepeatingCommands()`: Varlığın tekrarlanan komutlarını siler
+- `void clearAllRepeatingCommands()`: Varlığın tekrarlanan komutlarının hepsini siler; hepsi hemen durur
 
 ### Komut ve script
 
@@ -9851,7 +10931,7 @@ Her varlık: oyuncu, NPC, yaratık, yerdeki eşya. Oyuncuysa IScriptPlayer, Mapp
 
 ## IScriptPlayer
 
-Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
+Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD, ekranda video.
 
 - Nasıl alınır: `c.getPlayer()`, `c.getServer().getPlayer("ad")` ya da `isPlayer()` denetiminden sonra `c.getSubject()`
 - Üst sınıf: IScriptEntity; oradaki yöntemler burada da çağrılır
@@ -9938,6 +11018,12 @@ Oyuncuya özgü yöntemler: mesaj, arayüz, envanter, ses, uçuş, XP, HUD.
 - `boolean hasDimensionReturnPoint()` [yeni sürüm]: Oyuncunun `teleportBack` ile dönebileceği kayıtlı bir yer var mı, söyler
 - `boolean teleportToOverworld()` [yeni sürüm]: Oyuncuyu normal dünyanın (boyut 0) doğma noktasına ışınlar
 
+### Yeni sürüm: ekranda video
+
+- `boolean playVideo(String id)` [yeni sürüm]: Paneldeki Videolar sekmesinde kayıtlı videoyu oyuncunun ekranında oynatır
+- `void closeVideo()` · `void closeVideo(String id)` [yeni sürüm]: Oyuncunun ekranındaki videoyu kapatır
+- `String getVideo()` [yeni sürüm]: Oyuncunun ekranında oynayan videonun adını döndürür; video yoksa boş metin gelir
+
 ### Yeni sürüm: ses dosyası çalma
 
 - `String playStaticAudio(String audio)` · `String playStaticAudio(String audio, boolean loop)` · `String playStaticAudio(String audio, boolean loop, float volume, float pitch)` [yeni sürüm]: Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar
@@ -10020,7 +11106,7 @@ Mappet NPC'si: durum, davranış, savaş ayarları, binicilik ve devriye.
 
 ### Devriye
 
-- `void removePatrolPoint(int index)` · `void removePatrolPoint(int x, int y, int z)`: Devriye noktasını sıra numarasıyla siler (0 ilk)
+- `void removePatrolPoint(int index)` · `void removePatrolPoint(int x, int y, int z)`: Devriye noktasını sıra numarasıyla (0 ilk) ya da konumuyla siler
 - `void clearPatrolPoints()`: Bütün devriye noktalarını siler
 
 ## IScriptEntityItem
@@ -10089,7 +11175,7 @@ Dünya: blok okuma ve koyma, varlık doğurma ve arama, parçacık, ses, patlama
 
 ### Varlık bulma ve doğurma
 
-- `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)` · `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)` · `List<IScriptEntity> getEntities(double x, double y, double z, double radius)`: Alandaki varlıkları liste olarak döndürür
+- `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)` · `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)` · `List<IScriptEntity> getEntities(double x, double y, double z, double radius)` · `List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit, boolean onlyLoaded)  // Mappet 1.3.38 ve üstü`: Alandaki varlıkları liste olarak döndürür
 - `IScriptEntity spawnEntity(String id, double x, double y, double z)` · `IScriptEntity spawnEntity(String id, double x, double y, double z, INBTCompound compound)`: Kimliği verilen varlığı doğurur ve döndürür; alan yüklü değilse ya da kimlik yanlışsa `null`
 - `IScriptNpc spawnNpc(String id, double x, double y, double z)` · `IScriptNpc spawnNpc(String id, String state, double x, double y, double z)` · `IScriptNpc spawnNpc(String id, String state, double x, double y, double z, float yaw, float pitch, float headYaw)`: Mappet NPC'si doğurur ve IScriptNpc olarak döndürür
 - `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z)` · `IScriptEntityItem dropItemStack(IScriptItemStack stack, double x, double y, double z, double mx, double my, double mz)`: Verilen noktaya eşya düşürür ve düşen varlığı döndürür; yığın boşsa `null`
@@ -10535,6 +11621,173 @@ NBT listesi: sırayla numaralanan öğeler (`[1,2,3]`). Bütün öğeler **aynı
 - `INBTList getList(int index)`: Verilen sıradaki iç listeyi döndürür
 - `void setList(int index, INBTList value)`: Verilen sıradaki öğeyi listeyle değiştirir
 - `void addList(INBTList value)`: Listenin sonuna iç liste ekler
+
+## IMappetContent
+
+Yalnızca yeni sürümde. Paneldeki bir içerik türünün tamamı: event, fonksiyon, arayüz, HUD, diyalog ya da video. Altı türde de yöntemler aynıdır.
+
+- Ad, paneldeki addır: `klasör/ad`. Uzantı yazılmaz
+- Değişiklik hemen kaydedilir, açık panellerde görünür ve Security denetim kaydına `script:AD` adıyla düşer
+- İçerik olarak kurucu, `createUI` sonucu, NBT ya da aynı anahtarları taşıyan bir JS nesnesi verilir
+- Yanlış ad, olmayan klasör ya da bozuk içerik, nedenini yazan bir hata verir
+- İçerik panelde birinin önünde açıksa script onu değiştiremez; hata, kimde açık olduğunu yazar
+- Script, içeriğin içine kod metni ekleyemez; kayıtlı bir scriptin adını verir
+- Yalnızca sunucunun ana iş parçacığında çalışır; başka bir iş parçacığındaki işi `c.scheduleScript` ile oraya taşı
+
+- Nasıl alınır: `c.getServer().getEvents()`, `getFunctions()`, `getUIs()`, `getHUDs()`, `getDialogues()`, `getVideos()`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+### Okuma
+
+- `List<String> keys()` · `List<String> keys(String folder)`: Bu türdeki bütün adları sıralı liste olarak döndürür
+- `boolean has(String id)`: Bu adda bir içerik var mı, söyler
+- `INBTCompound get(String id)`: İçeriğin verisini NBT olarak döndürür; bu adda içerik yoksa `null`
+
+### Yazma
+
+- `void create(String id, Object content)` · `void create(String id, Object content, String folder)`: Yeni içerik oluşturur
+- `boolean set(String id, Object content)`: İçeriği oluşturur; aynı adda içerik varsa onunla değiştirir
+
+### Ad ve silme
+
+- `void copy(String id, String newId)`: İçeriği yeni adla kopyalar
+- `void rename(String id, String newId)`: İçeriğin adını değiştirir
+- `void move(String id, String folder)`: İçeriği adını koruyarak bir klasöre taşır
+- `boolean delete(String id)`: İçeriği siler
+
+### Klasörler
+
+- `List<String> getFolders()`: Bütün klasörleri sıralı liste olarak döndürür; boş klasörler de girer
+- `boolean hasFolder(String folder)`: Bu klasör var mı, söyler
+- `boolean createFolder(String folder)`: Klasör oluşturur; üstündeki klasörler yoksa onları da açar
+- `void renameFolder(String folder, String newFolder)`: Klasörün adını içindekilerle birlikte değiştirir
+- `boolean deleteFolder(String folder)` · `boolean deleteFolder(String folder, boolean withContent)`: Klasörü siler
+
+## IMappetEventBuilder
+
+Yalnızca yeni sürümde. Eventi adım adım kuran nesne. Adımlar yazdığın sırayla çalışır.
+
+- Sonuç sıradan bir eventtir: panelde açılır ve düzenlenir
+- Kurmak onu çalıştırmaz ve kaydetmez. `getEvents().set(ad, kurucu)` ile kaydet, sonra bir tetiğe bağla
+- Başarısız olan komut, doğru olmayan koşul ve iptal edilen tetik adımı eventi orada durdurur
+
+- Nasıl alınır: `mappet.createEventBuilder()`
+- Alt sınıflar: IMappetFunctionBuilder
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Rehber: event oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt)
+
+### Çalıştırma
+
+- `IMappetEventBuilder command(String command)`: Komut çalıştıran adım ekler
+- `IMappetEventBuilder script(String script)` · `IMappetEventBuilder script(String script, String function)` · `IMappetEventBuilder script(String script, String function, Object data)`: Bir scriptin fonksiyonunu çalıştıran adım ekler
+- `IMappetEventBuilder event(String event)` · `IMappetEventBuilder event(String event, Object data)`: Başka bir eventi çalıştıran adım ekler
+- `IMappetEventBuilder dialogue(String dialogue)`: Oyuncuya diyalog açan adım ekler
+- `IMappetEventBuilder trigger(Object options)`: Tetik adımlarından herhangi birini çalıştırır: `state`, `sound`, `item`, `morph` ve diğerleri
+- `IMappetEventBuilder node(String type, Object data)`: Kendi yöntemi olmayan düğüm türünü ekler; örneğin `voice_audio`
+
+### Akış
+
+- `IMappetEventBuilder timer(int ticks)`: Sonraki adımlardan önce bekler. 20 tick bir saniyedir; değer en az 1 olmalı
+- `IMappetEventBuilder condition(String expression)` · `IMappetEventBuilder condition(String expression, IMappetEventBuilder then)` · `IMappetEventBuilder condition(String expression, IMappetEventBuilder then, IMappetEventBuilder otherwise)`: İfadeye göre devam eder ya da kol seçer
+- `IMappetEventBuilder cancel()`: Eventi başlatan olayı iptal eder: blok kırma, sohbet mesajı gibi
+
+### Not ve veri
+
+- `IMappetEventBuilder comment(String text)`: Panelde görünen bir not ekler
+- `INBTCompound toNBT()`: Kurulan eventi NBT olarak döndürür
+
+## IMappetFunctionBuilder
+
+Yalnızca yeni sürümde. Paneldeki görsel fonksiyonları kuran nesne. IMappetEventBuilder içindeki bütün adımlar burada da vardır.
+
+- Adımlar yazdığın sırayla çalışır; açıklama, girdi ve çıktı satırlarının yeri önemli değildir
+- `getFunctions().set(ad, kurucu)` ile kaydet, `c.executeFunction(ad, veri)` ile çağır
+- `executeFunction` veriyi metin olarak alır: `"{seviye: 4}"`
+- Bu yolla çağrılan fonksiyondaki komutlar sunucu adına çalışır: `@s` oyuncuyu bulmaz, yerine `${player_name}` yaz
+
+- Nasıl alınır: `mappet.createFunctionBuilder()`
+- Üst sınıf: IMappetEventBuilder; oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+### Bilgi
+
+- `IMappetFunctionBuilder description(String description)`: Fonksiyonun açıklamasını yazar
+- `IMappetFunctionBuilder inputs(String inputs)`: Girdi adlarını virgülle ayırarak yazar
+- `IMappetFunctionBuilder outputs(String outputs)`: Çıktı adlarını virgülle ayırarak yazar
+- `IMappetFunctionBuilder pure(boolean pure)`: Fonksiyonu yalnız hesap yapan fonksiyon olarak işaretler
+
+### Hesap
+
+- `IMappetFunctionBuilder setVariable(String variable, String expression)`: İfadeyi hesaplar ve sonucunu bir değişkene yazar
+- `IMappetFunctionBuilder returnValue(String expression)`: Fonksiyonu bitirir ve ifadenin sonucunu döndürür
+
+## IMappetServerSettings
+
+Yalnızca yeni sürümde. Sunucu ayarlarındaki tetikler (tetikleyiciler) ve Forge tetikleri. Adım eklemek için önce buradan tetiği (IMappetTrigger) al.
+
+- Eklenen her adımın bir `key` adı vardır; aynı `key` yeniden eklenince eskisi güncellenir. Kurulum scripti her açılışta çalışabilir
+- Panelden eklenen adımlara script dokunamaz
+- Yalnızca sunucunun ana iş parçacığında çalışır
+
+- Nasıl alınır: `c.getServer().getSettings()`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Rehber: sunucu ayarı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) · [Kopya kâğıdı: tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+### Sunucu tetikleri
+
+- `List<String> getTriggers()`: Sunucu tetiklerinin adlarını paneldeki sırayla döndürür: `player_login`, `block_break` gibi. 30 tetik vardır
+- `boolean hasTrigger(String name)`: Bu adda bir sunucu tetiği var mı, söyler
+- `IMappetTrigger getTrigger(String name)`: Bir sunucu tetiğini döndürür
+
+### Forge tetikleri
+
+- `IMappetTrigger getForgeTrigger(String event)`: Bir Forge olayının tetiğini döndürür
+- `List<String> getForgeTriggers()`: Tetiği olan Forge olaylarının sınıf adlarını döndürür
+- `boolean areForgeTriggersEnabled()`: Forge tetikleri açık mı, söyler
+
+### Temizlik
+
+- `int clear()`: Scriptlerin **bütün** sunucu ve Forge tetiklerine eklediği adımları siler; kaç adım silindiğini döndürür
+
+## IMappetTrigger
+
+Yalnızca yeni sürümde. Sunucu ayarlarındaki ya da Forge ayarlarındaki tek bir tetik (tetikleyici). `add...` yöntemleri bir JS nesnesi ya da NBT alır.
+
+Her türde geçen alanlar:
+
+- `key` (zorunlu): adımın bu tetikteki adı, en çok 100 karakter. Aynı `key` yeniden eklenince eskisinin yerine geçer
+- `frequency`: kaç tetiklenmede bir çalışacağı; yazılmazsa 1
+- `temporary`: `true` ise adım dosyaya yazılmaz, sunucu kapanınca unutulur
+
+Yanlış alan adı hata verir; hata geçerli alanları sayar. Panelden eklenen adımların `key` adı yoktur: script onları `list` ile görür, değiştiremez ve silemez.
+
+- Nasıl alınır: `c.getServer().getSettings().getTrigger("player_login")`, `getForgeTrigger("...")`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Kopya kâğıdı: tetik adımları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+### Adım ekleme
+
+- `IMappetTrigger addScript(Object options)`: Bir scriptin fonksiyonunu çalıştıran adım ekler
+- `IMappetTrigger addEvent(Object options)`: Bir eventi çalıştıran adım ekler
+- `IMappetTrigger addDialogue(Object options)`: Oyuncuya diyalog açan adım ekler
+- `IMappetTrigger addCommand(Object options)`: Komut çalıştıran adım ekler
+- `IMappetTrigger addSound(Object options)`: Minecraft ses olayı çalan adım ekler
+- `IMappetTrigger addVoiceAudio(Object options)`: Mappet'in kendi ses motoruyla ses çalan adım ekler
+- `IMappetTrigger addState(Object options)`: State değiştiren adım ekler
+- `IMappetTrigger addItem(Object options)`: Eşya alan ya da veren adım ekler
+- `IMappetTrigger addMorph(Object options)`: Oyuncuyu ya da NPC'yi bir morpha sokan adım ekler
+- `IMappetTrigger add(Object options)`: Türünü `type` alanıyla söylediğin adımı ekler
+
+### Okuma
+
+- `String getName()`: Tetiğin adını döndürür; Forge tetiğinde olayın sınıf adıdır
+- `List<INBTCompound> list()`: Tetikteki bütün adımları çalışma sırasıyla, NBT olarak döndürür
+- `List<String> keys()`: Scriptlerin eklediği adımların `key` adlarını döndürür
+- `boolean has(String key)`: Bu `key` ile eklenmiş bir script adımı var mı, söyler
+- `INBTCompound get(String key)`: Bu `key` ile eklenmiş adımın kopyasını NBT olarak döndürür; yoksa `null`
+
+### Değiştirme ve silme
+
+- `IMappetTrigger update(String key, Object options)`: Adımın yalnız yazdığın alanlarını değiştirir, ötekiler kalır
+- `boolean remove(String key)`: Bu `key` ile eklenmiş adımı siler; böyle bir adım yoksa `false` döner
+- `int clear()`: Scriptlerin bu tetiğe eklediği bütün adımları siler ve kaç adım silindiğini döndürür
 
 ## IMappetUIBuilder
 
@@ -11080,7 +12333,7 @@ Yalnızca yeni sürümde. Açılmış Athena ekranının bağlamı: son olay ve 
 
 Bu sunucunun Mappet'i scriptleri dört yerde sınırlar: `Java.type` ile alınan sınıflar, kodda geçen yasak ifadeler, dosya ve süreç işlemleri, scriptin çalıştırdığı komutlar. `mappet`, `c` ve oradan gelen nesneler bu sınırlardan etkilenmez; `Java.type` kullanmayan bir script çoğu zaman hiçbirine takılmaz.
 
-Bu sayfa özettir ve Mappet 1.3.20 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Genel Mappet'te bu süzgeçler yoktur.
+Bu sayfa özettir ve Mappet 1.3.38 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Genel Mappet'te bu süzgeçler yoktur.
 
 ### Java sınıfları
 
@@ -11752,6 +13005,8 @@ Mappet panelinde sunucu ayarlarındaki tetikleyiciler ve scripte verdikleri. Anl
 
 Değerler `c.getValue("ad")` ile okunur. **İptal** sütununda "evet" yazıyorsa `c.cancel()` olayı durdurur; "hayır" yazanda çağrının etkisi yoktur.
 
+Tetiğe panelden değil scriptle adım eklemek (Mappet 1.3.38 ve üstü): tetik adımları (kopya-kagidi/tetik-adimlari.md).
+
 #### Blok
 
 Dördünde de subject oyuncudur, object yoktur.
@@ -11761,7 +13016,7 @@ Dördünde de subject oyuncudur, object yoktur.
 | `block_break` | `block`, `meta`, `x`, `y`, `z` | evet | Blok kırılırken |
 | `block_place` | `block`, `meta`, `x`, `y`, `z` | evet | Blok konurken |
 | `block_interact` | `block`, `meta`, `x`, `y`, `z`, `hand` | evet | Bloğa sağ tık |
-| `block_click` | `x`, `y`, `z`, `hand` | evet | Bloğa sol tık, hayatta kalma kipinde |
+| `block_click` | `x`, `y`, `z`, `hand` | evet | Bloğa sol tık; sürüm ve kip notu (kopya-kagidi/tetikleyiciler.md) |
 
 #### Oyuncu
 
@@ -11772,19 +13027,21 @@ Subject her zaman oyuncudur.
 | `player_chat` | `message` | evet | Sohbete yazınca; `/` ile başlayan komutta çalışmaz |
 | `player_login` | yok | hayır | Sunucuya girince |
 | `player_logout` | yok | hayır | Çıkarken |
-| `player_death` | object öldüren | evet | Ölünce; iptal edersen can da ver |
+| `player_death` | object öldüren; `damageType`, varsa `killer` | evet | Ölünce; iptal edersen can da ver |
 | `player_respawn` | yok | hayır | Yeniden doğunca |
-| `player_item_interact` | `x`, `y`, `z`, `hand` | evet | Elde eşyayla havaya sağ tık |
+| `player_item_interact` | `x`, `y`, `z` (oyuncunun yeri), `hand` | evet | Elde eşyayla havaya sağ tık |
 | `player_entity_interact` | object tıklanan; `hand` | evet | Varlığa sağ tık |
 | `player_entity_leash` | object tasma takılan; `hand` | evet | Tasma takınca |
 | `player_item_pickup` | `item`, `entityItem` | evet | Yerden eşya alınca |
 | `player_item_toss` | `entityItem` | evet | Eşya atınca |
 | `player_lmb`, `player_rmb` | yok | hayır | Boşluğa sol, boş elle sağ tık |
-| `player_open_container`, `player_close_container` | `inventory`, blok ise `x`, `y`, `z` | hayır | Sandık, fırın gibi bir kap açılınca, kapanınca |
+| `player_open_container`, `player_close_container` | `inventory`; tek sandıkta `x`, `y`, `z` | hayır | Sandık, fırın gibi bir kap açılınca, kapanınca |
 | `player_journal` | yok | evet | Günlük tuşuna basınca; iptal edip kendi menünü aç |
 
 - `player_item_toss` iptal edilince eşya envantere dönmez, yok olur. Atmayı engellemek istiyorsan iptal ettikten sonra `p.giveItem(c.getValue("entityItem").getItem())` ile geri ver.
-- Kap tetikleyicileri her kurulumda çalışmayabilir; üstüne iş kurmadan önce kendi sunucunda bir kez dene.
+- `block_click`, `player_open_container` ve `player_close_container` Mappet 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldı. Eski sürümlerde yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır; orada `block_interact` ve `block_break` kullan.
+- Bu üçü gerçek oyunda denendi, ama ayrı çalışan sunucuda henüz denenmedi. `inventory` üretim masası gibi kaplarda gelmeyebilir. Oyuncu kendi envanterini kapatınca da `player_close_container` gelir.
+- Panel `block_click` için "yalnızca hayatta kalma" der; koda göre yaratıcı kipte de gelir (oyunda denenmedi).
 
 #### Varlık
 
@@ -11792,13 +13049,14 @@ Subject her zaman oyuncudur.
 | --- | --- | --- | --- |
 | `entity_attacked` | vurulan, vuran | `damage`, `damageType` | evet |
 | `entity_damaged` | hasar alan, saldıran | `damage`, `damageType`, `attacker` | evet |
-| `entity_death` | ölen, öldüren | yok | evet |
-| `living_knockback` | itilen, iten | `strength`, `ratioX`, `ratioZ` | evet |
+| `entity_death` | ölen, öldüren | `damageType`, varsa `killer` | evet |
+| `living_knockback` | itilen, iten | `strength`, `ratioX`, `ratioZ`, `attacker` | evet |
 | `projectile_impact` | mermi, çarptığı varlık | `pos`, `entity`, `projectile`, `thrower` | evet |
-| `living_equipment_change` | kuşanan varlık | `item`, `slot` | hayır |
+| `living_equipment_change` | kuşanan varlık | `item`, `previous`, `slot` | hayır |
 
 - `entity_attacked` saldırı anında, `entity_damaged` zırh hesaplandıktan sonra, can azalmadan hemen önce çalışır. Gerçekten alınacak hasar ikincisindedir.
 - Oyuncunun ölümü `entity_death` değil `player_death` tetikler. İkisini de istiyorsan scripti ikisine de bağla.
+- `living_equipment_change` oyuncuda çalışınca `slot`, değişen ekipmanın yeri değil, o an seçili çubuk gözünün sırasıdır.
 - Düşme, ateş, açlık gibi hasarlarda saldıran yoktur: `c.getObject()` `null` gelir.
 
 #### Sunucu ve state
@@ -11807,13 +13065,20 @@ Subject her zaman oyuncudur.
 | --- | --- | --- | --- |
 | `server_load` | yok | yok | Sunucu açılırken bir kez |
 | `server_tick` | yok | yok | Saniyede 20 kez |
-| `state_changed` | state'in sahibi; sunucu state'inde yok | `entity`, `key`, `current`, `previous` | Bir state değişince |
+| `state_changed` | state'in sahibi; sunucu state'inde yok | `key`, `current`, `previous`, varsa `entity` | Bir state değişince |
 
 - Subject olmayan olayda `c.getWorld()` da `null` gelir. Dünyayı `c.getServer().getWorld(0)` ile al, oyuncuları `c.getServer().getAllPlayers()` ile gez.
 - `server_tick` için tetikleyici bloğundaki sıklık (frequency) ayarını kullan; saniyede bir yetecek işi her tick yapma.
 - `state_changed` içinde state yazmak aynı tetikleyiciyi yeniden doğurur. Yalnızca belirli bir `key` için iş yap ve onu yazma.
 
-Sunucunun yeni sürümünde iki tane daha vardır: [komut tetikleyicisi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt), [boyut değiştirme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+Sunucunun yeni sürümünde iki tane daha vardır:
+
+| Tetikleyici | Değerler | İptal | Ne zaman |
+| --- | --- | --- | --- |
+| [`player_command`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) | `command`, `arguments` | evet | Oyuncu komut yazınca |
+| [`player_dimension_change`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) | `from`, `to` | hayır | Boyut değişince |
+
+Bazı tetiklerin eski adları da çalışır: `break_block`, `place_block`, `interact_block`, `damage_entity`, `attack_entity`, `chat`.
 
 #### Kullanım kalıpları
 
@@ -11851,6 +13116,126 @@ function duyur(c, isaret)
 - `c.cancel()` çağrısını koşuldan sonra yaz: [hata avı H16](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - Hasar tetikleyicisinde hasar verme: [hata avı H17](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
 - Scripti elle denerken (`/mp script exec`) değerler gelmez; `c.getValue(...)` `null` olur.
+
+## Tetik adımları
+
+Sayfa: kopya-kagidi/tetik-adimlari.md
+
+Scriptle tetiğe eklenen adımların alanları ve event kurucunun adımları. Anlatımı: sunucu ayarını scriptle kur (rehberler/icerik-kurulumu/sunucu-ayari.md), event'i scriptle oluştur (rehberler/icerik-kurulumu/event-olusturma.md).
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+```javascript
+function main(c)
+{
+    var ayar = c.getServer().getSettings();
+
+    ayar.getTrigger("player_login").addEvent({key: "hosgeldin", event: "hosgeldin"});
+    ayar.getTrigger("player_death").addState({key: "olum", state: "olum", mode: "add", value: 1, target: "subject"});
+}
+```
+
+#### Adım türleri
+
+**Panelde** sütunu, adımın tetik düzenleyicideki adıdır. Bütün türlerde `key` da zorunludur.
+
+| Metot | `type` | Panelde | Zorunlu | İsteğe bağlı |
+| --- | --- | --- | --- | --- |
+| `addScript` | `script` | Script | `script` | `function`, `data` |
+| `addEvent` | `event` | Olay | `event` | `data` |
+| `addDialogue` | `dialogue` | Diyalog | `dialogue` | `data` |
+| `addCommand` | `command` | Komut | `command` | yok |
+| `addSound` | `sound` | Ses olayı | `sound` | `target` |
+| `addVoiceAudio` | `voice_audio` | Ses oynatma | `sound` | `target`, `loop` |
+| `addState` | `state` | Durum | `state`, `value` | `mode`, `target` |
+| `addItem` | `item` | Eşya | `item` | `count`, `mode`, `ignoreNbt`, `target` |
+| `addMorph` | `morph` | Morph | `morph` | `target` |
+
+`add` hepsinin yerine geçer, türü `type` ile alır: `add({type: "command", key: "a", command: "/say a"})`.
+
+#### Ortak alanlar
+
+| Alan | Anlamı | Varsayılan |
+| --- | --- | --- |
+| `key` | Adımın tetik içindeki adı, en çok 100 karakter. Aynı `key` eskisinin yerine geçer | zorunlu |
+| `frequency` | Kaç tetiklenmede bir çalışacağı, en az 1 | `1` |
+| `temporary` | `true` ise sunucu kapanınca unutulur | `false` |
+
+#### Alanların değerleri
+
+| Alan | Değerler | Varsayılan |
+| --- | --- | --- |
+| `function` | Fonksiyon adı. Anahtarı tırnakla yaz: `"function": "giris"` | `main` |
+| `data` | `{altin: 10}`. Değerler sayı, metin ya da doğru/yanlış | boş |
+| Seste `target` | `global` (herkes), `player` (oyuncu) | `global` |
+| `loop` | `true`, `false` | `false` |
+| `value` | Sayı ya da metin. `mode: "remove"` ise gerekmez | zorunlu |
+| State'te `mode` | `set` yazar, `add` sayı ekler, `remove` siler | `set` |
+| State'te `target` | `global`, `subject`, `object`, `player`, `npc` ya da `@p[r=10]` gibi bir seçici | `global` |
+| `item` | `"minecraft:diamond"`, `mappet.createItem(...)` sonucu ya da NBT | zorunlu |
+| `count` | 1 ile 64 arası | eşyanın sayısı |
+| Eşyada `mode` | `take` alır, `give` verir | `take` |
+| `ignoreNbt` | `true` ise eşya alınırken NBT'ye bakılmaz | `true` |
+| `morph` | `mappet.createMorph(...)` sonucu ya da NBT'si | zorunlu |
+| Eşya ve morph'ta `target` | `subject`, `object`, `player`, `npc`, `@seçici`; `global` olmaz | `subject` |
+
+- `take`, eşyası olmayan oyuncuda tetiği iptal eder: sonraki adımlar çalışmaz, iptal edilebilen olay (blok kırma gibi) da iptal olur.
+- Eşya yalnız oyuncudan alınır, oyuncuya verilir. Hedef oyuncu değilse (`npc` gibi) `take` da `give` de tetiği iptal eder.
+- Script, event ve diyalog önceden var olmalıdır. Fonksiyon adı denetlenmez.
+- Bilinmeyen alan hata verir ve hata geçerli alanları sayar.
+
+#### Tetik metotları
+
+`server.getSettings().getTrigger("player_login")` ile alınan IMappetTrigger üzerinde:
+
+| Metot | Ne yapar |
+| --- | --- |
+| `keys()`, `has(key)`, `get(key)` | Scriptlerin eklediği adımlar. `get` NBT kopyası verir, yoksa `null` |
+| `list()` | Paneldekiler dahil bütün adımları sırayla NBT olarak verir |
+| `update(key, alanlar)` | Yalnız yazdığın alanları değiştirir; adım yoksa hata verir |
+| `remove(key)` | Siler; adım yoksa `false` döner |
+| `clear()` | O tetikte scriptlerin eklediği bütün adımları siler, kaç tane olduğunu verir |
+
+| Ayarların metodu | Ne yapar |
+| --- | --- |
+| `getTriggers()`, `hasTrigger(ad)` | Tetik adları; böyle bir tetik var mı |
+| `getForgeTrigger(sınıf)`, `getForgeTriggers()` | Forge olayının tetiği; tetiği olan olaylar |
+| `areForgeTriggersEnabled()` | `enable_forge_triggers` açık mı |
+| `clear()` | **Bütün** tetiklerdeki script adımlarını siler |
+
+Kısa yollar: `server.addServerSetting(tetik, {type, key, ...})`, `server.addForgeSetting(sınıf, {type, key, ...})`.
+
+#### Event kurucu adımları
+
+`mappet.createEventBuilder()`, bkz. IMappetEventBuilder.
+
+| Adım | Ne yapar |
+| --- | --- |
+| `.command(komut)` | Komut çalıştırır. Başarısız olursa event durur |
+| `.timer(tik)` | Bekler; 20 tik bir saniye, en az 1 |
+| `.script(ad, fonksiyon, veri)` | Script çalıştırır; son ikisi isteğe bağlı |
+| `.event(ad, veri)` | Başka bir event çalıştırır |
+| `.dialogue(ad)` | Oyuncuya diyalog açar |
+| `.trigger({type: ...})` | Yukarıdaki adımlardan birini çalıştırır; `key` ve `temporary` yazılmaz |
+| `.condition(ifade)` | Doğru değilse event burada durur |
+| `.condition(ifade, doğruysa, değilse)` | İki koldan birini çalıştırır, sonra devam eder |
+| `.cancel()` | Olayı iptal eder; son adım olmalı |
+| `.comment(metin)` | Panelde görünen not |
+| `.node(tür, veri)` | Metodu olmayan düğüm türü |
+| `.toNBT()` | Sonucu NBT olarak verir |
+
+Fonksiyon kurucuda ayrıca: `.description(metin)`, `.inputs("a, b")`, `.outputs("sonuc")`, `.pure(true)`, `.setVariable(ad, ifade)`, `.returnValue(ifade)`. `returnValue` son adım olmalıdır.
+
+#### Koşul ifadesi
+
+| İfade | Anlamı |
+| --- | --- |
+| `state("seviye", subject) >= 5` | Olayı başlatan oyuncunun state'i |
+| `state("etkinlik") == 1` | Sunucunun state'i |
+
+`"@s"` koşulda çalışmaz, komutta çalışır. JavaScript metninin içinde tırnakları kaçır: `"state(\"seviye\", subject) >= 5"`.
+
+Tetiklerin adları ve gönderdikleri değerler: sunucu tetikleyicileri (kopya-kagidi/tetikleyiciler.md). Hata alırsan: hata mesajları (sss/hata-mesajlari.md).
 
 ## Oyuncu ve varlık
 
@@ -11945,10 +13330,9 @@ Mappet NPC'sinin kendi çağrıları IScriptNpc, her varlıkta çalışanlar oyu
 | `setInvincible(true)` | Hasar almaz; yaratıcı kipteki oyuncu yine vurur |
 | `setKillable(false)` | Hasar alır, canı bitmez |
 | `canFallDamage(false)` | Düşünce hasar almaz |
-| `canPickUpLoot(false)` | Yerden eşya toplamaz |
 | `setImmovable(true)` | Üstüne yürüyen itemez |
 
-`setNpcSpeed`, `setDamageDelay`, `setPathDistance`, `setWander`, `setLookAround`, `setLookAtPlayer`, `setCanSwim`, `canGetBurned` ve `setXpValue` ise yapay zekâ kurulurken okunur. Scriptten değiştirince değer saklanır ama ayaktaki NPC eski haliyle sürebilir. Sağlam yol: bu ayarları panoda ayrı bir durum olarak hazırla, scriptte `setNpcState` ile o duruma geç.
+`setNpcSpeed`, `setDamageDelay`, `setPathDistance`, `setWander`, `setLookAround`, `setLookAtPlayer`, `setCanSwim`, `canGetBurned` ve `setXpValue` ise yapay zekâ kurulurken okunur. Scriptten değiştirince değer saklanır ama ayaktaki NPC eski haliyle sürebilir. Sağlam yol: bu ayarları panoda ayrı bir durum olarak hazırla, scriptte `setNpcState` ile o duruma geç. `canPickUpLoot(...)` ise etkisizdir; eşya toplama paneldeki seçenekten ayarlanır (ayrıntı).
 
 Hedef arama uzaklığı `setPathDistance` değeridir (varsayılan 32).
 
@@ -13000,6 +14384,28 @@ Scriptten `c.executeCommand("...")` ile, oyunda sohbetten yazılır. Köşeli pa
 
 State komutlarında hedef olarak `~` yazılırsa sunucu state'i kastedilir. State'e bakmak hata ayıklamanın en kısa yoludur: script "kaydetmedi" sanılan değeri çoğu zaman başka adla yazmıştır.
 
+#### Yeni komutlar (Mappet 1.3.38)
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+| Komut | İş |
+| --- | --- |
+| `/mp video show <hedef> <ad>` | Videolar sekmesinde kayıtlı videoyu oyuncunun ekranında oynatır. |
+| `/mp video close <hedef> [ad]` | Oyuncunun ekranındaki videoyu kapatır. |
+| `/mp video <x> <y> <z> play <link ya da ad>` | Video ekranı bloğunda oynatır. |
+| `/mp video <x> <y> <z> stop`, `pause`, `resume` | Ekranı durdurur, duraklatır, sürdürür. |
+| `/mp video <x> <y> <z> seek <saniye>` | Ekranda o saniyeye atlar. |
+| `/mp cinema [oyuncu] [leave]` | Sinemaya götürür. Çıkarmak için `/mp cinema <oyuncu> leave`. |
+| `/cinema`, `/sinema` | Aynısı, `/mp` yetkisi olmayan oyuncu için. Çıkış: `/cinema leave`, `/sinema çık`. |
+| `/mp dimension create <id> [void, flat, overworld, layered]` | Yeni boyut kurar. Tür yazılmazsa `void`. Boyutlar izni ister. |
+| `/mp dimension init <id>` | Kayıtlı boyutu başlatır. |
+| `/mp dimension tp <oyuncu> <id>` | Oyuncuyu boyuta ışınlar. |
+| `/mp dimension overworld [oyuncu]` | Ana dünyanın doğma noktasına ışınlar. |
+| `/mp dimension back [oyuncu]` | Boyuta gitmeden önceki yere döndürür. |
+| `/alan`, `/ozelalan` | Oyuncunun özel alanını açar. `/alan calistir <ad> [fonksiyon]` kendi scriptini çalıştırır. |
+
+`/cinema`, `/sinema` yalnız oyuncu sohbete yazınca çalışır; scriptten ve konsoldan `/mp cinema <oyuncu>` kullan. Anlatımları: ekranda video (rehberler/video/ekranda-video.md), video ekranı ve sinema (rehberler/video/video-ekrani-ve-sinema.md), yeni boyut (rehberler/bloklar/yeni-boyut.md), [özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt).
+
 #### Oyun komutları (1.12.2 yazımı)
 
 | Komut | Not |
@@ -13125,7 +14531,7 @@ Değerlerin yazımı bozuksa komut uyarmaz, `getValue` boş gelir. Hangi tetikle
 | `of null`, `null has no such function` | Bir önceki çağrı boş döndü | [özne yok](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
 | `from undefined` | Dizide o sıra, nesnede o anahtar yok | [döngüde son değer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
 | `method signatures` | Argüman sayısı ya da türü yanlış | hata mesajları (sss/hata-mesajlari.md) |
-| `has no main function` | Script ya da fonksiyon adı yanlış; yanında `NullPointerException` yazıyorsa asıl hata odur | script çalışmıyor (sss/script-calismiyor.md) |
+| `has no main function` | Fonksiyon adı yanlış ya da dosya yazım hatası yüzünden yüklenmedi (`/mp script errors <ad>`); 1.3.38'den eski sürümde yanında `NullPointerException` yazıyorsa asıl hata odur | script çalışmıyor (sss/script-calismiyor.md) |
 | Mesaj yok, döngü durdu | Zamanlanan fonksiyon hata verdi | zamanlama (sss/zamanlama-sorunlari.md) |
 
 #### Bulamıyorsan
@@ -13363,6 +14769,11 @@ Aradığın işi bul, çağrıyı kopyala, ayrıntısı için bağlantıya git. 
 - **Başka bir scripti nasıl çalıştırırım?** `p.executeScript("ad", "fonksiyon");` scriptten script çağırma (rehberler/sohbet-ve-komut/scriptten-script-cagirma.md)
 - **Yalnızca bana nasıl çalışır?** Adını bir listede ara, yoksa çık. yetki kontrolü (rehberler/temeller/yetki-kontrolu.md)
 
+#### Script dosyası (Mappet 1.3.38 ve üstü)
+
+- Bozduğum scripti eski haline döndürmek: sürüm geçmişi (rehberler/temeller/surum-gecmisi.md).
+- Bilgisayarımdaki kodu panele almak ya da panelden indirmek: .js dosyası (rehberler/temeller/js-dosyasi.md).
+
 Burada yoksa: rehberlerin tamamı, en çok kullanılan çağrılar (kopya-kagidi/en-cok-kullanilanlar.md).
 
 ## Dosya, yedek ve yapay zekâ
@@ -13371,7 +14782,7 @@ Sayfa: sss/dosya-yedek-yapay-zeka.md
 
 #### Scriptlerimi nasıl yedeklerim?
 
-Dünya klasöründeki `mappet` klasörünü kopyala. İçinde yalnızca scriptler değil NPC, görev, diyalog ve HUD'lar da vardır. Sunucu tetikleyicileri `mappet/settings.json`, sunucu state'leri `mappet/states.json` dosyasındadır; tek başına `scripts` klasörünü almak ikisini de dışarıda bırakır. Oyuncu kayıtları (oyuncu state'leri) dünyanın oyuncu verisindedir, onlar için dünya klasörünün tamamını yedekle.
+Dünya klasöründeki `mappet` klasörünü kopyala. İçinde yalnızca scriptler değil NPC, görev, diyalog ve HUD'lar da vardır. Sunucu tetikleyicileri `mappet/settings.json`, sunucu state'leri `mappet/states.json` dosyasındadır; tek başına `scripts` klasörünü almak ikisini de dışarıda bırakır. Oyuncu state'leri ve [özel alanlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) (1.3.38 ve üstü) burada değildir, onlar için dünya klasörünün tamamını yedekle.
 
 Kopyayı oyun ya da sunucu kapalıyken al. Açıkken alınan kopyada son değişiklikler eksik kalabilir.
 
@@ -13383,6 +14794,8 @@ Kopyayı oyun ya da sunucu kapalıyken al. Açıkken alınan kopyada son değiş
 4. Scriptin beklediği NPC, HUD, olay ve state'lerin yeni dünyada olup olmadığına bak.
 5. `/mp script exec @s ad` ile dene.
 
+Sunucu klasörüne erişimin yoksa: .js dosyasından yükle (rehberler/temeller/js-dosyasi.md) (1.3.38 ve üstü).
+
 Scriptli eşyalar kendi NBT'sinde yalnızca script adını taşır; script yoksa eşya sessiz kalır.
 
 #### Scriptin adını değiştirdim, eşyalar çalışmıyor
@@ -13393,7 +14806,7 @@ Ad seçerken yalnızca İngilizce harf, rakam ve alt çizgi kullan. Boşluk komu
 
 #### Eski sürüme nasıl dönerim?
 
-Panelde sürüm geçmişi olduğuna güvenme; kendin tut:
+Mappet 1.3.38 ve üstünde script panelindeki **Sürüm geçmişi...** simgesini kullan: sürüm geçmişi (rehberler/temeller/surum-gecmisi.md). Eski sürümlerde geçmiş yoktur, kendin tut:
 
 - En basit yol: büyük bir değişiklikten önce scripti panelde kopyala, sonuna tarih yaz (`market_2212`). Kopyaları tetikleyiciye bağlama.
 - Daha iyisi: `mappet/scripts/` klasörünü Git ile izle. Her çalışan halde bir kayıt al, not yaz ("indirim eklendi"). Hangi satırın ne zaman değiştiğini görürsün.
@@ -13401,7 +14814,7 @@ Panelde sürüm geçmişi olduğuna güvenme; kendin tut:
 
 #### Yanlışlıkla sildim, geri gelir mi?
 
-Oyundaki silme işlemini geri alan bir düğmeye güvenme. Dosyanın yedeği yoksa sunucu bilgisayarının kendi yedeklerine bak. Dosya duruyor ama panelde görünmüyorsa uzantısını ve klasörünü denetle: `mappet/scripts/` altında, `.js` ile bitmeli.
+Oyundaki silme işlemini geri alan bir düğmeye güvenme. Dosyanın yedeği yoksa sunucu bilgisayarının kendi yedeklerine bak. Dosya duruyor ama panelde görünmüyorsa uzantısını ve klasörünü denetle: `mappet/scripts/` altında, `.js` ile bitmeli. Yanında ayar dosyası da durmalı (`ad.js` için `ad.js.json`).
 
 #### Yapay zekâya script yazdırabilir miyim?
 
@@ -13451,7 +14864,7 @@ Sayfa: sss/script-calismiyor.md
 Önce hatayı görünür yap: sohbete `/mp script exec @s ad` yaz (`ad` yerine scriptin adı, `.js` olmadan). Komut, script hata verirse satır ve sütun numarasıyla birlikte sohbete yazar. Sonra sırayla bak:
 
 1. Hata "Expected ... but found ..." diyorsa dosya hiç yüklenmemiştir: yeni JavaScript yazımı kullanılmıştır (ES5 karşılıkları (kopya-kagidi/es5-karsiliklari.md), [hata avı H1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
-2. Hata "missing or has no main function" diyorsa çağrılan fonksiyon dosyada yoktur ya da bir çağrı boş değer almıştır (yanıltan mesaj (sss/hata-mesajlari.md)). Tetikleyicide fonksiyon adı boşsa `main` aranır.
+2. Hata "missing or has no main function" diyorsa çağrılan fonksiyon dosyada yoktur ya da dosya yazım hatası yüzünden yüklenememiştir; `/mp script errors <ad>` asıl hatayı gösterir. 1.3.38'den eski sürümlerde bir çağrı boş değer aldığında da aynı mesaj çıkar (yanıltan mesaj (sss/hata-mesajlari.md)); yenisinde o hata "scripti hata verdi" diye yazılır. Tetikleyicide fonksiyon adı boşsa `main` aranır.
 3. Hata yoksa önce adı denetle: olmayan script adında komut uyarı vermez. Ad doğruysa script erken çıkıyordur; en sık neden baştaki `if (!p || !p.isPlayer()) return;` satırıdır: subject sen değilsin ([hata avı H2](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt)).
 4. Hâlâ bulamadıysan fonksiyonun ilk satırına `c.send("buradayım");` koy ve satırı adım adım aşağı taşı. Mesajın çıkmadığı yer sorunun yeridir.
 
@@ -13459,7 +14872,7 @@ Hata mesajlarının anlamı: hata mesajları (sss/hata-mesajlari.md).
 
 #### Komutla çalışıyor ama tetikleyiciden çalışmıyor
 
-Komutla çalıştırınca subject sensin. Tetikleyicide subject başkası olabilir: hasar tetikleyicisinde hasar alan, NPC tetikleyicisinde NPC, sunucu tick'inde hiç kimse. Kimin geldiği: olay nesnesi (kopya-kagidi/olay-nesnesi.md). Tetikleyiciden gelen hatalar sohbete değil Mappet günlüğüne yazılır.
+Komutla çalıştırınca subject sensin. Tetikleyicide subject başkası olabilir: hasar tetikleyicisinde hasar alan, NPC tetikleyicisinde NPC, sunucu tick'inde hiç kimse. Kimin geldiği: olay nesnesi (kopya-kagidi/olay-nesnesi.md). Tetikleyicide hatanın ayrıntısı sohbete değil Mappet günlüğüne yazılır; son hatalar: `/mp script errors <ad>`.
 
 #### Bende çalışıyor, başka oyuncuda çalışmıyor
 
@@ -13475,7 +14888,7 @@ Komutla çalıştırınca subject sensin. Tetikleyicide subject başkası olabil
 
 #### Değişikliği kaydettim ama eski hali çalışıyor
 
-- Ayar dosyasında `Unique` açıksa (çoğu scriptte açıktır) script bir kez yüklenir ve bellekte tutulur. Dosyayı oyun dışında bir düzenleyiciyle değiştirdiysen sunucu eldeki kopyayı çalıştırmayı sürdürür. Scripti Mappet panelinde açıp kaydet ya da sunucuyu yeniden başlat.
+- Ayar dosyasında `Unique` açıksa (çoğu scriptte açıktır) script bir kez yüklenir ve bellekte tutulur. Dosyayı oyun dışında bir düzenleyiciyle değiştirdiysen Mappet bunu bir sonraki çalışmada fark edip yeniden yükler (`scripts.reload_on_change` ayarı açıksa; varsayılan açıktır). Ayar kapalıysa `/mp script reload ad` yaz; bu ayarın olmadığı eski sürümlerde sunucuyu yeniden başlat.
 - Bir kütüphane scriptini değiştirdiysen onu kullanan scriptleri de yeniden kaydet: kütüphanenin kodu, kullanan script yüklenirken içine alınır.
 - Doğru dosyayı düzenlediğinden emin ol: scriptler dünya klasöründe `mappet/scripts/` altındadır ve her dünyanın kendi klasörü vardır.
 
@@ -13507,16 +14920,16 @@ Script **adı** yanlışsa mesaj çıkmayabilir, komut sessizce biter. Hiç tepk
 
 #### "has no main function" diyor ama fonksiyon yerinde
 
-Bu mesaj iki ayrı durumda çıkar ve ikincisi yanıltır. Mesajın **sonuna** bak:
+Mappet 1.3.38 ve üstünde fonksiyon yoksa ya da yazım hatası yüzünden dosya yüklenemediyse çıkar. Yazım hatası yalnız ilk çalıştırmada görünür; sonra `/mp script errors <ad>` ile bak. Öteki hatalar `... scripti hata verdi:` (`Script ... failed:`) diye gelir. Eski sürümlerde mesajın **sonuna** bak:
 
 | Sonunda yazan | Gerçek neden |
 | --- | --- |
-| `NoSuchMethodException: No such function ...` | Fonksiyon gerçekten yok ya da adı farklı yazılmış. |
+| `NoSuchMethodException: No such function ...` | Fonksiyon yok, adı farklı ya da dosya yüklenememiş. |
 | `NullPointerException: ...` | Fonksiyon çalıştı, içinden bir Mappet çağrısı boş değer yüzünden patladı. |
 | `ClassCastException: ...` | Fonksiyon çalıştı, bir çağrıya yanlış türde değer verildi. |
-| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar. |
+| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar; yeni sürümde yalnız neden yazılır, `IllegalArgumentException` adı görünmez. |
 
-Komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. Bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
+Eski sürümde komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. İki sürümde de bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
 
 ```javascript
 function main(c)
@@ -13599,6 +15012,26 @@ Bazı çağrılar yanlış değerde hata vermek yerine "boş" bir sonuç döndü
 
 Blok satırına dikkat: yanlış adla `fill` çağırmak alanı doldurmaz, boşaltır. Büyük alanda kullanmadan önce `isAir()` ile sına.
 
+#### Scriptten içerik kurarken
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Mappet bu işlerde kendi İngilizce hatalarını verir. Aşağıda `x` yerine senin yazdığın ad gelir; `event` yerine `function`, `UI`, `HUD`, `dialogue` ya da `video` da yazabilir.
+
+| Mesaj | Çözüm |
+| --- | --- |
+| `There is no script "x"` | Script adı yanlış ya da script henüz yok. Adı panelden kopyala. Tetik adımındaki event ve diyalog da önceden var olmalıdır. |
+| `There is already the event "x". Use set() to replace it` | `create` dolu bir ada yazmaz. Kurulum scriptinde `create` yerine `set` kullan. |
+| `There is no event folder "x". Create it first: createFolder("x")` | Klasör kendiliğinden açılmaz. Kaydetmeden önce `createFolder("x")` çağır; klasör varsa bir şey bozulmaz. |
+| `addScript() needs "key": a name of this block in the trigger, so that running the script again replaces it instead of adding one more` | Adıma bir `key` ver: `{key: "market_giris", script: "market"}`. |
+| `A script block has no field "x". Fields: script, function, data, key, type, frequency, temporary` | Alan adı yanlış yazılmış; mesajın sonu geçerli alanları sayar. |
+| `The event "x" is open in the dashboard of x: it can't be changed until it is closed` | İçerik panelde birinin önünde açık; mesajda o kişinin adı yazar. Kapatınca scripti yeniden çalıştır. |
+| `Content can't be given inline code ("x"). Put the code into a script and use the script's name` | Script, içeriğe kod metni ekleyemez. Kodu bir scripte koy, içeriğe o scriptin adını yaz. |
+
+- Hata veren satırdan önce yazılanlar kayıtlı kalır. Düzeltip scripti yeniden çalıştırman yeter; `set` ve `key` sayesinde hiçbir şey çoğalmaz.
+- Alanların tam listesi: tetik adımları (kopya-kagidi/tetik-adimlari.md). Kuralların tamamı: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+- `mappet.getUI("x")` hata vermez, kayıt yoksa `null` döner. Menü sessizce açılmıyorsa önce adı denetle.
+
 #### Okuma alışkanlığı
 
 - Önce satır numarasına git. Hata çoğu zaman o satırın solundaki değerdedir, çağrılan yöntemde değil.
@@ -13653,7 +15086,7 @@ Kıvrık tırnak, kodu Word'den ya da bazı sohbet uygulamalarından kopyalayın
 | `p.giveItem("minecraft:diamond")` | `ClassCastException` ya da `do not match ...` | `p.giveItem(mappet.createItem("minecraft:diamond"))` |
 | `JSON.parse(st.getString("kayit"))` (kayıt hiç yazılmamış) | `Invalid JSON` | Önce `st.has("kayit")` ile sor, [H10](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt) |
 
-`ClassCastException` gibi Java hataları komutta "has no main function" cümlesinin arkasında görünür; script adın doğru olsa bile. Nedeni: hata mesajları (sss/hata-mesajlari.md).
+1.3.38'den eski sürümlerde `ClassCastException` gibi Java hataları komutta "has no main function" cümlesinin arkasında görünür; script adın doğru olsa bile. Nedeni: hata mesajları (sss/hata-mesajlari.md).
 
 #### Hatalı ama sessiz: mesaj yok, sonuç yanlış
 
@@ -13750,7 +15183,7 @@ Her birinin getirdiği değerler: tetikleyiciler rehberi (rehberler/temeller/tet
 4. Script bloğundaki fonksiyon adı dosyadakiyle aynı mı? Boşsa `main` çalışır.
 5. Ayar bu dünyaya mı ait? Tetikleyiciler dünyayla birlikte saklanır; başka dünyaya yalnızca script dosyasını taşırsan tetikleyiciyi orada yeniden kurman gerekir.
 
-`block_click` için ayrıca: incelenen Mappet kaynağında bu tetikleyici yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) kayıtlı görünüyor. Ayrı çalışan sunucuda gelmiyorsa `block_break` ya da scriptli eşyayı kullan.
+`block_click`, `player_open_container` ve `player_close_container` için ayrıca: Mappet 1.3.38'den eski sürümlerde bu üçü yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır, ayrı çalışan sunucuda hiç gelmez. Orada `block_break`, `block_interact` ya da scriptli eşyayı kullan. 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldılar.
 
 #### Sağ tıklayınca script iki kez çalışıyor
 
@@ -14202,7 +15635,7 @@ Her çağrı yeni NPC yaratır. Çağırmadan önce eskisinin yaşayıp yaşamad
 
 Sayfa: sozluk/index.md
 
-Wiki'de ve scriptlerde geçen 101 terim, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
+Wiki'de ve scriptlerde geçen 103 terim, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
 
 Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M · N · O - R · S · T · U - V · Y - Z
 
@@ -14285,6 +15718,7 @@ Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M 
 - **Karşı taraf (object)**: olayın ikinci varlığı: hasarda saldıran, tıklamada tıklanan. `c.getObject()`. Bkz. olay nesnesi (kopya-kagidi/olay-nesnesi.md).
 - **Kimlik (id)**: bir şeyin makinece bilinen, hep aynı kalan adı: eşyada `minecraft:diamond`, menü bileşeninde `id("kaydet")`. Görünen ad değişse de kimlik değişmez. Bkz. [çalışma B13](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-baslangic.txt).
 - **Koşul (condition)**: doğru ya da yanlış çıkan ifade; `if` parantezinin içine yazılır: `p.getHp() < 10`. Bkz. [karar verme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
+- **Kurucu (builder)**: menüyü, eventi ya da fonksiyonu satır satır hazırladığın nesne: `mappet.createEventBuilder()`. [Özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) sayfalarındaki "kurucu" ise sunucunun sahibidir. Bkz. eventi scriptle oluştur (rehberler/icerik-kurulumu/event-olusturma.md).
 - **Kütüphane (library)**: kodu başka scriptlerin başına eklenen ortak script. Bkz. [çalışma İ1](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ileri.txt).
 - **Lore**: eşyanın adının altında görünen açıklama satırları. `esya.addLore("§7Efsane")` ile eklenir. Bkz. eşya oluşturma (rehberler/envanter/esya-olusturma.md).
 
@@ -14299,7 +15733,7 @@ Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M 
 
 - **Nabız (heartbeat)**: döngünün her turda yazdığı zaman damgası. Damga eskiyse döngü ölmüştür ve yeniden başlatılır. Bkz. nabız kontrolü (rehberler/zamanlama/nabiz-kontrolu.md).
 - **NaN**: "sayı değil" anlamına gelen sayı değeri; `parseInt("elma", 10)` verir. Kendisine bile eşit değildir, `isNaN(x)` ile sorulur. Bkz. [hata avı H15](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-hata-avi.txt).
-- **Nashorn**: Java 8 ile gelen JavaScript motoru; Mappet scriptlerini o çalıştırır. Bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
+- **Nashorn**: Java 8 ile gelen JavaScript motoru; ortak Mappet scriptlerini o çalıştırır. [Özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) scriptleri Rhino motorunda çalışır, API aynıdır. Bkz. Nashorn kuralları (rehberler/temeller/nashorn-kurallari.md).
 - **NBT**: Minecraft'ın eşya, varlık ve blok verisini tuttuğu etiketli yapı. Menü verisi de NBT olarak gelir. Bkz. NBT okuma ve yazma (rehberler/java/nbt-okuma-yazma.md).
 - **Nesne (object)**: bilgileri ve yapabildiği işleri olan değer. `p` bir nesnedir, `p.getName()` ona adını sorar. Kendi nesneni `{ ad: "Kılıç", hasar: 6 }` ile kurarsın. Bkz. [nokta ve API](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt).
 - **NPC**: Mappet panelinde tanımlanan, scriptle çağrılıp yönetilebilen karakter. Bkz. NPC rehberi.
@@ -14309,6 +15743,7 @@ Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M 
 
 - **Olay (event)**: Mappet panelinde düğümlerle kurulan akış. `/mp event trigger` ile başlatılır. Olay nesnesiyle karıştırma. Bkz. olay tetikleme (rehberler/sohbet-ve-komut/olay-tetikleme.md).
 - **Olay nesnesi (`c`)**: her fonksiyona verilen tek argüman: kim tetikledi, hangi dünyada, hangi değerlerle. Bkz. olay nesnesi (kopya-kagidi/olay-nesnesi.md).
+- **Özel alan**: oyuncunun kendi scriptlerini, HUD'larını, arayüzlerini ve eşya deposunu tuttuğu yer; `O` tuşuyla açılır (Mappet 1.3.38 ve üstü). Bkz. [özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt).
 - **Özne (subject)**: olayı tetikleyen varlık. `c.getSubject()`. Her zaman oyuncu değildir. Bkz. script iskeleti (rehberler/temeller/script-iskeleti.md).
 - **Özyineleme (recursion)**: fonksiyonun kendini çağırması. Bitiş koşulu yoksa çağrı yığını taşar. Kendini `scheduleScript` ile çağıran döngü özyineleme değildir, çünkü önceki çağrı bitmiş olur. Bkz. tick döngüsü (teknikler/tick-dongusu.md).
 - **Parçacık (particle)**: duman, alev, kalp gibi yalnızca görüntü olan efekt. `world.spawnParticles` ile çıkarılır, oyunu etkilemez. Bkz. parçacık temelleri (rehberler/efektler/parcacik-temelleri.md).
@@ -14329,7 +15764,7 @@ Harfe git: A · B - C · Ç · D · E - F · G · H - I · İ - J · K - L · M 
 #### T
 
 - **Tellraw**: sohbete JSON ile biçimli mesaj yazan komut. Tıklanabilir ve üstüne gelince açıklama gösteren mesaj böyle yapılır. Bkz. komut çalıştırma (rehberler/sohbet-ve-komut/komut-calistirma.md).
-- **Tetikleyici (trigger)**: bir olay olduğunda script, komut ya da başka bir iş çalıştıran ayar. Sunucuda, eşyada, NPC'de ve bloklarda bulunur. Bkz. tetikleyiciler (rehberler/temeller/tetikleyiciler.md).
+- **Tetikleyici (trigger)**: bir olay olduğunda script, komut ya da başka bir iş çalıştıran ayar. Kısaca **tetik** de denir; içine eklenen her iş bir **adım**dır. Sunucuda, eşyada, NPC'de ve bloklarda bulunur. Bkz. tetikleyiciler (rehberler/temeller/tetikleyiciler.md).
 - **Tick**: sunucunun bir adımı, saniyenin yirmide biri. Bütün gecikmeler tick ile verilir. Bkz. zamanlama (kopya-kagidi/zamanlama.md).
 - **Tile entity (içi dolu blok)**: sandık, tabela, komut bloğu gibi kendi verisi olan blok. `getBlock` yalnızca türünü verir, içeriği `getTileEntity` ya da `getInventory` ile okunur. Bkz. düşen sandık (rehberler/bloklar/dusen-sandik.md).
 - **try ve catch**: hata çıkabilecek satırları `try` içine alıp hatayı `catch` bölümünde karşılama. `finally` bölümü hata olsa da olmasa da çalışır. Bkz. hata yakalama (rehberler/temeller/hata-yakalama.md).
@@ -14363,9 +15798,9 @@ Aradığın terim yoksa: sık sorulanlar, kopya kâğıtları.
 
 Son Mappet sürümündeki arayüz, ses, doku, diyalog ve güvenlik değişikliklerini oyunda sırayla denemek için. Ekran çizimleri koddaki düzene sadık maketlerdir. Gerçek ekranın renkleri ve boyutları Minecraft'ta biraz farklı görünebilir.
 
-**Yalnızca yeni sürümde.** Bu bölümdeki ayarlar, paneller, komutlar ve script yöntemleri (`playAudio`, `getAudioError`, `mp.tex:` adresleri) v1.2.451 ve üstü Mappet derlemesinde vardır, genel Mappet'te yoktur. Wiki'nin geri kalanı genel Mappet'i anlatır.
+**Yalnızca yeni sürümde.** Bu bölümdeki ayarlar, paneller, komutlar ve script yöntemleri (`playAudio`, `getAudioError`, `mp.tex:` adresleri) v1.2.451 ve üstü Mappet derlemesinde vardır, genel Mappet'te yoktur. Wiki'nin geri kalanında yeni sürüm isteyen sayfalar bunu kendisi yazar.
 
-Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı (v1.2.483, 22 Aralık 2026'da v1.3.20); sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
+Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı (v1.2.483, 25 Aralık 2026'da 1.3.38); sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
 
 ## Hazırlık ve ayarlar
 
@@ -14420,7 +15855,7 @@ Gezinmenin grupları ve sırası:
 |---|---|
 | İÇERİK | Görevler, Görev zincirleri, Diyaloglar, NPC'ler, Fraksiyonlar, Üretim masaları |
 | MANTIK | Olaylar, Fonksiyonlar, Koşul modelleri, Scriptler, Bölgeler |
-| GÖRSEL | Arayüzler, HUD sahneleri, Sesler, Dokular, Modeller |
+| GÖRSEL | Arayüzler, HUD sahneleri, Videolar (1.3.38), Sesler, Dokular, Modeller |
 | SUNUCU | Sunucu ayarları, Boyutlar, Loglar, Güvenlik |
 
 #### Deneme adımları
@@ -14656,23 +16091,23 @@ Script hapsi (`ScriptSandbox`) ve komut filtresi (`CommandGuard`) varsayılan ol
 
 Sayfa: yeni-surum/paketler.md
 
-Paketleri yalnızca sunucu konsolundan dışa ve içe aktarabilirsin. İçeri alınan script'ler onaysız kalır.
+Paketleri yalnızca sunucu konsolundan dışa ve içe aktarabilirsin. İçeri alınan scriptler onaysız kalır.
 
 ```text
 /mp pack export <ad> [türler...]    # <dünya>/mappet-packs/<ad>.zip oluşturur
-/mp pack import <ad> [overwrite]    # zip'i içeri alır; script'ler onaysız kalır
-/mp security approve <script|all>   # onaysız script'i onaylar
+/mp pack import <ad> [overwrite]    # zip'i içeri alır; scriptler onaysız kalır
+/mp security approve <script|all>   # onaysız scripti onaylar
 /mp script dts                      # config/mappet/mappet.d.ts yazar (editör tamamlaması için)
 ```
 
-- Tür yazmazsan bütün içerik türleri pakete girer.
+- Tür yazmazsan bütün içerik türleri pakete girer. 1.3.38 ve üstünde [kilitli scriptler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt) pakete girmez; komut kaç tanesinin dışarıda kaldığını yazar.
 - `overwrite` yazmazsan dünyada zaten olan dosyalar atlanır.
 - İçe aktarma bitince konsol, her script için onay komutunu yazar. Script bütünlüğü (`ScriptIntegrity`) varsayılan `log` kipindeyken onaysız script yine çalışır, yalnızca uyarı yazılır; `enforce` kipinde onaylanana kadar çalışmaz.
 
 #### Deneme adımları
 
 1. Bir paketi dışa aktar (`/mp pack export deneme`). Dosyanın `mappet-packs` klasöründe olduğunu gör.
-2. Bir script içeren paketi başka bir dünyada içe aktar. Script'lerin onaysız olarak bildirildiğini kontrol et; `enforce` kipinde onaylamadan çalışmamalı.
+2. Bir script içeren paketi başka bir dünyada içe aktar. Scriptlerin onaysız olarak bildirildiğini kontrol et; `enforce` kipinde onaylamadan çalışmamalı.
 3. `mappet.d.ts` dosyasını bir kod editörüne ekle ve `mappet.` yazınca tamamlamanın çıktığını gör.
 
 ## Kontrol listesi ve bilinen açıklar

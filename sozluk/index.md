@@ -4,7 +4,7 @@
 
 Parça 1/16 · [sonraki](index-2.md)
 
-Wiki'de ve scriptlerde geçen 101 terim, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
+Wiki'de ve scriptlerde geçen 103 terim, kısa tanımlarıyla. Türkçe ad önce, İngilizce karşılığı parantez içinde yazıldı; kodda ve Mappet panelinde İngilizcesiyle karşılaşırsın.
 
 Harfe git: A · [B - C](index-2.md) · [Ç](index-3.md) · [D](index-4.md) · [E - F](index-5.md) · [G](index-6.md) · [H - I](index-7.md) · [İ - J](index-8.md) · [K - L](index-9.md) · [M](index-10.md) · [N](index-11.md) · [O - R](index-12.md) · [S](index-13.md) · [T](index-14.md) · [U - V](index-15.md) · [Y - Z](index-16.md)
 

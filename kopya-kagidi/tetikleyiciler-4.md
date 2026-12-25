@@ -2,43 +2,30 @@
 
 [← Kopya kâğıtları](index.md) · [← Master](../wiki.md)
 
-Parça 4/4 · [önceki](tetikleyiciler-3.md)
+Parça 4/5 · [önceki](tetikleyiciler-3.md) · [sonraki](tetikleyiciler-5.md)
 
-Sunucunun yeni sürümünde iki tane daha vardır: [komut tetikleyicisi](../yenilikler/script/player-command.md), [boyut değiştirme](../yenilikler/script/player-dimension-change.md).
+- `entity_attacked` saldırı anında, `entity_damaged` zırh hesaplandıktan sonra, can azalmadan hemen önce çalışır. Gerçekten alınacak hasar ikincisindedir.
+- Oyuncunun ölümü `entity_death` değil `player_death` tetikler. İkisini de istiyorsan scripti ikisine de bağla.
+- `living_equipment_change` oyuncuda çalışınca `slot`, değişen ekipmanın yeri değil, o an seçili çubuk gözünün sırasıdır.
+- Düşme, ateş, açlık gibi hasarlarda saldıran yoktur: `c.getObject()` `null` gelir.
 
-## Kullanım kalıpları
+## Sunucu ve state
 
-İki kez gelen tıklama: `block_interact` ve `player_entity_interact` sağ ve sol el için ayrı ayrı çalışabilir.
+| Tetikleyici | Subject | Değerler | Ne zaman |
+| --- | --- | --- | --- |
+| `server_load` | yok | yok | Sunucu açılırken bir kez |
+| `server_tick` | yok | yok | Saniyede 20 kez |
+| `state_changed` | state'in sahibi; sunucu state'inde yok | `key`, `current`, `previous`, varsa `entity` | Bir state değişince |
 
-```javascript
-function main(c)
-{
-    var p = c.getSubject();
+- Subject olmayan olayda `c.getWorld()` da `null` gelir. Dünyayı `c.getServer().getWorld(0)` ile al, oyuncuları `c.getServer().getAllPlayers()` ile gez.
+- `server_tick` için tetikleyici bloğundaki sıklık (frequency) ayarını kullan; saniyede bir yetecek işi her tick yapma.
+- `state_changed` içinde state yazmak aynı tetikleyiciyi yeniden doğurur. Yalnızca belirli bir `key` için iş yap ve onu yazma.
 
-    if (!p || !p.isPlayer()) return;
-    if (String(c.getValue("hand")) === "off") return;       // yalnızca sağ el
+Sunucunun yeni sürümünde iki tane daha vardır:
 
-    if (String(c.getValue("block")) !== "minecraft:lever") return;
+| Tetikleyici | Değerler | İptal | Ne zaman |
+| --- | --- | --- | --- |
+| [`player_command`](../yenilikler/script/player-command.md) | `command`, `arguments` | evet | Oyuncu komut yazınca |
+| [`player_dimension_change`](../yenilikler/script/player-dimension-change.md) | `from`, `to` | hayır | Boyut değişince |
 
-    p.send("§7Kol: " + c.getValue("x") + " " + c.getValue("y") + " " + c.getValue("z"));
-}
-```
-
-Bir script, birden çok tetikleyici: her tetikleyici bloğunda ayrı fonksiyon adı yazılabilir.
-
-```javascript
-function giris(c) { duyur(c, "§a+ "); }          // player_login
-function cikis(c) { duyur(c, "§c- "); }          // player_logout
-
-function duyur(c, isaret)
-{
-    var p = c.getSubject();
-
-    if (p && p.isPlayer()) c.send(isaret + p.getName());
-}
-```
-
-- İlgisiz olayı ilk satırlarda ele; `block_break` ve `entity_damaged` çok sık çalışır.
-- `c.cancel()` çağrısını koşuldan sonra yaz: [hata avı H16](../calismalar/hata-avi/yutulan-sohbet.md).
-- Hasar tetikleyicisinde hasar verme: [hata avı H17](../calismalar/hata-avi/kendini-tetikleyen-hasar.md).
-- Scripti elle denerken (`/mp script exec`) değerler gelmez; `c.getValue(...)` `null` olur.
+Bazı tetiklerin eski adları da çalışır: `break_block`, `place_block`, `interact_block`, `damage_entity`, `attack_entity`, `chat`.

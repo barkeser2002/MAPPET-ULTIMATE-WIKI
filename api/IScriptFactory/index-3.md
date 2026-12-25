@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 3/3 · [önceki](index-2.md)
+Parça 3/4 · [önceki](index-2.md) · [sonraki](index-4.md)
 
 ## Vektör, matris ve kutu
 
@@ -15,15 +15,13 @@ Parça 3/3 · [önceki](index-2.md)
 - [`box`](box.md): İki köşeden kutu (ScriptBox) oluşturur
 - [`isPointInBounds`](isPointInBounds.md): Noktanın iki köşe arasındaki alanda olup olmadığını söyler
 
+## Yeni sürüm: event ve fonksiyon kurucuları
+
+- [`createEventBuilder`](createEventBuilder.md): Eventi adım adım kuran nesneyi döndürür
+- [`createFunctionBuilder`](createFunctionBuilder.md): Paneldeki görsel fonksiyonları kuran nesneyi döndürür
+
 ## Yeni sürüm: ses hazırlama
 
 - [`loadAudio`](loadAudio.md): Sesi çalmadan önce sunucuda hazırlatır ve hemen döner
 - [`isAudioReady`](isAudioReady.md): Sesin sunucuda hazır olup olmadığını söyler
 - [`getAudioError`](getAudioError.md): Sesin neden hazırlanamadığını metin olarak döndürür; sorun yoksa ya da ses hâlâ hazırlanıyorsa `null`
-
-## Yeni sürüm: dokular
-
-- [`texture`](texture.md): Sunucunun doku kütüphanesindeki resmin adresini (`mp.tex:...`) döndürür
-- [`loadTexture`](loadTexture.md): Resmi internetten sunucuya indirtir ve adresini hemen döndürür; indirme arka planda sürer
-- [`isTextureReady`](isTextureReady.md): Dokunun kütüphanede hazır olup olmadığını söyler
-- [`getTextureInfo`](getTextureInfo.md): Hazır dokunun boyut ve animasyon bilgisini döndürür; hazır değilse `null`

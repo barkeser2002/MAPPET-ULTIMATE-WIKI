@@ -292,7 +292,7 @@
     else if (p[0] === 'mp' && n === 3) l = Object.keys(Sistem.KOMUT[p[1]] || {});
     else if (p[0] === 'mp') {
       var k = (Sistem.KOMUT[p[1]] || {})[p[2]], ne = k ? k.kullanim.split(' ')[n - 4] : null;
-      if (ne === '<hedef>') l = kisiler.concat(['~', '@p', '@s']);
+      if (ne === '<hedef>' || ne === '[hedef]') l = kisiler.concat(['~', '@p', '@s']);
       else if (/script/.test(ne)) l = Object.keys(this.k.scripts || {});
       else if (/anahtar/.test(ne)) { var h = this.hedefBul(p[3], this.o.ben); l = h ? Object.keys(h.defter._.d) : []; }
       else if (ne === '[fonksiyon]') { var s = (this.k.scripts || {})[p[4]] || ''; s.replace(/^function\s+([\w$]+)/gm, function (_, ad) { l.push(ad); }); }

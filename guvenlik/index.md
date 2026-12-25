@@ -6,7 +6,7 @@ Parça 1/3 · [sonraki](index-2.md)
 
 Bu sunucunun Mappet'i scriptleri dört yerde sınırlar: `Java.type` ile alınan sınıflar, kodda geçen yasak ifadeler, dosya ve süreç işlemleri, scriptin çalıştırdığı komutlar. `mappet`, `c` ve oradan gelen nesneler bu sınırlardan etkilenmez; `Java.type` kullanmayan bir script çoğu zaman hiçbirine takılmaz.
 
-Bu sayfa özettir ve Mappet 1.3.20 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](../yenilikler/script/sandbox.md). Genel Mappet'te bu süzgeçler yoktur.
+Bu sayfa özettir ve Mappet 1.3.38 kaynağıyla karşılaştırıldı. Tam başvuru: [script sınırları](../yenilikler/script/sandbox.md). Genel Mappet'te bu süzgeçler yoktur.
 
 ## Java sınıfları
 

@@ -1,0 +1,196 @@
+# IMappetServerSettings (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 7 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Sunucu ayarlarındaki tetikler (tetikleyiciler) ve Forge tetikleri. Adım eklemek için önce buradan tetiği ([IMappetTrigger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt)) al.
+
+- Eklenen her adımın bir `key` adı vardır; aynı `key` yeniden eklenince eskisi güncellenir. Kurulum scripti her açılışta çalışabilir
+- Panelden eklenen adımlara script dokunamaz
+- Yalnızca sunucunun ana iş parçacığında çalışır
+
+- Nasıl alınır: `c.getServer().getSettings()`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Rehber: sunucu ayarı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) · [Kopya kâğıdı: tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Tam örnek
+
+```javascript
+// "kurulum" adıyla kaydet ve paneldeki "Sunucu: yüklendi" tetiğine bağla
+function main(c)
+{
+    var ayar = c.getServer().getSettings();
+
+    ayar.getTrigger("player_chat").addScript({
+        key: "sohbet",
+        script: "kurulum",
+        "function": "sohbet",
+        data: {komut: "!puan"}
+    });
+}
+
+function sohbet(c)
+{
+    if (c.getValue("message") == c.getValue("komut"))
+    {
+        c.cancel();
+        c.getSubject().send("Puanın: " + c.getSubject().getStates().getNumber("puan"));
+    }
+}
+```
+
+## Sunucu tetikleri
+
+### getTriggers
+
+```java
+List<String> getTriggers()
+```
+
+Sunucu tetiklerinin adlarını paneldeki sırayla döndürür: `player_login`, `block_break` gibi. 30 tetik vardır.
+
+```javascript
+function main(c)
+{
+    var adlar = c.getServer().getSettings().getTriggers();
+
+    for (var i = 0; i < adlar.size(); i++)
+    {
+        c.send(adlar.get(i));
+    }
+}
+```
+
+### hasTrigger
+
+```java
+boolean hasTrigger(String name)
+```
+
+Bu adda bir sunucu tetiği var mı, söyler.
+
+Eski adlar da sayılır: `chat`, `break_block`, `place_block`, `interact_block`, `damage_entity`, `attack_entity`.
+
+```javascript
+function main(c)
+{
+    var ayar = c.getServer().getSettings();
+
+    if (ayar.hasTrigger("player_dimension_change"))
+    {
+        ayar.getTrigger("player_dimension_change").addCommand({
+            key: "boyut",
+            command: "/tell @s Boyut değiştirdin"
+        });
+    }
+}
+```
+
+### getTrigger
+
+```java
+IMappetTrigger getTrigger(String name)
+```
+
+Bir sunucu tetiğini döndürür. Adım eklemek, değiştirmek ve silmek bu nesneyle yapılır.
+
+Eski adlar da çalışır: `chat`, `player_chat` ile aynıdır. Böyle bir tetik yoksa hata verir; hata bütün adları sayar.
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    giris.addCommand({key: "selam", command: "/tell @s Hoş geldin"});
+    c.send("Script adımları: " + giris.keys().size());
+}
+```
+
+## Forge tetikleri
+
+### getForgeTrigger
+
+```java
+IMappetTrigger getForgeTrigger(String event)
+```
+
+Bir Forge olayının tetiğini döndürür. Olay, ilk adım eklenince Forge ayarlarındaki listeye girer.
+
+- Tam sınıf adını yaz; iç sınıf nokta ya da `$` ile yazılır
+- Varlık olaylarında özne olayın varlığıdır: `c.getSubject()`. Olayın kendisi `c.getValue("event")` ile alınır
+- Böyle bir olay yoksa hata verir. `CommandEvent` kabul edilmez, yerine `player_command` tetiğini kullan
+- Adımlar yalnız `enable_forge_triggers` ayarı açıkken çalışır; bkz. `areForgeTriggersEnabled`
+
+```javascript
+// "zipla" adıyla kaydet
+function main(c)
+{
+    c.getServer().getSettings()
+        .getForgeTrigger("net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent")
+        .addScript({key: "zipla", script: "zipla", "function": "zipladi"});
+}
+
+function zipladi(c)
+{
+    if (c.getSubject().isPlayer()) c.getSubject().send("Zıpladın!");
+}
+```
+
+### getForgeTriggers
+
+```java
+List<String> getForgeTriggers()
+```
+
+Tetiği olan Forge olaylarının sınıf adlarını döndürür. Panelden eklenenler de listededir.
+
+```javascript
+function main(c)
+{
+    var olaylar = c.getServer().getSettings().getForgeTriggers();
+
+    for (var i = 0; i < olaylar.size(); i++)
+    {
+        c.send(olaylar.get(i));
+    }
+}
+```
+
+### areForgeTriggersEnabled
+
+```java
+boolean areForgeTriggersEnabled()
+```
+
+Forge tetikleri açık mı, söyler. Mappet ayarındaki `enable_forge_triggers` seçeneğidir; varsayılanı kapalıdır.
+
+Script bu ayarı açamaz. Kapalıyken de adım eklenir; adımlar, ayar açılana kadar bekler.
+
+```javascript
+function main(c)
+{
+    if (!c.getServer().getSettings().areForgeTriggersEnabled())
+    {
+        c.send("Forge tetikleri kapalı: Mappet ayarından enable_forge_triggers seçeneğini aç.");
+    }
+}
+```
+
+## Temizlik
+
+### clear
+
+```java
+int clear()
+```
+
+Scriptlerin **bütün** sunucu ve Forge tetiklerine eklediği adımları siler; kaç adım silindiğini döndürür.
+
+Yalnız kendi scriptinin değil, bütün scriptlerin eklediği adımlar gider. Panelden eklenenler kalır. Tek bir tetik için `getTrigger(ad).clear()` kullan.
+
+```javascript
+function main(c)
+{
+    var sayi = c.getServer().getSettings().clear();
+
+    c.send(sayi + " script adımı silindi.");
+}
+```

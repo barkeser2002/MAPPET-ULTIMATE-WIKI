@@ -1,0 +1,440 @@
+# IMappetTrigger (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 18 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Sunucu ayarlarındaki ya da Forge ayarlarındaki tek bir tetik (tetikleyici). `add...` yöntemleri bir JS nesnesi ya da NBT alır.
+
+Her türde geçen alanlar:
+
+- `key` (zorunlu): adımın bu tetikteki adı, en çok 100 karakter. Aynı `key` yeniden eklenince eskisinin yerine geçer
+- `frequency`: kaç tetiklenmede bir çalışacağı; yazılmazsa 1
+- `temporary`: `true` ise adım dosyaya yazılmaz, sunucu kapanınca unutulur
+
+Yanlış alan adı hata verir; hata geçerli alanları sayar. Panelden eklenen adımların `key` adı yoktur: script onları `list` ile görür, değiştiremez ve silemez.
+
+- Nasıl alınır: `c.getServer().getSettings().getTrigger("player_login")`, `getForgeTrigger("...")`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Kopya kâğıdı: tetik adımları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    giris.addCommand({key: "selam", command: "/tell @s Hoş geldin"});
+    giris.addState({key: "sayac", state: "giris_sayisi", mode: "add", value: 1, target: "subject"});
+
+    giris.update("selam", {command: "/tell @s Yeniden hoş geldin", frequency: 3});
+
+    if (giris.has("eski_adim")) giris.remove("eski_adim");
+}
+```
+
+## Adım ekleme
+
+### addScript
+
+```java
+IMappetTrigger addScript(Object options)
+```
+
+Bir scriptin fonksiyonunu çalıştıran adım ekler.
+
+- `script` (zorunlu): scriptin adı; script kayıtlı olmalı
+- `function`: fonksiyon; yazılmazsa `main`. Anahtarı tırnak içinde yaz: `"function"`
+- `data`: fonksiyona giden değerler; `c.getValue("...")` ile okunur. Sayı, metin ve boolean olur
+
+```javascript
+// "selam" adıyla kaydet
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addScript({
+        key: "selam",
+        script: "selam",
+        "function": "giris",
+        data: {altin: 10}
+    });
+}
+
+function giris(c)
+{
+    c.getSubject().send("Hoş geldin, " + c.getValue("altin") + " altının var");
+}
+```
+
+### addEvent
+
+```java
+IMappetTrigger addEvent(Object options)
+```
+
+Bir eventi çalıştıran adım ekler.
+
+- `event` (zorunlu): eventin adı; önceden oluşturulmuş olmalı
+- `data`: evente giden değerler
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\""));
+
+    server.getSettings().getTrigger("player_login").addEvent({
+        key: "hosgeldin",
+        event: "hosgeldin"
+    });
+}
+```
+
+### addDialogue
+
+```java
+IMappetTrigger addDialogue(Object options)
+```
+
+Oyuncuya diyalog açan adım ekler.
+
+- `dialogue` (zorunlu): diyaloğun adı; kayıtlı olmalı
+- `data`: diyaloğa giden değerler
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    if (!server.getDialogues().has("karsilama")) return c.send("karsilama adlı diyalog yok.");
+
+    server.getSettings().getTrigger("player_login").addDialogue({
+        key: "karsilama",
+        dialogue: "karsilama"
+    });
+}
+```
+
+### addCommand
+
+```java
+IMappetTrigger addCommand(Object options)
+```
+
+Komut çalıştıran adım ekler.
+
+- `command` (zorunlu): çalışacak komut
+- Scriptten yasak olan komutlar burada da yasaktır
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_respawn").addCommand({
+        key: "canlanma",
+        command: "/effect @s minecraft:regeneration 5 1"
+    });
+}
+```
+
+### addSound
+
+```java
+IMappetTrigger addSound(Object options)
+```
+
+Minecraft ses olayı çalan adım ekler.
+
+- `sound` (zorunlu): ses olayının adı
+- `target`: `"global"` (varsayılan) herkese, `"player"` yalnız olayın oyuncusuna çalar
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addSound({
+        key: "giris_sesi",
+        sound: "minecraft:entity.player.levelup",
+        target: "player"
+    });
+}
+```
+
+### addVoiceAudio
+
+```java
+IMappetTrigger addVoiceAudio(Object options)
+```
+
+Mappet'in kendi ses motoruyla ses çalan adım ekler.
+
+- `sound` (zorunlu): ses panelindeki ses, link ya da dosya
+- `target`: `"global"` (varsayılan) ya da `"player"`
+- `loop`: `true` ise ses bitince baştan başlar
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addVoiceAudio({
+        key: "giris_muzigi",
+        sound: "giris_muzigi",
+        target: "player"
+    });
+}
+```
+
+### addState
+
+```java
+IMappetTrigger addState(Object options)
+```
+
+State değiştiren adım ekler.
+
+- `state` (zorunlu): state'in adı
+- `value`: sayı ya da metin; yalnız `mode: "remove"` ile yazılmayabilir
+- `mode`: `"set"` (varsayılan), `"add"` ya da `"remove"`. `add` yalnız sayıyla çalışır
+- `target`: `"global"` (varsayılan, sunucu state'i), `"subject"`, `"object"`, `"player"`, `"npc"` ya da `"@p[r=10]"` gibi bir seçici
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_death").addState({
+        key: "olum",
+        state: "olum",
+        mode: "add",
+        value: 1,
+        target: "subject"
+    });
+}
+```
+
+### addItem
+
+```java
+IMappetTrigger addItem(Object options)
+```
+
+Eşya alan ya da veren adım ekler.
+
+- `item` (zorunlu): eşya kimliği ya da [IScriptItemStack](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptItemStack.txt)
+- `count`: 1 ile 64 arası
+- `mode`: `"take"` (varsayılan) alır, `"give"` verir
+- `ignoreNbt`: `true` (varsayılan) ise alırken NBT'ye bakmaz
+- `target`: `"subject"` (varsayılan), `"object"`, `"player"` ya da `"@p[r=10]"` gibi bir seçici; hedef oyuncu olmalı
+
+Hedef oyuncu değilse ya da alınacak eşya onda yoksa tetik iptal olur. Verilen eşya envantere sığmazsa yere düşer.
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_respawn").addItem({
+        key: "ekmek",
+        item: "minecraft:bread",
+        count: 3,
+        mode: "give"
+    });
+}
+```
+
+### addMorph
+
+```java
+IMappetTrigger addMorph(Object options)
+```
+
+Oyuncuyu ya da NPC'yi bir morpha sokan adım ekler.
+
+- `morph` (zorunlu): `mappet.createMorph(...)` sonucu ya da `Name` alanı olan NBT
+- `target`: `"subject"` (varsayılan), `"object"`, `"player"`, `"npc"` ya da seçici
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addMorph({
+        key: "kilik",
+        morph: mappet.createMorph('{Name:"blockbuster.fred"}'),
+        target: "player"
+    });
+}
+```
+
+### add
+
+```java
+IMappetTrigger add(Object options)
+```
+
+Türünü `type` alanıyla söylediğin adımı ekler. Türe özel yöntemle aynı işi yapar.
+
+Türler: `script`, `event`, `dialogue`, `command`, `sound`, `voice_audio`, `state`, `item`, `morph`. Alanları kendi `add...` yönteminin sayfasındadır.
+
+Kısa yolları: [`addServerSetting`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) ve [`addForgeSetting`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt).
+
+```javascript
+function main(c)
+{
+    var adimlar = [
+        {type: "command", key: "selam", command: "/tell @s Hoş geldin"},
+        {type: "state", key: "sayac", state: "giris", mode: "add", value: 1}
+    ];
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    for (var i = 0; i < adimlar.length; i++)
+    {
+        giris.add(adimlar[i]);
+    }
+}
+```
+
+## Okuma
+
+### getName
+
+```java
+String getName()
+```
+
+Tetiğin adını döndürür; Forge tetiğinde olayın sınıf adıdır. Eski adla aldıysan yeni adı gelir: `chat` yerine `player_chat`.
+
+```javascript
+function main(c)
+{
+    var tetik = c.getServer().getSettings().getTrigger("chat");
+
+    c.send("Tetik: " + tetik.getName()); // player_chat
+}
+```
+
+### list
+
+```java
+List<INBTCompound> list()
+```
+
+Tetikteki bütün adımları çalışma sırasıyla, NBT olarak döndürür. Panelden eklenenler de listededir.
+
+`Type` adımın türüdür. Scriptin eklediği adımlarda ayrıca `ScriptKey` (adı) ve `ScriptSource` (ekleyen script) vardır.
+
+```javascript
+function main(c)
+{
+    var adimlar = c.getServer().getSettings().getTrigger("player_login").list();
+
+    for (var i = 0; i < adimlar.size(); i++)
+    {
+        var adim = adimlar.get(i);
+
+        c.send(adim.getString("Type") + " " + (adim.getString("ScriptKey") || "(panelden)"));
+    }
+}
+```
+
+### keys
+
+```java
+List<String> keys()
+```
+
+Scriptlerin eklediği adımların `key` adlarını döndürür. Panelden eklenen adımların adı olmadığı için listede yer almaz.
+
+```javascript
+function main(c)
+{
+    var adlar = c.getServer().getSettings().getTrigger("player_login").keys();
+
+    for (var i = 0; i < adlar.size(); i++)
+    {
+        c.send(adlar.get(i));
+    }
+}
+```
+
+### has
+
+```java
+boolean has(String key)
+```
+
+Bu `key` ile eklenmiş bir script adımı var mı, söyler.
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    c.send(giris.has("selam") ? "Karşılama açık" : "Karşılama kapalı");
+}
+```
+
+### get
+
+```java
+INBTCompound get(String key)
+```
+
+Bu `key` ile eklenmiş adımın kopyasını NBT olarak döndürür; yoksa `null`.
+
+Kopyayı değiştirmek adımı değiştirmez, bunun için `update` kullan.
+
+```javascript
+function main(c)
+{
+    var adim = c.getServer().getSettings().getTrigger("player_login").get("selam");
+
+    if (adim) c.send(adim.getString("Type") + ": " + adim.stringify());
+}
+```
+
+## Değiştirme ve silme
+
+### update
+
+```java
+IMappetTrigger update(String key, Object options)
+```
+
+Adımın yalnız yazdığın alanlarını değiştirir, ötekiler kalır. Alanlar, adımı ekleyen yöntemdekiyle aynıdır.
+
+Bu `key` yoksa hata verir. Adımın türü ve `key` adı değişmez; başka tür gerekiyorsa aynı `key` ile yeniden ekle.
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    giris.addCommand({key: "ipucu", command: "/tell @s Menü için M tuşuna bas"});
+    giris.update("ipucu", {frequency: 3}); // komut aynı kalır
+}
+```
+
+### remove
+
+```java
+boolean remove(String key)
+```
+
+Bu `key` ile eklenmiş adımı siler; böyle bir adım yoksa `false` döner. Panelden eklenen adımlar silinemez.
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    if (giris.remove("selam")) c.send("Karşılama kapatıldı.");
+}
+```
+
+### clear
+
+```java
+int clear()
+```
+
+Scriptlerin bu tetiğe eklediği bütün adımları siler ve kaç adım silindiğini döndürür. Panelden eklenenler kalır.
+
+```javascript
+function main(c)
+{
+    var sayi = c.getServer().getSettings().getTrigger("player_login").clear();
+
+    c.send(sayi + " adım silindi.");
+}
+```

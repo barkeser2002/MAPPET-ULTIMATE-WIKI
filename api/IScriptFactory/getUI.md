@@ -10,7 +10,7 @@ IMappetUIBuilder getUI(String id)
 
 Mappet panelindeki UI editöründe kaydedilmiş arayüzü yükler; bu kimlikte arayüz yoksa `null` döner. Her çağrı yeni bir kopya verir, kopyada yapılan değişiklik kayıtlı arayüzü bozmaz.
 
-Girdiler scriptindeki bir fonksiyona değil, editörde o arayüze yazılmış tetikleyicilere ve kodlara gider.
+Girdiler, editörde o arayüze yazılmış tetikleyicilere ve kodlara gider. Mappet 1.3.38 ve üstünde `getUIs().set(...)` ile kaydedilen arayüzün girdileri, arayüzle birlikte saklanan scriptin fonksiyonuna gider.
 
 ## Örnek
 
@@ -24,4 +24,4 @@ function main(c)
 }
 ```
 
-Ayrıca bak: [Yeni sürüm: UI editörü](../../yenilikler/script/ui-editoru.md) · [IMappetUIBuilder](../IMappetUIBuilder/index.md)
+Ayrıca bak: [Yeni sürüm: UI editörü](../../yenilikler/script/ui-editoru.md) · [Rehber: kayıtlı arayüz](../../rehberler/arayuz/kayitli-arayuz.md) · [IMappetUIBuilder](../IMappetUIBuilder/index.md)

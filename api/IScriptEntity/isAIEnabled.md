@@ -6,7 +6,9 @@
 boolean isAIEnabled()
 ```
 
-Yapay zekâ açık mı, söyler. Oyuncuda ve zırh askısında çağırma: hata oluşur.
+Yapay zekâ açık mı, söyler. Oyuncuda ve zırh askısında `false` döner.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde oyuncuda ve zırh askısında çağırınca hata verir; örnekteki denetim bunun içindir.
 
 ## Örnek
 

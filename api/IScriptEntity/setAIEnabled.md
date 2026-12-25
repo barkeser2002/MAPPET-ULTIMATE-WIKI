@@ -6,7 +6,9 @@
 void setAIEnabled(boolean enabled)
 ```
 
-Yapay zekâyı açar ya da kapatır; kapalıyken varlık yürümez ve saldırmaz. Oyuncuda ve zırh askısında çağırma: hata oluşur.
+Yapay zekâyı açar ya da kapatır; kapalıyken varlık yürümez ve saldırmaz. Oyuncuda ve zırh askısında etkisizdir.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde oyuncuda ve zırh askısında çağırınca hata verir; örnekteki denetim bunun içindir.
 
 ## Örnek
 

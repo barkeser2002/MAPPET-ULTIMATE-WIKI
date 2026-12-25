@@ -16,6 +16,6 @@ Parça 2/9 · [önceki](guvenlik-paneli.md) · [sonraki](guvenlik-paneli-3.md)
 - Sağ bölme, yetki gruplarına ayrılır (başlık anahtarı → yetkiler):
   - `quick_roles`: tüm yetkiler, yönetici
   - `core_access`: panel erişimi, güvenlik menüsü, denetim görme, loglar
-  - `builders_runtime`: arayüz düzenleyici, HUD, scriptler, fonksiyonlar, bloklar, scriptli eşyalar
+  - `builders_runtime`: arayüz düzenleyici, HUD, videolar (1.3.38), scriptler, fonksiyonlar, bloklar, scriptli eşyalar
   - `story_world`: diyaloglar, bölgeler, koşul modelleri, NPC'ler, fraksiyonlar, görev zincirleri
-  - `content_editors`: sunucu ayarları, üretim, görevler, olaylar, sesler, dokular, boyutlar
+  - `content_editors`: sunucu ayarları, üretim, görevler, olaylar, sesler, dokular, modeller (1.3.38), boyutlar

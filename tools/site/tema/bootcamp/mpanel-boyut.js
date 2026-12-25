@@ -26,7 +26,7 @@
         var self = this, l = this.v.dimensions, u = yap('p', 'mp-neden'), k;
         Object.keys(l).forEach(function (a) { K.doldur(l[a], K.boyut()); }); K.boyutKimlik(l);
         function yaz() { var s = uyarilar(l, ad); u.textContent = s.length ? 'Uyarılar: ' + s.join(' ') : 'Engelleyici bir sorun bulunmadı.'; u.classList.toggle('mp-iyi', !s.length); }
-        yaz(); f.append(u, yap('p', 'mp-bos', '▶ düğmesi /mp dimension tp komutunu yollar. Bu sürümde o alt komut kayıtlı değil, sohbete yalnız hata yazar. Boyuta scriptle geçilir.'));
+        yaz(); f.append(u, yap('p', 'mp-bos', '▶ düğmesi kaydeder ve /mp dimension tp komutuyla seni bu boyuta götürür. Geri dönmek için sohbete /mp dimension back yaz. Oyuncuları script götürür.'));
         k = kart(f, 'Kimlik ve yaşam döngüsü');
         this.formCiz(k, [['baslik', 'Başlık', 'yazi'], ['kimlik', 'Boyut kimliği', 'sayi'], ['etkin', 'Etkin', 'evet'], ['acilis', 'Sunucu açılışında başlat', 'evet'], ['yuklu', 'Yüklü tut', 'evet']], v, null, yaz);
         k = kart(f, 'Sağlayıcı ve üretim');

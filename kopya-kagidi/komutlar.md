@@ -2,7 +2,7 @@
 
 [← Kopya kâğıtları](index.md) · [← Master](../wiki.md)
 
-Parça 1/3 · [sonraki](komutlar-2.md)
+Parça 1/4 · [sonraki](komutlar-2.md)
 
 Scriptten `c.executeCommand("...")` ile, oyunda sohbetten yazılır. Köşeli parantez isteğe bağlı kısmı gösterir. Anlatımı: [komut çalıştırma](../rehberler/sohbet-ve-komut/komut-calistirma.md).
 

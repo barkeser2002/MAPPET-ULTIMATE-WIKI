@@ -6,7 +6,7 @@ Parça 6/9 · [önceki](guvenlik-paneli-5.md) · [sonraki](guvenlik-paneli-7.md)
 
 ## Yetki listesi (SecurityPermission)
 
-Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: `textures`, `models`. Emekli: `security_manage_password`.
+Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: `textures`, `models`, `videos`. Emekli: `security_manage_password`.
 
 | Sabit | id | Türkçe etiket | Not |
 |---|---|---|---|
@@ -35,4 +35,4 @@ Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: 
 | `SECURITY_ACCESS` | `security_access` | Güvenlik menüsü | yönetici izni bunu da kapsar |
 | `SECURITY_MANAGE_USERS` | `security_manage_users` | Güvenlik kullanıcılarını yönet | yalnız Yönetici izniyle gelir |
 | `SECURITY_VIEW_AUDIT` | `security_view_audit` | Denetim kaydını gör | yönetici izni bunu da kapsar |
-| `SECURITY_MANAGE_PASSWORD` | `security_manage_password` | Parolayı yönet | **EMEKLİ**: hiçbir şey açmaz, panelde ve presetlerde yok |
+| `SECURITY_MANAGE_PASSWORD` | `security_manage_password` | Parolayı yönet | **EMEKLİ**: hiçbir şey açmaz |

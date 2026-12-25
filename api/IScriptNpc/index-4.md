@@ -18,5 +18,5 @@ Parça 4/4 · [önceki](index-3.md)
 
 ## Devriye
 
-- [`removePatrolPoint`](removePatrolPoint.md): Devriye noktasını sıra numarasıyla siler (0 ilk)
+- [`removePatrolPoint`](removePatrolPoint.md): Devriye noktasını sıra numarasıyla (0 ilk) ya da konumuyla siler
 - [`clearPatrolPoints`](clearPatrolPoints.md): Bütün devriye noktalarını siler

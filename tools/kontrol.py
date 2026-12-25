@@ -55,8 +55,11 @@ SINIR = 2048
 SINIRSIZ = ('wiki.md', 'README.md')
 # Kodu denetlenmeyen klasörler: gerçek scriptlerin kopyası ya da Javadoc metni.
 KODU_ATLA = ('scripts/', 'root-scripts/', 'api/')
-# Yeni sürüm yöntemlerini anlatan yerler: adlar buradan toplanır ve buralarda uyarı verilmez.
-YENI_SURUM = ('yeni-surum/', 'yenilikler/', 'nashorn/', 'rehberler/athena-arayuz/', 'kopya-kagidi/athena-ui')
+# Yeni sürüm yöntemlerini anlatan yerler: buralarda "yalnız yeni sürümde" uyarısı verilmez.
+YENI_SURUM = ('yeni-surum/', 'yenilikler/', 'nashorn/', 'rehberler/athena-arayuz/', 'kopya-kagidi/athena-ui', 'ozel-alan/',
+              'rehberler/icerik-kurulumu/', 'rehberler/video/')
+# Başka klasördeki bir sayfa bunu ilk alt başlığından önce söylüyorsa o da yeni sürüm sayfasıdır.
+YENI_NOTU = '**Yalnızca yeni sürümde'
 
 BAGLANTI = re.compile(r'!?\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]\((<[^>\n]+>|[^)\s]+)(?:\s+"[^"]*")?\)')
 KOD_PARCASI = re.compile(r'(`+)(?!`).*?(?<!`)\1(?!`)')
@@ -280,8 +283,47 @@ def parca_sayisi_denetle(yol, dosyalar):
 # Kod örnekleri
 # --------------------------------------------------------------------------
 
+def imza_oku(metin):
+    """'List<X> ad(String a, int... b)' -> (ad, [en az, en çok, dönüş]); imza değilse None"""
+    m = re.match(r'^(.+?) (\w+)\((.*)\)', metin)
+    if not m:
+        return None
+    donus, ad, arg = m.groups()
+    derinlik, adet = 0, 1 if arg.strip() else 0
+    for h in arg:
+        derinlik += (h in '<([') - (h in '>)]')
+        adet += h == ',' and derinlik == 0
+    degisken = '...' in arg
+    return ad, [adet - 1 if degisken else adet, 99 if degisken else adet, donus]
+
+
+def yeni_yontemleri_ekle(model):
+    """ai/api.txt eski Javadoc'tur; yeni sürümün yöntemleri ai/api-turkce.txt'den eklenir, imzanın sonuna 1 konur."""
+    sinif = None
+    for s in metin_oku('ai/api-turkce.txt').split('\n'):
+        m = re.match(r'^## (\w+)$', s)
+        if m:
+            sinif = model.setdefault(m.group(1), {'ust': None, 'yontemler': {}, 'alanlar': {}})
+            eski = set(sinif['yontemler'])
+            continue
+        if sinif is None:
+            continue
+        m = re.match(r'^- Üst sınıf: (\w+)', s)
+        if m:
+            sinif['ust'] = sinif['ust'] or m.group(1)
+        m = re.match(r'^- ((?:`[^`]+`(?: · )?)+)', s)
+        for imza in re.findall(r'`([^`]+)`', m.group(1)) if m else ():
+            oge = imza_oku(imza)
+            if not oge:
+                continue
+            ad, y = oge
+            liste = sinif['yontemler'].setdefault(ad, [])
+            if not any(y[:2] == x[:2] for x in liste):
+                liste.append(y if ad in eski and '//' not in imza else y + [1])
+
+
 def api_modeli():
-    """ai/api.txt -> {sınıf: {ust, yontemler: {ad: [[en az, en çok, dönüş]]}, alanlar}}"""
+    """ai/api.txt ve ai/api-turkce.txt -> {sınıf: {ust, yontemler: {ad: [[en az, en çok, dönüş, yeni mi]]}, alanlar}}"""
     model = {}
     sinif = None
     for s in metin_oku('ai/api.txt').split('\n'):
@@ -294,15 +336,10 @@ def api_modeli():
         m = re.match(r'^(?:interface|class) extends (\w+)', s)
         if m:
             sinif['ust'] = m.group(1)
-        m = re.match(r'^- `(.+?) (\w+)\((.*)\)`', s)
+        m = re.match(r'^- `(.+? \w+\(.*\))`', s)
         if m:
-            donus, ad, arg = m.groups()
-            derinlik, adet = 0, 1 if arg.strip() else 0
-            for h in arg:
-                derinlik += (h in '<([') - (h in '>)]')
-                adet += h == ',' and derinlik == 0
-            degisken = '...' in arg
-            sinif['yontemler'].setdefault(ad, []).append([adet - 1 if degisken else adet, 99 if degisken else adet, donus])
+            ad, y = imza_oku(m.group(1))
+            sinif['yontemler'].setdefault(ad, []).append(y)
             continue
         m = re.match(r'^- `(\S+) (\w+)` \(alan\)', s)
         if m:
@@ -310,16 +347,13 @@ def api_modeli():
     for ad, ekler in EK_YONTEMLER.items():
         for yontem, imzalar in ekler.items():
             model[ad]['yontemler'].setdefault(yontem, imzalar)
+    yeni_yontemleri_ekle(model)
     return {k: v for k, v in model.items() if v['yontemler'] or v['alanlar'] or v['ust']}
 
 
-def yeni_surum_adlari(dosyalar):
-    """Yeni sürüm sayfalarında `ad(` biçiminde geçen bütün yöntem adları."""
-    adlar = set()
-    for yol in dosyalar:
-        if yol.endswith('.md') and yol.startswith(YENI_SURUM):
-            adlar.update(re.findall(r'\b([a-z]\w+)\(', '\n'.join(sayfa(yol).satirlar)))
-    return sorted(adlar)
+def yeni_surum_sayfasi(kok):
+    """Bir serinin tamamı yeni sürümü mü anlatıyor? kok: serinin ilk sayfası."""
+    return kok.startswith(YENI_SURUM) or YENI_NOTU in '\n'.join(sayfa(kok).satirlar).split('\n## ')[0]
 
 
 def kod_denetle(yollar, dosyalar):
@@ -332,13 +366,13 @@ def kod_denetle(yollar, dosyalar):
         if not yol.startswith(KODU_ATLA):
             kok, sira = seri_koku(yol, dosyalar)
             seriler.setdefault(kok, []).append((sira, yol))
-    istek = {'api': api_modeli(), 'yeni': yeni_surum_adlari(dosyalar), 'bloklar': []}
+    istek = {'api': api_modeli(), 'bloklar': []}
     for kok, parcalar in seriler.items():
         for _, yol in sorted(parcalar):
             for no, dil, kod, atla in sayfa(yol).bloklar:
                 if dil in ('js', 'javascript') and not atla and kod.strip():
                     istek['bloklar'].append({'seri': kok, 'yol': yol, 'satir': no, 'kod': kod,
-                                             'yeni': yol.startswith(YENI_SURUM)})
+                                             'yeni': yeni_surum_sayfasi(kok)})
     if not istek['bloklar']:
         return
     sonuc = subprocess.run([node, '--expose-internals', '--no-warnings', tam('tools/kontrol-kod.js')],

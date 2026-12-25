@@ -92,7 +92,7 @@ export default ders(oku({
       ['Ölenin çantası yere saçılmasın. Bunun için iki kutu var. Üstteki, bu dünyada kuralı ben koyarım demek. Alttaki, kuralın kendisi.', null, 0.2],
     ], i: [...BAS('@0:yeni', '+'), YAZ('@0:adı', 'ad', 'ay'), ...BAS('@0:ay#2', 'tamam'), SEC('@1', 'alan/uretec', 'void'), ['@1:platform', 'fare', 'panel:alan/platform'], ['@1:platform', 'isaret', 'panel:alan/platform', '@1!'], ...BAS('@2:üstteki', 'alan/koruGecersiz'), ...BAS('@2:alttaki', 'alan/koru')]},
     {ad: 'roket', kisim: 'anlat', gosteri: true, adim: 1, kurulum: {...KROKET, dimensions: {ay: {uretec: 'void', koruGecersiz: true, koru: true}}}, ortam: O1, panel: 'dimensions/ay', duzen: 'oyun', on: 0.4, art: 1.2, c: [
-      'Şu ışınlan düğmesine kanma. Bu sürümde komutu kayıtlı değil, yalnız hata yazar. Boyuta scriptle gidilir.',
+      'Şu ışınlan düğmesi yalnız bana yarar, kurduğum yere bakmaya giderim. Oyuncuyu boyuta script götürür.',
       ['Roket scriptini çalıştırıyorum.', null, 0.2],
       ['Boşlukta küçük bir platform, dört yanım karanlık. Ay’dayım!', null, 0.5],
     ], i: [['@0:ışınlan', 'fare', 'panel:calistir'], ['@0:ışınlan', 'isaret', 'panel:calistir', '@0:boyuta'], ...BAS('@1', 'bolum/scripts', 'kayit/roket'), ...BAS('@1:çalıştırıyorum', 'calistir'), ['@1!', 'panelkapat'], ['@2', 'kamera', BAK(0, 48), 1, BAK(0, 6)], ['@2:karanlık', 'kamera', BAK(70, 14), 1.4, BAK(0, 48)], ['@2:ay', 'kutla', 'oyun']]},

@@ -8,7 +8,7 @@ void setWalkSpeed(float speed)
 
 Yürüme hızını değiştirir; olağan değer 0.1'dir. Çok yüksek değerde sunucu oyuncuyu geri çeker.
 
-**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setModifier("generic.movementSpeed", ...)` kullan.
+**Not:** Mappet 1.3.22'den eski sürümlerde adanmış (dedicated) sunucuda hata verir. Orada `setModifier("generic.movementSpeed", ...)` kullan.
 
 ## Örnek
 

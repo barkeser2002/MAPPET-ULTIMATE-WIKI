@@ -26,9 +26,7 @@ Parça 2/4 · [önceki](index.md) · [sonraki](index-3.md)
 - [INBTCompound](INBTCompound/index.md): Anahtarlı NBT: menü verisi, eşya ve morph ayarları
 - [INBTList](INBTList/index.md): Sıralı NBT listesi
 
-## Menü kurma
+## İçerik ve sunucu ayarları (yeni sürüm)
 
-- [IMappetUIBuilder](IMappetUIBuilder/index.md): Menüyü kuran nesne (`mappet.createUI`): bileşen ve yerleşim ekler
-- [IMappetUIContext](IMappetUIContext/index.md): Açık menünün bilgisi: son dokunulan bileşen, girilen değerler, bileşene ulaşma
-- [UIComponent](UIComponent/index.md): Bütün bileşenlerin ortak yöntemleri: kimlik, konum, boyut, ipucu, tuş
-- [UIParentComponent](UIParentComponent/index.md): İçinde başka bileşen taşıyanların ortak sınıfı
+- [IMappetContent](IMappetContent/index.md): Kayıtlı event, fonksiyon, arayüz, HUD, diyalog ve videolar (`c.getServer().getEvents()` gibi): okuma, kaydetme, kopyalama, silme, klasörler (yeni sürüm)
+- [IMappetEventBuilder](IMappetEventBuilder/index.md): Eventi adım adım kuran nesne (`mappet.createEventBuilder`): komut, bekleme, koşul, script, iptal (yeni sürüm)

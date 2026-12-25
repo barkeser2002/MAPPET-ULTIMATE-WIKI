@@ -1,8 +1,8 @@
 # IScriptServer
 
-> Mappet scripting API sınıfı, 18 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
+> Mappet scripting API sınıfı, 29 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt · özgün Javadoc: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api/IScriptServer.txt
 
-Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
+Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma. Yeni sürümde event, arayüz, HUD gibi kayıtlı içerikler ve sunucu tetikleri de buradan yönetilir.
 
 - Nasıl alınır: `c.getServer()`
 
@@ -195,6 +195,274 @@ Argümansız biçimlerde **özne ve dünya yoktur** (`c.getSubject()` ve `c.getW
 function main(c)
 {
     c.getServer().executeScript("duyuru", "yaz", c, "Sunucu yeniden başlıyor", "§c");
+}
+```
+
+## Yeni sürüm: kayıtlı içerikler
+
+### getEvents (yeni sürüm)
+
+```java
+IMappetContent getEvents()
+```
+
+Kayıtlı eventleri yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür. Event kurmak için `mappet.createEventBuilder()` kullanılır.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .timer(40)
+        .command("/tell @s İyi oyunlar"));
+
+    server.getSettings().getTrigger("player_login").addEvent({key: "hosgeldin", event: "hosgeldin"});
+}
+```
+
+### getFunctions (yeni sürüm)
+
+```java
+IMappetContent getFunctions()
+```
+
+Paneldeki görsel fonksiyonları yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür. Fonksiyon kurmak için `mappet.createFunctionBuilder()` kullanılır.
+
+Kaydedilen fonksiyon `c.executeFunction(ad, veri)` ile çağrılır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .inputs("seviye")
+        .returnValue("seviye * 10 + 5"));
+
+    c.send("Puan: " + c.executeFunction("puan", "{seviye: 4}")); // 45
+}
+```
+
+### getUIs (yeni sürüm)
+
+```java
+IMappetContent getUIs()
+```
+
+Kayıtlı arayüzleri yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür.
+
+`mappet.createUI(script, fonksiyon)` sonucu kaydedilince onu yöneten script ve fonksiyon da saklanır. Arayüz sonradan yalnız adıyla açılır, düğmeleri çalışmaya devam eder. `createAthenaUI` ile yapılan ekran kaydedilemez.
+
+```javascript
+// "market" adıyla kaydet
+function main(c)
+{
+    var ui = mappet.createUI("market", "tikla").background();
+
+    ui.button("Satın al").id("al").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getServer().getUIs().set("market", ui);
+
+    c.getPlayer().openUI(mappet.getUI("market"));
+}
+
+function tikla(c)
+{
+    if (c.getSubject().getUIContext().getLast() == "al") c.getSubject().send("Satın aldın");
+}
+```
+
+### getHUDs (yeni sürüm)
+
+```java
+IMappetContent getHUDs()
+```
+
+Kayıtlı HUD sahnelerini yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür. HUD bir JS nesnesiyle yazılır ve `setupHUD` ile açılır.
+
+- `Ortho: true`: morph ekrana sabitlenir
+- `OrthoX`: 0 sol, 1 sağ kenar; `OrthoY`: 0 alt, 1 üst kenar
+- `Scale`: piksel cinsinden boy; 1 yazılırsa morph görünmeyecek kadar küçük olur
+- `Global`: 1 ise HUD'u başka oyuncular da görür
+
+```javascript
+function main(c)
+{
+    c.getServer().getHUDs().set("boss", {
+        Morphs: [{
+            Morph: {Name: "blockbuster.image", Texture: "minecraft:textures/items/diamond.png"},
+            Ortho: true,
+            OrthoX: 0.5,
+            OrthoY: 0.2,
+            Scale: [40, 40, 40]
+        }]
+    });
+    c.getPlayer().setupHUD("boss");
+}
+```
+
+### getDialogues (yeni sürüm)
+
+```java
+IMappetContent getDialogues()
+```
+
+Kayıtlı diyalogları yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür. Diyalogları kopyalamak, taşımak ve silmek için kullanılır.
+
+Diyalog için kurucu yoktur; yenisini panelde hazırla ya da var olanı `get` ile alıp değiştir.
+
+```javascript
+function main(c)
+{
+    var diyaloglar = c.getServer().getDialogues();
+
+    diyaloglar.createFolder("yedek");
+
+    if (diyaloglar.has("koylu") && !diyaloglar.has("yedek/koylu"))
+    {
+        diyaloglar.copy("koylu", "yedek/koylu");
+    }
+}
+```
+
+### getVideos (yeni sürüm)
+
+```java
+IMappetContent getVideos()
+```
+
+Paneldeki Videolar sekmesinin kayıtlarını yöneten nesneyi ([IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt)) döndürür. Kayıtlı video `oyuncu.playVideo(ad)` ile oynatılır.
+
+- `Url`: YouTube, Twitch, Kick ya da video dosyasının linki; `Title`: başlık
+- `Fullscreen`: varsayılan açık; kapalıysa `X`, `Y` ve `Width` kullanılır
+- `X`, `Y`: görüntünün ortası, 0 ile 1 arası; `X` 0 sol, `Y` 0 üst kenardır
+- `Width`: ekran genişliğine oranı, 0.1 ile 1 arası
+- `Volume`: 0 ile 1 arası; `Loop`: bitince baştan başlar
+- `Hide`: F1 ile arayüz gizlenince video da gizlenir; `Global`: herkese gösterilir
+
+```javascript
+function main(c)
+{
+    c.getServer().getVideos().set("tanitim", {
+        Url: "https://youtu.be/VIDEO_KIMLIGI", // kendi linkini yaz
+        Title: "Tanıtım",
+        Fullscreen: false,
+        X: 0.8,
+        Y: 0.2,
+        Width: 0.3
+    });
+    c.getPlayer().playVideo("tanitim");
+}
+```
+
+### createEventFolder (yeni sürüm)
+
+```java
+boolean createEventFolder(String folder)
+```
+
+Event klasörü oluşturur; zaten varsa `false` döner. `getEvents().createFolder(klasör)` için kısa yoldur.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.createEventFolder("gorev");
+    server.getEvents().set("gorev/basla", mappet.createEventBuilder().command("/say Görev başladı"));
+}
+```
+
+### createEvent (yeni sürüm)
+
+```java
+void createEvent(String id, Object content)
+void createEvent(String id, Object content, String folder)
+```
+
+Yeni event oluşturur. `getEvents().create(...)` için kısa yoldur.
+
+Ad doluysa ya da klasör yoksa hata verir. Her açılışta çalışan kurulum scriptinde bunun yerine `getEvents().set(...)` kullan. İçerik bir kurucu, NBT ya da JS nesnesi olur; ad kuralları [create](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) sayfasındadır.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.createEventFolder("gorev");
+
+    if (!server.getEvents().has("gorev/basla"))
+    {
+        server.createEvent("basla", mappet.createEventBuilder().command("/say Görev başladı"), "gorev");
+    }
+}
+```
+
+## Yeni sürüm: sunucu ayarları ve tetikler
+
+### getSettings (yeni sürüm)
+
+```java
+IMappetServerSettings getSettings()
+```
+
+Sunucu ve Forge tetiklerini yöneten nesneyi ([IMappetServerSettings](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt)) döndürür. Tetiğe adım eklemek, değiştirmek ve silmek için paneli açman gerekmez.
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_respawn").addCommand({
+        key: "canlanma",
+        command: "/effect @s minecraft:regeneration 5 1"
+    });
+}
+```
+
+### addServerSetting (yeni sürüm)
+
+```java
+void addServerSetting(String trigger, Object options)
+```
+
+Sunucu tetiğine tek adım ekler. `getSettings().getTrigger(tetik).add(alanlar)` için kısa yoldur.
+
+`type` ve `key` zorunludur; türler ve alanlar [IMappetTrigger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) sayfalarındadır. Aynı `key` yeniden eklenince eskisinin yerine geçer. Tetik adı yanlışsa hata verir.
+
+```javascript
+function main(c)
+{
+    c.getServer().addServerSetting("player_login", {
+        type: "command",
+        key: "selam",
+        command: "/tell @s Hoş geldin"
+    });
+}
+```
+
+### addForgeSetting (yeni sürüm)
+
+```java
+void addForgeSetting(String event, Object options)
+```
+
+Forge olayına tek adım ekler. `getSettings().getForgeTrigger(sınıf).add(alanlar)` için kısa yoldur.
+
+Adım yalnız `enable_forge_triggers` ayarı açıkken çalışır; varsayılanı kapalıdır ve script açamaz. Tam sınıf adı kuralları [getForgeTrigger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) sayfasındadır.
+
+```javascript
+// "zipla" adıyla kaydet
+function main(c)
+{
+    c.getServer().addForgeSetting("net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent", {
+        type: "script",
+        key: "zipla",
+        script: "zipla",
+        "function": "zipladi"
+    });
+}
+
+function zipladi(c)
+{
+    if (c.getSubject().isPlayer()) c.getSubject().send("Zıpladın!");
 }
 ```
 

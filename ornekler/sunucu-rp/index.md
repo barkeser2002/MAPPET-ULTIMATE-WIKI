@@ -8,7 +8,7 @@ Bir roleplay ya da hayatta kalma sunucusunu yürütmek için kopyalanıp kurulab
 
 Kurmadan önce [ortak kurallar](ortak-kurallar.md) sayfasını oku; scriptlerin paylaştığı state adları ve sohbet scriptlerinin sırası orada. Hangi script hangi tetikleyiciye bağlanır: [tetikleyici tablosu](tetikleyici-tablosu.md).
 
-Scriptlerin hiçbiri oyunda denenmedi. Hepsi yalnız Mappet API'sini taklit eden bir ortamda çalıştırıldı, bu yüzden önce deneme sunucunda dene.
+[Tek scriptle sunucu kurulumu](tek-scriptle-kurulum.md) dışında scriptlerin hiçbiri oyunda denenmedi. Hepsi yalnız Mappet API'sini taklit eden bir ortamda çalıştırıldı, bu yüzden önce deneme sunucunda dene.
 
 ## Konular
 
@@ -19,4 +19,4 @@ Scriptlerin hiçbiri oyunda denenmedi. Hepsi yalnız Mappet API'sini taklit eden
 - [Ödül ve etkinlik](index-6.md): 9 örnek
 - [Rol yapma sistemleri](index-7.md): 5 örnek
 - [Oyuncu verisi](index-7.md): 3 örnek
-- [Yönetim ve sohbet](index-8.md): 11 örnek
+- [Yönetim ve sohbet](index-8.md): 12 örnek

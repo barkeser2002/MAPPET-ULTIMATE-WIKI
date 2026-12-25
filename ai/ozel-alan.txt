@@ -1,0 +1,756 @@
+# Mappet yeni sürüm başvurusu: Özel alan: oyuncuların kendi HUD, arayüz ve scriptleri
+
+> MAPPET ULTIMATE WIKI içindeki "Özel alan: oyuncuların kendi HUD, arayüz ve scriptleri" bölümü (11 konu) tek dosyada. Mappet kaynak kodundan yazıldı; aksi yazmayan sayfalar oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Özel alan, Mappet'teki kişisel çalışma yerindir: kendi scriptlerin, HUD'ların, arayüzlerin, tuşların, eşya depon ve morph yedeklerin burada durur. `O` tuşuyla ya da `/alan` ile açılır.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Özel script ayrı bir dil değildir: aynı `c`, aynı `mappet`, aynı API. Ortak panelde çalışan bir scripti buraya yapıştırınca da çalışır. Bilmen gereken iki fark var: sen paylaşmadıkça kodunu yalnız sen ve kurucular görür, çalışma süresi de sınırlıdır.
+
+## Bu paketteki konular
+
+- Giriş ve izinler: nasıl açılır, kime aittir, hangi bölüm hangi izni ister
+- İlk script: yazma, çalıştırma, ad arama, editör
+- Olaylar, tuşlar ve zamanlayıcı: 28 olay, tuş verme, koddan başlatma
+- HUD editörü: ekrana koyma, scriptten değiştirme
+- Arayüz editörü: oyunda açma, düğmeye kod bağlama
+- Eşyaya, bloğa ve sunucu ayarına koyma: **Kişisel script** adımı, izinler, başkaları için çalışması
+- Paylaşma: düzeyler, süre, kabul etme
+- Eşya deposu: taşıma, mesajlar, kilitli depo
+- Morph yedekleri: yedekleme ve geri getirme
+- İşlem limiti, sınırlar ve konsol: süre hakkı, sayılar, mesajların anlamı
+- Kurucular için: sınırları değiştirme, hepsini durdurma, kilit açma
+
+---
+
+## Özel alan: Giriş ve izinler
+
+Sayfa: ozel-alan/giris.md
+
+Özel alanı açmanın üç yolu, kime ait olduğu ve hangi bölümün hangi izni istediği.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Nasıl açılır
+
+| Yol | Ne yaparsın |
+| --- | --- |
+| Tuş | Oyunda `O` tuşuna bas. Tuş, oyunun kontrol ayarlarında **Mappet** başlığındaki **Özel alan** satırından değişir |
+| Panel | Mappet panelinin en üstündeki şeritte **Özel alan** düğmesine bas. Aynı şeritteki **Mappet** düğmesi panele geri götürür |
+| Komut | Sohbete `/alan` ya da `/ozelalan` yaz |
+
+Alanın yoksa `O` tuşu ekranı açmaz, sohbete nedenini yazar. `/alan` ekranı açar, aynı yazı orada görünür. Paneldeki şerit de çıkmaz.
+
+| Yazı | Anlamı |
+| --- | --- |
+| Hesabın henüz tanınmadı. Birkaç saniye sonra yeniden dene; sürerse launcher'la gir. | Sunucu hangi hesapla girdiğini henüz bilmiyor |
+| Burada özel alanın yok: Mappet panelini açabilenler kullanabilir. | Bu sunucuda gereken izinlerin yok |
+
+#### Alan kime ait
+
+Alan, launcher'daki Discord hesabına bağlıdır. Oyuna başka bir isimle girsen de hesap aynıysa aynı alanı görürsün.
+
+Her sunucunun ve her dünyanın alanı ayrıdır. Birinde yazdığın script ötekinde görünmez.
+
+#### Hangi bölüm hangi izni ister
+
+Özel alan için yeni bir izin ya da rol yoktur. Ortak panelde neye iznin varsa özel alanda da o açılır. İzin adları [Güvenlik panelindeki](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt) adlardır.
+
+| Bölüm | Gereken izin |
+| --- | --- |
+| **Script'ler**, **Tuşlar** | Scriptler |
+| **HUD'lar** | HUD'lar |
+| **Arayüzler** | Arayüz düzenleyici |
+| **Paylaşılanlar** | Yukarıdaki üç izinden biri |
+| **Depo**, **Morph yedekleri** | Panel erişimi |
+| **Özel ayarlar** ve başkalarının alanları | Yalnız kurucular |
+
+Scripti alanın dışına koymak için ikinci bir izin gerekir:
+
+| İş | Gereken izin |
+| --- | --- |
+| Kendi scriptini eşyaya koymak | Scriptler ve Scriptli eşyalar |
+| Kendi scriptini sunucu ayarına koymak | Scriptler ve Sunucu ayarları |
+
+Blok, NPC ve bölge için gereken izinler eşyaya koyma (bu dosyada) sayfasındadır.
+
+**Depo** dışında, iznin olmayan bölüm soldaki listede görünmez. Aradığın bölüm yoksa sunucu sahibinden o izni iste.
+
+#### İzin geri alınırsa
+
+- Scriptler izni alınınca bütün özel scriptlerin durur. Eşyalardaki ve sunucu ayarlarındaki özel scriptlerin de çalışmaz.
+- HUD'lar izni alınınca ekrandaki özel HUD'ların kalkar.
+- Arayüz düzenleyici izni alınınca açık olan özel arayüzün kapanır.
+- Dosyalar silinmez. İzin geri gelince hepsi yerindedir.
+
+Sonraki adım: ilk script (bu dosyada).
+
+---
+
+## Özel alan: İlk script
+
+Sayfa: ozel-alan/ilk-script.md
+
+Kendi alanında ilk scripti yazıp çalıştırma. Kod, ortak panelde yazdığınla aynıdır: aynı `c`, aynı `mappet`, aynı `Java.type`.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+1. `O` tuşuyla alanı aç, soldan **Script'ler** bölümünü seç.
+2. Listenin üstündeki artı simgesine bas ve bir ad yaz, örneğin `ilk`.
+3. Dosya, ortak panelin hazır iskeletiyle açılır. İçini şununla değiştir:
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    s.send('Merhaba ' + s.getName());
+}
+```
+
+4. Üçgen biçimindeki çalıştır simgesine bas. Editör scripti kaydeder ve `main` fonksiyonunu çalıştırır.
+5. Alanı kapat, sohbete bak.
+
+Scripti sohbetten de başlatabilirsin. İkinci satır başka bir fonksiyonu çağırır:
+
+```
+/alan calistir ilk
+/alan calistir ilk selamla
+```
+
+Bir script klasördeyse adı klasörüyle yazılır: `/alan calistir deneme/ilk`.
+
+Hiç script yazmadıysan önce [ilk adımlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/calisma-ilk-adimlar.txt) derslerine bak; oradaki kodlar burada da çalışır.
+
+#### Dünyaya ve başkalarına dokunan örnek
+
+Başka oyuncular, varlıklar ve dünya için ek bir şey gerekmez:
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var yer = s.getPosition();
+    var domuz = c.getWorld().spawnEntity('minecraft:pig', yer.x + 1, yer.y, yer.z + 3);
+
+    domuz.setName('Benim domuzum');
+
+    c.getServer().getAllPlayers().forEach(function (oyuncu)
+    {
+        oyuncu.giveItem(mappet.createItem('minecraft:diamond', 3));
+        oyuncu.send(s.getName() + ' sana 3 elmas verdi');
+    });
+}
+```
+
+Bu script gerçekten herkese elmas verir. Denemeyi kendi dünyanda yap.
+
+Özel alanın ayrı bir API'si yoktur. Metotlar için [API sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt) ve [rehberler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt) burada da geçerlidir.
+
+#### Editörde neler var
+
+Editör, ortak script editörünün aynısıdır.
+
+- `?` simgesi **Script belgeleri** penceresini açar. Kod tamamlama da aynıdır.
+- [Sürüm geçmişi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) ve [.js dosyasından yükleme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) özel scriptlerde de vardır.
+- Sol alttaki **Benzersiz** ve **Genel kütüphane** seçenekleri ile **Kütüphaneleri yönet...** simgesi ortak scriptlerdeki anlamlarını korur.
+- Dişli simgesi yalnız özel alanda vardır: **Script ayarları** penceresini açar. Tuş, zamanlayıcı ve olaylar oradadır, bkz. olaylar ve tuşlar (bu dosyada).
+
+`print()` çıktısı ve hatalar yalnız senin konsoluna gelir, bkz. konsol mesajları (bu dosyada).
+
+#### Ad nerede aranır
+
+Özel script bir script, HUD ya da arayüz adı verdiğinde ad önce kendi alanında, bulunmazsa ortak dosyalarda aranır. Kütüphaneler ve [`require`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) için de böyledir.
+
+Aynı adda iki dosya varsa kendi dosyan kullanılır.
+
+#### Hangi JavaScript
+
+Yazım kuralları ortak scriptteki gibidir. Özel script buna ek olarak ok fonksiyonlarını, `for (x of liste)` döngüsünü, `Map` ve `Object.assign` gibi yeni yazımları da anlar. Ortak script bunları anlamaz.
+
+Kodunun iki tarafta da çalışmasını istiyorsan yalnız [ES5](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) yaz. Bu bölümdeki örneklerin hepsi öyledir. `class` ve `...` ile yayma iki tarafta da çalışmaz.
+
+---
+
+## Özel alan: Olaylar, tuşlar ve zamanlayıcı
+
+Sayfa: ozel-alan/olaylar-ve-tuslar.md
+
+Özel scripti neyin başlattığı ve bunların nereden ayarlandığı.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+| Başlatan | Nereden |
+| --- | --- |
+| Çalıştır düğmesi | Script editörü; `main` çalışır |
+| Komut | `/alan calistir ad` ya da `/alan calistir ad fonksiyon` |
+| Tuş | **Script ayarları** penceresi ya da **Tuşlar** bölümü |
+| Zamanlayıcı | **Script ayarları** penceresi |
+| Olay | **Script ayarları** penceresi, 28 olay |
+| Eşya, blok, NPC, bölge, sunucu ayarı | **Kişisel script** adımı, bkz. eşyaya koyma (bu dosyada) |
+| Arayüz düğmesi | Arayüz editörü (bu dosyada) |
+| Başka bir script | `c.getSubject().executeScript('ad', 'fonksiyon')`, bkz. koddan başlatma (bu dosyada) |
+| Kodun kendisi | `c.scheduleScript('fonksiyon', 20)`; süre tick cinsindendir, 20 tick bir saniyedir |
+
+#### Script ayarları penceresi
+
+Scripti aç, dişli simgesine bas. Pencere kapanınca ayarlar kaydedilir.
+
+| Ayar | Ne yapar |
+| --- | --- |
+| **Olayları, tuşu ve zamanlayıcısı açık** | Üçünü birden açar ya da kapatır; açık gelir. Kapalıyken script elle yine çalışır |
+| **Başkaları için de çalışır (eşya, blok, NPC, server)** | Açık gelir, bkz. eşyaya koyma (bu dosyada) |
+| **Tuşla** | Tuş ve çağrılacak fonksiyon |
+| **Zamanlayıcı: her ... saniyede bir (0: kapalı)** | Saniye ve çağrılacak fonksiyon |
+| **Olaylar: server settings'teki tetikleyiciler, benim için** | 28 olayın her biri için bir anahtar ve bir fonksiyon |
+
+**Fonksiyon** kutusu boşsa `main` çalışır.
+
+#### Olaylar
+
+Olaylar, sunucu ayarlarındaki oyuncuyla ilgili tetikleyicilerdir. Adları, `c.getValue()` ile okunan değerleri ve `c.cancel()` aynıdır. Farkı, yalnız seninle ilgili olanda çalışmasıdır.
+
+| Grup | Olaylar |
+| --- | --- |
+| Oyuncu | `player_login`, `player_logout`, `player_respawn`, `player_death`, `player_dimension_change`, `player_chat`, `player_command`, `player_journal` |
+| Tıklama ve eşya | `player_lmb`, `player_rmb`, `player_item_interact`, `player_item_pickup`, `player_item_toss`, `player_open_container`, `player_close_container` |
+| Varlık | `player_entity_interact`, `player_entity_leash`, `entity_damaged`, `entity_attacked`, `entity_death`, `living_knockback`, `living_equipment_change`, `projectile_impact` |
+| Blok | `block_break`, `block_place`, `block_interact`, `block_click` |
+| State | `state_changed` |
+
+Pencerede bu adların Türkçesi yazar, örneğin `entity_damaged` için **Varlık: hasar aldı**. Fareyi satırın üstünde tutunca okunacak değerler görünür. Değerlerin tam listesi: [sunucu tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+`server_load` ve `server_tick` bir oyuncuyla ilgili olmadığı için listede yoktur.
+
+#### Örnek: düşme hasarını iptal et
+
+**Varlık: hasar aldı** olayını aç, fonksiyon kutusunu boş bırak:
+
+```javascript
+function main(c)
+{
+    if (c.getValue('damageType') == 'fall')
+    {
+        c.cancel();
+        c.getSubject().send('Düşme hasarı iptal: ' + c.getValue('damage'));
+    }
+}
+```
+
+#### Olaylarda dikkat edilecekler
+
+- `entity_damaged`, `entity_attacked` ve `living_knockback` hem başına gelen sen olduğunda hem de yapan sen olduğunda çalışır. Yapan sensen `c.getSubject()` vurduğun varlıktır, sen `c.getObject()` olursun.
+- `entity_death` senin öldürdüğün varlık için çalışır, oyuncu öldürünce çalışmaz. `c.getSubject()` ölen varlık, `c.getObject()` sensin. Kendi ölümün için `player_death` kullan.
+- `projectile_impact` mermi sana çarpınca çalışır; `c.getSubject()` merminin kendisi, `c.getObject()` sensin. Attığın mermi başkasına çarpınca çalışmaz.
+- Sunucu ayarındaki aynı tetikleyici önce çalışır. Orada olay iptal edildiyse özel script çalışmaz.
+- `player_login`, hesabın tanındığı anda çalışır. Bu, oyuna girişten birkaç saniye sonra olabilir.
+
+#### Tuşlar
+
+Soldaki **Tuşlar** bölümü bütün scriptlerini tek listede gösterir. Sağdaki kutuya basıp tuşu ver, yanındaki **Fonksiyon** kutusuna istersen fonksiyon adını yaz.
+
+- Tuş, açık bir ekran yokken çalışır; sohbet ya da envanter açıkken çalışmaz.
+- Oyun aynı tuşu kullanıyorsa satırda **Bu tuşu oyun da kullanıyor** yazar. Bu yalnız bir uyarıdır: basınca ikisi de çalışır.
+- Kabul ettiğin paylaşılan scriptler de listededir. Onlara kendi tuşunu verirsin; tuşun işlemesi için **Paylaşılanlar** bölümünde **Olaylarını aç** düğmesine de basmış olmalısın.
+
+Tuşla başlayan scriptte iki değer daha vardır: `key` tuşun kodudur, `down` ise 1'dir.
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+
+    if (c.getValue("key"))
+    {
+        s.send("Tuşla başladı, kod: " + c.getValue("key"));
+    }
+    else
+    {
+        s.send("Başka bir yoldan başladı");
+    }
+}
+```
+
+Script yalnız tuşa basılınca çalışır, bırakılınca çalışmaz. Bu yüzden `down` hiçbir zaman 0 olmaz. Bırakmayı da yakalayan tuşlar için sunucu ayarındaki [kısayol tuşlarına](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) bak.
+
+#### Zamanlayıcı
+
+Kutuya saniye yazılır, 0 kapatır, en çok 3600 yazılır. Ondalık olabilir: `0.5` yarım saniyedir. En kısa süre 50 ms'dir; kurucular bunu yükseltebilir.
+
+Zamanlayıcı sen oyundayken işler. İlk çalışma, girdikten sonra bir süre dolunca olur. İşlem hakkın o an bitmişse çalışma biraz gecikir, bkz. sınırlar (bu dosyada).
+
+#### Koddan başlatma
+
+`executeScript` ve `scheduleScript` ortak scriptteki gibidir. Ad önce kendi alanında aranır:
+
+```javascript
+function main(c)
+{
+    c.getSubject().executeScript("selam", "ver");
+    c.scheduleScript("sonra", 40);
+}
+
+function sonra(c)
+{
+    c.getSubject().send("İki saniye geçti");
+}
+```
+
+[`c.getServer().executeScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) da scripti başlatır ama oyuncuyu taşımaz: başlayan fonksiyonda `c.getSubject()` `null` olur.
+
+Zamanlanmış bir fonksiyonun içinden yeniden zamanlarsan süre bir tick uzun sürer, bkz. [gecikmeli çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt).
+
+Bir scripti silersen ya da olaylarını kapatırsan zamanladığı fonksiyonlar da iptal olur.
+
+---
+
+## Özel alan: HUD editörü
+
+Sayfa: ozel-alan/hud-editoru.md
+
+Kendi HUD'unu çizme, ekranına koyma ve scriptten değiştirme.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+**HUD'lar** bölümündeki editör, ortak paneldeki HUD editörünün kendisidir: aynı morph listesi, aynı ayarlar, aynı önizleme. Burada yeniden anlatılmaz. Alanlar için [HUD sahneleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt), script tarafı için [kalıcı HUD gösterme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) sayfasına bak. Tek fark, dosyanın kendi alanında durmasıdır.
+
+#### Ekrana koyma
+
+Sağdaki göz simgesi HUD'u ekranına koyar ya da kaldırır; ipucunda **Ekrana koy** ya da **Ekrandan kaldır** yazar.
+
+- Yeni HUD kapalı başlar. Göz simgesine basana kadar görünmez.
+- Açık bıraktığın HUD, oyuna yeniden girince geri gelir.
+- Göz simgesi HUD'u yalnız sana gösterir. HUD'da **Genel** işaretli olsa da başkaları görmez.
+- Aynı anda en çok 3 özel HUD açık olabilir. Dördüncüde **Ekranda en çok 3 HUD açık olabilir.** yazar.
+
+#### Scriptten değiştirme
+
+`setupHUD`, `changeHUDMorph` ve `closeHUD` ortak scriptteki gibi çalışır; ad önce kendi alanında aranır. `durum` adlı HUD'un ilk morph'unu cana göre değiştiren script:
+
+```javascript
+function main(c)
+{
+    var s = c.getSubject();
+    var az = s.getHp() <= 10;
+    var yazi = mappet.createCompound();
+
+    yazi.setString('Name', 'label');
+    yazi.setString('Label', az ? 'Canın az!' : 'İyisin');
+    yazi.setInt('Color', az ? 0xff4040 : 0x5ee07a);
+
+    s.setupHUD('durum');
+    s.changeHUDMorph('durum', 0, yazi);
+}
+```
+
+`changeHUDMorph` çağrısındaki ikinci değer, morph'un HUD içindeki sırasıdır ve 0'dan başlar. HUD'da en az bir morph olmalıdır.
+
+Kendiliğinden yenilensin istiyorsan scripte zamanlayıcı (bu dosyada) ver, örneğin yarım saniyede bir. Her çalışma işlem hakkından (bu dosyada) gider; gereğinden sık çalıştırma.
+
+#### Dikkat
+
+- `c.getServer().getHUDs()` ortak HUD'larla çalışır. Oradan kaydettiğin HUD kendi alanına değil, ortak panele gider.
+- Aynı adda hem özel hem ortak HUD varsa özel script kendi HUD'unu açar.
+- HUD'u kaydedince onu ekranında gören herkeste yenisi görünür.
+
+---
+
+## Özel alan: Arayüz editörü
+
+Sayfa: ozel-alan/arayuz-editoru.md
+
+Kendi menünü görsel editörde hazırlama ve düğmelerine kod bağlama.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+**Arayüzler** bölümündeki editör, ortak paneldeki arayüz editörünün kendisidir: aynı bileşenler, aynı önizleme. Kullanımı [arayüz editörü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) sayfasında, koddan menü kurma [arayüz rehberlerinde](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) anlatılır. Tek fark, dosyanın kendi alanında durmasıdır.
+
+#### Aç ve dene
+
+Sağdaki **Oyunda aç** simgesi arayüzü senin ekranında açar. Scriptten adıyla açmak için, `kayit` adlı bir arayüzün varsa:
+
+```javascript
+function main(c)
+{
+    var ui = mappet.getUI("kayit");
+
+    if (ui)
+    {
+        c.getSubject().openUI(ui);
+    }
+    else
+    {
+        c.getSubject().send("kayit adında bir arayüz yok");
+    }
+}
+```
+
+`getUI` adı önce kendi alanında, sonra ortak arayüzlerde arar.
+
+#### Düğmeye kod bağlama
+
+İki yol vardır.
+
+**1. Kodu bileşenin içine yaz.** Bileşeni seç, **Davranış** sekmesinde **Bileşen JS işleyicisi** alanına yaz. Kodda `c` ve `uiContext` hazırdır; `function main(c)` yazılmaz. Kimliği `isim` olan bir yazı kutusunu okuyan düğme:
+
+```javascript
+c.getSubject().send('Yazdığın: ' + uiContext.getData().getString('isim'));
+```
+
+Bileşenin bir kimliği olmalıdır. Kimlik boşsa alanın üstünde **JS işleyicisi için bileşene bir kimlik verin** yazar.
+
+**2. Scripte bağla.** Hiçbir bileşen seçili değilken **Bu arayüzü yöneten script ve fonksiyon** alanına scriptin ve fonksiyonun adını yaz. Ad önce kendi alanında aranır. Fonksiyonun nasıl yazıldığı [arayüzü kaydet, adıyla aç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) sayfasındadır.
+
+Koddan kurulan menülerde değişen bir şey yoktur: `mappet.createUI(c, "handler")` özel scriptte de çalışır.
+
+#### Dikkat
+
+- Düğmedeki kod özel script olarak çalışır; süresi işlem hakkından (bu dosyada) gider.
+- `c.getServer().getUIs()` ortak arayüzlerle çalışır. Oradan kaydettiğin arayüz kendi alanına gelmez.
+- Araç çubuğundaki **Geri al** ve **Yinele** yalnız editör açıkken yaptıklarını geri alır. Scriptlerdeki gibi kayıtlı bir sürüm geçmişi arayüzde ve HUD'da yoktur.
+
+---
+
+## Özel alan: Eşyaya, bloğa ve sunucu ayarına koyma
+
+Sayfa: ozel-alan/esyaya-koyma.md
+
+Kendi scriptini eşyaya, tetikleyici bloğuna, NPC'ye, bölgeye ya da sunucu ayarına bağlama.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+1. Scripti koyacağın yerin **Tetikleyici düzenleyici** penceresini aç. Eşya için: [scriptli eşyalar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
+2. Listeye sağ tıkla, **Tetikleyici ekle...** ve ardından **Kişisel script tetikleyicisi ekle** seç.
+3. **Script'lerimden seç** düğmesine bas ve scripti seç. Listede yalnız kendi scriptlerin vardır.
+4. İstersen **Fonksiyon** alanına fonksiyon adını yaz. Boş kalırsa `main` çalışır.
+5. İstersen **Özel veri** alanına değer yaz, örneğin `{guc:8}`. Script bunu `c.getValue` ile okur.
+
+Eşyadan çalışan bir script:
+
+```javascript
+function main(c)
+{
+    var guc = Number(c.getValue("guc")) || 4;
+
+    c.getSubject().send("Bu eşyanın gücü: " + guc);
+}
+```
+
+Hangi tetikleyicinin hangi değerleri verdiği, ortak scripttekiyle aynıdır: [eşya tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt), [sunucu tetikleyicileri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Gereken izinler
+
+Scriptler iznine ek olarak, scripti koyduğun yeri düzenleme iznin de olmalıdır:
+
+| Yer | Ek izin |
+| --- | --- |
+| Eşya | Scriptli eşyalar |
+| Tetikleyici bloğu | Tetikleyici ve blok düzenleyicileri, ayrıca yaratıcı kip |
+| Bölge bloğu | Bölgeler, ayrıca yaratıcı kip |
+| NPC | NPC'ler |
+| Sunucu ayarı | Sunucu ayarları |
+
+#### Kim için çalışır
+
+Script, eşyayı kullanan ya da tetikleyiciyi başlatan kişi için çalışır: `c.getSubject()` o kişidir. Süre ise scriptin sahibinin işlem hakkından (bu dosyada) gider.
+
+Eşyayı başkasına verirsen o da çalıştırabilir. Bunu istemiyorsan Script ayarları (bu dosyada) penceresinde **Başkaları için de çalışır (eşya, blok, NPC, server)** anahtarını kapat. Kapalıyken:
+
+- Scripti yalnız sen, paylaştığın ve kabul etmiş kişiler ve kurucular çalıştırabilir.
+- Başkasının denemesi senin konsoluna yazılır: **Başkası çalıştırmak istedi ama script'in ayarlarında bu kapalı.**
+- Sunucu açılışı gibi arkasında oyuncu olmayan tetikleyicilerde script çalışmaz.
+
+#### Kod eşyada durmaz
+
+Eşyada ve ayarda scriptin kodu yoktur. Yalnız scriptin kimliği, adı, sahibinin adı ve bir imza durur. Bunun sonuçları:
+
+- Scripti alanında değiştirince bütün eşyalarda yeni hali çalışır.
+- Scripti silersen eşya durur ama script çalışmaz.
+- Kimlik elle değiştirilirse script çalışmaz.
+- Başkası kalem düğmesine (**Özel alanda aç**) bassa da kodu göremez. Kodu yalnız sen, kodunu görebilecek düzeyde paylaştıkların ve kurucular açabilir.
+
+Scriptler iznin alınırsa eşyalardaki özel scriptlerin de durur.
+
+---
+
+## Özel alan: Paylaşma
+
+Sayfa: ozel-alan/paylasma.md
+
+Bir dosyayı ya da bütün bir klasörü tek bir oyuncuyla paylaşma, paylaşılanı kabul etme ve paylaşımı bitirme.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Paylaş
+
+1. Scripti, HUD'u ya da arayüzü aç, sağdaki konuşma balonu simgesine (**Paylaş**) bas. Klasör için soldaki listede klasörün içine gir, listeye sağ tıkla ve sonu **: paylaş** olan satırı seç.
+2. **Oyuncunun adı** kutusuna adı yaz. `Tab` tuşu, oyundaki birinin adını tamamlar.
+3. Düzeyi ve süreyi seç. İki düğme de her basışta sıradaki seçeneğe geçer.
+4. **Paylaş** düğmesine bas.
+
+| Düzey | Karşı taraf ne yapar |
+| --- | --- |
+| **Çalıştırabilir** | Çalıştırır, kodu göremez |
+| **Görebilir** | Çalıştırır, kodu da okur |
+| **Düzenleyebilir** | Kodu değiştirip kaydeder |
+
+Süreler: **Süresiz**, **1 saat**, **1 gün**, **1 hafta**, **30 gün**.
+
+Paylaşımların aynı pencerede sıralanır; **Bitir** düğmesi paylaşımı hemen sona erdirir. Yanında **klasörden** yazan paylaşım klasörden gelir ve klasörün penceresinden bitirilir.
+
+Karşı tarafın o tür için Mappet izni de olmalıdır; örneğin script için Scriptler izni. Özel alan sunucuya geldiğinden beri hiç girmemiş bir oyuncuyla paylaşılamaz: **... adında bir oyuncu yok.** yazar.
+
+#### Sana paylaşılan dosya
+
+Sohbette ya da alanda, kimin seninle ne paylaştığını yazan bir bildirim çıkar. Dosya **Paylaşılanlar** bölümündedir.
+
+1. Dosyayı seç. Kodu görme hakkın varsa önce kodu oku.
+2. **Kabul et** düğmesine bas. Kabul etmeden dosya sende çalışmaz.
+3. Script için **Çalıştır**, arayüz için **Aç**, HUD için **Ekrana koy** düğmesi çıkar.
+4. Scriptin olayları, tuşu ve zamanlayıcısı sende de işlesin istiyorsan **Olaylarını aç** düğmesine bas. Kabul edince bunlar kapalı başlar.
+
+Script senin için çalışır: sana mesaj yazar, senin eşyanı değiştirebilir. Tanımadığın birinin scriptini kabul etme. Yalnız **Çalıştırabilir** düzeyindeyse kodunu göremezsin.
+
+**Listemden çıkar** paylaşımı bitirir. Dosya sana bir klasörle geldiyse o klasörün bütün dosyaları listenden çıkar.
+
+#### Sahibi kodu değiştirirse
+
+Script sende çalışmaz, arayüz açılmaz olur ve şu yazı çıkar: **Kabul ettiğinden beri değişti. Bakıp yeniden kabul et.** Dosyayı yeniden kabul et; olaylarını kullanıyorsan **Olaylarını aç** düğmesine de yeniden bas.
+
+#### Aynı dosyayı iki kişi düzenlerse
+
+Sen düzenlerken karşı taraf kaydettiyse, kaydettiğinde şu soru çıkar: **Sen düzenlerken bu dosyayı başkası kaydetti. Seninki üzerine yazılsın mı?** Hayır dersen senin değişikliğin gider, dosyanın yeni hali açılır.
+
+#### Kodu başka kim görebilir
+
+- Kurucular bütün alanları açabilir.
+- Sunucunun dosyalarına erişebilen kişi de okuyabilir.
+
+Koda parola ya da gizli anahtar yazma.
+
+Paylaşılan scriptin süresi de sahibinin işlem hakkından (bu dosyada) gider. Konsol satırları da sahibine gelir.
+
+---
+
+## Özel alan: Eşya deposu
+
+Sayfa: ozel-alan/depo.md
+
+Eşyalarını bütün verisiyle saklayan, her yerden açılan kişisel depo.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Depo için Panel erişimi izni yeterlidir. Alanı aç, soldan **Depo** bölümünü seç. Üstte depo, altta envanterin görünür.
+
+| İş | Nasıl |
+| --- | --- |
+| Yığını taşı | Sol tıkla, bırakacağın göze tıkla ya da sürükle |
+| Yarısını taşı | Sağ tıkla |
+| Hızlı taşı | `Shift` + tık |
+| Ara | Sağ üstteki **Ara** kutusu; uymayan eşyalar kararır |
+
+- Varsayılan yer 200 göz ve toplam 8 MB'tır. Tek bir eşyanın verisi en çok 256 KB olabilir. Doluluk üstte yazar.
+- Eşya büyü, ad ve script gibi bütün NBT verisiyle saklanır.
+- Zırh ve ikinci el gözleri görünmez; oradaki eşyayı önce envantere al.
+- Envanterin içindeki eşyaları burada yer değiştiremezsin, yalnız depo ile envanter arasında taşırsın.
+- Öldüğünde ve izleyici kipinde taşıma yapılmaz.
+
+Depo aynı anda tek yerde açık olur. Aynı hesabın başka bir ismi depoyu kullanıyorsa bekle; o kapatınca sende kendiliğinden açılır.
+
+#### Mesajlar
+
+| Yazı | Anlamı |
+| --- | --- |
+| Depoda boş yer yok. | Bütün gözler dolu |
+| Depo doldu: eşya verisi sınırı ... KB. | Göz var ama toplam veri sınırı doldu |
+| Bu eşyanın verisi ... KB. Sınır ... KB. | Eşyanın NBT'si çok büyük, örneğin içi dolu bir çanta |
+| Şu anda depoyu kullanamazsın. | Ölüsün ya da izleyici kipindesin |
+| Bir kurucu depona bakıyor. Birazdan bu sayfaya yeniden gir. | Kurucu açınca sende kapanır |
+
+#### Modu kaldırılan eşya
+
+Bir mod sunucudan kaldırılırsa eşyası silinmez. Gözünde `?` görünür, üstüne gelince **Bilinmeyen eşya** yazar. Bu sırada alınamaz. Mod geri gelince eşya da geri gelir.
+
+#### Sunucu çökerse
+
+Depodaki her taşımanın bir numarası vardır. Sunucu taşıma sırasında çökerse yarım kalan taşıma geri alınır; eşya ya depoda ya envanterinde olur, ikisinde birden olmaz.
+
+Geri almak mümkün değilse depo kilitlenir ve şu yazı çıkar: **Bu depo kilitli. Kayıtları envanterinle uyuşmuyor. Bir kurucunun bakması gerek.** Eşyaların durur, ama kilit açılana kadar taşıyamazsın. Kurucuya haber ver; o kilidi açabilir (bu dosyada).
+
+Taşıma sırasında sunucuyu öldürmek ve depo kilidi, tek oyunculu dünyada ve iki oyunculu yerel ağda denendi.
+
+---
+
+## Özel alan: Morph yedekleri
+
+Sayfa: ozel-alan/morph-yedekleri.md
+
+Bir morph'u bütün ayarlarıyla saklayıp sonra geri getirme.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Yedek yalnız bir kopyadır. Metamorph'un ve Blockbuster'ın kayıtlarını değiştirmez. Morph'u yetenek, can ve hız dahil bütün ayarlarıyla tutar. Panel erişimi izni yeterlidir.
+
+#### Yedekle
+
+1. Alanı aç, soldan **Morph yedekleri** bölümünü seç.
+2. Şu an girdiğin morph için **Şu anki morph'umu yedekle**, başka bir morph için **Listeden seçip yedekle** düğmesine bas.
+3. Listeden seçiyorsan morph'a tıkla ve listeyi kapat; ad o zaman sorulur.
+4. **Yedeğin adı** kutusuna bir ad yaz ve onayla.
+
+Morph'ta değilken ilk düğmeye basarsan **Şu anda bir morph'ta değilsin.** yazar.
+
+#### Geri getir
+
+Listeden yedeği seç; sağda önizlemesi çıkar.
+
+| Düğme | Ne yapar |
+| --- | --- |
+| **Morph listeme koy** | Metamorph listende **Özel alan** başlığının altına bir kopya koyar |
+| **Morph'a gir** | O morph'a girmeni ister; olup olmayacağına her zamanki gibi Metamorph karar verir |
+| **Yeniden adlandır** | Yalnız yedeğin adını değiştirir |
+| **Sil** | Sorduktan sonra yedeği kalıcı olarak siler |
+
+#### Dikkat
+
+- En çok 50 yedek tutulur, her biri en çok 64 KB olabilir. Kurucular bu sınırları değiştirebilir.
+- Listeye konan kopya, o an oturduğun bilgisayardaki Metamorph listesine yazılır. Başka bilgisayarda düğmeye yeniden bas.
+- Yedek, morph'un ayarlarını saklar. Doku ve model dosyalarının kendisini saklamaz; dosya silinirse morph geri gelse de görünümü eksik olur.
+- Morph'u veren mod yüklü değilse **Bu morph'un modu şu an yok. Yedek duruyor.** yazar.
+
+Morph'u scriptten oluşturmak için: [morph ve görünüm rehberleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-morph.txt).
+
+---
+
+## Özel alan: İşlem limiti, sınırlar ve konsol
+
+Sayfa: ozel-alan/sinirlar.md
+
+Özel scriptin süre hakkı, öteki sınırlar ve konsolda gördüğün mesajların anlamı.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### İşlem limiti
+
+Özel scriptin yalnız süresi sınırlıdır. Ne yapabildiği ortak scriptteki gibidir.
+
+| Kural | Varsayılan |
+| --- | --- |
+| Hesap başına hak | Saniyede 50 ms. Kullanılmayan hak birikir, en çok 5 saniyelik |
+| Tek bir çalışma | En çok 250 ms. Sonsuz döngü de burada kesilir, oyun devam eder |
+| Bütün özel scriptler | Bir tick'te toplam 10 ms |
+| Üst üste kesilme | Bir dakikada beş kez kesilen hesabın scriptleri durur |
+
+- Tick hakkı ya da kendi hakkın dolunca zamanlayıcılar ve zamanlanan fonksiyonlar bekler. Olayla, tuşla ya da eşyayla gelen çalışma ise atlanır ve konsola yazılır.
+- Alandaki **Script yükü** göstergesi hakkının ne kadarını kullandığını gösterir. Scriptlerin durdurulduysa orada **Durduruldu** yazar.
+- Durdurulan scriptleri başlatmak için kodu düzelt, sonra çalıştır düğmesine bas ya da `/alan calistir ad` yaz.
+
+**Bellek ayrılmaz.** Dev bir dizi ya da sürekli büyüyen bir liste kuran özel script, ortak script gibi sunucunun belleğini doldurabilir. Listelerini sınırlı tut.
+
+#### Konsol mesajları
+
+`print()` çıktısı ve hatalar yalnız senin konsoluna gelir. Editör açıkken satır, ekranın altında kısa bir süre görünür; hatada kodun ilgili satırı da işaretlenir. Hepsi **REPL (etkileşimli konsol)** simgesine basınca açılan ekranda durur. Satırın başında dosya adı, hatada satır numarası da yazar.
+
+| Mesaj | Anlamı |
+| --- | --- |
+| Çok uzun sürdü ve kesildi. | Çalışma 250 ms'yi ya da kalan hakkını aştı. Çoğunlukla sonsuz döngüdür |
+| Süre hakkı doldu, bu çalışma atlandı. | Zamanlayıcıyı seyrelt ya da işi böl |
+| Durduruldu: üst üste çok uzun sürdü. Düzeltip "Çalıştır"a bas. | Bir dakikada beş kesilme oldu |
+| Bu script'te ... adında bir fonksiyon yok. | Ayarda, komutta ya da eşyada yazan fonksiyon kodda yok |
+| Başkası çalıştırmak istedi ama script'in ayarlarında bu kapalı. | **Başkaları için de çalışır** kapalı, bkz. eşyaya koyma (bu dosyada) |
+| Çok fazla satır yazıyor, bu saniyenin kalanı gösterilmedi. | Döngü içinde `print()` var |
+
+Kodun kendi hataları için: [hata mesajları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt). Hata metinleri ortak scripttekinden biraz farklı yazılabilir.
+
+#### Öteki sınırlar
+
+Herkes için aynıdır. Kurucular değiştirebilir ya da kaldırabilir (bu dosyada); yeniden başlatma gerekmez.
+
+| Sınır | Varsayılan |
+| --- | --- |
+| Bütün dosyalar | 512 KB |
+| Bir dosya | 512 KB |
+| Script, HUD, arayüz sayısı | 100, 10, 10 |
+| Aynı anda açık HUD | 3 |
+| En kısa zamanlayıcı | 50 ms |
+| Depo | 200 göz, 8 MB, eşya başına 256 KB |
+| Morph yedeği | 50 tane, her biri 64 KB |
+
+Sınıra takılınca çıkan yazılar:
+
+| Yazı | Ne yapmalı |
+| --- | --- |
+| Alanın doldu: sınır ... KB. | Büyük dosyaları küçült ya da kurucudan sınırı yükseltmesini iste |
+| Bu dosya ... KB. Bir dosya en çok ... KB olabilir. | Dosyayı küçült ya da kurucudan sınırı yükseltmesini iste |
+| Bundan en çok ... tane olabilir. | Eskilerden birini sil |
+| Ekranda en çok ... HUD açık olabilir. | Bir HUD'u kapat |
+
+Alandaki **Yer** göstergesi dosyaların ne kadar yer tuttuğunu gösterir.
+
+#### Scripti hafifletme
+
+- Zamanlayıcıyı saniyede bire çek; gösterge için bu çoğunlukla yeter.
+- Büyük taramayı [`scheduleScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt) ile parçalara böl.
+- `while (true)` yazma. Bekleme için döngü değil zamanlama kullan.
+
+Genel öneriler: [performans ve takılma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt).
+
+---
+
+## Özel alan: Kurucular için
+
+Sayfa: ozel-alan/kurucular.md
+
+Sunucunun kurucuları için: sınırları değiştirme, özel scriptleri durdurma, oyuncuların alanlarına bakma ve kilitli depoyu açma. Kurucu, sunucunun sahibidir; tek oyunculu dünyada dünyayı açan kişidir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Hepsi soldaki **Özel ayarlar** bölümündedir. Bu bölümü yalnız kurucular görür; Mappet izinleriyle verilmez.
+
+#### Sınırları değiştir
+
+| Kart | İçindekiler |
+| --- | --- |
+| **Dosyalar** | Toplam yer, dosya boyutu, script, HUD ve arayüz sayısı, aynı anda açık HUD |
+| **İşlem limiti** | Hesabın saniyedeki süresi, bir tick'teki toplam süre, en kısa zamanlayıcı |
+| **Depo ve morph'lar** | Göz sayısı, veri sınırları, morph yedeği sayısı ve boyutu |
+
+Değeri değiştir, **Kaydet** düğmesine bas. Hemen geçerli olur, yeniden başlatma gerekmez. Sınırlar herkes için aynıdır.
+
+- **Varsayılan** bütün sayıları ilk haline getirir. **Sınırsız** iki işlem süresi dışında bütün sınırları kaldırır, o iki süreyi de varsayılana döndürür. İki düğme de sormadan ve **Kaydet** beklemeden uygulanır.
+- İki işlem süresi kaldırılamaz, yalnız değiştirilir: hesap başına en çok 1000 ms, tick başına en çok 50 ms. Bir tick'in tamamı 50 ms'dir; tick süresini yükseltmek sunucuyu yavaşlatabilir.
+- Depo sınırsız yapılsa da en çok 1000 göz olur.
+
+Varsayılan değerler: sınırlar (bu dosyada).
+
+#### Hepsini durdur
+
+**Hepsini durdur** düğmesi bütün özel scriptleri susturur; zamanlanmış fonksiyonları da iptal eder. Ortak scriptlere dokunmaz. Düğme **Yeniden başlat** olur; yeniden basınca scriptler çalışmaya döner.
+
+Bu sırada script çalıştırmak isteyen oyuncu şunu görür: **Bir kurucu bütün kişisel script'leri şimdilik durdurdu.**
+
+Durdurma sunucu yeniden başlayınca kalkar. Tek bir oyuncunun scriptlerini kalıcı olarak kapatmak için onun Scriptler iznini al; dosyaları silinmez.
+
+Süre sınırı belleği kapsamaz. Sunucunun belleği dolmaya başladıysa ve nedenini bilmiyorsan önce bu düğmeyle özel scriptleri ayır.
+
+#### Oyuncuların alanları
+
+Sağdaki **Oyuncuların alanları** listesinde özel alan geldiğinden beri sunucuya girmiş oyuncular vardır. Birine basınca onun alanı açılır; ada göre arayabilirsin. Kendi alanında olmadığını soldaki **Alanın sahibi:** şeridinden anlarsın.
+
+Orada yaptığın değişiklik gerçektir: scriptini, HUD'unu, deposunu ve paylaşımlarını değiştirir. Kendi alanına dönmek için listeden kendini seç ya da ekranı kapatıp yeniden aç.
+
+Oyuncunun deposunu açarsan onun ekranında depo kapanır.
+
+#### Kilitli depoyu aç
+
+Depo, kayıtları oyuncunun envanteriyle uyuşmazsa kilitlenir. Örneğin sunucu taşıma sırasında çöker ve yarım kalan taşıma girişte geri alınamazsa kilitlenir.
+
+1. Oyuncunun alanını aç, **Depo** bölümüne gir.
+2. Depodaki eşyalarla oyuncunun envanterini karşılaştır. Aynı eşya iki yerde birden ya da hiçbir yerde olmayabilir.
+3. **Deponun kilidini aç** düğmesine bas.
+4. Fazla ya da eksik eşyayı elle düzelt.
+
+Kilidi açınca deponun ve envanterin o anki hali doğru sayılır; Mappet hiçbir eşyayı kendiliğinden geri almaz.
+
+Depoların kilitlenmemesi için yedekten dönerken dünyanın tamamını birlikte geri koy.

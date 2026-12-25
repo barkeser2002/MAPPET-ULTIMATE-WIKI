@@ -19,8 +19,8 @@ Hata nedenleri (`ContentSaveStatus`):
 | `LOCKED` | 4 | evet | Başka bir düzenleme oturumu tarafından kilitli | `mappet.gui.panels.save.locked` |
 | `FAILED` | 5 | evet | Sunucu yazamadı (ya da paket çözülemedi) | `mappet.gui.panels.save.failed` |
 
-- Bilinmeyen bir id gelirse (daha yeni sunucu) `FAILED` sayılır; başarı olarak kabul edilmez (`ContentSaveStatus.fromId`).
-- `ContentSaveStatus.isError()` yalnız `DENIED`, `LOCKED`, `FAILED` için `true` döner.
+- Bilinmeyen bir id gelirse (daha yeni sunucu) `FAILED` sayılır.
+- 1.3.38 ve üstünde kilitli scripti başkası kaydedemez, neden olarak bu yazar: [script kilidi](../paket-guvenlik/script-kilidi.md).
 
 ## Kayıt akışı
 

@@ -2,7 +2,7 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 1/7 · [sonraki](hata-mesajlari-2.md)
+Parça 1/8 · [sonraki](hata-mesajlari-2.md)
 
 Mesajlar Nashorn'dan İngilizce gelir. Tam metin sürüme göre biraz değişebilir; aşağıda mesajın içinde geçen ayırt edici ifade yazıyor. `/mp script exec` ile çalıştırınca mesajın yanında satır ve sütun numarası da çıkar.
 
@@ -21,5 +21,3 @@ Dosya hiç yüklenmez, hiçbir satır çalışmaz.
 | `Invalid return statement` | `return` hiçbir fonksiyonun içinde değil. | Üstte fazladan bir `}` fonksiyonu erken kapatmıştır. |
 | `Invalid left hand side for assignment` | `=` işaretinin soluna değer yazılamayan bir şey kondu. | `p.getHp() = 20` olmaz, `p.setHp(20)` olur. |
 | `missing or has no main function` | Dosya var ama çağrılan fonksiyon içinde yok; ya da aşağıdaki yanıltan durum. | Tetikleyicideki ya da komuttaki fonksiyon adı. Devamında `No such function` yazar. |
-
-Script **adı** yanlışsa mesaj çıkmayabilir, komut sessizce biter. Hiç tepki yoksa önce adı denetle.

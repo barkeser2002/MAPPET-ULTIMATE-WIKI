@@ -8,7 +8,9 @@ IScriptRayTrace rayTraceBlock(double x1, double y1, double z1, double x2, double
 
 `rayTrace` gibidir ama varlıkları yok sayar. İki nokta arasında engel var mı diye bakmak için uygundur.
 
-Uzun ot, meşale ve tabela gibi içinden geçilen bloklar da çarpma sayılır. İki nokta aynı bloğun içindeyse sonuç okunurken hata oluşur.
+Uzun ot, meşale ve tabela gibi içinden geçilen bloklar da çarpma sayılır. İki nokta aynı bloğun içindeyse ışın hiçbir şeye çarpmamış sayılır.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde iki nokta aynı bloğun içindeyse sonuç okunurken hata oluşur.
 
 ## Örnek
 

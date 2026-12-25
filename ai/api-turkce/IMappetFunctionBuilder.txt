@@ -1,0 +1,155 @@
+# IMappetFunctionBuilder (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 6 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Paneldeki görsel fonksiyonları kuran nesne. [IMappetEventBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) içindeki bütün adımlar burada da vardır.
+
+- Adımlar yazdığın sırayla çalışır; açıklama, girdi ve çıktı satırlarının yeri önemli değildir
+- `getFunctions().set(ad, kurucu)` ile kaydet, `c.executeFunction(ad, veri)` ile çağır
+- `executeFunction` veriyi metin olarak alır: `"{seviye: 4}"`
+- Bu yolla çağrılan fonksiyondaki komutlar sunucu adına çalışır: `@s` oyuncuyu bulmaz, yerine `${player_name}` yaz
+
+- Nasıl alınır: `mappet.createFunctionBuilder()`
+- Üst sınıf: [IMappetEventBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt); oradaki yöntemler burada da çağrılır
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .description("Seviyeye göre puan")
+        .inputs("seviye")
+        .setVariable("taban", "seviye * 10")
+        .returnValue("taban + 5"));
+
+    c.send("Puan: " + c.executeFunction("puan", "{seviye: 4}")); // 45
+}
+```
+
+## Bilgi
+
+### description
+
+```java
+IMappetFunctionBuilder description(String description)
+```
+
+Fonksiyonun açıklamasını yazar. Panelde “Açıklama” alanında görünür.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("iki_kat", mappet.createFunctionBuilder()
+        .description("Sayıyı ikiyle çarpar")
+        .inputs("sayi")
+        .returnValue("sayi * 2"));
+}
+```
+
+### inputs
+
+```java
+IMappetFunctionBuilder inputs(String inputs)
+```
+
+Girdi adlarını virgülle ayırarak yazar. Panelde “Girdiler” alanında görünür.
+
+Girdinin değeri, fonksiyonu çağırırken verilen veriden gelir ve ifadelerde adıyla kullanılır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("topla", mappet.createFunctionBuilder()
+        .inputs("a, b")
+        .returnValue("a + b"));
+
+    c.send("Toplam: " + c.executeFunction("topla", "{a: 3, b: 4}"));
+}
+```
+
+### outputs
+
+```java
+IMappetFunctionBuilder outputs(String outputs)
+```
+
+Çıktı adlarını virgülle ayırarak yazar. Yalnız panelde, “Çıktılar” alanında bilgi olarak görünür.
+
+Sonucu döndüren adım `returnValue`'dur.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .inputs("seviye")
+        .outputs("sonuc")
+        .returnValue("seviye * 10"));
+}
+```
+
+### pure
+
+```java
+IMappetFunctionBuilder pure(boolean pure)
+```
+
+Fonksiyonu yalnız hesap yapan fonksiyon olarak işaretler. Paneldeki “Saf fonksiyon” ayarıdır.
+
+Bir işarettir, fonksiyonun çalışmasını değiştirmez. Komut çalıştıran, state değiştiren ya da dünyaya dokunan fonksiyonda kullanma.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("kare", mappet.createFunctionBuilder()
+        .inputs("sayi")
+        .pure(true)
+        .returnValue("sayi * sayi"));
+}
+```
+
+## Hesap
+
+### setVariable
+
+```java
+IMappetFunctionBuilder setVariable(String variable, String expression)
+```
+
+İfadeyi hesaplar ve sonucunu bir değişkene yazar. Sonraki adımlar değişkeni adıyla kullanır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("hasar", mappet.createFunctionBuilder()
+        .inputs("guc, zirh")
+        .setVariable("ham", "guc * 3")
+        .setVariable("net", "ham - zirh")
+        .returnValue("net"));
+
+    c.send("Hasar: " + c.executeFunction("hasar", "{guc: 5, zirh: 4}")); // 11
+}
+```
+
+### returnValue
+
+```java
+IMappetFunctionBuilder returnValue(String expression)
+```
+
+Fonksiyonu bitirir ve ifadenin sonucunu döndürür. Panelde “Döndür” düğümüdür.
+
+Son adım olmalı; arkasına adım eklersen hata gelir. Çağırırken veri metin olarak verilir: `"{seviye: 4}"`.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .inputs("seviye")
+        .setVariable("taban", "seviye * 10")
+        .returnValue("taban + 5"));
+
+    c.send("Puan: " + c.executeFunction("puan", "{seviye: 4}")); // 45
+}
+```

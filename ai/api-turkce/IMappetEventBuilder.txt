@@ -1,0 +1,292 @@
+# IMappetEventBuilder (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 11 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Eventi adım adım kuran nesne. Adımlar yazdığın sırayla çalışır.
+
+- Sonuç sıradan bir eventtir: panelde açılır ve düzenlenir
+- Kurmak onu çalıştırmaz ve kaydetmez. `getEvents().set(ad, kurucu)` ile kaydet, sonra bir tetiğe bağla
+- Başarısız olan komut, doğru olmayan koşul ve iptal edilen tetik adımı eventi orada durdurur
+
+- Nasıl alınır: `mappet.createEventBuilder()`
+- Alt sınıflar: [IMappetFunctionBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetFunctionBuilder.txt)
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) · [Rehber: event oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .timer(40)
+        .condition("state(\"seviye\", subject) >= 5",
+            mappet.createEventBuilder().command("/tell @s Usta girişi açık"),
+            mappet.createEventBuilder().command("/tell @s Seviyen henüz düşük")));
+
+    server.getSettings().getTrigger("player_login").addEvent({key: "hosgeldin", event: "hosgeldin"});
+}
+```
+
+## Çalıştırma
+
+### command
+
+```java
+IMappetEventBuilder command(String command)
+```
+
+Komut çalıştıran adım ekler. `@s`, eventi başlatan varlıktır.
+
+- Komut boş olamaz
+- Komut başarısız olursa event orada durur, sonraki adımlar çalışmaz
+- Scriptten yasak olan komutlar eventte de yasaktır
+
+```javascript
+function main(c)
+{
+    var event = mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .command("/tell @s İyi oyunlar");
+
+    c.getServer().getEvents().set("hosgeldin", event);
+}
+```
+
+### script
+
+```java
+IMappetEventBuilder script(String script)
+IMappetEventBuilder script(String script, String function)
+IMappetEventBuilder script(String script, String function, Object data)
+```
+
+Bir scriptin fonksiyonunu çalıştıran adım ekler. Fonksiyon yazılmazsa `main` çalışır.
+
+- Script kayıtlı olmalı; yoksa kurarken `There is no script "x"` hatası gelir
+- `data` içindeki değerler `c.getValue("...")` ile okunur
+- `data` değerleri sayı, metin ya da boolean olabilir; boolean 1 ya da 0 olarak gelir. Nesneyi `JSON.stringify` ile metne çevir
+- Script burada olayı iptal ederse yalnız bu event durur. Olayın kendisi için `cancel` adımını kullan
+
+```javascript
+// "oduller" adıyla kaydet
+function main(c)
+{
+    c.getServer().getEvents().set("odul", mappet.createEventBuilder()
+        .script("oduller", "ver", {altin: 10}));
+}
+
+function ver(c)
+{
+    c.getSubject().send("Ödülün: " + c.getValue("altin") + " altın");
+}
+```
+
+### event
+
+```java
+IMappetEventBuilder event(String event)
+IMappetEventBuilder event(String event, Object data)
+```
+
+Başka bir eventi çalıştıran adım ekler. İstersen veri de verirsin; kuralları `script` adımındaki gibidir.
+
+O event henüz yoksa hata gelmez, sonradan oluşturabilirsin.
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    events.set("odul", mappet.createEventBuilder().command("/give @s minecraft:diamond"));
+    events.set("gorev_bitti", mappet.createEventBuilder()
+        .command("/title @s title \"Görev bitti\"")
+        .event("odul"));
+}
+```
+
+### dialogue
+
+```java
+IMappetEventBuilder dialogue(String dialogue)
+```
+
+Oyuncuya diyalog açan adım ekler.
+
+Diyaloğun var olup olmadığı kurarken denetlenmez; yoksa event çalışınca hiçbir şey açılmaz. Önce `getDialogues().has(ad)` ile sor.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    if (!server.getDialogues().has("koylu")) return c.send("koylu adlı diyalog yok.");
+
+    server.getEvents().set("koylu_konus", mappet.createEventBuilder()
+        .command("/tell @s Köylü sana sesleniyor")
+        .timer(20)
+        .dialogue("koylu"));
+}
+```
+
+### trigger
+
+```java
+IMappetEventBuilder trigger(Object options)
+```
+
+Tetik adımlarından herhangi birini çalıştırır: `state`, `sound`, `item`, `morph` ve diğerleri.
+
+- `type` zorunludur; öteki alanlar [IMappetTrigger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) içindeki `add...` yöntemleriyle aynıdır
+- `key` ve `temporary` burada yazılmaz, hata verir
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("ziyaret", mappet.createEventBuilder()
+        .trigger({type: "state", state: "ziyaret", mode: "add", value: 1})
+        .trigger({type: "sound", sound: "minecraft:entity.player.levelup", target: "player"}));
+}
+```
+
+### node
+
+```java
+IMappetEventBuilder node(String type, Object data)
+```
+
+Kendi yöntemi olmayan düğüm türünü ekler; örneğin `voice_audio`. Veri, düğümün kayıtlı NBT alanlarını taşıyan JS nesnesi ya da NBT'dir.
+
+- Event türleri: `command`, `comment`, `condition`, `switch`, `timer`, `trigger`, `cancel`, `voice_audio`. Fonksiyon kurucuda daha çok tür vardır
+- Düğümden sonra yalnız sıradaki adım gelir. `switch` düğümünün kolları buradan bağlanamaz; kollara ayırmak için `condition` kullan
+- Tanınmayan tür ya da alan hata verir; hata geçerli olanları sayar
+- Yalnız değiştirdiğin alanları yaz: boş metin, `false` ya da varsayılan değer yazmak da hata verebilir
+- Düğümün alanlarını görmek için panelde yapılmış bir eventi `getEvents().get(ad)` ile oku
+
+Tetiklerdeki bütün adımlar için `trigger` daha kolaydır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("anons", mappet.createEventBuilder()
+        .command("/say Anons başlıyor")
+        .node("voice_audio", {Audio: "anons", Target: 0})); // 0 = herkese çalar
+}
+```
+
+## Akış
+
+### timer
+
+```java
+IMappetEventBuilder timer(int ticks)
+```
+
+Sonraki adımlardan önce bekler. 20 tick bir saniyedir; değer en az 1 olmalı.
+
+Beklemeden sonra başlangıçtaki olay çoktan bitmiştir; bu yüzden `cancel` bir `timer` adımından sonra işe yaramaz.
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("geri_sayim", mappet.createEventBuilder()
+        .command("/title @s title 2")
+        .timer(20)
+        .command("/title @s title 1")
+        .timer(20)
+        .command("/title @s title \"Başla\""));
+}
+```
+
+### condition
+
+```java
+IMappetEventBuilder condition(String expression)
+IMappetEventBuilder condition(String expression, IMappetEventBuilder then)
+IMappetEventBuilder condition(String expression, IMappetEventBuilder then, IMappetEventBuilder otherwise)
+```
+
+İfadeye göre devam eder ya da kol seçer.
+
+- Yalnız ifade: doğru değilse event burada durur
+- İfade ve kollar: doğruysa `then`, değilse `otherwise` çalışır; sonraki adımlar iki durumda da çalışır
+- Kollar ayrı `mappet.createEventBuilder()` sonuçlarıdır; ikisi birden boş olamaz
+- Oyuncunun state'i `state("ad", subject)`, sunucununki `state("ad")` diye okunur. Koşulda `"@s"` çalışmaz
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("seviye_odulu", mappet.createEventBuilder()
+        .condition("state(\"seviye\", subject) >= 5",
+            mappet.createEventBuilder().command("/give @s minecraft:diamond"),
+            mappet.createEventBuilder().command("/tell @s Seviyen yetmiyor"))
+        .command("/tell @s Bu satır iki durumda da çalışır"));
+}
+```
+
+### cancel
+
+```java
+IMappetEventBuilder cancel()
+```
+
+Eventi başlatan olayı iptal eder: blok kırma, sohbet mesajı gibi.
+
+- Son adım olmalı; arkasına adım eklersen hata gelir. Koşula bağlamak için `condition` kolunun içine koy
+- Yalnız iptal edilebilen tetiklerde işe yarar
+- `timer` adımından sonra etkisi yoktur, çünkü olay çoktan bitmiştir
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    // Seviyesi 5'ten düşük olan blok kıramasın
+    server.getEvents().set("kirma", mappet.createEventBuilder()
+        .condition("state(\"seviye\", subject) < 5", mappet.createEventBuilder().cancel()));
+
+    server.getSettings().getTrigger("block_break").addEvent({key: "kirma", event: "kirma"});
+}
+```
+
+## Not ve veri
+
+### comment
+
+```java
+IMappetEventBuilder comment(String text)
+```
+
+Panelde görünen bir not ekler. Çalışırken hiçbir şey yapmaz.
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .comment("Bu eventi kurulum scripti yazar, elle değiştirme")
+        .command("/tell @s Hoş geldin"));
+}
+```
+
+### toNBT
+
+```java
+INBTCompound toNBT()
+```
+
+Kurulan eventi NBT ([INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt)) olarak döndürür. İçeriği kaydetmeden görmek için kullanılır; `set` ve `create` kurucuyu doğrudan da kabul eder.
+
+Hiç adım eklenmemiş kurucuda hata verir.
+
+```javascript
+function main(c)
+{
+    var nbt = mappet.createEventBuilder()
+        .command("/say Merhaba")
+        .toNBT();
+
+    mappet.getLogger().info(nbt.stringify());
+}
+```

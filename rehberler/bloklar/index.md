@@ -12,5 +12,6 @@ Dünyayı scriptle değiştirme ve değişikliği güvenle geri alma. API: [IScr
 - [Blok alma ve başka yere koyma](blok-tasima.md) (2 parça): Bakılan bloğu kaldırma, state'te saklama, hedefe yerleştirme
 - [Geçici blok izi](blok-izi.md) (3 parça): Yürürken blok bırakma, süre dolunca geri alma, çakışma ve çökme koruması
 - [Düşen sandık ve içi dolu blok](dusen-sandik.md) (3 parça): Gökten düşen sandık, içerik NBT'si, blok verisini okuma ve yazma
+- [Yeni boyut oluştur](yeni-boyut.md) (4 parça): `/mp dimension create`, ışınlanma ve geri dönme, Boyutlar sekmesi (Mappet 1.3.38 ve üstü)
 
 Alıştırmalar: [B6 baktığın blok](../../calismalar/baslangic/baktigin-blok.md), [H11 eksi koordinat](../../calismalar/hata-avi/negatif-koordinat.md).

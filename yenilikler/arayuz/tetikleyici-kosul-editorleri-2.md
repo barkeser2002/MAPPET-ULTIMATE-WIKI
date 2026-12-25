@@ -25,4 +25,6 @@ Parça 2/9 · [önceki](tetikleyici-kosul-editorleri.md) · [sonraki](tetikleyic
 | `save_morph` | `SaveMorphTriggerBlock` | `MorphTriggerBlock`'un alt sınıfı; paneli `GuiMorphTriggerBlockPanel` |
 | `voice_audio` | `VoiceAudioTriggerBlock` | Mappet ses motoru |
 
-Her blokta ortak alan: **Sıklık** (`frequency`, `AbstractTriggerBlock`). Her `triggerWithFrequency` çağrısında sayaç artar; `frequency` değerine ulaşınca blok çalışır, sonra sayaç sıfırlanır. `frequency` 1'den küçük olsa bile çalışma aralığı en az 1 kabul edilir (`Math.max(frequency, 1)`). Panelde `GuiTrackpadElement` ile tamsayı, alt sınır 1 olarak girilir (`addDelay()`, başlık `mappet.gui.triggers.frequency` = "Sıklık").
+1.3.38 ile **Kişisel script** adımı da geldi: [eşyaya koyma](../../ozel-alan/esyaya-koyma.md).
+
+Her blokta ortak alan: **Sıklık** (`frequency`, `AbstractTriggerBlock`). Her `triggerWithFrequency` çağrısında sayaç artar; `frequency` değerine ulaşınca blok çalışır, sonra sayaç sıfırlanır. `frequency` 1'den küçük olsa bile çalışma aralığı en az 1 kabul edilir (`Math.max(frequency, 1)`). Panelde tamsayı girilir, alt sınır 1'dir.

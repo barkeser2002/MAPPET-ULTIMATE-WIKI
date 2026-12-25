@@ -27,4 +27,4 @@ Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRu
 | Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
 | Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |
 
-**Bu düğmeler bu sürümde çalışmaz:** `/mp` komutuna `dimension` eklenmemiş (`CommandMappet`), sohbette hata çıkar. Scriptten [`teleportToDimension`](../../api/IScriptPlayer/teleportToDimension.md) kullan.
+Bu düğmeler Mappet 1.3.38 ve üstünde çalışır; `/mp dimension` komutu onunla geldi: [yeni boyut](../../rehberler/bloklar/yeni-boyut.md). Eski sürümlerde sohbette hata çıkar, orada scriptten [`teleportToDimension`](../../api/IScriptPlayer/teleportToDimension.md) kullan.

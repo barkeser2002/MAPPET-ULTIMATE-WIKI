@@ -29,6 +29,6 @@ npc.follow("OyuncuAdi");         // bu oyuncuyu takip et ("@r" rastgele oyuncu)
 npc.follow("");                  // takibi bırak
 ```
 
-`follow` yalnız şablonunda takip zaten ayarlı NPC'de hemen işler: hedefi değiştirir. Takip etmeyen NPC takibe yeniden yüklenince başlar; hemen başlatmanın yolu [follow](../../api/IScriptNpc/follow.md) sayfasında.
+Mappet 1.3.21 ve üstünde `follow` yüklü NPC'de hemen işler. Eski sürümlerde yalnız şablonunda takip zaten ayarlı NPC'de hemen hedef değiştirir; ötekiler takibe yeniden yüklenince başlar. Orada hemen başlatmanın yolu [follow](../../api/IScriptNpc/follow.md) sayfasında.
 
 Devriye: NPC verilen noktalar arasında yürür.

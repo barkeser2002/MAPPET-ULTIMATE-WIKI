@@ -6,7 +6,7 @@
 ScriptVector getBlock()
 ```
 
-Çarpılan bloğun koordinatını döndürür (blok durumunu değil). Yalnızca `isBlock()` doğruyken çağır; blok durumu için `world.getBlock(...)` kullan.
+Çarpılan bloğun koordinatını döndürür (blok durumunu değil). Yalnızca `isBlock()` doğruyken çağır: ışın varlığa çarptıysa hata oluşur, hiçbir şeye çarpmadıysa `null` gelebilir. Blok durumu için `world.getBlock(...)` kullan.
 
 ## Örnek
 

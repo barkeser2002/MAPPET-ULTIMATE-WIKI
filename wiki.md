@@ -31,6 +31,9 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 | Market, çanta ya da ödül menüsü yapmak | [Eşya ve envanter](rehberler/envanter/index.md), [Büyük sistemler](rehberler/sistemler/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md), [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Eşya, envanter ve market](#eşya-envanter-ve-market) | [Arayüz](kopya-kagidi/arayuz.md), [Eşya ve envanter](kopya-kagidi/esya-ve-envanter.md) |
 | Oyun içinde oyun yapmak | [Mini oyunlar](rehberler/oyunlar/index.md) | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | [Mini oyunlar](#mini-oyunlar) | [Arayüz](kopya-kagidi/arayuz.md) |
 | Sunucu düzeni kurmak: rol, meslek, bölge, yetkili aracı | [Büyük sistemler](rehberler/sistemler/index.md), [Sohbet ve komutlar](rehberler/sohbet-ve-komut/index.md) | [Sunucu ve RP](ornekler/sunucu-rp/index.md) | [Rol yapma sistemleri ve paneller](#rol-yapma-sistemleri-ve-paneller), [Yönetim ve yardımcı araçlar](#yönetim-ve-yardımcı-araçlar) | [Komutlar](kopya-kagidi/komutlar.md) |
+| Event, arayüz ve sunucu tetiklerini panelde elle değil scriptle kurmak | [İçeriği scriptle kurma](rehberler/icerik-kurulumu/index.md) | [Tek scriptle sunucu kurulumu](ornekler/sunucu-rp/tek-scriptle-kurulum.md) | - | [Tetik adımları](kopya-kagidi/tetik-adimlari.md) |
+| Video göstermek, sinema açmak | [Video ve sinema](rehberler/video/index.md) | - | - | [Komutlar](kopya-kagidi/komutlar.md) |
+| Kurucu olmadan kendi scriptini yazmak | [Özel alan](ozel-alan/index.md) | - | - | [Özel alanın sınırları](ozel-alan/sinirlar.md) |
 
 ### Aradığın bilgi
 
@@ -45,6 +48,7 @@ Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankasının 
 | Komut yazımı | [Komutlar](kopya-kagidi/komutlar.md) |
 | Hata mesajının anlamı | [Hata mesajları ne diyor](sss/hata-mesajlari.md) |
 | Hatalı satırın doğrusu | [Hatalı satır, doğru satır](sss/hatali-dogru.md) |
+| Scriptin eski sürümü, kimin neyi değiştirdiği | [Scriptin sürüm geçmişi](rehberler/temeller/surum-gecmisi.md) |
 | Sunucu neden takılıyor | [Performans ve takılma](sss/performans.md) |
 | Bir terimin anlamı | [Sözlük](sozluk/index.md) |
 | `let`, `=>`, `class` neden çalışmıyor | [ES5 karşılıkları](kopya-kagidi/es5-karsiliklari.md) |
@@ -67,17 +71,19 @@ Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum ger
 
 ### Nasıl yapılır rehberleri
 
-19 konuda 120 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
+21 konuda 128 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
 
 | Grup | Konu | Neler var | Tarif |
 |---|---|---|---|
-| Temel bilgi | [Temeller](rehberler/temeller/index.md) | Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları | 7 |
+| Temel bilgi | [Temeller](rehberler/temeller/index.md) | Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları, sürüm geçmişi, .js dosyası | 9 |
 | Temel bilgi | [Zamanlama ve döngüler](rehberler/zamanlama/index.md) | scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer | 7 |
 | Temel bilgi | [Veri saklama: state ve JSON](rehberler/veri-saklama/index.md) | Oyuncu ve sunucu state'i, JSON kayıt, geçici bellek, rekor, geçmiş listesi | 7 |
 | Temel bilgi | [Sohbet ve komutlar](rehberler/sohbet-ve-komut/index.md) | Sohbet komutu, sohbeti değiştirme, komut çalıştırma, scriptten script ve olay çağırma | 5 |
-| Menü ve ekran | [Arayüz (UI)](rehberler/arayuz/index.md) | Menü açma, bileşenler, handler, canlı güncelleme, HUD | 10 |
+| Temel bilgi | [İçeriği scriptle kurma](rehberler/icerik-kurulumu/index.md) | Event, fonksiyon ve sunucu tetiklerini scriptle oluşturma (Mappet 1.3.38 ve üstü) | 2 |
+| Menü ve ekran | [Arayüz (UI)](rehberler/arayuz/index.md) | Menü açma, bileşenler, handler, canlı güncelleme, kayıtlı arayüz, HUD | 11 |
 | Menü ve ekran | [Grafik katmanları ve tuşlar](rehberler/grafik/index.md) | Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı | 7 |
 | Menü ve ekran | [Athena UI çizim ekranı](rehberler/athena-arayuz/index.md) | AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü | 8 |
+| Menü ve ekran | [Video ve sinema](rehberler/video/index.md) | Oyuncunun ekranında video, video ekranı bloğu, sinema (Mappet 1.3.38 ve üstü) | 2 |
 | Oyuncu, savaş ve eşya | [Hedef bulma](rehberler/hedefleme/index.md) | Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları | 6 |
 | Oyuncu, savaş ve eşya | [Hareket ve konum](rehberler/hareket/index.md) | Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş | 6 |
 | Oyuncu, savaş ve eşya | [Hasar, can ve ölüm](rehberler/hasar/index.md) | Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış | 5 |
@@ -85,7 +91,7 @@ Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum ger
 | Oyuncu, savaş ve eşya | [Scriptli eşyalar](rehberler/esya-tetikleyici/index.md) | Tetikleyiciler ve gönderdikleri değerler, blok türleri, scripti bağlama, sağ tık, vuruş, tutma, sık hatalar | 8 |
 | Görünüm ve efekt | [Morph ve görünüm](rehberler/morph/index.md) | Morph oluşturma, kopyalama, geçmiş, hologram, dönen resim, duruma göre animasyon | 6 |
 | Görünüm ve efekt | [Efektler: parçacık, ses, iksir](rehberler/efektler/index.md) | Parçacık çizme, renk geçişi, ses çalma, iksir etkisi, patlama ve yıldırım | 6 |
-| Dünya ve NPC | [Bloklar ve dünya](rehberler/bloklar/index.md) | Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık | 6 |
+| Dünya ve NPC | [Bloklar ve dünya](rehberler/bloklar/index.md) | Blok okuma ve koyma, kırıp onarma, küre ve dalga, blok taşıma, geçici blok izi, düşen sandık, yeni boyut | 7 |
 | Dünya ve NPC | [NPC yönetimi](rehberler/npc/index.md) | NPC çağırma, davranış ayarları, koruma komutları, ordu yönetimi, süreli illüzyon | 5 |
 | Büyük işler | [Mini oyunlar](rehberler/oyunlar/index.md) | Oyun iskeleti, ızgara oyunu, gerçek zamanlı döngü, fareyle tahta, oyun salonu | 5 |
 | Büyük işler | [Büyük sistemler](rehberler/sistemler/index.md) | Panel iskeleti, eylem metinleri, bölge tablosu, bildirim ve taslak, büyük veri, yetenek ağacı, mağaza vitrini | 7 |
@@ -127,7 +133,7 @@ Belirtiden çözüme giden kısa cevaplar; her biri ilgili rehbere ve hata avı 
 
 ### Sözlük
 
-Wiki'de ve scriptlerde geçen 101 terimin kısa tanımı (subject, state, tick, handler, tetikleyici ve ötekiler), her biri ilgili sayfaya bağlantılı: [sozluk/index.md](sozluk/index.md)
+Wiki'de ve scriptlerde geçen 103 terimin kısa tanımı (subject, state, tick, handler, tetikleyici ve ötekiler), her biri ilgili sayfaya bağlantılı: [sozluk/index.md](sozluk/index.md)
 
 ## Başvuru
 
@@ -135,15 +141,15 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 
 ### Mappet API sınıfları
 
-51 sınıf, 750 yöntem; ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri işe göre listeler; her yöntemin imzası, Türkçe açıklaması ve kısa örneği kendi sayfasındadır. Örnekler oyunda denenmedi. Yalnız yeni Mappet sürümünde olanlar sayfalarında işaretlidir. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api-turkce.txt](ai/api-turkce.txt)
+56 sınıf, 822 yöntem; ne işe yaradıklarına göre gruplu. Sınıf sayfası yöntemleri işe göre listeler; her yöntemin imzası, Türkçe açıklaması ve kısa örneği kendi sayfasındadır. Örnekler oyunda denenmedi. Yalnız yeni Mappet sürümünde olanlar sayfalarında işaretlidir. Giriş: [api/index.md](api/index.md) · tek dosyalık özet: [ai/api-turkce.txt](ai/api-turkce.txt)
 
 #### Başlangıç nesneleri
 
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
 | [IScriptEvent](api/IScriptEvent/index.md) | `c`: script fonksiyonuna gelen olay. Özne, dünya, sunucu, tetikleyicinin değerleri, zamanlama, komut | 20 |
-| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 38 |
-| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 18 |
+| [IScriptFactory](api/IScriptFactory/index.md) | `mappet`: her scriptte hazır duran nesne. Morph, eşya, menü, NBT, blok durumu oluşturma; ortak değişkenler | 40 |
+| [IScriptServer](api/IScriptServer/index.md) | Sunucu: oyuncu ve varlık bulma, dünyalar, sunucu state'i, script çalıştırma | 29 |
 | [IMappetLogger](api/IMappetLogger/index.md) | Mappet günlüğüne hata, uyarı ve bilgi yazma | 4 |
 | [IScriptHttpResponse](api/IScriptHttpResponse/index.md) | `c.httpGet` ve `c.httpPost` isteğinin cevabı: durum kodu, gövde, hata (yeni sürüm) | 6 |
 
@@ -152,7 +158,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 | Sınıf | Ne işe yarar | Yöntem |
 |---|---|---|
 | [IScriptEntity](api/IScriptEntity/index.md) | Bütün varlıklar: konum, bakış, hız, can, hasar, eşya, iksir, morph, kilitleme | 118 |
-| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 64 |
+| [IScriptPlayer](api/IScriptPlayer/index.md) | Oyuncu: mesaj, başlık, oyun kipi, envanter, deneyim, görevler, menü açma, ses | 67 |
 | [IScriptNpc](api/IScriptNpc/index.md) | Mappet NPC'si: kimlik, davranış ayarları, hız, hasar, takip, devriye | 46 |
 | [IScriptEntityItem](api/IScriptEntityItem/index.md) | Yere düşmüş eşya: yaş, sahip, alınma gecikmesi | 16 |
 
@@ -186,6 +192,16 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 | [INBT](api/INBT/index.md) | Bütün NBT türlerinin ortak yöntemleri | 8 |
 | [INBTCompound](api/INBTCompound/index.md) | Anahtarlı NBT: menü verisi, eşya ve morph ayarları | 29 |
 | [INBTList](api/INBTList/index.md) | Sıralı NBT listesi | 34 |
+
+#### İçerik ve sunucu ayarları (yeni sürüm)
+
+| Sınıf | Ne işe yarar | Yöntem |
+|---|---|---|
+| [IMappetContent](api/IMappetContent/index.md) | Kayıtlı event, fonksiyon, arayüz, HUD, diyalog ve videolar (`c.getServer().getEvents()` gibi): okuma, kaydetme, kopyalama, silme, klasörler (yeni sürüm) | 14 |
+| [IMappetEventBuilder](api/IMappetEventBuilder/index.md) | Eventi adım adım kuran nesne (`mappet.createEventBuilder`): komut, bekleme, koşul, script, iptal (yeni sürüm) | 11 |
+| [IMappetFunctionBuilder](api/IMappetFunctionBuilder/index.md) | Paneldeki görsel fonksiyonu kuran nesne (`mappet.createFunctionBuilder`): girdiler, değişken, dönüş değeri (yeni sürüm) | 6 |
+| [IMappetServerSettings](api/IMappetServerSettings/index.md) | Sunucu ve Forge tetikleri (`c.getServer().getSettings()`): tetiği adıyla alma, listeleme, script adımlarını temizleme (yeni sürüm) | 7 |
+| [IMappetTrigger](api/IMappetTrigger/index.md) | Tek bir tetik: script, event, komut, ses, state, eşya adımı ekleme, değiştirme, silme (yeni sürüm) | 18 |
 
 #### Menü kurma
 
@@ -230,7 +246,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 
 ### Kopya kâğıtları
 
-22 özet sayfa: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Dizin: [kopya-kagidi/index.md](kopya-kagidi/index.md)
+23 özet sayfa: çağrı tabloları, ad listeleri, çevirme tabloları ve kopyalanacak küçük kalıplar. Dizin: [kopya-kagidi/index.md](kopya-kagidi/index.md)
 
 | Grup | Sayfa | Ne var |
 |---|---|---|
@@ -240,6 +256,7 @@ Script yazarken bakılacak sayfalar: yöntem imzaları, ad listeleri, hazır kal
 | Dil | [Hazır küçük fonksiyonlar](kopya-kagidi/hazir-fonksiyonlar.md) | Kopyalanıp yapıştırılacak yardımcılar: sayı, yazı, konum, liste, oyuncu bulma, hata yakalama |
 | Mappet çağrıları | [Olay nesnesi (c)](kopya-kagidi/olay-nesnesi.md) | c üzerindeki bütün çağrılar, tetikleyiciye göre subject ve object, her fonksiyonun ilk satırları |
 | Mappet çağrıları | [Sunucu tetikleyicileri](kopya-kagidi/tetikleyiciler.md) | Her tetikleyicinin subject ve object'i, gönderdiği değerler, iptal edilip edilemediği, tipik kullanımı |
+| Mappet çağrıları | [Tetik adımları](kopya-kagidi/tetik-adimlari.md) | Scriptle tetiğe eklenen adımların türleri, zorunlu ve isteğe bağlı alanları, varsayılanları (Mappet 1.3.38 ve üstü) |
 | Mappet çağrıları | [Oyuncu ve varlık](kopya-kagidi/oyuncu-ve-varlik.md) | En çok kullanılan varlık ve oyuncu çağrıları: kimlik, konum, can, eşya, iksir, mesaj, ses, kilit |
 | Mappet çağrıları | [NPC](kopya-kagidi/npc.md) | Çağırma ve bulma, davranış ayarları ve ne zaman işledikleri, takip ve devriye, hasar kuralları, temizlik |
 | Mappet çağrıları | [Dünya ve blok](kopya-kagidi/dunya-ve-blok.md) | Dünya, blok durumu ve ışın çağrıları; koordinat yuvarlama, sessiz sınırlar, kutu gezme kalıbı |
@@ -295,14 +312,14 @@ OBJ ve Blockbuster modelleri: [model listesi](modeller/index.md), [OBJ parçalar
 
 ### Örnek scriptler
 
-173 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
+174 hazır örnek, konularına ve düzeylerine göre. Her sayfa örneğin ne yaptığını, nasıl kurulduğunu, kodunu ve değiştirilecek ayarlarını verir; biri dışında oyunda denenmediler. Bölümler ve başlangıç düzeyi örnekler: [ornekler/index.md](ornekler/index.md) · ham dosyalar: [raw/ornekler/](raw/ornekler/)
 
 | Bölüm | Neler var | Örnek |
 |---|---|---|
 | [Güç ve efekt](ornekler/guc-efekt/index.md) | Vuruş ve mermi güçleri, alan büyüleri, hareket, dönüşüm ve destek güçleri, parçacık gösterileri | 36 |
 | [NPC ve görev](ornekler/npc-gorev/index.md) | Konuşan NPC, diyalog, görev, boss savaşı, fraksiyon ve hikâye sahnesi | 33 |
 | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | Menü, form, HUD, Athena UI ekranı; menüde ve dünyada oynanan mini oyunlar | 47 |
-| [Sunucu ve RP](ornekler/sunucu-rp/index.md) | Para, meslek, ışınlanma, bölge, kapı, ödül, etkinlik, yönetim ve oyuncu verisi | 57 |
+| [Sunucu ve RP](ornekler/sunucu-rp/index.md) | Para, meslek, ışınlanma, bölge, kapı, ödül, etkinlik, yönetim ve oyuncu verisi | 58 |
 
 ### Gerçek scriptler
 
@@ -729,7 +746,7 @@ Ayrıca yüklenen 164 scriptin alfabetik listesi: [root-scripts/index.md](root-s
 
 ## Yeni sürüm
 
-Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; wiki'nin geri kalanı genel Mappet'i anlatır. Yazılanlar Mappet kaynak koduyla (v1.2.483) karşılaştırıldı, oyunda denenmedi.
+Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; wiki'nin geri kalanı genel Mappet'i anlatır. "Mappet 1.3.38 ve üstü" yazan sayfalar en yenileridir. Yazılanlar Mappet 1.3.38 kaynak koduyla karşılaştırıldı; aksi yazmayan sayfalar oyunda denenmedi.
 
 ### Yeni sürüm: deneme rehberi
 
@@ -748,9 +765,27 @@ Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.
 | [Paket dışa/içe aktarma ve script bütünlüğü](yeni-surum/paketler.md) | `/mp pack export/import`, onaysız script'ler, `/mp script dts` |
 | [Kontrol listesi ve bilinen açıklar](yeni-surum/kontrol-listesi.md) | İşaretlenecek maddeler, bilinen hatalar, sorun bildirme |
 
+### Özel alan
+
+Oyuncunun kişisel çalışma yeri: kendi scriptleri, HUD'ları, arayüzleri, tuşları, eşya deposu ve morph yedekleri. `O` tuşuyla ya da `/alan` ile açılır; Mappet 1.3.38 ve üstü gerekir. Tek oyunculu dünyada ve iki oyunculu yerel ağda denendi. Dizin: [ozel-alan/index.md](ozel-alan/index.md)
+
+| Sayfa | Ne var | Parça |
+|---|---|---|
+| [Giriş ve izinler](ozel-alan/giris.md) | Açmanın üç yolu, kime ait olduğu, hangi bölümün hangi izni istediği | 2 |
+| [İlk script](ozel-alan/ilk-script.md) | Yazma, çalıştırma, `/alan calistir`, adın önce kendi alanında aranması | 3 |
+| [Olaylar, tuşlar ve zamanlayıcı](ozel-alan/olaylar-ve-tuslar.md) | Script ayarları penceresi, 28 olay, tuş verme, `executeScript`, `scheduleScript` | 5 |
+| [HUD editörü](ozel-alan/hud-editoru.md) | HUD'u ekrana koyma, scriptten `changeHUDMorph` ile değiştirme | 2 |
+| [Arayüz editörü](ozel-alan/arayuz-editoru.md) | Oyunda açma, `mappet.getUI`, düğmeye kod bağlama | 2 |
+| [Eşyaya, bloğa ve sunucu ayarına koyma](ozel-alan/esyaya-koyma.md) | Kişisel script adımı, gereken izinler, başkaları için çalışması | 2 |
+| [Paylaşma](ozel-alan/paylasma.md) | Çalıştırabilir, Görebilir, Düzenleyebilir; süre, kabul etme | 3 |
+| [Eşya deposu](ozel-alan/depo.md) | Taşıma, sınırlar, mesajlar, kilitli depo | 3 |
+| [Morph yedekleri](ozel-alan/morph-yedekleri.md) | Morph'u ayarlarıyla yedekleme ve geri getirme | 2 |
+| [İşlem limiti, sınırlar ve konsol](ozel-alan/sinirlar.md) | Süre hakkı, sayılar, konsol mesajlarının anlamı | 3 |
+| [Kurucular için](ozel-alan/kurucular.md) | Sınırları değiştirme, hepsini durdurma, oyuncuların alanları, depo kilidini açma | 3 |
+
 ### Yeni sürüm başvurusu (Aralık 2026)
 
-Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 44 konu, 254 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
+Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 46 konu, 266 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
 
 #### Script yenilikleri
 
@@ -783,6 +818,7 @@ Giriş: [yenilikler/script/index.md](yenilikler/script/index.md)
 | [Script sandbox (hangi sınıflara erişilir, dosya hapishanesi, komut koruması)](yenilikler/script/sandbox.md) | 10 |
 | [Varlık, oyuncu ve NPC script API'si: Aralık 2026 değişiklikleri](yenilikler/script/varlik-degisiklikleri.md) | 5 |
 | [Diğer script API değişiklikleri (Aralık 2026)](yenilikler/script/diger-degisiklikler.md) | 5 |
+| [Script'ten event, arayüz ve tetik oluşturma](yenilikler/script/icerik-api.md) | 10 |
 
 #### Arayüz ve paneller
 
@@ -816,6 +852,7 @@ Giriş: [yenilikler/paket-guvenlik/index.md](yenilikler/paket-guvenlik/index.md)
 | [Güvenlik paneli, izinler ve oturum onayı](yenilikler/paket-guvenlik/guvenlik-paneli.md) | 9 |
 | [Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)](yenilikler/paket-guvenlik/dogrulanmis-client.md) | 7 |
 | [Lisans sistemi (sunucu sahibi)](yenilikler/paket-guvenlik/lisans.md) | 5 |
+| [Script kilidi ve yaratıcı kipte eşya koruması](yenilikler/paket-guvenlik/script-kilidi.md) | 2 |
 
 #### Nashorn script motoru
 

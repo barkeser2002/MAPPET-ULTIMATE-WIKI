@@ -2,7 +2,12 @@
 
 [← Kopya kâğıtları](index.md) · [← Master](../wiki.md)
 
-Parça 3/4 · [önceki](tetikleyiciler-2.md) · [sonraki](tetikleyiciler-4.md)
+Parça 3/5 · [önceki](tetikleyiciler-2.md) · [sonraki](tetikleyiciler-4.md)
+
+- `player_item_toss` iptal edilince eşya envantere dönmez, yok olur. Atmayı engellemek istiyorsan iptal ettikten sonra `p.giveItem(c.getValue("entityItem").getItem())` ile geri ver.
+- `block_click`, `player_open_container` ve `player_close_container` Mappet 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldı. Eski sürümlerde yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır; orada `block_interact` ve `block_break` kullan.
+- Bu üçü gerçek oyunda denendi, ama ayrı çalışan sunucuda henüz denenmedi. `inventory` üretim masası gibi kaplarda gelmeyebilir. Oyuncu kendi envanterini kapatınca da `player_close_container` gelir.
+- Panel `block_click` için "yalnızca hayatta kalma" der; koda göre yaratıcı kipte de gelir (oyunda denenmedi).
 
 ## Varlık
 
@@ -10,23 +15,7 @@ Parça 3/4 · [önceki](tetikleyiciler-2.md) · [sonraki](tetikleyiciler-4.md)
 | --- | --- | --- | --- |
 | `entity_attacked` | vurulan, vuran | `damage`, `damageType` | evet |
 | `entity_damaged` | hasar alan, saldıran | `damage`, `damageType`, `attacker` | evet |
-| `entity_death` | ölen, öldüren | yok | evet |
-| `living_knockback` | itilen, iten | `strength`, `ratioX`, `ratioZ` | evet |
+| `entity_death` | ölen, öldüren | `damageType`, varsa `killer` | evet |
+| `living_knockback` | itilen, iten | `strength`, `ratioX`, `ratioZ`, `attacker` | evet |
 | `projectile_impact` | mermi, çarptığı varlık | `pos`, `entity`, `projectile`, `thrower` | evet |
-| `living_equipment_change` | kuşanan varlık | `item`, `slot` | hayır |
-
-- `entity_attacked` saldırı anında, `entity_damaged` zırh hesaplandıktan sonra, can azalmadan hemen önce çalışır. Gerçekten alınacak hasar ikincisindedir.
-- Oyuncunun ölümü `entity_death` değil `player_death` tetikler. İkisini de istiyorsan scripti ikisine de bağla.
-- Düşme, ateş, açlık gibi hasarlarda saldıran yoktur: `c.getObject()` `null` gelir.
-
-## Sunucu ve state
-
-| Tetikleyici | Subject | Değerler | Ne zaman |
-| --- | --- | --- | --- |
-| `server_load` | yok | yok | Sunucu açılırken bir kez |
-| `server_tick` | yok | yok | Saniyede 20 kez |
-| `state_changed` | state'in sahibi; sunucu state'inde yok | `entity`, `key`, `current`, `previous` | Bir state değişince |
-
-- Subject olmayan olayda `c.getWorld()` da `null` gelir. Dünyayı `c.getServer().getWorld(0)` ile al, oyuncuları `c.getServer().getAllPlayers()` ile gez.
-- `server_tick` için tetikleyici bloğundaki sıklık (frequency) ayarını kullan; saniyede bir yetecek işi her tick yapma.
-- `state_changed` içinde state yazmak aynı tetikleyiciyi yeniden doğurur. Yalnızca belirli bir `key` için iş yap ve onu yazma.
+| `living_equipment_change` | kuşanan varlık | `item`, `previous`, `slot` | hayır |

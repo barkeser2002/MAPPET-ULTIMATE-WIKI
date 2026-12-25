@@ -6,7 +6,7 @@ Parça 1/4 · [sonraki](dosya-yedek-yapay-zeka-2.md)
 
 ## Scriptlerimi nasıl yedeklerim?
 
-Dünya klasöründeki `mappet` klasörünü kopyala. İçinde yalnızca scriptler değil NPC, görev, diyalog ve HUD'lar da vardır. Sunucu tetikleyicileri `mappet/settings.json`, sunucu state'leri `mappet/states.json` dosyasındadır; tek başına `scripts` klasörünü almak ikisini de dışarıda bırakır. Oyuncu kayıtları (oyuncu state'leri) dünyanın oyuncu verisindedir, onlar için dünya klasörünün tamamını yedekle.
+Dünya klasöründeki `mappet` klasörünü kopyala. İçinde yalnızca scriptler değil NPC, görev, diyalog ve HUD'lar da vardır. Sunucu tetikleyicileri `mappet/settings.json`, sunucu state'leri `mappet/states.json` dosyasındadır; tek başına `scripts` klasörünü almak ikisini de dışarıda bırakır. Oyuncu state'leri ve [özel alanlar](../ozel-alan/index.md) (1.3.38 ve üstü) burada değildir, onlar için dünya klasörünün tamamını yedekle.
 
 Kopyayı oyun ya da sunucu kapalıyken al. Açıkken alınan kopyada son değişiklikler eksik kalabilir.
 
@@ -17,6 +17,8 @@ Kopyayı oyun ya da sunucu kapalıyken al. Açıkken alınan kopyada son değiş
 3. Tetikleyicileri yeni dünyada kur; onlar script dosyasının içinde değildir.
 4. Scriptin beklediği NPC, HUD, olay ve state'lerin yeni dünyada olup olmadığına bak.
 5. `/mp script exec @s ad` ile dene.
+
+Sunucu klasörüne erişimin yoksa: [.js dosyasından yükle](../rehberler/temeller/js-dosyasi.md) (1.3.38 ve üstü).
 
 Scriptli eşyalar kendi NBT'sinde yalnızca script adını taşır; script yoksa eşya sessiz kalır.
 

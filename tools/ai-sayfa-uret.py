@@ -15,6 +15,7 @@ okuyabileceği dosyalara toplar:
     ai/yeni-surum.txt   yeni Mappet sürümünün deneme rehberi
     ai/yenilikler-<bölüm>.txt  yeni sürüm başvurusunun bir bölümü (script, arayüz, paket-guvenlik)
     ai/nashorn.txt      Nashorn script motoru
+    ai/ozel-alan.txt    oyuncuların kendi HUD, arayüz ve scriptlerini yaptığı özel alan
     ai/ornekler.txt     hazır örnek scriptlerin düzeyli ve mutlak bağlantılı listesi
     ai/teknikler.txt    bütün teknik notları
     ai/api-turkce.txt   bütün API sınıflarının Türkçe imza özeti (api/ sayfalarından)
@@ -33,8 +34,8 @@ Kullanım (depo kökünden, Python 3, ek paket gerekmez):
     python tools/ai-sayfa-uret.py --javadoc "C:\\yol\\mappet-wiki-MAPPET"
 
 İlk biçim rehberler/, calismalar/, kopya-kagidi/, sss/, sozluk/, teknikler/,
-yeni-surum/, yenilikler/, nashorn/, ornekler/, api/ ve wiki.md içeriğinden her
-şeyi yeniden kurar; yalnız Javadoc dosyalarına (ai/api.txt, ai/api/) dokunmaz.
+yeni-surum/, yenilikler/, nashorn/, ozel-alan/, ornekler/, api/ ve wiki.md
+içeriğinden her şeyi yeniden kurar; yalnız Javadoc dosyalarına (ai/api.txt, ai/api/) dokunmaz.
 Çıktının sonunda wiki.md ve README.md içindeki eski kalmış sayıları, wiki.md'de
 satırı olmayan scriptleri ve API sınıflarını da söyler.
 İkinci biçim Javadoc dosyalarını da metin dökümlerinden (her sınıf için bir .txt)
@@ -215,6 +216,8 @@ def hedef_cevir(hedef, dizin, kip, bu=''):
         return (None, 'bu dosyada') if paket == bu else (url(paket), '')
     if p[0] == 'nashorn' and len(p) == 2 and var_mi('nashorn/index.md'):
         return (None, 'bu dosyada') if bu == 'ai/nashorn.txt' else (url('ai/nashorn.txt'), '')
+    if p[0] == 'ozel-alan' and len(p) == 2 and var_mi('ozel-alan/index.md'):
+        return (None, 'bu dosyada') if bu == 'ai/ozel-alan.txt' else (url('ai/ozel-alan.txt'), '')
     if p[0] == 'teknikler':
         if kip == 'tam':
             return None, '' if p[-1].startswith('index') else parca_koku(yol)
@@ -437,13 +440,14 @@ def yeni_surum_bolumu(kip, seviye):
     return '\n\n'.join(b), len(sayfalar)
 
 
-# Yeni sürüm başvurusu (Aralık 2026): yenilikler/<bölüm>/ ve nashorn/.
+# Yeni sürüm başvurusu (Aralık 2026): yenilikler/<bölüm>/, nashorn/ ve ozel-alan/.
 # llms-full.txt'ye girmez (yaklaşık 400 KB); her bölüm kendi paketindedir.
 YENILIK_BOLUMLERI = [
     ('yenilikler/script', 'ai/yenilikler-script.txt', 'Script yenilikleri'),
     ('yenilikler/arayuz', 'ai/yenilikler-arayuz.txt', 'Arayüz ve paneller'),
     ('yenilikler/paket-guvenlik', 'ai/yenilikler-paket-guvenlik.txt', 'İçerik paketi ve güvenlik'),
     ('nashorn', 'ai/nashorn.txt', 'Nashorn script motoru'),
+    ('ozel-alan', 'ai/ozel-alan.txt', 'Özel alan: oyuncuların kendi HUD, arayüz ve scriptleri'),
 ]
 
 
@@ -453,8 +457,8 @@ def yenilik_paketi(dizin, bu, baslik):
         return '', 0
     giris, sayfalar = dizin_icerigi(dizin)
     b = ['# Mappet yeni sürüm başvurusu: %s' % baslik, '',
-         '> MAPPET ULTIMATE WIKI içindeki "%s" bölümü (%d konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, '
-         'oyunda denenmedi. %s Giriş sayfası ve diğer paketler: %s'
+         '> MAPPET ULTIMATE WIKI içindeki "%s" bölümü (%d konu) tek dosyada. Mappet kaynak kodundan yazıldı; '
+         'aksi yazmayan sayfalar oyunda denenmedi. %s Giriş sayfası ve diğer paketler: %s'
          % (baslik, len(sayfalar), 'Motorun genel işleyişi her sürümde aynıdır; ayarlar, require() ve script bütünlüğü '
             'gibi kısımlar yalnızca yeni Mappet sürümündedir.' if dizin == 'nashorn' else 'Buradaki yöntemler, ayarlar ve '
             'komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet\'te yoktur.', url('llms.txt')),
@@ -1082,7 +1086,7 @@ def denetim(sayilar):
     if not kb or abs(int(kb.group(1)) - sayilar['tam_kb']) > sayilar['tam_kb'] * 0.05:
         uyari.append('README.md: llms-full.txt boyutu yaklaşık %d KB' % sayilar['tam_kb'])
     satirli = set()
-    for m in re.finditer(r'^\| \[.*\]\(((?:yenilikler|nashorn)/\S+\.md)\) \| (\d+) \|$', oku('wiki.md'), flags=re.M):
+    for m in re.finditer(r'^\| \[.*\]\(((?:yenilikler|nashorn|ozel-alan)/\S+\.md)\) \| (?:.* \| )?(\d+) \|$', oku('wiki.md'), flags=re.M):
         satirli.add(m.group(1))
         n = len(parca_dosyalari(m.group(1)))
         if n != int(m.group(2)):

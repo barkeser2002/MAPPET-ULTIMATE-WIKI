@@ -28,5 +28,5 @@ Gezinmenin grupları ve sırası:
 |---|---|
 | İÇERİK | Görevler, Görev zincirleri, Diyaloglar, NPC'ler, Fraksiyonlar, Üretim masaları |
 | MANTIK | Olaylar, Fonksiyonlar, Koşul modelleri, Scriptler, Bölgeler |
-| GÖRSEL | Arayüzler, HUD sahneleri, Sesler, Dokular, Modeller |
+| GÖRSEL | Arayüzler, HUD sahneleri, Videolar (1.3.38), Sesler, Dokular, Modeller |
 | SUNUCU | Sunucu ayarları, Boyutlar, Loglar, Güvenlik |
