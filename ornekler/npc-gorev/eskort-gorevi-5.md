@@ -47,7 +47,7 @@ function soyle(p, metin)
 
 ## Nasıl çalışır, nelere dikkat
 
-- `follow(ad)` tek başına yetmez: takip görevi, NPC takip hedefi dolu olan bir duruma geçerken kurulur. Script bu yüzden önce `setNpcState("takip")` çağırır.
+- Mappet 1.3.21'den eski sürümlerde `follow(ad)` tek başına yetmez: takip görevi, NPC takip hedefi dolu olan bir duruma geçerken kurulur. Script bu yüzden önce `setNpcState("takip")` çağırır; yeni sürümde de çalışır.
 - Bütün çıkışlar `bitir` fonksiyonundan geçer; NPC yarı yolda kalmaz, sağ kalan haydutlar silinir.
 - Mappet görevine bağlamak için Durum hedefi: `state("eskort.kervanci", subject) >= 1`. Görev kabul edilince state'i sıfırla.
 

@@ -1,0 +1,366 @@
+# IMappetContent (yalnızca yeni sürümde)
+
+> Mappet scripting API sınıfı, 14 yöntem: imza, Türkçe açıklama ve örnek. "Yeni sürüm" işaretli yöntemler eski Mappet sürümlerinde yoktur. Bütün sınıfların özeti: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce.txt · giriş sayfası: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Paneldeki bir içerik türünün tamamı: event, fonksiyon, arayüz, HUD, diyalog ya da video. Altı türde de yöntemler aynıdır.
+
+- Ad, paneldeki addır: `klasör/ad`. Uzantı yazılmaz
+- Değişiklik hemen kaydedilir, açık panellerde görünür ve Security denetim kaydına `script:AD` adıyla düşer
+- İçerik olarak kurucu, `createUI` sonucu, NBT ya da aynı anahtarları taşıyan bir JS nesnesi verilir
+- Yanlış ad, olmayan klasör ya da bozuk içerik, nedenini yazan bir hata verir
+- İçerik panelde birinin önünde açıksa script onu değiştiremez; hata, kimde açık olduğunu yazar
+- Script, içeriğin içine kod metni ekleyemez; kayıtlı bir scriptin adını verir
+- Yalnızca sunucunun ana iş parçacığında çalışır; başka bir iş parçacığındaki işi `c.scheduleScript` ile oraya taşı
+
+- Nasıl alınır: `c.getServer().getEvents()`, `getFunctions()`, `getUIs()`, `getHUDs()`, `getDialogues()`, `getVideos()`
+- Ayrıca bak: [Yeni sürüm: içerik API'si](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+
+## Tam örnek
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    events.createFolder("gorev");
+    events.set("gorev/basla", mappet.createEventBuilder().command("/say Görev başladı"));
+
+    if (!events.has("gorev/yedek"))
+    {
+        events.copy("gorev/basla", "gorev/yedek");
+    }
+
+    c.send(events.keys("gorev").size() + " görev eventi var");
+}
+```
+
+## Okuma
+
+### keys
+
+```java
+List<String> keys()
+List<String> keys(String folder)
+```
+
+Bu türdeki bütün adları sıralı liste olarak döndürür. Klasör verirsen yalnız o klasördekiler gelir.
+
+- Alt klasörlerin içindekiler de listeye girer
+- Klasör yoksa hata verir; önce `hasFolder` ile sor
+- Boş klasörler burada görünmez, onlar için `getFolders` kullan
+
+```javascript
+function main(c)
+{
+    var adlar = c.getServer().getEvents().keys();
+
+    c.send(adlar.size() + " event var");
+
+    for (var i = 0; i < adlar.size(); i++)
+    {
+        c.send(adlar.get(i));
+    }
+}
+```
+
+### has
+
+```java
+boolean has(String id)
+```
+
+Bu adda bir içerik var mı, söyler. Boş ya da `null` ad için `false` döner.
+
+```javascript
+function main(c)
+{
+    var huds = c.getServer().getHUDs();
+
+    if (huds.has("boss")) c.getPlayer().setupHUD("boss");
+    else c.send("boss adlı HUD yok.");
+}
+```
+
+### get
+
+```java
+INBTCompound get(String id)
+```
+
+İçeriğin verisini NBT ([INBTCompound](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/INBTCompound.txt)) olarak döndürür; bu adda içerik yoksa `null`.
+
+Gelen veri bir kopyadır. Üzerinde yaptığın değişiklik, `set` ile geri vermeden kaydedilmez. Dosyası bozuk olan içerik hata verir.
+
+```javascript
+function main(c)
+{
+    var huds = c.getServer().getHUDs();
+    var hud = huds.get("boss");
+
+    if (!hud) return c.send("boss adlı HUD yok.");
+
+    hud.setByte("Global", 1);
+    huds.set("boss", hud);
+}
+```
+
+## Yazma
+
+### create
+
+```java
+void create(String id, Object content)
+void create(String id, Object content, String folder)
+```
+
+Yeni içerik oluşturur. Ad doluysa hata verir; üzerine yazmak için `set` kullan.
+
+- Klasörü adın içine yaz (`"gorev/basla"`) ya da üçüncü parametreyle ver
+- Klasör önceden var olmalı; yoksa hata verir. Böylece yanlış yazılan ad yeni klasör açmaz
+- Ad en çok 200 karakterdir ve şunları içeremez: `\ : * ? " < > |`
+- Adın hiçbir parçası boş olamaz, nokta ya da boşlukla başlayıp bitemez
+
+Kısa yolu: [`server.createEvent`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt).
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    events.createFolder("gorev");
+
+    if (!events.has("gorev/basla"))
+    {
+        events.create("basla", mappet.createEventBuilder()
+            .command("/say Görev başladı"), "gorev");
+    }
+}
+```
+
+### set
+
+```java
+boolean set(String id, Object content)
+```
+
+İçeriği oluşturur; aynı adda içerik varsa onunla değiştirir. Bir şey yazıldıysa `true` döner.
+
+Yeni içerik kayıtlı olanla aynıysa hiçbir şey yazmaz ve `false` döner. Bu yüzden kurulum scripti her sunucu açılışında çalışabilir.
+
+- `createEventBuilder` sonucu eventlere ya da fonksiyonlara, `createFunctionBuilder` sonucu yalnız fonksiyonlara kaydedilir
+- `createUI` sonucu yalnız arayüzlere kaydedilir; bağlı script ve fonksiyon da saklanır
+- `createAthenaUI` ile yapılan ekran kaydedilemez
+- Tanınmayan alan hata verir; hata geçerli alanları sayar
+- Klasör önceden var olmalı
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI("market", "tikla").background();
+
+    ui.button("Satın al").id("al").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+
+    if (c.getServer().getUIs().set("market", ui))
+    {
+        c.send("Market arayüzü güncellendi.");
+    }
+}
+```
+
+## Ad ve silme
+
+### copy
+
+```java
+void copy(String id, String newId)
+```
+
+İçeriği yeni adla kopyalar. Kaynak yoksa ya da yeni ad doluysa hata verir.
+
+```javascript
+function main(c)
+{
+    var diyaloglar = c.getServer().getDialogues();
+
+    if (diyaloglar.has("koylu") && !diyaloglar.has("koylu_yedek"))
+    {
+        diyaloglar.copy("koylu", "koylu_yedek");
+    }
+}
+```
+
+### rename
+
+```java
+void rename(String id, String newId)
+```
+
+İçeriğin adını değiştirir. Yeni ad başka bir klasörde de olabilir; klasör önceden var olmalı.
+
+- Kaynak yoksa ya da yeni ad doluysa hata verir
+- Eski adı kullanan tetikler ve eventler **güncellenmez**; onları sen düzelt
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    if (events.has("hosgeldin") && !events.has("karsilama"))
+    {
+        events.rename("hosgeldin", "karsilama");
+
+        // Eski adı kullanan tetik adımını da düzelt
+        if (giris.has("hosgeldin")) giris.update("hosgeldin", {event: "karsilama"});
+    }
+}
+```
+
+### move
+
+```java
+void move(String id, String folder)
+```
+
+İçeriği adını koruyarak bir klasöre taşır. Boş metin (`""`) ana klasördür.
+
+Klasör önceden var olmalı. Hedefte aynı ad varsa hata verir. Eski adı kullanan tetikler güncellenmez.
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    events.createFolder("gorev");
+
+    if (events.has("basla") && !events.has("gorev/basla"))
+    {
+        events.move("basla", "gorev"); // yeni adı: gorev/basla
+    }
+}
+```
+
+### delete
+
+```java
+boolean delete(String id)
+```
+
+İçeriği siler. Bu adda içerik yoksa `false` döner.
+
+Silinen içerik geri gelmez; önce `copy` ile yedek alabilirsin. İçeriği kullanan tetikler olduğu gibi kalır.
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    if (events.delete("gorev/yedek")) c.send("Yedek silindi.");
+    else c.send("Yedek zaten yok.");
+}
+```
+
+## Klasörler
+
+### getFolders
+
+```java
+List<String> getFolders()
+```
+
+Bütün klasörleri sıralı liste olarak döndürür; boş klasörler de girer. Adların sonunda `/` olmaz.
+
+```javascript
+function main(c)
+{
+    var klasorler = c.getServer().getEvents().getFolders();
+
+    for (var i = 0; i < klasorler.size(); i++)
+    {
+        c.send("Klasör: " + klasorler.get(i));
+    }
+}
+```
+
+### hasFolder
+
+```java
+boolean hasFolder(String folder)
+```
+
+Bu klasör var mı, söyler.
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    if (events.hasFolder("gorev")) c.send(events.keys("gorev").size() + " görev eventi var");
+}
+```
+
+### createFolder
+
+```java
+boolean createFolder(String folder)
+```
+
+Klasör oluşturur; üstündeki klasörler yoksa onları da açar. Klasör zaten varsa `false` döner, hata vermez.
+
+Eventler için kısa yolu: [`server.createEventFolder`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt).
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    events.createFolder("gorev/yan");
+    events.set("gorev/yan/basla", mappet.createEventBuilder().command("/say Yan görev"));
+}
+```
+
+### renameFolder
+
+```java
+void renameFolder(String folder, String newFolder)
+```
+
+Klasörün adını içindekilerle birlikte değiştirir.
+
+Klasör yoksa, yeni ad doluysa ya da klasör kendi içine taşınmak istenirse hata verir. Eski adları kullanan tetikler güncellenmez.
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    if (events.hasFolder("gorev") && !events.hasFolder("gorevler"))
+    {
+        events.renameFolder("gorev", "gorevler");
+    }
+}
+```
+
+### deleteFolder
+
+```java
+boolean deleteFolder(String folder)
+boolean deleteFolder(String folder, boolean withContent)
+```
+
+Klasörü siler. Klasör yoksa `false` döner.
+
+- Tek parametreyle yalnız boş klasör silinir; doluysa hata verir
+- İkinci parametre `true` ise içindeki **her şey** de silinir ve geri gelmez
+
+```javascript
+function main(c)
+{
+    var events = c.getServer().getEvents();
+
+    if (events.hasFolder("deneme") && events.keys("deneme").size() === 0)
+    {
+        events.deleteFolder("deneme");
+    }
+}
+```

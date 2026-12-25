@@ -2,12 +2,14 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](index-2.md)
+Parça 1/3 · [sonraki](index-2.md)
 
-Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma.
+Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve başka script çalıştırma. Yeni sürümde event, arayüz, HUD gibi kayıtlı içerikler ve sunucu tetikleri de buradan yönetilir.
 
 - Nasıl alınır: `c.getServer()`
 - Özgün İngilizce Javadoc: [ai/api/IScriptServer.txt](../../ai/api/IScriptServer.txt)
+
+Yöntem grupları: [Oyuncular ve varlıklar](index.md) · [Dünya ve state](index.md) · [Script çalıştırma](index.md) · [Yeni sürüm: kayıtlı içerikler](index-2.md) · [Yeni sürüm: sunucu ayarları ve tetikler](index-2.md) · [Yeni sürüm: Mappet boyutları](index-2.md) · [Yeni sürüm: tuş tetikleyicileri](index-3.md)
 
 ## Oyuncular ve varlıklar
 
@@ -27,9 +29,3 @@ Sunucu: oyuncu ve varlık arama, başka dünyalara erişim, genel state'ler ve b
 ## Script çalıştırma
 
 - [`executeScript`](executeScript.md): Başka bir scripti hemen çalıştırır
-
-## Yeni sürüm: Mappet boyutları
-
-- [`hasMappetDimension`](hasMappetDimension.md): Bu kimlikte bir Mappet boyutu tanımlı mı, söyler
-- [`getMappetDimensionIds`](getMappetDimensionIds.md): Tanımlı bütün Mappet boyutlarının kimliklerini alfabetik sırayla listeler
-- [`initializeDimension`](initializeDimension.md): Mappet boyutunu oyuncu göndermeden önce yükler; hazırsa `true` döner

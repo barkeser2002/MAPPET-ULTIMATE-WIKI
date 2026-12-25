@@ -12,7 +12,7 @@ Parça 2/5 · [önceki](tetikleyici-ve-sohbet-sorunlari.md) · [sonraki](tetikle
 4. Script bloğundaki fonksiyon adı dosyadakiyle aynı mı? Boşsa `main` çalışır.
 5. Ayar bu dünyaya mı ait? Tetikleyiciler dünyayla birlikte saklanır; başka dünyaya yalnızca script dosyasını taşırsan tetikleyiciyi orada yeniden kurman gerekir.
 
-`block_click` için ayrıca: incelenen Mappet kaynağında bu tetikleyici yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) kayıtlı görünüyor. Ayrı çalışan sunucuda gelmiyorsa `block_break` ya da scriptli eşyayı kullan.
+`block_click`, `player_open_container` ve `player_close_container` için ayrıca: Mappet 1.3.38'den eski sürümlerde bu üçü yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır, ayrı çalışan sunucuda hiç gelmez. Orada `block_break`, `block_interact` ya da scriptli eşyayı kullan. 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldılar.
 
 ## Sağ tıklayınca script iki kez çalışıyor
 

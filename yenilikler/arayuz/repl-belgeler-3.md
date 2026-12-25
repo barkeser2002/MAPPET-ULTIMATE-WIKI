@@ -6,7 +6,7 @@ Parça 3/9 · [önceki](repl-belgeler-2.md) · [sonraki](repl-belgeler-4.md)
 
 ### Belge penceresi
 
-- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası.
+- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası. 1.3.38 ve üstünde arama bütün sınıf ve metotlarda yapılır; sonuca bir kez basınca sayfası, ikinci kez basınca bulunduğu bölüm açılır.
 - Liste girdileri: paket, sınıf ve metot. Bir sınıfa çift tıklayınca içine girilir; üstteki satır bir üst seviyeye döndürür (`DocDelegate`).
 - Sağ üst simge: Javadocs düğmesi (`mappet.gui.scripts.documentation.javadocs`), dış bağlantıyı açar (`mappet.gui.scripts.documentation.javadocs_url`).
 - Veri, açılışta `DocMerger.getMergedDocs()` ile birleşir (aşağıda).

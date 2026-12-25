@@ -6,14 +6,18 @@
 List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2)
 List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit)
 List<IScriptEntity> getEntities(double x, double y, double z, double radius)
+List<IScriptEntity> getEntities(double x1, double y1, double z1, double x2, double y2, double z2, boolean ignoreVolumeLimit, boolean onlyLoaded)  // Mappet 1.3.38 ve üstü
 ```
 
 Alandaki varlıkları liste olarak döndürür.
 
-- İki köşeyle (kutu): kenarlar 100 bloğu aşarsa liste **boş** gelir; `ignoreVolumeLimit` doğruysa sınır kalkar. Chunk'ın son sırasında (x ya da z'nin 16'ya bölümünden kalan 15) duran varlıkları atlayabilir; kesin sonuç için merkez ve yarıçaplı biçimi kullan
+- İki köşeyle (kutu): kenarlar 100 bloğu aşarsa liste **boş** gelir; `ignoreVolumeLimit` doğruysa sınır kalkar
+- `onlyLoaded` doğruysa yalnız yüklü chunk'lara bakar. Öteki kutu biçimleri yüklü olmayanları diskten açar; büyük kutuda bu, sunucuyu bir an dondurabilir
 - Merkez ve yarıçapla (küre): yarıçap 50'yi aşarsa liste **boş** gelir
 
 Liste, çağıran oyuncuyu da içerir; `isSame` ile ele.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde kutu biçimi chunk'ın son sırasındaki varlıkları atlayabilir; orada yarıçaplı biçimi kullan.
 
 ## Örnek
 

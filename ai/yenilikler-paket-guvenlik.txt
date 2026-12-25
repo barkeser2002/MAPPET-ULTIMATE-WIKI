@@ -1,8 +1,8 @@
 # Mappet yeni sürüm başvurusu: İçerik paketi ve güvenlik
 
-> MAPPET ULTIMATE WIKI içindeki "İçerik paketi ve güvenlik" bölümü (5 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "İçerik paketi ve güvenlik" bölümü (6 konu) tek dosyada. Mappet kaynak kodundan yazıldı; aksi yazmayan sayfalar oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-`/mp pack`, güvenlik sertleştirme ayarları, güvenlik paneli ve izinler, doğrulanmış client ve lisans. Hedef okur çoğunlukla sunucu sahibidir.
+`/mp pack`, güvenlik sertleştirme ayarları, güvenlik paneli ve izinler, doğrulanmış client, lisans ve script kilidi. Hedef okur çoğunlukla sunucu sahibidir.
 
 ## Bu paketteki konular
 
@@ -11,6 +11,7 @@
 - Güvenlik paneli, izinler ve oturum onayı
 - Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)
 - Lisans sistemi (sunucu sahibi)
+- Script kilidi ve yaratıcı kipte eşya koruması
 
 ---
 
@@ -39,8 +40,6 @@ Ad kuralı: yalnız `A-Z a-z 0-9 _ - .`, en fazla 64 karakter, `.` ile başlayam
 | `/mp pack export <ad> [türler...]` | Seçili türleri (boşsa hepsini) zip'e yazar |
 | `/mp pack import <ad> [overwrite]` | Zip'i açar ve içeriği dünyaya yazar |
 
-Sözdizimi kaynağı: `CommandPackExport.getSyntax()` ve `CommandPackImport.getSyntax()`.
-
 ##### export argümanları
 
 | Argüman | Zorunlu | Açıklama |
@@ -48,7 +47,7 @@ Sözdizimi kaynağı: `CommandPackExport.getSyntax()` ve `CommandPackImport.getS
 | `<ad>` | evet | Paket adı (yukarıdaki kural) |
 | `[türler...]` | hayır | Boşsa tüm türler. Birden çok tür boşlukla yazılır. Bilinmeyen tür: `pack.bad_type` hatası, hiçbir şey yazılmaz |
 
-Geçerli türler (`ContentPack.TYPES`, bu sırayla): `quests`, `chains`, `dialogues`, `events`, `functions`, `npcs`, `factions`, `crafting`, `data`, `huds`, `uis`, `scripts`.
+Geçerli türler (`ContentPack.TYPES`, bu sırayla): `quests`, `chains`, `dialogues`, `events`, `functions`, `npcs`, `factions`, `crafting`, `data`, `huds`, `videos` (1.3.38), `uis`, `scripts`.
 
 Tab tamamlama: 2. argümandan itibaren tür adlarını önerir.
 
@@ -75,7 +74,7 @@ Tab tamamlama: 2. argümandan itibaren tür adlarını önerir.
 - Dahil olan dosyalar:
   - `.json` (her tür için)
   - `.js` (yalnız `scripts/` altında)
-- Dahil olmayanlar: yedekler (`.bak`, `.corrupt-` içeren adlar), nokta ile başlayan dosya ve klasörler, başka uzantılar, ayarlar, state'ler ve script depoları (bunlar `TYPES` içinde değil).
+- Dahil olmayanlar: yedekler (`.bak`, `.corrupt-` içeren adlar), nokta ile başlayan dosya ve klasörler, başka uzantılar, ayarlar, state'ler ve script depoları (bunlar `TYPES` içinde değil). 1.3.38 ve üstünde kilitli scriptler (bu dosyada) de girmez.
 
 #### Çakışma: var olan dosya ne olur
 
@@ -83,6 +82,7 @@ Tab tamamlama: 2. argümandan itibaren tür adlarını önerir.
 |---|---|
 | Hedefte aynı yolda dosya var, `overwrite` yok | Dosya korunur, değişmez. Sayaçta "korundu" olarak sayılır |
 | Hedefte aynı yolda dosya var, `overwrite` var | Dosya paketteki sürümle değiştirilir |
+| Hedefteki script kilitli (1.3.38) | `overwrite` olsa da değişmez, "Reddedildi" yazılır |
 | Hedefte yok | Yazılır |
 
 Birleştirme (merge) yoktur: dosya ya tamamen korunur ya tamamen değişir.
@@ -241,7 +241,7 @@ Varsayılan presetler (`SecurityPresets.defaults`):
 | Preset | İzinler |
 |---|---|
 | `admin` | `all_access`, `admin` |
-| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `dimensions`, `blocks`, `item_scripts` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `videos` (1.3.38), `dimensions`, `blocks`, `item_scripts` |
 | `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
 
 Örnek `Presets` bölümü:
@@ -305,9 +305,9 @@ Güvenlik paneli, Mappet kontrol panelinin (dashboard) içindeki "Güvenlik" bö
 - Sağ bölme, yetki gruplarına ayrılır (başlık anahtarı → yetkiler):
   - `quick_roles`: tüm yetkiler, yönetici
   - `core_access`: panel erişimi, güvenlik menüsü, denetim görme, loglar
-  - `builders_runtime`: arayüz düzenleyici, HUD, scriptler, fonksiyonlar, bloklar, scriptli eşyalar
+  - `builders_runtime`: arayüz düzenleyici, HUD, videolar (1.3.38), scriptler, fonksiyonlar, bloklar, scriptli eşyalar
   - `story_world`: diyaloglar, bölgeler, koşul modelleri, NPC'ler, fraksiyonlar, görev zincirleri
-  - `content_editors`: sunucu ayarları, üretim, görevler, olaylar, sesler, dokular, boyutlar
+  - `content_editors`: sunucu ayarları, üretim, görevler, olaylar, sesler, dokular, modeller (1.3.38), boyutlar
 
 - Üst sağdaki düğmeler (yalnız `canManageUsers` ise çalışır):
   - Yer imi simgesi: `admin` hazır ayarı (bu üç simgenin her biri yalnızca aynı adda bir preset varsa görünür)
@@ -326,7 +326,7 @@ Güvenlik paneli, Mappet kontrol panelinin (dashboard) içindeki "Güvenlik" bö
 | Ad | Yetkiler |
 |---|---|
 | `admin` | `all_access`, `admin` |
-| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `dimensions`, `blocks`, `item_scripts` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `videos` (1.3.38), `dimensions`, `blocks`, `item_scripts` |
 | `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
 
 - Ad kuralı (`SecurityPresets.normalizeName`): küçük harf, yalnız `a-z 0-9 _ -`, en çok 32 karakter. `clear` ayrılmıştır, preset adı olamaz.
@@ -383,7 +383,7 @@ Bu ayarlar McLib ayar ekranında değildir. Panelden de değiştirilemez; `Sessi
 
 #### Yetki listesi (SecurityPermission)
 
-Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: `textures`, `models`. Emekli: `security_manage_password`.
+Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: `textures`, `models`, `videos`. Emekli: `security_manage_password`.
 
 | Sabit | id | Türkçe etiket | Not |
 |---|---|---|---|
@@ -412,17 +412,18 @@ Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: 
 | `SECURITY_ACCESS` | `security_access` | Güvenlik menüsü | yönetici izni bunu da kapsar |
 | `SECURITY_MANAGE_USERS` | `security_manage_users` | Güvenlik kullanıcılarını yönet | yalnız Yönetici izniyle gelir |
 | `SECURITY_VIEW_AUDIT` | `security_view_audit` | Denetim kaydını gör | yönetici izni bunu da kapsar |
-| `SECURITY_MANAGE_PASSWORD` | `security_manage_password` | Parolayı yönet | **EMEKLİ**: hiçbir şey açmaz, panelde ve presetlerde yok |
+| `SECURITY_MANAGE_PASSWORD` | `security_manage_password` | Parolayı yönet | **EMEKLİ**: hiçbir şey açmaz |
 | `TEXTURES` | `textures` | Dokular | **YENİ** (Aralık): `ADDED_LATER` kümesinde |
-| `MODELS` | `models` | Modeller | **YENİ** (Aralık): panelde kutusu yok, "Tüm yetkiler" ya da `content` ile gelir |
+| `MODELS` | `models` | Modeller | **YENİ** (Aralık): kutusu 1.3.38 ile geldi; eskisinde "Tüm yetkiler" ya da `content` ile gelir |
+| `VIDEOS` | `videos` | Videolar | **YENİ** (1.3.38): [Videolar sekmesi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt) |
 
-- `TEXTURES` ve `MODELS` sona eklendi ve `ADDED_LATER` kümesine girdi. Daha önce "tüm yetkiler" ile kaydedilmiş kullanıcılar, dosya okunduğunda ikisini de alır (`lacksOnlyAddedLater`).
-- `content` presetinde `textures` ve `models` vardır.
+- Üçü de sonradan eklendi (`ADDED_LATER`). Daha önce "tüm yetkiler" ile kaydedilmiş kullanıcılar, dosya okunduğunda hepsini alır.
+- Varsayılan `content` presetinde üçü de vardır. Eski sürümün yazdığı `mappet_security.json` güncellenmez: oradaki `content` satırına `videos` iznini elle ekle.
 - Yönetici (`admin`) izni, `SECURITY_ACCESS`, `SECURITY_MANAGE_USERS` ve `SECURITY_VIEW_AUDIT` izinlerini de kapsar (`MappetSecurity.isAdminPermission`).
 
 #### Oturum onayı köprüsü (SessionTrust, AthenaGuard ile)
 
-- Giriş eklentisi (AthenaGuard) sunucuda kendini `SessionTrust.register(BiFunction<String, String, Integer>)` ile kaydeder. Bağlantı JDK tipleriyle reflection üzerinden kurulur. Metot adı ve bayrak değerleri sözleşmedir.
+- Giriş eklentisi (AthenaGuard) sunucuda kendini `SessionTrust.register(...)` ile kaydeder.
 - Sağlayıcıya (oyuncu adı, IP) bayrakların toplamı döner:
 
 | Bayrak | Değer | Anlamı |
@@ -433,12 +434,12 @@ Kimlik (`id`) ve etiket (`tr_TR`: `mappet.gui.security.permission.<id>`). Yeni: 
 | `TRUSTED` | 8 | **Mappet'in baktığı tek bayrak**: oturum yetkileri kullanabilir |
 
 - Sağlayıcı yoksa, hata verirse ya da `null` dönerse `flags` 0 döner: onaysız sayılır.
-- Kayıt geri alınmaz. Eklenti kapanırsa köprü kayıtlı kalır, hiçbir bayrak vermez: yetkili işlemler kapanır.
+- Eklenti kapanırsa köprü kayıtlı kalır ama bayrak vermez: yetkili işlemler kapanır.
 - Kip (`Hardening > SessionTrust`, varsayılan `log`):
   - `off`: kontrol yapılmaz
   - `log`: onaysız oturum işlenir, "reddedilirdi" diye kaydedilir
   - `enforce`: onaysız oturumun yetkili işlemi reddedilir
-- Hiç kayıt olmamışsa (`registered` false) davranış eski haliyle aynıdır.
+- Hiç kayıt yoksa davranış eskisi gibidir.
 
 - `SessionTrustGate.tick`: kayıtlıyken ve kip `enforce` iken periyodik çalışır. Onayı düşen oyuncunun açık panelini kapatır, onayı gelene güncel yetkilerini gönderir.
 
@@ -731,3 +732,57 @@ Her karar `[Mappet-License]` önekiyle yazılır. `reject: <neden>` karar veren 
 - `enabled: false` sunucuda işe yaramaz. Konsola bir not yazılır.
 - Dosya okunamazsa (`mappet_license.json` bozuk) varsayılanlar kullanılır: `enabled` true, `license_key` boş. Yani sunucu anahtarsız kalır ve açılmaz.
 - Lisans sunucusuna ulaşmak için sunucudan dış HTTPS erişimi gerekir.
+
+---
+
+## Script kilidi ve yaratıcı kipte eşya koruması
+
+Sayfa: yenilikler/paket-guvenlik/script-kilidi.md
+
+İki ayrı koruma var. **Script kilidi**, bir script'in kodunu panelde kilit sahibi dışında herkesten gizler. **Eşya koruması**, izni olmayan oyuncunun yaratıcı kipte komutlu ya da scriptli eşya almasını engeller.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Script kilidi: ne değişir
+
+- Kilitli script çalışmaya devam eder. Tetikleyiciler, eşyalar ve öteki script'ler onu eskisi gibi çağırır.
+- Kodunu yalnız kilit sahibi görür ve değiştirir. Başkası panelde kod yerine şu yazıyı görür: "Bu script kilitli. Kodunu yalnızca kilit sahibi görebilir ve değiştirebilir."
+- [Sürüm geçmişini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) de yalnız kilit sahibi açabilir.
+- `/mp pack export` kilitli script'i pakete almaz ve kaç script'in dışarıda kaldığını yazar.
+
+Panelde bu yazıyı görüyorsan script bozuk değildir. Değişiklik için kilit sahibine sor.
+
+#### Kilitleme
+
+Kilit, **Scriptler** panelindeki kilit simgesindedir (**Script kilidi...**). Simgeyi yalnız kilit sahibi görür. Komutu yoktur.
+
+| Seçenek | İş |
+| --- | --- |
+| **Bu scripti kilitle** | Açık olan script'i kilitler. |
+| **Kilidi aç** | Kilidi kaldırır. Birbirini kullanan script'lerin kilidi birlikte açılır. |
+| **Bütün scriptleri kilitle** | Hepsini kilitler. |
+
+Birbirini kütüphane ya da `require` ile kullanan script'ler birlikte kilitlenir. Onay penceresi hangilerinin kilitleneceğini listeler.
+
+Kilitli bir script'i kütüphane olarak kullanan ekran kodu çalışmaz. O ekranda kütüphaneye eklemek yerine script'i `executeScript` ile çağır.
+
+#### Neyi korumaz
+
+- Sunucu dosyalarına erişen kişi kodu yine okuyabilir. Kilit, panelden bakanlar içindir; dosya erişimini güvendiğin kişilerle sınırla.
+- Ekran, tetikleyici ve diyalog içine doğrudan yazılan kod kilitlenmez. Gizli kalacak kodu bir script'e taşı, oradan çağır.
+- Kilitli script'in ayrı bir kopyasını sen sakla: içerik paketi onu taşımaz.
+
+Deneme durumu: kilit düğmesi oyunda denenmedi, yalnız kod testlerinde sınandı. Aşağıdaki eşya koruması için de kayıtlı bir oyun içi deneme notu yok.
+
+#### Yaratıcı kipte eşya koruması
+
+İzni olmayan oyuncu yaratıcı kipte olsa bile:
+
+- Script ya da komut taşıyan eşyayı envantere alamaz. "Script ya da komut taşıyan bir eşyayı buradan alamazsın" yazısı çıkar.
+- İçi dolu bir tetikleyici bloğunu Ctrl + orta tıkla kopyalayamaz.
+
+Korumadan iki grup etkilenmez: operatörler ve güvenlik panelinde hem **Scriptli eşyalar** hem **Tetikleyici ve blok düzenleyicileri** izni olanlar. İzinler nasıl verilir: güvenlik paneli (bu dosyada).
+
+Harita ekibinden biri scriptli eşyayı alamıyorsa bu iki izinden biri eksiktir. Oyunculara dağıtacağın eşyayı yaratıcı kipten aldırma, [script'le ver](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
+
+Tek başına kilit ya da eşya koruması sunucuyu korumaz. Diğer ayarlar: güvenlik sertleştirme (bu dosyada).

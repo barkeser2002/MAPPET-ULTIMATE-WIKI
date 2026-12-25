@@ -14,7 +14,7 @@ HUD sahnesi, oyuncunun ekranında dünyanın üstünde duran bir ya da birden ç
 4. Morph kartının başlığındaki düğmeyle **HUD morph'ları** listesini aç. Buradan morph ekle, kopyala, yapıştır ya da kaldır.
 5. Listeden bir morph seç. Morph kartında morph'un adı, morph düzenleyici, ortografik ayarlar ve sona erme değeri görünür.
 6. Ekranın altındaki dönüşüm kartıyla morph'un konumunu, ölçeğini ve dönüşünü ayarla.
-7. Sahneyi oyuncuya göstermek için script kullan (aşağıdaki Script API bölümü) ya da `/mp hud setup` komutunu kullan.
+7. Sahneyi oyuncuya göstermek için script kullan (aşağıdaki Script API bölümü) ya da `/mp hud setup` komutunu kullan. Adım adım: [HUD rehberi](../../rehberler/arayuz/hud.md).
 
 ## Script API
 

@@ -1,21 +1,22 @@
 # Mappet rehberi: Arayüz (UI)
 
-> MAPPET ULTIMATE WIKI içindeki "Arayüz (UI)" konusunun bütün tarifleri tek dosyada (10 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Arayüz (UI)" konusunun bütün tarifleri tek dosyada (11 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-`mappet.createUI` ile oyuncunun ekranında menü açma. Çizim katmanları ve tuş atama ayrı konuda: [grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt). API: [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt), [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIContext.txt), [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt).
+`mappet.createUI` ile menü açma. Çizim ve tuş atama: [grafik katmanları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt). API: [IMappetUIBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIBuilder.txt), [IMappetUIContext](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetUIContext.txt), [UIComponent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/UIComponent.txt).
 
 ## Bu paketteki tarifler
 
-- İlk menü: buton, yazı kutusu ve handler: createUI, openUI, getLast ve getData ile en küçük çalışan menü
+- İlk menü: buton, yazı kutusu ve handler: En küçük çalışan menü
 - Yerleşim: rx, ry, wh, anchor: Bileşeni ekrana oranla ya da panele göre konumlandırma
 - Bileşenler ve değerlerini okuma: toggle, trackpad, stringList, textarea, icon; getData'dan doğru tiple okuma
 - Açık menüyü canlı güncelleme: ctx.get ile bileşeni değiştirme, sendToPlayer ne zaman gerekir
 - Kapanışı yakalama ve menü ayarları: isClosed, paused, closable, geçiş ve buton animasyonları
-- Düzen kutuları: column, row, scroll: Koordinat hesaplamadan satır ve sütunla menü dizme
+- Düzen kutuları: column, row, scroll: Satır ve sütunla menü dizme
 - Oyuncu seçme listesi ve arama kutusu: Çevrimiçi oyuncuları listeleme, arama, seçimi saklama
 - Sekmeli ve çok sayfalı panel: Sayfayı state'te tutup menüyü yeniden kurma
 - Menüde eşya ve morph önizleme: ui.item ve ui.morph ile eşya ikonu, dönen karakter önizlemesi
-- Kalıcı HUD gösterme: setupHUD, changeHUDMorph, closeHUD ile ekrana sabit gösterge
+- Arayüzü kaydet, adıyla aç: Kaydetme, mappet.getUI ile açma (1.3.38)
+- Kalıcı HUD gösterme: setupHUD, changeHUDMorph, closeHUD; scriptle kaydetme
 
 ---
 
@@ -522,11 +523,132 @@ Kaynak scriptler: `EnventerCalByPolat.js`, `athenastore.js`, [`codemanmorph.js`]
 
 ---
 
+## Arayüzü kaydet, adıyla aç
+
+Sayfa: rehberler/arayuz/kayitli-arayuz.md
+
+`mappet.createUI` ile kurduğun menüyü bir adla kaydedebilirsin. Sonra başka bir scriptten yalnız adını yazarak açarsın; düğmeleri çalışmaya devam eder. Kaydedilen menü **Arayüzler** panelinde görünür ve orada düzenlenir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Kaydet
+
+Dosyanın adı `market` olmalıdır, çünkü menüyü bu scriptin `tikla` fonksiyonu yönetir.
+
+```javascript
+function main(c)
+{
+    var ui = mappet.createUI("market", "tikla").background();
+
+    ui.button("Satın al").id("al").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+    c.getServer().getUIs().set("market", ui);
+}
+
+function tikla(c)
+{
+    var p = c.getSubject();
+    var ui = p.getUIContext();
+
+    if (ui.isClosed())
+    {
+        p.send("Güle güle");
+        return;
+    }
+
+    if (ui.getLast() == "al") p.send("Satın aldın");
+}
+```
+
+- `createUI(script, fonksiyon)` menüyü yöneten scripti ve fonksiyonu belirler; `set` bunu menüyle birlikte saklar. Adlar kaydederken denetlenmez: script adı yanlışsa menü açılır ama düğmeler bir şey yapmaz.
+- `mappet.createUI(c, "tikla")` yazarsan yöneten script, o an çalışan script olur.
+- `set` menü değişmediyse dosyaya dokunmaz. Kurulum scriptinde her açılışta çağrılabilir. Menüyü sonradan panelde düzenlediysen `set` üstüne yazar ve koddaki hali geri gelir.
+- Klasör kullanacaksan önce `getUIs().createFolder("klasor")` çağır, sonra `klasor/market` diye kaydet.
+
+#### Adıyla aç
+
+```javascript
+function main(c)
+{
+    var ui = mappet.getUI("market");
+
+    if (!ui)
+    {
+        c.send("§cMarket menüsü kayıtlı değil");
+        return;
+    }
+
+    c.getSubject().openUI(ui);
+}
+```
+
+- `mappet.getUI(ad)` kayıt yoksa `null` döner. `openUI(null)` hata vermez, menü sessizce açılmaz; bu yüzden önce sına.
+- Bu kod herhangi bir scriptte durabilir. Düğmeye basılınca yine `market` scriptinin `tikla` fonksiyonu çalışır.
+- `openUI` bir kişiye menü açar. Scripti çalıştıran oyuncu değilse (konsol, `server_load`) `c.getSubject()` boştur.
+
+#### Bağlı script ve fonksiyonu panelden değiştirme
+
+**Arayüzler** panelinde menüyü aç, listeden **Arayüz kökü** satırını seç. Özellikler arasındaki "Bu arayüzü yöneten script ve fonksiyon" alanında kayıtlı adlar durur; oradan değişir. Panelde sıfırdan çizdiğin bir menüye de böyle script bağlayabilirsin.
+
+Scripti ya da fonksiyonu yeniden adlandırırsan menüdeki ad kendiliğinden değişmez. Kurulum scriptini yeni adla yeniden çalıştır ya da alanı panelden düzelt.
+
+#### Düğmeye basınca hangi kod çalışır
+
+Kayıtlı menüde bir bileşene üç ayrı şey bağlanabilir. Bu sırayla çalışırlar:
+
+1. Bileşenin panelde kurulmuş tetiği.
+2. Bileşene panelde yazılmış JS kodu.
+3. Menünün bağlı scripti ve fonksiyonu.
+
+Önceki basamak olayı iptal ederse sonrakiler çalışmaz. Aynı işi iki yere yazma; iki kez olur. `createUI` ile kurup kaydettiğin menüde yalnız üçüncüsü vardır; ilk ikisi panelde eklenir.
+
+Bağlı fonksiyon menü kapanınca da çağrılır. Kapanışta `isClosed()` doğru olur; ayrıntısı kapanışı yakalama (bu dosyada) sayfasında.
+
+#### Oyuncuya göre değişen menü
+
+Kayıtlı menü herkes için aynıdır. Fiyat, bakiye ya da oyuncu adı gibi kişiye göre değişen yazıları, menüyü açtıktan sonra doldur:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var ui = mappet.getUI("market");
+
+    if (!ui) return;
+
+    p.openUI(ui);
+
+    var ctx = p.getUIContext();
+
+    ctx.get("al").label("Satın al (" + p.getStates().getNumber("altin") + " altın)");
+    ctx.sendToPlayer();
+}
+```
+
+`openUI(ui)` bir değer döndürmez; `if (!p.openUI(ui)) return;` yazarsan alttaki satırlar hiç çalışmaz.
+
+Bileşenler her oyuncuda baştan değişiyorsa (envanter, çevrimiçi oyuncular) kaydetmek yerine menüyü her açılışta `createUI` ile kurmak daha kolaydır: ilk menü (bu dosyada).
+
+#### Bilinmesi gerekenler
+
+- `mappet.createAthenaUI()` ile yapılan ekran kaydedilemez.
+- Menü panelde birinin önünde açıksa `set` hata verir; kapatınca yeniden dene.
+- Yalnız `createUI` sonucunun kendisini kaydedebilirsin. `ui.button(...)` ya da bir sütunun verdiği nesneyi `set` ile yazamazsın.
+
+Kaydetme ve adıyla açma oyunda denendi. Kişiye göre doldurma örneği oyunda ayrıca çalıştırılmadı.
+
+#### İlgili sayfalar
+
+- Açık menüyü canlı güncelleme (bu dosyada)
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt), [arayüz editörü](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Örnek: [tek scriptle sunucu kurulumu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/tek-scriptle-kurulum.md)
+
+---
+
 ## Kalıcı HUD gösterme
 
 Sayfa: rehberler/arayuz/hud.md
 
-Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi panelde hazırlanır (morph listesi); script onu açar, kapatır ve tek bir parçasını değiştirir. API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
+Menü kapandıktan sonra da ekranda kalan gösterge için Mappet'in HUD sahneleri kullanılır. HUD sahnesi bir morph listesidir ve **HUD sahneleri** panelinde hazırlanır; script onu açar, kapatır ve tek bir parçasını değiştirir. Yeni sürümde sahneyi scriptle de kaydedebilirsin: HUD'u scriptle kaydetme (bu dosyada). API: [IScriptPlayer](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) içinde `setupHUD`, `changeHUDMorph`, `closeHUD`, `closeAllHUD`.
 
 ```javascript
 var HUD = "yetenek_hud";   // paneldeki HUD sahnesinin adı
@@ -550,7 +672,7 @@ function hudKapat(p)
 ```
 
 - `setupHUD(ad)` sahneyi oyuncunun ekranına koyar; sahne yoksa `false` döner.
-- `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
+- `changeHUDMorph(ad, index, morph)` sahnedeki `index` numaralı morph'u değiştirir. Sayım 0'dan başlar: ilk morph 0, ikincisi 1. Morph olarak `AbstractMorph` ya da NBT verilebilir. Sahnenin tamamını yeniden göndermeden tek gösterge güncellenir.
 - `closeHUD(ad)` tek sahneyi, `closeAllHUD()` hepsini kapatır.
 
 [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md) içindeki kullanım: yetenek ağacında bir güç açıkken ekranın köşesinde gösterge durur; bekleme süresi değiştikçe yalnızca o parça `changeHUDMorph` ile yenilenir. Script HUD'ı açıp açamadığını oyuncu başına önbellekte tutar ve kapatırken yalnızca açtıysa `closeHUD` çağırır.
@@ -561,6 +683,70 @@ HUD ile menü arasındaki fark:
 - HUD oyuncu hareket ederken ekranda kalır; menü fareyi yakalar.
 - Kısa süreli bilgi için HUD yerine aksiyon çubuğu yeterlidir, bkz. [mesaj gönderme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt).
 
-Oyuncu sunucuya yeniden girdiğinde HUD'ı tekrar açmak gerekir; `codemanskilltree.js` bunun için `giris` fonksiyonunu `player_login` ve `player_respawn` tetikleyicilerine bağlar.
+`setupHUD` ile açılan HUD oyuncunun verisinde saklanır; oyuncu çıkıp yeniden girince kendiliğinden geri gelir. Göstergenin değerini girişte tazelemek istersen scripti `player_login` tetikleyicisine de bağla; `codemanskilltree.js` girişte ve yeniden doğuşta böyle yapar.
+
+#### HUD'u scriptle kaydetme
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+[`server.getHUDs()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) HUD sahnelerini verir. Sahne bir JS nesnesiyle yazılır; ekrana sabit morph için `Ortho: true` kullanılır.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    c.getServer().getHUDs().set("boss", {
+        Morphs: [{
+            Morph: {Name: "blockbuster.image", Texture: "minecraft:textures/items/diamond.png"},
+            Ortho: true,
+            OrthoX: 0.5,
+            OrthoY: 0.2,
+            Scale: [40, 40, 40]
+        }]
+    });
+
+    p.setupHUD("boss");
+}
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `Morphs` | Sahnedeki morph'lar; `changeHUDMorph` sırası bu listenin sırasıdır |
+| `Morph` | Morph'un NBT'si; `Name` zorunludur |
+| `Ortho` | `true` ise morph ekrana sabit durur |
+| `OrthoX` | 0 sol kenar, 0.5 orta, 1 sağ kenar |
+| `OrthoY` | 0 **alt** kenar, 1 **üst** kenar |
+| `Scale` | Piksel cinsinden boy, üç eksen için ayrı: `[40, 40, 40]` |
+| `Global` | `true` ise HUD'u başka oyuncular da görür |
+
+- `Global` listenin içine değil, `Morphs` ile aynı düzeye yazılır: `{Global: true, Morphs: [...]}`.
+- `Morphs` içindeki alan adları denetlenmez. `OrthoX` yerine `orthoX` yazarsan hata gelmez, değer 0 kalır.
+- `Scale` yazılmazsa ya da 1 bırakılırsa morph görünmeyecek kadar küçük olur. HUD açıldı ama ekranda bir şey yoksa önce buna bak.
+- `OrthoY` aşağıdan yukarı sayılır. Menülerdeki `ry` ise yukarıdan aşağı gider; ikisini karıştırma.
+- `setupHUD` sahnenin o anki halini oyuncuya kopyalar. Sahneyi sonradan `set` ile değiştirirsen açık olan HUD değişmez; `setupHUD("boss")` çağrısını yinele.
+- Sahne **HUD sahneleri** panelinde birinin önünde açıksa `set` hata verir.
+
+Tek parçayı değiştirirken sahneyi yeniden kaydetme; `changeHUDMorph` yeter. Bu örnek yukarıdaki elması yazıya çevirir:
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var yazi = mappet.createCompound();
+
+    yazi.setString("Name", "label");
+    yazi.setString("Label", "Can: " + Math.ceil(p.getHp()));
+    yazi.setInt("Color", 0xff4040);
+
+    p.changeHUDMorph("boss", 0, yazi);    // 0: listedeki ilk morph
+}
+```
+
+Panelde hazırlanmış bir sahnenin bütün alanlarını görmek için `c.send(c.getServer().getHUDs().get("ad").stringify())` yaz. Kopyalama, taşıma ve silme bütün içeriklerde aynıdır: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt).
+
+HUD'u scriptle kaydetmek oyunda denendi; `label` örneği oyunda ayrıca çalıştırılmadı.
 
 Kaynak scriptler: [`codemanskilltree.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemanskilltree/index.md)

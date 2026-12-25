@@ -12,9 +12,9 @@
    kap.js'e takılır. Hem Web Worker'da hem Node'da çalışır. */
 (function (kok, kur) {
   'use strict';
-  if (typeof module === 'object' && module.exports) { require('./kap.js'); module.exports = kur(require('./taklit.js'), require('./denetim.js'), require('./kayit.js')); }
-  else kok.Boyut = kur(kok.Taklit, kok.Denetim, kok.Kayit);
-})(typeof self !== 'undefined' ? self : this, function (T, Denetim, K) {
+  if (typeof module === 'object' && module.exports) { require('./kap.js'); module.exports = kur(require('./taklit.js'), require('./denetim.js'), require('./kayit.js'), require('./mappet.js')); }
+  else kok.Boyut = kur(kok.Taklit, kok.Denetim, kok.Kayit, kok.Sistem);
+})(typeof self !== 'undefined' ? self : this, function (T, Denetim, K, Sistem) {
   'use strict';
 
   var A = T.arac, O = T.Ortam.prototype, P = A.Oyuncu, W = A.Dunya, hataAt = A.hataAt, yeni = A.yeni;
@@ -185,6 +185,57 @@
       if (ayar.donus) h.donus = { boyut: 0, x: ayar.donus[0], y: ayar.donus[1], z: ayar.donus[2], yaw: 0, pitch: 0 };
     }
   });
+
+  // ---- /mp dimension: cevapları oyunda da İngilizcedir ----
+
+  function oyuncuBul(s, a, kim, yanlis) {
+    var h = a ? s.hedefBul(a, kim) : { ozne: kim };
+    if (h && h.ozne && h.ozne.isPlayer()) return h.ozne;
+    yanlis(a ? '"' + a + '" oyuncusu bulunamadı' : 'Kimin gideceğini yaz: bu komutu bir oyuncu yazmadı.');
+    return null;
+  }
+  Sistem.KOMUT.dimension = {
+    create: {
+      en: 1, kullanim: '<ad> [void|flat|overworld|layered]', yap: function (a, kim, yanlis) {
+        if (!/^[a-zA-Z0-9_-]{1,48}$/.test(a[0]) || a[1] && !/^(void|flat|overworld|layered)$/i.test(a[1]))
+          return yanlis('Kullanım: /mp dimension create <ad> [void|flat|overworld|layered]. Adda yalnız İngilizce harf, rakam, - ve _ olur.');
+        if (this.o.boyutTanim(a[0])) return yanlis('"' + a[0] + '" adında bir dünya zaten var');
+        return yanlis('Gerçek oyunda bu komut "' + a[0] + '" dünyasını açar. Bu sayfada boyutu Boyutlar bölümünden kur.');
+      }
+    },
+    init: {
+      en: 1, kullanim: '<boyut>', yap: function (a) {
+        if (!this.o.boyutTanim(a[0])) { this.bildir('Dimension definition "' + a[0] + '" is missing.'); return 0; }
+        var w = this.o.boyutAc(a[0]);
+        this.bildir(w ? 'Initialized dimension "' + a[0] + '".' : 'Couldn\'t initialize dimension "' + a[0] + '" right now.'); return w ? 1 : 0;
+      }
+    },
+    tp: {
+      en: 2, kullanim: '<hedef> <boyut>', yap: function (a, kim, yanlis) {
+        var p = oyuncuBul(this, a[0], kim, yanlis), oldu;
+        if (!p) return 0;
+        if (!this.o.boyutTanim(a[1])) { this.bildir('Dimension definition "' + a[1] + '" is missing.'); return 0; }
+        oldu = p.teleportToDimension(a[1]);
+        this.bildir((oldu ? 'Teleported ' : 'Couldn\'t teleport ') + p.getName() + ' to dimension "' + a[1] + '".'); return oldu ? 1 : 0;
+      }
+    },
+    overworld: {
+      en: 0, kullanim: '[hedef]', yap: function (a, kim, yanlis) {
+        var p = oyuncuBul(this, a[0], kim, yanlis);
+        if (!p) return 0;
+        p.teleportToOverworld(); this.bildir('Sent ' + p.getName() + ' to the overworld.'); return 1;
+      }
+    },
+    back: {
+      en: 0, kullanim: '[hedef]', yap: function (a, kim, yanlis) {
+        var p = oyuncuBul(this, a[0], kim, yanlis);
+        if (!p) return 0;
+        if (!p.hasDimensionReturnPoint()) { this.bildir(p.getName() + ' has no saved return point yet.'); return 0; }
+        p.teleportBack(); this.bildir('Returned ' + p.getName() + ' to the last saved position.'); return 1;
+      }
+    }
+  };
+  Sistem.TAMAMLA['<boyut>'] = 'dimensions';
 
   // ---- Denetim ----
 

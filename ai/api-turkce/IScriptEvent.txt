@@ -71,15 +71,14 @@ function main(c)
 IScriptNpc getNPC()
 ```
 
-Olaydaki Mappet NPC'sini döndürür; yoksa `null`.
+Olaydaki Mappet NPC'sini döndürür: özne NPC ise özneyi, değilse nesneyi. İkisi de NPC değilse `null`.
 
-Yalnızca özne NPC ise güvenilirdir. NPC olayın nesnesiyse `null` gelir; özne NPC değilken nesne oyuncuysa (örneğin oyuncunun bir yaratığa vurması) çağrı hata verir. Bu yüzden `c.getObject()` al ve `isNPC()` ile kendin denetle.
+**Not:** Mappet 1.3.21'den eski sürümlerde yalnızca özne NPC ise güvenilirdir: NPC olayın nesnesiyse `null` gelir, nesne oyuncuysa çağrı hata verebilir. Orada `c.getObject()` al ve `isNPC()` ile kendin denetle.
 
 ```javascript
 function main(c)
 {
-    var o = c.getObject();
-    var npc = c.getSubject().isNPC() ? c.getSubject() : (o && o.isNPC() ? o : null);
+    var npc = c.getNPC();
 
     if (npc) c.send("NPC: " + npc.getNpcId());
 }

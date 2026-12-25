@@ -2,7 +2,7 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 6/7 · [önceki](hata-mesajlari-5.md) · [sonraki](hata-mesajlari-7.md)
+Parça 6/8 · [önceki](hata-mesajlari-5.md) · [sonraki](hata-mesajlari-7.md)
 
 ## Mesaj yok, sonuç da yok
 

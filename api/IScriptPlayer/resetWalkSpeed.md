@@ -8,7 +8,7 @@ void resetWalkSpeed()
 
 Yürüme hızını olağan değerine (0.1) döndürür.
 
-**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi). Orada `setModifier("generic.movementSpeed", ...)` kullan.
+**Not:** Mappet 1.3.22'den eski sürümlerde adanmış (dedicated) sunucuda hata verir. Orada `setModifier("generic.movementSpeed", ...)` kullan.
 
 ## Örnek
 

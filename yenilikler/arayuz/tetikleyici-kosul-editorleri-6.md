@@ -6,13 +6,13 @@ Parça 6/9 · [önceki](tetikleyici-kosul-editorleri-5.md) · [sonraki](tetikley
 
 ### `save_morph` — `SaveMorphTriggerBlock`
 
-- Bu blok bir pozu kaydeder, sonra uygular. `morph` alanı NBT olarak tutulur; `sanitizeTag` yalnız `Name`, `Pose`, `CustomPose`, `BodyParts` alanlarını bırakır.
-- `isEmpty()`: `morph` yoksa ya da `Pose`, `CustomPose`, `BodyParts` üçü de yoksa `true`.
-- `trigger`: hedef `EntityPlayerMP` ise `applyToPlayer`, `EntityNpc` ise `applyToNpc`.
-  - Oyuncu: mevcut morph (`Morphing` yeteneği) varsa onu temel alır. Yoksa `blockbuster.alex` ya da `blockbuster.fred` (kayıtlı adda "alex" geçerse alex) ve oyuncu adından `minecraft:skins/<ad>` skin'i kullanılır. Sonra kaydedilen poz uygulanır ve `MorphAPI.morph(player, morph, true)` çağrılır.
-  - NPC: mevcut morph varsa onu, yoksa kayıtlı `morph`'u temel alır; `npc.setMorph(morph)` ve `sendNpcStateChangePacket()` çağrılır.
+- Bu blok bir pozu kaydeder, sonra uygular. `morph` alanında yalnız `Name`, `Pose`, `CustomPose`, `BodyParts` kalır; hedef kendi görünümünü (skin) korur.
+- **Sequencer (1.3.38 ve üstü):** her adımın pozu, animasyonu ve süresi de kaydedilir; hedef adımları kendi görünümüyle oynatır. Eski sürümde kaydettiğin sequencer'ı yeniden seç. Bu kısım oyunda denenmedi, yalnız kod testinden geçti.
+- Poz, özel poz, vücut parçası ve adım yoksa blok boş sayılır (`isEmpty()`).
+- Oyuncu: mevcut morph'u temel alır. Yoksa `blockbuster.alex` ya da `blockbuster.fred` (kayıtlı adda "alex" geçerse alex) ve oyuncu adından `minecraft:skins/<ad>` skin'i kullanılır.
+- NPC: mevcut morph'u, yoksa kayıtlı `morph`'u temel alır.
 - `BodyParts` birleştirilir: temel morph'un parçaları kalır, kayıtlı parçalardan eşit olmayanlar eklenir.
-- Panelde morph düzenleyicisi (`GuiNestedEdit`) kaydedilen morph'u `sanitizeMorph` ile temizler; altta "Yalnızca poz, özel poz ve vücut parçaları kaydedilir..." (`mappet.gui.triggers.morph.only_pose_custom_pose_and`) yazısı çıkar.
+- Panelde morph seçicinin altında "Yalnızca poz, özel poz ve vücut parçaları kaydedilir; sequencer morph'ta her adımın pozu ve süresi..." yazısı çıkar.
 
 ### Ortak: `Trigger`
 

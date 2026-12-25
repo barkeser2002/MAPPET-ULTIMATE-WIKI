@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 1/3 · [sonraki](index-2.md)
+Parça 1/4 · [sonraki](index-2.md)
 
 Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, arayüz ve vektör üretir; scriptler arası geçici veri tutar.
 
@@ -10,7 +10,7 @@ Her scriptte hazır duran `mappet` nesnesi. Eşya, blok durumu, NBT, morph, aray
 - Ayrıca bak: [Rehber: temeller](../../rehberler/temeller/index.md)
 - Özgün İngilizce Javadoc: [ai/api/IScriptFactory.txt](../../ai/api/IScriptFactory.txt)
 
-Yöntem grupları: [Eşya ve blok](index.md) · [NBT ve morph](index.md) · [Arayüz](index-2.md) · [Ad ile oyun nesneleri](index-2.md) · [Paylaşılan veri](index-2.md) · [Sayı ve metin](index-2.md) · [Vektör, matris ve kutu](index-3.md) · [Yeni sürüm: ses hazırlama](index-3.md) · [Yeni sürüm: dokular](index-3.md)
+Yöntem grupları: [Eşya ve blok](index.md) · [NBT ve morph](index.md) · [Arayüz](index-2.md) · [Ad ile oyun nesneleri](index-2.md) · [Paylaşılan veri](index-2.md) · [Sayı ve metin](index-2.md) · [Vektör, matris ve kutu](index-3.md) · [Yeni sürüm: event ve fonksiyon kurucuları](index-3.md) · [Yeni sürüm: ses hazırlama](index-3.md) · [Yeni sürüm: dokular](index-4.md)
 
 ## Eşya ve blok
 

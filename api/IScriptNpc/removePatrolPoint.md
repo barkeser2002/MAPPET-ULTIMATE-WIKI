@@ -7,9 +7,9 @@ void removePatrolPoint(int index)
 void removePatrolPoint(int x, int y, int z)
 ```
 
-Devriye noktasını sıra numarasıyla siler (0 ilk).
+Devriye noktasını sıra numarasıyla (0 ilk) ya da konumuyla siler. Üç sayılı biçim, o konumdaki bütün noktaları siler.
 
-Üç sayılı (konumla) biçim bu sürümde noktayı siler ama ardından hata verip scripti durdurur; sıra numarasını kullan.
+**Not:** Mappet 1.3.21'den eski sürümlerde üç sayılı biçim noktayı siler ama ardından hata verip scripti durdurur; orada sıra numarasını kullan.
 
 ## Örnek
 

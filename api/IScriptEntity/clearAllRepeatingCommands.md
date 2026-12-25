@@ -6,9 +6,9 @@
 void clearAllRepeatingCommands()
 ```
 
-Varlığın tekrarlanan komutlarını siler.
+Varlığın tekrarlanan komutlarının hepsini siler; hepsi hemen durur.
 
-Bu sürümde yalnızca ilk eklenen komut hemen durur; ötekiler varlık yeniden yüklenene kadar sürer. Birden çok komut varsa her birini `removeRepeatingCommand` ile durdur.
+**Not:** Mappet 1.3.21'den eski sürümlerde yalnızca ilk eklenen komut hemen durur, ötekiler varlık yeniden yüklenene kadar sürer. Orada her birini `removeRepeatingCommand` ile durdur.
 
 ## Örnek
 

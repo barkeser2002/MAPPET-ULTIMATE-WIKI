@@ -12,7 +12,7 @@ Parça 3/3 · [önceki](index-2.md)
 
 ## Başvuru
 
-- [Komutlar](komutlar.md) (3 parça): Mappet'in /mp komutları, scriptlerde en çok kullanılan oyun komutlarının 1.12.2 yazımı, seçiciler
+- [Komutlar](komutlar.md) (4 parça): Mappet'in /mp komutları, 1.3.38 ile gelen video, sinema ve boyut komutları, scriptlerde en çok kullanılan oyun komutlarının 1.12.2 yazımı, seçiciler
 - [Hata ayıklama](hata-ayiklama.md) (4 parça): Hatayı görünür yapma yolları, ara noktalar, değeri doğru yazdırma, tetikleyiciyi tek başına deneme, mesaj tablosu
 - [En çok kullanılan çağrılar](en-cok-kullanilanlar.md) (3 parça): Yüklenen 198 scriptte sayılan API çağrıları: önce hangilerini öğrenmeli, hangi komutun API karşılığı var
 

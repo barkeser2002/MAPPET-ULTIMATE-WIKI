@@ -1,0 +1,356 @@
+# Mappet rehberi: İçeriği scriptle kurma
+
+> MAPPET ULTIMATE WIKI içindeki "İçeriği scriptle kurma" konusunun bütün tarifleri tek dosyada (2 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+
+Event, fonksiyon, arayüz, HUD ve sunucu ayarlarını panelde elle değil, bir scriptle oluşturma. Kurulum scripti her sunucu açılışında çalışabilir; aynı şeyi ikinci kez eklemez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Ayrıntılı başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). API: [IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt), [IMappetEventBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt), [IMappetServerSettings](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt), [IMappetTrigger](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt).
+
+## Bu paketteki tarifler
+
+- Event'i scriptle oluştur: Bekleme, koşul, iki kol, olayı iptal etme, scripte veri geçirme, fonksiyon kurucu
+- Sunucu ayarını scriptle kur: Tetiğe adım ekleme, key, update, remove, temporary, frequency, Forge olayları
+
+---
+
+## Event'i scriptle oluştur
+
+Sayfa: rehberler/icerik-kurulumu/event-olusturma.md
+
+Event, sırayla çalışan adımlardan oluşan bir akıştır: komut çalıştır, bekle, koşula bak, script çağır. Panelde düğüm düğüm çizmek yerine adımları scriptte yazabilirsin. Sonuç sıradan bir event'tir; **Olaylar** panelinde açılır ve düzenlenir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### En kısa event
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .timer(40)
+        .command("/tell @s İyi oyunlar"));
+}
+```
+
+Scripti çalıştır, sonra event'i kendi üstünde dene: `/mp event trigger @s hosgeldin`.
+
+- Adımlar yazdığın sırayla çalışır.
+- `timer` bekletir; 20 tik bir saniyedir, en az 1 olabilir.
+- `set` event'i oluşturur, varsa değiştirir. Aynıysa dosyaya dokunmaz.
+- Event kendi kendine başlamaz. Bir tetiğe bağlaman gerekir: sunucu ayarını scriptle kur (bu dosyada).
+
+#### Koşul: devam et ya da dur
+
+`condition` tek değerle yazılırsa kapı gibi çalışır. İfade doğru değilse event burada biter.
+
+```javascript
+var odul = mappet.createEventBuilder()
+    .condition("state(\"seviye\", subject) >= 5")
+    .command("/give @s minecraft:diamond")
+    .command("/tell @s Seviye ödülün geldi");
+
+c.getServer().getEvents().set("odul", odul);
+```
+
+- `state("ad", subject)` olayı başlatan oyuncunun state'ini, `state("ad")` sunucunun state'ini okur.
+- Koşulda `"@s"` çalışmaz. Komut adımında çalışır.
+- Başarısız olan komut da event'i durdurur; ardındaki adımlar çalışmaz.
+
+#### Koşul: iki kol
+
+`condition` ikinci ve üçüncü değer olarak iki kurucu alır: doğruysa çalışacak kol ve değilse çalışacak kol. Üçüncüsü isteğe bağlıdır.
+
+```javascript
+var kapi = mappet.createEventBuilder()
+    .condition("state(\"seviye\", subject) >= 5",
+        mappet.createEventBuilder().command("/tell @s Geçebilirsin"),
+        mappet.createEventBuilder().command("/tell @s Seviyen yetmiyor"))
+    .timer(20)
+    .command("/tell @s Bu satır iki durumda da çalışır");
+
+c.getServer().getEvents().set("kapi", kapi);
+```
+
+- Kollar bitince ikisi de sıradaki adımla devam eder; `cancel()` ile biten kol orada durur.
+- Her kol için yeni bir `mappet.createEventBuilder()` yaz. Dıştaki kurucuyu kol olarak veremezsin.
+- Yalnız "değilse" koluna ihtiyacın varsa ikinci değere `null` ver.
+- Bir kolun içinde yeniden `condition` kullanabilirsin.
+- Kolun içindeki bir adım event'i durdurursa (başarısız komut, tek değerli koşul) ortak adımlar da çalışmaz.
+
+#### Olayı iptal etme
+
+`cancel()` event'i başlatan olayı iptal eder: blok kırılmaz, sohbet mesajı görünmez. Seviyesi 5'ten düşük olan blok kıramasın:
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("kirma", mappet.createEventBuilder()
+        .condition("state(\"seviye\", subject) < 5",
+            mappet.createEventBuilder()
+                .command("/tell @s Seviye 5 olmadan kıramazsın")
+                .cancel()));
+
+    server.getSettings().getTrigger("block_break").addEvent({key: "kirma", event: "kirma"});
+}
+```
+
+- `cancel()` bulunduğu kolun son adımıdır. Ardına adım yazarsan hata alırsın.
+- `timer` adımından sonra gelen `cancel()` işe yaramaz: bekleme bitene kadar olay geçmiştir.
+- Olayın iptal edilebilir olması gerekir. Hangileri olduğu [tetikleyiciler kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt) yazar.
+- Event içinden çağrılan script `c.cancel()` derse yalnız event durur, olay iptal olmaz. Olayı durdurmak için `.cancel()` adımını kullan ya da scripti tetiğe doğrudan `addScript` ile bağla.
+
+#### Scripte ve başka event'e veri geçirme
+
+`script(ad, fonksiyon, veri)` bir script çalıştırır. Fonksiyon yazılmazsa `main` çalışır. Veri, scriptte `c.getValue("ad")` ile okunur. Aşağıdaki dosyanın adı `oduller` olmalıdır:
+
+```javascript
+function main(c)
+{
+    c.getServer().getEvents().set("gunluk_odul", mappet.createEventBuilder()
+        .timer(40)
+        .script("oduller", "ver", {altin: 10, sebep: "günlük giriş"}));
+}
+
+function ver(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.getStates().add("altin", c.getValue("altin"));
+    p.send("§e+" + c.getValue("altin") + " altın: " + c.getValue("sebep"));
+}
+```
+
+- Veri yalnız sayı, metin ya da doğru/yanlış olabilir. Doğru/yanlış 1 ve 0 olarak gelir.
+- Nesne geçirmek için `JSON.stringify(nesne)` ver, scriptte `JSON.parse(...)` ile aç.
+- Script önceden var olmalıdır. Yoksa `There is no script "x"` hatası gelir ve event kaydedilmez.
+- `event(ad, veri)` başka bir event'i çalıştırır; o event'in önceden var olması gerekmez, yanlış adda da uyarı gelmez.
+
+Komutun içine değer koymak için `${ad}` yaz. Oyuncunun adı ve gönderdiğin veriler böyle kullanılır:
+
+```javascript
+c.getServer().getEvents().set("duyuru", mappet.createEventBuilder()
+    .command("/say ${player_name} sunucuya girdi"));
+```
+
+Oyuncunun kendi yazdığı metni (sohbet mesajı gibi) komutun içine koyma; onu scriptte işle.
+
+#### Fonksiyon kurucu
+
+`mappet.createFunctionBuilder()` paneldeki görsel fonksiyonları oluşturur. Event kurucunun bütün adımlarını bilir; ek olarak giriş, çıkış, değişken ve sonuç tanımlar.
+
+```javascript
+function main(c)
+{
+    c.getServer().getFunctions().set("puan", mappet.createFunctionBuilder()
+        .description("Seviyeye göre puan")
+        .inputs("seviye")
+        .setVariable("taban", "seviye * 10")
+        .returnValue("taban + 5"));
+
+    c.send("Puan: " + c.executeFunction("puan", "{seviye: 4}"));    // 45
+}
+```
+
+- `returnValue` son adım olmalıdır.
+- `c.executeFunction` veriyi nesne olarak değil, metin olarak alır: `"{seviye: 4}"`. Değişken bir sayı için `"{seviye: " + sayi + "}"` yaz.
+- `c.executeFunction` ile çağrılan fonksiyondaki komutlar sunucu adına çalışır; `@s` oyuncuyu bulmaz.
+- Metotlar: [IMappetFunctionBuilder](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetFunctionBuilder.txt).
+
+#### Sık takılınan yerler
+
+| Belirti | Neden |
+| --- | --- |
+| `Nothing was added to the builder` | Kurucuya hiç adım eklemeden kaydetmeye çalıştın. |
+| `Nothing runs after the step "cancel": add it last` | `cancel()` ardına adım yazdın. |
+| Event yarıda kesiliyor | Bir komut başarısız oldu ya da tek değerli koşul doğru çıkmadı. |
+| Koşul hiç doğru çıkmıyor | İfadede yazım hatası var. Kaydederken hata vermez, yanlış sayılır; hata yalnız sunucu günlüğüne düşer. |
+| `... is open in the dashboard of ...` | Event panelde birinin önünde açık. Kapatınca yeniden dene. |
+
+Öteki hatalar: [hata mesajları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt).
+
+Bu sayfadaki bekleme, koşul, iptal ve fonksiyon çağırma oyunda denendi. `gunluk_odul`, `odul`, `kapi` ve `duyuru` parçaları örnek olsun diye yazıldı, oyunda ayrıca çalıştırılmadı.
+
+#### İlgili sayfalar
+
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Bütün adımlar: [tetik adımları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+- Event yerine script içinde bekletme: [döngü kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt)
+
+---
+
+## Sunucu ayarını scriptle kur
+
+Sayfa: rehberler/icerik-kurulumu/sunucu-ayari.md
+
+**Sunucu ayarları** panelindeki tetiklere scriptle adım ekleyebilirsin: oyuncu girince script çalıştır, ölünce state artır, blok kırılınca event başlat. Kurulum scripti her açılışta çalışabilir, adımlar çoğalmaz.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### En kısa kurulum
+
+Dosyayı `selam` adıyla kaydet ve `main` fonksiyonunu bir kez çalıştır. Sonraki girişlerde `giris` çalışır.
+
+```javascript
+function main(c)
+{
+    c.getServer().getSettings().getTrigger("player_login").addScript({
+        key: "selam",
+        script: "selam",
+        "function": "giris",
+        data: {altin: 10}
+    });
+}
+
+function giris(c)
+{
+    var p = c.getSubject();
+
+    if (!p || !p.isPlayer()) return;
+
+    p.getStates().add("altin", c.getValue("altin"));
+    p.send("§aHoş geldin, " + p.getName() + ". Giriş hediyen: " + c.getValue("altin") + " altın");
+}
+```
+
+- `getTrigger(ad)` tetiği verir. Panelde görünen Türkçe ad değil, `player_login` gibi kısa ad yazılır. Hepsi [tetikleyiciler kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt); yanlış ad hata verir.
+- `script` önceden var olmalıdır. `"function"` yazılmazsa `main` çalışır; yanlış fonksiyon adı eklerken değil, tetik gelince hata verir. `function` JavaScript'in ayrılmış kelimesi olduğu için bu anahtarı tırnak içinde yaz.
+- `data` içindeki değerler scriptte `c.getValue("ad")` ile okunur; sayı, metin ya da doğru/yanlış olabilir.
+
+#### Kurulumu kendiliğinden çalıştırma
+
+Kurulum scriptini panelde **Sunucu: yüklendi** (`server_load`) tetiğine elle bir kez ekle. Bundan sonra kodu değiştirip kaydettiğinde, yeni düzen sonraki açılışta uygulanır. `server_load` içinde `c.getSubject()` ve `c.getWorld()` boştur; `c.getServer()` vardır.
+
+Bu şart değildir. Adımlar sunucu ayarlarına kaydedilir; scripti yalnız bir kez elle çalıştırmak da yeterlidir.
+
+#### key: adımın adı
+
+Her adım bir `key` ister. Aynı tetikte aynı `key` yeniden eklenirse:
+
+- içerik aynıysa hiçbir şey yazılmaz,
+- içerik değiştiyse yeni adım eskisinin yerine geçer.
+
+`key` yalnız o tetik içinde tek olmalıdır. İki script aynı tetikte aynı `key` adını kullanırsa birbirinin adımını değiştirir; bu yüzden script adıyla başla: `market_giris`, `market_sohbet`.
+
+`key` adını değiştirirsen eski adım yerinde kalır ve iki adım birden çalışır. Eskisini `remove` ile sil.
+
+#### Değiştirme, silme, bakma
+
+```javascript
+function main(c)
+{
+    var giris = c.getServer().getSettings().getTrigger("player_login");
+
+    if (giris.has("selam"))
+    {
+        giris.update("selam", {frequency: 3});    // öteki alanlar aynı kalır
+    }
+
+    giris.remove("eski_selam");                   // yoksa false döner
+    c.send("Scriptlerin adımları: " + giris.keys());
+}
+```
+
+- [`update`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) yalnız yazdığın alanları değiştirir. Adım yoksa hata verir. `key` ve adımın türü böyle değiştirilemez.
+- [`remove`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) tek adımı, [`clear`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) o tetikte scriptlerin eklediği bütün adımları siler.
+- `server.getSettings().clear()` bütün tetiklerdeki script adımlarını siler. Başka scriptlerin kurduğu adımlar da gider.
+- Panelden eklenen adımların `key` adı yoktur. Script onları `list()` ile görür, değiştiremez ve silemez.
+
+#### frequency ve temporary
+
+| Alan | Ne yapar | Yazılmazsa |
+| --- | --- | --- |
+| `frequency: 3` | Adım, tetiğin her üçüncü gelişinde çalışır | 1, her seferinde |
+| `temporary: true` | Adım kaydedilmez, sunucu kapanınca unutulur | `false`, kalıcıdır |
+
+`server_tick` saniyede 20 kez gelir. Saniyede bir yeten iş için `frequency: 20` yaz:
+
+```javascript
+c.getServer().getSettings().getTrigger("server_tick").addScript({
+    key: "saat",
+    script: "saat",
+    frequency: 20
+});
+```
+
+`temporary` bir akşamlık etkinlik için uygundur: sunucu yeniden açılınca adım kendiliğinden gitmiş olur.
+
+#### Öteki adım türleri
+
+```javascript
+var ayar = c.getServer().getSettings();
+
+ayar.getTrigger("player_login").addEvent({key: "hosgeldin", event: "hosgeldin"});
+ayar.getTrigger("player_respawn").addCommand({key: "dogus", command: "/effect @s minecraft:regeneration 5 1"});
+ayar.getTrigger("player_death").addState({key: "olum", state: "olum", mode: "add", value: 1, target: "subject"});
+```
+
+- `addEvent` içindeki event önceden kaydedilmiş olmalıdır. Aynı scriptte önce event'i, sonra tetiği yaz.
+- `addState` için `target` yazmazsan state sunucuya yazılır. Oyuncununki için `target: "subject"` gerekir.
+- `addItem` için `mode` yazmazsan adım oyuncudan eşya **alır** (`take`). Oyuncuda eşya yoksa tetik orada iptal olur: sonraki adımlar çalışmaz, iptal edilebilen olay da (blok kırma gibi) gerçekleşmez. Vermek için `mode: "give"` yaz.
+- Adımlar panelde gördüğün sırayla çalışır.
+
+Bütün türler ve alanlar: [tetik adımları kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Kısa yollar
+
+`server.addServerSetting(tetik, {type, key, ...})` ve `server.addForgeSetting(sınıf, {type, key, ...})` tek adım eklemek içindir:
+
+```javascript
+c.getServer().addServerSetting("player_login", {type: "event", key: "hosgeldin", event: "hosgeldin"});
+```
+
+#### Panelle birlikte kullanma
+
+- Scriptin eklediği adım panelde de görünür. Seçince üstünde "Ekleyen script: ..., key: ..." yazar.
+- Adımı panelden silebilirsin. Kurulum scripti yeniden çalışırsa adım geri gelir; kalıcı olarak kaldırmak için kodu da değiştir.
+- Panelden ya da `update` ile yaptığın değişiklik, kurulum scripti yeniden çalışınca kodda yazana döner.
+- Panel açıkken bir script adım eklerse, paneli kaydetmek o adımı silmez.
+- Aynı işi hem panelden hem scriptten bağlama; iki kez çalışır. Panelden eskiden eklediğin adımı elle sil.
+
+Giriş, sohbet, blok ve Forge zıplama tetikleri oyunda denendi. `temporary`, ses, eşya ve morph adımları yalnız kod testinden geçti. Canlı sunucuda deneme yapılmadı.
+
+#### Forge olayları
+
+Mappet'in kendi tetiği olmayan bir olayı Forge sınıf adıyla dinleyebilirsin. Bu örnekte dosyanın adı `zipla` olmalıdır:
+
+```javascript
+function main(c)
+{
+    var ayar = c.getServer().getSettings();
+
+    ayar.getForgeTrigger("net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent")
+        .addScript({key: "zipla", script: "zipla", "function": "ziplayinca"});
+
+    if (!ayar.areForgeTriggersEnabled())
+    {
+        c.send("Forge tetikleri kapalı: Mappet ayarlarından aç");
+    }
+}
+
+function ziplayinca(c)
+{
+    var s = c.getSubject();
+
+    if (s && s.isPlayer()) s.send("Zıpladın!");
+}
+```
+
+- Forge tetikleri `enable_forge_triggers` ayarı açıkken çalışır. Mappet ayarlarında **Genel** başlığı altında, adı **Forge tetikleyicilerini etkinleştir**. Varsayılanı kapalıdır ve script açamaz. Kapalıyken eklenen adımlar bekler. Ayarın açıklaması dünyayı bozabileceği konusunda uyarır; açmadan önce yedek al.
+- Tam sınıf adı gerekir. Sınıf yoksa ya da bir Forge olayı değilse hata alırsın.
+- Varlık olaylarında `c.getSubject()` olayın varlığıdır. Bu, yaratık da olabilir; önce `isPlayer()` ile sına. Olayın kendisi `c.getValue("event")` ile alınır.
+- Komut olayı kabul edilmez; yerine `player_command` tetiğini kullan.
+- Bir Mappet tetiği işini görüyorsa onu kullan. Forge olaylarının bazıları çok sık gelir.
+
+#### İlgili sayfalar
+
+- Başvuru: [scriptten event, arayüz ve tetik oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt)
+- Event'i scriptle oluştur (bu dosyada)
+- Tetiklerin gönderdiği değerler: [tetikleyiciler rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt)
+- Hata alırsan: [hata mesajları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt)

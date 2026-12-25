@@ -2,7 +2,7 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/3 · [önceki](index.md) · [sonraki](index-3.md)
+Parça 2/4 · [önceki](index.md) · [sonraki](index-3.md)
 
 ## Arayüz
 

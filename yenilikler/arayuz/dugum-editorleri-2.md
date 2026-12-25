@@ -20,7 +20,7 @@ Yeni görünümde alanlar kart (card) içinde gruplanır. Kart başlığı, dü�
 
 ## Script API
 
-Bu konu GUI konusudur; script API'si yoktur.
+Editörün script API'si yoktur. 1.3.38 ve üstünde olay ve fonksiyonu scriptten de oluşturabilirsin: [event oluşturma](../../rehberler/icerik-kurulumu/event-olusturma.md).
 
 ## Ayarlar ve komutlar
 

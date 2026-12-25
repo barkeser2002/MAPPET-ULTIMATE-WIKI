@@ -2,12 +2,27 @@
 
 [← Mappet API](../index.md) · [← Master](../../wiki.md)
 
-Parça 2/2 · [önceki](index.md)
+Parça 2/3 · [önceki](index.md) · [sonraki](index-3.md)
 
-## Yeni sürüm: tuş tetikleyicileri
+## Yeni sürüm: kayıtlı içerikler
 
-- [`getHotkeys`](getHotkeys.md): Sunucu ayarlarında tetikleyici atanmış tuşların kodlarını liste olarak döndürür
-- [`getHotkeyScript`](getHotkeyScript.md): Tuşa bağlı scriptin adını döndürür
-- [`getHotkeyFunction`](getHotkeyFunction.md): Tuşa bağlı fonksiyonun adını döndürür
-- [`setHotkey`](setHotkey.md): Tuşa script tetikleyicisi atar; ayar panelini açmadan tuş kurmanın yoludur
-- [`removeHotkey`](removeHotkey.md): Tuşun tetikleyicisini siler
+- [`getEvents`](getEvents.md): Kayıtlı eventleri yöneten nesneyi döndürür
+- [`getFunctions`](getFunctions.md): Paneldeki görsel fonksiyonları yöneten nesneyi döndürür
+- [`getUIs`](getUIs.md): Kayıtlı arayüzleri yöneten nesneyi döndürür
+- [`getHUDs`](getHUDs.md): Kayıtlı HUD sahnelerini yöneten nesneyi döndürür
+- [`getDialogues`](getDialogues.md): Kayıtlı diyalogları yöneten nesneyi döndürür
+- [`getVideos`](getVideos.md): Paneldeki Videolar sekmesinin kayıtlarını yöneten nesneyi döndürür
+- [`createEventFolder`](createEventFolder.md): Event klasörü oluşturur; zaten varsa `false` döner
+- [`createEvent`](createEvent.md): Yeni event oluşturur
+
+## Yeni sürüm: sunucu ayarları ve tetikler
+
+- [`getSettings`](getSettings.md): Sunucu ve Forge tetiklerini yöneten nesneyi döndürür
+- [`addServerSetting`](addServerSetting.md): Sunucu tetiğine tek adım ekler
+- [`addForgeSetting`](addForgeSetting.md): Forge olayına tek adım ekler
+
+## Yeni sürüm: Mappet boyutları
+
+- [`hasMappetDimension`](hasMappetDimension.md): Bu kimlikte bir Mappet boyutu tanımlı mı, söyler
+- [`getMappetDimensionIds`](getMappetDimensionIds.md): Tanımlı bütün Mappet boyutlarının kimliklerini alfabetik sırayla listeler
+- [`initializeDimension`](initializeDimension.md): Mappet boyutunu oyuncu göndermeden önce yükler; hazırsa `true` döner

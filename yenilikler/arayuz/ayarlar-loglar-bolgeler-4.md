@@ -21,7 +21,7 @@ Sunucu `latest.log` satırlarını `LogChunker.chunk(lines, 16000)` ile paketler
 
 ## Script API
 
-Bu dört panel için script API'si yoktur.
+Loglar, Bölgeler ve Koşul modelleri için ayrı bir script API'si yoktur. Sunucu ayarlarındaki tuşları script de kurabilir: [setHotkey](../../api/IScriptServer/setHotkey.md). 1.3.38 ve üstünde tetikleyicilere de adım ekler: [sunucu ayarı](../../rehberler/icerik-kurulumu/sunucu-ayari.md).
 
 ## Ayarlar ve komutlar
 

@@ -17,7 +17,7 @@ Parça 9/10 · [önceki](index-8.md) · [sonraki](index-10.md)
 - [`clearRotationsAI`](clearRotationsAI.md): `setRotationsAI` ile verilen bakışı kaldırır
 - [`executeRepeatingCommand`](executeRepeatingCommand.md): Yaratık ya da NPC adına, `frequency` tick'te bir komut çalıştırır
 - [`removeRepeatingCommand`](removeRepeatingCommand.md): Tekrarlanan tek bir komutu durdurur
-- [`clearAllRepeatingCommands`](clearAllRepeatingCommands.md): Varlığın tekrarlanan komutlarını siler
+- [`clearAllRepeatingCommands`](clearAllRepeatingCommands.md): Varlığın tekrarlanan komutlarının hepsini siler; hepsi hemen durur
 
 ## Komut ve script
 

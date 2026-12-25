@@ -1,6 +1,6 @@
 # Mappet yeni sürüm başvurusu: Arayüz ve paneller
 
-> MAPPET ULTIMATE WIKI içindeki "Arayüz ve paneller" bölümü (14 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Arayüz ve paneller" bölümü (14 konu) tek dosyada. Mappet kaynak kodundan yazıldı; aksi yazmayan sayfalar oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Panelin yeni görünümü (Stil A), panellerin nasıl çalıştığı, oyuncunun gördüğü ekranlar ve script editörü.
 
@@ -48,7 +48,7 @@ Mappet panelinin (Mappet dashboard) koyu, düz "Stil A" görünümü. Sol taraft
 
 Notlar:
 - Liste gizliyken düzenleyici sola kayar ve yalnızca üst çubuk ile düzenleyici kalır.
-- Düzenleyici ve gezinti arka planı `LookColors.EDITOR` (yarı saydam) ile çizilir; dünya görünür kalır. Dünyayı gösteren panellerde (bölgeler, koşul modelleri, HUD sahneleri, dokular, modeller) bu arka plan çizilmez.
+- Düzenleyici ve gezinti arka planı `LookColors.EDITOR` (yarı saydam) ile çizilir; dünya görünür kalır. Dünyayı gösteren panellerde (bölgeler, koşul modelleri, HUD sahneleri, videolar, dokular, modeller) bu arka plan çizilmez.
 
 #### Sol gezinme (GuiMappetNavigation)
 
@@ -58,7 +58,7 @@ Panel düğmeleri dört gruba ayrılır. Gruplar ve sıra `GuiMappetDashboard.pl
 |---|---|
 | İÇERİK (`CONTENT`) | Görevler, Görev zincirleri, Diyaloglar, NPC'ler, Fraksiyonlar, Üretim masaları |
 | MANTIK (`LOGIC`) | Olaylar, Fonksiyonlar, Koşul modelleri, Scriptler, Bölgeler |
-| GÖRSEL (`VISUAL`) | Arayüzler, HUD sahneleri, Sesler, Dokular, Modeller |
+| GÖRSEL (`VISUAL`) | Arayüzler, HUD sahneleri, Videolar (1.3.38), Sesler, Dokular, Modeller |
 | SUNUCU (`SERVER`) | Sunucu ayarları, Boyutlar, Loglar, Güvenlik |
 
 - Geniş ekran: en az 700 GUI pikseli genişlik ve yüksekliğe sığarsa (`NavLayout.MIN_LABELED_SCREEN`, `BRAND + grup sayısı * 14 + panel sayısı * 16 <= yükseklik`) panel adları gösterilir. Gezinme sütunu 120 px (`LABELED_WIDTH`). En üstte "Mappet" başlığı (`mappet.gui.nav.title`), her grubun üstünde küçük grup başlığı yazılır.
@@ -244,7 +244,7 @@ Sunucu `latest.log` satırlarını `LogChunker.chunk(lines, 16000)` ile paketler
 
 #### Script API
 
-Bu dört panel için script API'si yoktur.
+Loglar, Bölgeler ve Koşul modelleri için ayrı bir script API'si yoktur. Sunucu ayarlarındaki tuşları script de kurabilir: [setHotkey](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt). 1.3.38 ve üstünde tetikleyicilere de adım ekler: [sunucu ayarı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt).
 
 #### Ayarlar ve komutlar
 
@@ -760,7 +760,7 @@ Yeni görünümde alanlar kart (card) içinde gruplanır. Kart başlığı, dü�
 
 #### Script API
 
-Bu konu GUI konusudur; script API'si yoktur.
+Editörün script API'si yoktur. 1.3.38 ve üstünde olay ve fonksiyonu scriptten de oluşturabilirsin: [event oluşturma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt).
 
 #### Ayarlar ve komutlar
 
@@ -801,7 +801,7 @@ Yeni görünüm (Style A) ile eski görünüm arasında iki fark vardır. Her ik
 
 Yeni görünümde kayıt durumu ve Kaydet düğmesi üst çubuktadır. Olay editöründe Çalıştır düğmesi önce kaydeder, sonra `/mp event trigger <oyuncu-uuid> <olay-id>` komutunu gönderir. Fonksiyon editöründe Çalıştır, `/mp function debug <oyuncu-adı> <fonksiyon-id> [test verisi]` komutunu gönderir.
 
-**Bu sürümde çalışmaz:** `/mp` komutuna `function` alt komutu eklenmemiş (`CommandMappet`), sohbette yalnız hata görünür. Fonksiyonu scriptten [`c.executeFunction`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt) ile dene.
+**Çalışmaz (1.3.38 dahil):** `/mp` komutunda `function` alt komutu yoktur, sohbette yalnız hata görünür. Fonksiyonu scriptten [`c.executeFunction`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptEvent.txt) ile dene.
 
 #### Fonksiyon düğümü paneli (`GuiFunctionNodePanel`)
 
@@ -889,7 +889,9 @@ Koşul düzenleyicisi:
 | `save_morph` | `SaveMorphTriggerBlock` | `MorphTriggerBlock`'un alt sınıfı; paneli `GuiMorphTriggerBlockPanel` |
 | `voice_audio` | `VoiceAudioTriggerBlock` | Mappet ses motoru |
 
-Her blokta ortak alan: **Sıklık** (`frequency`, `AbstractTriggerBlock`). Her `triggerWithFrequency` çağrısında sayaç artar; `frequency` değerine ulaşınca blok çalışır, sonra sayaç sıfırlanır. `frequency` 1'den küçük olsa bile çalışma aralığı en az 1 kabul edilir (`Math.max(frequency, 1)`). Panelde `GuiTrackpadElement` ile tamsayı, alt sınır 1 olarak girilir (`addDelay()`, başlık `mappet.gui.triggers.frequency` = "Sıklık").
+1.3.38 ile **Kişisel script** adımı da geldi: [eşyaya koyma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt).
+
+Her blokta ortak alan: **Sıklık** (`frequency`, `AbstractTriggerBlock`). Her `triggerWithFrequency` çağrısında sayaç artar; `frequency` değerine ulaşınca blok çalışır, sonra sayaç sıfırlanır. `frequency` 1'den küçük olsa bile çalışma aralığı en az 1 kabul edilir (`Math.max(frequency, 1)`). Panelde tamsayı girilir, alt sınır 1'dir.
 
 #### Yeni tetikleyici bloğu nasıl eklenir
 
@@ -942,13 +944,13 @@ Eski `GLOBAL` davranışında `context.server == null` kontrolü ve oyuncu liste
 
 ##### `save_morph` — `SaveMorphTriggerBlock`
 
-- Bu blok bir pozu kaydeder, sonra uygular. `morph` alanı NBT olarak tutulur; `sanitizeTag` yalnız `Name`, `Pose`, `CustomPose`, `BodyParts` alanlarını bırakır.
-- `isEmpty()`: `morph` yoksa ya da `Pose`, `CustomPose`, `BodyParts` üçü de yoksa `true`.
-- `trigger`: hedef `EntityPlayerMP` ise `applyToPlayer`, `EntityNpc` ise `applyToNpc`.
-  - Oyuncu: mevcut morph (`Morphing` yeteneği) varsa onu temel alır. Yoksa `blockbuster.alex` ya da `blockbuster.fred` (kayıtlı adda "alex" geçerse alex) ve oyuncu adından `minecraft:skins/<ad>` skin'i kullanılır. Sonra kaydedilen poz uygulanır ve `MorphAPI.morph(player, morph, true)` çağrılır.
-  - NPC: mevcut morph varsa onu, yoksa kayıtlı `morph`'u temel alır; `npc.setMorph(morph)` ve `sendNpcStateChangePacket()` çağrılır.
+- Bu blok bir pozu kaydeder, sonra uygular. `morph` alanında yalnız `Name`, `Pose`, `CustomPose`, `BodyParts` kalır; hedef kendi görünümünü (skin) korur.
+- **Sequencer (1.3.38 ve üstü):** her adımın pozu, animasyonu ve süresi de kaydedilir; hedef adımları kendi görünümüyle oynatır. Eski sürümde kaydettiğin sequencer'ı yeniden seç. Bu kısım oyunda denenmedi, yalnız kod testinden geçti.
+- Poz, özel poz, vücut parçası ve adım yoksa blok boş sayılır (`isEmpty()`).
+- Oyuncu: mevcut morph'u temel alır. Yoksa `blockbuster.alex` ya da `blockbuster.fred` (kayıtlı adda "alex" geçerse alex) ve oyuncu adından `minecraft:skins/<ad>` skin'i kullanılır.
+- NPC: mevcut morph'u, yoksa kayıtlı `morph`'u temel alır.
 - `BodyParts` birleştirilir: temel morph'un parçaları kalır, kayıtlı parçalardan eşit olmayanlar eklenir.
-- Panelde morph düzenleyicisi (`GuiNestedEdit`) kaydedilen morph'u `sanitizeMorph` ile temizler; altta "Yalnızca poz, özel poz ve vücut parçaları kaydedilir..." (`mappet.gui.triggers.morph.only_pose_custom_pose_and`) yazısı çıkar.
+- Panelde morph seçicinin altında "Yalnızca poz, özel poz ve vücut parçaları kaydedilir; sequencer morph'ta her adımın pozu ve süresi..." yazısı çıkar.
 
 ##### Ortak: `Trigger`
 
@@ -1316,7 +1318,7 @@ Belgeler ayrıca bağlam menüsünden açılır: scriptte metodun adını **seç
 
 ##### Belge penceresi
 
-- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası.
+- Sol: arama kutulu liste (240 px). Sağ: seçilen girdinin sayfası. 1.3.38 ve üstünde arama bütün sınıf ve metotlarda yapılır; sonuca bir kez basınca sayfası, ikinci kez basınca bulunduğu bölüm açılır.
 - Liste girdileri: paket, sınıf ve metot. Bir sınıfa çift tıklayınca içine girilir; üstteki satır bir üst seviyeye döndürür (`DocDelegate`).
 - Sağ üst simge: Javadocs düğmesi (`mappet.gui.scripts.documentation.javadocs`), dış bağlantıyı açar (`mappet.gui.scripts.documentation.javadocs_url`).
 - Veri, açılışta `DocMerger.getMergedDocs()` ile birleşir (aşağıda).
@@ -1352,7 +1354,7 @@ Aşağıdakiler belge verisine Aralık 2026'da girdi (sınıf bazında metot adl
 | `IMappetUIBuilder` | `progress`, `sound` |
 | `UIStringListComponent`, `UILayoutComponent` | `scrollTo`, `scrollToEnd` |
 
-v1.3.20'de gelen `mappet.createAthenaUI` belge verisinde yoktur; belge penceresi ve otomatik tamamlama onu göstermez. Anlatımı: [Athena arayüz rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt).
+`mappet.createAthenaUI` ve öteki Athena arayüz metotları belge verisine 1.3.38 ile girdi; eski sürümlerde belge penceresi ve otomatik tamamlama onları göstermez. Anlatımı: [Athena arayüz rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt).
 
 Yeni sınıflar: `IScriptTextureInfo`, `UISoundComponent`, `UIProgressComponent`. `UIProgressComponent` ayrıca `docs.copyMethods(...)` listesine girdi (`UILabelBaseComponent`, `UIButtonComponent`, ... ile birlikte kopyalanan metotlar).
 
@@ -1432,7 +1434,7 @@ HUD sahnesi, oyuncunun ekranında dünyanın üstünde duran bir ya da birden ç
 4. Morph kartının başlığındaki düğmeyle **HUD morph'ları** listesini aç. Buradan morph ekle, kopyala, yapıştır ya da kaldır.
 5. Listeden bir morph seç. Morph kartında morph'un adı, morph düzenleyici, ortografik ayarlar ve sona erme değeri görünür.
 6. Ekranın altındaki dönüşüm kartıyla morph'un konumunu, ölçeğini ve dönüşünü ayarla.
-7. Sahneyi oyuncuya göstermek için script kullan (aşağıdaki Script API bölümü) ya da `/mp hud setup` komutunu kullan.
+7. Sahneyi oyuncuya göstermek için script kullan (aşağıdaki Script API bölümü) ya da `/mp hud setup` komutunu kullan. Adım adım: [HUD rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
 
 #### Script API
 
@@ -1622,7 +1624,7 @@ Bu bir blok ekranı değil, Mappet panelinin "boyutlar" sekmesidir (`GuiMappetRu
 | Ana dünyanın doğma noktasına dön | `/mp dimension overworld` |
 | Boyut ışınlanmasından önce kaydedilen son konuma dön | `/mp dimension back` |
 
-**Bu düğmeler bu sürümde çalışmaz:** `/mp` komutuna `dimension` eklenmemiş (`CommandMappet`), sohbette hata çıkar. Scriptten [`teleportToDimension`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) kullan.
+Bu düğmeler Mappet 1.3.38 ve üstünde çalışır; `/mp dimension` komutu onunla geldi: [yeni boyut](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt). Eski sürümlerde sohbette hata çıkar, orada scriptten [`teleportToDimension`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) kullan.
 
 - Yeni boyutun sayısal kimliği (Boyut kimliği) `findNextDimensionId()` ile verilir: 7'den başlar, kayıtlı boyutları ve `-1`, `0`, `1` değerlerini atlar.
 - Ön ayar (preset) işlemleri de panelde: klonla, dışa aktar, içe aktar, uygula (`cloneSettings`, `exportPreset`, `importPreset`, `applyPreset`).
@@ -1698,8 +1700,8 @@ Hata nedenleri (`ContentSaveStatus`):
 | `LOCKED` | 4 | evet | Başka bir düzenleme oturumu tarafından kilitli | `mappet.gui.panels.save.locked` |
 | `FAILED` | 5 | evet | Sunucu yazamadı (ya da paket çözülemedi) | `mappet.gui.panels.save.failed` |
 
-- Bilinmeyen bir id gelirse (daha yeni sunucu) `FAILED` sayılır; başarı olarak kabul edilmez (`ContentSaveStatus.fromId`).
-- `ContentSaveStatus.isError()` yalnız `DENIED`, `LOCKED`, `FAILED` için `true` döner.
+- Bilinmeyen bir id gelirse (daha yeni sunucu) `FAILED` sayılır.
+- 1.3.38 ve üstünde kilitli scripti başkası kaydedemez, neden olarak bu yazar: [script kilidi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt).
 
 #### Kayıt akışı
 
@@ -1716,7 +1718,7 @@ Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; baş
 #### Script için ek kural
 
 - `SCRIPTS` türünde kayıt, yeniden adlandırma ve silme sonucu `ScriptIntegrityGate.afterPanelChange(...)` çağrılır. Panelden kaydetmek script'i onaylı sayar (bkz. Script bütünlüğü bölümü).
-- Script panelinde `Kaydedilmedi` durumu, kod satırlarının kayıtlı hale göre farklı olup olmadığına da bakar (`GuiScriptPanel.hasUnsavedChanges`). Editör boş son satırları kaldırdığı için bu karşılaştırma aynı kurala göre yapılır.
+- Script panelinde `Kaydedilmedi` durumu, kod satırlarının kayıtlı hale göre farklı olup olmadığına da bakar (`GuiScriptPanel.hasUnsavedChanges`). 1.3.38'den eski sürümlerde editör sondaki boş satırları kaldırır, karşılaştırma da buna göre yapılır; yenisinde bu satırlar kalır.
 
 #### Yedekler (günlük zip ve `.bak`)
 
@@ -1778,8 +1780,8 @@ Bir içerik dosyası boş olduğunda, ayrıştırılamadığında ya da `null` �
 
 - "Kaydedildi" rozeti sunucu yanıtından önce yerelde görünür. Gerçek sonuç için bildirime (Kaydedildi / Kaydedilemedi) bakın.
 - Hata bildirimi 8 sn görünür; sohbet mesajı da yazılır, çünkü panel kapalıyken ya da başka panelde iken de kayıt yapılmış olabilir.
-- Sunucu `DENIED`, `LOCKED` ya da `FAILED` döndürürse değişiklik sunucuya yazılmamıştır; panel yalnız içerik listesini (`requestDataNames`) sunucuyla yeniden eşitler, içeriği otomatik geri yüklemez.
+- Sunucu hata döndürürse (yetki yok, kilitli, yazılamadı) değişiklik sunucuya yazılmamıştır; panel yalnız içerik listesini (`requestDataNames`) sunucuyla yeniden eşitler, içeriği otomatik geri yüklemez.
 - Günlük zip alınmaması (disk dolu, `backups.keep` = 0, `mappet` klasörü yok) yalnız log satırıyla anlaşılır; oyun içinde uyarı yoktur.
-- `.bak` yalnız bir önceki kaydı tutar. Aynı dosya iki kez kaydedilirse ondan önceki hal kaybolur; uzun süreli geri dönüş için günlük zip kullanılmalıdır.
+- `.bak` yalnız bir önceki kaydı tutar. Aynı dosya iki kez kaydedilirse ondan önceki hal kaybolur; uzun süreli geri dönüş için günlük zip kullanılmalıdır. Scriptlerin 1.3.38 ve üstünde ayrıca [sürüm geçmişi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) vardır.
 
 - `.bak`, `.corrupt-` ve `.tmp` dosyaları günlük zip'e girmez; sunucu klasöründe el ile saklanmaları gerekir.

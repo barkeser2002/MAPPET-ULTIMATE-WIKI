@@ -22,31 +22,31 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Bölüm | İçerik |
 |---|---|
 | [Bootcamp](bootcamp/index.md) | Hiç kod bilmeyenler için, tarayıcıda kod yazarak ilerlenen kurs: tanıtımı ve ders listesi |
-| [Nasıl yapılır rehberleri](rehberler/index.md) | 19 konuda 120 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
+| [Nasıl yapılır rehberleri](rehberler/index.md) | 21 konuda 128 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
 | [Çalışmalar](calismalar/index.md) | 90 çözümlü çalışma: ilk adımlar, başlangıç, orta, ileri, projeler, hata avı, kod okuma |
 | [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 13 konu, hata mesajlarının anlamı, kısa "nasıl yaparım" cevapları |
-| [Sözlük](sozluk/index.md) | 101 terimin kısa tanımı |
+| [Sözlük](sozluk/index.md) | 103 terimin kısa tanımı |
 
 ### Başvuru
 
 | Bölüm | İçerik |
 |---|---|
-| [Mappet API](api/index.md) | 51 sınıf, 750 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
-| [Kopya kâğıtları](kopya-kagidi/index.md) | 22 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
+| [Mappet API](api/index.md) | 56 sınıf, 822 yöntem: imza, Türkçe açıklama ve kısa örnek; tek dosyalık özeti [ai/api-turkce.txt](ai/api-turkce.txt) |
+| [Kopya kâğıtları](kopya-kagidi/index.md) | 23 özet sayfa: çağrı ve tetikleyici tabloları; blok, varlık, parçacık, ses ve iksir adları; renkler, komutlar, hazır fonksiyonlar |
 | [Teknikler ve kalıplar](teknikler/index.md) | 17 yeniden kullanılabilir kalıp: tick döngüsü, iptal jetonu, anahtar kare, parçacık şekilleri |
 | [Güvenlik](guvenlik/index.md) | Scripte açık ve kapalı Java sınıfları, kod taraması, komut ve dosya sınırları, etkilenen scriptler |
 | [Modeller](modeller/index.md) | OBJ dokuları ve 3B model döndürme |
 
 ### Örnekler ve gerçek scriptler
 
-Öğrenmek ve kopyalayıp değiştirmek için yazılmış 173 hazır örnek ([bölümler](ornekler/index.md)):
+Öğrenmek ve kopyalayıp değiştirmek için yazılmış 174 hazır örnek ([bölümler](ornekler/index.md)):
 
 | Bölüm | Örnek |
 |---|---|
 | [Güç ve efekt](ornekler/guc-efekt/index.md) | 36 |
 | [NPC ve görev](ornekler/npc-gorev/index.md) | 33 |
 | [Arayüz ve mini oyun](ornekler/arayuz-minioyun/index.md) | 47 |
-| [Sunucu ve RP](ornekler/sunucu-rp/index.md) | 57 |
+| [Sunucu ve RP](ornekler/sunucu-rp/index.md) | 58 |
 
 Sunucuda kullanılan 262 gerçek script, yaptıkları işe göre gruplu. Her fonksiyon ayrı sayfada, tam dosyalar [raw/](raw/) klasöründe.
 
@@ -66,12 +66,13 @@ Sunucuda kullanılan 262 gerçek script, yaptıkları işe göre gruplu. Her fon
 
 ### Yeni sürüm
 
-Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır.
+Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; "Mappet 1.3.38 ve üstü" yazan sayfalar en yenileridir.
 
 | Bölüm | İçerik |
 |---|---|
 | [Deneme rehberi](yeni-surum/index.md) | Yeni arayüz, ses, doku, diyalog, üretim ve güvenlik özelliklerini oyunda sırayla denemek için 10 sayfa |
-| [Ayrıntılı başvuru](yenilikler/index.md) | Aralık 2026 değişiklikleri, metot metot ve ayar ayar: 25 script, 14 arayüz, 5 paket ve güvenlik konusu |
+| [Ayrıntılı başvuru](yenilikler/index.md) | Aralık 2026 değişiklikleri, metot metot ve ayar ayar: 26 script, 14 arayüz, 6 paket ve güvenlik konusu |
+| [Özel alan](ozel-alan/index.md) | Oyuncunun kendi script, HUD ve arayüzleri, tuşları, eşya deposu ve morph yedekleri: 11 konu (Mappet 1.3.38 ve üstü) |
 | [Nashorn script motoru](nashorn/index.md) | Motor, script dosyası, kütüphaneler, hata akışı |
 
 ## Yapay zekâ ile kullanma
@@ -96,18 +97,19 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 120 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 700 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
-| `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (19 dosya). |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 128 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 760 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (21 dosya). |
 | `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (7 dosya). |
 | [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |
 | [ai/sss.txt](ai/sss.txt) | Sık sorulanlar ve sözlük. |
 | [ai/yeni-surum.txt](ai/yeni-surum.txt) | Yeni Mappet sürümünün deneme rehberi; yöntemleri genel Mappet'te yoktur. |
 | `ai/yenilikler-<bölüm>.txt` | Yeni sürüm başvurusunun bir bölümü tek dosyada: script, arayüz, paket-guvenlik (3 dosya). llms-full.txt'de yoktur. |
 | [ai/nashorn.txt](ai/nashorn.txt) | Nashorn script motoru: motor, script dosyası, kütüphaneler, hata akışı. |
+| [ai/ozel-alan.txt](ai/ozel-alan.txt) | Özel alan: oyuncunun kendi script, HUD ve arayüzleri. |
 | [ai/teknikler.txt](ai/teknikler.txt) | Bütün teknik notları. |
 | [ai/ornekler.txt](ai/ornekler.txt) | Hazır örnek scriptlerin düzeyli listesi; her satırda örneğin ham `.js` adresi var. |
 | [ai/api-turkce.txt](ai/api-turkce.txt) | Bütün API sınıflarının yöntemleri: imza ve tek cümlelik Türkçe açıklama; yeni sürümde eklenenler işaretli. |
-| `ai/api-turkce/<Sınıf>.txt` | Tek bir sınıfın bütün yöntemleri, açıklama ve örnekleriyle (51 dosya). |
+| `ai/api-turkce/<Sınıf>.txt` | Tek bir sınıfın bütün yöntemleri, açıklama ve örnekleriyle (56 dosya). |
 | [ai/api.txt](ai/api.txt), `ai/api/<Sınıf>.txt` | Özgün İngilizce Mappet Javadoc metni: özet ve sınıf sınıf (43 dosya; yeni sürümde eklenenler yok). |
 | [ai/dizin.txt](ai/dizin.txt) | Bütün scriptlerin, yaptıkları işe göre gruplu ve mutlak adresli dizini. |
 | [index.html](index.html) | llms.txt'nin tek dosyalık web sürümü. Yayınlanan site bunu kullanmaz, kendi ana sayfasını üretir. |

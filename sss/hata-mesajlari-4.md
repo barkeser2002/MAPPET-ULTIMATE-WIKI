@@ -2,7 +2,7 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 4/7 · [önceki](hata-mesajlari-3.md) · [sonraki](hata-mesajlari-5.md)
+Parça 4/8 · [önceki](hata-mesajlari-3.md) · [sonraki](hata-mesajlari-5.md)
 
 ## Java'dan gelen hatalar
 

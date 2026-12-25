@@ -7,8 +7,9 @@ Parça 2/3 · [önceki](index.md) · [sonraki](index-3.md)
 ## Mappet çağrıları
 
 - [Olay nesnesi (c)](olay-nesnesi.md) (2 parça): c üzerindeki bütün çağrılar, tetikleyiciye göre subject ve object, her fonksiyonun ilk satırları
-- [Sunucu tetikleyicileri](tetikleyiciler.md) (4 parça): Her tetikleyicinin subject ve object'i, gönderdiği değerler, iptal edilip edilemediği, tipik kullanımı
-- [Oyuncu ve varlık](oyuncu-ve-varlik.md) (2 parça): En çok kullanılan varlık ve oyuncu çağrıları: kimlik, konum, can, eşya, iksir, mesaj, ses, kilit
+- [Sunucu tetikleyicileri](tetikleyiciler.md) (5 parça): Her tetikleyicinin subject ve object'i, gönderdiği değerler, iptali
+- [Tetik adımları](tetik-adimlari.md) (4 parça): Scriptle eklenen adımların türleri ve alanları (Mappet 1.3.38 ve üstü)
+- [Oyuncu ve varlık](oyuncu-ve-varlik.md) (2 parça): Kimlik, konum, can, eşya, iksir, mesaj, ses, kilit
 - [NPC](npc.md) (3 parça): Çağırma ve bulma, davranış ayarları ve ne zaman işledikleri, takip ve devriye, hasar kuralları, temizlik
 - [Dünya ve blok](dunya-ve-blok.md) (4 parça): Dünya, blok durumu ve ışın çağrıları; koordinat yuvarlama, sessiz sınırlar, kutu gezme kalıbı
 - [Eşya ve envanter](esya-ve-envanter.md) (4 parça): Eşya üretme ve okuma çağrıları, yuva numaraları, sayma, alma, verme kalıpları, sessizce işlemeyen çağrılar

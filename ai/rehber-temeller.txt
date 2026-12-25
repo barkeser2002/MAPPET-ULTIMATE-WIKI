@@ -1,6 +1,6 @@
 # Mappet rehberi: Temeller
 
-> MAPPET ULTIMATE WIKI içindeki "Temeller" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Temeller" konusunun bütün tarifleri tek dosyada (9 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Her scriptte tekrar eden temel kalıplar. Diğer konulardaki tariflerin hepsi buradaki iskeletin üstüne kurulur.
 
@@ -13,6 +13,8 @@ Her scriptte tekrar eden temel kalıplar. Diğer konulardaki tariflerin hepsi bu
 - Hata yakalama ve log: try/catch, sunucu logu, oyuncuya kısa mesaj
 - Nashorn (ES5) kuralları: let, ok fonksiyonu yok; Java listeleri ve String dönüşümü
 - Oyuncuya mesaj gönderme: Sohbet, aksiyon çubuğu, başlık; yakındakilere duyuru
+- Scriptin sürüm geçmişi: Ne değişti, satır sahipleri, eski sürüme dönme (Mappet 1.3.38 ve üstü)
+- Scripti .js dosyasından yükle, dosyaya kaydet: Bilgisayarındaki dosyayı editöre alma (Mappet 1.3.38 ve üstü)
 
 ---
 
@@ -56,9 +58,9 @@ Kaynak scriptler: `deneme.js`, `arkayatp.js`, `sylox.js`, [`codemandeath.js`](ht
 
 Sayfa: rehberler/temeller/tetikleyiciler.md
 
-Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet kaynak kodundan (`EventHandler.java`, `ServerSettings.java`) çıkarıldı.
+Genel tetikleyiciler Mappet panelinde Sunucu ayarları altında kurulur; yeni sürümde [scriptle de](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) kurulabilir. Tetikleyici, scripte `c.getValue("ad")` ile okunan değerler gönderir. Liste Mappet'in kaynak koduna göre hazırlandı.
 
-Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
+Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, hasarda hasarı siler, blok kırmada kırmayı engeller. Hangilerinin iptal edilebildiği [kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt). Yazmayan yerde subject, işi yapan oyuncudur ve object boştur.
 
 #### Oyuncu
 
@@ -66,17 +68,18 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 - `player_command`: `command` (adı), `arguments` (kalanı, tek metin). Ayrıntı: [player_command](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) (Aralık 2026 Mappet'i).
 - `player_login`, `player_logout`, `player_respawn`, `player_journal`: ek değer yok.
 - `player_dimension_change`: `from`, `to` (boyut numaraları). Aralık 2026 Mappet'i.
-- `player_death`: `damageType`, varsa `killer`. Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
+- `player_death`: `damageType`, varsa `killer` (öldüren varlık; okla öldüyse oku atan). Subject ölen oyuncu, object öldüren varlık; düşme gibi ölümlerde object boştur.
 - `player_item_pickup`: `item`, `entityItem`. `player_item_toss`: yalnızca `entityItem`.
-- `player_item_interact`: `x`, `y`, `z`, `hand`. Eşyayla sağ tık.
+- `player_item_interact`: `x`, `y`, `z` (oyuncunun durduğu yer), `hand`. Eşyayla sağ tık.
 - `player_entity_interact`, `player_entity_leash`: `hand`. Object tıklanan ya da tasma takılan varlık.
 - `player_lmb`, `player_rmb`: ek değer yok. Yalnızca boşluğa tıklayınca çalışır; `player_rmb` ayrıca elin boş olmasını ister.
+- `player_open_container`, `player_close_container`: `inventory`, tek sandıkta ayrıca `x`, `y`, `z`. Ayrıntısı: kap açma ve bloğa sol tık (bu dosyada).
 
 #### Blok
 
 - `block_break`, `block_place`: `block`, `meta`, `x`, `y`, `z`.
 - `block_interact` (sağ tık): `block`, `meta`, `x`, `y`, `z`, `hand`.
-- `block_click` (sol tık): `x`, `y`, `z`, `hand`.
+- `block_click` (sol tık): `x`, `y`, `z`, `hand`. Paneldeki açıklama yalnızca hayatta kalma kipinde çalıştığını söyler; koda göre yaratıcı kipte de gelir (oyunda denenmedi).
 
 `hand` değeri `"main"` ya da `"off"` olur.
 
@@ -86,7 +89,7 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 - `entity_damaged`: `damage`, `damageType`, `attacker`. Zırh ve direnç düşüldükten sonra, candan gidecek hasar.
 - `entity_death`: `damageType`, varsa `killer`. Oyuncu dışındaki canlılar içindir; oyuncu ölünce `player_death` çalışır.
 - `living_knockback`: `strength`, `ratioX`, `ratioZ`, `attacker`.
-- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez.
+- `living_equipment_change`: `item` (yeni), `previous` (eski), `slot`. İptal edilemez. Oyuncuda `slot`, değişen ekipmanın yeri değil, o an seçili çubuk gözünün sırasıdır (0 ile 8 arası).
 - `projectile_impact`: `pos`, `projectile`, varsa `entity` (vurulan) ve `thrower` (atan; ok için gelmez). Subject merminin kendisi, object vurulan varlık.
 
 #### Sunucu ve state
@@ -96,10 +99,34 @@ Olay iptal edilebiliyorsa `c.cancel()` onu durdurur: sohbette mesajı gizler, ha
 
 Eşyaya (scripted item) bağlı tetikleyicilerin kendi değerleri vardır: [tetikleyici değerleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-esya-tetikleyici.txt).
 
-#### Çalışmadığı durumlar
+#### Kap açma ve bloğa sol tık
 
-- `block_click`, `player_open_container` ve `player_close_container` kaynakta yalnızca istemci tarafında tanımlı. Tek oyunculu dünyada çalışır, özel (dedicated) sunucuda çalışmaz. Sandık açılışını yakalamak için `block_interact` kullan.
-- Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) zincir dördüncü adımda kesilir ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
+`block_click`, `player_open_container` ve `player_close_container` Mappet 1.3.38'den itibaren sunucuda da çalışacak biçimde yazıldı. Daha eski sürümlerde yalnızca oyunun içinde açılan dünyada (tek oyunculu, LAN) çalışır, ayrı çalışan sunucuda hiç gelmez. Eski sürümde sandık açılışı için `block_interact`, blok için `block_break` kullan.
+
+Yeni hali gerçek oyunda denendi, ama ayrı çalışan (dedicated) sunucuda henüz denenmedi; üstüne iş kurmadan önce kendi sunucunda bir kez dene.
+
+```javascript
+function main(c)
+{
+    var p = c.getSubject();
+    var kap = c.getValue("inventory");
+
+    if (!p || !p.isPlayer() || !kap) return;    // üretim masası gibi kaplarda gelmeyebilir
+
+    var x = c.getValue("x");
+    var yer = x === null ? "yeri bilinmiyor" : x + " " + c.getValue("y") + " " + c.getValue("z");
+
+    c.send("§7" + p.getName() + " bir kap açtı: " + yer);
+}
+```
+
+- `x`, `y`, `z` yalnızca tek sandıkta gelir. Çift sandık, ender sandığı ve fırın gibi kaplarda gelmez.
+- Koda göre oyuncu kendi envanterini (E) kapatınca da `player_close_container` gelir; `inventory` o zaman oyuncunun envanteridir. Açarken `player_open_container` gelmez.
+- Kap tetikleri iptal edilemez. Sandığı açtırmamak için `block_interact` içinde `c.cancel()` kullan.
+
+#### Tetik zinciri
+
+Bir tetikleyici aynı anda başka tetikleyicileri başlatıyorsa (vuruşta hasar veren script gibi) iç içe en çok dört tetik çalışır; beşincisi atlanır ve sunucu günlüğüne `Ic ice tetik siniri` uyarısı düşer (Mappet 1.3.11 ve üstü).
 
 #### Aynı scripti hem tetikleyiciye hem tuşa bağlama
 
@@ -334,3 +361,111 @@ Mesafe ve yön bilgisi eklemek istersen `SuperDuyma.js` içindeki `yonAdi(dx, dz
 Tıklanabilir ya da JSON biçimli mesaj için `tellraw` komutu kullanılır, bkz. [komut çalıştırma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-sohbet-ve-komut.txt). Başlık ve aksiyon çubuğunu komutla gönderme yolu [komutla mesaj](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/teknikler.txt) sayfasında.
 
 Kaynak scriptler: [`codemandeath.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/codemandeath/index.md), `denemeke.js`, `sandikbypolat.js`, `SuperDuyma.js`
+
+---
+
+## Scriptin sürüm geçmişi
+
+Sayfa: rehberler/temeller/surum-gecmisi.md
+
+Mappet her kayıtta scriptin kodunu ayrı bir sürüm olarak saklar. Bozduğun kodu geri alabilir, kimin hangi satırı yazdığını görebilirsin.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Bozulan scripti geri al
+
+1. **Scriptler** panelinde scripti aç ve **Sürüm geçmişi...** simgesine bas. Editördeki kodun önce kaydedilir.
+2. Soldaki listeden çalıştığını bildiğin sürümü seç.
+3. **Bu sürüme dön** düğmesine bas ve onayla.
+
+Seçtiğin kod hemen kaydedilir ve yeni bir sürüm olur. Dönmeden önceki kod da geçmişte kalır, istersen ona da dönersin.
+
+Scripti düzenleme izni olan herkes geçmişini görebilir.
+
+#### Listede ne yazar
+
+Her satırda sürüm numarası, kaydeden kişi, zaman, eklenen ve silinen satır sayısı (`+12 -3` gibi) vardır. Bazı satırlarda not da olur:
+
+| Yazı | Anlamı |
+| --- | --- |
+| **bilinen ilk sürüm** | Geçmiş tutulmaya başladığında var olan kod. Yazanı "bilinmiyor" görünür. |
+| **#7 sürümüne dönüş** | Birisi 7 numaralı sürüme döndü. |
+| **silindi** | Script o anda silindi. |
+| **oyun dışından değişti** | Dosya panel yerine sunucu klasöründe değişti. |
+
+#### Üç görünüm
+
+| Sekme | Ne gösterir |
+| --- | --- |
+| **Ne değişti** | Seçtiğin sürümün bir öncekine göre farkı. Eklenen satır yeşil, silinen kırmızıdır. Değişmeyen yerler "40 satır aynı" diye katlanır. |
+| **Şimdiyle fark** | Seçtiğin sürümden bugünkü koda kadar değişenler. Geri dönmeden önce buna bak: dönersen bu değişiklikler gider. |
+| **Satır sahipleri** | Her satırın yanında onu yazan kişi ve sürüm numarası. Fareyi üstünde tutunca tarih çıkar. |
+
+#### Oyun dışından değişen dosya
+
+Script dosyasını FTP ile ya da bilgisayarındaki bir editörle değiştirirsen bu da geçmişe girer. Mappet değişikliği, geçmişi açtığında ya da script panelden yeniden kaydedildiğinde fark eder ve "oyun dışından değişti" diye yazar. O arada dosyayı birkaç kez değiştirdiysen hepsi tek sürüm olur.
+
+#### Adı değişen script
+
+Adını ya da klasörünü değiştirdiğin scriptin geçmişi onunla birlikte taşınır. Önemli scriptin bir kopyasını .js dosyası (bu dosyada) olarak da sakla.
+
+#### Sınırlar
+
+- Script başına son 200 sürüm saklanır. Bir scriptin sıkıştırılmış geçmişi 2 MB'ı aşarsa en eskiler daha erken silinir.
+- Yalnız kod saklanır. Benzersiz kutusu ve kütüphaneler gibi script ayarları (bu dosyada) geri gelmez.
+- Geçmiş dünya klasöründe değil, `config/mappet_script_history` içinde dünya adıyla durur. Yalnız dünya klasörünü yedekliyorsan bu klasörü de ekle.
+- [Kilitli](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt) bir scriptin geçmişini yalnız kilit sahibi görür.
+
+#### Editördeki diğer yenilikler
+
+Büyük kod yapıştırmak hızlandı: geliştirici ölçümünde 6000 satır 8,5 saniye yerine yarım saniyede yapıştı. Oyun içi [belge araması](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt) ve [kod tamamlama](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-arayuz.txt) yeni sürümün metotlarını da bilir. Kodu bilgisayarındaki dosyadan almak için: .js dosyasından yükle (bu dosyada).
+
+Deneme durumu: sürüm geçmişi gerçek oyunda, tek oyunculu dünyada ve iki oyunculu yerel ağda denendi. Canlı sunucu sonucu henüz yok.
+
+---
+
+## Scripti .js dosyasından yükle, dosyaya kaydet
+
+Sayfa: rehberler/temeller/js-dosyasi.md
+
+Kodu bilgisayarındaki bir editörde yazıyorsan kopyalayıp yapıştırman gerekmez. **Scriptler** panelindeki iki simge dosyayı doğrudan açar ve kaydeder. Sunucu klasörüne erişimin olması da gerekmez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Dosyadan yükle
+
+1. Panelde scripti aç ya da yeni bir script oluştur.
+2. **Dosyadan yükle...** simgesine bas ve bilgisayarındaki dosyayı seç.
+3. Editördeki kodun yerine dosyadaki kod gelir. "editöre yüklendi" yazısı satır sayısını söyler.
+4. Kodu kontrol et, sonra `Ctrl + S` ile kaydet.
+
+Yükleme editördeki kodun tamamını değiştirir, sonuna eklemez. Yanlış dosyayı seçtiysen `Ctrl + Z` eski kodu geri getirir. Kaydettiysen sürüm geçmişinden (bu dosyada) dönersin.
+
+Kod sunucuya kaydettiğinde gider. Panelden çıkmak ya da başka bir scripte geçmek de kaydeder.
+
+#### Dosyaya kaydet
+
+**Dosyaya kaydet...** editörde o anda ne varsa onu yazar; henüz kaydetmediğin değişiklikler de dosyaya girer. Dosya senin bilgisayarında durur, sunucudaki script değişmez.
+
+Yalnız kod kaydedilir. Benzersiz kutusu ve kütüphaneler gibi script ayarları (bu dosyada) dosyada olmaz, başka bir sunucuya taşırken bunları panelden yeniden ayarla.
+
+#### Sınırlar
+
+| Konu | Kural |
+| --- | --- |
+| Dosya türü | Yalnız metin dosyası, en çok 4 MB. |
+| Pencere | Scriptin uzantısındaki dosyaları gösterir. Aynı anda tek dosya penceresi açılır. |
+| Türkçe harf | UTF-8 ve Windows'un Türkçe kodlamasıyla (windows-1254) kaydedilmiş dosyalar doğru okunur. Kaydedilen dosya UTF-8 olur. |
+| Yetki | Scripti düzenleme izni gerekir. |
+
+"bir metin dosyası değil ya da 4 MB'tan büyük" yazısı çıkarsa yanlış dosyayı seçmişsindir ya da dosya sınırı aşıyordur.
+
+#### Hangi yolu seçmeli
+
+| Durum | Yol |
+| --- | --- |
+| Tek scripti bilgisayarından almak | Bu sayfadaki **Dosyadan yükle...** |
+| Sunucu klasörünü elle düzenlemek | Dosyayı değiştir, sonra [`/mp script reload <ad>`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) |
+| Birçok scripti başka sunucuya taşımak | [`/mp pack export`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt), yalnız sunucu konsolundan |
+
+Deneme durumu: bu sayfadaki davranış mod kaynağından doğrulandı. Bu iki simge için ayrıca kayıtlı bir oyun içi deneme notu yok.

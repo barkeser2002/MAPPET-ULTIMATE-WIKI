@@ -1,6 +1,6 @@
 # Mappet yeni sürüm başvurusu: Script yenilikleri
 
-> MAPPET ULTIMATE WIKI içindeki "Script yenilikleri" bölümü (25 konu) tek dosyada. Mappet kaynak kodundan (v1.2.483) yazıldı, oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Script yenilikleri" bölümü (26 konu) tek dosyada. Mappet kaynak kodundan yazıldı; aksi yazmayan sayfalar oyunda denenmedi. Buradaki yöntemler, ayarlar ve komutlar yalnızca yeni Mappet sürümünde vardır, genel Mappet'te yoktur. Giriş sayfası ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass ve kısayol tuşları, script deposu, süreli durumlar, yeni tetikleyiciler, `require()`, HTTP, zamanlama, `.d.ts`, dokular, toplu blok işlemleri, yeni arayüz bileşenleri, `/mp script` komutları, bütünlük ve sandbox. Script motorunun genel anlatımı: [Nashorn script motoru](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/nashorn.txt).
 
@@ -31,6 +31,7 @@ Aralık 2026'da script API'ye eklenen ve değişen her şey: ses, tuş bypass ve
 - Script sandbox (hangi sınıflara erişilir, dosya hapishanesi, komut koruması)
 - Varlık, oyuncu ve NPC script API'si: Aralık 2026 değişiklikleri
 - Diğer script API değişiklikleri (Aralık 2026)
+- Script'ten event, arayüz ve tetik oluşturma
 
 ---
 
@@ -549,7 +550,7 @@ Sebebi olmayan hatalarda metin, IOException mesajı ya da Java'nın `toString()`
 #### Sunucu tarafı akışı (URL'den ses yükleme)
 
 1. `loadAudio(ad)` adı çözer (`ServerAudio.resolve`, sıra: `upload:` kimliği → adres → özel ses → URL ses kimliği → `mappet/sounds` dosyası → aynı adla yüklü ses). Çözülemezse `false` ve log satırı (bir kez).
-2. Adres ise `AudioPipeline.requestUrl` çağrılır; anahtar `url:<adres>`. Önceden hazırsa `true` döner. Hazır bir web sesi istendikçe en çok 10 dakikada bir arka planda yeniden indirilip denetlenir; dosya değiştiyse yenisi kullanılır, indirme başarısızsa eskisi kalır.
+2. Adres ise `AudioPipeline.requestUrl` çağrılır; anahtar `url:<adres>`. Önceden hazırsa `true` döner. Hazır bir web sesi istendikçe en çok 10 dakikada bir arka planda denetlenir; dosya değiştiyse yenisi kullanılır, denetim başarısızsa eskisi kalır.
 3. Kuyruğa girer (kayıt `QUEUED`), işçi thread'inde `DOWNLOADING` durumuna geçer.
 4. İndirmeden önce adres denetlenir (`ServerAudio.allowed`): `UrlSounds.isAllowedUrl` (yalnızca http/https, özel IP ve DNS kontrolü; LAN için `integrations.allow_lan_sound_urls`) ve `audio.allowed_hosts` listesi. Her bağlantıda hedef IP tekrar denetlenir (`MappetSecurityJail.guardOutbound`).
 5. Dosya indirilir (`AudioDownloader`, boyut sınırı `audio.max_file_mb`), biçimi tanınır, `originals` klasörüne yazılır.
@@ -1797,7 +1798,7 @@ Komut `CommandScript` içinde kayıtlıdır. Üst komut `CommandMappet` yetki se
 
 #### Sınırlar ve dikkat edilecekler
 
-- **Tanımlar build anındaki `docs.json` ile sınırlıdır.** Yeni bir API metodu eklendiğinde `docs.json` yeniden üretilmeli ve mod yeniden derlenmelidir. Belgede olmayan metot tamamlanmaz. v1.3.20'de `c.getStorage`, `c.httpGet`, `c.httpPost`, durumların `setExpiry` ve `getExpiry` metotları ile Athena arayüz metotları tanım dosyasında yoktur: editör bunları önermez ya da altını çizer, ama oyunda çalışırlar.
+- **Tanımlar build anındaki `docs.json` ile sınırlıdır.** Yeni bir API metodu eklendiğinde `docs.json` yeniden üretilmeli ve mod yeniden derlenmelidir. Belgede olmayan metot tamamlanmaz. 1.3.38'den eski sürümlerde `c.getStorage`, `c.httpGet`, `c.httpPost`, durumların `setExpiry` ve `getExpiry` metotları ile Athena arayüz metotları tanım dosyasında yoktur: editör bunları önermez ya da altını çizer, ama oyunda çalışırlar.
 - **Elle düzenleme kaybolur.** Dosya her çalıştırmada üzerine yazılır. Başlık yorumu da bunu söyler.
 - **Tip güvenliği sınırlıdır.** Minecraft sınıfları ve `Object`, `any` olur; `java.util.List` gibi koleksiyonlar `any[]` döner. Editör sadece belgelenmiş tipleri denetler.
 - **Çalışma zamanı denetimi yoktur.** `.d.ts` yalnızca editör yardımıdır; script'i çalıştırmaz ve hata yakalamaz.
@@ -2643,6 +2644,8 @@ Menü şu hazır ayarları uygular (`applyPreset`): `reactive_form` (Tepkisel fo
 
 Aynı menüdeki **Hazır parça ekle** satırları ise ekranı silmeden seçili yere bir bileşen grubu ekler: Görev kartı, Diyalog kutusu, Bildirim balonu, Sekme menüsü, Dükkan satırı, Büyük başlık, Eylem alt çubuğu, Arama çubuğu, Gösterge kutusu ve Boş durum.
 
+Kaydettiğin ekranı scriptten [`mappet.getUI`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt) ile adıyla açabilirsin. Mappet 1.3.38 ve üstünde script de ekran kaydedebilir: [kayıtlı arayüz](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+
 #### Dışa aktarma (UIScriptExporter)
 
 - Giriş: `UIScriptExporter.export(UIScreen screen)` → `String`. Public constructor `UIScriptExporter(UIScreen)` da var; asıl iş `generate()` içinde.
@@ -2840,7 +2843,7 @@ Bu konu arayüz (GUI) değildir. Dashboard tarafında kaydetme ve durdurma davra
 - Durdurulmuş bir scripti çağıran script o çağrıda hata verir. Durdurulmuş scriptin zamanlanmış fonksiyonları da çalışmaz.
 - `reload *` bütün scriptlerin hata sayılarını sıfırlar ama durdurmaları kaldırmaz. Durdurulmuş script `reload` ile yeniden çalışmaz; `enable` gerekir.
 - `dts` dosyayı `config/mappet/` altına yazar, scriptler klasörüne değil (scripts klasöründe `.json` olmayan her dosya bütünlük listesinde script sayılır).
-- Oyuncuya gösterilen listeler 50 satırla sınırlıdır; tam liste için sunucu konsolu kullanılmalıdır. `list` ve sekme tamamlama yalnız `.json` ayar dosyası olan scriptleri gösterir; klasöre elle konmuş tek başına bir `.js` dosyası listede çıkmaz ama `exec` ile çalışır.
+- Oyuncuya gösterilen listeler 50 satırla sınırlıdır; tam liste için sunucu konsolu kullanılmalıdır. `list` ve sekme tamamlama yalnız `.json` ayar dosyası olan scriptleri gösterir; klasöre elle konmuş tek başına bir `.js` dosyası listede çıkmaz ama 1.3.22 ve üstünde `exec` ile çalışır.
 
 ---
 
@@ -3339,3 +3342,202 @@ Ayrıntılar kendi bölümlerinde. Bu bölümde yalnızca eklendiklerini bilin:
   - `scripts.max_scheduled` (varsayılan 1024, aralık 0–1000000): zamanlanmış iş sınırı. `0` ise sınır yoktur.
   - `scripts.allow_require`: `require()` ile modül yükleme. Varsayılan `true`.
   - `scripts.disable_after_errors` (varsayılan 0, aralık 0–1000): bu sayıda hatadan sonra script'i kapatır. `0` kapalıdır.
+
+---
+
+## Script'ten event, arayüz ve tetik oluşturma
+
+Sayfa: yenilikler/script/icerik-api.md
+
+Bir script artık event, fonksiyon, arayüz, HUD, diyalog ve video kaydedebilir; sunucu ve Forge tetiklerine adım ekleyebilir. Eskiden bunların hepsi panelde elle hazırlanırdı. Kurulumu bir script'e yazınca aynı düzeni başka bir dünyada yeniden elle kurman gerekmez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+Bu script bir event oluşturur ve oyuncu girişine bağlar. Her sunucu açılışında çalışabilir: aynı şeyi ikinci kez eklemez.
+
+```javascript
+function main(c)
+{
+    var server = c.getServer();
+
+    server.getEvents().set("hosgeldin", mappet.createEventBuilder()
+        .command("/title @s title \"Hoş geldin\"")
+        .timer(40)
+        .command("/tell @s İyi oyunlar"));
+
+    server.getSettings().getTrigger("player_login").addEvent({
+        key: "hosgeldin",
+        event: "hosgeldin"
+    });
+}
+```
+
+#### Nereden başlanır
+
+| Ne yapmak istiyorsun | Nereden | Anlatımı |
+| --- | --- | --- |
+| Event oluşturmak | [`getEvents()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) ve [`createEventBuilder()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt) | [Event'i script'le oluştur](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) |
+| Fonksiyon oluşturmak | [`getFunctions()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) ve [`createFunctionBuilder()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt) | [Fonksiyon kurucu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) |
+| Arayüz kaydetmek | [`getUIs()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) ve [`createUI()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptFactory.txt) | [Arayüzü kaydet, adıyla aç](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) |
+| HUD kaydetmek | [`getHUDs()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | [HUD'u script'le kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt) |
+| Diyalog kopyalamak, taşımak, silmek | [`getDialogues()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | Aşağıda |
+| Video kaydetmek | [`getVideos()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | [Ekranda video](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt) |
+| Sunucu tetiğine adım eklemek | [`getSettings()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | [Sunucu ayarını script'le kur](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt) |
+
+Hepsi `c.getServer()` ya da `mappet` üzerindedir.
+
+#### İçerik kaydetme
+
+Altı içerik türü de aynı metotları kullanır; hepsi [IMappetContent](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) nesnesi verir. Ad, paneldeki addır: `klasör/ad`, uzantı yazılmaz.
+
+```javascript
+var events = c.getServer().getEvents();
+
+events.createFolder("gorev");
+events.set("gorev/basla", mappet.createEventBuilder().command("/say Başladı"));
+if (!events.has("gorev/yedek")) events.copy("gorev/basla", "gorev/yedek");
+c.send(events.keys("gorev").size() + " görev eventi var");
+```
+
+En çok karıştırılan yerler:
+
+- [`set`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) içeriği oluşturur ya da değiştirir. Yeni içerik kayıtlı olanla aynıysa dosyaya dokunmaz ve `false` döner. Kurulum script'inde bunu kullan.
+- [`create`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) yalnız yeni içerik içindir; ad doluysa hata verir. `copy`, `rename` ve `move` da yeni ad doluysa hata verir; önce `has` ile sor.
+- [`get`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) verinin kopyasını NBT olarak verir, içerik yoksa `null` döner. Kopyayı değiştirmek kayıtlı içeriği değiştirmez; geri yazmak için `set` çağır.
+- [`rename`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) ve [`move`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) eski adı kullanan tetikleri güncellemez. Tetikleri de yeni adla yeniden yaz.
+- [`delete`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) olmayan içerikte hata vermez, `false` döner.
+
+##### Klasörler ve adlar
+
+- [`keys(klasör)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) alt klasörlerdekileri de sayar; klasör yoksa hata verir. Emin değilsen önce [`hasFolder`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) ile sor.
+- Klasör kendiliğinden açılmaz. Önce [`createFolder`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) çağır; klasör varsa `false` döner ve bir şey bozulmaz. `createFolder("a/b")` üstteki `a` klasörünü de açar.
+- [`deleteFolder(klasör)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetContent.txt) yalnız boş klasörü siler, dolu klasörde hata verir. İkinci değer `true` ise içindekilerle birlikte siler; geri alma yoktur.
+- Adlarda `\ : * ? " < > |` karakterleri kullanılamaz ve ad 200 karakteri geçemez. Ad ya da klasör adı nokta veya boşlukla başlayıp bitemez.
+
+##### İçerik olarak ne verilir
+
+| Verilen | Nereye kaydedilir |
+| --- | --- |
+| Event kurucu | Event ve fonksiyon |
+| Fonksiyon kurucu | Yalnız fonksiyon |
+| `mappet.createUI(...)` sonucu | Yalnız arayüz |
+| NBT ya da aynı anahtarları taşıyan JS nesnesi | Hepsi |
+
+- En üst düzeyde tanınmayan bir alan yazarsan hata gelir ve geçerli alanları sayar. İç içe alanlar denetlenmez: HUD'da `Morphs` içine `OrthoX` yerine `orthoX` yazarsan hata çıkmaz, değer yok sayılır.
+- HUD, video ve diyalog için kurucu yoktur. En kolay yol, panelde bir örnek hazırlayıp `c.send(server.getHUDs().get("ornek").stringify())` ile biçimine bakmaktır.
+- `mappet.createAthenaUI()` ile yapılan ekran kaydedilemez.
+
+##### Diyaloglar
+
+Diyalog metnini panelde yazmak daha kolaydır; script tarafı kopyalama, taşıma ve silme için kullanışlıdır.
+
+```javascript
+var diyaloglar = c.getServer().getDialogues();
+
+diyaloglar.createFolder("arsiv");
+
+if (diyaloglar.has("satici") && !diyaloglar.has("arsiv/satici"))
+{
+    diyaloglar.copy("satici", "arsiv/satici");
+}
+```
+
+#### Event ve fonksiyon kurucu
+
+[`mappet.createEventBuilder()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) adımları yazdığın sırayla çalıştırır. Sonuç sıradan bir event'tir: **Olaylar** panelinde açılır ve düzenlenir. [`mappet.createFunctionBuilder()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetFunctionBuilder.txt) aynı adımlara giriş, çıkış, değişken ve sonuç ekler; ürünü **Fonksiyonlar** panelinde durur.
+
+```javascript
+var event = mappet.createEventBuilder()
+    .condition("state(\"seviye\", subject) >= 5",
+        mappet.createEventBuilder().script("oduller", "ver", {altin: 10}),
+        mappet.createEventBuilder().command("/tell @s Seviyen yetmiyor"))
+    .timer(20)
+    .command("/tell @s Bu satır iki durumda da çalışır");
+```
+
+- [`condition(ifade)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) tek değerle yazılırsa kapıdır: ifade doğru değilse event orada durur. Kollarla yazılırsa iki koldan biri çalışır, sonra ikisi de sıradaki adımla devam eder; `cancel()` ile biten kol orada durur.
+- Her kol ayrı bir kurucudur. Dıştaki kurucuyu kol olarak veremezsin.
+- [`cancel()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) olayı iptal eder ve bulunduğu kolun son adımı olmalıdır. Bir `timer` adımından sonra olay çoktan geçmiştir, iptalin etkisi kalmaz.
+- Koşulda oyuncunun state'i `state("ad", subject)`, sunucunun state'i `state("ad")` diye okunur. `"@s"` koşulda çalışmaz, komutta çalışır.
+- [`script(...)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) adımındaki script önceden var olmalıdır; yoksa hata alırsın. Çalışan script'in kendi adını da verebilirsin.
+- [`event(...)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) ve [`dialogue(...)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) adımındaki adın önceden var olması gerekmez; yanlış yazarsan da uyarı almazsın.
+- Metodu olmayan düğüm türleri için [`node(tür, veri)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetEventBuilder.txt) vardır.
+
+Adımların tam tablosu: [tetik adımları kopya kâğıdı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+#### Kayıtlı arayüz, HUD ve video
+
+Kaydedilen arayüz, onu hangi script'in hangi fonksiyonunun yönettiğini de saklar. Sonradan yalnız adıyla açılır, düğmeleri çalışmaya devam eder.
+
+```javascript
+var ui = mappet.createUI("market", "tikla").background();
+ui.button("Satın al").id("al").rxy(0.5, 0.5).wh(120, 20).anchor(0.5);
+c.getServer().getUIs().set("market", ui);
+
+c.getPlayer().openUI(mappet.getUI("market"));
+```
+
+- `mappet.createUI(c, "tikla")` yazarsan yöneten script o an çalışan script olur.
+- Kayıtlı HUD `p.setupHUD(ad)` ile açılır. Alanları: [HUD'u script'le kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt).
+- Kayıtlı video [`p.playVideo(ad)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) ile oynar. Alanları ve komutları: [ekranda video](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt).
+
+#### Sunucu tetikleri
+
+[`getSettings()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) sunucu ayarlarını, [`getTrigger(ad)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) tek bir tetiği verir. **Sunucu ayarları** paneli tetikleri Türkçe adla gösterir (**Sunucu: yüklendi**); script'te kısa adları yazılır (`server_load`). Kısa adların hepsi [kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt); [`getTriggers()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) de listeler.
+
+```javascript
+var giris = c.getServer().getSettings().getTrigger("player_login");
+
+giris.addScript({key: "selam", script: "selam", "function": "giris", data: {altin: 10}});
+giris.update("selam", {frequency: 3});
+giris.remove("selam");
+```
+
+- Her adımın bir `key` adı vardır ve zorunludur. Aynı `key` yeniden eklenince eskisinin yerine geçer; kurulum script'i bu yüzden her açılışta çalışabilir.
+- [`update`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) yalnız yazdığın alanları değiştirir.
+- [`remove`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) bir adımı, [`clear`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) o tetikte script'lerin eklediği bütün adımları siler. Ayarların kendi [`clear`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) metodu bunu bütün tetiklerde yapar.
+- Panelden eklenen adımların `key` adı yoktur. Script onları [`list`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) ile görür, değiştiremez ve silemez.
+
+Adım türleri: [`addScript`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addEvent`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addDialogue`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addCommand`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addSound`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addVoiceAudio`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addState`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addItem`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt), [`addMorph`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt) ve genel [`add`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetTrigger.txt). Alanları ve varsayılanları [kopya kâğıdında](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt).
+
+##### Forge olayları
+
+```javascript
+c.getServer().getSettings()
+    .getForgeTrigger("net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent")
+    .addScript({key: "zipla", script: "zipla"});
+```
+
+- Forge tetikleri yalnız Mappet ayarındaki `enable_forge_triggers` açıksa çalışır. Varsayılanı kapalıdır ve script açamaz; [`areForgeTriggersEnabled()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IMappetServerSettings.txt) durumunu söyler. Kapalıyken eklenen adımlar bekler.
+- Varlık olaylarında özne olayın varlığıdır: `c.getSubject()`. Olayın kendisi `c.getValue("event")` ile alınır.
+- Komut olayı kabul edilmez, çünkü yazılan komut parola taşıyabilir. Yerine `player_command` tetiğini kullan.
+
+Adım adım anlatımı: [sunucu ayarını script'le kur](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt).
+
+#### Kurallar
+
+- **İzin değişmedi.** Bu metotları her sunucu script'i kullanır. Script yazmak için gereken izin neyse o yeterlidir; yeni bir izin yoktur.
+- **Denetim kaydı.** Script'in yaptığı değişiklikler `script:AD` adıyla **Güvenlik** panelindeki denetim kaydına yazılır. Aynı içeriği yeniden yazan `set` bir şey değiştirmediği için kayda da geçmez.
+- **Satır içi kod yazılamaz.** Script, başka bir içeriğe kod metni ekleyemez; yalnız kayıtlı bir script'in adını verebilir. Panelde kod yazılmış bir içeriği okuyup koduna dokunmadan aynı ada geri kaydetmek olur.
+- **Komut süzgeci aynıdır.** Script'ten çalıştırılması yasak olan komutlar tetikte ve event'te de yasaktır.
+- **Açık panel korunur.** Bir içerik panelde birinin önünde açıksa script onu değiştiremez, taşıyamaz ve silemez; hata alırsın. Sunucu ayarları paneli açıkken eklenen adımlar ise panel kaydedilince silinmez.
+- **Ana iş parçacığı.** Değişiklik yapan metotlar sunucunun ana iş parçacığında çalışır. Başka bir iş parçacığından gelen işi `c.scheduleScript` ile oraya taşı.
+
+Script ve event adımına verdiğin `data` değerleri yalnız sayı, metin ya da doğru/yanlış olabilir. Doğru/yanlış script'e 1 ve 0 olarak gelir. Nesneyi `JSON.stringify` ile metne çevirip ver, okurken `JSON.parse` kullan.
+
+Yanlış tetik ya da script adı, eksik alan ve bozuk içerik, neyin yanlış olduğunu yazan bir hata verir. Sık görülen yedisi ve çözümleri: [hata mesajları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/sss.txt).
+
+Kaydederken denetlenmeyenler de vardır: fonksiyon adı, `createUI` içine yazılan script adı ve koşul ifadesi. Bunlardaki yazım hatası ancak çalışınca belli olur. Bozuk koşul yanlış sayılır, hatası yalnız sunucu günlüğüne düşer.
+
+#### Ne kadar denendi
+
+- Oyunda denenenler: event'te bekleme ve koşul, fonksiyon çağırma, kayıtlı arayüz, HUD, klasör, kopyalama, taşıma, açık paneli koruma, denetim kaydı; giriş, sohbet, kap açma ve kapama, bloğa tıklama, blok kırmayı iptal etme ve Forge zıplama olayı.
+- Yalnız kod testinden geçenler: diyalog, `temporary`, ses, eşya ve morph adımları.
+- Denenmeyenler: canlı sunucu, Mohist ve kalabalık.
+
+#### İlgili sayfalar
+
+- Örnek: [tek script'le sunucu kurulumu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ornekler/sunucu-rp/tek-scriptle-kurulum.md)
+- Tetiklerin gönderdiği değerler: [tetikleyiciler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/kopya-kagidi.txt)
+- Kilitli script'ler: [script kilidi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-paket-guvenlik.txt)
+- Bütün rehberler: [içeriği script'le kurma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-icerik-kurulumu.txt)

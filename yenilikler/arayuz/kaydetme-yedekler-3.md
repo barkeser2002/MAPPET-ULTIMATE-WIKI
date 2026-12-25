@@ -11,7 +11,7 @@ Sunucu yetki kontrolü (kod özeti): içerik türüne yetki yoksa `DENIED`; baş
 ## Script için ek kural
 
 - `SCRIPTS` türünde kayıt, yeniden adlandırma ve silme sonucu `ScriptIntegrityGate.afterPanelChange(...)` çağrılır. Panelden kaydetmek script'i onaylı sayar (bkz. Script bütünlüğü bölümü).
-- Script panelinde `Kaydedilmedi` durumu, kod satırlarının kayıtlı hale göre farklı olup olmadığına da bakar (`GuiScriptPanel.hasUnsavedChanges`). Editör boş son satırları kaldırdığı için bu karşılaştırma aynı kurala göre yapılır.
+- Script panelinde `Kaydedilmedi` durumu, kod satırlarının kayıtlı hale göre farklı olup olmadığına da bakar (`GuiScriptPanel.hasUnsavedChanges`). 1.3.38'den eski sürümlerde editör sondaki boş satırları kaldırır, karşılaştırma da buna göre yapılır; yenisinde bu satırlar kalır.
 
 ## Yedekler (günlük zip ve `.bak`)
 

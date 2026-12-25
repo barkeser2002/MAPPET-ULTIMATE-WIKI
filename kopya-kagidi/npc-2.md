@@ -12,10 +12,9 @@ Parça 2/3 · [önceki](npc.md) · [sonraki](npc-3.md)
 | `setInvincible(true)` | Hasar almaz; yaratıcı kipteki oyuncu yine vurur |
 | `setKillable(false)` | Hasar alır, canı bitmez |
 | `canFallDamage(false)` | Düşünce hasar almaz |
-| `canPickUpLoot(false)` | Yerden eşya toplamaz |
 | `setImmovable(true)` | Üstüne yürüyen itemez |
 
-`setNpcSpeed`, `setDamageDelay`, `setPathDistance`, `setWander`, `setLookAround`, `setLookAtPlayer`, `setCanSwim`, `canGetBurned` ve `setXpValue` ise yapay zekâ kurulurken okunur. Scriptten değiştirince değer saklanır ama ayaktaki NPC eski haliyle sürebilir. Sağlam yol: bu ayarları panoda ayrı bir durum olarak hazırla, scriptte `setNpcState` ile o duruma geç.
+`setNpcSpeed`, `setDamageDelay`, `setPathDistance`, `setWander`, `setLookAround`, `setLookAtPlayer`, `setCanSwim`, `canGetBurned` ve `setXpValue` ise yapay zekâ kurulurken okunur. Scriptten değiştirince değer saklanır ama ayaktaki NPC eski haliyle sürebilir. Sağlam yol: bu ayarları panoda ayrı bir durum olarak hazırla, scriptte `setNpcState` ile o duruma geç. `canPickUpLoot(...)` ise etkisizdir; eşya toplama paneldeki seçenekten ayarlanır ([ayrıntı](../api/IScriptNpc/canPickUpLoot.md)).
 
 Hedef arama uzaklığı `setPathDistance` değeridir (varsayılan 32).
 

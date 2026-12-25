@@ -8,7 +8,9 @@ void follow(String target)
 
 NPC'nin izleyeceği hedefi değiştirir: oyuncu adı ya da `"@r"`; boş metin izlemeyi bıraktırır.
 
-Yalnızca paneldeki durumunda izleme zaten ayarlı NPC'de hemen işler. İzlemeyen bir NPC'de değer kaydedilir ama izleme, NPC yeniden yüklenince başlar. Hemen başlatmak için örnekteki gibi NBT üzerinden ver (kod incelemesine göre; oyunda denenmedi).
+Değişiklik hemen işler.
+
+**Not:** Mappet 1.3.21'den eski sürümlerde, izlemeyen bir NPC'de değer kaydedilir ama izleme NPC yeniden yüklenince başlar. Orada hemen başlatmak için `getFullData()` ile aldığın NBT'de `State` içindeki `Follow` alanını değiştirip `setFullData(...)` ile geri ver.
 
 ## Örnek
 
@@ -17,13 +19,6 @@ function main(c)
 {
     var npc = c.getObject();
 
-    if (!npc || !npc.isNPC()) return;
-
-    var nbt = npc.getFullData();
-
-    nbt.getCompound("State").setString("Follow", c.getSubject().getName());
-    npc.setFullData(nbt);
+    if (npc && npc.isNPC()) npc.follow(c.getSubject().getName());
 }
-
-// İzlemesi zaten açık NPC için: npc.follow("OyuncuAdi")
 ```

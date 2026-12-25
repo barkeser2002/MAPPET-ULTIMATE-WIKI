@@ -15,7 +15,7 @@ Script fonksiyonuna gelen tek argüman (`c`). Olayı başlatan varlığa, dünya
 - [`getSubject`](getSubject.md): Olayın öznesini, yani olayı başlatan varlığı döndürür
 - [`getObject`](getObject.md): Olayın ikinci varlığını döndürür; yoksa `null`
 - [`getPlayer`](getPlayer.md): Özne ya da nesneden oyuncu olan ilk varlığı döndürür; ikisi de oyuncu değilse `null`
-- [`getNPC`](getNPC.md): Olaydaki Mappet NPC'sini döndürür; yoksa `null`
+- [`getNPC`](getNPC.md): Olaydaki Mappet NPC'sini döndürür: özne NPC ise özneyi, değilse nesneyi
 - [`getWorld`](getWorld.md): Olayın geçtiği dünyayı döndürür
 - [`getServer`](getServer.md): Sunucuyu döndürür
 

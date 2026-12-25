@@ -25,7 +25,7 @@ Panelde **Boyutlar** bölümü kendi dünyalarını tutar. Bir boyutun üç adı
 
 Çanta kuralı da buradadır: ölen oyuncu eşyalarını normalde yere saçar. Bir zindanda bunu istemiyorsan iki kutuyu **birlikte** işaretlersin.
 
-Bir uyarı: paneldeki **▶ Bu boyuta ışınlan** simgesi `/mp dimension tp` komutunu yollar. Dersin yazıldığı sürümde `/mp` komutunun `dimension` diye bir alt komutu kayıtlı değil, sohbette yalnız hata görürsün. Boyuta scriptle gidilir; `kapi` scripti bunun için hazır.
+Paneldeki **▶ Bu boyuta ışınlan** simgesi `/mp dimension tp` komutunu yollar: kurduğun yere tek tıkla gidip bakarsın. Mappet 1.3.38'den eski sürümlerde bu komut kayıtlı değildir, düğme yalnız hata yazar. Düğme yalnız senin içindir. Oyuncuyu boyuta script götürür; `kapi` scripti bunun için hazır.
 
 ```kurulum
 {"dimensions": {"lobi": {"baslik": "Bekleme salonu", "kimlik": 7, "uretec": "flat"}}, "scripts": {"kapi": "function main(c)\n{\n    var p = c.getSubject();\n\n    if (!p.teleportToDimension(\"zindan\"))\n    {\n        p.send(\"§cZindan açılmadı.\");\n    }\n}\n"}}

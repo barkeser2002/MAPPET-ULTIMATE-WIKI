@@ -21,7 +21,7 @@ Parça 3/9 · [önceki](guvenlik-paneli-2.md) · [sonraki](guvenlik-paneli-4.md)
 | Ad | Yetkiler |
 |---|---|
 | `admin` | `all_access`, `admin` |
-| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `dimensions`, `blocks`, `item_scripts` |
+| `content` | `dashboard`, `settings`, `crafting`, `quests`, `events`, `dialogues`, `regions`, `condition_models`, `npcs`, `factions`, `chains`, `uis`, `scripts`, `huds`, `functions`, `sounds`, `textures`, `models`, `videos` (1.3.38), `dimensions`, `blocks`, `item_scripts` |
 | `audit` | `dashboard`, `logs`, `security_access`, `security_view_audit` |
 
 - Ad kuralı (`SecurityPresets.normalizeName`): küçük harf, yalnız `a-z 0-9 _ -`, en çok 32 karakter. `clear` ayrılmıştır, preset adı olamaz.

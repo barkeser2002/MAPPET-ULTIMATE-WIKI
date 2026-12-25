@@ -27,7 +27,7 @@ Parça 2/4 · [önceki](icerik-paketi.md) · [sonraki](icerik-paketi-3.md)
 - Dahil olan dosyalar:
   - `.json` (her tür için)
   - `.js` (yalnız `scripts/` altında)
-- Dahil olmayanlar: yedekler (`.bak`, `.corrupt-` içeren adlar), nokta ile başlayan dosya ve klasörler, başka uzantılar, ayarlar, state'ler ve script depoları (bunlar `TYPES` içinde değil).
+- Dahil olmayanlar: yedekler (`.bak`, `.corrupt-` içeren adlar), nokta ile başlayan dosya ve klasörler, başka uzantılar, ayarlar, state'ler ve script depoları (bunlar `TYPES` içinde değil). 1.3.38 ve üstünde [kilitli scriptler](script-kilidi.md) de girmez.
 
 ## Çakışma: var olan dosya ne olur
 
@@ -35,6 +35,7 @@ Parça 2/4 · [önceki](icerik-paketi.md) · [sonraki](icerik-paketi-3.md)
 |---|---|
 | Hedefte aynı yolda dosya var, `overwrite` yok | Dosya korunur, değişmez. Sayaçta "korundu" olarak sayılır |
 | Hedefte aynı yolda dosya var, `overwrite` var | Dosya paketteki sürümle değiştirilir |
+| Hedefteki script kilitli (1.3.38) | `overwrite` olsa da değişmez, "Reddedildi" yazılır |
 | Hedefte yok | Yazılır |
 
 Birleştirme (merge) yoktur: dosya ya tamamen korunur ya tamamen değişir.

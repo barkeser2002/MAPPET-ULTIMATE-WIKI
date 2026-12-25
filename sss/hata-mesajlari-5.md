@@ -2,7 +2,7 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 5/7 · [önceki](hata-mesajlari-4.md) · [sonraki](hata-mesajlari-6.md)
+Parça 5/8 · [önceki](hata-mesajlari-4.md) · [sonraki](hata-mesajlari-6.md)
 
 ## "An unknown error occurred while attempting to perform this command"
 

@@ -21,11 +21,12 @@ Parça 5/6 · [önceki](index-4.md) · [sonraki](index-6.md)
 - [`hasDimensionReturnPoint`](hasDimensionReturnPoint.md): Oyuncunun `teleportBack` ile dönebileceği kayıtlı bir yer var mı, söyler
 - [`teleportToOverworld`](teleportToOverworld.md): Oyuncuyu normal dünyanın (boyut 0) doğma noktasına ışınlar
 
+## Yeni sürüm: ekranda video
+
+- [`playVideo`](playVideo.md): Paneldeki Videolar sekmesinde kayıtlı videoyu oyuncunun ekranında oynatır
+- [`closeVideo`](closeVideo.md): Oyuncunun ekranındaki videoyu kapatır
+- [`getVideo`](getVideo.md): Oyuncunun ekranında oynayan videonun adını döndürür; video yoksa boş metin gelir
+
 ## Yeni sürüm: ses dosyası çalma
 
 - [`playStaticAudio`](playStaticAudio.md): Ses dosyasını yalnızca bu oyuncuya, konumsuz çalar
-
-## Yeni sürüm: tuş bypass
-
-- [`setHotkeyOverride`](setHotkeyOverride.md): Açıkken, tetikleyici atanmış tuşlar oyuncuda yalnızca tetikleyiciyi çalıştırır; tuşun Minecraft işlevi kapanır
-- [`isHotkeyOverride`](isHotkeyOverride.md): Tuş bypass'ının sunucu tarafında açık olup olmadığını söyler

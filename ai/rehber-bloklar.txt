@@ -1,6 +1,6 @@
 # Mappet rehberi: Bloklar ve dünya
 
-> MAPPET ULTIMATE WIKI içindeki "Bloklar ve dünya" konusunun bütün tarifleri tek dosyada (6 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Bloklar ve dünya" konusunun bütün tarifleri tek dosyada (7 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
 Dünyayı scriptle değiştirme ve değişikliği güvenle geri alma. API: [IScriptWorld](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptWorld.txt). Büyük bölgeleri kaydedip yeniden kurmak için bkz. [dosya ve şematik](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-veri-saklama.txt).
 
@@ -12,6 +12,7 @@ Dünyayı scriptle değiştirme ve değişikliği güvenle geri alma. API: [IScr
 - Blok alma ve başka yere koyma: Bakılan bloğu kaldırma, state'te saklama, hedefe yerleştirme
 - Geçici blok izi: Yürürken blok bırakma, süre dolunca geri alma, çakışma ve çökme koruması
 - Düşen sandık ve içi dolu blok: Gökten düşen sandık, içerik NBT'si, blok verisini okuma ve yazma
+- Yeni boyut oluştur: `/mp dimension create`, ışınlanma ve geri dönme, Boyutlar sekmesi (Mappet 1.3.38 ve üstü)
 
 ---
 
@@ -541,3 +542,127 @@ Dikkat edilecekler:
 - Eşyaları NBT metniyle yazmak yerine gerçek eşyadan üretmek için bkz. [eşya kaydetme](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-envanter.txt).
 
 Kaynak scriptler: `sandikbypolat.js`, [`potion_rain.js`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/root-scripts/potion_rain/index.md)
+
+---
+
+## Yeni boyut oluştur
+
+Sayfa: rehberler/bloklar/yeni-boyut.md
+
+Arena, zindan ya da rüya dünyası için ayrı bir boyut kurarsın, oyuncuyu oraya gönderir, sonra geldiği yere döndürürsün. Boyut tek komutla açılır, sunucuyu yeniden başlatman gerekmez.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### En kısa yol
+
+```
+/mp dimension create arena
+/mp dimension tp @p arena
+/mp dimension back
+```
+
+İlk satır `arena` adında boş bir dünya kurar, ikincisi en yakın oyuncuyu oraya ışınlar, üçüncüsü seni geldiğin yere döndürür.
+
+#### Boyut kur
+
+```
+/mp dimension create <id> [void|flat|overworld|layered]
+```
+
+| Tür | Panelde | Ne olur |
+| --- | --- | --- |
+| `void` | **Boşluk** | Boş dünya. 5 × 5 taş bir platformda doğarsın. Tür yazmazsan bu seçilir. |
+| `flat` | **Düz** | Düz dünya. Platform konmaz. |
+| `overworld` | **Ana dünya** | Normal arazi. Doğma noktasına platform konur. |
+| `layered` | **Katmanlı** | Blokları ve yüksekliği panelden ayarlanan basit arazi. |
+
+Kurallar:
+
+- `<id>` içinde yalnız İngilizce harf, rakam, `_` ve `-` olur; en çok 48 karakterdir. Boşluk ve Türkçe harf kabul edilmez.
+- Aynı adda bir boyut varsa komut "adında bir dünya zaten var" der ve hiçbir şeyi değiştirmez.
+- Oyuncunun `/mp` yetkisinin yanında güvenlik panelindeki **Boyutlar** izni de gerekir. Eksikse "Bunun için Boyutlar iznine ihtiyacın var" yazar.
+
+Boyut hemen açılır. Sunucu yeniden başlayınca kayıt durur; biri oraya ilk gidişinde kendiliğinden yüklenir.
+
+#### Git ve dön
+
+| Komut | İş |
+| --- | --- |
+| `/mp dimension tp <oyuncu> <id>` | Oyuncuyu boyutun doğma noktasına ışınlar. Boyut yüklü değilse yükler. |
+| `/mp dimension back [oyuncu]` | Oyuncuyu geldiği yere döndürür. |
+| `/mp dimension overworld [oyuncu]` | Ana dünyanın doğma noktasına ışınlar. |
+| `/mp dimension init <id>` | Kayıtlı boyutu kimseyi göndermeden yükler. |
+
+Dönüş yeri, `tp` oyuncuyu başka bir boyuttan getirdiğinde saklanır. Tek kayıttır ve bir kez kullanılır: ikinci `back` "has no saved return point yet" der. Oyuncu boyutta ölüp yeniden doğarsa bu kayıt silinebilir. `overworld` dönüş yeri saklamaz. [Sinema](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt) da aynı kaydı kullanır.
+
+Konsolda ve scriptte `back` ile `overworld` için oyuncu adı gerekir.
+
+Boyut panelde kapalıysa (**Etkin** kutusu) ya da oyuncu boyutun **Kara liste** alanındaysa `tp` çalışmaz.
+
+#### Scriptten
+
+Işınlamanın kendi yöntemleri vardır, komut yazman gerekmez:
+
+| Yöntem | İş |
+| --- | --- |
+| [`teleportToDimension(id)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) | Boyuta ışınlar, olmazsa `false` döner |
+| [`teleportBack()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) | Geldiği yere döndürür |
+| [`hasDimensionReturnPoint()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) | Dönüş yeri kayıtlı mı |
+| [`teleportToOverworld()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptPlayer.txt) | Ana dünyaya ışınlar |
+| [`hasMappetDimension(id)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | Bu adda boyut var mı |
+| [`getMappetDimensionIds()`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | Bütün boyut adları |
+| [`initializeDimension(id)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | Boyutu önceden yükler |
+| [`getWorld(id)`](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/api-turkce/IScriptServer.txt) | Boyutun dünyası: blok koymak, varlık çağırmak için |
+
+Boyut kuran bir script yöntemi yoktur, onun için komutu çalıştırırsın. Bu script arenayı yoksa kurar, sonra aynı tuş ya da eşyayla oyuncuyu gönderip geri getirir:
+
+```javascript
+function main(c)
+{
+    var oyuncu = c.getPlayer();
+
+    if (!c.getServer().hasMappetDimension("arena"))
+    {
+        c.executeCommand("/mp dimension create arena flat");
+    }
+
+    if (oyuncu.getWorld().getMappetDimensionId() === "arena")
+    {
+        if (!oyuncu.teleportBack())
+        {
+            oyuncu.teleportToOverworld();
+        }
+
+        return;
+    }
+
+    if (!oyuncu.teleportToDimension("arena"))
+    {
+        oyuncu.send("Arenaya gidemezsin.");
+    }
+}
+```
+
+Giriş ve çıkışta script çalıştırmak için boyutun paneldeki **Boyut olayları** bölümünü ya da bütün boyutlar için [boyut değiştirme tetikleyicisini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt) kullan.
+
+#### Panelden
+
+Mappet panelindeki **Boyutlar** sekmesi komutla kurduğun boyutu da gösterir. Doğma noktası, sabit zaman, hava, PVP, blok kırma ve koyma, zorunlu HUD buradan ayarlanır.
+
+| Düğme | İş |
+| --- | --- |
+| **Bu boyuta ışınlan** | Kaydeder ve seni oraya götürür |
+| **Bu boyutu şimdi kaydet ve başlat** | Kaydeder ve boyutu yükler |
+| **Bulunduğunuz konumu ve baktığınız yönü doğma noktası yap** | Durduğun yeri doğma noktası yapar |
+| **Boyut ışınlanmasından önce kaydedilen son konuma dön** | Geldiğin yere döner |
+| **Ana dünyanın doğma noktasına dön** | Ana dünyaya döner |
+
+`create` yazarken seçemediğin Nether ve End üreteçleri de paneldedir.
+
+#### Dikkat edilecekler
+
+- `void`, `overworld` ve `layered` boyutlarda doğma platformu her ışınlanmada yeniden kurulur, üstündeki iki blok da boşaltılır. Tam doğma noktasına yapı kuracaksan panelde **Doğma platformu oluştur** kutusunu kapat ya da doğma noktasını taşı.
+- `overworld` türünde doğma noktası Y 100'dedir; havada ya da bir dağın içinde kalabilir. Platformu kapatmadan önce doğma noktasını yerin hemen üstüne taşı.
+- `init`, `tp`, `overworld` ve `back` komutlarının cevapları İngilizcedir.
+
+Deneme durumu: komutlar ve sınırlar mod kaynağından doğrulandı. `create` komutu ve bu sayfadaki örnek script için kayıtlı bir oyun içi deneme notu yok.

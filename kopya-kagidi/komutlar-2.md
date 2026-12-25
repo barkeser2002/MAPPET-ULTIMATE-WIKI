@@ -2,31 +2,26 @@
 
 [← Kopya kâğıtları](index.md) · [← Master](../wiki.md)
 
-Parça 2/3 · [önceki](komutlar.md) · [sonraki](komutlar-3.md)
+Parça 2/4 · [önceki](komutlar.md) · [sonraki](komutlar-3.md)
 
-## Oyun komutları (1.12.2 yazımı)
+## Yeni komutlar (Mappet 1.3.38)
 
-| Komut | Not |
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+
+| Komut | İş |
 | --- | --- |
-| `/effect <oyuncu> <etki> [saniye] [seviye] [true]` | Son `true` parçacıkları gizler. Kaldırma: `/effect <oyuncu> clear`. |
-| `/title <oyuncu> title <json>` | `subtitle` ve `actionbar` aynı biçimdedir. Süreler: `/title <oyuncu> times <giriş> <bekleme> <çıkış>`. |
-| `/particle <ad> <x> <y> <z> <dx> <dy> <dz> <hız> [adet] [force]` | `force` uzaktan da gösterir. |
-| `/playsound <ses> <kaynak> <oyuncu> [x] [y] [z] [ses] [perde]` | Kaynak zorunludur: `master`, `player`, `hostile`, `ambient`. |
-| `/tp <hedef> <x> <y> <z> [yaw] [pitch]` | `~` göreli konumdur. |
-| `/gamemode <mod> [oyuncu]` | 0 hayatta kalma, 1 yaratıcı, 2 macera, 3 izleyici. |
-| `/execute <varlık> <x> <y> <z> <komut>` | Komutu o varlığın yerinden çalıştırır. Yeni sürümlerin `execute as ... run` yazımı 1.12.2'de yoktur. |
-| `/summon <varlık> [x] [y] [z] [nbt]` | Varlık çağırır. |
-| `/give <oyuncu> <eşya> [adet] [meta] [nbt]` | Eşya verir. |
+| `/mp video show <hedef> <ad>` | Videolar sekmesinde kayıtlı videoyu oyuncunun ekranında oynatır. |
+| `/mp video close <hedef> [ad]` | Oyuncunun ekranındaki videoyu kapatır. |
+| `/mp video <x> <y> <z> play <link ya da ad>` | Video ekranı bloğunda oynatır. |
+| `/mp video <x> <y> <z> stop`, `pause`, `resume` | Ekranı durdurur, duraklatır, sürdürür. |
+| `/mp video <x> <y> <z> seek <saniye>` | Ekranda o saniyeye atlar. |
+| `/mp cinema [oyuncu] [leave]` | Sinemaya götürür. Çıkarmak için `/mp cinema <oyuncu> leave`. |
+| `/cinema`, `/sinema` | Aynısı, `/mp` yetkisi olmayan oyuncu için. Çıkış: `/cinema leave`, `/sinema çık`. |
+| `/mp dimension create <id> [void, flat, overworld, layered]` | Yeni boyut kurar. Tür yazılmazsa `void`. Boyutlar izni ister. |
+| `/mp dimension init <id>` | Kayıtlı boyutu başlatır. |
+| `/mp dimension tp <oyuncu> <id>` | Oyuncuyu boyuta ışınlar. |
+| `/mp dimension overworld [oyuncu]` | Ana dünyanın doğma noktasına ışınlar. |
+| `/mp dimension back [oyuncu]` | Boyuta gitmeden önceki yere döndürür. |
+| `/alan`, `/ozelalan` | Oyuncunun özel alanını açar. `/alan calistir <ad> [fonksiyon]` kendi scriptini çalıştırır. |
 
-## Seçiciler
-
-| Yazım | Kimi seçer |
-| --- | --- |
-| `@s` | Komutu çalıştıranı. `c.executeCommand` içinde olayın subject'i. |
-| `@p` | En yakın oyuncuyu. Kalabalıkta yanlış kişiyi seçebilir. |
-| `@a`, `@e` | Bütün oyuncuları, bütün varlıkları. |
-| `@a[r=10]` | 10 blok içindeki oyuncuları. |
-| `@e[type=zombie,r=8,c=1]` | 8 blok içindeki en yakın bir zombiyi. |
-| `@a[m=0]`, `@e[tag=hedef]`, `@a[name=Ali]` | Oyun moduna, etikete, ada göre. |
-
-Efsane setlerinin eşyalarında `@s` 6.940, `@p` 3.983 kez geçiyor. Eşyayı kullananı hedeflemek için doğrusu `@s` yazmaktır; `@p` iki oyuncu yan yanayken ötekini seçebilir ([eşyalarda sık hatalar](../rehberler/esya-tetikleyici/sik-hatalar.md)).
+`/cinema`, `/sinema` yalnız oyuncu sohbete yazınca çalışır; scriptten ve konsoldan `/mp cinema <oyuncu>` kullan. Anlatımları: [ekranda video](../rehberler/video/ekranda-video.md), [video ekranı ve sinema](../rehberler/video/video-ekrani-ve-sinema.md), [yeni boyut](../rehberler/bloklar/yeni-boyut.md), [özel alan](../ozel-alan/index.md).

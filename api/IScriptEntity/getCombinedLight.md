@@ -8,7 +8,7 @@ int getCombinedLight()
 
 Durduğu yerin gök ışığı ile blok ışığını tek sayıda döndürür. İki değeri ayırmak için bit işlemi gerekir.
 
-**Dikkat:** kod incelemesine göre yalnızca tek oyunculu ve LAN dünyada çalışır; adanmış (dedicated) sunucuda hata verir (oyunda denenmedi).
+**Not:** Mappet 1.3.22'den eski sürümlerde adanmış (dedicated) sunucuda hata verir.
 
 ## Örnek
 

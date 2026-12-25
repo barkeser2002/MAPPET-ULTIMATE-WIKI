@@ -15,6 +15,6 @@ Parça 4/9 · [önceki](repl-belgeler-3.md) · [sonraki](repl-belgeler-5.md)
 | `IMappetUIBuilder` | `progress`, `sound` |
 | `UIStringListComponent`, `UILayoutComponent` | `scrollTo`, `scrollToEnd` |
 
-v1.3.20'de gelen `mappet.createAthenaUI` belge verisinde yoktur; belge penceresi ve otomatik tamamlama onu göstermez. Anlatımı: [Athena arayüz rehberi](../../rehberler/athena-arayuz/index.md).
+`mappet.createAthenaUI` ve öteki Athena arayüz metotları belge verisine 1.3.38 ile girdi; eski sürümlerde belge penceresi ve otomatik tamamlama onları göstermez. Anlatımı: [Athena arayüz rehberi](../../rehberler/athena-arayuz/index.md).
 
 Yeni sınıflar: `IScriptTextureInfo`, `UISoundComponent`, `UIProgressComponent`. `UIProgressComponent` ayrıca `docs.copyMethods(...)` listesine girdi (`UILabelBaseComponent`, `UIButtonComponent`, ... ile birlikte kopyalanan metotlar).

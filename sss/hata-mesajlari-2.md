@@ -2,20 +2,22 @@
 
 [← Sık sorulanlar](index.md) · [← Master](../wiki.md)
 
-Parça 2/7 · [önceki](hata-mesajlari.md) · [sonraki](hata-mesajlari-3.md)
+Parça 2/8 · [önceki](hata-mesajlari.md) · [sonraki](hata-mesajlari-3.md)
+
+Script **adı** yanlışsa mesaj çıkmayabilir, komut sessizce biter. Hiç tepki yoksa önce adı denetle.
 
 ## "has no main function" diyor ama fonksiyon yerinde
 
-Bu mesaj iki ayrı durumda çıkar ve ikincisi yanıltır. Mesajın **sonuna** bak:
+Mappet 1.3.38 ve üstünde fonksiyon yoksa ya da yazım hatası yüzünden dosya yüklenemediyse çıkar. Yazım hatası yalnız ilk çalıştırmada görünür; sonra `/mp script errors <ad>` ile bak. Öteki hatalar `... scripti hata verdi:` (`Script ... failed:`) diye gelir. Eski sürümlerde mesajın **sonuna** bak:
 
 | Sonunda yazan | Gerçek neden |
 | --- | --- |
-| `NoSuchMethodException: No such function ...` | Fonksiyon gerçekten yok ya da adı farklı yazılmış. |
+| `NoSuchMethodException: No such function ...` | Fonksiyon yok, adı farklı ya da dosya yüklenememiş. |
 | `NullPointerException: ...` | Fonksiyon çalıştı, içinden bir Mappet çağrısı boş değer yüzünden patladı. |
 | `ClassCastException: ...` | Fonksiyon çalıştı, bir çağrıya yanlış türde değer verildi. |
-| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar. |
+| `IllegalArgumentException: ...` | Fonksiyon çalıştı, verilen değer kabul edilmedi. Devamı nedenini yazar; yeni sürümde yalnız neden yazılır, `IllegalArgumentException` adı görünmez. |
 
-Komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. Bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
+Eski sürümde komut, JavaScript hatası dışındaki her Java hatasını aynı cümleyle bildirir. İki sürümde de bu mesajda satır numarası yoktur; yerini bulmak için şüpheli satırların arasına `p.send("1")`, `p.send("2")` koy ya da şüpheli parçayı sar:
 
 ```javascript
 function main(c)

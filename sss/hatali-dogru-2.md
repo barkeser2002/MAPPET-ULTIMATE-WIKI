@@ -25,4 +25,4 @@ Parça 2/3 · [önceki](hatali-dogru.md) · [sonraki](hatali-dogru-3.md)
 | `p.giveItem("minecraft:diamond")` | `ClassCastException` ya da `do not match ...` | `p.giveItem(mappet.createItem("minecraft:diamond"))` |
 | `JSON.parse(st.getString("kayit"))` (kayıt hiç yazılmamış) | `Invalid JSON` | Önce `st.has("kayit")` ile sor, [H10](../calismalar/hata-avi/bos-json.md) |
 
-`ClassCastException` gibi Java hataları komutta "has no main function" cümlesinin arkasında görünür; script adın doğru olsa bile. Nedeni: [hata mesajları](hata-mesajlari.md).
+1.3.38'den eski sürümlerde `ClassCastException` gibi Java hataları komutta "has no main function" cümlesinin arkasında görünür; script adın doğru olsa bile. Nedeni: [hata mesajları](hata-mesajlari-2.md).

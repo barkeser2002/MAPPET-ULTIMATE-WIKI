@@ -28,7 +28,7 @@ function hizAyarla(p, carpan)
 }
 ```
 
-**Adanmış sunucuda:** `setWalkSpeed`, `setFlySpeed` ve sıfırlamaları Minecraft 1.12.2'nin yalnız istemcide bulunan yöntemlerini çağırır. Kod incelemesine göre tek oyunculu ve LAN dünyada çalışır, adanmış sunucuda hata verir (oyunda denenmedi). Orada yürüme hızı için [`setModifier`](../../api/IScriptEntity/setModifier.md) kullan: `p.setModifier("generic.movementSpeed", 0.05)`; geri almak için `0` ver.
+**Adanmış sunucuda:** Mappet 1.3.22'den eski sürümlerde `setWalkSpeed`, `setFlySpeed` ve sıfırlamaları tek oyunculu ve LAN dünyada çalışır, adanmış sunucuda hata verir. 1.3.22 ve üstünde adanmış sunucuda da çalışırlar (kod incelemesi, oyunda denenmedi). Eski sürümde yürüme hızı için [`setModifier`](../../api/IScriptEntity/setModifier.md) kullan: `p.setModifier("generic.movementSpeed", 0.05)`; geri almak için `0` ver.
 
 `resetWalkSpeed()` ve `resetFlySpeed()` varsayılana döndürür. `isFlying()` oyuncunun şu an uçup uçmadığını söyler.
 
