@@ -4,32 +4,30 @@
 
 Parça 3/4 · [önceki](video-ekrani-ve-sinema-2.md) · [sonraki](video-ekrani-ve-sinema-4.md)
 
-## Salonlar
+Koordinat bloğun yeridir, `~` kullanılabilir. Komut, yazanın bulunduğu boyutta çalışır ve bloğun çevresi yüklü olmalıdır. O yerde ekran yoksa ya da link açılamaz türdense hata yazar. Komut başarılı olunca mesaj yazmaz. Oynayan film yokken `pause`, `resume` ve `seek` de sessizce hiçbir şey yapmaz.
 
-| Salon | Perde (blok) |
-| --- | --- |
-| **Büyük Salon** | 24 × 13.5 |
-| **Salon 2**, **Salon 3** | 16 × 9 |
-| **VIP Salon 4**, **VIP Salon 5** | 10.75 × 6 |
+Aynı satırı scriptten `c.executeCommand("/mp video 100 65 -20 play tanitim")` diye çalıştırabilirsin. Script olayı hangi boyuttaysa ekran da orada aranır.
 
-Salona girince menü kendiliğinden açılır. Kapattıysan **U** tuşuyla yeniden aç; tuş ayarlarında adı **Sinema menüsü**, bölümü Mappet'tir. Menü açıkken yürüyebilirsin.
+## Sinema
 
-Menüde **Video linki** kutusu ve **Aç** düğmesi, **Duraklat**, **Sonraki**, **Durdur**, **Geçmek için oy ver**, **Senin sesin**, **Senin kaliten**, **Sıra** ve **Sinemadan çık** vardır. Ses ve kalite yalnız seni etkiler.
+Sinemanın kendi sayfaları var:
 
-## Sıra ve oy
+- [Sinema odası aç](sinema.md): giriş ve çıkış, oda listesi, davetli oda, sıra ve oy, mesajlar
+- [Aile koruması](aile-korumasi.md): hangi siteler açılır, site ekleme, kapatma
 
-Burada yetkili, **Tetikleyici ve blok düzenleyicileri** izni olan kişidir.
+## Ayarlar
 
-- Film oynarken açılan link sıraya girer. Sırada en çok 20 film durur.
-- Bir oyuncunun sırada en çok 5 filmi bekler. Oynayan film bu sayıya girmez, yetkili bu sınıra bağlı değildir.
-- Filmi açan oyuncu ve yetkililer duraklatır, durdurur, sonrakine geçer. **Durdur** sırayı da boşaltır.
-- Filmi açan salondan çıkarsa, sonraki filme kadar salondaki herkes yönetebilir.
-- Diğerleri geçmek için oy verir. Film, izleyenlerin yarısından fazlası oy verince geçer.
-- İzleyenlerin çoğunda açılmayan film atlanır.
-- Salon 60 saniye boş kalırsa film ve sıra temizlenir.
+Sunucu ayarları McLib ayar ekranında Mappet'in altındadır.
 
-## İzinli siteler
+| Ayar | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `cinema.enabled` | açık | **Sinema açık**. |
+| `cinema.everybody` | açık | **Herkes girebilir**. Kapalıyken yalnız **Tetikleyici ve blok düzenleyicileri** izni olan girer. |
+| `cinema.any_host` | kapalı | **Herkes her linki açabilsin**. Yalnız aile koruması kapalı odalarda geçerlidir. |
+| `cinema.extra_hosts` | boş | **Ek izinli siteler**, virgülle ayrılır. Yalnız aile koruması kapalı odalarda geçerlidir. |
+| `video.max_size` | `12` | **En büyük boyut (blok)**: 1 ile 48 arası. |
+| `video.max_radius` | `32` | **Sesin en uzak mesafesi (blok)**: 4 ile 96 arası. |
 
-Sinemada her oyuncu şu sitelerin linkini açabilir: YouTube, Twitch, Kick, Vimeo, Dailymotion, Streamable.
+Aile koruması bu ekranda değil, sinemadaki oda listesindedir: [aile koruması](aile-korumasi.md).
 
-Başka bir site ya da doğrudan dosya linki için **Tetikleyici ve blok düzenleyicileri** izni gerekir. Sebebi şudur: dosyayı barındıran kişi, izleyen herkesin IP adresini görebilir. Ayarlardan site eklerken de bunu düşün.
+Bir siteye ya da her linke izin verirken şunu düşün: dosyayı barındıran kişi, izleyen herkesin IP adresini görebilir.

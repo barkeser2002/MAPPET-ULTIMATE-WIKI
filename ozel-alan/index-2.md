@@ -22,4 +22,4 @@ Parça 2/2 · [önceki](index.md)
 
 Özel alan, tek oyunculu dünyada ve iki oyunculu yerel ağda gerçek oyunda denendi. Canlı sunucuda, Mohist'te ve kalabalıkta denenmedi.
 
-Bu sayfalardaki bilgiler ayrıca Mappet 1.3.38 kaynak koduyla karşılaştırıldı. Tuş, koddan başlatma, **Özel veri** ve `getUI` örnekleri oyunda çalıştırılmadı.
+Bu sayfalardaki bilgiler ayrıca Mappet 1.3.41 kaynak koduyla karşılaştırıldı. Tuş, koddan başlatma, **Özel veri** ve `getUI` örnekleri oyunda çalıştırılmadı.

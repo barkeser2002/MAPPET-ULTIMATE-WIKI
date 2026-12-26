@@ -71,7 +71,7 @@ Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum ger
 
 ### Nasıl yapılır rehberleri
 
-21 konuda 128 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
+21 konuda 130 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve kaynak scriptler. Dizin: [rehberler/index.md](rehberler/index.md) · [kaynak script haritası](rehberler/kaynaklar/index.md)
 
 | Grup | Konu | Neler var | Tarif |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Tarayıcıda kod yazarak ilerlenen kurs; hiç kod bilmeyenler için, kurulum ger
 | Menü ve ekran | [Arayüz (UI)](rehberler/arayuz/index.md) | Menü açma, bileşenler, handler, canlı güncelleme, kayıtlı arayüz, HUD | 11 |
 | Menü ve ekran | [Grafik katmanları ve tuşlar](rehberler/grafik/index.md) | Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı | 7 |
 | Menü ve ekran | [Athena UI çizim ekranı](rehberler/athena-arayuz/index.md) | AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü | 8 |
-| Menü ve ekran | [Video ve sinema](rehberler/video/index.md) | Oyuncunun ekranında video, video ekranı bloğu, sinema (Mappet 1.3.38 ve üstü) | 2 |
+| Menü ve ekran | [Video ve sinema](rehberler/video/index.md) | Oyuncunun ekranında video, video ekranı bloğu, sinema odaları, aile koruması (Mappet 1.3.38 ve üstü) | 4 |
 | Oyuncu, savaş ve eşya | [Hedef bulma](rehberler/hedefleme/index.md) | Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları | 6 |
 | Oyuncu, savaş ve eşya | [Hareket ve konum](rehberler/hareket/index.md) | Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş | 6 |
 | Oyuncu, savaş ve eşya | [Hasar, can ve ölüm](rehberler/hasar/index.md) | Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış | 5 |
@@ -746,7 +746,7 @@ Ayrıca yüklenen 164 scriptin alfabetik listesi: [root-scripts/index.md](root-s
 
 ## Yeni sürüm
 
-Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; wiki'nin geri kalanı genel Mappet'i anlatır. "Mappet 1.3.38 ve üstü" yazan sayfalar en yenileridir. Yazılanlar Mappet 1.3.38 kaynak koduyla karşılaştırıldı; aksi yazmayan sayfalar oyunda denenmedi.
+Buradaki ayarlar, komutlar ve yöntemler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; wiki'nin geri kalanı genel Mappet'i anlatır. "Mappet 1.3.38 ve üstü" ya da "1.3.41 ve üstü" yazan sayfalar en yenileridir. Son sürümde değişenler: [1.3.41 sürüm notları](yenilikler/surum-notlari.md). Yazılanlar Mappet 1.3.41 kaynak koduyla karşılaştırıldı; aksi yazmayan sayfalar oyunda denenmedi.
 
 ### Yeni sürüm: deneme rehberi
 
@@ -785,7 +785,7 @@ Oyuncunun kişisel çalışma yeri: kendi scriptleri, HUD'ları, arayüzleri, tu
 
 ### Yeni sürüm başvurusu (Aralık 2026)
 
-Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 46 konu, 266 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
+Aralık 2026'da eklenen ve değişen her şey, metot metot ve ayar ayar: 46 konu, 267 sayfa. Dizin: [yenilikler/index.md](yenilikler/index.md)
 
 #### Script yenilikleri
 
@@ -852,7 +852,7 @@ Giriş: [yenilikler/paket-guvenlik/index.md](yenilikler/paket-guvenlik/index.md)
 | [Güvenlik paneli, izinler ve oturum onayı](yenilikler/paket-guvenlik/guvenlik-paneli.md) | 9 |
 | [Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)](yenilikler/paket-guvenlik/dogrulanmis-client.md) | 7 |
 | [Lisans sistemi (sunucu sahibi)](yenilikler/paket-guvenlik/lisans.md) | 5 |
-| [Script kilidi ve yaratıcı kipte eşya koruması](yenilikler/paket-guvenlik/script-kilidi.md) | 2 |
+| [Script kilidi ve yaratıcı kipte eşya koruması](yenilikler/paket-guvenlik/script-kilidi.md) | 3 |
 
 #### Nashorn script motoru
 

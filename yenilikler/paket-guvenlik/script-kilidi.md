@@ -2,7 +2,7 @@
 
 [← İçerik paketi ve güvenlik](index.md) · [← Master](../../wiki.md)
 
-Parça 1/2 · [sonraki](script-kilidi-2.md)
+Parça 1/3 · [sonraki](script-kilidi-2.md)
 
 İki ayrı koruma var. **Script kilidi**, bir script'in kodunu panelde kilit sahibi dışında herkesten gizler. **Eşya koruması**, izni olmayan oyuncunun yaratıcı kipte komutlu ya da scriptli eşya almasını engeller.
 
@@ -13,6 +13,7 @@ Parça 1/2 · [sonraki](script-kilidi-2.md)
 - Kilitli script çalışmaya devam eder. Tetikleyiciler, eşyalar ve öteki script'ler onu eskisi gibi çağırır.
 - Kodunu yalnız kilit sahibi görür ve değiştirir. Başkası panelde kod yerine şu yazıyı görür: "Bu script kilitli. Kodunu yalnızca kilit sahibi görebilir ve değiştirebilir."
 - [Sürüm geçmişini](../../rehberler/temeller/surum-gecmisi.md) de yalnız kilit sahibi açabilir.
+- Kilitli script silinse de adı kilitli kalır: aynı adla script'i yalnız kilit sahibi açabilir. Bkz. [1.3.41 notları](../surum-notlari.md).
 - `/mp pack export` kilitli script'i pakete almaz ve kaç script'in dışarıda kaldığını yazar.
 
 Panelde bu yazıyı görüyorsan script bozuk değildir. Değişiklik için kilit sahibine sor.

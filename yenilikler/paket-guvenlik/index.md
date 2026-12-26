@@ -11,4 +11,4 @@
 - [Güvenlik paneli, izinler ve oturum onayı](guvenlik-paneli.md) (9 parça)
 - [Doğrulanmış client ve güvenli bağlantı (sunucu sahibi)](dogrulanmis-client.md) (7 parça)
 - [Lisans sistemi (sunucu sahibi)](lisans.md) (5 parça)
-- [Script kilidi ve yaratıcı kipte eşya koruması](script-kilidi.md) (2 parça)
+- [Script kilidi ve yaratıcı kipte eşya koruması](script-kilidi.md) (3 parça)

@@ -1,15 +1,17 @@
 # Mappet rehberi: Video ve sinema
 
-> MAPPET ULTIMATE WIKI içindeki "Video ve sinema" konusunun bütün tarifleri tek dosyada (2 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
+> MAPPET ULTIMATE WIKI içindeki "Video ve sinema" konusunun bütün tarifleri tek dosyada (4 tarif). Giriş sayfası, temel kurallar ve diğer paketler: https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms.txt
 
-Link vererek oyunda video oynatma: bir oyuncunun ekranında, dünyaya konan bir ekranda ya da sinema salonunda.
+Link vererek oyunda video oynatma: bir oyuncunun ekranında, dünyaya konan bir ekranda ya da sinema odasında.
 
-**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
+**Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur. Sinema odaları ve aile koruması 1.3.41 ile geldi.
 
 ## Bu paketteki tarifler
 
 - Oyuncunun ekranında video oynat: Videolar sekmesi, `/mp video show`, scriptten `playVideo`, alan tablosu, oyuncunun kendi ayarları
-- Video ekranı ve sinema: Video ekranı bloğu, `/mp video`, `/sinema`, salonlar, sıra ve oy, izinli siteler, ayarlar
+- Video ekranı ve sinema: Video ekranı bloğu, bloğu kim kullanabilir, `/mp video`, sunucu ayarları, ilk açılış
+- Sinema odası aç: `/sinema`, oda listesi, davetli oda, salon büyüklüğü, sıra ve oy, mesajlar
+- Sinemada aile koruması: hangi siteler açılır, site ekleme, kapatma, ayar dosyası
 
 ---
 
@@ -150,7 +152,7 @@ Her oyuncu kendi bilgisayarında McLib ayar ekranındaki Mappet bölümünden **
 | **Videoları oynat** (`enabled`) | açık | Kapalıysa hiçbir video inmez, görünmez. |
 | **Video sesi** (`volume`) | `0.8` | Oyunun ana sesi ve videonun `Volume` değeriyle çarpılır. |
 | **Video kalitesi** (`quality`) | 720p | 360p, 480p, 720p ya da 1080p. |
-| **Salon menüsü kendiliğinden açılsın** (`open_menu`) | açık | Yalnız sinemada kullanılır. |
+| **Salon menüsü kendiliğinden açılsın** (`open_menu`) | açık | Yalnız sinemada (bu dosyada) kullanılır: lobide oda listesini, odada film menüsünü açar. |
 
 Tam ekran video bu kaliteyi kullanır. Küçük çerçevedeki video en çok 480p oynar.
 
@@ -169,7 +171,7 @@ Deneme durumu: Videolar sekmesi gerçek oyunda, tek oyunculu dünyada ve iki oyu
 
 Sayfa: rehberler/video/video-ekrani-ve-sinema.md
 
-İki ayrı özellik var. **Video ekranı**, dünyaya koyduğun bir bloktur; yanından geçen herkes aynı filmi görür. **Sinema** ise hazır salonları olan ayrı bir boyuttur; oyuncular oraya gidip birlikte film izler. Yalnız bir oyuncunun ekranında video açmak için: oyuncunun ekranında video oynat (bu dosyada).
+İki ayrı özellik var. **Video ekranı**, dünyaya koyduğun bir bloktur; yanından geçen herkes aynı filmi görür. **Sinema** ise ayrı bir boyuttur; oyuncular orada oda açıp birlikte film izler. Bu sayfa bloğu, ikisinin ayarlarını ve ilk açılışı anlatır. Oda açmak için: sinema (bu dosyada). Yalnız bir oyuncunun ekranında video açmak için: oyuncunun ekranında video oynat (bu dosyada).
 
 **Yalnızca yeni sürümde.** Mappet 1.3.38 ve üstü gerekir; eski sürümlerde yoktur.
 
@@ -183,9 +185,9 @@ Sinemaya gitmek için oyuncu sohbete `/sinema` yazar.
 
 #### Video ekranı bloğu
 
-Blok yaratıcı envanterde **Mappet** sekmesindedir: **Video ekranı** (`mappet:video_screen`). Hayatta kalma kipinde kırılmaz.
+Blok yaratıcı envanterde **Mappet** sekmesindedir: **Video ekranı** (`mappet:video_screen`). 1.3.41 ve üstünde onu orada yalnız kurucular görür: bloğu kim kullanabilir (bu dosyada). Hayatta kalma kipinde kırılmaz.
 
-Ayarlamak için bloğa ya da görüntüsüne sağ tıkla. Yaratıcı kipte olman ve güvenlik panelinde **Tetikleyici ve blok düzenleyicileri** (`blocks`) iznin olması gerekir.
+Ayarlamak için bloğa ya da görüntüsüne sağ tıkla. Yaratıcı kipte ve [kurucu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) olman gerekir.
 
 | Bölüm | Ayarlar |
 | --- | --- |
@@ -205,6 +207,18 @@ Varsayılan ekran 4 × 2.25 bloktur, sesi 16 bloktan duyulur.
 
 Ses, mesafenin ilk üçte birinde tamdır, sonra azalarak biter. Sunucu yeniden başlayınca film kaldığı yerden sürer.
 
+#### Bloğu kim kullanabilir
+
+Mappet 1.3.41'den beri video ekranı bloğu yalnız kuruculara açıktır. Daha eski sürümde **Tetikleyici ve blok düzenleyicileri** izni yeterliydi.
+
+- Bloğu yalnız kurucular alabilir, koyabilir, kırabilir ve ayarlayabilir.
+- Başka bir oyuncunun envanterindeki ya da ender sandığındaki blok silinir. Oyuncu "Video ekranı bloğu yalnız kuruculara açık, envanterinden kaldırıldı" yazısını görür.
+- Dünyaya önceden konmuş ekranlar yerinde durur ve oynamaya devam eder.
+- WorldEdit, `/setblock` ve scriptler ekranı dünyaya yine koyup kaldırabilir. Kurucu olmayan birine `/give` ya da scriptle verilen blok ise envanterinden silinir.
+- `/mp video` komutu eskisi gibi çalışır.
+
+Harita ekibin ekran istiyorsa bloğu bir kurucu koysun. Konduktan sonra filmi `/mp video` ile değiştirmek için kurucu olmak gerekmez, `/mp` yetkisi yeter.
+
 #### Bloğu komutla yönet
 
 | Komut | İş |
@@ -218,48 +232,12 @@ Koordinat bloğun yeridir, `~` kullanılabilir. Komut, yazanın bulunduğu boyut
 
 Aynı satırı scriptten `c.executeCommand("/mp video 100 65 -20 play tanitim")` diye çalıştırabilirsin. Script olayı hangi boyuttaysa ekran da orada aranır.
 
-#### Sinemaya giriş ve çıkış
+#### Sinema
 
-| Yazım | Kim için |
-| --- | --- |
-| `/cinema`, `/sinema` | Bütün oyuncular. Yalnız oyuncu sohbete yazınca çalışır. |
-| `/cinema leave`, `/sinema çık` | Çıkmak isteyen oyuncu. |
-| `/mp cinema [oyuncu]` | `/mp` yetkisi olanlar, konsol ve script. Konsolda ve scriptte oyuncu adı gerekir. |
-| `/mp cinema <oyuncu> leave` | Oyuncuyu çıkarır. Oyuncu adı `leave` sözünden önce yazılır. |
+Sinemanın kendi sayfaları var:
 
-Çıkan oyuncu geldiği yere döner. Dönüş yeri kayıtlı değilse ana dünyanın doğma noktasına gider.
-
-Oyuncular arasındaki bir dövüşten sonra 15 saniye sinemaya girilmez. Vuran da vurulan da bekler.
-
-#### Salonlar
-
-| Salon | Perde (blok) |
-| --- | --- |
-| **Büyük Salon** | 24 × 13.5 |
-| **Salon 2**, **Salon 3** | 16 × 9 |
-| **VIP Salon 4**, **VIP Salon 5** | 10.75 × 6 |
-
-Salona girince menü kendiliğinden açılır. Kapattıysan **U** tuşuyla yeniden aç; tuş ayarlarında adı **Sinema menüsü**, bölümü Mappet'tir. Menü açıkken yürüyebilirsin.
-
-Menüde **Video linki** kutusu ve **Aç** düğmesi, **Duraklat**, **Sonraki**, **Durdur**, **Geçmek için oy ver**, **Senin sesin**, **Senin kaliten**, **Sıra** ve **Sinemadan çık** vardır. Ses ve kalite yalnız seni etkiler.
-
-#### Sıra ve oy
-
-Burada yetkili, **Tetikleyici ve blok düzenleyicileri** izni olan kişidir.
-
-- Film oynarken açılan link sıraya girer. Sırada en çok 20 film durur.
-- Bir oyuncunun sırada en çok 5 filmi bekler. Oynayan film bu sayıya girmez, yetkili bu sınıra bağlı değildir.
-- Filmi açan oyuncu ve yetkililer duraklatır, durdurur, sonrakine geçer. **Durdur** sırayı da boşaltır.
-- Filmi açan salondan çıkarsa, sonraki filme kadar salondaki herkes yönetebilir.
-- Diğerleri geçmek için oy verir. Film, izleyenlerin yarısından fazlası oy verince geçer.
-- İzleyenlerin çoğunda açılmayan film atlanır.
-- Salon 60 saniye boş kalırsa film ve sıra temizlenir.
-
-#### İzinli siteler
-
-Sinemada her oyuncu şu sitelerin linkini açabilir: YouTube, Twitch, Kick, Vimeo, Dailymotion, Streamable.
-
-Başka bir site ya da doğrudan dosya linki için **Tetikleyici ve blok düzenleyicileri** izni gerekir. Sebebi şudur: dosyayı barındıran kişi, izleyen herkesin IP adresini görebilir. Ayarlardan site eklerken de bunu düşün.
+- Sinema odası aç (bu dosyada): giriş ve çıkış, oda listesi, davetli oda, sıra ve oy, mesajlar
+- Aile koruması (bu dosyada): hangi siteler açılır, site ekleme, kapatma
 
 #### Ayarlar
 
@@ -268,11 +246,15 @@ Sunucu ayarları McLib ayar ekranında Mappet'in altındadır.
 | Ayar | Varsayılan | Anlamı |
 | --- | --- | --- |
 | `cinema.enabled` | açık | **Sinema açık**. |
-| `cinema.everybody` | açık | **Herkes girebilir**. Kapalıyken yalnız yetkili girer. |
-| `cinema.any_host` | kapalı | **Herkes her linki açabilsin**. |
-| `cinema.extra_hosts` | boş | **Ek izinli siteler**, virgülle ayrılır. |
+| `cinema.everybody` | açık | **Herkes girebilir**. Kapalıyken yalnız **Tetikleyici ve blok düzenleyicileri** izni olan girer. |
+| `cinema.any_host` | kapalı | **Herkes her linki açabilsin**. Yalnız aile koruması kapalı odalarda geçerlidir. |
+| `cinema.extra_hosts` | boş | **Ek izinli siteler**, virgülle ayrılır. Yalnız aile koruması kapalı odalarda geçerlidir. |
 | `video.max_size` | `12` | **En büyük boyut (blok)**: 1 ile 48 arası. |
 | `video.max_radius` | `32` | **Sesin en uzak mesafesi (blok)**: 4 ile 96 arası. |
+
+Aile koruması bu ekranda değil, sinemadaki oda listesindedir: aile koruması (bu dosyada).
+
+Bir siteye ya da her linke izin verirken şunu düşün: dosyayı barındıran kişi, izleyen herkesin IP adresini görebilir.
 
 Oyuncunun kendi ses ve kalite ayarları `video_client` grubundadır: tablo (bu dosyada).
 
@@ -284,4 +266,209 @@ Oyuncu ilk videosunu açarken oynatıcı araçları iner. Bu sırada video ekran
 
 Aynı ekrana ya da perdeye bakanlar aynı saniyeyi izler; canlı yayında ise herkes yayının en yeni yerini görür. Saat, linki ilk açan izleyiciyle başlar. Bağlantısı yavaş olan oyuncu filme ortasından katılır; birkaç saniyelik videoyu tamamen kaçırabilir. Böyle kısa videolarda blok ayarındaki **Tekrarla** kutusunu aç.
 
-Deneme durumu: bu sayfadaki sayılar ve adlar mod kaynağından doğrulandı. Video ekranı ve sinema için kayıtlı bir oyun içi deneme notu yok, sunucuna koymadan önce iki kişiyle dene.
+Deneme durumu: bu sayfadaki sayılar ve adlar mod kaynağından doğrulandı. Sinema odaları iki oyuncuyla test ortamında denendi. Video ekranı bloğu için kayıtlı bir oyun içi deneme notu yok, sunucuna koymadan önce iki kişiyle dene.
+
+---
+
+## Sinema odası aç
+
+Sayfa: rehberler/video/sinema.md
+
+Sinema ayrı bir boyuttur. Oyuncular orada kendi odalarını açar, arkadaşlarını çağırır ve filmi birlikte izler. Odayı açan kişi adını, kaç kişi alacağını ve kimlerin girebileceğini seçer.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.41 ve üstü gerekir. 1.3.38'de sabit salonlar vardı; odalar onların yerine geçti.
+
+En kısa yol:
+
+1. Sohbete `/sinema` yaz. Lobiye gidersin, oda listesi kendiliğinden açılır.
+2. **Oda oluştur** düğmesine bas, sonra **Odayı aç** de. Odaya kendin de girersin.
+3. **Video linki** kutusuna linki yapıştır, **Aç** düğmesine bas.
+
+Hangi linklerin açıldığı: aile koruması (bu dosyada).
+
+#### Giriş ve çıkış
+
+| Yazım | Kim için |
+| --- | --- |
+| `/cinema`, `/sinema` | Bütün oyuncular. Yalnız oyuncu sohbete yazınca çalışır. |
+| `/cinema leave`, `/sinema çık` | Çıkmak isteyen oyuncu. |
+| `/mp cinema`, `/mp cinema leave` | Sohbette `/cinema` ile aynıdır, yetki istemez. |
+| `/mp cinema <oyuncu>` | `/mp` yetkisi olanlar, konsol ve script. Konsolda ve scriptte oyuncu adı gerekir. |
+| `/mp cinema <oyuncu> leave` | Oyuncuyu çıkarır. Oyuncu adı `leave` sözünden önce yazılır. |
+
+Giriş her zaman lobiyedir. Sinemadayken yeniden `/sinema` yazan oyuncu da lobiye döner.
+
+Çıkan oyuncu geldiği yere döner. Dönüş yeri kayıtlı değilse ana dünyanın doğma noktasına gider. Komut yerine menüdeki **Sinemadan çık** düğmesi ya da lobinin çıkış kapısı da kullanılır.
+
+Oyuncular arasındaki bir dövüşten sonra 15 saniye sinemaya girilmez. Vuran da vurulan da bekler.
+
+#### Oda listesi
+
+Liste lobiye girince açılır. Kapattıysan **U** tuşuyla yeniden aç; tuş ayarlarında adı **Sinema menüsü**, bölümü Mappet'tir. Odanın içindeyken **U** film menüsünü açar, listeye oradaki **Odalar** düğmesiyle geçersin.
+
+Her odanın kartında adı, sahibi, içindeki kişi sayısı ve oynayan film yazar. Karttaki düğme durumu gösterir:
+
+| Düğme | Anlamı |
+| --- | --- |
+| **Katıl** | Girebilirsin. |
+| **Dolu** | Kişi sınırı dolmuş. |
+| **Kilitli** | Yalnız sahibinin seçtiği oyuncular girer. Kartta film adı yerine **Yalnız davetliler girebilir** yazar. |
+| **Buradasın** | O odadasın. |
+
+Odanın sahibi ve [kurucular](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) kartta bir de **Düzenle** düğmesini görür.
+
+#### Oda aç
+
+**Oda oluştur** penceresinde şunları seçersin:
+
+| Ayar | Anlamı |
+| --- | --- |
+| **Odanın adı** | En çok 32 karakter. Kutuda hazır bir ad durur, örneğin "Ali odası"; istersen değiştir. |
+| **En çok kaç kişi girebilir** | 1 ile 100 arası, başta 10. |
+| **Kimler girebilir** | **Herkes** ya da **Yalnız seçtiklerim**. |
+
+**Yalnız seçtiklerim** seçiliyken listeden oyuncu işaretle ya da adını yazıp Enter'a bas. Oyunda olmayan birini de adıyla ekleyebilirsin. Listeye en çok 100 ad girer.
+
+Oyunu kapatana kadar pencere, son odan için yazdıklarınla açılır: ad, kişi sayısı, kimlerin gireceği ve oyuncu listesi. Yeni odayı açmadan önce bunlara bak.
+
+Her oyuncunun aynı anda bir odası olabilir. Odan varken aynı düğmede, odanın dışındaysan **Odana dön**, içindeysen **Odanı düzenle** yazar.
+
+#### Salonun büyüklüğü
+
+Salon, odayı açarken yazdığın kişi sayısına göre seçilir:
+
+| Kişi sayısı | Salon sayısı | Perde (blok) |
+| --- | --- | --- |
+| 12'ye kadar | 12 | 10.75 × 6 |
+| 30'a kadar | 6 | 16 × 9 |
+| 100'e kadar | 2 | 24 × 13.5 |
+
+O boydaki salonlar doluysa önce daha büyük, o da yoksa daha küçük boş bir salon verilir. Kişi sayısını sonradan değiştirmek salonu değiştirmez. Büyük perde istiyorsan odayı baştan büyük sayıyla aç.
+
+#### Odayı düzenle ve kapat
+
+Odanın içinde **U** ile menüyü aç, **Oda ayarları** düğmesine bas. Bu düğme yalnız odanın sahibi ve kurucular için açıktır.
+
+- Listeden çıkardığın oyuncu **Kaydet** dediğin anda lobiye döner.
+- Açık bir odayı **Yalnız seçtiklerim** yaptığında liste boşsa, o an içeride olanlar kendiliğinden listeye girer.
+- Kişi sınırını düşürmek içeridekileri çıkarmaz.
+- Odanın sahibi ve kurucular listeye ve kişi sınırına takılmaz.
+- **Odayı kapat** herkesi lobiye gönderir.
+
+Boş kalan oda 2 dakika sonra kapanır. Sunucu yeniden başlayınca bütün odalar silinir.
+
+#### Film menüsü
+
+Odaya girince film menüsü kendiliğinden açılır. Menü açıkken yürüyebilirsin. Koltuğa sağ tıklayınca oturursun.
+
+Menüde **Video linki** kutusu ve **Aç** düğmesi, **Duraklat**, **Sonraki**, **Durdur**, **Geçmek için oy ver**, **Ekranımı yansıt**, **Senin sesin**, **Senin kaliten**, **Sıra**, **Odadan çık** ve **Sinemadan çık** vardır. Ses ve kalite yalnız seni etkiler.
+
+Listenin ve menünün kendiliğinden açılmasını istemeyen oyuncu bunu kendi ayarlarından (bu dosyada) kapatır.
+
+#### Sıra ve oy
+
+Burada yetkili, odanın sahibi ve **Tetikleyici ve blok düzenleyicileri** izni olan kişidir.
+
+- Film oynarken açılan link sıraya girer. Sırada en çok 20 film durur.
+- Bir oyuncunun sırada en çok 5 filmi bekler. Oynayan film bu sayıya girmez, yetkili bu sınıra bağlı değildir.
+- Filmi açan oyuncu ve yetkililer duraklatır, durdurur, sonrakine geçer. İlerleme çubuğuna tıklayarak filmin başka bir yerine atlar; canlı yayında çubuk yoktur. **Durdur** sırayı da boşaltır.
+- Filmi açan odadan çıkarsa, sonraki filme kadar odadaki herkes yönetebilir.
+- Diğerleri geçmek için oy verir. Film, odadakilerin yarısından fazlası oy verince geçer.
+- Odadakilerin çoğunda açılmayan film atlanır.
+
+#### Mesajlar
+
+| Mesaj | Ne yapmalı |
+| --- | --- |
+| "Zaten bir odan var. Yenisini açmak için önce onu kapat" | Eski odana dön, **Oda ayarları** içinden kapat. |
+| "Şu an bütün salonlar dolu, biraz sonra yeniden dene" | 20 salonun hepsinde oda var. Bu sırada **Oda oluştur** düğmesi de basılmaz. Birinin kapanmasını bekle. |
+| "Bu oda dolu" | Sahibi kişi sayısını yükseltebilir. |
+| "Bu odaya yalnız sahibinin seçtiği oyuncular girebilir" | Sahibinden seni listeye eklemesini iste. |
+| "Bu oda kapanmış" | Liste yenilenir, başka bir oda seç. |
+| "Sırada zaten 5 filmin var" | Biri başlayınca yenisini ekle ya da **Sıra** listesinde kendi filminin sağındaki `x` işaretine bas. |
+| "Dövüşten hemen sonra sinemaya gidemezsin" | 15 saniye bekle. |
+| "Sinemaya şu an yalnız yetkililer girebilir" | Sunucuda `cinema.everybody` ayarı kapalı. |
+
+#### Sınırlar
+
+Sinemada kurucular dahil kimse blok kıramaz ve koyamaz. Hasar, patlama ve canavar yoktur.
+
+Sunucu ayarları: ayar tablosu (bu dosyada).
+
+Deneme durumu: odalar iki oyuncuyla test ortamında denendi. Canlı sunucuda oyuncularla henüz denenmedi. Bu sayfadaki sayılar ve yazılar mod kaynağından doğrulandı.
+
+---
+
+## Sinemada aile koruması
+
+Sayfa: rehberler/video/aile-korumasi.md
+
+Aile koruması, sinema odalarında (bu dosyada) yetişkin içeriğin açılmasını engeller. Bütün odalarda açık gelir. Yalnız [kurucular](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt) değiştirebilir.
+
+**Yalnızca yeni sürümde.** Mappet 1.3.41 ve üstü gerekir; eski sürümlerde yoktur.
+
+#### Açıkken ne olur
+
+Koruma açıkken, yetkililer ve kurucular dahil herkes yalnız şu sitelerin linklerini açabilir:
+
+- YouTube, Twitch, Kick, Vimeo, Dailymotion ve Streamable
+- kurucuların eklediği siteler
+
+Bu sitelerde olsa bile 18+ işaretli videolar ile adında yetişkin içerik geçenler açılmaz.
+
+Koruma yalnız sinemada geçerlidir. Dünyaya konan video ekranına (bu dosyada) ve `/mp video show` ile ekranda oynatılan videoya (bu dosyada) karışmaz.
+
+#### Site ekle
+
+1. Sinemada oda listesini aç. Odadaysan önce **Odalar** düğmesine bas.
+2. Alttaki **Aile koruması** düğmesine bas. Bu düğmeyi yalnız kurucular görür.
+3. **Ek izinli siteler** kutusuna adları virgülle ayırarak yaz: `ornek.com, video.ornek.net`
+4. **Kaydet** düğmesine bas.
+
+Yazdığın sitenin alt adresleri de açılır: `ornek.com` yazınca `video.ornek.com` da geçer. En çok 100 site eklenir.
+
+Yanlış yazılan adlar ve bilinen yetişkin siteleri listeye girmez, uyarı da çıkmaz. Kaydettikten sonra pencereyi yeniden açıp listeye bak.
+
+Eklediğin sitenin sahibi, videoyu izleyen herkesin IP adresini görebilir. Yalnız güvendiğin siteleri ekle.
+
+#### Korumayı kapat
+
+| Nerede | Kutu | Etkisi |
+| --- | --- | --- |
+| Oda listesi, **Aile koruması** | **Bütün odalarda açık** | İşareti kaldırınca bütün odalarda kapanır. |
+| **Oda ayarları** ya da **Oda oluştur** | **Bu odada açık** | İşareti kaldırınca yalnız o odada kapanır. |
+
+Bir odada koruma ancak iki kutu da işaretliyken çalışır. Yeni açılan her oda korumalı başlar. Koruması kapalı odanın kartında film adının yerinde **Aile koruması kapalı** yazar. Bunu yalnız kurucular ve odanın sahibi görür.
+
+Koruma kapalı odada yetkisi olmayan oyuncu yine yalnız bilinen siteleri açar. Bunu `cinema.any_host` ve `cinema.extra_hosts` ayarları değiştirir: ayar tablosu (bu dosyada).
+
+Korumayı yeniden açınca ya da listeden site silince, sitesi artık izinli olmayan filmler sıradan çıkar. O an oynuyorsa durur ve sıradaki film başlar. İzinli bir siteden açılmış uygunsuz bir film oynuyorsa onu **Sonraki** ile kendin geç.
+
+#### Ayar dosyası
+
+Bütün odalar için olan kutu ve site listesi `config/mappet_cinema.json` dosyasında durur. Dosya, kurucu ilk kez **Kaydet** dediğinde oluşur ve sunucu açılırken okunur.
+
+| Anahtar | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `enabled` | `true` | **Bütün odalarda açık** kutusu. |
+| `sites` | `""` | **Ek izinli siteler**, virgülle ayrılır. |
+
+Dosya bozulursa koruma açık kalır ve yalnız bilinen siteler açılır. Tek odadaki kutu dosyaya yazılmaz, oda kapanınca unutulur.
+
+#### Mesajlar
+
+| Mesaj | Anlamı |
+| --- | --- |
+| "Aile koruması açık: burada yalnız bilinen video siteleri açılır" | Site izinli değil. Bir kurucu siteyi ekleyebilir. |
+| "Aile koruması bu videoyu açmadı: 18+" | Video yetişkin içerik olarak işaretli ya da adı öyle. |
+| "Bu sitenin linki burada açılamaz" | Oda korumasız ama senin bu siteyi açma yetkin yok. |
+| "Aile koruması değişti ama kaydedilemedi, sunucu yeniden açılınca eski hâline döner" | Sunucu `config` klasörüne yazamadı. Klasörün izinlerini ve disk alanını kontrol et. |
+
+#### Neyi denetleyemez
+
+- Ekran paylaşımında gösterilen içeriği denetleyemez.
+- Sitenin 18+ diye işaretlemediği ve adından anlaşılmayan bir videoyu tanıyamaz.
+
+Çocukların oynadığı sunucuda korumayı tek önlem sayma; yetkililer odalara göz atsın. Davetli odaya yalnız odanın sahibi, seçtiği oyuncular ve kurucular girebilir.
+
+Deneme durumu: sinema iki oyuncuyla test ortamında denendi. Canlı sunucuda oyuncularla henüz denenmedi. Bu sayfadaki sayılar ve yazılar mod kaynağından doğrulandı.

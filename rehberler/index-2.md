@@ -17,4 +17,4 @@ Parça 2/4 · [önceki](index.md) · [sonraki](index-3.md)
 - [Arayüz (UI)](arayuz/index.md) (11 tarif): Menü açma, bileşenler, handler, canlı güncelleme, kayıtlı arayüz, HUD
 - [Grafik katmanları ve tuşlar](grafik/index.md) (7 tarif): Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
 - [Athena UI çizim ekranı](athena-arayuz/index.md) (8 tarif): AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü
-- [Video ve sinema](video/index.md) (2 tarif): Oyuncunun ekranında video, video ekranı bloğu, sinema (Mappet 1.3.38 ve üstü)
+- [Video ve sinema](video/index.md) (4 tarif): Oyuncunun ekranında video, video ekranı bloğu, sinema odaları, aile koruması (Mappet 1.3.38 ve üstü)

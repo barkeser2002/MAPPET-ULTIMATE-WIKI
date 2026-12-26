@@ -4,7 +4,7 @@
 
 Mappet scriptleri sunucuda Nashorn (Java'nın JavaScript motoru) ile çalışır. Bu bölüm motoru ve script dosyasını anlatır. Aralık 2026'da eklenen metotlar: [Script yenilikleri](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yenilikler-script.txt). Genel Mappet'in metotları: [Mappet API sınıfları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/wiki.md).
 
-Mappet kaynak kodundan yazıldı, 25 Aralık 2026'da 1.3.38 ile yeniden karşılaştırıldı; oyunda denenmedi. Ayarlar, `require()` ve script bütünlüğü gibi kısımlar yalnızca yeni Mappet sürümünde vardır.
+Mappet kaynak kodundan yazıldı, 26 Aralık 2026'da 1.3.41 ile yeniden karşılaştırıldı; oyunda denenmedi. Ayarlar, `require()` ve script bütünlüğü gibi kısımlar yalnızca yeni Mappet sürümünde vardır.
 
 ## Bu paketteki konular
 
