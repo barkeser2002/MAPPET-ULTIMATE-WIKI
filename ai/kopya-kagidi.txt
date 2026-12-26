@@ -2002,7 +2002,7 @@ State komutlarında hedef olarak `~` yazılırsa sunucu state'i kastedilir. Stat
 | `/mp video <x> <y> <z> play <link ya da ad>` | Video ekranı bloğunda oynatır. |
 | `/mp video <x> <y> <z> stop`, `pause`, `resume` | Ekranı durdurur, duraklatır, sürdürür. |
 | `/mp video <x> <y> <z> seek <saniye>` | Ekranda o saniyeye atlar. |
-| `/mp cinema [oyuncu] [leave]` | Sinemaya götürür. Çıkarmak için `/mp cinema <oyuncu> leave`. |
+| `/mp cinema [oyuncu] [leave]` | [Sinemanın](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt) lobisine götürür. Çıkarmak için `/mp cinema <oyuncu> leave`. |
 | `/cinema`, `/sinema` | Aynısı, `/mp` yetkisi olmayan oyuncu için. Çıkış: `/cinema leave`, `/sinema çık`. |
 | `/mp dimension create <id> [void, flat, overworld, layered]` | Yeni boyut kurar. Tür yazılmazsa `void`. Boyutlar izni ister. |
 | `/mp dimension init <id>` | Kayıtlı boyutu başlatır. |
@@ -2011,7 +2011,7 @@ State komutlarında hedef olarak `~` yazılırsa sunucu state'i kastedilir. Stat
 | `/mp dimension back [oyuncu]` | Boyuta gitmeden önceki yere döndürür. |
 | `/alan`, `/ozelalan` | Oyuncunun özel alanını açar. `/alan calistir <ad> [fonksiyon]` kendi scriptini çalıştırır. |
 
-`/cinema`, `/sinema` yalnız oyuncu sohbete yazınca çalışır; scriptten ve konsoldan `/mp cinema <oyuncu>` kullan. Anlatımları: [ekranda video](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt), [video ekranı ve sinema](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt), [yeni boyut](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt), [özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt).
+`/cinema`, `/sinema` yalnız oyuncu sohbete yazınca çalışır; scriptten ve konsoldan `/mp cinema <oyuncu>` kullan. Anlatımları: [ekranda video](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt), [video ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt), [yeni boyut](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-bloklar.txt), [özel alan](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/ozel-alan.txt).
 
 #### Oyun komutları (1.12.2 yazımı)
 

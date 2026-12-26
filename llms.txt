@@ -1,6 +1,6 @@
 # MAPPET ULTIMATE WIKI
 
-> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 128 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 23 kopya kâğıdı, 17 teknik notu, 56 API sınıfının 822 yöntemi, 174 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
+> Minecraft 1.12.2 Mappet modunda script yazmak için Türkçe bilgi bankası: 130 "nasıl yapılır" tarifi, 90 çözümlü çalışma, 23 kopya kâğıdı, 17 teknik notu, 56 API sınıfının 822 yöntemi, 174 hazır örnek script ve 262 gerçek sunucu scriptinin kaynak kodu. Bu dosya yapay zekâ asistanları için giriş sayfasıdır.
 
 English: a Turkish knowledge base for scripting the Mappet mod (Minecraft 1.12.2, JavaScript on Nashorn). This file is the entry point for AI assistants: apply the rules below, then open the linked bundles you need. Every link is an absolute URL to a plain-text file.
 
@@ -58,7 +58,7 @@ function main(c)
 
 ## Rehberler
 
-Konu konu "nasıl yapılır" tarifleri: 21 konu, 128 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
+Konu konu "nasıl yapılır" tarifleri: 21 konu, 130 tarif. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler.
 
 - [Temeller](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt): 9 tarif. Script iskeleti, tetikleyiciler, ayar dosyası, yetki, hata yakalama, Nashorn kuralları, sürüm geçmişi, .js dosyası
 - [Zamanlama ve döngüler](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-zamanlama.txt): 7 tarif. scheduleScript, tick döngüsü, aç/kapa, bekleme süresi, Java Timer
@@ -68,7 +68,7 @@ Konu konu "nasıl yapılır" tarifleri: 21 konu, 128 tarif. Her tarif tek bir i�
 - [Arayüz (UI)](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-arayuz.txt): 11 tarif. Menü açma, bileşenler, handler, canlı güncelleme, kayıtlı arayüz, HUD
 - [Grafik katmanları ve tuşlar](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-grafik.txt): 7 tarif. Özel çizimli panel, renk yardımcıları, piksel yazı, tuş atama, tıklama alanı
 - [Athena UI çizim ekranı](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-athena-arayuz.txt): 8 tarif. AthenaRP istemcisinde kendi temalı tuval: kaydırıcı, tuş görünümü, bağlantı, yedek menü
-- [Video ve sinema](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt): 2 tarif. Oyuncunun ekranında video, video ekranı bloğu, sinema (Mappet 1.3.38 ve üstü)
+- [Video ve sinema](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-video.txt): 4 tarif. Oyuncunun ekranında video, video ekranı bloğu, sinema odaları, aile koruması (Mappet 1.3.38 ve üstü)
 - [Hedef bulma](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hedefleme.txt): 6 tarif. Bakılan varlık ve blok, bakış konisi, yarıçap taraması, yön hesapları
 - [Hareket ve konum](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hareket.txt): 6 tarif. Atılma, fırlatma, çekme, dondurma, ışınlanma, baktırma, hız ve uçuş
 - [Hasar, can ve ölüm](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-hasar.txt): 5 tarif. Hasar verme, hasarı yakalama, darbe biriktirme, kaçınma, ölüm sonrası akış
@@ -106,7 +106,7 @@ Konu konu "nasıl yapılır" tarifleri: 21 konu, 128 tarif. Her tarif tek bir i�
 
 ## Yeni sürüm
 
-- [Yeni sürüm deneme rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt): 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur; API özetinde "[yeni sürüm]" işaretiyle geçerler. Kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor. Belgesinde "Mappet 1.3.38 ve üstü" yazan özellikler (içeriği scriptle kurma, oyuncunun ekranında video, sinema, script geçmişi, özel alan) bunların en yenisidir.
+- [Yeni sürüm deneme rehberi](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/yeni-surum.txt): 10 sayfa. Yeni Mappet sürümünün (v1.2.451 ve üstü) arayüz, ses paneli, scriptte ses (`playAudio`, `playStaticAudio`, `fadeAudio`, `mappet.getAudioError`), doku kütüphanesi (`mp.tex:` adresleri), diyalog yazı efekti, üretim kategorileri, güvenlik paneli ve paket komutları. Bu yöntemler ve komutlar genel Mappet'te yoktur; API özetinde "[yeni sürüm]" işaretiyle geçerler. Kullanıcı yeni sürümü kullanmıyorsa önerme, emin değilsen sürümünü sor. Belgesinde "Mappet 1.3.38 ve üstü" yazan özellikler (içeriği scriptle kurma, oyuncunun ekranında video, script geçmişi, özel alan) ve "1.3.41 ve üstü" yazanlar (sinema odaları, aile koruması) bunların en yenisidir. 1.3.41'de değişenler: [sürüm notları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/surum-notlari.md).
 
 Ayrıntılı başvuru: aynı yeni sürümün Mappet kaynak kodundan metot metot, ayar ayar yazılmış hâli (aksi yazmayan sayfalar oyunda denenmedi; llms-full.txt'de yok). Bir yöntemin imzası, sınırı ya da ayarı sorulduğunda buradan bak; deneme rehberiyle çelişirse bu bölüm koda daha yakındır.
 
@@ -195,5 +195,5 @@ Tek bir sınıfın bütün yöntemleri, ayrıntılı açıklama ve örnekleriyle
 
 ## Optional
 
-- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 790 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
+- [Her şey tek dosyada](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/llms-full.txt): temel kurallar, bütün rehberler, teknikler, API özeti, güvenlik sayfası, kopya kâğıtları, sık sorulanlar ve yeni sürüm rehberi tek dosyada, yaklaşık 800 KB (çalışmalar ve yeni sürüm başvurusu hariç). Bağlam penceren genişse ya da dosya olarak yüklenecekse bunu kullan; değilse yukarıdaki paketlerden gerekenleri aç.
 - [GitHub deposu](https://github.com/barkeser2002/MAPPET-ULTIMATE-WIKI): wiki'nin kaynağı.

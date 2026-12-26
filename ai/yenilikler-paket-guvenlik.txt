@@ -681,7 +681,7 @@ Komut yoktur.
 | Kimlik/anahtar/süre uyuşmazlığı (imzalı yanıt) | Açılmaz | Yalnızca konsola yazılır |
 | Önbellek sahte veya bozuk | Açılmaz (`offline_bad_cache`) | Bağlanmaz |
 
-Lisans sunucusuna ulaşılamazsa sunucu, son başarılı çevrimiçi doğrulamadan sonra en çok `grace_days` gün (üst sınır 30) önbellekle açılır. Her başarılı çevrimiçi doğrulama önbelleği yeniler. Sistem saati geri alınırsa çevrimdışı açılış yapılmaz.
+Lisans sunucusuna ulaşılamazsa sunucu, son başarılı çevrimiçi doğrulamadan sonra en çok `grace_days` gün (üst sınır 30) önbellekle açılır. Her başarılı çevrimiçi doğrulama önbelleği yeniler. Sistem saati geri alınırsa çevrimdışı açılış yapılmaz. Bu kural 1.3.41 ve üstünde geçerlidir.
 
 #### Önbellek süresi (özet)
 
@@ -748,6 +748,7 @@ Sayfa: yenilikler/paket-guvenlik/script-kilidi.md
 - Kilitli script çalışmaya devam eder. Tetikleyiciler, eşyalar ve öteki script'ler onu eskisi gibi çağırır.
 - Kodunu yalnız kilit sahibi görür ve değiştirir. Başkası panelde kod yerine şu yazıyı görür: "Bu script kilitli. Kodunu yalnızca kilit sahibi görebilir ve değiştirebilir."
 - [Sürüm geçmişini](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) de yalnız kilit sahibi açabilir.
+- Kilitli script silinse de adı kilitli kalır: aynı adla script'i yalnız kilit sahibi açabilir. Bkz. [1.3.41 notları](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/surum-notlari.md).
 - `/mp pack export` kilitli script'i pakete almaz ve kaç script'in dışarıda kaldığını yazar.
 
 Panelde bu yazıyı görüyorsan script bozuk değildir. Değişiklik için kilit sahibine sor.
@@ -765,6 +766,12 @@ Kilit, **Scriptler** panelindeki kilit simgesindedir (**Script kilidi...**). Sim
 Birbirini kütüphane ya da `require` ile kullanan script'ler birlikte kilitlenir. Onay penceresi hangilerinin kilitleneceğini listeler.
 
 Kilitli bir script'i kütüphane olarak kullanan ekran kodu çalışmaz. O ekranda kütüphaneye eklemek yerine script'i `executeScript` ile çağır.
+
+#### Silinen kilitli script
+
+Silinen kodu yalnız kilit sahibi geri alabilir: aynı adla yeni bir script oluşturur, [Sürüm geçmişi...](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/ai/rehber-temeller.txt) içinden eski sürüme döner. Klasörüyle birlikte silinen scriptten yalnız geçmişe daha önce girmiş sürümler geri gelir.
+
+Adı yeniden herkese açmak için kilit sahibi o adla bir script oluşturur ve **Kilidi aç** der.
 
 #### Neyi korumaz
 

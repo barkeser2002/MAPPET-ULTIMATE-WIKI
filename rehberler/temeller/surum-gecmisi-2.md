@@ -17,7 +17,7 @@ Adını ya da klasörünü değiştirdiğin scriptin geçmişi onunla birlikte t
 - Script başına son 200 sürüm saklanır. Bir scriptin sıkıştırılmış geçmişi 2 MB'ı aşarsa en eskiler daha erken silinir.
 - Yalnız kod saklanır. Benzersiz kutusu ve kütüphaneler gibi [script ayarları](ayar-dosyasi.md) geri gelmez.
 - Geçmiş dünya klasöründe değil, `config/mappet_script_history` içinde dünya adıyla durur. Yalnız dünya klasörünü yedekliyorsan bu klasörü de ekle.
-- [Kilitli](../../yenilikler/paket-guvenlik/script-kilidi.md) bir scriptin geçmişini yalnız kilit sahibi görür.
+- [Kilitli](../../yenilikler/paket-guvenlik/script-kilidi.md) bir scriptin geçmişini, script silinmiş olsa da, yalnız kilit sahibi görür.
 
 ## Editördeki diğer yenilikler
 

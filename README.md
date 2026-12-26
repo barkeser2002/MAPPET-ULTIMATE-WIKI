@@ -22,7 +22,7 @@ Minecraft 1.12.2 için [Mappet](https://github.com/mchorse/mappet) modunda scrip
 | Bölüm | İçerik |
 |---|---|
 | [Bootcamp](bootcamp/index.md) | Hiç kod bilmeyenler için, tarayıcıda kod yazarak ilerlenen kurs: tanıtımı ve ders listesi |
-| [Nasıl yapılır rehberleri](rehberler/index.md) | 21 konuda 128 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
+| [Nasıl yapılır rehberleri](rehberler/index.md) | 21 konuda 130 tarif: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler |
 | [Çalışmalar](calismalar/index.md) | 90 çözümlü çalışma: ilk adımlar, başlangıç, orta, ileri, projeler, hata avı, kod okuma |
 | [Sık sorulanlar](sss/index.md) | Belirtiden çözüme 13 konu, hata mesajlarının anlamı, kısa "nasıl yaparım" cevapları |
 | [Sözlük](sozluk/index.md) | 103 terimin kısa tanımı |
@@ -66,7 +66,7 @@ Sunucuda kullanılan 262 gerçek script, yaptıkları işe göre gruplu. Her fon
 
 ### Yeni sürüm
 
-Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; "Mappet 1.3.38 ve üstü" yazan sayfalar en yenileridir.
+Bu bölümdeki özellikler yalnızca yeni Mappet sürümünde (v1.2.451 ve üstü) vardır; "Mappet 1.3.38 ve üstü" ya da "1.3.41 ve üstü" yazan sayfalar en yenileridir. Son sürümde değişenler: [1.3.41 sürüm notları](yenilikler/surum-notlari.md).
 
 | Bölüm | İçerik |
 |---|---|
@@ -97,7 +97,7 @@ Asistan bağlantı açamıyorsa [llms-full.txt](llms-full.txt) dosyasını indir
 | Dosya | Ne işe yarar |
 |---|---|
 | [llms.txt](llms.txt) | Giriş sayfası: asistan için talimat, temel kurallar ve bütün paketlerin bağlantıları. Küçüktür, her asistan okuyabilir. |
-| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 128 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 760 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
+| [llms-full.txt](llms-full.txt) | Her şey tek dosyada: kurallar, 130 tarif, 17 teknik, API özeti, güvenlik, kopya kâğıtları, sık sorulanlar, sözlük ve yeni sürüm rehberi (çalışmalar ve yeni sürüm başvurusu hariç). Yaklaşık 800 KB; geniş bağlamlı modeller ve dosya olarak yüklemek için. |
 | `ai/rehber-<konu>.txt` | Bir konunun bütün tarifleri tek dosyada (21 dosya). |
 | `ai/calisma-<bölüm>.txt` | Bir bölümün bütün çözümlü çalışmaları tek dosyada (7 dosya). |
 | [ai/kopya-kagidi.txt](ai/kopya-kagidi.txt) | Bütün kopya kâğıtları. |

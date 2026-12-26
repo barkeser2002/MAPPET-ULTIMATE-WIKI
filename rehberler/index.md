@@ -4,7 +4,7 @@
 
 Parça 1/4 · [sonraki](index-2.md)
 
-Bu bölüm sunucu için yazılmış 210 scriptten ve 110 efsane setinin eşyalarından çıkarılan tarifleri, yeni sürüm için eklenenlerle birlikte 128 tarifi konu konu toplar. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve o işin geçtiği kaynak scriptler.
+Bu bölüm sunucu için yazılmış 210 scriptten ve 110 efsane setinin eşyalarından çıkarılan tarifleri, yeni sürüm için eklenenlerle birlikte 130 tarifi konu konu toplar. Her tarif tek bir işi anlatır: ne işe yarar, en kısa çalışan kod, dikkat edilecek yerler ve o işin geçtiği kaynak scriptler.
 
 Kod parçaları kısaltılmış örneklerdir; çağrılan yöntemler Mappet kaynağıyla karşılaştırıldı. Bir script var olmayan ya da yanlış bir çağrı kullanıyorsa tarif doğrusunu gösterir ve farkı söyler.
 

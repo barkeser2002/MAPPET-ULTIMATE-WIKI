@@ -6,7 +6,7 @@ Son Mappet sürümündeki arayüz, ses, doku, diyalog ve güvenlik değişiklikl
 
 **Yalnızca yeni sürümde.** Bu bölümdeki ayarlar, paneller, komutlar ve script yöntemleri (`playAudio`, `getAudioError`, `mp.tex:` adresleri) v1.2.451 ve üstü Mappet derlemesinde vardır, genel Mappet'te yoktur. Wiki'nin geri kalanında yeni sürüm isteyen sayfalar bunu kendisi yazar.
 
-Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı (v1.2.483, 25 Aralık 2026'da 1.3.38); sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
+Ad, komut ve imzalar Mappet kaynak koduyla karşılaştırıldı (v1.2.483, 26 Aralık 2026'da 1.3.41); sayfalar oyunda denenmedi. Metot metot ayrıntı: [Yeni sürüm başvurusu](https://raw.githubusercontent.com/barkeser2002/MAPPET-ULTIMATE-WIKI/main/yenilikler/index.md).
 
 ## Hazırlık ve ayarlar
 

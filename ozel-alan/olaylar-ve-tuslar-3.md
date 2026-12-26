@@ -25,4 +25,5 @@ function main(c)
 - `entity_death` senin öldürdüğün varlık için çalışır, oyuncu öldürünce çalışmaz. `c.getSubject()` ölen varlık, `c.getObject()` sensin. Kendi ölümün için `player_death` kullan.
 - `projectile_impact` mermi sana çarpınca çalışır; `c.getSubject()` merminin kendisi, `c.getObject()` sensin. Attığın mermi başkasına çarpınca çalışmaz.
 - Sunucu ayarındaki aynı tetikleyici önce çalışır. Orada olay iptal edildiyse özel script çalışmaz.
+- Olayın sunucu ayarında adımı olması gerekmez. 1.3.41'den eski sürümlerde şu sekizi, sunucu ayarındaki tetik boşsa çalışmıyordu: `player_death`, `entity_death`, `state_changed`, `projectile_impact`, `living_equipment_change`, `player_open_container`, `player_close_container`, `player_journal`.
 - `player_login`, hesabın tanındığı anda çalışır. Bu, oyuna girişten birkaç saniye sonra olabilir.

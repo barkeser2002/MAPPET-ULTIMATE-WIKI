@@ -13,7 +13,7 @@ Her oyuncu kendi bilgisayarında McLib ayar ekranındaki Mappet bölümünden **
 | **Videoları oynat** (`enabled`) | açık | Kapalıysa hiçbir video inmez, görünmez. |
 | **Video sesi** (`volume`) | `0.8` | Oyunun ana sesi ve videonun `Volume` değeriyle çarpılır. |
 | **Video kalitesi** (`quality`) | 720p | 360p, 480p, 720p ya da 1080p. |
-| **Salon menüsü kendiliğinden açılsın** (`open_menu`) | açık | Yalnız sinemada kullanılır. |
+| **Salon menüsü kendiliğinden açılsın** (`open_menu`) | açık | Yalnız [sinemada](sinema.md) kullanılır: lobide oda listesini, odada film menüsünü açar. |
 
 Tam ekran video bu kaliteyi kullanır. Küçük çerçevedeki video en çok 480p oynar.
 

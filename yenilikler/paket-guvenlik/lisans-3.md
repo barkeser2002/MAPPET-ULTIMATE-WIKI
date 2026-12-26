@@ -14,7 +14,7 @@ Parça 3/5 · [önceki](lisans-2.md) · [sonraki](lisans-4.md)
 | Kimlik/anahtar/süre uyuşmazlığı (imzalı yanıt) | Açılmaz | Yalnızca konsola yazılır |
 | Önbellek sahte veya bozuk | Açılmaz (`offline_bad_cache`) | Bağlanmaz |
 
-Lisans sunucusuna ulaşılamazsa sunucu, son başarılı çevrimiçi doğrulamadan sonra en çok `grace_days` gün (üst sınır 30) önbellekle açılır. Her başarılı çevrimiçi doğrulama önbelleği yeniler. Sistem saati geri alınırsa çevrimdışı açılış yapılmaz.
+Lisans sunucusuna ulaşılamazsa sunucu, son başarılı çevrimiçi doğrulamadan sonra en çok `grace_days` gün (üst sınır 30) önbellekle açılır. Her başarılı çevrimiçi doğrulama önbelleği yeniler. Sistem saati geri alınırsa çevrimdışı açılış yapılmaz. Bu kural 1.3.41 ve üstünde geçerlidir.
 
 ## Önbellek süresi (özet)
 

@@ -4,7 +4,26 @@
 
 Parça 2/4 · [önceki](video-ekrani-ve-sinema.md) · [sonraki](video-ekrani-ve-sinema-3.md)
 
+| Sınır | Değer |
+| --- | --- |
+| Genişlik ve yükseklik | 1 ile 12 blok; üst sınır `video.max_size` |
+| Ses mesafesi | en çok 32 blok; üst sınır `video.max_radius` |
+| Kalite | en çok 480p |
+| Aynı anda oynayan film | Oyuncu başına en yakın 2 ekran. Oyuncunun kendi ekranında video varsa o da birini doldurur. |
+
 Ses, mesafenin ilk üçte birinde tamdır, sonra azalarak biter. Sunucu yeniden başlayınca film kaldığı yerden sürer.
+
+## Bloğu kim kullanabilir
+
+Mappet 1.3.41'den beri video ekranı bloğu yalnız kuruculara açıktır. Daha eski sürümde **Tetikleyici ve blok düzenleyicileri** izni yeterliydi.
+
+- Bloğu yalnız kurucular alabilir, koyabilir, kırabilir ve ayarlayabilir.
+- Başka bir oyuncunun envanterindeki ya da ender sandığındaki blok silinir. Oyuncu "Video ekranı bloğu yalnız kuruculara açık, envanterinden kaldırıldı" yazısını görür.
+- Dünyaya önceden konmuş ekranlar yerinde durur ve oynamaya devam eder.
+- WorldEdit, `/setblock` ve scriptler ekranı dünyaya yine koyup kaldırabilir. Kurucu olmayan birine `/give` ya da scriptle verilen blok ise envanterinden silinir.
+- `/mp video` komutu eskisi gibi çalışır.
+
+Harita ekibin ekran istiyorsa bloğu bir kurucu koysun. Konduktan sonra filmi `/mp video` ile değiştirmek için kurucu olmak gerekmez, `/mp` yetkisi yeter.
 
 ## Bloğu komutla yönet
 
@@ -14,20 +33,3 @@ Ses, mesafenin ilk üçte birinde tamdır, sonra azalarak biter. Sunucu yeniden 
 | `/mp video <x> <y> <z> stop` | Durdurur. |
 | `/mp video <x> <y> <z> pause`, `resume` | Duraklatır, sürdürür. |
 | `/mp video <x> <y> <z> seek <saniye>` | O saniyeye atlar. |
-
-Koordinat bloğun yeridir, `~` kullanılabilir. Komut, yazanın bulunduğu boyutta çalışır ve bloğun çevresi yüklü olmalıdır. O yerde ekran yoksa ya da link açılamaz türdense hata yazar. Komut başarılı olunca mesaj yazmaz. Oynayan film yokken `pause`, `resume` ve `seek` de sessizce hiçbir şey yapmaz.
-
-Aynı satırı scriptten `c.executeCommand("/mp video 100 65 -20 play tanitim")` diye çalıştırabilirsin. Script olayı hangi boyuttaysa ekran da orada aranır.
-
-## Sinemaya giriş ve çıkış
-
-| Yazım | Kim için |
-| --- | --- |
-| `/cinema`, `/sinema` | Bütün oyuncular. Yalnız oyuncu sohbete yazınca çalışır. |
-| `/cinema leave`, `/sinema çık` | Çıkmak isteyen oyuncu. |
-| `/mp cinema [oyuncu]` | `/mp` yetkisi olanlar, konsol ve script. Konsolda ve scriptte oyuncu adı gerekir. |
-| `/mp cinema <oyuncu> leave` | Oyuncuyu çıkarır. Oyuncu adı `leave` sözünden önce yazılır. |
-
-Çıkan oyuncu geldiği yere döner. Dönüş yeri kayıtlı değilse ana dünyanın doğma noktasına gider.
-
-Oyuncular arasındaki bir dövüşten sonra 15 saniye sinemaya girilmez. Vuran da vurulan da bekler.
